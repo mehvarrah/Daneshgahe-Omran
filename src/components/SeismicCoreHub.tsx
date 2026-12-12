@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import {
+  getBalancedTwoColSpan,
   UniversityFilterStrip,
   UniversityHubHeader,
   UniversityHubShell,
@@ -251,7 +252,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredChapters.map((ch) => {
+            {filteredChapters.map((ch, idx) => {
               const isDone = completedSet.has(ch.lessonId);
               const subCount = subsectionCountByLesson.get(ch.lessonId) || 0;
               const lessonObj = lessonsMap[ch.lessonId];
@@ -260,7 +261,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               return (
                 <div
                   key={ch.lessonId}
-                  className="uni-inset p-4 flex flex-col justify-between gap-3 hover:border-[#007AFF] transition-colors"
+                  className={`uni-inset p-4 flex flex-col justify-between gap-3 hover:border-[#007AFF] transition-colors ${getBalancedTwoColSpan(idx, filteredChapters.length)}`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -357,10 +358,10 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {CHOPRA_CROSS_FACULTY_LINKS.map((grp) => (
+            {CHOPRA_CROSS_FACULTY_LINKS.map((grp, idx) => (
               <div
                 key={grp.id}
-                className="uni-inset p-4 space-y-2.5"
+                className={`uni-inset p-4 space-y-2.5 ${getBalancedTwoColSpan(idx, CHOPRA_CROSS_FACULTY_LINKS.length)}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="uni-kicker-code text-xs">
@@ -485,12 +486,12 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               </span>
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {FAC07_EXISTING_LESSON_RECONCILIATION.map((rec) => {
+              {FAC07_EXISTING_LESSON_RECONCILIATION.map((rec, idx) => {
                 const l = lessonsMap[rec.existingLessonId];
                 return (
                   <div
                     key={rec.existingLessonId}
-                    className="uni-inset p-3.5 space-y-2"
+                    className={`uni-inset p-3.5 space-y-2 ${getBalancedTwoColSpan(idx, FAC07_EXISTING_LESSON_RECONCILIATION.length)}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="uni-kicker-code text-xs">

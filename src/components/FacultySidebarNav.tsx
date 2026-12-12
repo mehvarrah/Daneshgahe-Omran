@@ -193,8 +193,8 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  }}
  className={`w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
  isCurr
- ? 'lg-btn-tinted bg-[#173B59] hover:bg-[#1F4E75] text-white font-semibold'
- : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
+ ? 'lg-btn-tinted bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] font-semibold'
+ : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-[#007AFF]/[0.06] dark:hover:bg-white/[0.07]'
  }`}
  >
                     <span className="truncate">
@@ -273,8 +273,8 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  }}
  className={`w-full min-h-[44px] text-start px-3 py-2.5 rounded-xl text-[13px] transition-colors flex items-start justify-between gap-2 cursor-pointer ${
  isActive
- ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white font-semibold shadow-xs'
- : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#173B59]/[0.06] dark:hover:bg-[#182C3F]'
+ ? 'bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] font-semibold shadow-xs'
+ : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#007AFF]/[0.06] dark:hover:bg-[#182C3F]'
  }`}
  >
                     <div className="flex items-start gap-2 min-w-0">

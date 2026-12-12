@@ -26,6 +26,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import {
+  getBalancedTwoColSpan,
   UniversityHubHeader,
   UniversityHubShell,
   UniversityTabBar,
@@ -917,12 +918,12 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredLabs.map((lab) => {
+            {filteredLabs.map((lab, idx) => {
               const targetLesson = lessonsMap[lab.lessonId];
               return (
                 <div
                   key={lab.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3 ${getBalancedTwoColSpan(idx, filteredLabs.length)}`}
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
@@ -1080,10 +1081,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredLibrary.map((bib) => (
+            {filteredLibrary.map((bib, idx) => (
               <div
                 key={bib.id}
-                className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
+                className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2 ${getBalancedTwoColSpan(idx, filteredLibrary.length)}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                   <span>{bib.sourceType} · {bib.level}</span>
@@ -1133,10 +1134,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               {t('خانواده‌های استاندارد و مرز آموزش تحلیل با طراحی حرفه‌ای', 'Design Code Families & Analysis-vs-Design Boundaries')}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {FAC02_STANDARDS_FAMILIES.map((std) => (
+              {FAC02_STANDARDS_FAMILIES.map((std, idx) => (
                 <div
                   key={std.id}
-                  className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1"
+                  className={`rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1 ${getBalancedTwoColSpan(idx, FAC02_STANDARDS_FAMILIES.length)}`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-900 dark:text-white">
                     <span>{std.codeFamily}</span>

@@ -28,6 +28,7 @@ import {
   type MscExamEvaluation,
   type MscMockExam,
 } from '../../lib/english_msc_engine';
+import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishMsc1264ViewProps {
   langMode: LangMode;
@@ -210,10 +211,10 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
       {/* ===================== SUB-TAB 1: MOCK EXAMS ===================== */}
       {subTab === 'mock_exams' && !activeExam && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {FAC13_MSC1264_EXAMS.map((exam) => (
+          {FAC13_MSC1264_EXAMS.map((exam, examIdx) => (
             <article
               key={exam.id}
-              className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
+              className={`bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 ${getBalancedTwoColSpan(examIdx, FAC13_MSC1264_EXAMS.length)}`}
             >
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -660,12 +661,12 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
       {/* ===================== SUB-TAB 2: EXAM STRATEGIES ===================== */}
       {subTab === 'strategies' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MSC1264_STRATEGY_MODULES.map((mod) => {
+          {MSC1264_STRATEGY_MODULES.map((mod, modIdx) => {
             const bib = bibMap.get(mod.sourceBibId);
             return (
               <article
                 key={mod.id}
-                className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                className={`bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 ${getBalancedTwoColSpan(modIdx, MSC1264_STRATEGY_MODULES.length)}`}
               >
                 <div className="space-y-3">
                   <h4 className="text-base font-bold text-[#173B59] dark:text-slate-100">

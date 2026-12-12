@@ -11,6 +11,7 @@ import {
   type ExerciseEvaluationResult,
 } from '../../lib/english_exercise_engine';
 import { EnglishLessonReader } from './EnglishLessonReader';
+import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishGeneralTrackViewProps {
   langMode: LangMode;
@@ -101,7 +102,7 @@ export const EnglishGeneralTrackView: React.FC<EnglishGeneralTrackViewProps> = (
       {/* Track Summary & Band Filter */}
       <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
+          <div className="space-y-1.5 flex-1 min-w-[260px]">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               <BookOpen className="w-4 h-4" />
               <span>
@@ -178,7 +179,7 @@ export const EnglishGeneralTrackView: React.FC<EnglishGeneralTrackViewProps> = (
 
       {/* 7 CEFR Lesson Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {visibleLessons.map((lesson) => {
+        {visibleLessons.map((lesson, idx) => {
           const isDone = completedSet.has(lesson.id);
           const isRecommended = recommendedLessonId === lesson.id;
           const uniqueExerciseTypes = Array.from(
@@ -188,7 +189,7 @@ export const EnglishGeneralTrackView: React.FC<EnglishGeneralTrackViewProps> = (
           return (
             <article
               key={lesson.id}
-              className={`bg-white dark:bg-[#122333] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
+              className={`bg-white dark:bg-[#122333] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${getBalancedTwoColSpan(idx, visibleLessons.length)} ${
                 isRecommended
                   ? 'border-[#007AFF] dark:border-[#64B5FF]'
                   : 'border-slate-200/80 dark:border-slate-800'

@@ -53,7 +53,7 @@ import {
   UniversityGlassTabs,
 } from './university-glass';
 
-const FACULTY_SWEEP_PALETTE = ['#0C2133', '#173B59', '#007AFF', '#E5F2FF'] as const;
+const FACULTY_SWEEP_PALETTE = ['#02458F', '#0066D6', '#007AFF', '#E5F2FF'] as const;
 
 export interface HomeChapterSummary {
   id: string;
@@ -769,9 +769,9 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
                 onClick={obsData.onFaculty}
                 icon={
                   isRtl ? (
-                    <ChevronLeft className="w-3.5 h-3.5 text-[#173B59] dark:text-[#7CC4FF]" />
+                    <ChevronLeft className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF]" />
                   ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-[#173B59] dark:text-[#7CC4FF]" />
+                    <ChevronRight className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF]" />
                   )
                 }
                 iconPosition="end"
@@ -783,7 +783,7 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
                 size="md"
                 material="tinted"
                 onClick={obsData.onLab}
-                className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shadow-[0_10px_24px_-10px_rgba(0,122,255,0.45)]"
               >
                 {uiLang === 'fa' ? obsData.labFa : obsData.labEn}
               </UniversityGlassButton>
@@ -931,373 +931,269 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       {/* 1. MONUMENTAL ARCHITECTURAL UNIVERSITY CAMPUS ENTRANCE              */}
       {/* Daylight Pearl-Sky Architectural Glass (Light) / Twilight (Dark)    */}
       {/* =================================================================== */}
-      <section className="relative overflow-hidden -mx-4 sm:mx-0 -mt-5 sm:mt-0 rounded-none sm:rounded-[32px] bg-[#E8F1FB] dark:bg-[#071529] border-b sm:border border-[#173B59]/12 dark:border-white/14 shadow-[0_24px_60px_-28px_rgba(15,39,59,0.22)] dark:shadow-[0_28px_64px_-24px_rgba(0,0,0,0.68)]">
+      <section className="relative overflow-hidden -mx-4 sm:mx-0 -mt-5 sm:mt-0 rounded-none sm:rounded-[32px] bg-gradient-to-br from-[#EAF3FC] via-[#F2F7FD] to-[#E2EEF9] dark:from-[#071529] dark:via-[#0A1B33] dark:to-[#0E2442] border-b sm:border border-[#007AFF]/14 dark:border-white/14 shadow-[0_24px_60px_-28px_rgba(15,39,59,0.20)] dark:shadow-[0_28px_64px_-24px_rgba(0,0,0,0.68)]">
         {/* Crown Architectural Hairline Accent */}
         <div
-          className="h-[3px] w-full bg-gradient-to-l from-[#007AFF] via-[#7CC4FF] to-[#173B59]"
+          className="h-[3px] w-full bg-gradient-to-l from-[#007AFF] via-[#64B5FF] to-[#0066D6]"
           aria-hidden="true"
         />
 
-        {/* Mobile & Tablet Responsive Architectural Campus Crest (< lg) */}
-        <div className="relative lg:hidden w-full aspect-[4/3] sm:aspect-[16/10] max-h-[340px] sm:max-h-[420px] overflow-hidden bg-[#DCE8F5] dark:bg-[#071529]">
-          {!heroImgFailed ? (
-            <picture key={isDarkTheme ? 'mobile-night' : 'mobile-day'}>
-              <source srcSet={heroAvifSrc} type="image/avif" />
-              <img
-                src={heroWebpSrc}
-                alt={
-                  uiLang === 'fa'
-                    ? 'نمای پانورامای پل کابلی و برج میلاد در کنار رشته‌کوه البرز — پردیس دیجیتال مهندسی عمران'
-                    : 'Architectural panorama of the cable-stayed bridge, Milad Tower, and Alborz mountains'
-                }
-                loading={heroDeliveryAttrs.loading}
-                decoding={heroDeliveryAttrs.decoding}
-                fetchPriority={heroDeliveryAttrs.fetchPriority}
-                width={828}
-                height={700}
-                onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover object-[50%_42%] hero-cinematic-drift"
+        {/* Subtle Architectural Blueprint Elevation Geometry Background */}
+        <svg
+          className={`hidden lg:block absolute inset-0 w-full h-full pointer-events-none ${!isRtl ? '-scale-x-100' : ''}`}
+          viewBox="0 0 1280 560"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <pattern id="hero-monograph-grid" width="44" height="44" patternUnits="userSpaceOnUse">
+              <path
+                d="M 44 0 L 0 0 0 44"
+                fill="none"
+                stroke="#0066D6"
+                strokeOpacity="0.065"
+                strokeWidth="0.75"
               />
-            </picture>
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#DCEAF7] via-[#C3DBEE] to-[#A6CBE5] dark:from-[#173B59] dark:via-[#102B42] dark:to-[#071529]" />
-          )}
-          {/* Seamless Dual-Theme Bottom Feather (dissolves cleanly into Light & Dark Hero surfaces with zero hard seam) */}
-          <div
-            className="absolute inset-x-0 bottom-0 h-28 sm:h-32 bg-gradient-to-t from-[#E8F1FB] via-[#E8F1FB]/75 to-transparent dark:from-[#071529] dark:via-[#071529]/75 dark:to-transparent pointer-events-none"
-            aria-hidden="true"
-          />
-        </div>
+            </pattern>
+            <linearGradient id="hero-monograph-mask-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="white" stopOpacity="0.18" />
+              <stop offset="50%" stopColor="white" stopOpacity="0.75" />
+              <stop offset="100%" stopColor="white" stopOpacity="1" />
+            </linearGradient>
+            <mask id="hero-monograph-mask">
+              <rect width="1280" height="560" fill="url(#hero-monograph-mask-grad)" />
+            </mask>
+          </defs>
+          <rect width="1280" height="560" fill="url(#hero-monograph-grid)" mask="url(#hero-monograph-mask)" />
+          <g stroke="#007AFF" fill="none">
+            <path d="M 28 72 L 28 28 L 72 28" strokeWidth="1.25" opacity="0.32" />
+            <path d="M 1252 72 L 1252 28 L 1208 28" strokeWidth="1.25" opacity="0.32" />
+            <circle cx="1175" cy="96" r="156" strokeWidth="0.8" strokeDasharray="3 6" opacity="0.16" />
+          </g>
+        </svg>
 
-        {/* Main Hero Architectural Stage */}
-        <div className="relative lg:min-h-[580px] xl:min-h-[600px] flex flex-col justify-between">
-          {/* Desktop Full-Height Landmark-Preserving Photography Layer (lg+) */}
-          <div className="hidden lg:block absolute inset-0 overflow-hidden" aria-hidden="true">
-            {!heroImgFailed ? (
-              <div
-                className={`absolute inset-y-0 w-[68%] xl:w-[64%] overflow-hidden ${
-                  isRtl
-                    ? 'left-0 [mask-image:linear-gradient(to_left,transparent_0%,black_22%,black_100%)] [-webkit-mask-image:linear-gradient(to_left,transparent_0%,black_22%,black_100%)]'
-                    : 'right-0 [mask-image:linear-gradient(to_right,transparent_0%,black_22%,black_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_22%,black_100%)]'
-                }`}
-              >
-                <picture key={isDarkTheme ? 'desktop-night' : 'desktop-day'}>
-                  <source srcSet={heroAvifSrc} type="image/avif" />
+        {/* Main Hero Architectural Stage: Balanced 2-Column Split on Desktop, Full Frame on Mobile/Tablet */}
+        <div className="relative z-10 px-4 sm:px-7 lg:px-10 pt-4 sm:pt-6 lg:pt-8 pb-4 sm:pb-6 space-y-6 lg:space-y-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
+            {/* Primary Editorial Column */}
+            <div className="lg:col-span-6 order-2 lg:order-1 space-y-5 sm:space-y-6">
+              {/* Bespoke Architectural University Crest Medallion + Clean Unboxed Identity Line */}
+              <div className="flex items-center gap-3.5 sm:gap-4">
+                <div
+                  className="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl lg-hero-plate p-1 ring-1 ring-[#007AFF]/18 dark:ring-[#7CC4FF]/45 flex items-center justify-center shrink-0 overflow-hidden"
+                  aria-hidden="true"
+                >
                   <img
-                    src={heroWebpSrc}
+                    src="/images/university_crest.webp"
                     alt=""
-                    loading={heroDeliveryAttrs.loading}
-                    decoding={heroDeliveryAttrs.decoding}
-                    fetchPriority={heroDeliveryAttrs.fetchPriority}
-                    width={828}
-                    height={700}
-                    onError={() => setHeroImgFailed(true)}
-                    className={`w-full h-full object-cover object-[48%_45%] ${
-                      isRtl ? 'hero-cinematic-drift' : 'hero-cinematic-drift-flip'
-                    }`}
+                    width={44}
+                    height={44}
+                    decoding="async"
+                    className="w-full h-full rounded-xl object-cover"
                   />
-                </picture>
-              </div>
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[#E4EFFA] via-[#D2E4F4] to-[#B7D3EA] dark:from-[#173B59] dark:via-[#102B42] dark:to-[#071529]" />
-            )}
+                </div>
 
-            {/* Adaptive Directional Architectural Veil:
-                Keeps typography crisp over solid Day sky / Night sapphire while leaving the open half
-                (cable-stayed bridge, Milad Tower & snowy Alborz) crystal clear and unobstructed. */}
-            <div
-              className={`absolute inset-0 ${
-                isRtl
-                  ? 'bg-[linear-gradient(270deg,rgba(232,241,251,1)_0%,rgba(232,241,251,1)_36%,rgba(232,241,251,0.82)_46%,rgba(232,241,251,0.16)_58%,rgba(232,241,251,0)_70%)] dark:bg-[linear-gradient(270deg,rgba(7,21,41,1)_0%,rgba(7,21,41,1)_36%,rgba(7,21,41,0.82)_46%,rgba(7,21,41,0.18)_58%,rgba(7,21,41,0)_70%)]'
-                  : 'bg-[linear-gradient(90deg,rgba(232,241,251,1)_0%,rgba(232,241,251,1)_36%,rgba(232,241,251,0.82)_46%,rgba(232,241,251,0.16)_58%,rgba(232,241,251,0)_70%)] dark:bg-[linear-gradient(90deg,rgba(7,21,41,1)_0%,rgba(7,21,41,1)_36%,rgba(7,21,41,0.82)_46%,rgba(7,21,41,0.18)_58%,rgba(7,21,41,0)_70%)]'
-              }`}
-            />
-            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#E8F1FB]/55 via-transparent to-transparent dark:from-[#071529]/65 dark:via-transparent dark:to-transparent" />
-
-            {/* Subtle Architectural Blueprint Elevation Geometry Overlay */}
-            <svg
-              className={`absolute inset-0 w-full h-full pointer-events-none ${!isRtl ? '-scale-x-100' : ''}`}
-              viewBox="0 0 1280 540"
-              preserveAspectRatio="xMidYMid slice"
-            >
-              <defs>
-                <pattern id="hero-monograph-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M 44 0 L 0 0 0 44"
-                    fill="none"
-                    stroke="#0066D6"
-                    strokeOpacity="0.08"
-                    strokeWidth="0.75"
-                  />
-                </pattern>
-                <linearGradient id="hero-monograph-mask-grad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="white" stopOpacity="0" />
-                  <stop offset="46%" stopColor="white" stopOpacity="0.14" />
-                  <stop offset="68%" stopColor="white" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="white" stopOpacity="1" />
-                </linearGradient>
-                <mask id="hero-monograph-mask">
-                  <rect width="1280" height="540" fill="url(#hero-monograph-mask-grad)" />
-                </mask>
-              </defs>
-
-              <rect width="1280" height="540" fill="url(#hero-monograph-grid)" mask="url(#hero-monograph-mask)" />
-
-              <g stroke="#007AFF" fill="none">
-                <path d="M 32 76 L 32 32 L 76 32" strokeWidth="1.25" opacity="0.45" />
-                <path d="M 1248 76 L 1248 32 L 1204 32" strokeWidth="1.25" opacity="0.45" />
-                <circle cx="1175" cy="96" r="168" strokeWidth="0.85" strokeDasharray="3 6" opacity="0.2" />
-                <circle cx="1175" cy="96" r="112" strokeWidth="0.75" opacity="0.16" />
-                <line x1="760" y1="32" x2="1190" y2="32" strokeWidth="0.7" opacity="0.2" />
-              </g>
-            </svg>
-          </div>
-
-          {/* Foreground Hero Grid: Editorial Narrative + Compact Corner GlassCard Leaving Bridge & Tower Open */}
-          <div className="relative z-10 px-5 sm:px-8 lg:px-12 -mt-2 sm:-mt-3 lg:mt-0 pt-2 pb-5 sm:py-8 lg:py-10 flex-1 flex flex-col justify-between">
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-end my-auto">
-              {/* Primary Editorial Column */}
-              <div className="lg:max-w-[54%] xl:max-w-none xl:col-span-7 space-y-5 sm:space-y-6">
-                {/* Bespoke Architectural University Crest Medallion + Clean Unboxed Identity Line */}
-                <div className="flex items-center gap-3.5 sm:gap-4">
-                  <div
-                    className="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl lg-hero-plate p-1 ring-1 ring-[#173B59]/14 dark:ring-[#7CC4FF]/45 flex items-center justify-center shrink-0 overflow-hidden"
-                    aria-hidden="true"
-                  >
-                    <img
-                      src="/images/university_crest.webp"
-                      alt=""
-                      width={44}
-                      height={44}
-                      decoding="async"
-                      className="w-full h-full rounded-xl object-cover"
-                    />
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-xs sm:text-[13px] font-bold text-[#0066D6] dark:text-[#7CC4FF]">
+                    {uiLang === 'fa'
+                      ? 'دانشگاه دیجیتال مهندسی عمران'
+                      : 'Digital University of Civil Engineering'}
                   </div>
-
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="text-xs sm:text-[13px] font-bold text-[#0066D6] dark:text-[#7CC4FF]">
+                  <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] flex flex-wrap items-center gap-1.5 font-medium">
+                    <span>
                       {uiLang === 'fa'
-                        ? 'دانشگاه دیجیتال مهندسی عمران'
-                        : 'Digital University of Civil Engineering'}
-                    </div>
-                    <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] flex flex-wrap items-center gap-1.5 font-medium">
-                      <span>
-                        {uiLang === 'fa'
-                          ? `${stats.totalFaculties} دانشکده تخصصی`
-                          : `${stats.totalFaculties} Specialized Faculties`}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{uiLang === 'fa' ? 'استاندارد بین‌المللی SI' : 'International SI Standard'}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{uiLang === 'fa' ? 'شبیه‌سازی زنده و FEM' : 'Live Solvers & FEM'}</span>
-                    </div>
+                        ? `${stats.totalFaculties} دانشکده تخصصی`
+                        : `${stats.totalFaculties} Specialized Faculties`}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{uiLang === 'fa' ? 'استاندارد بین‌المللی SI' : 'International SI Standard'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{uiLang === 'fa' ? 'شبیه‌سازی زنده و FEM' : 'Live Solvers & FEM'}</span>
                   </div>
                 </div>
+              </div>
 
-                {/* Commanding Balanced Display Headline */}
-                <div className="space-y-3">
-                  <h1 className="text-[1.85rem] sm:text-[2.55rem] lg:text-[3rem] font-bold text-[#0F273B] dark:text-white leading-[1.24] ltr:tracking-tight [text-wrap:balance]">
-                    {langMode === 'en'
-                      ? 'The Complete Interactive University of Civil Engineering'
-                      : 'دانشگاه جامع و تعاملی مهندسی عمران'}
-                  </h1>
+              {/* Commanding Balanced Display Headline */}
+              <div className="space-y-3">
+                <h1 className="text-[1.75rem] sm:text-[2.35rem] lg:text-[2.65rem] xl:text-[2.85rem] font-bold text-[#0F273B] dark:text-white leading-[1.24] ltr:tracking-tight [text-wrap:balance]">
+                  {langMode === 'en'
+                    ? 'The Complete Interactive University of Civil Engineering'
+                    : 'دانشگاه جامع و تعاملی مهندسی عمران'}
+                </h1>
 
-                  {langMode === 'bi' && (
-                    <p className="text-sm font-medium text-[#3D586D] dark:text-[#B8CAD8]" dir="ltr">
-                      Civil Engineering Digital University · Architecture of Computation & Structure
-                    </p>
-                  )}
-
-                  <p className="text-[14.5px] sm:text-[15.5px] text-[#284052] dark:text-[#DCE6EE] leading-[1.9] max-w-xl">
-                    {langMode === 'en'
-                      ? 'From foundational mathematics, statics, and mechanics of materials to 2D frame FEM, geotechnics, concrete, steel, seismic dynamics, and long-span bridges—crafted as one living engineering campus.'
-                      : 'از نخستین معادلهٔ ریاضیات مهندسی، استاتیک و مقاومت مصالح تا تحلیل قاب FEM، مکانیک خاک، بتن‌آرمه، فولاد، دینامیک زلزله و پل‌های دهانه‌بلند — در یک پردیس دانشگاهی زنده و تعاملی.'}
+                {langMode === 'bi' && (
+                  <p className="text-sm font-medium text-[#3D586D] dark:text-[#B8CAD8]" dir="ltr">
+                    Civil Engineering Digital University · Architecture of Computation & Structure
                   </p>
-                </div>
+                )}
 
-                {/* Official Liquid Glass CTA Row (aligned full-width on mobile, 10px cohesion spacing on sm+) */}
-                <div className="relative isolate flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
-                  <UniversityGlassActionButton
-                    size="lg"
-                    material="tinted"
-                    isRtl={isRtl}
-                    className="w-full sm:w-auto bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shadow-[0_12px_28px_-10px_rgba(15,39,59,0.48)]"
-                    pendingLabel={
-                      uiLang === 'fa' ? (
-                        <span dir="rtl">در حال ورود به دانشکده‌ها…</span>
-                      ) : (
-                        'Entering Faculties…'
-                      )
-                    }
-                    successLabel={
-                      uiLang === 'fa' ? (
-                        <span dir="rtl">خوش آمدید</span>
-                      ) : (
-                        'Entered'
-                      )
-                    }
-                    resetAfter={2200}
-                    onMouseEnter={() => {
-                      void import('./FacultiesPortalView');
-                    }}
-                    onAction={() =>
-                      Promise.all([
-                        import('./FacultiesPortalView'),
-                        new Promise<void>((resolve) => window.setTimeout(resolve, 420)),
-                      ])
-                    }
-                    sweep={{
-                      from: 'center',
-                      colors: FACULTY_SWEEP_PALETTE,
-                      tune: { gather: 850 },
-                      change: () => onOpenFaculties(null),
-                    }}
-                  >
-                    {uiLang === 'fa' ? (
-                      <span dir="rtl">ورود به {stats.totalFaculties} دانشکده</span>
+                <p className="text-[14.5px] sm:text-[15.5px] text-[#284052] dark:text-[#DCE6EE] leading-[1.85] max-w-xl">
+                  {langMode === 'en'
+                    ? 'From foundational mathematics, statics, and mechanics of materials to 2D frame FEM, geotechnics, concrete, steel, seismic dynamics, and long-span bridges—crafted as one living engineering campus.'
+                    : 'از نخستین معادلهٔ ریاضیات مهندسی، استاتیک و مقاومت مصالح تا تحلیل قاب FEM، مکانیک خاک، بتن‌آرمه، فولاد، دینامیک زلزله و پل‌های دهانه‌بلند — در یک پردیس دانشگاهی زنده و تعاملی.'}
+                </p>
+              </div>
+
+              {/* Official Liquid Glass CTA Row */}
+              <div className="relative isolate flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-0.5">
+                <UniversityGlassActionButton
+                  size="lg"
+                  material="tinted"
+                  isRtl={isRtl}
+                  className="w-full sm:w-auto bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shadow-[0_12px_28px_-10px_rgba(0,122,255,0.48)]"
+                  pendingLabel={
+                    uiLang === 'fa' ? (
+                      <span dir="rtl">در حال ورود به دانشکده‌ها…</span>
                     ) : (
-                      `Explore ${stats.totalFaculties} Faculties`
-                    )}
-                  </UniversityGlassActionButton>
+                      'Entering Faculties…'
+                    )
+                  }
+                  successLabel={
+                    uiLang === 'fa' ? (
+                      <span dir="rtl">خوش آمدید</span>
+                    ) : (
+                      'Entered'
+                    )
+                  }
+                  resetAfter={2200}
+                  onMouseEnter={() => {
+                    void import('./FacultiesPortalView');
+                  }}
+                  onAction={() =>
+                    Promise.all([
+                      import('./FacultiesPortalView'),
+                      new Promise<void>((resolve) => window.setTimeout(resolve, 420)),
+                    ])
+                  }
+                  sweep={{
+                    from: 'center',
+                    colors: FACULTY_SWEEP_PALETTE,
+                    tune: { gather: 850 },
+                    change: () => onOpenFaculties(null),
+                  }}
+                >
+                  {uiLang === 'fa' ? (
+                    <span dir="rtl">ورود به {stats.totalFaculties} دانشکده</span>
+                  ) : (
+                    `Explore ${stats.totalFaculties} Faculties`
+                  )}
+                </UniversityGlassActionButton>
 
+                <UniversityGlassButton
+                  size="lg"
+                  material="clear"
+                  tint={0.5}
+                  onClick={onOpenCivilIntro}
+                  className="w-full sm:w-auto"
+                  icon={<GraduationCap className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />}
+                  iconPosition="start"
+                >
+                  {t('شروع از صفر (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}
+                </UniversityGlassButton>
+
+                <UniversityGlassButton
+                  size="lg"
+                  material="clear"
+                  tint={0.35}
+                  onClick={() => scrollToSection('live-observatory')}
+                  className="w-full sm:w-auto"
+                  icon={<ArrowDown className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />}
+                  iconPosition="end"
+                >
+                  {t('تجربه آزمایشگاه زنده', 'Try Live Observatory')}
+                </UniversityGlassButton>
+              </div>
+
+              {/* Clean Compact Continue / Foundation Shortcut Bar (Never Obstructs Landmark Photo) */}
+              {lastStudied && lastStudiedFaculty && lastStudiedSubtopic ? (
+                <div className="pt-3 border-t border-[#007AFF]/14 dark:border-white/14 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                  <div className="min-w-0 flex-1 text-[#3B5468] dark:text-[#C6D5E1]">
+                    <span className="font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
+                      {uiLang === 'fa' ? 'ادامه آخرین مطالعه:' : 'Continue:'}{' '}
+                    </span>
+                    <span className="font-bold text-[#0F273B] dark:text-white">
+                      {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
+                    </span>
+                    <span className="text-[#5B7384] dark:text-[#9AB1C2] ms-1.5 font-mono-tabular">
+                      ({lastStudiedFaculty.code})
+                    </span>
+                  </div>
                   <UniversityGlassButton
-                    size="lg"
-                    material="clear"
-                    tint={0.5}
-                    onClick={onOpenCivilIntro}
-                    className="w-full sm:w-auto"
-                    icon={<GraduationCap className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />}
+                    size="sm"
+                    material="tinted"
+                    cssOnly
+                    onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
+                    className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shadow-xs"
+                    icon={<Play className="w-3 h-3" />}
                     iconPosition="start"
                   >
-                    {t('شروع از صفر (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}
-                  </UniversityGlassButton>
-
-                  <UniversityGlassButton
-                    size="lg"
-                    material="clear"
-                    tint={0.35}
-                    onClick={() => scrollToSection('live-observatory')}
-                    className="w-full sm:w-auto"
-                    icon={<ArrowDown className="w-3.5 h-3.5 text-[#173B59] dark:text-[#7CC4FF] shrink-0" />}
-                    iconPosition="end"
-                  >
-                    {t('تجربه آزمایشگاه زنده', 'Try Live Observatory')}
+                    {uiLang === 'fa' ? 'ادامه درس' : 'Resume'}
                   </UniversityGlassButton>
                 </div>
-
-                {/* Inline Resume Strip on Mobile / Tablet / Standard Desktop (< xl) */}
-                {lastStudied && lastStudiedFaculty && lastStudiedSubtopic && (
-                  <div className="xl:hidden pt-3.5 border-t border-[#173B59]/12 dark:border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="min-w-0 text-[#3B5468] dark:text-[#C6D5E1]">
-                      <span className="font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
-                        {uiLang === 'fa' ? 'ادامه آخرین مطالعه:' : 'Resume:'}{' '}
-                      </span>
-                      <span className="font-semibold text-[#0F273B] dark:text-white">
-                        {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
-                      </span>
-                      <span className="text-[#5B7384] dark:text-[#9AB1C2] ms-1.5 font-mono-tabular">
-                        ({lastStudiedFaculty.code})
-                      </span>
-                    </div>
-                    <UniversityGlassButton
-                      size="sm"
-                      material="tinted"
-                      cssOnly
-                      onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
-                      className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
-                      icon={<Play className="w-3 h-3" />}
-                      iconPosition="start"
-                    >
-                      {uiLang === 'fa' ? 'ادامه درس' : 'Resume'}
-                    </UniversityGlassButton>
+              ) : (
+                <div className="pt-3 border-t border-[#007AFF]/14 dark:border-white/14 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                  <div className="min-w-0 flex-1 text-[#3B5468] dark:text-[#C6D5E1]">
+                    <span className="font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
+                      {uiLang === 'fa' ? 'شروع پیشنهادی:' : 'Foundation Core:'}{' '}
+                    </span>
+                    <span className="font-bold text-[#0F273B] dark:text-white">
+                      {uiLang === 'fa'
+                        ? `ریاضیات مهندسی (${fac12ActiveLessons} درس · ${activeMathLabsCount} آزمایشگاه)`
+                        : `Engineering Math (${fac12ActiveLessons} lessons · ${activeMathLabsCount} labs)`}
+                    </span>
                   </div>
-                )}
-              </div>
+                  <UniversityGlassButton
+                    size="sm"
+                    material="tinted"
+                    cssOnly
+                    onClick={() => onOpenFaculties('fac12')}
+                    className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shadow-xs"
+                    icon={<Sigma className="w-3.5 h-3.5 shrink-0" />}
+                    iconPosition="start"
+                  >
+                    {uiLang === 'fa' ? 'دانشکده پایه (CE-000)' : 'Math Core (CE-000)'}
+                  </UniversityGlassButton>
+                </div>
+              )}
+            </div>
 
-              {/* XL Open-Side Compact Refracting GlassCard Tucked Low So Bridge Pylon & Milad Tower Stay Open */}
-              <div className="hidden xl:flex xl:col-span-5 justify-end self-end pt-40">
-                {lastStudied && lastStudiedFaculty && lastStudiedSubtopic ? (
-                  <UniversityGlassPlate
-                    role="group"
-                    aria-label={uiLang === 'fa' ? 'ادامه آخرین مطالعه شما' : 'Continue Where You Left Off'}
-                    className="w-full max-w-[284px] rounded-[22px] p-3.5 space-y-2.5 text-[#0F273B] dark:text-white"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
-                      <span>{uiLang === 'fa' ? 'ادامه آخرین مطالعه شما' : 'Continue Where You Left Off'}</span>
-                      <span className="font-mono-tabular text-[#536B7D] dark:text-[#B4C6D4]" dir="ltr">
-                        {lastStudiedFaculty.code}
-                      </span>
-                    </div>
-                    <div className="space-y-0.5">
-                      <div className="text-[13px] font-bold text-[#0F273B] dark:text-white leading-snug line-clamp-1">
-                        {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
-                      </div>
-                      <div className="text-[11.5px] text-[#3C5568] dark:text-[#C6D5E1] truncate">
-                        {langMode === 'en' ? lastStudiedFaculty.titleEn : lastStudiedFaculty.titleFa}
-                      </div>
-                    </div>
-                    <UniversityGlassButton
-                      size="sm"
-                      material="tinted"
-                      onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
-                      className="w-full bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
-                      icon={<Play className="w-3 h-3 shrink-0" />}
-                      iconPosition="start"
-                    >
-                      {uiLang === 'fa' ? 'ورود مستقیم به درس' : 'Resume Lesson'}
-                    </UniversityGlassButton>
-                  </UniversityGlassPlate>
-                ) : (
-                  <UniversityGlassPlate
-                    role="group"
-                    aria-label={uiLang === 'fa' ? 'ویژه دانشجویان جدید' : 'Featured Foundation Faculty'}
-                    className="w-full max-w-[284px] rounded-[22px] p-3.5 space-y-2.5 text-[#0F273B] dark:text-white"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
-                      <span>{uiLang === 'fa' ? 'ویژه دانشجویان جدید' : 'Featured Foundation Faculty'}</span>
-                      <span className="font-mono-tabular text-[#536B7D] dark:text-[#B4C6D4]" dir="ltr">
-                        CE-000
-                      </span>
-                    </div>
-                    <div className="space-y-0.5">
-                      <div className="text-[13px] font-bold text-[#0F273B] dark:text-white leading-snug">
-                        {uiLang === 'fa'
-                          ? 'دانشکده ریاضیات و محاسبات مهندسی'
-                          : 'Faculty of Civil Engineering Mathematics'}
-                      </div>
-                      <div className="text-[11.5px] text-[#3C5568] dark:text-[#C6D5E1] leading-relaxed line-clamp-2">
-                        {uiLang === 'fa'
-                          ? `${fac12ActiveLessons} درسنامه جامع · ${activeMathLabsCount} آزمایشگاه تعاملی (حسابان، ماتریس، فوریه)`
-                          : `${fac12ActiveLessons} full lessons · ${activeMathLabsCount} interactive labs (Calculus, Matrices, Fourier)`}
-                      </div>
-                    </div>
-                    <UniversityGlassButton
-                      size="sm"
-                      material="tinted"
-                      onClick={() => onOpenFaculties('fac12')}
-                      className="w-full justify-between bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
-                      icon={
-                        isRtl ? (
-                          <ChevronLeft className="w-3.5 h-3.5 text-current shrink-0" />
-                        ) : (
-                          <ChevronRight className="w-3.5 h-3.5 text-current shrink-0" />
-                        )
+            {/* Responsive Uncropped Architectural Landmark Viewport (100% Full Bridge, Milad Tower & Alborz on Every Screen) */}
+            <div className="lg:col-span-6 order-1 lg:order-2 flex justify-center lg:justify-end">
+              <div className="relative w-full max-w-[540px] lg:max-w-[580px] aspect-[828/700] rounded-[24px] overflow-hidden border border-white/85 dark:border-white/20 bg-[#DCE8F5] dark:bg-[#071529] shadow-[0_22px_50px_-18px_rgba(12,33,51,0.24)] dark:shadow-[0_26px_60px_-18px_rgba(0,0,0,0.75)] ring-1 ring-[#007AFF]/12 dark:ring-[#64B5FF]/15">
+                {!heroImgFailed ? (
+                  <picture key={isDarkTheme ? 'hero-night' : 'hero-day'}>
+                    <source srcSet={heroAvifSrc} type="image/avif" />
+                    <img
+                      src={heroWebpSrc}
+                      alt={
+                        uiLang === 'fa'
+                          ? 'نمای پانورامای پل کابلی و برج میلاد در کنار رشته‌کوه البرز — پردیس دیجیتال مهندسی عمران'
+                          : 'Architectural panorama of the cable-stayed bridge, Milad Tower, and Alborz mountains'
                       }
-                      iconPosition="end"
-                    >
-                      <span className="inline-flex items-center gap-1.5">
-                        <Sigma className="w-3.5 h-3.5 text-current shrink-0" />
-                        <span>{uiLang === 'fa' ? 'مشاهده دانشکده پایه (CE-000)' : 'Explore Math Core (CE-000)'}</span>
-                      </span>
-                    </UniversityGlassButton>
-                  </UniversityGlassPlate>
+                      loading={heroDeliveryAttrs.loading}
+                      decoding={heroDeliveryAttrs.decoding}
+                      fetchPriority={heroDeliveryAttrs.fetchPriority}
+                      width={828}
+                      height={700}
+                      onError={() => setHeroImgFailed(true)}
+                      className="w-full h-full object-cover object-center block"
+                    />
+                  </picture>
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-[#DCEAF7] via-[#C3DBEE] to-[#A6CBE5] dark:from-[#173B59] dark:via-[#102B42] dark:to-[#071529]" />
                 )}
+                {/* Crisp Specular Liquid Glass Frame Bezel Highlight (zero white bottom haze) */}
+                <div
+                  className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/45 dark:ring-white/16"
+                  aria-hidden="true"
+                />
               </div>
             </div>
           </div>
 
-          {/* Floating 4-Column Official Refracting GlassCard Proof Dock over Hero Panorama */}
-          <div className="relative z-10 px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6">
+
+          {/* Full-Width 4-Column Refracting GlassCard Proof Dock Below Balanced Split */}
+          <div>
             <UniversityGlassPlate
               role="group"
               aria-label={uiLang === 'fa' ? 'آمار زنده دانشگاه عمران' : 'University Live Statistics'}
@@ -1409,7 +1305,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   onPointerMove={handleIosCardPointerMove}
                   className={`ios-entry-card group text-start rounded-[24px] p-5 cursor-pointer flex flex-col justify-between gap-3 ${
                     isSelected
-                      ? 'bg-gradient-to-br from-[#173B59] to-[#0F273B] text-white border border-[#007AFF]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_32px_-14px_rgba(15,39,59,0.52)]'
+                      ? 'bg-gradient-to-br from-[#007AFF] to-[#0066D6] text-white border border-[#64B5FF]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_14px_32px_-14px_rgba(0,122,255,0.48)]'
                       : 'lg-card hover:border-[#007AFF]/65 dark:hover:border-[#64B5FF]/60'
                   }`}
                 >
@@ -1569,15 +1465,15 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     />
                   </svg>
 
-                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0F273B] dark:text-[#7CC4FF]">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#173B59]/[0.07] dark:bg-[#007AFF]/14 border border-[#173B59]/16 dark:border-[#64B5FF]/28 text-white dark:text-[#7CC4FF] group-hover:bg-[#173B59] group-hover:border-[#173B59] group-hover:text-white dark:group-hover:bg-[#007AFF] dark:group-hover:border-[#007AFF] dark:group-hover:text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors duration-200">
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0066D6] dark:text-[#7CC4FF]">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 border border-[#007AFF]/24 dark:border-[#64B5FF]/30 text-[#0066D6] dark:text-[#7CC4FF] group-hover:bg-[#007AFF] group-hover:border-[#007AFF] group-hover:text-white dark:group-hover:bg-[#0A84FF] dark:group-hover:border-[#3291FF] dark:group-hover:text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors duration-200">
                       {uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}
                     </span>
-                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/85 dark:bg-white/10 border border-[#173B59]/16 dark:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] group-hover:bg-[#173B59] group-hover:border-[#173B59] dark:group-hover:bg-[#007AFF] dark:group-hover:border-[#007AFF] transition-colors duration-250">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/85 dark:bg-white/10 border border-[#007AFF]/22 dark:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] group-hover:bg-[#007AFF] group-hover:border-[#007AFF] dark:group-hover:bg-[#0A84FF] dark:group-hover:border-[#3291FF] transition-colors duration-250">
                       {isRtl ? (
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#173B59] dark:text-[#7CC4FF] group-hover:text-white dark:group-hover:text-[#0C2133] ios-arrow-glide-rtl" />
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF] group-hover:text-white ios-arrow-glide-rtl" />
                       ) : (
-                        <ArrowRight className="w-3.5 h-3.5 text-[#173B59] dark:text-[#7CC4FF] group-hover:text-white dark:group-hover:text-[#0C2133] ios-arrow-glide-ltr" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF] group-hover:text-white ios-arrow-glide-ltr" />
                       )}
                     </span>
                   </div>

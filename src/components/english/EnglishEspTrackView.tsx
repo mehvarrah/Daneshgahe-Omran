@@ -11,6 +11,7 @@ import { FAC13_CIVIL_GLOSSARY } from '../../data/fac13_civil_glossary';
 import { CIVIL_DOMAIN_META } from '../../lib/english_glossary_engine';
 import type { ExerciseEvaluationResult } from '../../lib/english_exercise_engine';
 import { EnglishLessonReader } from './EnglishLessonReader';
+import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishEspTrackViewProps {
   langMode: LangMode;
@@ -85,7 +86,7 @@ export const EnglishEspTrackView: React.FC<EnglishEspTrackViewProps> = ({
     <div className="space-y-5">
       {/* ESP Track Summary Card */}
       <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5 max-w-2xl">
+        <div className="space-y-1.5 flex-1 min-w-[260px]">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
             <Wrench className="w-4 h-4" />
             <span>
@@ -140,7 +141,7 @@ export const EnglishEspTrackView: React.FC<EnglishEspTrackViewProps> = ({
 
       {/* 7 Civil Engineering Domain Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {FAC13_ESP_LESSONS.map((lesson) => {
+        {FAC13_ESP_LESSONS.map((lesson, idx) => {
           const isDone = completedSet.has(lesson.id);
           const domainId = lesson.civilDomain!;
           const meta = CIVIL_DOMAIN_META[domainId];
@@ -149,7 +150,7 @@ export const EnglishEspTrackView: React.FC<EnglishEspTrackViewProps> = ({
           return (
             <article
               key={lesson.id}
-              className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
+              className={`bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 ${getBalancedTwoColSpan(idx, FAC13_ESP_LESSONS.length)}`}
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

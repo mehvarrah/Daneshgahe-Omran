@@ -63,6 +63,11 @@ import {
   handleIosCardPointerMove,
 } from './FacultyEmblem';
 import {
+  getBalancedMd2Lg3Span,
+  getBalancedMd2Xl3Span,
+  getBalancedSm2Lg3Span,
+} from './UniversityUiPrimitives';
+import {
   STUDY_PROGRESS_EVENT,
   buildFacultyCurriculum,
   getFac13CompletedTargetIds,
@@ -640,7 +645,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                   size="sm"
                   material="tinted"
                   onClick={() => handleSelectCurriculumNode(firstLessonNode)}
-                  className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                  className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
                   icon={<Play className="w-3.5 h-3.5" />}
                   iconPosition="start"
                 >
@@ -1053,42 +1058,45 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             )}
           </div>
 
-          {/* High-School Bridge */}
-          <div className="uni-inset p-4 sm:p-5 space-y-2.5 max-w-[74ch]">
-            <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF] flex items-center gap-2">
-              <GraduationCap className="w-4 h-4 text-[#007AFF] shrink-0" />
-              <span>{t('پل از دروس دبیرستان به این دانشکده', 'High-School Physics & Math Bridge')}</span>
-            </div>
-            {(langMode === 'en' ? foundation.highSchoolBridgeEn : foundation.highSchoolBridgeFa).map((para, pIdx) => (
-              <p key={pIdx} className="uni-body">
-                <RichMathText text={para} />
-              </p>
-            ))}
-            {langMode === 'bi' && (
-              <div className="pt-2 border-t uni-divider space-y-1.5" dir="ltr">
-                {foundation.highSchoolBridgeEn.map((para, pIdx) => (
-                  <p key={pIdx} className="uni-muted">
-                    <RichMathText text={para} />
-                  </p>
-                ))}
+          {/* High-School Bridge & Physical Analogy Side-by-Side (zero wasted horizontal space) */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
+            {/* High-School Bridge */}
+            <div className="uni-inset p-4 sm:p-5 space-y-2.5 h-full">
+              <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF] flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-[#007AFF] shrink-0" />
+                <span>{t('پل از دروس دبیرستان به این دانشکده', 'High-School Physics & Math Bridge')}</span>
               </div>
-            )}
-          </div>
-
-          {/* Physical Everyday Analogy */}
-          <div className="rounded-xl border border-[#007AFF]/30 dark:border-[#007AFF]/25 bg-[#F2F8FF] dark:bg-[#162737] p-4 sm:p-5 space-y-2 max-w-[74ch]">
-            <div className="text-sm font-bold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-[#007AFF] shrink-0" />
-              <span>{langMode === 'en' ? foundation.analogyTitleEn : foundation.analogyTitleFa}</span>
+              {(langMode === 'en' ? foundation.highSchoolBridgeEn : foundation.highSchoolBridgeFa).map((para, pIdx) => (
+                <p key={pIdx} className="uni-body">
+                  <RichMathText text={para} />
+                </p>
+              ))}
+              {langMode === 'bi' && (
+                <div className="pt-2 border-t uni-divider space-y-1.5" dir="ltr">
+                  {foundation.highSchoolBridgeEn.map((para, pIdx) => (
+                    <p key={pIdx} className="uni-muted">
+                      <RichMathText text={para} />
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
-            <p className="uni-body">
-              <RichMathText text={langMode === 'en' ? foundation.analogyTextEn : foundation.analogyTextFa} />
-            </p>
-            {langMode === 'bi' && (
-              <p className="uni-muted pt-1" dir="ltr">
-                <RichMathText text={foundation.analogyTextEn} />
+
+            {/* Physical Everyday Analogy */}
+            <div className="rounded-xl border border-[#007AFF]/30 dark:border-[#007AFF]/25 bg-[#F2F8FF] dark:bg-[#162737] p-4 sm:p-5 space-y-2 h-full">
+              <div className="text-sm font-bold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-[#007AFF] shrink-0" />
+                <span>{langMode === 'en' ? foundation.analogyTitleEn : foundation.analogyTitleFa}</span>
+              </div>
+              <p className="uni-body">
+                <RichMathText text={langMode === 'en' ? foundation.analogyTextEn : foundation.analogyTextFa} />
               </p>
-            )}
+              {langMode === 'bi' && (
+                <p className="uni-muted pt-1" dir="ltr">
+                  <RichMathText text={foundation.analogyTextEn} />
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Descriptive Textbook Chapters */}
@@ -1096,7 +1104,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             {foundation.theorySections.map((sec) => (
               <article
                 key={sec.num}
-                className="py-6 first:pt-2 last:pb-0 space-y-4 max-w-[74ch]"
+                className="py-6 first:pt-2 last:pb-0 space-y-4"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1115,59 +1123,63 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                   )}
                 </div>
 
-                <div className="space-y-3">
-                  {(langMode === 'en' ? sec.paragraphsEn : sec.paragraphsFa).map((para, idx) => (
-                    <p key={idx} className="uni-body">
-                      <RichMathText text={para} />
-                    </p>
-                  ))}
-                  {langMode === 'bi' && (
-                    <div className="pt-2 border-t uni-divider space-y-1.5" dir="ltr">
-                      {sec.paragraphsEn.map((para, idx) => (
-                        <p key={idx} className="uni-muted">
-                          <RichMathText text={para} />
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {(sec.everydayExampleFa || sec.everydayExampleEn) && (
-                  <div className="uni-inset px-4 py-3 text-xs sm:text-[13px] text-[#1A242D]/85 dark:text-[#CBD6DF] leading-[1.8]">
-                    <RichMathText
-                      text={
-                        langMode === 'en'
-                          ? sec.everydayExampleEn || ''
-                          : sec.everydayExampleFa || sec.everydayExampleEn || ''
-                      }
-                    />
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                  <div className="lg:col-span-7 space-y-3 min-w-0">
+                    {(langMode === 'en' ? sec.paragraphsEn : sec.paragraphsFa).map((para, idx) => (
+                      <p key={idx} className="uni-body">
+                        <RichMathText text={para} />
+                      </p>
+                    ))}
+                    {langMode === 'bi' && (
+                      <div className="pt-2 border-t uni-divider space-y-1.5" dir="ltr">
+                        {sec.paragraphsEn.map((para, idx) => (
+                          <p key={idx} className="uni-muted">
+                            <RichMathText text={para} />
+                          </p>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
 
-                {sec.formulaLatex && (
-                  <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2">
-                    <div dir="ltr" className="text-center text-[#173B59] dark:text-[#64B5FF] overflow-x-auto py-1">
-                      <TextbookMath expr={sec.formulaLatex} displayMode size="sm" />
-                    </div>
-                    {(sec.formulaMeaningFa || sec.formulaMeaningEn) && (
-                      <div className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed pt-2 border-t uni-divider">
+                  <div className="lg:col-span-5 space-y-3 min-w-0">
+                    {(sec.everydayExampleFa || sec.everydayExampleEn) && (
+                      <div className="uni-inset px-4 py-3 text-xs sm:text-[13px] text-[#1A242D]/85 dark:text-[#CBD6DF] leading-[1.8]">
                         <RichMathText
                           text={
                             langMode === 'en'
-                              ? sec.formulaMeaningEn || ''
-                              : sec.formulaMeaningFa || sec.formulaMeaningEn || ''
+                              ? sec.everydayExampleEn || ''
+                              : sec.everydayExampleFa || sec.everydayExampleEn || ''
                           }
                         />
                       </div>
                     )}
-                  </div>
-                )}
 
-                <div className="rounded-xl bg-[#F2F6FA] dark:bg-[#16293B] border border-[#173B59]/18 dark:border-[#243B4E] px-4 py-3 text-xs sm:text-[13px] text-[#173B59] dark:text-[#E6EDF3] leading-[1.8]">
-                  <strong className="font-bold text-[#173B59] dark:text-[#64B5FF]">
-                    {uiLang === 'fa' ? 'نکته کلیدی: ' : 'Key Takeaway: '}
-                  </strong>
-                  <RichMathText text={langMode === 'en' ? sec.keyIdeaEn : sec.keyIdeaFa} />
+                    {sec.formulaLatex && (
+                      <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2">
+                        <div dir="ltr" className="text-center text-[#173B59] dark:text-[#64B5FF] overflow-x-auto py-1">
+                          <TextbookMath expr={sec.formulaLatex} displayMode size="sm" />
+                        </div>
+                        {(sec.formulaMeaningFa || sec.formulaMeaningEn) && (
+                          <div className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed pt-2 border-t uni-divider">
+                            <RichMathText
+                              text={
+                                langMode === 'en'
+                                  ? sec.formulaMeaningEn || ''
+                                  : sec.formulaMeaningFa || sec.formulaMeaningEn || ''
+                              }
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="rounded-xl bg-[#F2F6FA] dark:bg-[#16293B] border border-[#173B59]/18 dark:border-[#243B4E] px-4 py-3 text-xs sm:text-[13px] text-[#173B59] dark:text-[#E6EDF3] leading-[1.8]">
+                      <strong className="font-bold text-[#173B59] dark:text-[#64B5FF]">
+                        {uiLang === 'fa' ? 'نکته کلیدی: ' : 'Key Takeaway: '}
+                      </strong>
+                      <RichMathText text={langMode === 'en' ? sec.keyIdeaEn : sec.keyIdeaFa} />
+                    </div>
+                  </div>
                 </div>
               </article>
             ))}
@@ -1211,7 +1223,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-6 gap-3">
             {activeFaculty.subtopics.map((sub, idx) => {
               const linked = sub.linkedAssetId ? assetMap.get(sub.linkedAssetId) : undefined;
               const lessonKey = sub.lessonId || sub.id;
@@ -1219,7 +1231,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               return (
                 <div
                   key={sub.id}
-                  className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 ${
+                  className={`${getBalancedSm2Lg3Span(idx, activeFaculty.subtopics.length)} rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 ${
                     isDone
                       ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/15'
                       : sub.status === 'active'
@@ -1305,7 +1317,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                       <button
                         type="button"
                         onClick={() => onSelectFaculty(activeFaculty.id, lessonKey)}
-                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white cursor-pointer transition-colors"
+                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white cursor-pointer transition-colors"
                       >
                         <span className="truncate">{uiLang === 'fa' ? 'درسنامه جامع' : 'Full Lesson'}</span>
                         {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-current shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-current shrink-0" />}
@@ -1315,7 +1327,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                       <button
                         type="button"
                         onClick={() => openFac13Subtopic(sub.id)}
-                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white cursor-pointer transition-colors"
+                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white cursor-pointer transition-colors"
                       >
                         <span className="truncate">
                           {uiLang === 'fa'
@@ -1380,7 +1392,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 {integratedChapters.map((chNode) => {
                   const modKeys = chapterModuleKeysMap[chNode.targetId] || [];
                   const modDoneCount = modKeys.filter((k) => completedModuleKeys.includes(k)).length;
@@ -1454,8 +1466,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               </span>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {activeFaculty.canonicalAssets.map((asset) => (
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
+              {activeFaculty.canonicalAssets.map((asset, assetIdx) => (
                 <button
  key={asset.id}
  type="button"
@@ -1466,7 +1478,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
  onNavigateAsset(asset.target);
  }
  }}
- className="text-start p-3.5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/70 dark:bg-[#0B1722] hover:border-[#007AFF]/65 hover:bg-white dark:hover:bg-[#182C3F] transition-colors flex items-start justify-between gap-3 cursor-pointer"
+ className={`${getBalancedMd2Lg3Span(assetIdx, activeFaculty.canonicalAssets.length)} text-start p-3.5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/70 dark:bg-[#0B1722] hover:border-[#007AFF]/65 hover:bg-white dark:hover:bg-[#182C3F] transition-colors flex items-start justify-between gap-3 cursor-pointer`}
  >
                   <div className="flex items-start gap-2.5 min-w-0">
                     <div className="mt-0.5">{assetIcon(asset.target)}</div>
@@ -1567,7 +1579,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                 icon={<Play className="w-3.5 h-3.5" />}
                 iconPosition="start"
                 onClick={() => onSelectFaculty(rFac.id, resumeTargetId)}
-                className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shrink-0"
+                className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shrink-0"
               >
                 {uiLang === 'fa' ? 'ادامه درس' : 'Resume'}
               </UniversityGlassButton>
@@ -1628,7 +1640,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
           {uiLang === 'fa' ? 'دانشکده یا سرفصلی مطابق جستجو یافت نشد.' : 'No matching faculty or subtopic found.'}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 sm:gap-5">
           {filteredFaculties.map((fac, idx) => {
             const connectedCount = fac.subtopics.filter((s) => s.status !== 'upcoming').length;
             const totalLessons = fac.subtopics.length;
@@ -1642,7 +1654,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
  onClick={() => onSelectFaculty(fac.id)}
  onPointerMove={handleIosCardPointerMove}
  style={{ '--ios-enter-delay': `${enterDelayMs}ms` } as React.CSSProperties}
- className="lg-faculty-card ios-card-enter group text-start rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer"
+ className={`${getBalancedMd2Xl3Span(idx, filteredFaculties.length)} lg-faculty-card ios-card-enter group text-start rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer`}
  >
                 <FacultyCardHoverChrome isRtl={isRtl} />
 
@@ -1720,7 +1732,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                     <span className="text-xs text-[#566C7B] dark:text-[#94A8B6] font-mono-tabular">
                       {fac.canonicalAssets.length} {uiLang === 'fa' ? 'آزمایشگاه و منبع' : 'labs & assets'}
                     </span>
-                    <span className="lg-btn-tinted min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-[#173B59] group-hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:group-hover:bg-[#64B5FF] dark:text-white transition-colors duration-250 whitespace-nowrap">
+                    <span className="lg-btn-tinted min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-[#007AFF] group-hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:group-hover:bg-[#3291FF] dark:text-white transition-colors duration-250 whitespace-nowrap">
                       <span>{uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}</span>
                       {isRtl ? (
                         <ArrowLeft className="w-3.5 h-3.5 text-current ios-arrow-glide-rtl" />

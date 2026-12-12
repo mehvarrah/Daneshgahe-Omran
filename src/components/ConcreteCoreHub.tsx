@@ -24,6 +24,9 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import {
+  getBalancedLgTwoColSpan,
+  getBalancedMd2Lg3Span,
+  getBalancedTwoColSpan,
   UniversityHubHeader,
   UniversityHubShell,
   UniversityTabBar,
@@ -728,7 +731,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
         <div className="space-y-8">
           {/* 1A. Core Beginner Narrative */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-4 max-w-[74ch]">
+            <div className="lg:col-span-2 space-y-4">
               <h3 className="text-lg font-bold text-[#173B59] dark:text-white">
                 {t('شروع از صفر: بتن چیست و مهندس بتن چه می‌کند؟', 'Starting From Zero: What Is Concrete?')}
               </h3>
@@ -1143,7 +1146,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {modules.map((mod) => {
+                    {modules.map((mod, idx) => {
                       const primaryLessonId = mod.existingLessonIds[0];
                       const hasActiveLesson = Boolean(
                         primaryLessonId && lessonsMap[primaryLessonId]
@@ -1155,7 +1158,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       return (
                         <article
                           key={mod.code}
-                          className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
+                          className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3 ${getBalancedTwoColSpan(idx, modules.length)}`}
                         >
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1271,7 +1274,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
       {/* =================================================================== */}
       {activeTab === 'bridges' && (
         <div className="space-y-4">
-          <div className="space-y-1 max-w-[74ch]">
+          <div className="space-y-1">
             <h3 className="text-base font-bold text-[#173B59] dark:text-white">
               {t(
                 '۶ پل علمی رسمی بین «تکنولوژی بتن» و «تحلیل و طراحی بتن‌آرمه»',
@@ -1414,12 +1417,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {filteredLabs.map((lab) => {
+            {filteredLabs.map((lab, idx) => {
               const isLaunchable = Boolean(lab.linkedCalcId && lab.status !== 'planned');
               return (
                 <article
                   key={lab.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3 ${getBalancedLgTwoColSpan(idx, filteredLabs.length)}`}
                 >
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1582,11 +1585,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {filteredGlossary.map((term) => (
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-3.5">
+            {filteredGlossary.map((term, idx) => (
               <div
                 key={term.id}
-                className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
+                className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2 ${getBalancedMd2Lg3Span(idx, filteredGlossary.length)}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -1878,12 +1881,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {filteredLibrary.map((entry) => {
+              {filteredLibrary.map((entry, idx) => {
                 const citingLessons = lessonsByBibId.get(entry.id) || [];
                 return (
                   <div
                     key={entry.id}
-                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-2.5"
+                    className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-2.5 ${getBalancedTwoColSpan(idx, filteredLibrary.length)}`}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
@@ -2081,10 +2084,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {FAC05_SOFTWARE_ECOSYSTEM.map((sw) => (
+              {FAC05_SOFTWARE_ECOSYSTEM.map((sw, idx) => (
                 <div
                   key={sw.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-1.5"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-1.5 ${getBalancedTwoColSpan(idx, FAC05_SOFTWARE_ECOSYSTEM.length)}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="text-sm font-bold text-[#173B59] dark:text-white">{sw.name}</h4>
@@ -2317,10 +2320,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {filteredProjects.map((proj) => (
+              {filteredProjects.map((proj, idx) => (
                 <div
                   key={proj.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2 ${getBalancedTwoColSpan(idx, filteredProjects.length)}`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">

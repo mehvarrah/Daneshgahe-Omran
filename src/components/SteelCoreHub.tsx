@@ -28,6 +28,9 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import {
+  getBalancedLgTwoColSpan,
+  getBalancedMd2Lg3Span,
+  getBalancedTwoColSpan,
   UniversityHubHeader,
   UniversityHubShell,
   UniversityTabBar,
@@ -498,11 +501,11 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
               {t('۶. پنج مفهوم کلیدی که از روز اول باید بشناسید', '6. Five Foundational Concepts From Day One')}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
               {FAC06_CORE_ORIENTATION.foundationalTerms.map((term, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1"
+                  className={`rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1 ${getBalancedMd2Lg3Span(idx, FAC06_CORE_ORIENTATION.foundationalTerms.length)}`}
                 >
                   <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                     <RichMathText text={langMode === 'en' ? term.termEn : term.termFa} />
@@ -844,14 +847,14 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {filteredModules.map((mod) => {
+            {filteredModules.map((mod, idx) => {
               const firstTopic = mod.coveredTopicNumbers[0];
               const lastTopic = mod.coveredTopicNumbers[mod.coveredTopicNumbers.length - 1];
               const hasActiveLesson = mod.existingLessonIds.length > 0;
               return (
                 <article
                   key={mod.code}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3 flex flex-col justify-between"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3 flex flex-col justify-between ${getBalancedLgTwoColSpan(idx, filteredModules.length)}`}
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -990,13 +993,13 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {filteredLabs.map((lab) => {
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-3.5">
+            {filteredLabs.map((lab, idx) => {
               const isActive = lab.status !== 'planned';
               return (
                 <article
                   key={lab.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2.5 flex flex-col justify-between"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2.5 flex flex-col justify-between ${getBalancedMd2Lg3Span(idx, filteredLabs.length)}`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -1111,11 +1114,11 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filteredGlossary.map((item) => (
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
+            {filteredGlossary.map((item, idx) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1.5"
+                className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1.5 ${getBalancedMd2Lg3Span(idx, filteredGlossary.length)}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
@@ -1217,10 +1220,10 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filteredLibrary.map((ref) => (
+              {filteredLibrary.map((ref, idx) => (
                 <article
                   key={ref.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2 flex flex-col justify-between"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2 flex flex-col justify-between ${getBalancedTwoColSpan(idx, filteredLibrary.length)}`}
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">

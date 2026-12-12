@@ -19,6 +19,9 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import {
+  getBalancedLgTwoColSpan,
+  getBalancedMd2Lg3Span,
+  getBalancedTwoColSpan,
   UniversityFilterStrip,
   UniversityHubHeader,
   UniversityHubShell,
@@ -399,13 +402,13 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {visibleCourses.map((course) => {
+              {visibleCourses.map((course, idx) => {
                 const badge = getCourseBadge(course);
                 const isPublished = availableLessonIds.has(course.id);
                 return (
                   <article
                     key={course.id}
-                    className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722]/90 p-4 flex flex-col justify-between gap-3.5"
+                    className={`rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722]/90 p-4 flex flex-col justify-between gap-3.5 ${getBalancedTwoColSpan(idx, visibleCourses.length)}`}
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -684,10 +687,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               <span>{t('واژه‌نامه سریع نمادهای ریاضی و مهندسی عمران', 'Mathematical Symbols Glossary')}</span>
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {searchResult.symbols.map((sym) => (
+              {searchResult.symbols.map((sym, idx) => (
                 <div
                   key={sym.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2 ${getBalancedTwoColSpan(idx, searchResult.symbols.length)}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700">
@@ -718,10 +721,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               <span>{t('فرمول‌نامه مرجع (همراه با متغیرها، واحدها و دامنه اعتبار)', 'Core Formula Sheet (Variables, Units & Validity)')}</span>
             </h3>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {searchResult.formulas.map((fm) => (
+              {searchResult.formulas.map((fm, idx) => (
                 <div
                   key={fm.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2.5"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2.5 ${getBalancedLgTwoColSpan(idx, searchResult.formulas.length)}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
@@ -780,8 +783,8 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             <MathCivilModelingLab key={`civil-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {searchResult.labs.map((lab) => {
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-3.5">
+            {searchResult.labs.map((lab, idx) => {
               const labTargetMap: Record<
                 string,
                 | { kind: 'calc'; tab: MathCalculusLabTab }
@@ -819,7 +822,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               return (
                 <div
                   key={lab.id}
-                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
+                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${getBalancedMd2Lg3Span(idx, searchResult.labs.length)} ${
                     isSelected
                       ? 'border-[#173B59] dark:border-[#64B5FF] bg-white dark:bg-[#0E1D2B] shadow-sm'
                       : 'border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722]'
@@ -907,12 +910,12 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredBibliography.map((bib) => {
+            {filteredBibliography.map((bib, idx) => {
               const isFree = bib.accessType === 'Official Free / Open Access';
               return (
                 <div
                   key={bib.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
+                  className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2 ${getBalancedTwoColSpan(idx, filteredBibliography.length)}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white leading-snug" dir="ltr">

@@ -35,6 +35,10 @@ import type { LangMode } from './ChapterSandbox';
 import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
 import { getBidirectionalLinksForLesson } from '../data/chopra_tracking_matrix';
 import { TextbookMath, RichMathText } from './TextbookMath';
+import {
+  getBalancedLgTwoColSpan,
+  getBalancedTwoColSpan,
+} from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
 import { ViewportSection } from './ViewportSection';
 import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
@@ -566,7 +570,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
  cssOnly
  disabled={!nextNode}
  onClick={() => nextNode && onNavigateNode(nextNode)}
- className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391]"
+ className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF]"
  >
                   <span>{uiLang === 'fa' ? 'بعدی' : 'Next'}</span>
                   {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-white" /> : <ChevronRight className="w-3.5 h-3.5 text-white" />}
@@ -606,7 +610,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <button
  type="button"
  onClick={handleSaveNote}
- className="lg-btn-tinted min-h-[42px] px-4 py-2 rounded-full text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] cursor-pointer"
+ className="lg-btn-tinted min-h-[42px] px-4 py-2 rounded-full text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] cursor-pointer"
  >
               {uiLang === 'fa' ? 'ذخیره یادداشت' : 'Save Note'}
             </button>
@@ -897,7 +901,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             })()}
           </div>
         ) : (
-          <div className="space-y-3 max-w-[72ch]">
+          <div className="space-y-3">
             <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
               <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
@@ -928,7 +932,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               </button>
             )}
           </div>
-          <div className="space-y-3.5 text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9] max-w-[72ch]">
+          <div className="space-y-3.5 text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9]">
             {(langMode === 'en' ? lesson.conceptualExplanationEn : lesson.conceptualExplanationFa).map((para, i) => (
               <p key={i}><RichMathText text={para} /></p>
             ))}
@@ -963,7 +967,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {lesson.definitions.map((d, i) => (
-              <div key={i} className="rounded-xl bg-slate-50/80 dark:bg-[#0B1722]/90 p-4 space-y-1.5">
+              <div key={i} className={`rounded-xl bg-slate-50/80 dark:bg-[#0B1722]/90 p-4 space-y-1.5 ${getBalancedTwoColSpan(i, lesson.definitions.length)}`}>
                 <div className="text-sm font-bold text-teal-800 dark:text-teal-300">
                   <RichMathText text={langMode === 'en' ? d.termEn : d.termFa} />
                 </div>
@@ -994,7 +998,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             {lesson.formulas.map((f, i) => {
               const deep = ext?.formulaDetails?.find((fd) => fd.formulaIndex === i);
               return (
-                <div key={i} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-2.5">
+                <div key={i} className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-2.5 ${getBalancedLgTwoColSpan(i, lesson.formulas.length)}`}>
                   <div className="text-xs font-bold text-[#173B59] dark:text-white">
                     <RichMathText text={langMode === 'en' ? f.nameEn : f.nameFa} />
                   </div>
@@ -1211,7 +1215,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {/* Physical Interpretation (Block 14) & Method Comparison (Block 16) when provided */}
       {ext && (ext.physicalInterpretationFa || ext.methodComparisonFa) && (
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section className={`grid grid-cols-1 ${ext.physicalInterpretationFa && ext.methodComparisonFa ? 'md:grid-cols-2' : ''} gap-4`}>
           {ext.physicalInterpretationFa && (
             <div className="bg-white dark:bg-[#122333] border border-teal-200 dark:border-teal-900/50 rounded-2xl p-5 space-y-2">
               <h2 className="text-sm sm:text-base font-bold text-teal-800 dark:text-teal-300">
@@ -2236,8 +2240,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               {t('۲۱. واژه‌نامه دوزبانه تخصصی این فصل', '21. Bilingual Technical Glossary')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {ext.glossaryAdditions.map((g, gIdx) => (
-                <div key={gIdx} className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3 text-xs space-y-1">
+              {ext.glossaryAdditions.map((g, gIdx, glossaryArr) => (
+                <div key={gIdx} className={`rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3 text-xs space-y-1 ${getBalancedTwoColSpan(gIdx, glossaryArr.length)}`}>
                   <div className="flex items-center justify-between gap-2 font-bold text-teal-800 dark:text-teal-300">
                     <span>{langMode === 'en' ? g.termEn : `${g.termFa} (${g.termEn})`}</span>
                     {g.symbol && (
@@ -2266,10 +2270,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
           {resolvedBibliography.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
-              {resolvedBibliography.map((bib) => (
+              {resolvedBibliography.map((bib, bIdx) => (
                 <div
                   key={bib.id}
-                  className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3 text-[11px] space-y-1"
+                  className={`rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3 text-[11px] space-y-1 ${getBalancedTwoColSpan(bIdx, resolvedBibliography.length)}`}
                 >
                   <div className="font-bold text-[#173B59] dark:text-white">{bib.title}</div>
                   <div className="text-slate-600 dark:text-slate-300">
@@ -2354,7 +2358,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {crossLinks.map((lnk) => {
+              {crossLinks.map((lnk, lnkIdx) => {
                 const dirLabelFa =
                   lnk.direction === 'canonical_chopra'
                     ? 'مرجع جامع چوپرا (CE-700)'
@@ -2380,7 +2384,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
  onClick={() =>
  onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)
  }
- className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow] flex flex-col justify-between gap-2 ${
+ className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow] flex flex-col justify-between gap-2 ${getBalancedTwoColSpan(lnkIdx, crossLinks.length)} ${
  onNavigateCrossFacultyLesson
  ? 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
  : 'bg-white/70 dark:bg-[#122333]/70 border-[#647783]/22 dark:border-[#243B4E] cursor-default'
@@ -2455,7 +2459,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
  className={
  isCompleted
  ? 'bg-emerald-600 text-white'
- : 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391]'
+ : 'bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF]'
  }
  >
             <CheckCircle2 className="w-4 h-4 text-white" />

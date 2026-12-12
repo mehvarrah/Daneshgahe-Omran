@@ -28,6 +28,8 @@ import { HighwayVisualStudio } from './HighwayVisualStudio';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import {
+  getBalancedMd2Xl3Span,
+  getBalancedTwoColSpan,
   UniversityHubHeader,
   UniversityHubShell,
   UniversityTabBar,
@@ -732,10 +734,11 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                 const selected = quizAnswers[q.id];
                 const opts = langMode === 'en' ? q.optionsEn : q.optionsFa;
                 const isCorrect = selected === q.correctIndex;
+                const qSpan = getBalancedTwoColSpan(idx, FAC04_CORE_ORIENTATION.readinessQuestions.length);
                 return (
                   <div
                     key={q.id}
-                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-2.5"
+                    className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-2.5 ${qSpan}`}
                   >
                     <div className="text-xs font-semibold text-slate-900 dark:text-white leading-relaxed">
                       <span className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF] me-1.5">
@@ -743,7 +746,7 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                       </span>
                       <RichMathText text={langMode === 'en' ? q.qEn : q.qFa} />
                     </div>
-                    <div className="space-y-1.5">
+                    <div className={qSpan ? 'grid grid-cols-1 sm:grid-cols-2 gap-1.5' : 'space-y-1.5'}>
                       {opts.map((opt, optIdx) => {
                         const chosen = selected === optIdx;
                         let cls =
@@ -838,8 +841,8 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredRoadmap.map((mod) => {
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+            {filteredRoadmap.map((mod, idx) => {
               const isCompletedFlagship =
                 mod.status === 'stage1_active' ||
                 mod.status === 'stage2_active' ||
@@ -921,7 +924,7 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
               return (
                 <article
                   key={mod.order}
-                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
+                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${getBalancedMd2Xl3Span(idx, filteredRoadmap.length)} ${
                     isCompletedFlagship
                       ? 'border-teal-300 dark:border-teal-800 bg-teal-50/30 dark:bg-teal-950/15'
                       : 'border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722]'
@@ -1064,12 +1067,12 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {filteredGlossary.map((item) => {
+              {filteredGlossary.map((item, idx) => {
                 const catLabel = FAC04_GLOSSARY_CATEGORY_LABELS[item.category];
                 return (
                   <article
                     key={item.id}
-                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2"
+                    className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2 ${getBalancedTwoColSpan(idx, filteredGlossary.length)}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -1179,10 +1182,10 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
 
           {/* Bibliography Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredLibrary.map((entry) => (
+            {filteredLibrary.map((entry, idx) => (
               <article
                 key={entry.id}
-                className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
+                className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3 ${getBalancedTwoColSpan(idx, filteredLibrary.length)}`}
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">

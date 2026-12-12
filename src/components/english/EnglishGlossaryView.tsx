@@ -31,6 +31,7 @@ import {
   type GlossaryQuizEvaluation,
 } from '../../lib/english_glossary_engine';
 import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
+import { getBalancedLgTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishGlossaryViewProps {
   langMode: LangMode;
@@ -357,7 +358,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {filteredTerms.map((item) => {
+              {filteredTerms.map((item, termIdx) => {
                 const isSaved = favSet.has(item.id);
                 const ipa = accent === 'en-GB' ? item.ipaUk : item.ipaUs;
                 const domainMeta = CIVIL_DOMAIN_META[item.civilDomain];
@@ -366,7 +367,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                 return (
                   <article
                     key={item.id}
-                    className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                    className={`bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 ${getBalancedLgTwoColSpan(termIdx, filteredTerms.length)}`}
                   >
                     <div className="space-y-3">
                       {/* Header: Term, IPA, Audio, Save */}

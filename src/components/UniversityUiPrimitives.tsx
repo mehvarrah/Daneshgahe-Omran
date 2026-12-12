@@ -57,7 +57,7 @@ export const UniversityHubHeader: React.FC<UniversityHubHeaderProps> = ({
   sideSlot,
 }) => (
   <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 pb-5 border-b uni-divider">
-    <div className="space-y-2 min-w-0 max-w-3xl">
+    <div className={`space-y-2 min-w-0 flex-1 ${sideSlot || actions ? 'max-w-3xl' : ''}`}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 uni-kicker">
         {code && (
           <>
@@ -216,7 +216,7 @@ export const UniversityPageHeader: React.FC<UniversityPageHeaderProps> = ({
     )}
 
     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-      <div className="space-y-1.5 min-w-0 max-w-3xl">
+      <div className={`space-y-1.5 min-w-0 flex-1 ${actions ? 'max-w-3xl' : ''}`}>
         {kicker && <div className="uni-kicker">{kicker}</div>}
         <h1 className="uni-h1">{title}</h1>
         {description && <p className="uni-lead">{description}</p>}
@@ -232,3 +232,56 @@ export const UniversityPageHeader: React.FC<UniversityPageHeaderProps> = ({
   </section>
 );
 
+/**
+ * Balanced Grid Span Helpers:
+ * Prevent orphan trailing cards and half-empty grid rows in RTL/LTR multi-column grids.
+ */
+export function getBalancedTwoColSpan(index: number, total: number): string {
+  return total % 2 === 1 && index === total - 1 ? 'md:col-span-2' : '';
+}
+
+export function getBalancedLgTwoColSpan(index: number, total: number): string {
+  return total % 2 === 1 && index === total - 1 ? 'lg:col-span-2' : '';
+}
+
+/** For container `grid grid-cols-1 sm:grid-cols-6` (2-up at sm, 3-up at lg) */
+export function getBalancedSm2Lg3Span(index: number, total: number): string {
+  if (total <= 1) return 'sm:col-span-6 lg:col-span-6';
+  const smSpan = total % 2 === 1 && index === total - 1 ? 'sm:col-span-6' : 'sm:col-span-3';
+  const rem3 = total % 3;
+  let lgSpan = 'lg:col-span-2';
+  if (rem3 === 2 && index >= total - 2) {
+    lgSpan = 'lg:col-span-3';
+  } else if (rem3 === 1 && index >= total - 4) {
+    lgSpan = 'lg:col-span-3';
+  }
+  return `${smSpan} ${lgSpan}`;
+}
+
+/** For container `grid grid-cols-1 md:grid-cols-6` (2-up at md, 3-up at lg) */
+export function getBalancedMd2Lg3Span(index: number, total: number): string {
+  if (total <= 1) return 'md:col-span-6 lg:col-span-6';
+  const mdSpan = total % 2 === 1 && index === total - 1 ? 'md:col-span-6' : 'md:col-span-3';
+  const rem3 = total % 3;
+  let lgSpan = 'lg:col-span-2';
+  if (rem3 === 2 && index >= total - 2) {
+    lgSpan = 'lg:col-span-3';
+  } else if (rem3 === 1 && index >= total - 4) {
+    lgSpan = 'lg:col-span-3';
+  }
+  return `${mdSpan} ${lgSpan}`;
+}
+
+/** For container `grid grid-cols-1 md:grid-cols-6` (2-up at md, 3-up at xl) */
+export function getBalancedMd2Xl3Span(index: number, total: number): string {
+  if (total <= 1) return 'md:col-span-6 xl:col-span-6';
+  const mdSpan = total % 2 === 1 && index === total - 1 ? 'md:col-span-6' : 'md:col-span-3';
+  const rem3 = total % 3;
+  let xlSpan = 'xl:col-span-2';
+  if (rem3 === 2 && index >= total - 2) {
+    xlSpan = 'xl:col-span-3';
+  } else if (rem3 === 1 && index >= total - 4) {
+    xlSpan = 'xl:col-span-3';
+  }
+  return `${mdSpan} ${xlSpan}`;
+}

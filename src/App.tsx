@@ -1537,7 +1537,7 @@ export default function App() {
                             size="md"
                             material="tinted"
                             onClick={() => openChapter(ch.id)}
-                            className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shrink-0"
+                            className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shrink-0"
                           >
                             {t('باز کردن آزمایشگاه و ماژول‌ها', 'Open Chapter Studio')}
                           </UniversityGlassButton>
@@ -1694,7 +1694,7 @@ export default function App() {
                           size="sm"
                           material="tinted"
                           onClick={() => openChapter(nextChapter.id)}
-                          className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                          className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
                         >
                           <span>{uiLang === 'fa' ? 'فصل بعدی' : 'Next Chapter'}</span>
                           {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-current" /> : <ChevronRight className="w-3.5 h-3.5 text-current" />}
@@ -2025,7 +2025,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => openMoviePlayer(currentChapter.id, movie, idx, targetScene, targetSubTab)}
-                                className="lg-btn-tinted px-4 py-2 rounded-full text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                className="lg-btn-tinted px-4 py-2 rounded-full text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                               >
                                 <Play className="w-3.5 h-3.5" />
                                 <span>
@@ -2253,7 +2253,7 @@ export default function App() {
                     size="md"
                     material="tinted"
                     onClick={() => openAssignments('finalexam')}
-                    className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                    className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
                   >
                     {t('آزمون از فرمول‌های ضمائم ←', 'Test Yourself on Appendices →')}
                   </UniversityGlassButton>
@@ -2373,7 +2373,7 @@ export default function App() {
                     size="md"
                     material="tinted"
                     onClick={() => openCalculatorsTo('frame_2d')}
-                    className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                    className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
                   >
                     {t('تحلیلگر قاب دوبعدی (FEM)', '2D Frame FEA Analyzer')}
                   </UniversityGlassButton>
@@ -2446,7 +2446,7 @@ export default function App() {
                       size="md"
                       material="tinted"
                       onClick={handleExportProgress}
-                      className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                      className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
                     >
                       <Download className="w-3.5 h-3.5 text-current" />
                       <span>{uiLang === 'fa' ? 'دانلود پشتیبان JSON' : 'Export JSON'}</span>
@@ -2495,7 +2495,7 @@ export default function App() {
                       size="md"
                       material="tinted"
                       onClick={openChaptersOverview}
-                      className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold mx-auto"
+                      className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold mx-auto"
                     >
                       {t('مشاهده کل فصول', 'Browse All Chapters')}
                     </UniversityGlassButton>
@@ -2601,7 +2601,7 @@ export default function App() {
             onClick={openHome}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'home' && !isMobileNavOpen
-                ? 'bg-[#173B59]/10 text-[#173B59] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -2614,7 +2614,7 @@ export default function App() {
             onClick={() => openFaculties(null)}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               (activeView === 'faculties' || activeView === 'chapter' || activeView === 'chapters') && !isMobileNavOpen
-                ? 'bg-[#173B59]/10 text-[#173B59] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -2627,7 +2627,7 @@ export default function App() {
             onClick={openCalculators}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'calculators' && !isMobileNavOpen
-                ? 'bg-[#173B59]/10 text-[#173B59] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -2641,7 +2641,7 @@ export default function App() {
             aria-expanded={isMobileNavOpen}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               isMobileNavOpen || ['animations', 'civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView)
-                ? 'bg-[#173B59]/10 text-[#173B59] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >

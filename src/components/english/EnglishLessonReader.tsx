@@ -33,6 +33,7 @@ import {
 } from '../../lib/english_exercise_engine';
 import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
 import { EnglishExerciseRunner } from './EnglishExerciseRunner';
+import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishLessonReaderProps {
   lesson: EnglishLesson;
@@ -414,13 +415,13 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {keyWords.map((kw) => {
+              {keyWords.map((kw, kwIdx) => {
                 const isSaved = favoriteTermIds.includes(kw.id);
                 const ipa = accent === 'en-GB' ? kw.ipaUk : kw.ipaUs;
                 return (
                   <div
                     key={kw.id}
-                    className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D1C29] p-4 space-y-2"
+                    className={`rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D1C29] p-4 space-y-2 ${getBalancedTwoColSpan(kwIdx, keyWords.length)}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div dir="ltr" className="text-left">

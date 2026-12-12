@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, Link2, Play, Search } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
 import { FAC13_SKILL_TREE } from '../../data/fac13_placement_and_skills';
 import type { EnglishTrackId } from '../../data/fac13_english_types';
+import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishSkillTreeViewProps {
   langMode: LangMode;
@@ -97,7 +98,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredNodes.map((node) => {
+          {filteredNodes.map((node, idx) => {
             const isCompleted = completedSet.has(node.id);
             const isRecommended = recommendedNodeId === node.id;
             const firstLessonId = node.lessonIds[0];
@@ -106,7 +107,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
             return (
               <article
                 key={node.id}
-                className={`bg-white dark:bg-[#122333] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
+                className={`bg-white dark:bg-[#122333] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${getBalancedTwoColSpan(idx, filteredNodes.length)} ${
                   isRecommended
                     ? 'border-[#007AFF] dark:border-[#64B5FF]'
                     : 'border-slate-200/80 dark:border-slate-800'

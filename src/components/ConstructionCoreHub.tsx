@@ -99,6 +99,8 @@ const ConstructionAnalyticsStudio = lazy(() =>
 );
 import type { LangMode } from './ChapterSandbox';
 import {
+  getBalancedSm2Lg3Span,
+  getBalancedTwoColSpan,
   UniversityHubHeader,
   UniversityHubShell,
   UniversityTabBar,
@@ -600,13 +602,13 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                 <span>{t('آزمایشگاه‌های محاسباتی فعال مدیریت ساخت (۵ مد تعاملی)', 'Active Construction Calculators (5 Interactive Modes)')}</span>
               </h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {TOOL26_MODES.map((item) => (
+            <div className="grid grid-cols-1 sm:grid-cols-6 gap-3">
+              {TOOL26_MODES.map((item, idx) => (
                 <button
  key={item.mode}
  type="button"
  onClick={() => onOpenCalculatorMode(item.mode)}
- className="text-start rounded-xl border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#007AFF]/65 dark:hover:border-[#007AFF]/65 bg-white dark:bg-[#0B1722] p-3.5 flex flex-col justify-between gap-2.5 transition-colors cursor-pointer"
+ className={`text-start rounded-xl border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#007AFF]/65 dark:hover:border-[#007AFF]/65 bg-white dark:bg-[#0B1722] p-3.5 flex flex-col justify-between gap-2.5 transition-colors cursor-pointer ${getBalancedSm2Lg3Span(idx, TOOL26_MODES.length)}`}
  >
                   <div className="space-y-1">
                     <div className="text-sm font-bold text-[#173B59] dark:text-white">
@@ -703,7 +705,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
 
           {/* Course Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredModules.map((mod) => {
+            {filteredModules.map((mod, idx) => {
               const hasActiveLesson = Boolean(mod.existingLessonId && lessonsMap[mod.existingLessonId]);
               const isCompleted = Boolean(
                 mod.existingLessonId && snapshot.completedLessonIds.includes(mod.existingLessonId)
@@ -716,7 +718,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
               return (
                 <div
                   key={mod.code}
-                  className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3.5"
+                  className={`rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3.5 ${getBalancedTwoColSpan(idx, filteredModules.length)}`}
                 >
                   <div className="space-y-2">
                     {/* Unboxed Quiet Metadata Row */}
@@ -1082,14 +1084,14 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {FAC10_WORKSHOPS.map((ws) => {
+              {FAC10_WORKSHOPS.map((ws, idx) => {
                 const isDone = snapshot.completedWorkshopIds.includes(ws.id);
                 const wsKey = ws.id as WorkshopLabKey;
                 const isOpen = activeLabKey === wsKey;
                 return (
                   <div
                     key={ws.id}
-                    className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
+                    className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${getBalancedTwoColSpan(idx, FAC10_WORKSHOPS.length)} ${
                       isOpen
                         ? 'border-[#173B59] dark:border-[#007AFF] bg-[#F2F8FF]/60 dark:bg-[#182633]'
                         : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722]'

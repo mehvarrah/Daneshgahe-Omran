@@ -9,6 +9,7 @@ import type {
   BibliographyCategory,
   BibliographyTier,
 } from '../../data/fac13_english_types';
+import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishBibliographyViewProps {
   langMode: LangMode;
@@ -132,10 +133,10 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
 
       {/* Reference List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map((item) => (
+        {filtered.map((item, idx) => (
           <article
             key={item.id}
-            className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-3.5"
+            className={`bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-3.5 ${getBalancedTwoColSpan(idx, filtered.length)}`}
           >
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
