@@ -6,7 +6,11 @@ import React, {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react';
-import { detectLiquidGlassWebGLEligibility } from '../../lib/liquid_glass_policy';
+import {
+  acquireWebGLGlassSlot,
+  detectLiquidGlassWebGLEligibility,
+  releaseWebGLGlassSlot,
+} from '../../lib/liquid_glass_policy';
 import type { GlassButtonSize } from '../liquid-glass/glass-button';
 
 // Lazy-load verbatim MIT GlassButton (bilalgursen/liquid-glass) only on capable GPU clients
@@ -70,10 +74,17 @@ export const UniversityGlassButton: React.FC<UniversityGlassButtonProps> = ({
   const [useWebGL, setUseWebGL] = useState(false);
 
   useEffect(() => {
-    if (cssOnly) return;
-    if (detectLiquidGlassWebGLEligibility()) {
-      setUseWebGL(true);
+    if (cssOnly) {
+      setUseWebGL(false);
+      return;
     }
+    if (!detectLiquidGlassWebGLEligibility()) return;
+    if (!acquireWebGLGlassSlot()) return;
+    setUseWebGL(true);
+    return () => {
+      releaseWebGLGlassSlot();
+      setUseWebGL(false);
+    };
   }, [cssOnly]);
 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full';

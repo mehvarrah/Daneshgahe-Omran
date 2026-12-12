@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { shouldEnableWebGLGlass } from './liquid_glass_policy';
+import {
+  MAX_CONCURRENT_WEBGL_GLASS_SURFACES,
+  createWebGLGlassBudget,
+  shouldEnableWebGLGlass,
+} from './liquid_glass_policy';
 
 const ROOT = process.cwd();
 
@@ -122,4 +126,32 @@ test('Phase 8 Unified Architecture: lazy university-glass wrappers exist, no eag
   assert.doesNotMatch(homeSrc, /#0A6CFF/i, 'UniversityHomeView must not use clashing neon blue');
   assert.doesNotMatch(cssSrc, /#0A6CFF/i, 'src/index.css must not use clashing neon blue');
 });
+
+test('Performance Guard: WebGL glass budget caps concurrent GPU surfaces and KaTeX uses HTML-only output', () => {
+  assert.equal(MAX_CONCURRENT_WEBGL_GLASS_SURFACES, 6);
+  const budget = createWebGLGlassBudget(MAX_CONCURRENT_WEBGL_GLASS_SURFACES);
+
+  for (let i = 0; i < MAX_CONCURRENT_WEBGL_GLASS_SURFACES; i++) {
+    assert.equal(budget.acquire(), true, `Slot ${i + 1} should be granted`);
+  }
+  assert.equal(budget.activeCount(), MAX_CONCURRENT_WEBGL_GLASS_SURFACES);
+  assert.equal(budget.acquire(), false, 'Acquiring beyond max concurrent WebGL glass slots must be denied');
+
+  budget.release();
+  assert.equal(budget.activeCount(), MAX_CONCURRENT_WEBGL_GLASS_SURFACES - 1);
+  assert.equal(budget.acquire(), true, 'Releasing a slot must allow a subsequent surface to acquire');
+
+  budget.reset();
+  assert.equal(budget.activeCount(), 0);
+  budget.release();
+  assert.equal(budget.activeCount(), 0, 'Releasing at zero must not go negative');
+
+  const textbookMathSrc = fs.readFileSync(path.join(ROOT, 'src/components/TextbookMath.tsx'), 'utf8');
+  assert.match(
+    textbookMathSrc,
+    /output:\s*['"]html['"]/,
+    'TextbookMath must render KaTeX with output: "html" to prevent redundant MathML DOM bloat'
+  );
+});
+
 

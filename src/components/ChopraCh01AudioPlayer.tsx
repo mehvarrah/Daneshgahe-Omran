@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -20,6 +20,7 @@ import {
   CHOPRA_CH02_AUDIO_EPISODE,
   CHOPRA_CH03_AUDIO_EPISODE,
   CHOPRA_CH04_AUDIO_EPISODE,
+  CHOPRA_CH05_AUDIO_EPISODE,
   clampAudioTime,
   computeProgressRatio,
   formatAudioTime,
@@ -30,6 +31,7 @@ import {
   type ChopraAudioChapter,
   type ChopraAudioEpisode,
 } from '../lib/chopra_ch01_audio';
+import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../lib/liquid_glass_policy';
 import { RichMathText } from './TextbookMath';
 import { UniversityGlassButton, UniversityGlassSlider, notifyGlassToast } from './university-glass';
 
@@ -48,24 +50,18 @@ const WAVEFORM_BARS = generateWaveformBars(68);
 const EQUALIZER_BAR_COUNT = 5;
 
 function useDocumentDarkMode(explicit?: boolean): boolean {
-  const [detected, setDetected] = useState<boolean>(
-    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  );
+  const [detected, setDetected] = useState<boolean>(() => readDocumentDarkMode());
 
   useEffect(() => {
-    if (explicit !== undefined || typeof document === 'undefined') return;
-    const html = document.documentElement;
-    const sync = () => setDetected(html.classList.contains('dark'));
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(html, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
+    if (explicit !== undefined) return;
+    setDetected(readDocumentDarkMode());
+    return subscribeDocumentDarkMode(setDetected);
   }, [explicit]);
 
   return explicit !== undefined ? explicit : detected;
 }
 
-export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> = ({
+export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> = memo(({
   episode,
   isDark: explicitDark,
   isFa,
@@ -454,7 +450,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             {/* Chapter label pill */}
             <div
               dir="ltr"
-              className="absolute top-2 left-2 rounded-full bg-white/18 backdrop-blur-md border border-white/25 px-2 py-0.5 text-[9px] font-bold tracking-wider text-white"
+              className="absolute top-2 left-2 rounded-full bg-[#0F273B]/70 border border-white/25 px-2 py-0.5 text-[9px] font-bold tracking-wider text-white"
             >
               {episode.chapterBadge}
             </div>
@@ -462,7 +458,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             {/* Live 5-bar frosted acoustic equalizer */}
             <div
               aria-hidden="true"
-              className="absolute bottom-2 right-2 flex items-end gap-[2.5px] h-5 px-1.5 py-1 rounded-lg bg-[#0F273B]/45 backdrop-blur-md border border-white/20"
+              className="absolute bottom-2 right-2 flex items-end gap-[2.5px] h-5 px-1.5 py-1 rounded-lg bg-[#0F273B]/75 border border-white/20"
             >
               {Array.from({ length: EQUALIZER_BAR_COUNT }, (_, idx) => (
                 <span
@@ -562,7 +558,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         {/* Interactive Scrubbable Liquid Glass Waveform Timeline (LTR timeline geometry) */}
         <div
           dir="ltr"
-          className="rounded-2xl bg-white/55 dark:bg-white/[0.045] backdrop-blur-xl border border-white/75 dark:border-white/12 px-3.5 sm:px-4 pt-4 pb-3 space-y-2.5 shadow-inner"
+          className="rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-white/80 dark:border-white/12 px-3.5 sm:px-4 pt-4 pb-3 space-y-2.5 shadow-inner"
         >
           <div
             ref={scrubberRef}
@@ -917,7 +913,8 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
       </div>
     </div>
   );
-};
+});
+ChopraChapterAudioPlayer.displayName = 'ChopraChapterAudioPlayer';
 
 export const ChopraCh01AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
   <ChopraChapterAudioPlayer episode={CHOPRA_CH01_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
@@ -933,4 +930,8 @@ export const ChopraCh03AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ is
 
 export const ChopraCh04AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
   <ChopraChapterAudioPlayer episode={CHOPRA_CH04_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+);
+
+export const ChopraCh05AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
+  <ChopraChapterAudioPlayer episode={CHOPRA_CH05_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );

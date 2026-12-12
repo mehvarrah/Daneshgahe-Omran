@@ -1,6 +1,10 @@
 import React, { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { detectLiquidGlassWebGLEligibility } from '../../lib/liquid_glass_policy';
+import {
+  acquireWebGLGlassSlot,
+  detectLiquidGlassWebGLEligibility,
+  releaseWebGLGlassSlot,
+} from '../../lib/liquid_glass_policy';
 
 const LazyWebGLDropdownParts = lazy(() =>
   import('../liquid-glass/glass-dropdown-menu').then((m) => ({
@@ -98,10 +102,17 @@ export const UniversityGlassDropdown: React.FC<UniversityGlassDropdownProps> = (
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (cssOnly) return;
-    if (detectLiquidGlassWebGLEligibility()) {
-      setUseWebGL(true);
+    if (cssOnly) {
+      setUseWebGL(false);
+      return;
     }
+    if (!detectLiquidGlassWebGLEligibility()) return;
+    if (!acquireWebGLGlassSlot()) return;
+    setUseWebGL(true);
+    return () => {
+      releaseWebGLGlassSlot();
+      setUseWebGL(false);
+    };
   }, [cssOnly]);
 
   useEffect(() => {

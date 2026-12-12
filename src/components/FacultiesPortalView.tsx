@@ -381,36 +381,95 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
     [activeFaculty, activeFacultyLessons]
   );
 
-  const handleSelectCurriculumNode = (node: FacultyCurriculumNode) => {
-    if (!activeFaculty) return;
-    if (node.kind === 'english_studio') {
-      openFac13Tab(node.englishTab || 'general_lessons', node.englishLessonId);
-      setFac13ActiveNodeKey(node.key);
-      return;
+  const handleSelectCurriculumNode = useCallback(
+    (node: FacultyCurriculumNode) => {
+      if (!activeFaculty) return;
+      if (node.kind === 'english_studio') {
+        openFac13Tab(node.englishTab || 'general_lessons', node.englishLessonId);
+        setFac13ActiveNodeKey(node.key);
+        return;
+      }
+      if (node.kind === 'lesson') {
+        onSelectFaculty(activeFaculty.id, node.targetId);
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+      if (node.kind === 'chapter') {
+        if (onOpenChapter) {
+          onOpenChapter(node.targetId);
+        } else {
+          onNavigateAsset({ kind: 'chapter', chapterId: node.targetId });
+        }
+        return;
+      }
+      if (node.kind === 'advanced') {
+        if (onOpenAdvancedTopic) {
+          onOpenAdvancedTopic(node.targetId);
+        } else {
+          onNavigateAsset({ kind: 'advanced', topicId: node.targetId });
+        }
+      }
+    },
+    [activeFaculty, openFac13Tab, onSelectFaculty, onOpenChapter, onOpenAdvancedTopic, onNavigateAsset]
+  );
+
+  const handleOpenMobileOutline = useCallback(() => {
+    setMobileOutlineOpen(true);
+  }, []);
+
+  const activeFacultyId = activeFaculty?.id ?? null;
+
+  const handleBackToActiveFaculty = useCallback(() => {
+    if (activeFacultyId) {
+      onSelectFaculty(activeFacultyId, null);
     }
-    if (node.kind === 'lesson') {
-      onSelectFaculty(activeFaculty.id, node.targetId);
+  }, [activeFacultyId, onSelectFaculty]);
+
+  const handleNavigateCrossFacultyLesson = useCallback(
+    (targetFacultyId: string, targetLessonId: string) => {
+      onSelectFaculty(targetFacultyId, targetLessonId);
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      return;
-    }
-    if (node.kind === 'chapter') {
-      if (onOpenChapter) {
-        onOpenChapter(node.targetId);
-      } else {
-        onNavigateAsset({ kind: 'chapter', chapterId: node.targetId });
-      }
-      return;
-    }
-    if (node.kind === 'advanced') {
-      if (onOpenAdvancedTopic) {
-        onOpenAdvancedTopic(node.targetId);
-      } else {
-        onNavigateAsset({ kind: 'advanced', topicId: node.targetId });
-      }
-    }
-  };
+    },
+    [onSelectFaculty]
+  );
+
+  const handleOpenLessonCalculator = useCallback(
+    (
+      calcId: Extract<FacultyAssetTarget, { kind: 'calculator' }>['calcId'],
+      staticsMode?: any,
+      structuralMode?: any,
+      geotechMode?: any,
+      highwayMode?: any,
+      concreteMode?: any,
+      steelMode?: any,
+      seismicMode?: any,
+      waterMode?: any,
+      surveyingMode?: any,
+      constructionMode?: any,
+      specialMode?: any
+    ) => {
+      onNavigateAsset({
+        kind: 'calculator',
+        calcId,
+        staticsMode,
+        structuralMode,
+        geotechMode,
+        highwayMode,
+        concreteMode,
+        steelMode,
+        seismicMode,
+        waterMode,
+        surveyingMode,
+        constructionMode,
+        specialMode,
+      });
+    },
+    [onNavigateAsset]
+  );
 
   // =========================================================================
   // WORKSPACE FOR ONE FACULTY (Lesson OR Overview + Persistent Curriculum Sidebar)
@@ -480,18 +539,11 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               prevNode={prevNode}
               nextNode={nextNode}
               onNavigateNode={handleSelectCurriculumNode}
-              onOpenMobileOutline={() => setMobileOutlineOpen(true)}
-              onBackToFaculty={() => onSelectFaculty(activeFaculty.id, null)}
-              onNavigateCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
-                onSelectFaculty(targetFacultyId, targetLessonId);
-                if (typeof window !== 'undefined') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-              }}
+              onOpenMobileOutline={handleOpenMobileOutline}
+              onBackToFaculty={handleBackToActiveFaculty}
+              onNavigateCrossFacultyLesson={handleNavigateCrossFacultyLesson}
               allLessonsMeta={allCachedLessons}
-              onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode) =>
-                onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode })
-              }
+              onOpenCalculator={handleOpenLessonCalculator}
             />
           </Suspense>
         </div>

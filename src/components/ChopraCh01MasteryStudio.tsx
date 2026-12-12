@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Camera,
@@ -46,6 +46,7 @@ import {
 import { ChopraCh01TimeCharts, ElCentroSparkline } from './ChopraCh01TimeCharts';
 import { ChopraCh01PushoverWidget } from './ChopraCh01PushoverWidget';
 import { ChopraCh01AudioPlayer } from './ChopraCh01AudioPlayer';
+import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../lib/liquid_glass_policy';
 
 // Vite-bundled bespoke high-resolution studio illustrations generated specifically for Chopra Ch. 1
 export const CH01_BESPOKE_PLATES = [
@@ -233,21 +234,10 @@ const EPISODE_ACCENT_STYLES: Record<
   },
 };
 
-export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = ({ langMode }) => {
+export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = memo(({ langMode }) => {
   const isFa = langMode !== 'en';
-  const [isDark, setIsDark] = useState<boolean>(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
-  );
-
-  // Sync light/dark theme dynamically so all 2D canvases match the university shell
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const sync = () => setIsDark(document.documentElement.classList.contains('dark'));
-    sync();
-    const obs = new MutationObserver(sync);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
+  // Keep theme in a ref so Light/Dark toggle repaints the canvas directly with ZERO studio React re-render
+  const isDarkRef = useRef<boolean>(readDocumentDarkMode());
 
   const reducedMotion = useMemo(
     () =>
@@ -321,6 +311,10 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
   const trRatioRef = useRef<HTMLElement | null>(null);
   const exBadgeRef = useRef<HTMLDivElement | null>(null);
 
+  // Cached stage viewport dimensions updated solely by ResizeObserver (zero 60fps forced layout)
+  const stageSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+  const lastHudUpdateRef = useRef<number>(0);
+
   // Latest render config mirror for RAF loop
   const liveCfgRef = useRef({
     sim,
@@ -331,7 +325,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
     zoom,
     units,
     playing,
-    isDark,
+    isDark: isDarkRef.current,
     isFa,
     soundEnabled,
     flags,
@@ -345,7 +339,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
     zoom,
     units,
     playing,
-    isDark,
+    isDark: isDarkRef.current,
     isFa,
     soundEnabled,
     flags,
@@ -482,16 +476,22 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
   }, []);
 
   // Paint one crisp frame of the live SDOF stage canvas + HUD + chart cursors
-  const drawStageFrame = useCallback(() => {
+  const drawStageFrame = useCallback((forceHud = false) => {
     const cv = stageCanvasRef.current;
     const wrap = stageWrapRef.current;
     if (!cv || !wrap) return;
-    const rect = wrap.getBoundingClientRect();
-    if (rect.width < 20 || rect.height < 20) return;
+
+    let SW = stageSizeRef.current.w;
+    let SH = stageSizeRef.current.h;
+    if (SW < 20 || SH < 20) {
+      const rect = wrap.getBoundingClientRect();
+      SW = rect.width;
+      SH = rect.height;
+      stageSizeRef.current = { w: SW, h: SH };
+    }
+    if (SW < 20 || SH < 20) return;
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const SW = rect.width;
-    const SH = rect.height;
     const targetW = Math.round(SW * dpr);
     const targetH = Math.round(SH * dpr);
     if (cv.width !== targetW || cv.height !== targetH) {
@@ -912,12 +912,16 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
     }
     prevTRef.current = curT;
 
-    // Update live HUD DOM spans directly (0 React re-renders)
-    if (hudTRef.current) hudTRef.current.textContent = curT.toFixed(2);
-    if (hudURef.current) hudURef.current.textContent = convertDisp(cur.u, cfg.units).toFixed(2);
-    if (hudARef.current) hudARef.current.textContent = (cur.ag / GRAVITY_IN_S2).toFixed(3);
-    if (trTRef.current) trTRef.current.textContent = curT.toFixed(2);
-    if (trRatioRef.current) trRatioRef.current.textContent = (curT / cfg.Tn).toFixed(2);
+    // Update live HUD DOM spans directly (0 React re-renders, throttled to ~15Hz while playing)
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : 0;
+    if (forceHud || !cfg.playing || nowMs - lastHudUpdateRef.current >= 66) {
+      lastHudUpdateRef.current = nowMs;
+      if (hudTRef.current) hudTRef.current.textContent = curT.toFixed(2);
+      if (hudURef.current) hudURef.current.textContent = convertDisp(cur.u, cfg.units).toFixed(2);
+      if (hudARef.current) hudARef.current.textContent = (cur.ag / GRAVITY_IN_S2).toFixed(3);
+      if (trTRef.current) trTRef.current.textContent = curT.toFixed(2);
+      if (trRatioRef.current) trRatioRef.current.textContent = (curT / cfg.Tn).toFixed(2);
+    }
 
     // Sync time-chart cursors
     cursorDrawersRef.current.forEach((fn) => fn());
@@ -933,6 +937,17 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
     }
   }, [reducedMotion]);
 
+  // Repaint stage immediately when global Light/Dark mode toggles (zero React re-render)
+  useEffect(() => {
+    const applyDark = (dark: boolean) => {
+      isDarkRef.current = dark;
+      liveCfgRef.current.isDark = dark;
+      drawStageFrame(true);
+    };
+    applyDark(readDocumentDarkMode());
+    return subscribeDocumentDarkMode(applyDark);
+  }, [drawStageFrame]);
+
   // Pause animation automatically when stage is off-screen or tab is hidden
   useEffect(() => {
     const el = stageWrapRef.current;
@@ -947,15 +962,23 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
     return () => io.disconnect();
   }, []);
 
-  // Re-draw on resize or any static configuration change
+  // Re-draw on resize or any static configuration change (update cached stage size only on resize)
   useEffect(() => {
-    drawStageFrame();
+    drawStageFrame(true);
     const wrap = stageWrapRef.current;
     if (!wrap || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => drawStageFrame());
+    const ro = new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect;
+      if (cr && cr.width >= 20 && cr.height >= 20) {
+        stageSizeRef.current = { w: cr.width, h: cr.height };
+      } else {
+        stageSizeRef.current = { w: wrap.clientWidth, h: wrap.clientHeight };
+      }
+      drawStageFrame(true);
+    });
     ro.observe(wrap);
     return () => ro.disconnect();
-  }, [drawStageFrame, sim, isDark, units, exag, zoom, flags]);
+  }, [drawStageFrame, sim, units, exag, zoom, flags]);
 
   // Main animation loop — runs only while playing
   useEffect(() => {
@@ -1242,7 +1265,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
   const handleScrubTime = useCallback(
     (tSec: number) => {
       timeRef.current = tSec;
-      drawStageFrame();
+      drawStageFrame(true);
     },
     [drawStageFrame]
   );
@@ -1422,7 +1445,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
 
       {/* 1.5. Liquid Glass Deep-Dive Audio Podcast Player */}
       <div ref={audioSecRef} className="scroll-mt-24">
-        <ChopraCh01AudioPlayer isDark={isDark} isFa={isFa} />
+        <ChopraCh01AudioPlayer isFa={isFa} />
       </div>
 
       {/* 2. Live Lab Section */}
@@ -1495,7 +1518,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
               <div className="absolute top-3 end-3 z-10 flex flex-col gap-1.5 pointer-events-none">
                 <div
                   dir="ltr"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 backdrop-blur-md shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/75 dark:border-white/15 bg-white/92 dark:bg-[#0B1524]/92 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 shadow-xs"
                 >
                   <span className="text-slate-500 dark:text-slate-400">t =</span>
                   <strong ref={hudTRef} className="text-[#0066D6] dark:text-[#64B5FF]">
@@ -1505,7 +1528,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 </div>
                 <div
                   dir="ltr"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 backdrop-blur-md shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/75 dark:border-white/15 bg-white/92 dark:bg-[#0B1524]/92 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 shadow-xs"
                 >
                   <span className="text-slate-500 dark:text-slate-400">u =</span>
                   <strong ref={hudURef} className="text-[#0066D6] dark:text-[#64B5FF]">
@@ -1515,7 +1538,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 </div>
                 <div
                   dir="ltr"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 backdrop-blur-md shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/75 dark:border-white/15 bg-white/92 dark:bg-[#0B1524]/92 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 shadow-xs"
                 >
                   <span className="text-slate-500 dark:text-slate-400">üg =</span>
                   <strong ref={hudARef} className="text-rose-600 dark:text-rose-400">
@@ -1527,13 +1550,13 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
 
               {/* Bottom Stage Info Bar */}
               <div className="absolute bottom-2.5 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                <div className="rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-semibold text-[#0F273B] dark:text-slate-100 backdrop-blur-md">
+                <div className="rounded-xl border border-slate-300/75 dark:border-white/15 bg-white/92 dark:bg-[#0B1524]/92 px-2.5 py-1 text-[11px] font-semibold text-[#0F273B] dark:text-slate-100">
                   {scenarioLabel}
                 </div>
                 <div
                   ref={exBadgeRef}
                   dir="ltr"
-                  className="rounded-xl border border-[#007AFF]/35 dark:border-[#64B5FF]/35 bg-[#007AFF]/12 dark:bg-[#0A84FF]/20 px-2.5 py-1 text-[10.5px] font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF] backdrop-blur-md"
+                  className="rounded-xl border border-[#007AFF]/35 dark:border-[#64B5FF]/35 bg-[#E8F3FF]/95 dark:bg-[#0B2340]/92 px-2.5 py-1 text-[10.5px] font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]"
                 >
                   ×{exag} · {isFa ? 'مقیاس نمایشی' : 'visual scale'}
                 </div>
@@ -1623,7 +1646,6 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
             <ChopraCh01TimeCharts
               sim={sim}
               units={units}
-              isDark={isDark}
               isFa={isFa}
               timeRef={timeRef}
               registerCursorDrawer={registerCursorDrawer}
@@ -2223,7 +2245,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
       </div>
 
       {/* 3. Ten Interactive Chapter 1 Educational Episodes (E01–E10) */}
-      <div ref={conceptsSecRef} className="space-y-4 scroll-mt-24 pt-2">
+      <div ref={conceptsSecRef} className="cv-auto space-y-4 scroll-mt-24 pt-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
@@ -2313,7 +2335,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
       </div>
 
       {/* 4. Interactive Elastoplastic Pushover & Hysteresis Widget (§1.3) */}
-      <div ref={pushoverSecRef} className="space-y-3 scroll-mt-24 pt-2">
+      <div ref={pushoverSecRef} className="cv-auto space-y-3 scroll-mt-24 pt-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
@@ -2336,11 +2358,11 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
           </span>
         </div>
 
-        <ChopraCh01PushoverWidget isDark={isDark} isFa={isFa} />
+        <ChopraCh01PushoverWidget isFa={isFa} />
       </div>
 
       {/* 5. Verified Chopra 4e Parameters, El Centro Sparkline & Numerical QC */}
-      <div ref={dataSecRef} className="space-y-3 scroll-mt-24 pt-2">
+      <div ref={dataSecRef} className="cv-auto space-y-3 scroll-mt-24 pt-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
@@ -2427,7 +2449,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
               <span className="w-2 h-2 rounded-xs bg-rose-600 dark:bg-rose-400" />
               <span>{isFa ? 'شتاب‌نگاشت واقعی El Centro 1940 NS' : 'Authentic El Centro 1940 NS'}</span>
             </h4>
-            <ElCentroSparkline isDark={isDark} />
+            <ElCentroSparkline />
             <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1">
                 <span className="font-semibold">{isFa ? 'شتاب بیشینه (PGA)' : 'Peak Ground Accel.'}</span>
@@ -2490,7 +2512,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
       </div>
 
       {/* 6. Bespoke Chapter 1 Studio Plates (Liquid Glass Visual Gallery) */}
-      <div ref={platesSecRef} className="space-y-3 scroll-mt-24 pt-2">
+      <div ref={platesSecRef} className="cv-auto space-y-3 scroll-mt-24 pt-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
@@ -2519,7 +2541,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 />
                 <span
                   dir="ltr"
-                  className="absolute top-2.5 start-2.5 rounded-full border border-white/30 bg-[#0F273B]/75 px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white backdrop-blur-md"
+                  className="absolute top-2.5 start-2.5 rounded-full border border-white/30 bg-[#0F273B]/85 px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white"
                 >
                   {plate.secTag}
                 </span>
@@ -2527,7 +2549,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                   type="button"
                   onClick={() => setZoomPlateId(plate.id)}
                   aria-label={isFa ? `بزرگ‌نمایی ${plate.titleFa}` : `Zoom ${plate.titleEn}`}
-                  className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-full border border-white/35 bg-[#0F273B]/75 hover:bg-[#007AFF] px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md transition-colors duration-150 cursor-pointer"
+                  className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-full border border-white/35 bg-[#0F273B]/85 hover:bg-[#007AFF] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors duration-150 cursor-pointer"
                 >
                   <Expand className="w-3.5 h-3.5" />
                   <span>{isFa ? 'بزرگ‌نمایی' : 'Expand'}</span>
@@ -2593,4 +2615,4 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
       )}
     </section>
   );
-};
+});

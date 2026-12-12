@@ -7,7 +7,11 @@ import React, {
   type ReactNode,
 } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
-import { detectLiquidGlassWebGLEligibility } from '../../lib/liquid_glass_policy';
+import {
+  acquireWebGLGlassSlot,
+  detectLiquidGlassWebGLEligibility,
+  releaseWebGLGlassSlot,
+} from '../../lib/liquid_glass_policy';
 import type { GlassActionSweep } from '../liquid-glass/glass-action-button';
 import type { GlassButtonSize } from '../liquid-glass/glass-button';
 
@@ -62,10 +66,17 @@ export const UniversityGlassActionButton: React.FC<UniversityGlassActionButtonPr
   const [phase, setPhase] = useState<'idle' | 'pending' | 'success'>('idle');
 
   useEffect(() => {
-    if (cssOnly) return;
-    if (detectLiquidGlassWebGLEligibility()) {
-      setUseWebGL(true);
+    if (cssOnly) {
+      setUseWebGL(false);
+      return;
     }
+    if (!detectLiquidGlassWebGLEligibility()) return;
+    if (!acquireWebGLGlassSlot()) return;
+    setUseWebGL(true);
+    return () => {
+      releaseWebGLGlassSlot();
+      setUseWebGL(false);
+    };
   }, [cssOnly]);
 
   const handleFallbackClick = async () => {

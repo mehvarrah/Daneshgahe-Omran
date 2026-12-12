@@ -19,6 +19,10 @@ import {
   CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC,
   CHOPRA_CH04_AUDIO_EPISODE,
   CHOPRA_CH04_AUDIO_URL,
+  CHOPRA_CH05_AUDIO_CHAPTERS,
+  CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC,
+  CHOPRA_CH05_AUDIO_EPISODE,
+  CHOPRA_CH05_AUDIO_URL,
   clampAudioTime,
   computeProgressRatio,
   formatAudioTime,
@@ -137,6 +141,43 @@ test('Chapter 4 audio episode catalog has 7 verified monotonic chapters within 1
   assert.equal(getActiveAudioChapter(850, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch7');
 });
 
+test('Chapter 5 audio episode catalog has 7 verified monotonic chapters within 19:38', () => {
+  assert.equal(CHOPRA_CH05_AUDIO_CHAPTERS.length, 7);
+  assert.equal(CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC, 1178);
+  assert.equal(formatAudioTime(CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC), '19:38');
+  assert.equal(CHOPRA_CH05_AUDIO_CHAPTERS[0].timeSec, 0);
+  for (let i = 1; i < CHOPRA_CH05_AUDIO_CHAPTERS.length; i++) {
+    const prev = CHOPRA_CH05_AUDIO_CHAPTERS[i - 1];
+    const curr = CHOPRA_CH05_AUDIO_CHAPTERS[i];
+    assert.ok(curr.timeSec > prev.timeSec, `Ch5 ${curr.id} must start after ${prev.id}`);
+    assert.ok(
+      curr.timeSec < CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC,
+      `Ch5 ${curr.id} must be inside duration`
+    );
+  }
+  assert.ok(CHOPRA_CH05_AUDIO_URL.endsWith('.m4a'));
+
+  const episodes = [
+    CHOPRA_CH01_AUDIO_EPISODE,
+    CHOPRA_CH02_AUDIO_EPISODE,
+    CHOPRA_CH03_AUDIO_EPISODE,
+    CHOPRA_CH04_AUDIO_EPISODE,
+    CHOPRA_CH05_AUDIO_EPISODE,
+  ];
+  assert.equal(new Set(episodes.map((e) => e.gradientId)).size, episodes.length);
+  assert.equal(new Set(episodes.map((e) => e.testId)).size, episodes.length);
+  assert.equal(new Set(episodes.map((e) => e.id)).size, episodes.length);
+
+  assert.equal(getActiveAudioChapter(0, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch1');
+  assert.equal(getActiveAudioChapter(135, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch2');
+  assert.equal(getActiveAudioChapter(295, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch3');
+  assert.equal(getActiveAudioChapter(495, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch4');
+  assert.equal(getActiveAudioChapter(657, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch5');
+  assert.equal(getActiveAudioChapter(810, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch6');
+  assert.equal(getActiveAudioChapter(1020, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch7');
+  assert.equal(getActiveAudioChapter(1150, CHOPRA_CH05_AUDIO_CHAPTERS).id, 'ch7');
+});
+
 test('formatAudioTime formats mm:ss, handles edge cases and hours', () => {
   assert.equal(formatAudioTime(0), '00:00');
   assert.equal(formatAudioTime(-12), '00:00');
@@ -190,12 +231,13 @@ test('computeProgressRatio and generateWaveformBars produce bounded deterministi
   }
 });
 
-test('all Chopra Ch. 1–4 audio episode and chapter math expressions compile cleanly in KaTeX with zero raw underscore math', () => {
+test('all Chopra Ch. 1–5 audio episode and chapter math expressions compile cleanly in KaTeX with zero raw underscore math', () => {
   const episodes = [
     CHOPRA_CH01_AUDIO_EPISODE,
     CHOPRA_CH02_AUDIO_EPISODE,
     CHOPRA_CH03_AUDIO_EPISODE,
     CHOPRA_CH04_AUDIO_EPISODE,
+    CHOPRA_CH05_AUDIO_EPISODE,
   ];
   let formulaCount = 0;
 
@@ -229,5 +271,5 @@ test('all Chopra Ch. 1–4 audio episode and chapter math expressions compile cl
     }
   }
 
-  assert.ok(formulaCount >= 40, `Expected rich KaTeX formulas across Ch. 1–4, got ${formulaCount}`);
+  assert.ok(formulaCount >= 65, `Expected rich KaTeX formulas across Ch. 1–5, got ${formulaCount}`);
 });

@@ -1,5 +1,9 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { detectLiquidGlassWebGLEligibility } from '../../lib/liquid_glass_policy';
+import {
+  acquireWebGLGlassSlot,
+  detectLiquidGlassWebGLEligibility,
+  releaseWebGLGlassSlot,
+} from '../../lib/liquid_glass_policy';
 
 const LazyWebGLRangeSlider = lazy(() =>
   import('../liquid-glass/controls/RangeSlider').then((m) => ({
@@ -40,10 +44,17 @@ export const UniversityGlassSlider: React.FC<UniversityGlassSliderProps> = ({
   const [useWebGL, setUseWebGL] = useState(false);
 
   useEffect(() => {
-    if (cssOnly) return;
-    if (detectLiquidGlassWebGLEligibility()) {
-      setUseWebGL(true);
+    if (cssOnly) {
+      setUseWebGL(false);
+      return;
     }
+    if (!detectLiquidGlassWebGLEligibility()) return;
+    if (!acquireWebGLGlassSlot()) return;
+    setUseWebGL(true);
+    return () => {
+      releaseWebGLGlassSlot();
+      setUseWebGL(false);
+    };
   }, [cssOnly]);
 
   const fallbackSlider = (

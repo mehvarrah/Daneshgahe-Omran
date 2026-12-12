@@ -47,3 +47,94 @@ export function detectLiquidGlassWebGLEligibility(): boolean {
     saveData: Boolean(nav.connection?.saveData),
   });
 }
+
+/**
+ * Hard cap on simultaneous WebGL2/DOM-snapshot Liquid Glass surfaces on any single
+ * page. Each WebGL2 GlassView allocates multiple Canvas2D/GPU textures and runs
+ * dom-snapshot redraws on theme switches, so bounding active instances keeps
+ * desktop GPU VRAM and theme-toggle latency strictly predictable.
+ */
+export const MAX_CONCURRENT_WEBGL_GLASS_SURFACES = 6;
+
+export interface WebGLGlassBudget {
+  acquire: () => boolean;
+  release: () => void;
+  activeCount: () => number;
+  reset: () => void;
+}
+
+export function createWebGLGlassBudget(
+  maxSurfaces: number = MAX_CONCURRENT_WEBGL_GLASS_SURFACES
+): WebGLGlassBudget {
+  const limit = Math.max(0, Math.floor(maxSurfaces));
+  let active = 0;
+  return {
+    acquire() {
+      if (active >= limit) return false;
+      active += 1;
+      return true;
+    },
+    release() {
+      if (active > 0) active -= 1;
+    },
+    activeCount() {
+      return active;
+    },
+    reset() {
+      active = 0;
+    },
+  };
+}
+
+const globalWebGLGlassBudget = createWebGLGlassBudget(MAX_CONCURRENT_WEBGL_GLASS_SURFACES);
+
+export function acquireWebGLGlassSlot(): boolean {
+  return globalWebGLGlassBudget.acquire();
+}
+
+export function releaseWebGLGlassSlot(): void {
+  globalWebGLGlassBudget.release();
+}
+
+export function getActiveWebGLGlassCount(): number {
+  return globalWebGLGlassBudget.activeCount();
+}
+
+/**
+ * Shared singleton MutationObserver for `<html class="dark">` changes.
+ * Avoids attaching separate MutationObservers across every canvas/audio widget.
+ */
+type DarkModeListener = (isDark: boolean) => void;
+const darkModeListeners = new Set<DarkModeListener>();
+let darkModeObserver: MutationObserver | null = null;
+let cachedDarkState = false;
+
+export function readDocumentDarkMode(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.documentElement.classList.contains('dark');
+}
+
+export function subscribeDocumentDarkMode(listener: DarkModeListener): () => void {
+  if (typeof document === 'undefined') return () => {};
+  darkModeListeners.add(listener);
+  if (!darkModeObserver && typeof MutationObserver !== 'undefined') {
+    cachedDarkState = readDocumentDarkMode();
+    darkModeObserver = new MutationObserver(() => {
+      const next = readDocumentDarkMode();
+      if (next === cachedDarkState) return;
+      cachedDarkState = next;
+      darkModeListeners.forEach((cb) => cb(next));
+    });
+    darkModeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  }
+  return () => {
+    darkModeListeners.delete(listener);
+    if (darkModeListeners.size === 0 && darkModeObserver) {
+      darkModeObserver.disconnect();
+      darkModeObserver = null;
+    }
+  };
+}

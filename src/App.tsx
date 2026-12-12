@@ -378,13 +378,35 @@ export default function App() {
     }
   }, [langMode]);
 
+  const isFirstThemeMountRef = useRef(true);
   useEffect(() => {
+    const root = document.documentElement;
+    const shouldSuppressTransitions = !isFirstThemeMountRef.current;
+    isFirstThemeMountRef.current = false;
+
+    if (shouldSuppressTransitions) {
+      root.classList.add('theme-switching');
+    }
     if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
     }
     setSafe(STORAGE_THEME, theme);
+
+    if (shouldSuppressTransitions) {
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          root.classList.remove('theme-switching');
+        });
+      });
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        if (raf2) window.cancelAnimationFrame(raf2);
+        root.classList.remove('theme-switching');
+      };
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -809,34 +831,59 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const navigateFacultyAsset = (target: FacultyAssetTarget) => {
-    switch (target.kind) {
-      case 'intro':
-        openIntro();
-        break;
-      case 'chapter':
-        openChapter(target.chapterId);
-        break;
-      case 'calculator':
-        openCalculatorsTo(target.calcId, target.staticsMode, target.structuralMode, target.geotechMode, target.highwayMode, target.concreteMode, target.steelMode, target.seismicMode, target.waterMode, target.surveyingMode, target.constructionMode, target.specialMode);
-        break;
-      case 'advanced':
-        openAdvancedTo(target.topicId);
-        break;
-      case 'appendix':
-        openAppendicesTo(target.tab);
-        break;
-      case 'animation':
-        openAnimations(target.sceneId);
-        break;
-      case 'assignments':
-        openAssignments(target.tab);
-        break;
-      case 'english_lab':
-        openFaculties('fac13', null);
-        break;
-    }
-  };
+  const navigateFacultyAsset = useCallback(
+    (target: FacultyAssetTarget) => {
+      switch (target.kind) {
+        case 'intro':
+          openIntro();
+          break;
+        case 'chapter':
+          openChapter(target.chapterId);
+          break;
+        case 'calculator':
+          openCalculatorsTo(
+            target.calcId,
+            target.staticsMode,
+            target.structuralMode,
+            target.geotechMode,
+            target.highwayMode,
+            target.concreteMode,
+            target.steelMode,
+            target.seismicMode,
+            target.waterMode,
+            target.surveyingMode,
+            target.constructionMode,
+            target.specialMode
+          );
+          break;
+        case 'advanced':
+          openAdvancedTo(target.topicId);
+          break;
+        case 'appendix':
+          openAppendicesTo(target.tab);
+          break;
+        case 'animation':
+          openAnimations(target.sceneId);
+          break;
+        case 'assignments':
+          openAssignments(target.tab);
+          break;
+        case 'english_lab':
+          openFaculties('fac13', null);
+          break;
+      }
+    },
+    [
+      openIntro,
+      openChapter,
+      openCalculatorsTo,
+      openAdvancedTo,
+      openAppendicesTo,
+      openAnimations,
+      openAssignments,
+      openFaculties,
+    ]
+  );
 
   const openMoviePlayer = (
     chId: string,
@@ -1154,6 +1201,7 @@ export default function App() {
             <UniversityGlassTabs<'home' | 'faculties' | 'calculators' | 'animations'>
               aria-label={uiLang === 'fa' ? 'بخش‌های اصلی دانشگاه' : 'Main sections'}
               size="md"
+              cssOnly
               className="bg-transparent! dark:bg-transparent! border-0! shadow-none! p-0!"
               highlightClassName="bg-white dark:bg-white/18 shadow-xs"
               value={
@@ -1194,6 +1242,7 @@ export default function App() {
             />
 
             <UniversityGlassDropdown
+              cssOnly
               triggerLabel={uiLang === 'fa' ? 'منابع' : 'Resources'}
               triggerActive={['civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView)}
               headerSummary={
@@ -1255,6 +1304,7 @@ export default function App() {
               <UniversityGlassTabs<LangMode>
                 aria-label={uiLang === 'fa' ? 'انتخاب زبان نمایش' : 'Display language'}
                 size="md"
+                cssOnly
                 value={langMode}
                 onValueChange={handleLangModeChange}
                 options={[
@@ -1269,6 +1319,7 @@ export default function App() {
             <UniversityGlassButton
               size="md"
               material="clear"
+              cssOnly
               onClick={() =>
                 handleLangModeChange(langMode === 'fa' ? 'bi' : langMode === 'bi' ? 'en' : 'fa')
               }
@@ -1282,6 +1333,7 @@ export default function App() {
             <UniversityGlassButton
               size="md"
               material="clear"
+              cssOnly
               tint={0.35}
               onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
               className="w-10 !px-0"
@@ -1295,6 +1347,7 @@ export default function App() {
             <UniversityGlassButton
               size="md"
               material="clear"
+              cssOnly
               tint={0.38}
               onClick={() => {
                 setIsMobileNavOpen(false);
@@ -2241,7 +2294,7 @@ export default function App() {
                   langMode={langMode}
                   selectedFacultyId={selectedFacultyId}
                   selectedLessonId={selectedLessonId}
-                  onSelectFaculty={(fid, lid) => openFaculties(fid, lid ?? null)}
+                  onSelectFaculty={openFaculties}
                   onNavigateAsset={navigateFacultyAsset}
                   onOpenAllChapters={openChaptersOverview}
                   onOpenCivilIntro={openCivilIntro}
@@ -2249,7 +2302,7 @@ export default function App() {
                   completedModuleKeys={completedIds}
                   chapterModuleKeysMap={chapterModuleKeysMap}
                   onOpenChapter={openChapter}
-                  onOpenAdvancedTopic={(topicId) => openAdvancedTo(topicId)}
+                  onOpenAdvancedTopic={openAdvancedTo}
                   onOpenHome={openHome}
                 />
               </motion.div>

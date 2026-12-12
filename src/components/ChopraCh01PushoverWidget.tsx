@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import {
   clampNumber,
@@ -6,11 +6,12 @@ import {
   stepPushoverTowards,
   type PushoverState,
 } from '../lib/chopra_ch01_lab_engine';
+import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../lib/liquid_glass_policy';
 import { TextbookMath } from './TextbookMath';
 import { UniversityGlassButton, UniversityGlassSlider } from './university-glass';
 
 interface ChopraCh01PushoverWidgetProps {
-  isDark: boolean;
+  isDark?: boolean;
   isFa: boolean;
 }
 
@@ -19,10 +20,18 @@ const PAD_R = 16;
 const PAD_T = 16;
 const PAD_B = 28;
 
-export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> = ({
-  isDark,
+export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> = memo(({
+  isDark: explicitIsDark,
   isFa,
 }) => {
+  const [docDark, setDocDark] = useState<boolean>(() => explicitIsDark ?? readDocumentDarkMode());
+  useEffect(() => {
+    if (explicitIsDark !== undefined) return;
+    setDocDark(readDocumentDarkMode());
+    return subscribeDocumentDarkMode(setDocDark);
+  }, [explicitIsDark]);
+  const isDark = explicitIsDark ?? docDark;
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef<PushoverState>(createInitialPushoverState());
   const targetRef = useRef<number>(0);
@@ -440,4 +449,4 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
       </div>
     </div>
   );
-};
+});

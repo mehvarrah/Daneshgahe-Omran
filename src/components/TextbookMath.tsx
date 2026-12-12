@@ -17,6 +17,7 @@ function renderKatexCached(tex: string, displayMode: boolean): string {
   if (cached !== undefined) return cached;
   const html = katex.renderToString(tex, {
     displayMode,
+    output: 'html',
     throwOnError: false,
     strict: false,
     trust: false,

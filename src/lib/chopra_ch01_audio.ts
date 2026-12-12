@@ -66,6 +66,14 @@ export const CHOPRA_CH04_AUDIO_DOWNLOAD_NAME =
 
 export const CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC = 868; // 14:28
 
+export const CHOPRA_CH05_AUDIO_URL =
+  '/assets/aistudio/____5___________________________________________cf17bcdc.m4a';
+
+export const CHOPRA_CH05_AUDIO_DOWNLOAD_NAME =
+  'chopra-ch05-numerical-time-stepping-newmark-nonlinear.m4a';
+
+export const CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC = 1178; // 19:38
+
 export const CHOPRA_CH01_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2] as const;
 
 export const CHOPRA_CH01_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
@@ -416,6 +424,93 @@ export const CHOPRA_CH04_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
   },
 ] as const;
 
+export const CHOPRA_CH05_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
+  {
+    id: 'ch1',
+    index: 1,
+    timeSec: 0,
+    sectionRef: 'Sec. 5.1',
+    titleFa: 'مقدمه: زلزله $7.5$ ریشتری، فروپاشی حل تحلیلی و منطق گام‌به‌گام زمانی',
+    titleEn: 'Intro: Magnitude $7.5$ Quake, Breakdown of Closed-Form Solutions & Time-Stepping',
+    summaryFa:
+      'برج ۴۰ طبقه در زلزله ال‌سنترو، تغییر لحظه‌ای سختی پس از تسلیم، معادله $m\\ddot{u} + c\\dot{u} + ku = p(t)$ و ضرورت انتگرال‌گیری عددی گام‌به‌گام.',
+    summaryEn:
+      'A 40-story steel tower under El Centro shaking, stiffness changing at every yielding instant, $m\\ddot{u} + c\\dot{u} + ku = p(t)$, and step-by-step numerical integration.',
+  },
+  {
+    id: 'ch2',
+    index: 2,
+    timeSec: 135,
+    sectionRef: 'Sec. 5.1–5.2',
+    titleFa: 'درون‌یابی خطی تحریک، رابطه بازگشتی ($A,\\;B,\\;C,\\;D$) و محدودیت غیرخطی',
+    titleEn: 'Piecewise-Linear Excitation, Recurrence ($A,\\;B,\\;C,\\;D$) & Nonlinear Limit',
+    summaryFa:
+      'تکه‌خطی‌سازی تحریک در هر گام $\\Delta t$، حل تحلیلی دقیق با ضرایب بازگشتی $A,\\;B,\\;C,\\;D$ (مثال ۵.۱ با $\\Delta t = 0.1\\,\\text{s}$) و شکست آن پس از تسلیم ستون‌ها.',
+    summaryEn:
+      'Piecewise-linear force interpolation over $\\Delta t$, exact step recurrence $A,\\;B,\\;C,\\;D$ (Example 5.1, $\\Delta t = 0.1\\,\\text{s}$), and why constant-stiffness formulas fail under yielding.',
+  },
+  {
+    id: 'ch3',
+    index: 3,
+    timeSec: 295,
+    sectionRef: 'Sec. 5.3',
+    titleFa: 'روش تفاضل مرکزی (صریح)، پارادوکس زمان منفی ($u_{-1}$) و $\\hat{k}u_{i+1} = \\hat{p}_i$',
+    titleEn: 'Explicit Central Difference, Negative-Time Paradox ($u_{-1}$) & $\\hat{k}u_{i+1} = \\hat{p}_i$',
+    summaryFa:
+      'تقریب بسط تیلور سرعت و شتاب، حل نقطه مجازی $u_{-1}$ (تشبیه فریم منفی ویدیو) و به‌روزرسانی سریع صریح $\\hat{k}u_{i+1} = \\hat{p}_i$ تنها از حالت گذشته و حال.',
+    summaryEn:
+      'Taylor-series velocity and acceleration finite differences, resolving fictitious $u_{-1}$ (video frame $-1$ analogy), and fast explicit updates $\\hat{k}u_{i+1} = \\hat{p}_i$.',
+  },
+  {
+    id: 'ch4',
+    index: 4,
+    timeSec: 495,
+    sectionRef: 'Sec. 5.3–5.4',
+    titleFa: 'پایداری مشروط ($\\Delta t / T_n < 1/\\pi$)، زوال دامنه و کشیدگی زمان تناوب',
+    titleEn: 'Conditional Stability ($\\Delta t / T_n < 1/\\pi$), Amplitude Decay & Period Elongation',
+    summaryFa:
+      'واگرایی انفجاری در گام‌های بزرگ و دام پنهان پیش از واگرایی (شکل ۵.۲.۲): میرایی مصنوعی و کشیدگی مصنوعی پریود که سازه را به‌دروغ انعطاف‌پذیر و ایمن نشان می‌دهد.',
+    summaryEn:
+      'Explosive instability vs. the hidden pre-divergence trap (Fig. 5.2.2): artificial amplitude decay and period elongation making a structure look artificially flexible and safe.',
+  },
+  {
+    id: 'ch5',
+    index: 5,
+    timeSec: 657,
+    sectionRef: 'Sec. 5.4',
+    titleFa: 'خانواده ضمنی نیومارک ($\\gamma = 1/2$): شتاب خطی ($\\beta = 1/6$) در برابر متوسط ($\\beta = 1/4$)',
+    titleEn: 'Newmark Implicit Family ($\\gamma = 1/2$): Linear ($\\beta = 1/6$) vs. Average Acceleration ($\\beta = 1/4$)',
+    summaryFa:
+      'قفل کردن $\\gamma = 1/2$ برای حذف میرایی مصنوعی، مقایسه شتاب خطی ($\\beta = 1/6$) با شتاب متوسط ثابت پایدار بدون شرط ($\\beta = 1/4$) و جفت‌شدگی ضمنی گام آینده.',
+    summaryEn:
+      'Locking $\\gamma = 1/2$ to avoid artificial damping, comparing linear acceleration ($\\beta = 1/6$) against unconditionally stable average acceleration ($\\beta = 1/4$).',
+  },
+  {
+    id: 'ch6',
+    index: 6,
+    timeSec: 810,
+    sectionRef: 'Sec. 5.6–5.7',
+    titleFa: 'تحلیل غیرخطی، تکرار نیوتن–رافسون، سختی مماس ($k_T$) و نیروی باقی‌مانده',
+    titleEn: 'Nonlinear Analysis, Newton–Raphson Iteration, Tangent Stiffness ($k_T$) & Residual Force',
+    summaryFa:
+      'پارادوکس سختی و جابه‌جایی هنگام تسلیم، حل تکراری نیوتن–رافسون با سختی مماس $k_T$، محاسبه نیروی بازگرداننده داخلی و نیروی باقی‌مانده تا همگرایی در OpenSees و SAP2000.',
+    summaryEn:
+      'Solving the stiffness–displacement yielding paradox via Newton–Raphson with tangent stiffness $k_T$, computing internal restoring and residual forces to convergence in OpenSees/SAP2000.',
+  },
+  {
+    id: 'ch7',
+    index: 7,
+    timeSec: 1020,
+    sectionRef: 'Sec. 5.7',
+    titleFa: 'اخلاق مهندسی، دام $\\Delta t$ بزرگ و تفاوت مهندس واقعی با اپراتور نرم‌افزار',
+    titleEn: 'Engineering Ethics, the Large-$\\Delta t$ Trap & True Engineer vs. Software Operator',
+    summaryFa:
+      'موتور تحلیل تاریخچه زمانی غیرخطی پشت بیمارستان‌ها و پل‌ها، نقد نمودارهای صیقلی نرم‌افزار، خطر اخلاقی بزرگ‌کردن عمدی $\\Delta t$ برای کاهش برش پایه و ضرورت بازبینی همتا.',
+    summaryEn:
+      'The nonlinear time-history engine behind hospitals and bridges, questioning smooth software plots, the ethical hazard of inflating $\\Delta t$ to cut base shear, and vital peer review.',
+  },
+] as const;
+
 export const CHOPRA_CH01_AUDIO_EPISODE: ChopraAudioEpisode = {
   id: 'chopra-ch01',
   chapterBadge: 'CH. 1',
@@ -518,6 +613,33 @@ export const CHOPRA_CH04_AUDIO_EPISODE: ChopraAudioEpisode = {
   playAriaFa: 'پخش پادکست فصل ۴',
   playAriaEn: 'Play Chapter 4 podcast',
   chapters: CHOPRA_CH04_AUDIO_CHAPTERS,
+};
+
+export const CHOPRA_CH05_AUDIO_EPISODE: ChopraAudioEpisode = {
+  id: 'chopra-ch05',
+  chapterBadge: 'CH. 5',
+  gradientId: 'ch05-audio-wave',
+  testId: 'chopra-ch05-audio-player',
+  audioUrl: CHOPRA_CH05_AUDIO_URL,
+  downloadName: CHOPRA_CH05_AUDIO_DOWNLOAD_NAME,
+  defaultDurationSec: CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC,
+  kickerFa: 'پادکست صوتی جامع · فصل ۵ چوپرا (ویرایش چهارم)',
+  kickerEn: 'Deep-Dive Audio Lecture · Chopra 4e Chapter 5',
+  titleFa: 'تحلیل گام‌به‌گام زمانی، تفاضل مرکزی، نیومارک و تکرار غیرخطی نیوتن–رافسون',
+  titleEn: 'Time-Stepping Numerical Analysis, Central Difference, Newmark & Nonlinear Newton–Raphson',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل پنجم — از انتگرال‌گیری عددی',
+  subtitleFaCode: '$\\Delta t \\;/\\; \\text{Newmark}$',
+  subtitleFaSuffix:
+    'تا روش تفاضل مرکزی ($\\hat{k}u_{i+1} = \\hat{p}_i$)، خانواده ضمنی نیومارک و تکرار نیوتن–رافسون ($k_T$).',
+  subtitleEn:
+    'Two-host educational deep dive into time-stepping numerical integration, central difference ($\\Delta t / T_n < 1/\\pi$), Newmark’s family ($\\gamma = 1/2, \\beta = 1/6, 1/4$), and nonlinear Newton–Raphson ($k_T$).',
+  downloadAriaFa: 'دانلود فایل صوتی فصل ۵',
+  downloadAriaEn: 'Download Chapter 5 audio',
+  scrubberAriaFa: 'نوار زمان پادکست فصل ۵ چوپرا',
+  scrubberAriaEn: 'Chopra Chapter 5 podcast timeline',
+  playAriaFa: 'پخش پادکست فصل ۵',
+  playAriaEn: 'Play Chapter 5 podcast',
+  chapters: CHOPRA_CH05_AUDIO_CHAPTERS,
 };
 
 export function clampAudioTime(seconds: number, duration: number): number {

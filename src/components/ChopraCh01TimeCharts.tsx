@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   EL_CENTRO_1940_NS_G,
   EL_CENTRO_PGA_INDEX,
@@ -9,7 +9,18 @@ import {
   type SimulationResult,
   type UnitSystem,
 } from '../lib/chopra_ch01_lab_engine';
+import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../lib/liquid_glass_policy';
 import { TextbookMath } from './TextbookMath';
+
+function useChartDarkMode(explicit?: boolean): boolean {
+  const [docDark, setDocDark] = useState<boolean>(() => explicit ?? readDocumentDarkMode());
+  useEffect(() => {
+    if (explicit !== undefined) return;
+    setDocDark(readDocumentDarkMode());
+    return subscribeDocumentDarkMode(setDocDark);
+  }, [explicit]);
+  return explicit ?? docDark;
+}
 
 export interface TimeChartSeriesDef {
   key: 'u' | 'ug' | 'ut' | 'fS' | 'fD' | 'fI' | 'pe';
@@ -355,7 +366,7 @@ const SingleTimeChart: React.FC<SingleTimeChartProps> = ({
         <div
           ref={tipRef}
           dir="ltr"
-          className="hidden absolute z-10 pointer-events-none rounded-xl border border-slate-300/80 dark:border-white/15 bg-white/95 dark:bg-[#0D1829]/95 px-2.5 py-1.5 font-mono-tabular text-[10.5px] leading-relaxed text-[#0F273B] dark:text-slate-100 shadow-lg whitespace-pre backdrop-blur-md"
+          className="hidden absolute z-10 pointer-events-none rounded-xl border border-slate-300/80 dark:border-white/15 bg-white/95 dark:bg-[#0D1829]/95 px-2.5 py-1.5 font-mono-tabular text-[10.5px] leading-relaxed text-[#0F273B] dark:text-slate-100 shadow-lg whitespace-pre"
         />
       </div>
     </div>
@@ -365,7 +376,7 @@ const SingleTimeChart: React.FC<SingleTimeChartProps> = ({
 export interface ChopraCh01TimeChartsProps {
   sim: SimulationResult;
   units: UnitSystem;
-  isDark: boolean;
+  isDark?: boolean;
   isFa: boolean;
   timeRef: React.MutableRefObject<number>;
   registerCursorDrawer: (fn: () => void) => () => void;
@@ -374,10 +385,10 @@ export interface ChopraCh01TimeChartsProps {
   onScrubEnd: () => void;
 }
 
-export const ChopraCh01TimeCharts: React.FC<ChopraCh01TimeChartsProps> = ({
+export const ChopraCh01TimeCharts: React.FC<ChopraCh01TimeChartsProps> = memo(({
   sim,
   units,
-  isDark,
+  isDark: explicitIsDark,
   isFa,
   timeRef,
   registerCursorDrawer,
@@ -385,6 +396,7 @@ export const ChopraCh01TimeCharts: React.FC<ChopraCh01TimeChartsProps> = ({
   onScrubTime,
   onScrubEnd,
 }) => {
+  const isDark = useChartDarkMode(explicitIsDark);
   return (
     <div>
       <SingleTimeChart
@@ -415,9 +427,10 @@ export const ChopraCh01TimeCharts: React.FC<ChopraCh01TimeChartsProps> = ({
       />
     </div>
   );
-};
+});
 
-export const ElCentroSparkline: React.FC<{ isDark: boolean }> = ({ isDark }) => {
+export const ElCentroSparkline: React.FC<{ isDark?: boolean }> = memo(({ isDark: explicitIsDark }) => {
+  const isDark = useChartDarkMode(explicitIsDark);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const draw = useCallback(() => {
@@ -483,4 +496,4 @@ export const ElCentroSparkline: React.FC<{ isDark: boolean }> = ({ isDark }) => 
       aria-label="El Centro 1940 NS ground acceleration history"
     />
   );
-};
+});

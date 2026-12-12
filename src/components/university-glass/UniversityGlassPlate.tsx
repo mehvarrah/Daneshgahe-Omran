@@ -6,7 +6,11 @@ import React, {
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
-import { detectLiquidGlassWebGLEligibility } from '../../lib/liquid_glass_policy';
+import {
+  acquireWebGLGlassSlot,
+  detectLiquidGlassWebGLEligibility,
+  releaseWebGLGlassSlot,
+} from '../../lib/liquid_glass_policy';
 
 // Lazy-load verbatim MIT GlassCard (bilalgursen/liquid-glass) only on capable GPU clients.
 const LazyWebGLGlassCard = lazy(() =>
@@ -47,10 +51,17 @@ export const UniversityGlassPlate: React.FC<UniversityGlassPlateProps> = ({
   const [useWebGL, setUseWebGL] = useState(false);
 
   useEffect(() => {
-    if (cssOnly) return;
-    if (detectLiquidGlassWebGLEligibility()) {
-      setUseWebGL(true);
+    if (cssOnly) {
+      setUseWebGL(false);
+      return;
     }
+    if (!detectLiquidGlassWebGLEligibility()) return;
+    if (!acquireWebGLGlassSlot()) return;
+    setUseWebGL(true);
+    return () => {
+      releaseWebGLGlassSlot();
+      setUseWebGL(false);
+    };
   }, [cssOnly]);
 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]';

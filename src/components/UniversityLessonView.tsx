@@ -102,6 +102,9 @@ const ChopraCh03AudioPlayer = lazy(() =>
 const ChopraCh04AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh04AudioPlayer }))
 );
+const ChopraCh05AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh05AudioPlayer }))
+);
 const ChopraStudyPackStudio = lazy(() =>
   import('./ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
 );
@@ -440,6 +443,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <UniversityGlassButton
  size="sm"
  material="clear"
+ cssOnly
  tint={0.35}
  onClick={onOpenMobileOutline}
  className="lg:hidden"
@@ -455,6 +459,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <UniversityGlassButton
  size="sm"
  material="clear"
+ cssOnly
  tint={0.35}
  onClick={onBackToFaculty}
  >
@@ -465,6 +470,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <UniversityGlassButton
  size="sm"
  material={isCompleted ? 'tinted' : 'clear'}
+ cssOnly
  tint={isCompleted ? undefined : 0.35}
  onClick={handleToggleCompleted}
  className={isCompleted ? 'bg-emerald-600 text-white' : ''}
@@ -480,6 +486,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <UniversityGlassButton
  size="sm"
  material={isBookmarked ? 'tinted' : 'clear'}
+ cssOnly
  tint={isBookmarked ? undefined : 0.35}
  onClick={handleToggleBookmark}
  aria-label={uiLang === 'fa' ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
@@ -496,6 +503,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <UniversityGlassButton
  size="sm"
  material={noteOpen || noteDraft.trim().length > 0 ? 'tinted' : 'clear'}
+ cssOnly
  tint={noteOpen || noteDraft.trim().length > 0 ? undefined : 0.35}
  onClick={() => setNoteOpen((prev) => !prev)}
  aria-label={uiLang === 'fa' ? 'یادداشت شخصی' : 'Personal note'}
@@ -515,6 +523,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <UniversityGlassButton
  size="sm"
  material="tinted"
+ cssOnly
  onClick={() =>
  onOpenCalculator(
  lesson.recommendedCalcId!,
@@ -543,6 +552,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 <UniversityGlassButton
  size="sm"
  material="clear"
+ cssOnly
  tint={0.35}
  disabled={!prevNode}
  onClick={() => prevNode && onNavigateNode(prevNode)}
@@ -553,6 +563,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 <UniversityGlassButton
  size="sm"
  material="tinted"
+ cssOnly
  disabled={!nextNode}
  onClick={() => nextNode && onNavigateNode(nextNode)}
  className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391]"
@@ -689,6 +700,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </Suspense>
       )}
 
+      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 5 */}
+      {lesson.subtopicId === 'f7_ch05' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh05AudioPlayer isFa={langMode !== 'en'} />
+        </Suspense>
+      )}
+
       {/* قبل از شروع این فصل چه چیزهایی باید بدانم؟ (تشخیص و آموزش جبرانی بدون سرزنش) */}
       {ext?.beforeYouStartPrereqs && ext.beforeYouStartPrereqs.length > 0 && (
         <BeforeYouStartDiagnostics items={ext.beforeYouStartPrereqs} langMode={langMode} />
@@ -819,7 +837,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
 
       {/* 4. مقدمه و کاربرد مهندسی + 5. آموزش مفهومی + 6. تعاریف */}
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7">
+      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7">
         {lesson.visualFigures && lesson.visualFigures.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-3">
@@ -966,7 +984,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
 
       {/* 7. فرمول‌ها و تعریف نمادها + 8. واحدهای اندازه‌گیری */}
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
+      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
         <div className="space-y-3">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
             <Sigma className="w-4 h-4 text-teal-700 dark:text-teal-400" />
@@ -1050,7 +1068,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {/* 9. مثال حل‌شده مرحله‌به‌مرحله + 10. شکل و نمودار آموزشی */}
       <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9`} minHeight={360}>
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-7 space-y-3">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -1955,7 +1973,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {/* Tiered Worked Examples (Basic -> Intermediate -> Advanced) + Case Studies */}
       {ext && (ext.tieredExamples?.length || ext.caseStudies?.length) ? (
         <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9b`} minHeight={340}>
-        <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
+        <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
           {ext.tieredExamples && ext.tieredExamples.length > 0 && (
             <div className="space-y-4">
               <h2 className="text-base font-bold text-[#173B59] dark:text-white">
@@ -2061,7 +2079,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
       <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
+      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-teal-600" />
           <span>{t('۱۳ و ۱۴. تمرین‌های آموزشی و پاسخ تشریحی', '13 & 14. Practice Exercises & Worked Solutions')}</span>
@@ -2203,7 +2221,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {/* 15. خلاصه درس + 16. منابع معتبر */}
       <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s15`} minHeight={280} className="space-y-5">
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
+      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">
             {t('۱۵. خلاصه درس', '15. Lesson Summary')}
@@ -2432,6 +2450,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           <UniversityGlassButton
  size="md"
  material="tinted"
+ cssOnly
  onClick={handleToggleCompleted}
  className={
  isCompleted
@@ -2543,6 +2562,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <UniversityGlassButton
  size="sm"
  material="clear"
+ cssOnly
  tint={0.35}
  onClick={() => setLightboxFigure(null)}
  aria-label={uiLang === 'fa' ? 'بستن تصویر' : 'Close image'}

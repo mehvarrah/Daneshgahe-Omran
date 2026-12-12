@@ -1,5 +1,9 @@
 import React, { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
-import { detectLiquidGlassWebGLEligibility } from '../../lib/liquid_glass_policy';
+import {
+  acquireWebGLGlassSlot,
+  detectLiquidGlassWebGLEligibility,
+  releaseWebGLGlassSlot,
+} from '../../lib/liquid_glass_policy';
 import type { GlassTabOption } from '../liquid-glass/glass-tabs';
 
 // Lazy-load verbatim MIT GlassTabs (GlassLens + @ui-sdk/react) only on capable GPU clients.
@@ -53,19 +57,26 @@ export function UniversityGlassTabs<T extends string>({
   );
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
+    if (!useWebGL || typeof document === 'undefined') return;
     const syncDir = () => setDirKey(document.documentElement.dir || 'rtl');
     syncDir();
     const observer = new MutationObserver(syncDir);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
     return () => observer.disconnect();
-  }, []);
+  }, [useWebGL]);
 
   useEffect(() => {
-    if (cssOnly) return;
-    if (detectLiquidGlassWebGLEligibility()) {
-      setUseWebGL(true);
+    if (cssOnly) {
+      setUseWebGL(false);
+      return;
     }
+    if (!detectLiquidGlassWebGLEligibility()) return;
+    if (!acquireWebGLGlassSlot()) return;
+    setUseWebGL(true);
+    return () => {
+      releaseWebGLGlassSlot();
+      setUseWebGL(false);
+    };
   }, [cssOnly]);
 
   const fallbackTabs = (
