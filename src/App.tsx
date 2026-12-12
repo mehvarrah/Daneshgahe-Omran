@@ -19,6 +19,7 @@ import type { AssignmentTab } from './components/NativeAssignmentsView';
 import type { AnimationSceneId } from './components/StructuralAnimationStudio';
 import { CALCULATORS, type CalculatorId } from './data/calculators_catalog';
 import { UniversityHomeView } from './components/UniversityHomeView';
+import { UniversityFooter } from './components/UniversityFooter';
 import { FacultySidebarNav } from './components/FacultySidebarNav';
 import {
   UniversityGlassButton,
@@ -2555,40 +2556,33 @@ export default function App() {
         </main>
       </div>
 
-      {/* Quiet Translucent Architectural Liquid Glass Footer */}
-      <footer className="lg-surface border-x-0 border-b-0 py-5 mt-auto mb-16 md:mb-0">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#647783] dark:text-[#94A8B6]">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/images/university_crest.webp"
-              alt=""
-              width={22}
-              height={22}
-              loading="lazy"
-              decoding="async"
-              className="w-5.5 h-5.5 rounded-md object-cover ring-1 ring-[#007AFF]/45 shrink-0"
-            />
-            <span className="font-bold text-[#173B59] dark:text-white">
-              {uiLang === 'fa' ? 'دانشگاه عمران' : 'Civil Engineering University'}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span>
-              {uiLang === 'fa'
-                ? 'توسعه‌دهنده: مرتضی عبدی'
-                : 'Developer: Morteza Abdi'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <a
-              href="mailto:morteza.abdi@gmail.com"
-              dir="ltr"
-              className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF] font-medium hover:underline"
-            >
-              morteza.abdi@gmail.com
-            </a>
-          </div>
-        </div>
-      </footer>
+      {/* Architectural Liquid Glass University Footer */}
+      <UniversityFooter
+        langMode={langMode}
+        theme={theme}
+        activeView={activeView}
+        completedCount={completedIds.length + completedLessonIds.length}
+        savedCount={savedIds.length}
+        onLangModeChange={handleLangModeChange}
+        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+        onOpenSearch={() => {
+          setIsMobileNavOpen(false);
+          setIsSearchOpen(true);
+        }}
+        onOpenHome={openHome}
+        onOpenFaculties={openFaculties}
+        onPrefetchFaculty={handlePrefetchFaculty}
+        onOpenCalculators={(calcId) => openCalculatorsTo(calcId)}
+        onOpenAnimations={openAnimations}
+        onOpenChaptersOverview={openChaptersOverview}
+        onOpenCivilIntro={openCivilIntro}
+        onOpenIntro={openIntro}
+        onOpenAppendices={openAppendices}
+        onOpenAssignments={openAssignments}
+        onOpenAdvanced={openAdvanced}
+        onOpenSaved={openSaved}
+        onExportProgress={handleExportProgress}
+      />
 
       {/* Mobile Detached Floating iOS 26 Liquid Glass Capsule Dock */}
       <nav

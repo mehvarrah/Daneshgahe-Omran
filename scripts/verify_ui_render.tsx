@@ -52,6 +52,7 @@ import { CapstoneProjectsLab } from '../src/components/CapstoneProjectsLab';
 import { FacultySidebarNav } from '../src/components/FacultySidebarNav';
 import { UniversityLessonView } from '../src/components/UniversityLessonView';
 import { UniversityHomeView } from '../src/components/UniversityHomeView';
+import { UniversityFooter } from '../src/components/UniversityFooter';
 import { FAC01_STATICS_LESSONS } from '../src/data/fac01_statics_lessons';
 import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
 import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
@@ -1087,6 +1088,38 @@ for (const tab of ['orientation', 'roadmap', 'bridges', 'labs', 'glossary', 'lib
 
 if (pendingAsyncChecks.length > 0) {
   await Promise.all(pendingAsyncChecks);
+}
+
+for (const lm of ['bi', 'fa', 'en'] as const) {
+  for (const th of ['light', 'dark'] as const) {
+    checkRender(
+      `UniversityFooter (${lm}, ${th})`,
+      <UniversityFooter
+        langMode={lm}
+        theme={th}
+        activeView="home"
+        completedCount={12}
+        savedCount={4}
+        onLangModeChange={noop}
+        onToggleTheme={noop}
+        onOpenSearch={noop}
+        onOpenHome={noop}
+        onOpenFaculties={noop}
+        onPrefetchFaculty={noop}
+        onOpenCalculators={noop}
+        onOpenAnimations={noop}
+        onOpenChaptersOverview={noop}
+        onOpenCivilIntro={noop}
+        onOpenIntro={noop}
+        onOpenAppendices={noop}
+        onOpenAssignments={noop}
+        onOpenAdvanced={noop}
+        onOpenSaved={noop}
+        onExportProgress={noop}
+      />,
+      false
+    );
+  }
 }
 
 console.log(`\nREACT DOM/SSR VERIFICATION SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} views)`);
