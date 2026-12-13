@@ -98,6 +98,7 @@ const TRIG_FUNCS = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'ln', 'log
 const ITALIC_SUB_PAIRS = new Set(['xy', 'xi', 'yi', 'xf', 'yf', 'yz', 'xz', 'ab']);
 
 type Token =
+  | { type: 'SEP'; val: ',' | ';' }
   | { type: 'REL'; val: string }
   | { type: 'ADD'; val: string }
   | { type: 'MUL'; val: string }
@@ -125,7 +126,8 @@ type AstNode =
   | { kind: 'mul'; items: { node: AstNode; sep: '' | '\\cdot' | '\\times' }[] }
   | { kind: 'div'; num: AstNode; den: AstNode }
   | { kind: 'add'; head: AstNode; tail: { op: string; node: AstNode }[] }
-  | { kind: 'rel'; head: AstNode; tail: { op: string; node: AstNode }[] };
+  | { kind: 'rel'; head: AstNode; tail: { op: string; node: AstNode }[] }
+  | { kind: 'list'; head: AstNode; tail: { sep: ',' | ';'; node: AstNode }[] };
 
 function formatSubscript(rawSub: string): string {
   const parts = rawSub.split(',').map((part) => {
@@ -259,6 +261,11 @@ function tokenize(src: string): Token[] {
       i++;
       continue;
     }
+    if (ch === ',' || ch === ';') {
+      tokens.push({ type: 'SEP', val: ch });
+      i++;
+      continue;
+    }
     if (ch === '=' || ch === '<' || ch === '>') {
       tokens.push({ type: 'REL', val: ch });
       i++;
@@ -376,7 +383,7 @@ function tokenize(src: string): Token[] {
       const base = src[i + 2];
       i += 3;
       let tex = `${cmd}{${base}}`;
-      if (src[i] === "'") {
+      while (src[i] === "'") {
         tex += "'";
         i++;
       }
@@ -398,7 +405,7 @@ function tokenize(src: string): Token[] {
         }
         if (sub) tex += formatSubscript(sub);
       }
-      if (src[i] === "'") {
+      while (src[i] === "'") {
         tex += "'";
         i++;
       }
@@ -422,13 +429,13 @@ function tokenize(src: string): Token[] {
       }
     }
 
-    // Single variable atom (Greek or Latin letter) + optional ' + optional _sub
+    // Single variable atom (Greek or Latin letter) + optional primes + optional _sub
     if (isGreek(ch) || isAlpha(ch)) {
       const base = GREEK_TO_TEX[ch] ?? ch;
       i++;
-      let hasPrime = false;
-      if (src[i] === "'") {
-        hasPrime = true;
+      let primes = '';
+      while (src[i] === "'") {
+        primes += "'";
         i++;
       }
       let subTex = '';
@@ -466,11 +473,11 @@ function tokenize(src: string): Token[] {
           }
         }
       }
-      if (src[i] === "'") {
-        hasPrime = true;
+      while (src[i] === "'") {
+        primes += "'";
         i++;
       }
-      tokens.push({ type: 'ATOM', tex: `${base}${subTex}${hasPrime ? "'" : ''}` });
+      tokens.push({ type: 'ATOM', tex: `${base}${subTex}${primes}` });
       continue;
     }
 
@@ -493,7 +500,18 @@ class Parser {
   }
 
   parse(stopAtBar = false): AstNode {
-    return this.parseRel(stopAtBar);
+    return this.parseList(stopAtBar);
+  }
+
+  private parseList(stopAtBar: boolean): AstNode {
+    const head = this.parseRel(stopAtBar);
+    const tail: { sep: ',' | ';'; node: AstNode }[] = [];
+    while (this.peek()?.type === 'SEP') {
+      const sep = (this.next() as { type: 'SEP'; val: ',' | ';' }).val;
+      const node = this.parseRel(stopAtBar);
+      tail.push({ sep, node });
+    }
+    return tail.length ? { kind: 'list', head, tail } : head;
   }
 
   private parseRel(stopAtBar: boolean): AstNode {
@@ -623,7 +641,7 @@ class Parser {
       const open = tok.kind;
       const expectedClose = open === '(' ? ')' : open === '[' ? ']' : '}';
       this.next();
-      const inner = this.parseRel(false);
+      const inner = this.parseList(false);
       if (this.peek()?.type === 'RP' && (this.peek() as { type: 'RP'; kind: string }).kind === expectedClose) {
         this.next();
       } else if (this.peek()?.type === 'RP') {
@@ -770,10 +788,18 @@ function astToLatex(node: AstNode, inlineMode = false): string {
       const tailTex = node.tail.map((t) => `${t.op} ${astToLatex(t.node, inlineMode)}`).join(' ');
       return `${headTex} ${tailTex}`;
     }
+
+    case 'list': {
+      const headTex = astToLatex(node.head, inlineMode);
+      const tailTex = node.tail
+        .map((t) => `${t.sep}\\, ${astToLatex(t.node, inlineMode)}`)
+        .join('');
+      return `${headTex}${tailTex}`;
+    }
   }
 }
 
-const LATEX_CMD_RE = /\\[A-Za-z]+/;
+const LATEX_CMD_RE = /\\(?:[A-Za-z]+|[,;:!\s{}|])/;
 
 export function expressionToLatex(raw: string, inlineMode = false): string {
   const trimmed = raw.trim();
@@ -788,7 +814,12 @@ export function expressionToLatex(raw: string, inlineMode = false): string {
     (trimmed.startsWith('\\[') && trimmed.endsWith('\\]'));
   const cleaned = preNormalize(trimmed);
   let result: string;
-  if (cleaned.startsWith('\\') || (hasDelimiters && cleaned.includes('\\')) || LATEX_CMD_RE.test(trimmed)) {
+  if (
+    cleaned.startsWith('\\') ||
+    cleaned.includes('{,}') ||
+    (hasDelimiters && cleaned.includes('\\')) ||
+    LATEX_CMD_RE.test(trimmed)
+  ) {
     result = hasDelimiters ? trimmed.replace(/^\$\$?|^\\\(|^\\\[|\$\$?$|\\\)$|\\\]$/g, '').trim() : trimmed;
   } else {
     const tokens = tokenize(cleaned);

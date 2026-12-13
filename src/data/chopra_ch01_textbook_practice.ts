@@ -462,14 +462,14 @@ export const CH01_WORKED_EXAMPLES: readonly Ch01WorkedExample[] = [
     equationsTex: 'f_S = ku, \\quad f_D = c\\dot{u}, \\quad m\\ddot{u} = p - f_S - f_D, \\quad f_I = m\\ddot{u}',
     steps: [
       {
-        titleFa: 'گام ۱ — محاسبه نیروی بازگرداننده فنری $f_S$:',
-        titleEn: 'Step 1 — Elastic spring restoring force $f_S$:',
-        tex: 'f_S = ku = (3600\\;\\text{kN/m})(+0.025\\;\\text{m}) = +90.0\\;\\text{kN} \\quad (\\text{اثر روی جرم: } 90.0\\;\\text{kN به چپ})',
+        titleFa: 'گام ۱ — محاسبه نیروی بازگرداننده فنری $f_S$ (اثر روی جرم: $90.0\\;\\text{kN}$ به چپ):',
+        titleEn: 'Step 1 — Elastic spring restoring force $f_S$ (acting leftward on mass):',
+        tex: 'f_S = ku = (3600\\;\\text{kN/m})(+0.025\\;\\text{m}) = +90.0\\;\\text{kN} \\quad (\\text{leftward on mass})',
       },
       {
-        titleFa: 'گام ۲ — محاسبه نیروی میرایی ویسکوز $f_D$ (تأکید بر علامت منفی سرعت):',
-        titleEn: 'Step 2 — Viscous damping force $f_D$ (note negative velocity):',
-        tex: 'f_D = c\\dot{u} = (48\\;\\text{kN}\\cdot\\text{s/m})(-0.30\\;\\text{m/s}) = -14.4\\;\\text{kN} \\quad (\\text{اثر روی جرم: } 14.4\\;\\text{kN به راست})',
+        titleFa: 'گام ۲ — محاسبه نیروی میرایی ویسکوز $f_D$ (تأکید بر علامت منفی سرعت؛ اثر روی جرم: $14.4\\;\\text{kN}$ به راست):',
+        titleEn: 'Step 2 — Viscous damping force $f_D$ (note negative velocity; acting rightward on mass):',
+        tex: 'f_D = c\\dot{u} = (48\\;\\text{kN}\\cdot\\text{s/m})(-0.30\\;\\text{m/s}) = -14.4\\;\\text{kN} \\quad (\\text{rightward on mass})',
       },
       {
         titleFa: 'گام ۳ — تعیین نیروی خالص و شتاب لحظه‌ای از قانون دوم نیوتن:',
@@ -615,9 +615,9 @@ export const CH01_WORKED_EXAMPLES: readonly Ch01WorkedExample[] = [
         tex: 'V_{b,\\max} = k\\,u_{\\text{tot},\\max} = 800 \\times 0.026 = 20.8\\;\\text{kN} = 12.0 + 8.8\\;\\text{kN}',
       },
       {
-        titleFa: 'گام ۴ — بررسی حالت (ب) با دامنه دینامیکی $22\\;\\text{mm}$:',
-        titleEn: 'Step 4 — Check Part (b) with doubled dynamic amplitude ($22\\;\\text{mm}$):',
-        tex: 'u_{\\text{st}} + u_{\\text{dyn},\\max} = 15.0 + 22.0 = 37.0\\;\\text{mm} > u_y = 32.0\\;\\text{mm} \\implies \\text{تسلیم رخ داده و برهم‌نهی باطل است!}',
+        titleFa: 'گام ۴ — بررسی حالت (ب) با دامنه دینامیکی $22\\;\\text{mm}$ (تسلیم رخ داده و برهم‌نهی باطل است):',
+        titleEn: 'Step 4 — Check Part (b) with doubled dynamic amplitude ($22\\;\\text{mm}$ — yielded, superposition invalid):',
+        tex: 'u_{\\text{st}} + u_{\\text{dyn},\\max} = 15.0 + 22.0 = 37.0\\;\\text{mm} > u_y = 32.0\\;\\text{mm} \\implies \\text{Yielded (Superposition Invalid)}',
       },
     ],
     finalAnswerFa: 'در حالت (الف) پاسخ کل $u_{\\text{tot}}(t) = 15 + 11\\sin(6t)\\;\\text{mm}$ ($V_{b,\\max} = 20.8\\;\\text{kN}$) و برهم‌نهی کاملاً معتبر است. در حالت (ب) به‌علت عبور از $u_y = 32\\;\\text{mm}$ سازه تسلیم شده و برهم‌نهی خطی نامعتبر است.',

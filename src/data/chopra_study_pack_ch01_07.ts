@@ -13,7 +13,7 @@ export const CHOPRA_STUDY_PACK_CH01_07: Record<string, ChopraChapterStudyPack> =
     keyFormulas: [
       { formulaLatex: 'm\\ddot{u} + c\\dot{u} + ku = p(t)', meaningFa: 'معادله حرکت SDOF خطی تحت نیروی خارجی', unitsFa: 'kN' },
       { formulaLatex: 'm\\ddot{u} + c\\dot{u} + ku = -m\\ddot{u}_g(t)', meaningFa: 'معادله حرکت زلزله بر حسب تغییرمکان نسبی $u$', unitsFa: 'kN' },
-      { formulaLatex: 'k_{\\text{frame}} = \\sum \\frac{12EI_c}{h^3} \\;(\\text{تیر صلب و پایه گیردار})', meaningFa: 'سختی جانبی قاب یک‌طبقه', unitsFa: 'kN/m' },
+      { formulaLatex: 'k_{\\text{frame}} = \\sum \\frac{12EI_c}{h^3}', meaningFa: 'سختی جانبی قاب یک‌طبقه (تیر صلب و پایه گیردار)', unitsFa: 'kN/m' },
     ],
     examTrapsFa: [
       'در معادله زلزله، $u(t)$ تغییرمکان نسبی سقف نسبت به زمین است، اما نیروی اینرسی تابع شتاب کل $\\ddot{u}^t = \\ddot{u} + \\ddot{u}_g$ است.',

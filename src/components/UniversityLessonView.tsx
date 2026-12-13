@@ -104,6 +104,9 @@ const ChopraCh01TextbookStudio = lazy(() =>
 const ChopraCh02MasteryStudio = lazy(() =>
   import('./ChopraCh02MasteryStudio').then((m) => ({ default: m.ChopraCh02MasteryStudio }))
 );
+const ChopraCh03TextbookStudio = lazy(() =>
+  import('./ChopraCh03TextbookStudio').then((m) => ({ default: m.ChopraCh03TextbookStudio }))
+);
 const ChopraCh01AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh01AudioPlayer }))
 );
@@ -738,11 +741,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </>
       )}
 
-      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 3 */}
+      {/* Dedicated Liquid Glass Audio Podcast Player & Independent University Textbook Studio for Chopra Chapter 3 */}
       {lesson.subtopicId === 'f7_ch03' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh03AudioPlayer isFa={langMode !== 'en'} />
-        </Suspense>
+        <>
+          <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh03AudioPlayer isFa={langMode !== 'en'} />
+          </Suspense>
+          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh03TextbookStudio langMode={langMode} />
+          </Suspense>
+        </>
       )}
 
       {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 4 */}

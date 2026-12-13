@@ -667,11 +667,11 @@ export const ChopraCh01DiagramCard: React.FC<DiagramCardProps> = ({ id, isFa, co
             {isFa ? spec.figureNumberFa : spec.figureNumberEn}
           </div>
           <h4 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-snug">
-            {isFa ? spec.titleFa : spec.titleEn}
+            <RichMathText text={isFa ? spec.titleFa : spec.titleEn} />
           </h4>
         </div>
         <div className="text-[11px] text-slate-500 dark:text-slate-400">
-          {isFa ? spec.titleEn : spec.titleFa}
+          <RichMathText text={isFa ? spec.titleEn : spec.titleFa} />
         </div>
       </div>
 
@@ -695,7 +695,7 @@ export const ChopraCh01DiagramCard: React.FC<DiagramCardProps> = ({ id, isFa, co
               <span className="font-semibold text-slate-700 dark:text-slate-300">
                 {isFa ? 'اجزای کلیدی: ' : 'Key Components: '}
               </span>
-              {(isFa ? spec.componentsFa : spec.componentsEn).join(' · ')}
+              <RichMathText text={(isFa ? spec.componentsFa : spec.componentsEn).join(' · ')} />
             </div>
           </div>
         )}

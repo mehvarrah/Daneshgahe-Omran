@@ -458,10 +458,10 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                             <span className={t.cls}>{t.label}</span>
                           </div>
                           <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5">
-                            {isFa ? s.titleFa : s.titleEn}
+                            <RichMathText text={isFa ? s.titleFa : s.titleEn} />
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {isFa ? s.titleEn : s.titleFa}
+                            <RichMathText text={isFa ? s.titleEn : s.titleFa} />
                           </div>
                         </div>
                       );
@@ -516,7 +516,7 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                           >
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
                               <h4 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-100">
-                                {isFa ? card.titleFa : card.titleEn}
+                                <RichMathText text={isFa ? card.titleFa : card.titleEn} />
                               </h4>
                               <span className={`text-[11px] font-bold ${t.cls}`}>{t.label}</span>
                             </div>
@@ -539,7 +539,7 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                       >
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h4 className="text-sm sm:text-base font-extrabold text-slate-950 dark:text-white">
-                            {isFa ? drv.titleFa : drv.titleEn}
+                            <RichMathText text={isFa ? drv.titleFa : drv.titleEn} />
                           </h4>
                           <span className={`text-[11px] font-bold ${t.cls}`}>{t.label}</span>
                         </div>
@@ -551,11 +551,11 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                           <RichMathText text={isFa ? drv.physicalConceptFa : drv.physicalConceptEn} />
                         </p>
 
-                        <div className="text-xs text-slate-700 dark:text-slate-300">
+                        <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                           <span className="font-bold text-slate-900 dark:text-slate-100">
                             {isFa ? 'فرضیات: ' : 'Assumptions: '}
                           </span>
-                          {(isFa ? drv.assumptionsFa : drv.assumptionsEn).join(' · ')}
+                          <RichMathText text={(isFa ? drv.assumptionsFa : drv.assumptionsEn).join(' · ')} />
                         </div>
 
                         <div className="space-y-2.5">
@@ -627,7 +627,7 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                           >
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
                               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                                {isFa ? m.nameFa : m.nameEn}
+                                <RichMathText text={isFa ? m.nameFa : m.nameEn} />
                               </h4>
                               <span className={`text-[11px] font-bold ${t.cls}`}>{t.label}</span>
                             </div>
@@ -665,10 +665,10 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                           className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-white/95 dark:bg-slate-900/75 p-4 space-y-2"
                         >
                           <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300">
-                            {node.chapter} · {isFa ? node.titleEn : node.titleFa}
+                            {node.chapter} · <RichMathText text={isFa ? node.titleEn : node.titleFa} />
                           </div>
                           <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                            {isFa ? node.titleFa : node.titleEn}
+                            <RichMathText text={isFa ? node.titleFa : node.titleEn} />
                           </div>
                           <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                             <RichMathText text={isFa ? node.buildsOnCh1Fa : node.buildsOnCh1En} />
@@ -812,7 +812,7 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                     className="rounded-2xl border border-amber-200/85 dark:border-amber-800/60 bg-amber-50/30 dark:bg-amber-950/15 p-4 space-y-2.5 text-xs sm:text-[13px]"
                   >
                     <div className="font-extrabold text-slate-950 dark:text-white text-sm">
-                      {m.number}. {isFa ? m.titleFa : m.titleEn}
+                      {m.number}. <RichMathText text={isFa ? m.titleFa : m.titleEn} />
                     </div>
                     <div className="rounded-xl bg-red-50/80 dark:bg-red-950/35 border border-red-200/75 dark:border-red-900/60 p-2.5 text-red-900 dark:text-red-200 leading-relaxed">
                       <strong>{isFa ? 'تصور نادرست: ' : 'Wrong Intuition: '}</strong>
@@ -857,7 +857,7 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                     className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-white/95 dark:bg-slate-900/75 p-3.5 space-y-1.5"
                   >
                     <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
-                      {isFa ? f.groupFa : f.groupEn} · {isFa ? f.labelFa : f.labelEn}
+                      {isFa ? f.groupFa : f.groupEn} · <RichMathText text={isFa ? f.labelFa : f.labelEn} />
                     </div>
                     <div className="overflow-x-auto py-1">
                       <TextbookMath expr={f.tex} displayMode size="sm" />
@@ -887,7 +887,7 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>
-                        {isFa ? `گام ${item.step}: ${item.titleFa}` : `Step ${item.step}: ${item.titleEn}`}
+                        <RichMathText text={isFa ? `گام ${item.step}: ${item.titleFa}` : `Step ${item.step}: ${item.titleEn}`} />
                       </span>
                     </div>
                     <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">

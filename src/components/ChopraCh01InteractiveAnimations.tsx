@@ -1459,7 +1459,7 @@ export const ChopraCh01InteractiveAnimations: React.FC<Props> = ({ langMode }) =
                 {sb.code}
               </div>
               <div className="text-xs font-bold leading-snug line-clamp-2 mt-0.5">
-                {isFa ? sb.titleFa : sb.titleEn}
+                <RichMathText text={isFa ? sb.titleFa : sb.titleEn} />
               </div>
             </button>
           );
@@ -1470,10 +1470,10 @@ export const ChopraCh01InteractiveAnimations: React.FC<Props> = ({ langMode }) =
       <div className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-white/95 dark:bg-slate-900/80 p-4 sm:p-5 space-y-4">
         <div className="space-y-1 border-b border-slate-200/70 dark:border-slate-700/65 pb-3">
           <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
-            {activeStoryboard.code} · {isFa ? activeStoryboard.titleEn : activeStoryboard.titleFa}
+            {activeStoryboard.code} · <RichMathText text={isFa ? activeStoryboard.titleEn : activeStoryboard.titleFa} />
           </div>
           <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
-            {isFa ? activeStoryboard.titleFa : activeStoryboard.titleEn}
+            <RichMathText text={isFa ? activeStoryboard.titleFa : activeStoryboard.titleEn} />
           </h3>
           <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300">
             <RichMathText text={isFa ? activeStoryboard.objectiveFa : activeStoryboard.objectiveEn} />

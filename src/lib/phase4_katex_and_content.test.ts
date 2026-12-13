@@ -88,3 +88,20 @@ test('expressionToLatex preserves t^*, inline compact fractions, Greek damping/f
   assert.ok(eomTex.includes('\\dot{u}'), `Expected \\dot{u}, got: ${eomTex}`);
 });
 
+test('expressionToLatex preserves commas, double primes, LaTeX spacing commands, and thousands separators', () => {
+  const listTex = expressionToLatex('$m, k, c$', true);
+  assert.ok(listTex.includes(',') && listTex.includes('m') && listTex.includes('k') && listTex.includes('c'), `Got: ${listTex}`);
+
+  const pairTex = expressionToLatex('$(u_y, f_y)$', true);
+  assert.ok(pairTex.includes(','), `Expected comma in pair, got: ${pairTex}`);
+
+  const bcTex = expressionToLatex("$v(0)=0, v''(0)=0, v(h)=u, v'(h)=0$", true);
+  assert.ok(bcTex.includes("v''"), `Expected double prime v'', got: ${bcTex}`);
+  assert.ok(bcTex.includes(','), `Expected commas in boundary conditions, got: ${bcTex}`);
+
+  const spacingTex = expressionToLatex('I_c,\\, I_b', true);
+  assert.equal(spacingTex, 'I_c,\\, I_b');
+
+  const thousandsTex = expressionToLatex('$60{,}000$', true);
+  assert.equal(thousandsTex, '60{,}000');
+});
