@@ -826,12 +826,16 @@ export const FAC07_CHOPRA_PART1A_LESSONS: Record<string, StandardUniversityLesso
     summaryEn:
       'Chapter 2 defines intrinsic free-vibration properties ($\\omega_n, T_n, \\zeta$), logarithmic decrement testing, energy dissipation balances, and Coulomb dry-friction linear decay and dead stop.',
     references: [
-      'Chopra, A. K. (2012). Dynamics of Structures (4th ed.), Prentice Hall, Chapter 2, pp. 39–64. [منبع اصلی]',
+      'Chopra, A. K. (2012 / 2017). Dynamics of Structures (4th & 5th eds.), Pearson, Chapter 2, pp. 39–64. [منبع اصلی]',
+      'Inman, D. J. (2014). Engineering Vibration (4th ed.), Pearson, Chapter 1. [منبع تکمیلی]',
+      'Rao, S. S. (2017). Mechanical Vibrations (6th ed.), Pearson, Chapter 2. [منبع تکمیلی]',
+      'Thomson, W. T., & Dahleh, M. D. (1998). Theory of Vibration with Applications (5th ed.), Prentice Hall, Chapter 2.',
+      'UC Berkeley CE 225 & MIT OCW 1.050 / 1.571 Structural Dynamics Lecture Notes.',
     ],
     recommendedCalcId: 'seismic_lab',
     recommendedSeismicMode: 'sdof_vibration',
     academicExt: {
-      lastReviewedDate: '2026-12-04',
+      lastReviewedDate: '2026-12-13',
       standardDisclaimerFa: DISCLAIMER_FA,
       standardDisclaimerEn: DISCLAIMER_EN,
       interactiveSandboxType: 'dynamics_seismic_lab',

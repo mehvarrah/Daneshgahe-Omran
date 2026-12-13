@@ -4,12 +4,13 @@ import {
   ArrowRight,
   BookOpen,
   Calculator,
-  CheckCircle2,
   Compass,
   FlaskConical,
-  GraduationCap,
+  Headphones,
+  LayoutGrid,
   Layers,
   Link2,
+  List,
   Search,
   Table2,
 } from 'lucide-react';
@@ -40,8 +41,21 @@ import {
   readLastStudiedLesson,
   STUDY_PROGRESS_EVENT,
 } from '../lib/study_progress';
+import {
+  CHOPRA_AUDIO_EPISODES_BY_LESSON_ID,
+  filterChopraChapters,
+  groupChaptersByPart,
+  toPersianDigits,
+} from '../lib/chopra_chapter_cards';
+import {
+  ChopraChapterCard,
+  ChopraChapterCompactRow,
+  ChopraPartHeader,
+  ChopraResumeStrip,
+} from './ChopraChapterCard';
 
 type SeismicHubTabId = 'roadmap' | 'links' | 'matrix' | 'applied';
+type RoadmapViewMode = 'cards' | 'compact';
 
 interface SeismicCoreHubProps {
   langMode: LangMode;
@@ -53,11 +67,11 @@ interface SeismicCoreHubProps {
 }
 
 const PART_FILTER_OPTIONS: { id: 'all' | ChopraPartId; fa: string; en: string }[] = [
-  { id: 'all', fa: 'همه ۲۶ گره (۲۳ فصل + ضمائم)', en: 'All 26 Nodes (23 Ch. + App.)' },
-  { id: 'part1_sdof', fa: 'بخش ۱ · SDOF (فصل ۱–۸)', en: 'Part I · SDOF (Ch. 1–8)' },
-  { id: 'part2_mdof', fa: 'بخش ۲ · MDOF (فصل ۹–۱۸)', en: 'Part II · MDOF (Ch. 9–18)' },
-  { id: 'part3_buildings', fa: 'بخش ۳ · ساختمان‌ها (فصل ۱۹–۲۳)', en: 'Part III · Buildings (Ch. 19–23)' },
-  { id: 'appendices', fa: 'ضمائم A، B، C و نمایه', en: 'Appendices A, B, C & Index' },
+  { id: 'all', fa: 'همه (۲۶)', en: 'All (26)' },
+  { id: 'part1_sdof', fa: 'بخش ۱ · SDOF (۱–۸)', en: 'Part I · SDOF (1–8)' },
+  { id: 'part2_mdof', fa: 'بخش ۲ · MDOF (۹–۱۸)', en: 'Part II · MDOF (9–18)' },
+  { id: 'part3_buildings', fa: 'بخش ۳ · ساختمان‌ها (۱۹–۲۳)', en: 'Part III · Buildings (19–23)' },
+  { id: 'appendices', fa: 'ضمائم (A–C)', en: 'Appendices (A–C)' },
 ];
 
 const STATUS_BADGE_FA: Record<string, string> = {
@@ -84,6 +98,8 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
 
   const [activeTab, setActiveTab] = useState<SeismicHubTabId>('roadmap');
   const [partFilter, setPartFilter] = useState<'all' | ChopraPartId>('all');
+  const [audioOnly, setAudioOnly] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<RoadmapViewMode>('cards');
   const [query, setQuery] = useState<string>('');
   const [matrixPartFilter, setMatrixPartFilter] = useState<'all' | ChopraPartId>('part1_sdof');
   const [matrixQuery, setMatrixQuery] = useState<string>('');
@@ -107,20 +123,25 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
   const courseProgress = useMemo(() => computeChopraCourseProgress(completedIds), [completedIds]);
   const matrixSummary = useMemo(() => getChopraMatrixSummary(), []);
+  const totalAudioCount = Object.keys(CHOPRA_AUDIO_EPISODES_BY_LESSON_ID).length;
 
-  const filteredChapters = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return CHOPRA_CHAPTER_REGISTRY.filter((ch) => {
-      if (partFilter !== 'all' && ch.partId !== partFilter) return false;
-      if (!q) return true;
-      return (
-        ch.code.toLowerCase().includes(q) ||
-        ch.titleFa.toLowerCase().includes(q) ||
-        ch.titleEn.toLowerCase().includes(q) ||
-        (ch.chapterAppendix?.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [partFilter, query]);
+  const filteredChapters = useMemo(
+    () => filterChopraChapters(CHOPRA_CHAPTER_REGISTRY, { partFilter, audioOnly, query }),
+    [partFilter, audioOnly, query]
+  );
+
+  const groupedParts = useMemo(
+    () => groupChaptersByPart(filteredChapters, completedSet),
+    [filteredChapters, completedSet]
+  );
+
+  const resumeChapter = useMemo(() => {
+    if (lastLessonId) {
+      const found = CHOPRA_CHAPTER_REGISTRY.find((c) => c.lessonId === lastLessonId);
+      if (found) return { chapter: found, isResuming: true };
+    }
+    return { chapter: CHOPRA_CHAPTER_REGISTRY[0], isResuming: false };
+  }, [lastLessonId]);
 
   const filteredMatrixRows = useMemo(() => {
     const q = matrixQuery.trim().toLowerCase();
@@ -144,8 +165,6 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
     }
     return map;
   }, []);
-
-  const lastLessonMeta = lastLessonId ? lessonsMap[lastLessonId] : null;
 
   return (
     <UniversityHubShell id="chopra-course">
@@ -183,19 +202,6 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               <span>{t('۲۳ فصل + ۵ ضمیمه فصلی', '23 Ch. + 5 Ch. App.')}</span>
               <span>{t(`${matrixSummary.totalTrackedSubsections} زیربخش ثبت‌شده`, `${matrixSummary.totalTrackedSubsections} Subsections`)}</span>
             </div>
-            {lastLessonMeta && lastLessonId && (
-              <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={() => onOpenLesson(lastLessonId)}
- className="w-full justify-between bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
- >
-                <span className="truncate">
-                  {t(`ادامه: ${lastLessonMeta.code}`, `Resume: ${lastLessonMeta.code}`)}
-                </span>
-                {isRtl ? <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
-              </UniversityGlassButton>
-            )}
             <UniversityGlassButton
  size="md"
  material="tinted"
@@ -226,11 +232,13 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
         ]}
       />
 
-      {/* TAB 1: 23 CHAPTERS + 3 APPENDICES ROADMAP */}
+      {/* TAB 1: 23 CHAPTERS + 3 APPENDICES ROADMAP (EDITORIAL BOOK-FOLIO REDESIGN) */}
       {activeTab === 'roadmap' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-6">
+          {/* Unclipped Book-Part Filter Bar + Search + Audio Filter + View Switcher */}
+          <div className="space-y-3">
             <UniversityFilterStrip
+              ariaLabel={t('فیلتر بخش‌های کتاب چوپرا', 'Filter Chopra book parts')}
               activeId={partFilter}
               onChange={setPartFilter}
               options={PART_FILTER_OPTIONS.map((opt) => ({
@@ -239,111 +247,184 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               }))}
             />
 
-            <div className="relative w-full sm:w-64 shrink-0">
-              <Search className="w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={uiLang === 'fa' ? 'جست‌وجوی فصل یا مبحث...' : 'Filter chapter or topic...'}
-                className="w-full min-h-[42px] ps-9 pe-3 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-xs text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none focus:border-[#007AFF]"
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              {/* Search input */}
+              <div className="relative flex-1 max-w-md">
+                <Search
+                  className={`w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+                    isRtl ? 'right-3.5' : 'left-3.5'
+                  }`}
+                />
+                <input
+                  type="search"
+                  data-testid="chopra-chapter-search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={
+                    uiLang === 'fa'
+                      ? 'جست‌وجوی فصل یا مبحث (هیسترزیس، نیومارک، مودال)...'
+                      : 'Search chapter or method (hysteresis, Newmark, modal)...'
+                  }
+                  className={`w-full min-h-[40px] rounded-xl border border-[#173B59]/16 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] text-xs text-[#0F273B] dark:text-[#E6EDF3] placeholder:text-[#647783] focus:outline-none focus:border-[#007AFF] transition-colors duration-150 ${
+                    isRtl ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
+                  }`}
+                />
+              </div>
+
+              {/* Functional Controls: Audio-Only Filter + Editorial Cards / Compact Index Toggle */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-testid="chopra-audio-only-toggle"
+                  aria-pressed={audioOnly}
+                  onClick={() => setAudioOnly((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 ${
+                    audioOnly
+                      ? 'bg-[#007AFF] border-[#007AFF] text-white dark:bg-[#0A84FF] dark:border-[#0A84FF]'
+                      : 'bg-white dark:bg-[#112232] border-[#173B59]/16 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50'
+                  }`}
+                >
+                  <Headphones className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {uiLang === 'fa'
+                      ? `پادکست صوتی (${toPersianDigits(totalAudioCount)})`
+                      : `With Audio (${totalAudioCount})`}
+                  </span>
+                </button>
+
+                <div
+                  role="group"
+                  aria-label={uiLang === 'fa' ? 'نحوه نمایش فصل‌ها' : 'Chapter display layout'}
+                  className="inline-flex items-center p-1 rounded-xl border border-[#173B59]/14 dark:border-[#243B4E] bg-[#F4F7FA] dark:bg-[#0B1722]"
+                >
+                  <button
+                    type="button"
+                    data-testid="chopra-view-cards"
+                    aria-pressed={viewMode === 'cards'}
+                    onClick={() => setViewMode('cards')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 ${
+                      viewMode === 'cards'
+                        ? 'bg-white dark:bg-[#162C41] text-[#0F273B] dark:text-white shadow-xs'
+                        : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#0F273B] dark:hover:text-white'
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                    <span>{uiLang === 'fa' ? 'کارت‌ها' : 'Cards'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="chopra-view-compact"
+                    aria-pressed={viewMode === 'compact'}
+                    onClick={() => setViewMode('compact')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 ${
+                      viewMode === 'compact'
+                        ? 'bg-white dark:bg-[#162C41] text-[#0F273B] dark:text-white shadow-xs'
+                        : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#0F273B] dark:hover:text-white'
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5 shrink-0" />
+                    <span>{uiLang === 'fa' ? 'فهرست' : 'Index'}</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredChapters.map((ch, idx) => {
-              const isDone = completedSet.has(ch.lessonId);
-              const subCount = subsectionCountByLesson.get(ch.lessonId) || 0;
-              const lessonObj = lessonsMap[ch.lessonId];
-              const isFull = lessonObj?.academicExt?.chopraMeta?.phaseStatus === 'full_content';
+          {/* Contextual "Jump Back In" / Recommended Starting Point Strip */}
+          {!query.trim() && !audioOnly && partFilter === 'all' && resumeChapter && (
+            <ChopraResumeStrip
+              chapter={resumeChapter.chapter}
+              isResuming={resumeChapter.isResuming}
+              langMode={langMode}
+              onOpenLesson={onOpenLesson}
+            />
+          )}
 
-              return (
-                <div
-                  key={ch.lessonId}
-                  className={`uni-inset p-4 flex flex-col justify-between gap-3 hover:border-[#007AFF] transition-colors ${getBalancedTwoColSpan(idx, filteredChapters.length)}`}
+          {/* Empty State when search/filter yields zero chapters */}
+          {groupedParts.length === 0 ? (
+            <div className="rounded-2xl border border-[#173B59]/14 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0D1B29] p-8 text-center space-y-3">
+              <p className="text-sm font-bold text-[#173B59] dark:text-white">
+                {uiLang === 'fa'
+                  ? 'هیچ فصلی با این فیلتر یا عبارت جست‌وجو پیدا نشد.'
+                  : 'No Chopra chapters matched your current filter or search.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setPartFilter('all');
+                  setAudioOnly(false);
+                  setQuery('');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#007AFF] hover:bg-[#0066D6] text-white px-4 py-2 text-xs font-bold cursor-pointer transition-colors duration-150"
+              >
+                {uiLang === 'fa' ? 'نمایش همه ۲۶ فصل و ضمیمه' : 'Reset all filters'}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {groupedParts.map((group) => (
+                <section
+                  key={group.meta.id}
+                  aria-label={langMode === 'en' ? group.meta.titleEn : group.meta.titleFa}
+                  className="space-y-4"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded-md bg-[#173B59]/10 dark:bg-[#182C3F] text-[#173B59] dark:text-[#64B5FF]">
-                          {ch.code}
-                        </span>
-                        <span className="text-[11px] text-[#647783] dark:text-[#94A8B6] font-mono-tabular">
-                          {uiLang === 'fa' ? `ص ${ch.pages}` : `pp. ${ch.pages}`} · {subCount}{' '}
-                          {uiLang === 'fa' ? 'زیربخش' : 'sec.'}
-                        </span>
-                      </div>
-                      <span
-                        className={`text-[11px] font-semibold ${
-                          isDone
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : isFull
-                            ? 'text-[#173B59] dark:text-[#64B5FF]'
-                            : 'text-[#647783] dark:text-[#94A8B6]'
-                        }`}
-                      >
-                        {isDone
-                          ? uiLang === 'fa' ? 'تکمیل‌شده ✓' : 'Done ✓'
-                          : isFull
-                          ? uiLang === 'fa' ? 'درس کامل' : 'Full Lesson'
-                          : uiLang === 'fa' ? `ساختار فعال · فاز ${ch.targetPhase}` : `Scaffold · Phase ${ch.targetPhase}`}
-                      </span>
+                  <ChopraPartHeader
+                    meta={group.meta}
+                    chapterCount={group.chapters.length}
+                    completedCount={group.completedCount}
+                    audioCount={group.audioCount}
+                    langMode={langMode}
+                  />
+
+                  {viewMode === 'cards' ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {group.chapters.map((ch, idx) => {
+                        const isDone = completedSet.has(ch.lessonId);
+                        const subCount = subsectionCountByLesson.get(ch.lessonId) || 0;
+                        const lessonObj = lessonsMap[ch.lessonId];
+                        const isFull = lessonObj?.academicExt?.chopraMeta?.phaseStatus === 'full_content';
+                        const isCurrent = lastLessonId === ch.lessonId && !isDone;
+
+                        return (
+                          <ChopraChapterCard
+                            key={ch.lessonId}
+                            chapter={ch}
+                            subCount={subCount}
+                            isDone={isDone}
+                            isFull={isFull}
+                            isCurrent={isCurrent}
+                            langMode={langMode}
+                            spanClassName={getBalancedTwoColSpan(idx, group.chapters.length)}
+                            onOpenLesson={onOpenLesson}
+                            onOpenCrossFacultyLesson={onOpenCrossFacultyLesson}
+                          />
+                        );
+                      })}
                     </div>
-
-                    <h3 className="uni-h3">
-                      {langMode === 'en' ? ch.titleEn : ch.titleFa}
-                    </h3>
-
-                    {ch.chapterAppendix && (
-                      <div className="text-[11px] text-[#0066D6] dark:text-[#64B5FF] font-medium">
-                        + {ch.chapterAppendix}
-                      </div>
-                    )}
-
-                    {ch.crossFacultyLinks.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {ch.crossFacultyLinks.map((lnk) => (
-                          <button
- key={`${ch.lessonId}-${lnk.facultyId}-${lnk.lessonId}`}
- type="button"
- onClick={() => onOpenCrossFacultyLesson(lnk.facultyId, lnk.lessonId)}
- className="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] text-[#46555F] dark:text-[#CBD6DF] hover:border-[#007AFF]/65 hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer"
- title={lnk.relationFa}
- >
-                            ↔ {lnk.facultyId.toUpperCase()}: {lnk.lessonId}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t uni-divider">
-                    <span className="text-[11px] text-[#647783] dark:text-[#94A8B6] truncate">
-                      {ch.legacyFac07BridgeIds.length > 0
-                        ? uiLang === 'fa'
-                          ? `هم‌تراز با: ${ch.legacyFac07BridgeIds.join('، ')}`
-                          : `Bridges: ${ch.legacyFac07BridgeIds.join(', ')}`
-                        : uiLang === 'fa'
-                        ? 'مالک یکتا: دانشکده زلزله (CE-700)'
-                        : 'Canonical owner: CE-700'}
-                    </span>
-
-                    <UniversityGlassButton
- size="sm"
- material="tinted"
- cssOnly
- onClick={() => onOpenLesson(ch.lessonId)}
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
- >
-                      <span>{uiLang === 'fa' ? 'ورود به فصل' : 'Open Chapter'}</span>
-                      {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                    </UniversityGlassButton>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  ) : (
+                    <div className="rounded-2xl border border-[#173B59]/14 dark:border-[#243B4E] bg-white dark:bg-[#112232] divide-y divide-[#173B59]/10 dark:divide-white/[0.08] overflow-hidden">
+                      {group.chapters.map((ch) => {
+                        const isDone = completedSet.has(ch.lessonId);
+                        const subCount = subsectionCountByLesson.get(ch.lessonId) || 0;
+                        const isCurrent = lastLessonId === ch.lessonId && !isDone;
+                        return (
+                          <ChopraChapterCompactRow
+                            key={ch.lessonId}
+                            chapter={ch}
+                            subCount={subCount}
+                            isDone={isDone}
+                            isCurrent={isCurrent}
+                            langMode={langMode}
+                            onOpenLesson={onOpenLesson}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

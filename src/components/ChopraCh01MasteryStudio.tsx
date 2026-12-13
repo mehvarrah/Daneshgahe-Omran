@@ -140,6 +140,7 @@ type StudioSectionId = 'audio' | 'lab' | 'concepts' | 'pushover' | 'data' | 'pla
 
 interface ChopraCh01MasteryStudioProps {
   langMode: LangMode;
+  hideAudioPlayer?: boolean;
 }
 
 interface LabDisplayFlags {
@@ -234,7 +235,7 @@ const EPISODE_ACCENT_STYLES: Record<
   },
 };
 
-export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = memo(({ langMode }) => {
+export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = memo(({ langMode, hideAudioPlayer = false }) => {
   const isFa = langMode !== 'en';
   // Keep theme in a ref so Light/Dark toggle repaints the canvas directly with ZERO studio React re-render
   const isDarkRef = useRef<boolean>(readDocumentDarkMode());
@@ -1305,15 +1306,16 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
     : null;
 
   const navOptions = useMemo(
-    () => [
-      { value: 'audio' as const, label: isFa ? 'پادکست صوتی' : 'Audio Podcast' },
-      { value: 'lab' as const, label: isFa ? 'آزمایشگاه زنده' : 'Live Lab' },
-      { value: 'concepts' as const, label: isFa ? '۱۰ گام آموزشی' : '10 Episodes' },
-      { value: 'pushover' as const, label: isFa ? 'پسماند پلاستیک' : 'Hysteresis' },
-      { value: 'data' as const, label: isFa ? 'داده‌ها و QC' : 'Data & QC' },
-      { value: 'plates' as const, label: isFa ? 'نگاره‌های استودیویی' : 'Studio Plates' },
-    ],
-    [isFa]
+    () =>
+      [
+        ...(hideAudioPlayer ? [] : [{ value: 'audio' as const, label: isFa ? 'پادکست صوتی' : 'Audio Podcast' }]),
+        { value: 'lab' as const, label: isFa ? 'آزمایشگاه زنده' : 'Live Lab' },
+        { value: 'concepts' as const, label: isFa ? '۱۰ گام آموزشی' : '10 Episodes' },
+        { value: 'pushover' as const, label: isFa ? 'پسماند پلاستیک' : 'Hysteresis' },
+        { value: 'data' as const, label: isFa ? 'داده‌ها و QC' : 'Data & QC' },
+        { value: 'plates' as const, label: isFa ? 'نگاره‌های استودیویی' : 'Studio Plates' },
+      ],
+    [isFa, hideAudioPlayer]
   );
 
   return (
@@ -1444,9 +1446,11 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
       </div>
 
       {/* 1.5. Liquid Glass Deep-Dive Audio Podcast Player */}
-      <div ref={audioSecRef} className="scroll-mt-24">
-        <ChopraCh01AudioPlayer isFa={isFa} />
-      </div>
+      {!hideAudioPlayer && (
+        <div ref={audioSecRef} className="scroll-mt-24">
+          <ChopraCh01AudioPlayer isFa={isFa} />
+        </div>
+      )}
 
       {/* 2. Live Lab Section */}
       <div ref={labSecRef} className="space-y-4 scroll-mt-24">

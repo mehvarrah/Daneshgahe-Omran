@@ -1,0 +1,468 @@
+MASTER PROMPT — PREMIUM ACADEMIC READER MODE
+
+Kindle / Fidibo / Apple Books Inspired Reading Experience
+
+Act as a world-class Senior Frontend Engineer, UX/UI Designer,
+Accessibility Specialist, and Digital Reading Experience Architect.
+
+Your mission is to research, design, and fully implement a premium
+Reader Mode for my university website, inspired by Amazon Kindle, Apple
+Books, Fidibo, and Readwise Reader.
+
+This must be a production-ready feature, not a visual prototype.
+
+The primary objective is to provide students with an exceptionally
+comfortable, distraction-free, accessible, and responsive environment
+for reading academic materials for extended periods.
+
+IMPORTANT: Do not start coding immediately. First inspect the entire
+existing project, its framework, architecture, styling system,
+components, typography, routing, content structure, and dependencies.
+Respect the existing design language and preserve all current
+functionality.
+
+Do not rewrite the application or introduce unnecessary dependencies.
+
+------------------------------------------------------------------------
+
+1. READER MODE ARCHITECTURE
+
+Create a dedicated Reader Mode that can be activated from academic
+articles, textbook chapters, educational resources, and other
+reading-oriented pages.
+
+Activation should smoothly transform the content area into a
+professional reading environment.
+
+When enabled:
+
+-   Remove unnecessary navigation, advertisements, sidebars, and
+    distracting elements from the reading viewport.
+-   Preserve the original content, headings, figures, tables, equations,
+    citations, and educational diagrams.
+-   Create a centered reading canvas with optimal typography and
+    comfortable whitespace.
+-   Keep essential reading controls accessible without obstructing the
+    content.
+-   Provide a clear and accessible exit button.
+-   Use subtle transitions and avoid unnecessary animations.
+
+The experience should feel like opening an academic book rather than
+simply changing a website’s CSS.
+
+2. ADVANCED READING TOOLBAR
+
+Design a minimal, elegant, responsive reading toolbar.
+
+Include:
+
+A. Typography controls: - Increase font size. - Decrease font size. -
+Display current font size. - Font family selector. - Font weight
+adjustment where supported. - Line-height adjustment. - Paragraph
+spacing adjustment. - Reading column width adjustment.
+
+B. Appearance controls: - Light theme. - Warm Sepia theme. - Dark
+theme. - Automatic system theme. - Custom background and text colors,
+with accessible contrast validation.
+
+C. Reading controls: - Reading progress indicator. - Current chapter or
+section. - Estimated remaining reading time, if reliable word-count data
+exists. - Bookmark current position. - Restore previous reading
+position. - Fullscreen reading mode where supported. - Table of contents
+navigation.
+
+The toolbar must adapt intelligently to desktop, tablet, and mobile.
+
+On mobile, use a compact bottom toolbar or an elegant expandable
+settings panel. Avoid overcrowding.
+
+3. PROFESSIONAL TYPOGRAPHY SYSTEM
+
+Typography is one of the most important parts of this project.
+
+Research and select appropriate, highly readable typefaces for long-form
+academic reading.
+
+For Persian and Arabic content, evaluate:
+
+1.  Vazirmatn — primary recommended candidate.
+2.  Estedad — alternative with excellent Persian support.
+3.  Noto Sans Arabic — multilingual fallback and compatibility.
+4.  Sahel or Shabnam — optional alternatives if licensing and rendering
+    quality are appropriate.
+
+For English academic content, evaluate:
+
+1.  Literata.
+2.  Source Serif 4.
+3.  Georgia.
+4.  Inter.
+5.  system-ui.
+
+Do not assume one font is optimal for every type of content.
+
+Implement a carefully designed font system:
+
+-   Serif and sans-serif reading options.
+-   Appropriate Persian glyph rendering.
+-   Correct Arabic shaping and ligatures.
+-   Proper numeral rendering.
+-   Consistent punctuation and quotation marks.
+-   Appropriate font weights.
+-   Variable font support when available.
+-   Correct fallback chains.
+-   No artificial font-weight synthesis where it damages readability.
+
+Recommended default:
+
+-   Persian: Vazirmatn Regular.
+-   English long-form reading: Literata or Source Serif 4.
+-   Interface controls: existing website UI font.
+
+Suggested adjustable font sizes: - Small: 16px - Medium: 18px - Large:
+20px - Extra Large: 23px - Very Large: 26px - Custom scaling beyond
+these values.
+
+Make font sizing fluid where appropriate using CSS clamp().
+
+Use locally hosted, properly licensed font files when practical.
+Optimize font loading, use WOFF2, subset only when technically safe, and
+avoid unnecessary font downloads.
+
+4. READING COMFORT & TYPOGRAPHY SETTINGS
+
+Implement professional reading typography.
+
+Suggested initial values:
+
+-   Body line-height: approximately 1.7–1.9 for Persian.
+-   English body line-height: approximately 1.6–1.8.
+-   Paragraph spacing: adjustable.
+-   Maximum reading width: approximately 680–780px, configurable.
+-   Comfortable margins and paragraph separation.
+-   Avoid justified text by default.
+-   Use natural RTL and LTR text alignment.
+
+Persian typography requires special attention:
+
+-   Correct RTL layout.
+-   Mixed Persian and English paragraphs.
+-   Mathematical expressions.
+-   English technical terminology.
+-   Latin abbreviations.
+-   Numbers and units.
+-   Inline code.
+-   Scientific notation.
+
+Use CSS logical properties rather than hardcoded left/right properties.
+
+Never break the layout when Persian and English appear together.
+
+5. THREE PROFESSIONAL READING THEMES
+
+Design three carefully calibrated themes.
+
+LIGHT: - Soft, slightly warm background rather than unnecessarily bright
+pure white. - Dark, highly readable text. - Subtle separation between
+content sections.
+
+SEPIA: - Warm paper-inspired background. - Gentle brown or charcoal
+text. - Natural book-like appearance. - Carefully controlled color
+temperature.
+
+DARK: - Deep charcoal background rather than automatically using pure
+black. - Soft off-white text. - Carefully balanced contrast. - Reduced
+visual harshness without sacrificing legibility.
+
+Also implement: - System preference detection. - Manual theme
+selection. - Persistent theme preference. - Smooth but subtle theme
+transitions.
+
+Important: Do not claim that a particular theme or blue-light filter
+medically prevents eye strain. Prioritize user-controlled comfort,
+readability, and accessibility.
+
+6. RESPONSIVE READING ENGINE
+
+The reader must work beautifully on:
+
+-   Small smartphones.
+-   Large smartphones.
+-   Tablets.
+-   iPads.
+-   Laptops.
+-   Desktop monitors.
+-   Large displays.
+
+Use mobile-first responsive design.
+
+Requirements:
+
+-   Fluid typography.
+-   Adaptive reading width.
+-   Proper viewport handling.
+-   Responsive padding.
+-   No horizontal scrolling for ordinary text.
+-   Comfortable reading margins.
+-   Responsive figures and diagrams.
+-   Proper table handling.
+-   Equations must remain readable.
+-   No overlapping controls.
+-   No clipped headings.
+-   No broken Persian text.
+
+Test at widths of: 320px, 360px, 390px, 430px, 768px, 1024px, 1280px,
+1440px and 1920px.
+
+The reading experience must remain usable with browser zoom and large
+text settings.
+
+7. ACADEMIC CONTENT PRESERVATION
+
+This is a university website, not a simple blog.
+
+The Reader Mode must intelligently preserve:
+
+-   H1–H6 headings.
+-   Paragraphs.
+-   Ordered and unordered lists.
+-   Mathematical formulas.
+-   LaTeX expressions.
+-   MathJax or KaTeX rendering, if present.
+-   Scientific equations.
+-   Tables.
+-   Technical diagrams.
+-   Images and captions.
+-   Figure numbers.
+-   References and citations.
+-   Code blocks.
+-   Important notes and warnings.
+-   Footnotes.
+-   Embedded educational media.
+
+Do not flatten academic content into plain text.
+
+Do not remove essential visual explanations.
+
+Tables must remain understandable on narrow screens. Provide a suitable
+contained scrolling mechanism only where necessary.
+
+Images should preserve their aspect ratio and support comfortable
+viewing.
+
+8. READING PROGRESS & PERSONALIZATION
+
+Implement a reliable reading-progress system.
+
+Features:
+
+-   Track the user’s reading position.
+-   Restore the last reading position.
+-   Display reading progress.
+-   Remember selected font.
+-   Remember font size.
+-   Remember line height.
+-   Remember reading width.
+-   Remember theme.
+-   Remember selected text direction where applicable.
+-   Save bookmarks.
+-   Restore reading settings on subsequent visits.
+
+Persistence strategy:
+
+-   Use localStorage for anonymous/local preferences.
+-   If the project already has authentication and a backend, evaluate
+    server-side synchronization for logged-in users.
+-   Avoid introducing a new backend solely for this feature.
+-   Handle unavailable storage gracefully.
+-   Do not overwrite existing user settings.
+
+Progress tracking must be accurate and must not interfere with browser
+scrolling or page performance.
+
+9. ADVANCED UX DETAILS
+
+Study the best interaction patterns from Kindle and Apple Books.
+
+Implement:
+
+-   A clean settings popover or side panel.
+-   Clear visual hierarchy.
+-   Accessible tooltips.
+-   Keyboard navigation.
+-   Visible focus indicators.
+-   Escape key support for closing overlays.
+-   Touch-friendly controls.
+-   Appropriate control sizes.
+-   Accessible labels.
+-   Reduced-motion support.
+-   Smooth scrolling where appropriate.
+-   Persistent reading preferences.
+
+Avoid: - Excessive glassmorphism. - Excessive gradients. - Unnecessary
+shadows. - Oversized toolbars. - Distracting animations. - Too many
+buttons. - Tiny icons. - Overly complicated settings.
+
+The design must feel calm, premium, academic, and timeless.
+
+10. ACCESSIBILITY — WCAG 2.2 AA
+
+Treat accessibility as a core engineering requirement.
+
+Implement and test:
+
+-   WCAG 2.2 AA compatibility.
+-   Sufficient text contrast.
+-   Keyboard accessibility.
+-   Semantic HTML.
+-   Screen-reader compatibility.
+-   Accessible names for controls.
+-   Visible focus states.
+-   Text resizing up to 200% without loss of functionality.
+-   Reflow at 320 CSS pixels.
+-   User-adjustable text spacing.
+-   Reduced-motion preferences.
+-   Proper heading hierarchy.
+-   Correct RTL/LTR semantics.
+
+Ensure content remains functional when users apply the WCAG text-spacing
+overrides:
+
+-   Line height: 1.5 times font size.
+-   Paragraph spacing: 2 times font size.
+-   Letter spacing: 0.12 times font size.
+-   Word spacing: 0.16 times font size.
+
+Do not rely exclusively on color to communicate information.
+
+11. PERFORMANCE & ENGINEERING
+
+The feature must not compromise the existing website’s performance.
+
+Requirements:
+
+-   Minimal JavaScript.
+-   Reuse existing dependencies.
+-   Avoid unnecessary re-rendering.
+-   Efficient scroll progress calculations.
+-   Passive scroll listeners where appropriate.
+-   Throttle or requestAnimationFrame-based updates when necessary.
+-   Clean up event listeners.
+-   Lazy-load nonessential resources.
+-   Avoid layout shifts.
+-   Optimize font delivery.
+-   Preserve SSR and hydration compatibility if the project uses them.
+-   Avoid unnecessary client-side rendering.
+-   Prevent hydration mismatches.
+-   Respect the existing architecture.
+
+Support modern browsers and provide graceful fallbacks.
+
+12. OPTIONAL PREMIUM FEATURES
+
+Evaluate these features and implement only those that integrate
+naturally with the existing architecture:
+
+-   Focus Mode: hide all nonessential reading controls.
+-   Distraction-free fullscreen reading.
+-   Table of contents with active section highlighting.
+-   Reading session timer.
+-   Continue Reading.
+-   Bookmark management.
+-   Reading-width presets.
+-   One-click typography reset.
+-   Remember last reading position.
+-   Optional browser-native fullscreen API.
+
+Do not implement features that add complexity without meaningful user
+benefit.
+
+13. VISUAL DESIGN DIRECTION
+
+The visual direction should combine:
+
+-   Kindle’s reading simplicity.
+-   Apple Books’ typography and refined controls.
+-   Fidibo’s familiarity for Persian readers.
+-   A modern academic publishing interface.
+
+The final result must look native to my existing university website.
+
+Do not copy another product’s interface literally.
+
+Use the existing design tokens, colors, spacing system, and components
+wherever possible.
+
+14. TESTING & QUALITY ASSURANCE
+
+After implementation, perform a complete review.
+
+Test:
+
+1.  Reader Mode activation and exit.
+2.  All font selections.
+3.  Font scaling.
+4.  Line-height adjustments.
+5.  Paragraph spacing.
+6.  All reading themes.
+7.  RTL and LTR content.
+8.  Mathematical formulas.
+9.  Tables and diagrams.
+10. Mobile and tablet layouts.
+11. Keyboard navigation.
+12. Browser refresh.
+13. Preference persistence.
+14. Reading position restoration.
+15. Accessibility.
+16. Performance.
+17. SSR and hydration, if applicable.
+18. Existing website functionality outside Reader Mode.
+
+Fix all identified problems before considering the task complete.
+
+15. IMPLEMENTATION RULES
+
+-   First inspect the repository and identify the correct integration
+    points.
+-   Prepare a concise implementation plan.
+-   Implement the actual feature, not just a mockup.
+-   Reuse existing components and styles.
+-   Keep the code modular and maintainable.
+-   Avoid unnecessary dependencies.
+-   Do not delete or damage existing features.
+-   Do not replace existing typography globally.
+-   Reader Mode must be isolated and reversible.
+-   Do not fabricate test results.
+-   Do not leave placeholder functionality.
+-   Do not stop after describing the implementation.
+
+If a technical decision is uncertain, investigate the available
+implementation options and choose the most maintainable solution.
+
+FINAL DELIVERABLE
+
+Deliver a fully implemented, polished, production-ready Reader Mode.
+
+At completion, provide:
+
+1.  Summary of implemented features.
+2.  List of modified and created files.
+3.  Typography and font choices with reasons.
+4.  Responsive behavior.
+5.  Accessibility improvements.
+6.  Performance considerations.
+7.  Tests performed and their actual results.
+8.  Any remaining limitations.
+
+FINAL QUALITY STANDARD:
+
+A student should be able to open a university textbook chapter, activate
+Reader Mode, select a comfortable font, adjust text size and spacing,
+choose Light/Sepia/Dark appearance, and read for an extended period in a
+calm, distraction-free environment on any device.
+
+Think like the team building Kindle, Apple Books, and a world-class
+academic publishing platform.
+
+Prioritize reading comfort, excellent UX, accessibility,
+maintainability, and real-world performance over visual effects.

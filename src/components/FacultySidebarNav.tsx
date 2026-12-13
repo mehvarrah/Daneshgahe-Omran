@@ -322,7 +322,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
     <>
       {/* Desktop Sticky Collapsible Sidebar */}
       {collapsed ? (
-        <div className="hidden lg:flex flex-col items-center shrink-0 sticky top-20">
+        <div data-reader-chrome="hide" className="hidden lg:flex flex-col items-center shrink-0 sticky top-20">
           <button
  type="button"
  onClick={onToggleCollapse}
@@ -336,7 +336,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           </button>
         </div>
       ) : (
-        <aside className="hidden lg:flex lg:flex-col w-72 xl:w-80 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] lg-card rounded-[24px] overflow-visible">
+        <aside data-reader-chrome="hide" className="hidden lg:flex lg:flex-col w-72 xl:w-80 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] lg-card rounded-[24px] overflow-visible">
           {renderBody(false)}
         </aside>
       )}

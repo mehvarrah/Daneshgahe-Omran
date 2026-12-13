@@ -57,6 +57,7 @@ const EnglishCoreHub = lazy(() =>
 );
 import { FacultySidebarNav } from './FacultySidebarNav';
 import { UniversityGlassButton, UniversityGlassTabs } from './university-glass';
+import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 import {
   FacultyCardHoverChrome,
   FacultyEmblemBadge,
@@ -629,6 +630,15 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full">
+              <ReaderModeToggleButton
+                compact
+                doc={{
+                  id: `faculty:${activeFaculty.id}`,
+                  titleFa: `دانشکده ${activeFaculty.num}: ${activeFaculty.titleFa}`,
+                  titleEn: `Faculty ${activeFaculty.num}: ${activeFaculty.titleEn}`,
+                  langMode,
+                }}
+              />
               <UniversityGlassButton
                 size="sm"
                 material="clear"

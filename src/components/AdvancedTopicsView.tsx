@@ -18,6 +18,7 @@ import { TextbookMath, RichMathText, SvgSymText } from './TextbookMath';
 import { ViewportSection } from './ViewportSection';
 import { UniversityFilterStrip, UniversityPageHeader, UniversityTabBar } from './UniversityUiPrimitives';
 import { UniversityGlassTabs } from './university-glass';
+import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 const Advanced3DViewer = lazy(() =>
   import('./Advanced3DViewer').then((m) => ({ default: m.Advanced3DViewer }))
 );
@@ -624,20 +625,31 @@ export const AdvancedTopicsView: React.FC<{
             : 'هجده مبحث جامع دانشگاهی در مقاومت مصالح پیشرفته، پایداری سازه و معیارهای شکست؛ شامل کمانش اویلر و غیرالاستیک، کمانش جانبی–پیچشی و ورق، خستگی و مکانیک شکست، تیر منحنی، استوانه جدارضخیم، بستر الاستیک، پیچش برِدت–باتو، تماس هرتز و المان محدود — همراه با درسنامه کامل و شبیه‌ساز اختصاصی هر مبحث.'
         }
       >
-        <UniversityFilterStrip
-          options={CATEGORY_TABS.map((cat) => ({
-            id: cat.id,
-            label: uiLang === 'fa' ? cat.fa : cat.en,
-          }))}
-          activeId={activeCategory}
-          onChange={setActiveCategory}
-          ariaLabel={uiLang === 'fa' ? 'دسته‌بندی مباحث پیشرفته' : 'Advanced topic categories'}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <UniversityFilterStrip
+            options={CATEGORY_TABS.map((cat) => ({
+              id: cat.id,
+              label: uiLang === 'fa' ? cat.fa : cat.en,
+            }))}
+            activeId={activeCategory}
+            onChange={setActiveCategory}
+            ariaLabel={uiLang === 'fa' ? 'دسته‌بندی مباحث پیشرفته' : 'Advanced topic categories'}
+          />
+          <ReaderModeToggleButton
+            doc={{
+              id: `advanced:${topic.id}`,
+              titleFa: topic.titleFa,
+              titleEn: topic.titleEn,
+              langMode,
+            }}
+          />
+        </div>
       </UniversityPageHeader>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div data-reader-single-col="true" className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Sticky Scrollable Topic Index */}
         <aside
+          data-reader-chrome="hide"
           aria-label={uiLang === 'fa' ? 'فهرست مباحث پیشرفته' : 'Advanced topics list'}
           className="xl:col-span-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto overscroll-contain sidebar-scroll uni-panel p-3 space-y-1"
         >

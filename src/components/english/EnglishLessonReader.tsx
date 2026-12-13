@@ -34,6 +34,7 @@ import {
 import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
 import { EnglishExerciseRunner } from './EnglishExerciseRunner';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
+import { ReaderModeToggleButton } from '../reader/ReaderModeToggleButton';
 
 interface EnglishLessonReaderProps {
   lesson: EnglishLesson;
@@ -203,7 +204,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
     <div ref={topRef} className="space-y-5 scroll-mt-24">
       {/* Lesson Top Bar & Progressive Stage Stepper */}
       <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div data-reader-chrome="hide" className="flex flex-wrap items-center justify-between gap-3">
           <button
  type="button"
  onClick={onBack}
@@ -222,6 +223,14 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
           </button>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <ReaderModeToggleButton
+              doc={{
+                id: `english:${lesson.id}`,
+                titleFa: lesson.titleFa,
+                titleEn: lesson.titleEn,
+                langMode,
+              }}
+            />
             <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap">
               {lesson.code} · CEFR {lesson.cefrLevel}
             </span>

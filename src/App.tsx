@@ -29,6 +29,12 @@ import {
   notifyGlassToast,
 } from './components/university-glass';
 import {
+  AcademicReaderProvider,
+  useAcademicReader,
+} from './components/reader/AcademicReaderContext';
+import { AcademicReaderToolbar } from './components/reader/AcademicReaderToolbar';
+import { ReaderModeToggleButton } from './components/reader/ReaderModeToggleButton';
+import {
   STUDY_PROGRESS_EVENT,
   buildFacultyCurriculum,
   getOwnerFacultyForChapter,
@@ -231,6 +237,24 @@ const STORAGE_COMPLETED = 'mecmovies_completed_v1';
 const STORAGE_SAVED = 'mecmovies_saved_v1';
 const STORAGE_LANG = 'mecmovies_lang_mode_v1';
 const STORAGE_THEME = 'mecmovies_theme_v1';
+
+const READER_SUPPORTED_VIEWS = new Set<ActiveView>([
+  'faculties',
+  'chapter',
+  'civil_intro',
+  'intro',
+  'advanced',
+]);
+
+const ReaderRouteGuard: React.FC<{ activeView: ActiveView }> = ({ activeView }) => {
+  const { isReaderActive, exitReader } = useAcademicReader();
+  useEffect(() => {
+    if (isReaderActive && !READER_SUPPORTED_VIEWS.has(activeView)) {
+      exitReader();
+    }
+  }, [activeView, isReaderActive, exitReader]);
+  return null;
+};
 
 export default function App() {
   const data = mecmoviesDataRaw as { chapters: Chapter[]; assignments: AssignmentItem[] };
@@ -1171,9 +1195,12 @@ export default function App() {
   // ---------------------------------------------------------------------------
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200">
+    <AcademicReaderProvider siteLangMode={langMode}>
+    <ReaderRouteGuard activeView={activeView} />
+    <AcademicReaderToolbar />
+    <div data-reader-shell="true" className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200">
       {/* Top Bar Contract: Authentic Airy macOS 26 Liquid Glass Header with Sliding GlassLens Navigation */}
-      <header className="sticky top-0 z-30 lg-header text-[#0F273B] dark:text-white">
+      <header data-reader-chrome="hide" className="sticky top-0 z-30 lg-header text-[#0F273B] dark:text-white">
         <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-3.5 sm:px-6 lg:px-8 h-15 md:h-[68px] flex items-center justify-between gap-2 lg:gap-4`}>
           {/* Zone 1: Clean Brand Wordmark with Custom Civil Engineering University Crest */}
           <button
@@ -1366,7 +1393,10 @@ export default function App() {
       </header>
 
       {/* Main Content Layout: Spacious, Eye-Friendly Stage with Mobile Bottom-Bar Clearance */}
-      <div className={`flex-1 ${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1320px]'} w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-24 md:pb-10`}>
+      <div
+        data-reader-stage="true"
+        className={`flex-1 ${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1320px]'} w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-24 md:pb-10`}
+      >
 
         {/* Main Workspace Stage */}
         <main className="flex-1 min-w-0">
@@ -1660,6 +1690,14 @@ export default function App() {
 
                     {/* Scoped Chapter Switcher Toggle + Mobile Sidebar + Prev / Next Chapter Navigation */}
                     <div className="flex flex-wrap items-center gap-2">
+                      <ReaderModeToggleButton
+                        doc={{
+                          id: `chapter:${currentChapter.id}`,
+                          titleFa: getChapterDisplay(currentChapter).faTitle,
+                          titleEn: getChapterDisplay(currentChapter).enTitle,
+                          langMode,
+                        }}
+                      />
                       <UniversityGlassButton
                         size="sm"
                         material="clear"
@@ -2557,35 +2595,38 @@ export default function App() {
       </div>
 
       {/* Architectural Liquid Glass University Footer */}
-      <UniversityFooter
-        langMode={langMode}
-        theme={theme}
-        activeView={activeView}
-        completedCount={completedIds.length + completedLessonIds.length}
-        savedCount={savedIds.length}
-        onLangModeChange={handleLangModeChange}
-        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-        onOpenSearch={() => {
-          setIsMobileNavOpen(false);
-          setIsSearchOpen(true);
-        }}
-        onOpenHome={openHome}
-        onOpenFaculties={openFaculties}
-        onPrefetchFaculty={handlePrefetchFaculty}
-        onOpenCalculators={(calcId) => openCalculatorsTo(calcId)}
-        onOpenAnimations={openAnimations}
-        onOpenChaptersOverview={openChaptersOverview}
-        onOpenCivilIntro={openCivilIntro}
-        onOpenIntro={openIntro}
-        onOpenAppendices={openAppendices}
-        onOpenAssignments={openAssignments}
-        onOpenAdvanced={openAdvanced}
-        onOpenSaved={openSaved}
-        onExportProgress={handleExportProgress}
-      />
+      <div data-reader-chrome="hide">
+        <UniversityFooter
+          langMode={langMode}
+          theme={theme}
+          activeView={activeView}
+          completedCount={completedIds.length + completedLessonIds.length}
+          savedCount={savedIds.length}
+          onLangModeChange={handleLangModeChange}
+          onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+          onOpenSearch={() => {
+            setIsMobileNavOpen(false);
+            setIsSearchOpen(true);
+          }}
+          onOpenHome={openHome}
+          onOpenFaculties={openFaculties}
+          onPrefetchFaculty={handlePrefetchFaculty}
+          onOpenCalculators={(calcId) => openCalculatorsTo(calcId)}
+          onOpenAnimations={openAnimations}
+          onOpenChaptersOverview={openChaptersOverview}
+          onOpenCivilIntro={openCivilIntro}
+          onOpenIntro={openIntro}
+          onOpenAppendices={openAppendices}
+          onOpenAssignments={openAssignments}
+          onOpenAdvanced={openAdvanced}
+          onOpenSaved={openSaved}
+          onExportProgress={handleExportProgress}
+        />
+      </div>
 
       {/* Mobile Detached Floating iOS 26 Liquid Glass Capsule Dock */}
       <nav
+        data-reader-chrome="hide"
         aria-label={uiLang === 'fa' ? 'ناوبری سریع موبایل' : 'Mobile bottom navigation'}
         className="md:hidden fixed bottom-3 inset-x-3 z-30 max-w-md mx-auto rounded-[28px] lg-mobile-dock p-1.5"
       >
@@ -2798,6 +2839,7 @@ export default function App() {
       {/* Lazy-mounted Liquid Glass Toaster (verbatim bilalgursen/liquid-glass) */}
       <UniversityGlassToaster uiLang={uiLang} />
     </div>
+    </AcademicReaderProvider>
     </MotionConfig>
   );
 }

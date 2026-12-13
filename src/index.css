@@ -1629,8 +1629,12 @@
   .lg-hero-plinth,
   .lg-segment-tray,
   .lg-btn-glass,
-  .lg-mobile-dock {
+  .lg-mobile-dock,
+  html[data-reader-mode="true"] *,
+  .reader-ui-root * {
     transition: none !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -1676,4 +1680,384 @@ html.theme-switching *::after {
   transition-duration: 0s !important;
   transition-delay: 0s !important;
 }
+
+/* ============================================================================
+   PREMIUM ACADEMIC READER MODE (Strictly Scoped — Zero Impact When Inactive)
+   Inspired by Kindle, Apple Books, Fidibo, and Modern Academic Publishing.
+   ============================================================================ */
+
+html[data-reader-mode="true"] {
+  background-color: var(--reader-bg, #FAF9F5) !important;
+  color: var(--reader-ink, #1B232B) !important;
+  color-scheme: light;
+}
+
+html[data-reader-mode="true"][data-reader-dark="true"] {
+  color-scheme: dark;
+}
+
+html[data-reader-mode="true"] body,
+html[data-reader-mode="true"] [data-reader-shell="true"] {
+  background-color: var(--reader-bg, #FAF9F5) !important;
+  color: var(--reader-ink, #1B232B) !important;
+  background-image: none !important;
+}
+
+/* Hide site-level navigation chrome cleanly without unmounting stateful views */
+html[data-reader-mode="true"] [data-reader-chrome="hide"] {
+  display: none !important;
+}
+
+/* Centered book-like reading stage with comfortable logical margins */
+html[data-reader-mode="true"] [data-reader-stage="true"] {
+  max-width: var(--reader-max-width, 740px) !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+  padding-inline: clamp(0.875rem, 3.2vw, 2.25rem) !important;
+  padding-block-start: 4rem !important;
+  padding-block-end: 5.5rem !important;
+}
+
+@media (min-width: 768px) {
+  html[data-reader-mode="true"] [data-reader-stage="true"] {
+    padding-block-start: 4.75rem !important;
+    padding-block-end: 4.5rem !important;
+  }
+}
+
+html[data-reader-mode="true"][data-reader-focus="true"] [data-reader-stage="true"] {
+  padding-block-start: 2.25rem !important;
+  padding-block-end: 3.5rem !important;
+}
+
+html[data-reader-mode="true"][data-reader-resume="true"] [data-reader-stage="true"] {
+  padding-block-start: 7.75rem !important;
+}
+
+@media (min-width: 768px) {
+  html[data-reader-mode="true"][data-reader-resume="true"] [data-reader-stage="true"] {
+    padding-block-start: 8.25rem !important;
+  }
+}
+
+/* Collapse multi-column app wrappers cleanly into a single reading column */
+html[data-reader-mode="true"] main [data-reader-single-col="true"] {
+  display: block !important;
+}
+
+/* Text Direction Control (logical alignment, preserving LTR formulas/code/terms) */
+html[data-reader-mode="true"][data-reader-dir="rtl"] main {
+  direction: rtl;
+  text-align: start;
+}
+
+html[data-reader-mode="true"][data-reader-dir="ltr"] main {
+  direction: ltr;
+  text-align: start;
+}
+
+/* Book-grade Typography inside main reading canvas (never touches reader UI toolbar) */
+html[data-reader-mode="true"] main {
+  font-family: var(--reader-font-family, 'Vazirmatn', system-ui, sans-serif);
+  color: var(--reader-ink, #1B232B);
+  overflow-wrap: break-word;
+}
+
+html[data-reader-mode="true"] main p,
+html[data-reader-mode="true"] main li,
+html[data-reader-mode="true"] main blockquote,
+html[data-reader-mode="true"] main dd,
+html[data-reader-mode="true"] main .uni-body {
+  font-family: var(--reader-font-family, 'Vazirmatn', system-ui, sans-serif) !important;
+  font-size: var(--reader-font-size, 18px) !important;
+  font-weight: var(--reader-font-weight, 400);
+  line-height: var(--reader-line-height, 1.85) !important;
+  color: var(--reader-ink, #1B232B) !important;
+}
+
+html[data-reader-mode="true"] main p {
+  margin-block-end: var(--reader-para-spacing, 1.35em);
+}
+
+html[data-reader-mode="true"] main p:last-child {
+  margin-block-end: 0;
+}
+
+html[data-reader-mode="true"] main .uni-muted,
+html[data-reader-mode="true"] main figcaption {
+  font-family: var(--reader-font-family, 'Vazirmatn', system-ui, sans-serif) !important;
+  color: var(--reader-muted, #4B5763) !important;
+  line-height: var(--reader-line-height, 1.85);
+}
+
+/* Headings hierarchy scaled cleanly from active body size */
+html[data-reader-mode="true"] main h1,
+html[data-reader-mode="true"] main h2,
+html[data-reader-mode="true"] main h3,
+html[data-reader-mode="true"] main h4,
+html[data-reader-mode="true"] main h5,
+html[data-reader-mode="true"] main h6 {
+  font-family: var(--reader-font-family, 'Vazirmatn', system-ui, sans-serif) !important;
+  color: var(--reader-ink, #1B232B) !important;
+  line-height: 1.4 !important;
+  scroll-margin-top: 5rem;
+}
+
+html[data-reader-mode="true"] main h1,
+html[data-reader-mode="true"] main .uni-h1 {
+  font-size: calc(var(--reader-font-size, 18px) * 1.55) !important;
+}
+
+html[data-reader-mode="true"] main h2,
+html[data-reader-mode="true"] main .uni-h2 {
+  font-size: calc(var(--reader-font-size, 18px) * 1.3) !important;
+}
+
+html[data-reader-mode="true"] main h3,
+html[data-reader-mode="true"] main .uni-h3 {
+  font-size: calc(var(--reader-font-size, 18px) * 1.14) !important;
+}
+
+html[data-reader-mode="true"] main h4 {
+  font-size: calc(var(--reader-font-size, 18px) * 1.04) !important;
+}
+
+/* Harmonize card panels, figures, table rows, badges, buttons, inputs & callouts to the active Light / Sepia / Dark / Custom palette */
+html[data-reader-mode="true"] main .uni-panel,
+html[data-reader-mode="true"] main .uni-card,
+html[data-reader-mode="true"] main .uni-inset,
+html[data-reader-mode="true"] main .lg-card,
+html[data-reader-mode="true"] main .lg-surface,
+html[data-reader-mode="true"] main .lg-surface-elevated,
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, ul, ol, dl, tr, tbody, td, span, a)[class*="bg-white"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-[#F"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-[#E"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-slate-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-sky-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-blue-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-emerald-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-amber-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-rose-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-teal-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-indigo-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li, tr, tbody, td, span)[class*="bg-cyan-"],
+html[data-reader-mode="true"] main :is(section, article, aside, nav, figure, figcaption, details, summary, blockquote, header, footer, div, li)[class*="bg-gradient-"] {
+  background-color: var(--reader-surface-raised, #FFFFFF) !important;
+  background-image: none !important;
+  border-color: var(--reader-border, #DDD7C9) !important;
+  color: var(--reader-ink, #1B232B) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Harmonize standalone bordered wrappers (table frames, dividers, callout borders) */
+html[data-reader-mode="true"] main [class*="border-slate-"],
+html[data-reader-mode="true"] main [class*="border-gray-"],
+html[data-reader-mode="true"] main [class*="border-[#647783]"],
+html[data-reader-mode="true"] main [class*="border-[#173B59]"],
+html[data-reader-mode="true"] main [class*="divide-slate-"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--reader-border, #DDD7C9) !important;
+}
+
+html[data-reader-mode="true"] main .uni-inset,
+html[data-reader-mode="true"] main :is(div, section, article, aside, nav, figure, figcaption, li, span)[class*="bg-[#F4F6F8]"],
+html[data-reader-mode="true"] main :is(div, section, article, aside, nav, figure, figcaption, li, span)[class*="bg-[#F2F6FA]"],
+html[data-reader-mode="true"] main :is(div, section, article, aside, nav, figure, figcaption, li, span)[class*="bg-[#F2F8FF]"],
+html[data-reader-mode="true"] main :is(div, section, article, aside, nav, figure, figcaption, li, span)[class*="bg-slate-50"],
+html[data-reader-mode="true"] main :is(div, section, article, aside, nav, figure, figcaption, li, span)[class*="bg-slate-100"],
+html[data-reader-mode="true"] main button[class*="bg-white"],
+html[data-reader-mode="true"] main button[class*="bg-slate-"],
+html[data-reader-mode="true"] main button[class*="bg-[#F"],
+html[data-reader-mode="true"] main button[class*="bg-sky-50"],
+html[data-reader-mode="true"] main button[class*="bg-blue-50"],
+html[data-reader-mode="true"] main button[class*="bg-emerald-50"],
+html[data-reader-mode="true"] main button[class*="bg-amber-50"],
+html[data-reader-mode="true"] main button.lg-btn-clear,
+html[data-reader-mode="true"] main button.lg-btn-glass,
+html[data-reader-mode="true"] main input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]),
+html[data-reader-mode="true"] main select,
+html[data-reader-mode="true"] main textarea {
+  background-color: var(--reader-surface, #F2EFE7) !important;
+  background-image: none !important;
+  border-color: var(--reader-border, #DDD7C9) !important;
+  color: var(--reader-ink, #1B232B) !important;
+  box-shadow: none !important;
+}
+
+/* Keep primary solid interactive buttons clearly legible inside dark/sepia reader modes */
+html[data-reader-mode="true"] main button[class*="bg-[#173B59]"],
+html[data-reader-mode="true"] main button[class*="bg-[#007AFF]"],
+html[data-reader-mode="true"] main button[class*="bg-[#0284C7]"],
+html[data-reader-mode="true"] main button[class*="bg-emerald-600"],
+html[data-reader-mode="true"] main button[class*="bg-sky-600"],
+html[data-reader-mode="true"] main button[class*="bg-blue-600"],
+html[data-reader-mode="true"] main button[class*="bg-teal-700"] {
+  background-color: var(--reader-accent, #174B7A) !important;
+  border-color: var(--reader-accent, #174B7A) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#173B59]"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#007AFF]"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#0284C7]"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-emerald-600"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-sky-600"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-blue-600"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-teal-700"] {
+  color: #0B1722 !important;
+}
+
+html[data-reader-mode="true"] main [class*="text-slate-"],
+html[data-reader-mode="true"] main [class*="text-[#173B59]"],
+html[data-reader-mode="true"] main [class*="text-[#1A242D]"],
+html[data-reader-mode="true"] main [class*="text-[#0F273B]"],
+html[data-reader-mode="true"] main [class*="text-emerald-"],
+html[data-reader-mode="true"] main [class*="text-amber-"],
+html[data-reader-mode="true"] main [class*="text-rose-"],
+html[data-reader-mode="true"] main [class*="text-red-"] {
+  color: var(--reader-ink, #1B232B) !important;
+}
+
+/* Harmonize technical kicker/accent texts to WCAG-calibrated reader accent */
+html[data-reader-mode="true"] main [class*="text-[#007AFF]"],
+html[data-reader-mode="true"] main [class*="text-[#0066D6]"],
+html[data-reader-mode="true"] main [class*="text-[#0284C7]"],
+html[data-reader-mode="true"] main [class*="text-teal-"],
+html[data-reader-mode="true"] main [class*="text-sky-"],
+html[data-reader-mode="true"] main [class*="text-blue-"],
+html[data-reader-mode="true"] main [class*="text-indigo-"],
+html[data-reader-mode="true"] main [class*="text-cyan-"] {
+  color: var(--reader-accent, #174B7A) !important;
+}
+
+html[data-reader-mode="true"] main [class*="text-[#647783]"],
+html[data-reader-mode="true"] main [class*="text-[#4A6170]"],
+html[data-reader-mode="true"] main [class*="text-[#4B6170]"],
+html[data-reader-mode="true"] main [class*="text-[#94A8B6]"],
+html[data-reader-mode="true"] main .uni-kicker,
+html[data-reader-mode="true"] main .uni-kicker-code {
+  color: var(--reader-muted, #4B5763) !important;
+}
+
+html[data-reader-mode="true"] main strong,
+html[data-reader-mode="true"] main b,
+html[data-reader-mode="true"] main th {
+  color: var(--reader-ink, #1B232B);
+}
+
+html[data-reader-mode="true"] main a {
+  color: var(--reader-accent, #174B7A);
+  text-underline-offset: 3px;
+}
+
+/* Preserve KaTeX math readability & zero-clip contained horizontal scrolling */
+html[data-reader-mode="true"] main .katex {
+  color: var(--reader-ink, #1B232B) !important;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html[data-reader-mode="true"] main .katex-textbook:has(.katex-display) {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  direction: ltr !important;
+  text-align: center;
+  padding-block: 0.35rem 0.55rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--reader-muted, #4B5763) 55%, transparent) transparent;
+}
+
+html[data-reader-mode="true"] main .katex-textbook:has(.katex-display)::-webkit-scrollbar {
+  height: 5px;
+}
+
+html[data-reader-mode="true"] main .katex-textbook:has(.katex-display)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-reader-mode="true"] main .katex-textbook:has(.katex-display)::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--reader-muted, #4B5763) 55%, transparent);
+  border-radius: 9999px;
+}
+
+html[data-reader-mode="true"] main .katex-display {
+  display: inline-block !important;
+  min-width: min-content !important;
+  max-width: none !important;
+  margin: 0.2em auto !important;
+  padding-inline: 0.35rem;
+  overflow: visible !important;
+  direction: ltr !important;
+  font-size: clamp(0.74em, 1.8vw, 0.84em) !important;
+}
+
+/* Preserve tables, code blocks, images, and technical SVG diagrams */
+html[data-reader-mode="true"] main table {
+  border-color: var(--reader-border, #DDD7C9);
+  color: var(--reader-ink, #1B232B);
+}
+
+html[data-reader-mode="true"] main thead,
+html[data-reader-mode="true"] main th {
+  background-color: var(--reader-surface, #F2EFE7) !important;
+  border-color: var(--reader-border, #DDD7C9) !important;
+  color: var(--reader-ink, #1B232B) !important;
+}
+
+html[data-reader-mode="true"] main tbody tr {
+  background-color: var(--reader-surface-raised, #FFFFFF) !important;
+  border-color: var(--reader-border, #DDD7C9) !important;
+}
+
+html[data-reader-mode="true"] main tbody tr:nth-child(even) {
+  background-color: var(--reader-surface, #F2EFE7) !important;
+}
+
+html[data-reader-mode="true"] main td {
+  background-color: transparent !important;
+  border-color: var(--reader-border, #DDD7C9) !important;
+  color: var(--reader-ink, #1B232B) !important;
+}
+
+html[data-reader-mode="true"] main pre,
+html[data-reader-mode="true"] main code {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace !important;
+  background-color: var(--reader-code-bg, #EFECE3);
+  color: var(--reader-ink, #1B232B);
+  direction: ltr;
+  unicode-bidi: isolate;
+  border-radius: 0.375rem;
+}
+
+html[data-reader-mode="true"] main pre {
+  overflow-x: auto;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--reader-border, #DDD7C9);
+}
+
+html[data-reader-mode="true"] main img {
+  max-width: 100%;
+  height: auto;
+}
+
+html[data-reader-mode="true"] main svg {
+  max-width: 100%;
+}
+
+/* High-visibility keyboard focus indicator (WCAG 2.2 AA) */
+html[data-reader-mode="true"] :focus-visible {
+  outline: 2px solid var(--reader-accent, #174B7A) !important;
+  outline-offset: 2px !important;
+}
+
+/* Reader Toolbar UI remains clean and isolated from reading body scale */
+.reader-ui-root {
+  font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
 

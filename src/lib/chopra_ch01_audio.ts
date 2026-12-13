@@ -74,6 +74,30 @@ export const CHOPRA_CH05_AUDIO_DOWNLOAD_NAME =
 
 export const CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC = 1178; // 19:38
 
+export const CHOPRA_CH06_AUDIO_URL =
+  '/assets/aistudio/____6_______________________________________a4a9565e.m4a';
+
+export const CHOPRA_CH06_AUDIO_DOWNLOAD_NAME =
+  'chopra-ch06-earthquake-response-spectrum-equivalent-static.m4a';
+
+export const CHOPRA_CH06_AUDIO_DEFAULT_DURATION_SEC = 1190; // 19:50
+
+export const CHOPRA_CH07_AUDIO_URL =
+  '/assets/aistudio/____7___________________________________94434066.m4a';
+
+export const CHOPRA_CH07_AUDIO_DOWNLOAD_NAME =
+  'chopra-ch07-inelastic-systems-ductility-hysteresis.m4a';
+
+export const CHOPRA_CH07_AUDIO_DEFAULT_DURATION_SEC = 1416; // 23:36
+
+export const CHOPRA_CH08_AUDIO_URL =
+  '/assets/aistudio/____8________________________________________________________b1b7af91.m4a';
+
+export const CHOPRA_CH08_AUDIO_DOWNLOAD_NAME =
+  'chopra-ch08-generalized-sdof-rayleigh.m4a';
+
+export const CHOPRA_CH08_AUDIO_DEFAULT_DURATION_SEC = 1322; // 22:02
+
 export const CHOPRA_CH01_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2] as const;
 
 export const CHOPRA_CH01_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
@@ -511,6 +535,267 @@ export const CHOPRA_CH05_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
   },
 ] as const;
 
+export const CHOPRA_CH06_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
+  {
+    id: 'ch1',
+    index: 1,
+    timeSec: 0,
+    sectionRef: 'Sec. 6.1',
+    titleFa: 'مقدمه: بار آرام ثقل در برابر تهاجم ناگهانی زلزله و ورود به فصل ۶ چوپرا',
+    titleEn: 'Intro: Predictable Gravity vs. Sudden Seismic Attack & Entering Chopra Ch. 6',
+    summaryFa:
+      'گذار از تحریک‌های منظم و هارمونیک فصل‌های ۱ تا ۵ به تحریک آشوبناک زلزله که زمین را از تکیه‌گاه امن به منبع تزریق انرژی مخرب تبدیل می‌کند.',
+    summaryEn:
+      'Moving from regular harmonic excitations of Chapters 1–5 to chaotic earthquake shaking that turns the supporting ground into a destructive energy source.',
+  },
+  {
+    id: 'ch2',
+    index: 2,
+    timeSec: 167,
+    sectionRef: 'Sec. 6.2',
+    titleFa: 'معادله حرکت لرزه‌ای ($-m\\ddot{u}_g$)، تمثیل کشیدن فرش و فرم استاندارد ($\\omega_n,\\;\\zeta$)',
+    titleEn: 'Seismic Equation of Motion ($-m\\ddot{u}_g$), Pulled-Carpet Analogy & Standard Form',
+    summaryFa:
+      'رابطه $m\\ddot{u} + c\\dot{u} + ku = -m\\ddot{u}_g(t)$ و فرم استاندارد $\\ddot{u} + 2\\zeta\\omega_n\\dot{u} + \\omega_n^2 u = -\\ddot{u}_g(t)$؛ اثبات وابستگی تغییرشکل نسبی تنها به $T_n$ و $\\zeta$ در سوله سبک و ساختمان بتنی سنگین.',
+    summaryEn:
+      'Deriving $m\\ddot{u} + c\\dot{u} + ku = -m\\ddot{u}_g(t)$ and $\\ddot{u} + 2\\zeta\\omega_n\\dot{u} + \\omega_n^2 u = -\\ddot{u}_g(t)$, proving relative drift $u(t)$ depends solely on $T_n$ and $\\zeta$.',
+  },
+  {
+    id: 'ch3',
+    index: 3,
+    timeSec: 382,
+    sectionRef: 'Sec. 6.3–6.4',
+    titleFa: 'تغییرشکل نسبی ($u$) در برابر جابه‌جایی کل ($u^t$)، پدیده کوبش و تاریخچه پاسخ ال‌سنترو',
+    titleEn: 'Relative Drift ($u$) vs. Total Displacement ($u^t$), Pounding & El Centro History',
+    summaryFa:
+      'نقش $u(t)$ در خمش ستون‌ها و $u^t(t)$ در درز انقطاع و پیشگیری از کوبش (مکزیکوسیتی ۱۹۸۵)، همراه با فیلتر کردن فرکانسی زلزله ال‌سنترو ۱۹۴۰ برای $T_n = 0.5,\\; 1,\\; 2\\,\\text{s}$.',
+    summaryEn:
+      'Contrasting $u(t)$ for column forces against $u^t(t)$ for seismic pounding (1985 Mexico City), plus El Centro 1940 response histories for $T_n = 0.5,\\; 1,\\; 2\\,\\text{s}$.',
+  },
+  {
+    id: 'ch4',
+    index: 4,
+    timeSec: 554,
+    sectionRef: 'Sec. 6.3–6.4',
+    titleFa: 'نیروی استاتیکی معادل ($f_S = mA$) و راز شبه‌شتاب ($A = \\omega_n^2 u$) در سیستم‌های میرا',
+    titleEn: 'Equivalent Static Force ($f_S = mA$) & Pseudo-Acceleration ($A = \\omega_n^2 u$) Secret',
+    summaryFa:
+      'تبدیل بیشینه تغییرشکل به نیروی استاتیکی معادل $f_S(t) = ku(t) = mA(t)$ و تبیین تفاوت مفهومی شبه‌شتاب $A$ با شتاب واقعی کل $\\ddot{u}^t$ به‌جز در میرایی صفر ($\\zeta = 0$).',
+    summaryEn:
+      'Mapping dynamic deformation to equivalent static force $f_S(t) = ku(t) = mA(t)$ and explaining why pseudo-acceleration $A$ differs from total acceleration $\\ddot{u}^t$ whenever $\\zeta > 0$.',
+  },
+  {
+    id: 'ch5',
+    index: 5,
+    timeSec: 709,
+    sectionRef: 'Sec. 6.5–6.6',
+    titleFa: 'تولد طیف پاسخ، روابط $D,\\;V,\\;A$ و نمودار لگاریتمی سه‌گانه (Tripartite)',
+    titleEn: 'Birth of the Response Spectrum, $D\\text{–}V\\text{–}A$ Relations & Tripartite Log Plot',
+    summaryFa:
+      'خلاصه‌سازی تاریخچه زمانی در طیف پاسخ با روابط $V = (2\\pi/T_n)D$ و $A = (2\\pi/T_n)^2 D$، مجاز بودن حذف زمان در رفتار خطی و خوانش هم‌زمان سه‌کمیت روی نمودار لگاریتمی سه‌گانه.',
+    summaryEn:
+      'Condensing full time histories into peak response spectra via $V = (2\\pi/T_n)D$ and $A = (2\\pi/T_n)^2 D$, why dropping time holds in linear systems, and reading the tripartite log plot.',
+  },
+  {
+    id: 'ch6',
+    index: 6,
+    timeSec: 885,
+    sectionRef: 'Sec. 6.7',
+    titleFa: 'مثال عددی ۶.۴: قرائت طیف ال‌سنترو، برش پایه ($V_b = 7.6\\,\\text{kips}$) و لنگر واژگونی',
+    titleEn: 'Worked Example 6.4: El Centro Spectrum Lookup, Base Shear ($V_b = 7.6\\,\\text{kips}$) & Moment',
+    summaryFa:
+      'تحلیل قاب یک‌طبقه با وزن سقف $w = 10\\,\\text{kips}$، $T_n = 0.3\\,\\text{s}$ و $\\zeta = 5\\%$؛ قرائت $A = 0.76g$ از طیف پاسخ ال‌سنترو و محاسبه سریع برش پایه $V_b = 7.6\\,\\text{kips}$ و لنگر پایه.',
+    summaryEn:
+      'Solving Example 6.4 for a one-story frame ($w = 10\\,\\text{kips}$, $T_n = 0.3\\,\\text{s}$, $\\zeta = 5\\%$), reading $A = 0.76g$ from El Centro to find $V_b = 7.6\\,\\text{kips}$ and overturning moment.',
+  },
+  {
+    id: 'ch7',
+    index: 7,
+    timeSec: 992,
+    sectionRef: 'Sec. 6.7 → Ch. 7',
+    titleFa: 'مثال ۶.۵ (تله اثر ستون کوتاه $k \\propto 1/L^3$) و دروازه رفتار غیرخطی فصل ۷',
+    titleEn: 'Example 6.5 (Short Column Trap $k \\propto 1/L^3$) & Bridge to Chapter 7 Nonlinearity',
+    summaryFa:
+      'سوله روی زمین شیب‌دار با ستون‌های ۱۲ و ۲۴ فوتی که ستون نصف‌طول $2^3 = 8$ برابر صلب‌تر است و بخش عمده برش $7.6\\,\\text{kips}$ را می‌بلعد، همراه با گذار به ترک‌خوردگی و تسلیم فصل ۷.',
+    summaryEn:
+      'Sloped-ground frame with $12\\,\\text{ft}$ vs. $24\\,\\text{ft}$ columns where $k \\propto 1/L^3$ makes the shorter column $8\\times$ stiffer, absorbing most shear, before stepping into Ch. 7 inelasticity.',
+  },
+] as const;
+
+export const CHOPRA_CH07_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
+  {
+    id: 'ch1',
+    index: 1,
+    timeSec: 0,
+    sectionRef: 'Sec. 7.1',
+    titleFa: 'مقدمه: افسانه گاوصندوق فولادی صلب و هنر تسلیم کنترل‌شده (مدیریت آسیب)',
+    titleEn: 'Intro: The Rigid Steel-Vault Myth & the Art of Controlled Yielding',
+    summaryFa:
+      'چرا ساختن ساختمانِ شکست‌ناپذیر و صلب از نظر اقتصادی و فیزیکی ناممکن است و چرا مهندسی لرزه‌ای مدرن در فصل ۷ چوپرا بر «مدیریت آسیب» و تسلیم برنامه‌ریزی‌شده استوار است.',
+    summaryEn:
+      'Why an indestructible rigid steel vault is economically and physically unrealistic, establishing Chopra Ch. 7’s paradigm of seismic damage management and controlled yielding.',
+  },
+  {
+    id: 'ch2',
+    index: 2,
+    timeSec: 146,
+    sectionRef: 'Sec. 7.2',
+    titleFa: 'آزمایش چرخه‌ای ستون، حلقه‌های هیسترزیس و مدل ایده‌آل الاستوپلاستیک (گیره کاغذ)',
+    titleEn: 'Cyclic Column Tests, Hysteresis Loops & Idealized Elastoplastic Model (Paperclip)',
+    summaryFa:
+      'گذار از رفتار فنر الاستیک به تسلیم ماندگار در آزمایش جک هیدرولیکی، شکل‌گیری حلقه‌های پیچیده هیسترزیس در فولاد و بتن، و ساده‌سازی به مدل الاستوپلاستیک با تشبیه گیره کاغذ فلزی.',
+    summaryEn:
+      'Hydraulic-jack cyclic column testing, elastic spring-back vs. permanent yielding forming hysteresis loops, and simplifying behavior into the idealized elastoplastic paperclip model.',
+  },
+  {
+    id: 'ch3',
+    index: 3,
+    timeSec: 345,
+    sectionRef: 'Sec. 7.3',
+    titleFa: 'پارامترهای کلیدی طراحی لرزه‌ای: $f_y$، $u_y$، شکل‌پذیری ($\\mu$) و ضریب کاهش مقاومت ($R_y$)',
+    titleEn: 'Core Seismic Parameters: Yield ($f_y,\\; u_y$), Ductility ($\\mu$) & Strength Reduction ($R_y$)',
+    summaryFa:
+      'تعریف نیروی تسلیم $f_y$، تغییرشکل تسلیم $u_y$، ضریب شکل‌پذیری $\\mu = u_m / u_y$ (مثلاً $\\mu = 5$) و ضریب کاهش مقاومت $R_y$ برای طراحی با نیروی ۴ تا ۶ برابر کمتر از تقاضای الاستیک ($R_y = 1$ معادل گاوصندوق صلب).',
+    summaryEn:
+      'Defining yield force $f_y$, yield drift $u_y$, ductility factor $\\mu = u_m / u_y$ (e.g. $\\mu = 5$), and yield-strength reduction factor $R_y$ cutting design forces $4\\times$–$6\\times$ below elastic demand.',
+  },
+  {
+    id: 'ch4',
+    index: 4,
+    timeSec: 505,
+    sectionRef: 'Sec. 7.4',
+    titleFa: 'معادله حرکت غیرخطی (مسابقه طناب‌کشی)، حافظه تغییرشکل و بی‌بعدسازی ظرفیت و تقاضا',
+    titleEn: 'Nonlinear Equation of Motion, Deformation History & Normalized Capacity–Demand',
+    summaryFa:
+      'وابستگی نیروی بازگرداننده غیرخطی $f_S(u, \\dot{u})$ به تاریخچه تغییرشکل و حل عددی گام‌به‌گام؛ بی‌بعدسازی بر حسب جرم و $u_y$ نشان می‌دهد دو برابر شدن شتاب زمین دقیقاً معادل نصف شدن مقاومت تسلیم سازه است.',
+    summaryEn:
+      'Formulating the nonlinear restoring force $f_S(u, \\dot{u})$ with path memory solved step-by-step, and normalizing by mass and $u_y$ to prove doubling ground acceleration equals halving yield strength.',
+  },
+  {
+    id: 'ch5',
+    index: 5,
+    timeSec: 662,
+    sectionRef: 'Sec. 7.5–7.6',
+    titleFa: 'بقای انرژی، استهلاک انرژی هیسترتیک (داغ شدن گیره) و طیف پاسخ غیرالاستیک',
+    titleEn: 'Energy Balance, Hysteretic Dissipation & Inelastic Response Spectra (Crumple Zone)',
+    summaryFa:
+      'تقسیم انرژی ورودی زلزله به جنبشی، میرایی ویسکوز و انرژی نجات‌بخش هیسترتیک (سطح داخل حلقه‌ها و داغ شدن گیره خم‌شده)؛ طیف پاسخ غیرالاستیک به‌مثابه نقشه راه اتصال $R_y$ به $\\mu$ (تشبیه کاپوت مچاله‌شونده).',
+    summaryEn:
+      'Partitioning earthquake input energy into kinetic, viscous damping, and hysteretic dissipation (loop area warming the bent paperclip), plus inelastic spectra linking $R_y$ to $\\mu$ like a car crumple zone.',
+  },
+  {
+    id: 'ch6',
+    index: 6,
+    timeSec: 884,
+    sectionRef: 'Sec. 7.8–7.12',
+    titleFa: 'مثال عددی سازه کوتاه ($R_y > 2.5 \\Rightarrow \\mu \\approx 4$) و راز محصورشدگی بتن با خاموت‌ها',
+    titleEn: 'Short-Period Example ($R_y > 2.5 \\Rightarrow \\mu \\approx 4$) & Concrete Confinement Detailing',
+    summaryFa:
+      'ساختمان کوتاه با تقاضای الاستیک $135\\%$ وزن و ظرفیت تسلیم $50\\%$ ($R_y > 2.5$) که شکل‌پذیری $\\mu \\approx 4$ می‌طلبد؛ حل پارادوکس تردی بتن با جزئیات اجرایی (Detailing) و محصورکردن هسته بتن با خاموت‌های فولادی متراکم.',
+    summaryEn:
+      'Worked short-period building facing $135\\%W$ elastic demand with $50\\%W$ yield strength ($R_y > 2.5 \\Rightarrow \\mu \\approx 4$), resolving brittle concrete via closely spaced steel hoops confining the core.',
+  },
+  {
+    id: 'ch7',
+    index: 7,
+    timeSec: 1120,
+    sectionRef: 'Sec. 7.7 & 7.12',
+    titleFa: 'طراحی بر اساس تغییرمکان (پایه پل)، قواعد جابه‌جایی مساوی در برابر انرژی مساوی و جمع‌بندی',
+    titleEn: 'Displacement-Based Design (Bridge Pier), Equal-Displacement vs. Equal-Energy & Wrap-Up',
+    summaryFa:
+      'طراحی تغییرمکان‌محور با هدف‌گذاری تغییرمکان مجاز پایه پل ($10\\,\\text{cm}$)؛ مقایسه قاعده جابه‌جایی مساوی سازه‌های بلند ($\\mu \\approx R_y$) با قاعده سخت‌گیرانه انرژی مساوی در سازه‌های کوتاه و جمع‌بندی هنر فداکاری کنترل‌شده.',
+    summaryEn:
+      'Displacement-based bridge pier design targeting $10\\,\\text{cm}$ drift, contrasting the Equal-Displacement Rule ($\\mu \\approx R_y$) for tall buildings with the stricter Equal-Energy Rule for short stiff structures.',
+  },
+] as const;
+
+export const CHOPRA_CH08_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
+  {
+    id: 'ch1',
+    index: 1,
+    timeSec: 0,
+    sectionRef: 'Sec. 8.1',
+    titleFa: 'مقدمه: تقلیل آسمان‌خراش با بی‌نهایت درجه آزادی به یک نقطه متحرک و پل ورود به فصل ۹',
+    titleEn: 'Intro: Reducing an Infinite-DOF Skyscraper to One Point & Bridge to Ch. 9',
+    summaryFa:
+      'نوسان آسمان‌خراش و سازه‌های پیوسته مانند دودکش بلند و سد بتنی با بی‌نهایت درجه آزادی در زلزله؛ چرایی تبدیل کل سیستم به یک دستگاه یک‌درجه‌آزادی تعمیم‌یافته به‌عنوان پل ورود به فصل ۹ (MDOF).',
+    summaryEn:
+      'How an infinite-DOF skyscraper, tall chimney, or concrete dam sways in an earthquake—and how Chapter 8 compresses it into a generalized SDOF system bridging Chapters 1–7 to MDOF (Ch. 9).',
+  },
+  {
+    id: 'ch2',
+    index: 2,
+    timeSec: 125,
+    sectionRef: 'Sec. 8.1',
+    titleFa: 'جداسازی مکان و زمان ($u(x,t) = \\psi(x)z(t)$)، تمثیل گروه رقصندگان و پارامترهای تعمیم‌یافته',
+    titleEn: 'Space–Time Separation ($u(x,t) = \\psi(x)z(t)$), Dance-Troupe Analogy & Generalized Parameters',
+    summaryFa:
+      'فرض جداسازی شکل تغییرشکل مکانی $\\psi(x)$ از مختصه تعمیم‌یافته زمانی $z(t)$ (تمثیل رهبر گروه رقصندگان) و فشرده‌سازی معادله حرکت در قالب $\\tilde{m}\\ddot{z} + \\tilde{c}\\dot{z} + \\tilde{k}z = \\tilde{p}(t)$.',
+    summaryEn:
+      'Separating spatial shape $\\psi(x)$ from temporal coordinate $z(t)$ (dance-troupe leader analogy) to compress full structural dynamics into $\\tilde{m}\\ddot{z} + \\tilde{c}\\dot{z} + \\tilde{k}z = \\tilde{p}(t)$.',
+  },
+  {
+    id: 'ch3',
+    index: 3,
+    timeSec: 308,
+    sectionRef: 'Sec. 8.2 & App. 8',
+    titleFa: 'مثال ۸.۱ (الاکلنگ میله صلب)، اصل دالامبر، ضمیمه ۸ ($I_O = mR^2/2$) و بار کمانش بحرانی ($Q_{\\text{cr}}$)',
+    titleEn: 'Example 8.1 Rigid Bar, d’Alembert & App. 8 ($I_O = mR^2/2$) + Critical Buckling Load ($Q_{\\text{cr}}$)',
+    summaryFa:
+      'حذف نیروهای داخلی لولا در میله صلب با جرم گسترده و دیسک انتهایی از طریق لنگرگیری و ممان اینرسی دورانی $I_O = mR^2/2$؛ اثر نیروی محوری فشاری $Q$ در کاهش سختی و صفر شدن $\\omega_n$ در $Q_{\\text{cr}} = \\frac{9}{16}kL$.',
+    summaryEn:
+      'Bypassing internal hinge reactions on a rigid bar with end disk via moment equilibrium and $I_O = mR^2/2$; showing how axial load $Q$ softens stiffness until $\\omega_n \\to 0$ at $Q_{\\text{cr}} = \\frac{9}{16}kL$.',
+  },
+  {
+    id: 'ch4',
+    index: 4,
+    timeSec: 546,
+    sectionRef: 'Sec. 8.3',
+    titleFa: 'سازه‌های پیوسته منعطف، اصل کار مجازی ($\\delta W_E = \\delta W_I$) و شرایط مرزی پایه گیردار',
+    titleEn: 'Flexible Continuous Structures, Virtual Work ($\\delta W_E = \\delta W_I$) & Fixed-Base Boundary Conditions',
+    summaryFa:
+      'استخراج انتگرال‌های تعمیم‌یافته $\\tilde{m} = \\int_0^L m(x)\\psi^2(x)\\,dx$، $\\tilde{k} = \\int_0^L EI[\\psi\'\'(x)]^2\\,dx$ و نیروی لرزه‌ای مؤثر $-\\tilde{L}\\ddot{u}_g(t)$ با رعایت اجباری $\\psi(0)=0$ و $\\psi\'(0)=0$.',
+    summaryEn:
+      'Deriving $\\tilde{m} = \\int_0^L m(x)\\psi^2(x)\\,dx$, $\\tilde{k} = \\int_0^L EI[\\psi\'\'(x)]^2\\,dx$, and seismic forcing $-\\tilde{L}\\ddot{u}_g(t)$ via virtual work while enforcing fixed-base $\\psi(0) = \\psi\'(0) = 0$.',
+  },
+  {
+    id: 'ch5',
+    index: 5,
+    timeSec: 750,
+    sectionRef: 'Sec. 8.3 & Der. 8.1',
+    titleFa: 'تله مشتق‌گیری در مثال ۸.۳ دودکش ($\\psi = 1 - \\cos\\frac{\\pi x}{2L}$) و نجات با نیروهای استاتیکی معادل',
+    titleEn: 'Example 8.3 Chimney Differentiation Trap ($\\psi = 1 - \\cos\\frac{\\pi x}{2L}$) & Equivalent Static Rescue',
+    summaryFa:
+      'هشدار چوپرا درباره تشدید خطای مشتق دوم و سوم تابع شکل تقریبی برای لنگر و برش؛ راهکار اثبات ۸.۱ با نیروی اینرسی استاتیکی معادل $f_S(x,t) = \\omega_n^2 m(x)\\psi(x)z(t)$ و برش پایه دقیق $V_b = 2518\\,\\text{kips}$ ($7.49\\%$ وزن).',
+    summaryEn:
+      'Chopra’s warning against differentiating an approximate shape twice/thrice for moment and shear; Derivation 8.1 rescues accuracy via equivalent static forces $f_S(x,t) = \\omega_n^2 m(x)\\psi(x)z(t)$ yielding $V_b = 2518\\,\\text{kips}$ ($7.49\\%W$).',
+  },
+  {
+    id: 'ch6',
+    index: 6,
+    timeSec: 934,
+    sectionRef: 'Sec. 8.4',
+    titleFa: 'ساختمان‌های چندطبقه برشی (جرم متمرکز) و گذار از انتگرال به جبر ماتریسی ($\\tilde{m} = \\boldsymbol{\\psi}^T\\mathbf{m}\\boldsymbol{\\psi}$)',
+    titleEn: 'Lumped-Mass Multistory Shear Buildings & Matrix Algebra ($\\tilde{m} = \\boldsymbol{\\psi}^T\\mathbf{m}\\boldsymbol{\\psi}$)',
+    summaryFa:
+      'مدل‌سازی ساختمان ۵۰ طبقه با سختی طبقه $\\sum 12EI/h^3$؛ جایگزینی انتگرال‌های پیوسته با بردار شکل $\\boldsymbol{\\psi}$ و ماتریس‌های $\\mathbf{m}$ و $\\mathbf{k}$ برای تقلیل کل برج به مقادیر اسکالر $\\tilde{m}$ و $\\tilde{k}$.',
+    summaryEn:
+      'Modeling a 50-story lumped-mass shear frame ($\\sum 12EI/h^3$) by replacing continuous integrals with shape vector $\\boldsymbol{\\psi}$ and matrices $\\mathbf{m}, \\mathbf{k}$ to form scalar $\\tilde{m}$ and $\\tilde{k}$.',
+  },
+  {
+    id: 'ch7',
+    index: 7,
+    timeSec: 1073,
+    sectionRef: 'Sec. 8.5–8.6 → Ch. 9',
+    titleFa: 'روش ریلی (تغییرشکل استاتیکی وزن طبقات)، پل ورود به فصل ۹ (MDOF) و چالش اخلاق مهندسی',
+    titleEn: 'Rayleigh’s Method (Static Gravity-Load Shape), Bridge to Ch. 9 (MDOF) & Modeling Ethics',
+    summaryFa:
+      'انتخاب تابع شکل دقیق در بخش ۸.۶ با اعمال بارهای جانبی متناسب با وزن طبقات (روش ریلی)؛ گذار به فصل ۹ (سیستم‌های چنددرجه‌آزادی) و تأمل نهایی درباره خطر تحریک مودهای بالاتر نادیده‌گرفته‌شده در زلزله واقعی.',
+    summaryEn:
+      'Choosing an accurate shape function via Section 8.6 Rayleigh’s Method (lateral loads proportional to floor weights), stepping into Chapter 9 MDOF analysis, and reflecting on the danger of unmodeled higher earthquake modes.',
+  },
+] as const;
+
 export const CHOPRA_CH01_AUDIO_EPISODE: ChopraAudioEpisode = {
   id: 'chopra-ch01',
   chapterBadge: 'CH. 1',
@@ -640,6 +925,87 @@ export const CHOPRA_CH05_AUDIO_EPISODE: ChopraAudioEpisode = {
   playAriaFa: 'پخش پادکست فصل ۵',
   playAriaEn: 'Play Chapter 5 podcast',
   chapters: CHOPRA_CH05_AUDIO_CHAPTERS,
+};
+
+export const CHOPRA_CH06_AUDIO_EPISODE: ChopraAudioEpisode = {
+  id: 'chopra-ch06',
+  chapterBadge: 'CH. 6',
+  gradientId: 'ch06-audio-wave',
+  testId: 'chopra-ch06-audio-player',
+  audioUrl: CHOPRA_CH06_AUDIO_URL,
+  downloadName: CHOPRA_CH06_AUDIO_DOWNLOAD_NAME,
+  defaultDurationSec: CHOPRA_CH06_AUDIO_DEFAULT_DURATION_SEC,
+  kickerFa: 'پادکست صوتی جامع · فصل ۶ چوپرا (ویرایش چهارم)',
+  kickerEn: 'Deep-Dive Audio Lecture · Chopra 4e Chapter 6',
+  titleFa: 'پاسخ لرزه‌ای سیستم‌های خطی، طیف پاسخ و نیروی استاتیکی معادل زلزله',
+  titleEn: 'Earthquake Response of Linear Systems, Response Spectra & Equivalent Static Force',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل ششم — از معادله حرکت لرزه‌ای و',
+  subtitleFaCode: '$D\\text{–}V\\text{–}A$',
+  subtitleFaSuffix:
+    'تا نیروی استاتیکی معادل ($f_S = mA$)، نمودار سه‌گانه ال‌سنترو، مثال ۶.۴ و تله اثر ستون کوتاه (مثال ۶.۵).',
+  subtitleEn:
+    'Two-host educational deep dive into seismic response ($-m\\ddot{u}_g$), pounding, equivalent static force ($f_S = mA$), $D\\text{–}V\\text{–}A$ tripartite spectra, Example 6.4 base shear, and Example 6.5 short-column trap.',
+  downloadAriaFa: 'دانلود فایل صوتی فصل ۶',
+  downloadAriaEn: 'Download Chapter 6 audio',
+  scrubberAriaFa: 'نوار زمان پادکست فصل ۶ چوپرا',
+  scrubberAriaEn: 'Chopra Chapter 6 podcast timeline',
+  playAriaFa: 'پخش پادکست فصل ۶',
+  playAriaEn: 'Play Chapter 6 podcast',
+  chapters: CHOPRA_CH06_AUDIO_CHAPTERS,
+};
+
+export const CHOPRA_CH07_AUDIO_EPISODE: ChopraAudioEpisode = {
+  id: 'chopra-ch07',
+  chapterBadge: 'CH. 7',
+  gradientId: 'ch07-audio-wave',
+  testId: 'chopra-ch07-audio-player',
+  audioUrl: CHOPRA_CH07_AUDIO_URL,
+  downloadName: CHOPRA_CH07_AUDIO_DOWNLOAD_NAME,
+  defaultDurationSec: CHOPRA_CH07_AUDIO_DEFAULT_DURATION_SEC,
+  kickerFa: 'پادکست صوتی جامع · فصل ۷ چوپرا (ویرایش چهارم)',
+  kickerEn: 'Deep-Dive Audio Lecture · Chopra 4e Chapter 7',
+  titleFa: 'پاسخ لرزه‌ای سیستم‌های غیرالاستیک، شکل‌پذیری و هنر تسلیم کنترل‌شده',
+  titleEn: 'Earthquake Response of Inelastic Systems, Ductility & Controlled Yielding',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل هفتم — از حلقه‌های هیسترزیس و',
+  subtitleFaCode: '$\\mu \\;/\\; R_y$',
+  subtitleFaSuffix:
+    'تا نیروی تسلیم ($f_y$)، تغییرشکل تسلیم ($u_y$)، استهلاک انرژی هیسترتیک و قواعد جابه‌جایی و انرژی مساوی.',
+  subtitleEn:
+    'Two-host educational deep dive into controlled yielding, hysteresis loops, elastoplastic modeling ($f_y,\\; u_y$), ductility ($\\mu = u_m / u_y$), strength reduction ($R_y$), concrete confinement, and equal-displacement vs. equal-energy rules.',
+  downloadAriaFa: 'دانلود فایل صوتی فصل ۷',
+  downloadAriaEn: 'Download Chapter 7 audio',
+  scrubberAriaFa: 'نوار زمان پادکست فصل ۷ چوپرا',
+  scrubberAriaEn: 'Chopra Chapter 7 podcast timeline',
+  playAriaFa: 'پخش پادکست فصل ۷',
+  playAriaEn: 'Play Chapter 7 podcast',
+  chapters: CHOPRA_CH07_AUDIO_CHAPTERS,
+};
+
+export const CHOPRA_CH08_AUDIO_EPISODE: ChopraAudioEpisode = {
+  id: 'chopra-ch08',
+  chapterBadge: 'CH. 8',
+  gradientId: 'ch08-audio-wave',
+  testId: 'chopra-ch08-audio-player',
+  audioUrl: CHOPRA_CH08_AUDIO_URL,
+  downloadName: CHOPRA_CH08_AUDIO_DOWNLOAD_NAME,
+  defaultDurationSec: CHOPRA_CH08_AUDIO_DEFAULT_DURATION_SEC,
+  kickerFa: 'پادکست صوتی جامع · فصل ۸ چوپرا (ویرایش چهارم)',
+  kickerEn: 'Deep-Dive Audio Lecture · Chopra 4e Chapter 8',
+  titleFa: 'سیستم‌های یک‌درجه‌آزادی تعمیم‌یافته، کار مجازی و روش ریلی',
+  titleEn: 'Generalized SDOF Systems, Virtual Work & Rayleigh’s Method',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل هشتم — از جداسازی',
+  subtitleFaCode: '$u(x,t) = \\psi(x)z(t)$',
+  subtitleFaSuffix:
+    'و بار کمانش ($Q_{\\text{cr}}$) تا اصل کار مجازی، تله مشتق‌گیری دودکش، جبر ماتریسی و روش ریلی.',
+  subtitleEn:
+    'Two-host educational deep dive into space–time separation ($u(x,t) = \\psi(x)z(t)$), rigid-bar buckling ($Q_{\\text{cr}}$), virtual work, equivalent static forces, matrix algebra ($\\tilde{m} = \\boldsymbol{\\psi}^T\\mathbf{m}\\boldsymbol{\\psi}$), and Rayleigh’s Method.',
+  downloadAriaFa: 'دانلود فایل صوتی فصل ۸',
+  downloadAriaEn: 'Download Chapter 8 audio',
+  scrubberAriaFa: 'نوار زمان پادکست فصل ۸ چوپرا',
+  scrubberAriaEn: 'Chopra Chapter 8 podcast timeline',
+  playAriaFa: 'پخش پادکست فصل ۸',
+  playAriaEn: 'Play Chapter 8 podcast',
+  chapters: CHOPRA_CH08_AUDIO_CHAPTERS,
 };
 
 export function clampAudioTime(seconds: number, duration: number): number {

@@ -14,6 +14,7 @@ import { RichMathText, TextbookMath } from './TextbookMath';
 import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
 import { UniversityGlassButton } from './university-glass';
 import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
+import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 
 interface CivilIntroViewProps {
   langMode: LangMode;
@@ -130,15 +131,25 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
           </span>
         </div>
 
-        <UniversityGlassButton
+        <div className="flex flex-wrap items-center gap-2">
+          <ReaderModeToggleButton
+            doc={{
+              id: 'view:civil_intro',
+              titleFa: 'پیش‌فصل ۰ · اصلاً مهندسی عمران چیست؟',
+              titleEn: 'Pre-Chapter 0 · What Is Civil Engineering?',
+              langMode,
+            }}
+          />
+          <UniversityGlassButton
  size="md"
  material="tinted"
  onClick={() => onOpenFaculty('fac01')}
  className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
  >
-          <span>{t('شروع دانشکده ۱ (استاتیک و مصالح)', 'Start Faculty 1 (Statics & Materials)')}</span>
-          {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-        </UniversityGlassButton>
+            <span>{t('شروع دانشکده ۱ (استاتیک و مصالح)', 'Start Faculty 1 (Statics & Materials)')}</span>
+            {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+          </UniversityGlassButton>
+        </div>
       </div>
 
       {/* Hero Narrative for High-School Graduates */}

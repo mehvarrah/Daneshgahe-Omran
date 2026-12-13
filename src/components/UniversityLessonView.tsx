@@ -40,6 +40,7 @@ import {
   getBalancedTwoColSpan,
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
+import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 import { ViewportSection } from './ViewportSection';
 import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
 import { FAC02_BIBLIOGRAPHY } from '../data/fac02_core_curriculum';
@@ -97,6 +98,15 @@ const ChopraMultimediaStudio = lazy(() =>
 const ChopraCh01MasteryStudio = lazy(() =>
   import('./ChopraCh01MasteryStudio').then((m) => ({ default: m.ChopraCh01MasteryStudio }))
 );
+const ChopraCh01TextbookStudio = lazy(() =>
+  import('./ChopraCh01TextbookStudio').then((m) => ({ default: m.ChopraCh01TextbookStudio }))
+);
+const ChopraCh02MasteryStudio = lazy(() =>
+  import('./ChopraCh02MasteryStudio').then((m) => ({ default: m.ChopraCh02MasteryStudio }))
+);
+const ChopraCh01AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh01AudioPlayer }))
+);
 const ChopraCh02AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh02AudioPlayer }))
 );
@@ -108,6 +118,15 @@ const ChopraCh04AudioPlayer = lazy(() =>
 );
 const ChopraCh05AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh05AudioPlayer }))
+);
+const ChopraCh06AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh06AudioPlayer }))
+);
+const ChopraCh07AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh07AudioPlayer }))
+);
+const ChopraCh08AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh08AudioPlayer }))
 );
 const ChopraStudyPackStudio = lazy(() =>
   import('./ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
@@ -417,7 +436,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   return (
     <div className="space-y-5">
       {/* Unified Breadcrumb + Lesson Quick Controls */}
-      <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl px-4 py-3 space-y-2.5 shadow-xs">
+      <div
+        data-reader-chrome="hide"
+        className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl px-4 py-3 space-y-2.5 shadow-xs"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <button
@@ -520,6 +542,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <FileText className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{uiLang === 'fa' ? 'یادداشت' : 'Note'}</span>
             </UniversityGlassButton>
+
+            <ReaderModeToggleButton
+              doc={{
+                id: `lesson:${lesson.subtopicId}`,
+                titleFa: lesson.titleFa,
+                titleEn: lesson.titleEn,
+                subtitleFa: facultyTitleFa,
+                subtitleEn: facultyTitleEn,
+                langMode,
+              }}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -676,18 +709,33 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </div>
       </section>
 
-      {/* Dedicated Flagship Liquid Glass Chopra Chapter 1 Structural Dynamics Lab */}
+      {/* Dedicated Liquid Glass Audio Podcast + New Independent University Monograph + Preserved Flagship El Centro Lab for Chopra Chapter 1 */}
       {lesson.subtopicId === 'f7_ch01' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh01MasteryStudio langMode={langMode} />
-        </Suspense>
+        <>
+          <Suspense fallback={<div className="h-44 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh01AudioPlayer isFa={langMode !== 'en'} />
+          </Suspense>
+          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh01TextbookStudio langMode={langMode} />
+          </Suspense>
+          <div id="ch01-preserved-lab" className="scroll-mt-24">
+            <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+              <ChopraCh01MasteryStudio langMode={langMode} hideAudioPlayer />
+            </Suspense>
+          </div>
+        </>
       )}
 
-      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 2 */}
+      {/* Dedicated Liquid Glass Audio Podcast Player & Independent University Textbook Studio for Chopra Chapter 2 */}
       {lesson.subtopicId === 'f7_ch02' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh02AudioPlayer isFa={langMode !== 'en'} />
-        </Suspense>
+        <>
+          <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh02AudioPlayer isFa={langMode !== 'en'} />
+          </Suspense>
+          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh02MasteryStudio langMode={langMode} />
+          </Suspense>
+        </>
       )}
 
       {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 3 */}
@@ -708,6 +756,27 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {lesson.subtopicId === 'f7_ch05' && (
         <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
           <ChopraCh05AudioPlayer isFa={langMode !== 'en'} />
+        </Suspense>
+      )}
+
+      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 6 */}
+      {lesson.subtopicId === 'f7_ch06' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh06AudioPlayer isFa={langMode !== 'en'} />
+        </Suspense>
+      )}
+
+      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 7 */}
+      {lesson.subtopicId === 'f7_ch07' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh07AudioPlayer isFa={langMode !== 'en'} />
+        </Suspense>
+      )}
+
+      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 8 */}
+      {lesson.subtopicId === 'f7_ch08' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh08AudioPlayer isFa={langMode !== 'en'} />
         </Suspense>
       )}
 
@@ -980,8 +1049,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </div>
       </section>
 
-      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 2..23 & appendices) */}
-      {lesson.subtopicId !== 'f7_ch01' && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
+      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 3..23 & appendices) */}
+      {lesson.subtopicId !== 'f7_ch01' && lesson.subtopicId !== 'f7_ch02' && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
         <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
           <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
         </Suspense>

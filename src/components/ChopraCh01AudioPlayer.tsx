@@ -21,6 +21,9 @@ import {
   CHOPRA_CH03_AUDIO_EPISODE,
   CHOPRA_CH04_AUDIO_EPISODE,
   CHOPRA_CH05_AUDIO_EPISODE,
+  CHOPRA_CH06_AUDIO_EPISODE,
+  CHOPRA_CH07_AUDIO_EPISODE,
+  CHOPRA_CH08_AUDIO_EPISODE,
   clampAudioTime,
   computeProgressRatio,
   formatAudioTime,
@@ -934,4 +937,16 @@ export const ChopraCh04AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ is
 
 export const ChopraCh05AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
   <ChopraChapterAudioPlayer episode={CHOPRA_CH05_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+);
+
+export const ChopraCh06AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
+  <ChopraChapterAudioPlayer episode={CHOPRA_CH06_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+);
+
+export const ChopraCh07AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
+  <ChopraChapterAudioPlayer episode={CHOPRA_CH07_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+);
+
+export const ChopraCh08AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
+  <ChopraChapterAudioPlayer episode={CHOPRA_CH08_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );

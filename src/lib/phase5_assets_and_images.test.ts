@@ -63,7 +63,7 @@ test('all active public/images and src/assets/images raster files are valid WebP
   const pubWebpCount = checkWebpTree(path.resolve(process.cwd(), 'public/images'));
   const srcWebpCount = checkWebpTree(path.resolve(process.cwd(), 'src/assets/images'));
   assert.equal(pubWebpCount, 36, 'Expected 36 optimized WebP files in public/images (including university_crest.webp)');
-  assert.equal(srcWebpCount, 13, 'Expected 13 active optimized WebP files in src/assets/images');
+  assert.equal(srcWebpCount, 14, 'Expected 14 active optimized WebP files in src/assets/images (including ch02_building_sdof_concept.webp)');
 
   const fontFiles = fs.readdirSync(path.resolve(process.cwd(), 'public/fonts'));
   assert.deepEqual(fontFiles, ['Vazirmatn-Variable.woff2']);
