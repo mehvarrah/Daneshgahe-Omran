@@ -107,6 +107,9 @@ const ChopraCh02MasteryStudio = lazy(() =>
 const ChopraCh03TextbookStudio = lazy(() =>
   import('./ChopraCh03TextbookStudio').then((m) => ({ default: m.ChopraCh03TextbookStudio }))
 );
+const ChopraCh04TextbookStudio = lazy(() =>
+  import('./ChopraCh04TextbookStudio').then((m) => ({ default: m.ChopraCh04TextbookStudio }))
+);
 const ChopraCh01AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh01AudioPlayer }))
 );
@@ -753,11 +756,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </>
       )}
 
-      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 4 */}
+      {/* Dedicated Liquid Glass Audio Podcast Player & Independent Textbook Studio for Chopra Chapter 4 */}
       {lesson.subtopicId === 'f7_ch04' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh04AudioPlayer isFa={langMode !== 'en'} />
-        </Suspense>
+        <>
+          <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh04AudioPlayer isFa={langMode !== 'en'} />
+          </Suspense>
+          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh04TextbookStudio langMode={langMode} />
+          </Suspense>
+        </>
       )}
 
       {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 5 */}
@@ -788,6 +796,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </Suspense>
       )}
 
+      {/* Legacy lesson sections 0, 4–14 are superseded on f7_ch03 & f7_ch04 by their dedicated TextbookStudios */}
+      {lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (
+        <>
       {/* قبل از شروع این فصل چه چیزهایی باید بدانم؟ (تشخیص و آموزش جبرانی بدون سرزنش) */}
       {ext?.beforeYouStartPrereqs && ext.beforeYouStartPrereqs.length > 0 && (
         <BeforeYouStartDiagnostics items={ext.beforeYouStartPrereqs} langMode={langMode} />
@@ -1057,8 +1068,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </div>
       </section>
 
-      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 3..23 & appendices) */}
-      {lesson.subtopicId !== 'f7_ch01' && lesson.subtopicId !== 'f7_ch02' && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
+      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 5..23 & appendices) */}
+      {lesson.subtopicId !== 'f7_ch01' && lesson.subtopicId !== 'f7_ch02' && lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
         <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
           <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
         </Suspense>
@@ -2299,9 +2310,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         )}
       </section>
       </ViewportSection>
+        </>
+      )}
 
       {/* 15. خلاصه درس + 16. منابع معتبر */}
       <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s15`} minHeight={280} className="space-y-5">
+      {lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (
       <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">
@@ -2391,6 +2405,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </p>
         </div>
       </section>
+      )}
 
       {/* Bidirectional Cross-Faculty & Canonical Chopra Links */}
       {(() => {

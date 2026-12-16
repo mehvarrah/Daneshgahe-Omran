@@ -1213,8 +1213,8 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
         nameFa: 'نرخ آمادگی راه‌اندازی (`Cx Readiness`) و انحراف بالانس جریان تأسیسات (`TAB`)',
         nameEn: 'Commissioning Gate Readiness & HVAC/Pump TAB Deviation',
         latex: '\\text{Cx Ready} = \\frac{N_{\\text{passed tests}}}{N_{\\text{total scripts}}}\\times 100\\%,\\qquad \\Delta_{\\text{TAB}} = \\frac{|Q_{\\text{measured}} - Q_{\\text{design}}|}{Q_{\\text{design}}}\\times 100\\%',
-        symbolsFa: 'پیش از آغاز تست عملکردی یکپارچه (`IST`) باید ۱۰۰٪ پیش‌تست‌های ایمنی و `NCR`های رده بالا بسته شده باشند؛ در بالانس هوا/آب تأسیسات (`TAB`) معمولاً انحراف زیر `\\pm 10\\%` معیار مهندسی متداول است.',
-        symbolsEn: 'Critical safety `Pre-Cx` gates and major `NCRs` must hit `100%` pass prior to `IST`; HVAC/hydronic `TAB` balancing commonly targets within `\\pm 10\\%` of design flow.',
+        symbolsFa: 'پیش از آغاز تست عملکردی یکپارچه (`IST`) باید ۱۰۰٪ پیش‌تست‌های ایمنی و `NCR`های رده بالا بسته شده باشند؛ در بالانس هوا/آب تأسیسات (`TAB`) معمولاً انحراف زیر $\\pm 10\\%$ معیار مهندسی متداول است.',
+        symbolsEn: 'Critical safety `Pre-Cx` gates and major `NCRs` must hit `100%` pass prior to `IST`; HVAC/hydronic `TAB` balancing commonly targets within $\\pm 10\\%$ of design flow.',
       },
       {
         nameFa: 'شاخص تطابق بسته تحویلی چون‌ساخت و مستندات (`Closeout Completeness`)',
@@ -1246,7 +1246,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
       givenFa:
         'داده‌های آموزشی: روی نقشه تأسیسات هواساز یک سالن، دبی طراحی برابر `4,500 L/s` تعیین شده و تلورانس بالانس راه‌اندازی $\\pm 10\\%$ مجاز است. در اولین اندازه‌گیری هود بادسنج، دبی واقعی `3,870 L/s` خوانده شد. همچنین در سناریوی تست حریق، با تحریک دتکتور دود فن اگزاست کار کرد اما دمپر حریق طبقه روی خط باز نماند! وضعیت را ارزیابی کنید.',
       givenEn:
-        'Training log: Design AHU airflow is `4,500 L/s` (`\\pm 10\\%` tolerance). Initial hood reading logs `3,870 L/s`. During integrated fire test, smoke detector starts exhaust fan, yet a zone fire damper fails open interlock. Audit both gates.',
+        'Training log: Design AHU airflow is `4,500 L/s` ($\\pm 10\\%$ tolerance). Initial hood reading logs `3,870 L/s`. During integrated fire test, smoke detector starts exhaust fan, yet a zone fire damper fails open interlock. Audit both gates.',
       steps: [
         {
           fa: 'گام ۱: محاسبه درصد خطای دبی هواساز نسبت به طرح:',
@@ -1262,7 +1262,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
       answerFa:
         'هواساز با **۱۴٪ کمبود دبی** خارج از محدوده قابل قبول است (بررسی گرفتگی فیلتر، لغزش تسمه یا پوزیشن دمپر اصلی لازم است) و خطای دمپر در تست یکپارچه حریق نیز یک **توقف قطعی تحویل (`Handover Blocker`)** محسوب می‌شود تا پس از اصلاح رله دوباره تست گردد.',
       answerEn:
-        'AHU deficit (`-14%`) breaches the `\\pm 10%` band and the fire-damper control fault constitutes a hard **Handover Blocker** requiring re-testing after corrective adjustment.',
+        'AHU deficit (`-14%`) breaches the $\\pm 10\\%$ band and the fire-damper control fault constitutes a hard **Handover Blocker** requiring re-testing after corrective adjustment.',
     },
     diagramType: 'const_qc_hse_bell',
     diagramCaptionFa: 'زنجیره پنج دروازه راه‌اندازی مهندسی (`Cx`)، مستندسازی چون‌ساخت (`As-Built`) و بسته نگهداری (`O&M`).',
@@ -1287,7 +1287,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
       {
         id: 'f10_ex_cm1301_1',
         questionFa: 'اگر دبی طراحی یک پمپ آب `120 m^3/hr` و تلورانس مجاز راه‌اندازی $\\pm 8\\%$ باشد، بازه مجاز قرائت دبی واقعی در تست عملکردی چقدر است؟',
-        questionEn: 'A chilled-water pump has design flow `120 m^3/hr` with `\\pm 8\\%` tolerance. Find acceptable measured range.',
+        questionEn: 'A chilled-water pump has design flow `120 m^3/hr` with $\\pm 8\\%$ tolerance. Find acceptable measured range.',
         solutionFa: '$120 \\times (1 \\pm 0.08) \\implies [110.4,\\; 129.6]\\;\\text{m}^3/\\text{hr}$.',
         solutionEn: 'Acceptable flow band: `110.4` to `129.6 m^3/hr`.',
         solutionLatex: 'Q_{\\text{ok}} \\in [110.4,\\; 129.6]\\;\\text{m}^3/\\text{hr}',

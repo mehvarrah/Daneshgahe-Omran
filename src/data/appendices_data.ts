@@ -663,8 +663,8 @@ export const GENERAL_SECTION_LAWS = [
     titleFa: 'حاصل‌ضرب اینرسی و محورهای موازی',
     titleEn: 'Product of Inertia & Transfer Rule',
     eq: 'I_{xy} = \\sum\\left(\\bar{I}_{xy,i} + A_i\\, d_{x,i}\\, d_{y,i}\\right)',
-    descFa: 'در مقاطع دارای محور تقارن I_{xy}=0 است. دقت کنید علامت (+ یا −) فاصله‌های d_x و d_y در این رابطه حفظ می‌شود.',
-    descEn: 'I_{xy}=0 if the section has any axis of symmetry. Preserve exact signs of offsets d_x and d_y.',
+    descFa: 'در مقاطع دارای محور تقارن $I_{xy}=0$ است. دقت کنید علامت ($+$ یا $-$) فاصله‌های $d_x$ و $d_y$ در این رابطه حفظ می‌شود.',
+    descEn: '$I_{xy}=0$ if the section has any axis of symmetry. Preserve exact signs of offsets $d_x$ and $d_y$.',
   },
   {
     titleFa: 'ممان‌های اینرسی اصلی (دایره مور اینرسی)',

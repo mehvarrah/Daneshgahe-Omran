@@ -17,6 +17,7 @@ import {
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
 import { solveClause29Compliance } from '../../lib/fac10_engineering_solvers';
+import { RichMathText } from '../TextbookMath';
 
 export type ConstructionBillingTab =
   | 'bill_ipc_audit'
@@ -908,7 +909,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                 </label>
                 <label className="space-y-1">
                   <span className="font-semibold text-[#4A6170] dark:text-[#94A8B6]">
-                    {t('تجمعی قبلی G_{k-1}', 'Prior Gross G_{k-1}')}
+                    <RichMathText text={t('تجمعی قبلی $G_{k-1}$', 'Prior Gross $G_{k-1}$')} />
                   </span>
                   <input
                     type="number"
@@ -1102,7 +1103,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                     </span>
                   </div>
                   <div className="flex justify-between text-[#647783] dark:text-[#94A8B6]">
-                    <span>{t('کسر ناخالص صورت‌وضعیت قبلی G_{k-1}', 'Less Prior Cumulative G_{k-1}')}</span>
+                    <span><RichMathText text={t('کسر ناخالص صورت‌وضعیت قبلی $G_{k-1}$', 'Less Prior Cumulative $G_{k-1}$')} /></span>
                     <span dir="ltr" className="font-mono-tabular">
                       -{fmtNum(priorGrossCum, 1)}
                     </span>

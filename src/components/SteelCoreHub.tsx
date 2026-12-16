@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookMarked,
   BookOpen,
   Bookmark,
+  Box,
   Calculator,
   CheckCircle2,
   Compass,
@@ -62,7 +63,24 @@ import {
   toggleLessonCompleted,
 } from '../lib/study_progress';
 
-type SteelHubTabId = 'orientation' | 'roadmap' | 'labs' | 'glossary' | 'library' | 'study';
+const SteelConnections3DLab = lazy(() => import('./SteelConnections3DLab'));
+
+type SteelHubTabId =
+  | 'orientation'
+  | 'roadmap'
+  | 'connections_3d'
+  | 'labs'
+  | 'glossary'
+  | 'library'
+  | 'study';
+
+const LAB_TO_3D_CONNECTION: Record<string, string> = {
+  st_lab_12_bolt_group: 'extended-end-plate',
+  st_lab_13_bolt_shear_tension: 'extended-end-plate-4-8',
+  st_lab_14_weld_throat: 'direct-welded',
+  st_lab_15_beam_col_joint: 'rbs-dogbone',
+  st_lab_16_panel_zone: 'doubler-plate',
+};
 
 interface SteelCoreHubProps {
   langMode: LangMode;
@@ -108,6 +126,17 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
   };
 
   const [activeTab, setActiveTab] = useState<SteelHubTabId>('orientation');
+  const [selected3DConnId, setSelected3DConnId] = useState<string>('extended-end-plate');
+
+  const open3DConnectionsLab = (connId?: string) => {
+    if (connId) setSelected3DConnId(connId);
+    setActiveTab('connections_3d');
+    if (typeof document !== 'undefined') {
+      window.setTimeout(() => {
+        document.getElementById('fac06-connections-3d-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
 
   // Interactive readiness quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
@@ -249,6 +278,12 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
       icon: <MapIcon className="w-4 h-4 shrink-0" />,
     },
     {
+      id: 'connections_3d',
+      fa: 'آزمایشگاه سه‌بعدی اتصالات (۱۹ مدل)',
+      en: '3D Connections Lab (19)',
+      icon: <Box className="w-4 h-4 shrink-0" />,
+    },
+    {
       id: 'labs',
       fa: 'آزمایشگاه‌ها (۲۳ شبیه‌ساز)',
       en: '23 Interactive Labs',
@@ -372,6 +407,16 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
               </UniversityGlassButton>
             ) : null}
+
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
+              onClick={() => open3DConnectionsLab()}
+              className="bg-[#0F2C45] hover:bg-[#173B59] text-white border border-sky-400/30 font-bold"
+            >
+              <Box className="w-3.5 h-3.5 text-sky-300" />
+              <span>{uiLang === 'fa' ? 'آزمایشگاه سه‌بعدی اتصالات' : '3D Connections Lab'}</span>
+            </UniversityGlassButton>
 
             <UniversityGlassButton
  size="md"
@@ -958,10 +1003,96 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
       )}
 
       {/* =================================================================== */}
+      {/* TAB 2.5: INTERACTIVE 3D STEEL CONNECTIONS STUDIO (19 AISC MODELS)   */}
+      {/* =================================================================== */}
+      {activeTab === 'connections_3d' && (
+        <div id="fac06-connections-3d-panel" className="space-y-4">
+          <Suspense
+            fallback={
+              <div className="h-[440px] sm:h-[580px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] flex flex-col items-center justify-center gap-3 text-slate-600 dark:text-slate-300">
+                <Box className="w-8 h-8 text-[#007AFF] animate-pulse" />
+                <p className="text-sm font-bold text-center px-4">
+                  {t(
+                    'در حال بارگذاری استودیوی سه‌بعدی اتصالات فولادی...',
+                    'Loading Interactive 3D Steel Connections Studio...'
+                  )}
+                </p>
+              </div>
+            }
+          >
+            <SteelConnections3DLab
+              langMode={langMode}
+              initialConnectionId={selected3DConnId}
+              onSelectConnection={setSelected3DConnId}
+            />
+          </Suspense>
+
+          {/* Direct Bridge to Analytical Steel Connection Lessons */}
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-slate-600 dark:text-slate-300">
+              <strong className="text-[#173B59] dark:text-[#64B5FF]">
+                {t('پیوند با درس‌های محاسباتی اتصالات: ', 'Linked Analytical Design Lessons: ')}
+              </strong>
+              {t(
+                'برای محاسبات عددی گروه پیچ، گلویی جوش، چشمه اتصال و ضخامت صفحه‌ستون طبق AISC 360-22 وارد درس‌های زیر شوید.',
+                'Jump straight to the quantitative AISC 360-22 design lessons for bolt groups, fillet welds, panel zones, and base plates.'
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(['f6_bolted', 'f6_welded', 'f6_detailing'] as const).map((lid) => {
+                const lesson = lessonsMap[lid];
+                if (!lesson) return null;
+                return (
+                  <button
+                    key={lid}
+                    type="button"
+                    onClick={() => onOpenLesson(lid)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[#173B59] dark:text-[#E6F2FF] hover:border-[#007AFF] transition cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
+                    <span>{lesson.code}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
       {/* TAB 3: 23 INTERACTIVE VIRTUAL LABS DIRECTORY                        */}
       {/* =================================================================== */}
       {activeTab === 'labs' && (
         <div className="space-y-4">
+          {/* Featured 3D Steel Connections Studio Banner */}
+          <div className="rounded-xl border border-[#0284C7]/35 bg-gradient-to-l from-[#173B59] to-[#0F2C45] text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div className="space-y-1 max-w-2xl">
+              <div className="flex items-center gap-2 text-[11px] font-bold text-sky-300">
+                <Box className="w-4 h-4" />
+                <span>{t('استودیوی تعاملی سه‌بعدی WebGL · AISC 360 / 341 / 358 / DG1', 'Interactive 3D WebGL Studio · AISC 360 / 341 / 358 / DG1')}</span>
+              </div>
+              <h3 className="text-sm sm:text-base font-extrabold">
+                {t(
+                  'آزمایشگاه سه‌بعدی اتصالات فولادی (۱۹ مدل پارامتریک با مونتاژ مرحله‌ای، نمای انفجاری CAD و مسیر نیرو)',
+                  '3D Steel Connections Lab (19 Parametric Models with Step Assembly, CAD Explode & Force Paths)'
+                )}
+              </h3>
+              <p className="text-xs text-sky-100/85 leading-relaxed">
+                {t(
+                  'شامل اتصالات خمشی (4E، 8ES، RBS Dogbone، BFP، WUF-W، ورق پیوستگی و ورق مضاعف)، اتصالات ساده، مهاربندی‌ها، وصله‌های تیر و ستون و صفحه ستون با میل‌مهار.',
+                  'Covers moment joints (4E, 8ES, RBS Dogbone, BFP, WUF-W, continuity & doubler plates), shear joints, braced gussets, beam/column splices, and column base plates.'
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => open3DConnectionsLab('extended-end-plate')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer shrink-0"
+            >
+              <Box className="w-4 h-4" />
+              <span>{t('ورود به آزمایشگاه سه‌بعدی', 'Open 3D Connections Lab')}</span>
+            </button>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
               {(
@@ -1051,6 +1182,16 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#647783]/22 dark:border-[#243B4E]">
+                    {LAB_TO_3D_CONNECTION[lab.id] && (
+                      <button
+                        type="button"
+                        onClick={() => open3DConnectionsLab(LAB_TO_3D_CONNECTION[lab.id])}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0284C7] hover:bg-sky-700 text-white transition-colors cursor-pointer"
+                      >
+                        <Box className="w-3.5 h-3.5" />
+                        <span>{uiLang === 'fa' ? 'مدل سه‌بعدی' : '3D Model'}</span>
+                      </button>
+                    )}
                     {lab.calcId && (
                       <button
  type="button"

@@ -310,6 +310,14 @@
   line-height: 1.45;
 }
 
+.katex .katex-fa-text {
+  font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-size: 0.88em;
+  letter-spacing: 0;
+}
+
 /* Progressive below-the-fold educational content paint/layout skipping */
 .uni-deferred-section {
   content-visibility: auto;
@@ -2059,5 +2067,60 @@ html[data-reader-mode="true"] :focus-visible {
 .reader-ui-root {
   font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
+
+/* ============================================================================
+   Interactive Formula Intelligence (IFI) — Subtle Academic Affordance & Theme Harmony
+   ============================================================================ */
+.ifi-formula-host {
+  cursor: pointer;
+  border-radius: 0.375rem;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ifi-formula-host:hover {
+  background-color: rgba(0, 102, 214, 0.08);
+  box-shadow: 0 0 0 2px rgba(0, 102, 214, 0.14);
+}
+
+.dark .ifi-formula-host:hover {
+  background-color: rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+}
+
+.ifi-formula-host:focus-visible {
+  outline: 2px solid #0066D6;
+  outline-offset: 2px;
+  background-color: rgba(0, 102, 214, 0.08);
+}
+
+.dark .ifi-formula-host:focus-visible {
+  outline-color: #38BDF8;
+  background-color: rgba(56, 189, 248, 0.12);
+}
+
+/* Keep navigation links, sidebar items, and buttons strictly non-hijacked */
+:is(nav, aside, header, footer, button, a) .ifi-formula-host {
+  cursor: inherit;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Read Mode (Sepia / Warm Paper / Dark) visual harmony for Formula Explorer */
+html[data-reader-mode="true"][data-reader-theme="sepia"] .ifi-surface {
+  background-color: #FAF6EC !important;
+  border-color: #DDD4BF !important;
+  color: #2B2418 !important;
+}
+
+html[data-reader-mode="true"][data-reader-theme="dark"] .ifi-surface {
+  background-color: #131D27 !important;
+  border-color: #263647 !important;
+  color: #E7EEF5 !important;
+}
+
+.ifi-surface {
+  font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
 
 

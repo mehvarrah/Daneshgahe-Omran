@@ -34,6 +34,7 @@ import {
 } from './components/reader/AcademicReaderContext';
 import { AcademicReaderToolbar } from './components/reader/AcademicReaderToolbar';
 import { ReaderModeToggleButton } from './components/reader/ReaderModeToggleButton';
+import { FormulaIntelligenceProvider } from './components/formula_intelligence/FormulaIntelligenceContext';
 import {
   STUDY_PROGRESS_EVENT,
   buildFacultyCurriculum,
@@ -160,6 +161,7 @@ const importAdvancedTopicsView = () =>
   import('./components/AdvancedTopicsView').then((m) => ({ default: m.AdvancedTopicsView }));
 const importStructuralAnimationStudio = () =>
   import('./components/StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }));
+const importSteelConnections3DLab = () => import('./components/SteelConnections3DLab');
 const importTopicAnimationPlayer = () =>
   import('./components/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }));
 const importFacultiesPortalView = () =>
@@ -182,6 +184,7 @@ const CivilIntroView = lazyWithRetry(importCivilIntroView);
 const EngineeringCalculatorsView = lazyWithRetry(importEngineeringCalculatorsView);
 const AdvancedTopicsView = lazyWithRetry(importAdvancedTopicsView);
 const StructuralAnimationStudio = lazyWithRetry(importStructuralAnimationStudio);
+const SteelConnections3DLab = lazyWithRetry(importSteelConnections3DLab);
 const TopicAnimationPlayer = lazyWithRetry(importTopicAnimationPlayer);
 const FacultiesPortalView = lazyWithRetry(importFacultiesPortalView);
 const ChapterSandbox = lazyWithRetry(importChapterSandbox);
@@ -309,6 +312,7 @@ export default function App() {
   const [playerInitialPracticeTab, setPlayerInitialPracticeTab] = useState<'tryone' | 'checkpoint' | 'game' | undefined>(undefined);
   const [activeAssignmentTab, setActiveAssignmentTab] = useState<AssignmentTab>(() => initialRoute.activeAssignmentTab);
   const [animInitialScene, setAnimInitialScene] = useState<AnimationSceneId>('tension_comp');
+  const [studio3DMode, setStudio3DMode] = useState<'fem' | 'steel_connections'>('fem');
   const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(() => initialRoute.selectedFacultyId);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(() => initialRoute.selectedLessonId);
   const [calcInitialId, setCalcInitialId] = useState<CalculatorId>(() => initialRoute.calcInitialId ?? 'axial_stress');
@@ -1131,6 +1135,12 @@ export default function App() {
 
     return (
       <MotionConfig reducedMotion="user">
+        <FormulaIntelligenceProvider
+          langMode={langMode}
+          activeView="player"
+          activeFacultyId={playerOwnerFacId}
+          activeLessonId={selectedChapterId}
+        >
         <ErrorBoundary langMode={langMode} onReset={() => openChapter(selectedChapterId)}>
           <Suspense fallback={<div className="min-h-screen p-8 bg-slate-50 dark:bg-[#0B1316]">{viewLoadingFallback}</div>}>
             <NativeModulePlayer
@@ -1186,6 +1196,7 @@ export default function App() {
             />
           </Suspense>
         </ErrorBoundary>
+        </FormulaIntelligenceProvider>
       </MotionConfig>
     );
   }
@@ -1196,12 +1207,30 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <AcademicReaderProvider siteLangMode={langMode}>
+    <FormulaIntelligenceProvider
+      langMode={langMode}
+      activeView={activeView}
+      activeFacultyId={
+        activeView === 'chapter' || activeView === 'player'
+          ? getOwnerFacultyForChapter(selectedChapterId)
+          : activeView === 'faculties'
+            ? (selectedFacultyId ?? undefined)
+            : undefined
+      }
+      activeLessonId={
+        activeView === 'chapter' || activeView === 'player'
+          ? selectedChapterId
+          : activeView === 'faculties'
+            ? (selectedLessonId ?? undefined)
+            : undefined
+      }
+    >
     <ReaderRouteGuard activeView={activeView} />
     <AcademicReaderToolbar />
     <div data-reader-shell="true" className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200">
       {/* Top Bar Contract: Authentic Airy macOS 26 Liquid Glass Header with Sliding GlassLens Navigation */}
       <header data-reader-chrome="hide" className="sticky top-0 z-30 lg-header text-[#0F273B] dark:text-white">
-        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-3.5 sm:px-6 lg:px-8 h-15 md:h-[68px] flex items-center justify-between gap-2 lg:gap-4`}>
+        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : activeView === 'animations' ? 'max-w-[1520px]' : 'max-w-[1400px]'} mx-auto px-3.5 sm:px-6 lg:px-8 h-15 md:h-[68px] flex items-center justify-between gap-2 lg:gap-4`}>
           {/* Zone 1: Clean Brand Wordmark with Custom Civil Engineering University Crest */}
           <button
             type="button"
@@ -1395,7 +1424,7 @@ export default function App() {
       {/* Main Content Layout: Spacious, Eye-Friendly Stage with Mobile Bottom-Bar Clearance */}
       <div
         data-reader-stage="true"
-        className={`flex-1 ${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1320px]'} w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-24 md:pb-10`}
+        className={`flex-1 ${activeView === 'calculators' ? 'max-w-[1680px]' : activeView === 'animations' ? 'max-w-[1520px]' : 'max-w-[1320px]'} w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-10`}
       >
 
         {/* Main Workspace Stage */}
@@ -2388,7 +2417,7 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* VIEW: 3D FEM & STRUCTURAL FRACTURE ANIMATIONS STUDIO */}
+            {/* VIEW: 3D STUDIO (FEM FRACTURE & 3D STEEL CONNECTIONS WORKSTATION) */}
             {activeView === 'animations' && (
               <motion.div
                 key="animations"
@@ -2398,31 +2427,72 @@ export default function App() {
                 transition={{ duration: 0.16 }}
                 className="space-y-4"
               >
-                <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
-                    <button type="button" onClick={openHome} className="hover:text-[#173B59] dark:hover:text-white cursor-pointer">
-                      {uiLang === 'fa' ? 'خانه' : 'Home'}
-                    </button>
-                    <span aria-hidden="true">/</span>
-                    <span className="text-[#1A242D] dark:text-white font-semibold">
-                      {t('استودیو انیمیشن‌های سه‌بعدی FEM و شکست', '3D FEM & Fracture Animation Studio')}
-                    </span>
+                <div className="uni-panel px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-3 min-w-0">
+                    <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
+                      <button type="button" onClick={openHome} className="hover:text-[#173B59] dark:hover:text-white cursor-pointer">
+                        {uiLang === 'fa' ? 'خانه' : 'Home'}
+                      </button>
+                      <span aria-hidden="true">/</span>
+                      <span className="text-[#1A242D] dark:text-white font-semibold">
+                        {t('استودیو سه‌بعدی دانشگاه', 'University 3D Studio')}
+                      </span>
+                    </div>
+
+                    <UniversityGlassTabs<'fem' | 'steel_connections'>
+                      aria-label={t('انتخاب آزمایشگاه سه‌بعدی', 'Select 3D studio workstation')}
+                      size="sm"
+                      cssOnly
+                      value={studio3DMode}
+                      onValueChange={(next) => setStudio3DMode(next)}
+                      options={[
+                        {
+                          value: 'fem',
+                          label: t('انیمیشن‌های FEM و شکست', 'FEM & Fracture 3D'),
+                        },
+                        {
+                          value: 'steel_connections',
+                          label: t('اتصالات فولادی سه‌بعدی (۱۹ مدل)', '3D Steel Connections (19 AISC)'),
+                          onPrefetch: () => prefetchOnce('view:steel_connections_3d', importSteelConnections3DLab),
+                        },
+                      ]}
+                    />
                   </div>
-                  <UniversityGlassButton
-                    size="md"
-                    material="tinted"
-                    onClick={() => openCalculatorsTo('frame_2d')}
-                    className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
-                  >
-                    {t('تحلیلگر قاب دوبعدی (FEM)', '2D Frame FEA Analyzer')}
-                  </UniversityGlassButton>
+
+                  <div className="flex items-center gap-2">
+                    {studio3DMode === 'steel_connections' ? (
+                      <UniversityGlassButton
+                        size="sm"
+                        material="tinted"
+                        cssOnly
+                        onClick={() => openFaculties('fac06')}
+                        className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                      >
+                        {t('دانشکده سازه‌های فولادی (CE-600)', 'Steel Structures Faculty')}
+                      </UniversityGlassButton>
+                    ) : (
+                      <UniversityGlassButton
+                        size="sm"
+                        material="tinted"
+                        cssOnly
+                        onClick={() => openCalculatorsTo('frame_2d')}
+                        className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                      >
+                        {t('تحلیلگر قاب دوبعدی (FEM)', '2D Frame FEA Analyzer')}
+                      </UniversityGlassButton>
+                    )}
+                  </div>
                 </div>
 
-                <StructuralAnimationStudio
-                  langMode={langMode}
-                  initialScene={animInitialScene}
-                  theme={theme}
-                />
+                {studio3DMode === 'steel_connections' ? (
+                  <SteelConnections3DLab langMode={langMode} />
+                ) : (
+                  <StructuralAnimationStudio
+                    langMode={langMode}
+                    initialScene={animInitialScene}
+                    theme={theme}
+                  />
+                )}
               </motion.div>
             )}
 
@@ -2839,6 +2909,7 @@ export default function App() {
       {/* Lazy-mounted Liquid Glass Toaster (verbatim bilalgursen/liquid-glass) */}
       <UniversityGlassToaster uiLang={uiLang} />
     </div>
+    </FormulaIntelligenceProvider>
     </AcademicReaderProvider>
     </MotionConfig>
   );

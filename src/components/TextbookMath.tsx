@@ -11,21 +11,173 @@ function getCachedKatexHtml(tex: string, displayMode: boolean): string | undefin
   return katexHtmlCache.get(`${displayMode ? 'D' : 'I'}:${tex}`);
 }
 
+const PERSIAN_CHAR_RE = /[\u0600-\u06FF]/;
+const MORD_TEXT_OPEN = '<span class="mord text">';
+
+/**
+ * Post-processes KaTeX HTML so Persian/Arabic characters inside \text{...}
+ * (including KaTeX's nested <span class="mord"> children) render right-to-left
+ * with the Vazirmatn font instead of disconnected LTR glyphs.
+ */
+export function enhanceKatexPersianHtml(html: string): string {
+  if (!PERSIAN_CHAR_RE.test(html) || !html.includes(MORD_TEXT_OPEN)) return html;
+
+  let out = '';
+  let pos = 0;
+  while (pos < html.length) {
+    const idx = html.indexOf(MORD_TEXT_OPEN, pos);
+    if (idx === -1) {
+      out += html.slice(pos);
+      break;
+    }
+    out += html.slice(pos, idx);
+
+    // Find matching </span> for this <span class="mord text">
+    let depth = 1;
+    let cursor = idx + MORD_TEXT_OPEN.length;
+    while (cursor < html.length && depth > 0) {
+      const nextOpen = html.indexOf('<span', cursor);
+      const nextClose = html.indexOf('</span>', cursor);
+      if (nextClose === -1) {
+        cursor = html.length;
+        break;
+      }
+      if (nextOpen !== -1 && nextOpen < nextClose) {
+        depth++;
+        cursor = nextOpen + 5;
+      } else {
+        depth--;
+        cursor = nextClose + 7;
+      }
+    }
+
+    const inner = html.slice(idx + MORD_TEXT_OPEN.length, cursor - 7);
+    if (PERSIAN_CHAR_RE.test(inner)) {
+      out += `<span class="mord text katex-fa-text" dir="rtl">${inner}</span>`;
+    } else {
+      out += html.slice(idx, cursor);
+    }
+    pos = cursor;
+  }
+  return out;
+}
+
+/**
+ * Safely normalizes stray Unicode math glyphs inside raw LaTeX expressions
+ * (outside \text{...} blocks) so KaTeX renders crisp TeX glyphs with zero warnings.
+ */
+export function sanitizeUnicodeInLatex(tex: string): string {
+  if (!tex) return '';
+  // Fast exit if pure ASCII
+  if (!/[^\x00-\x7F]/.test(tex)) return tex;
+
+  // Split around \text{...} so we preserve Persian/English prose inside \text{...}
+  let out = '';
+  let i = 0;
+  while (i < tex.length) {
+    if (tex.startsWith('\\text{', i)) {
+      let depth = 0;
+      let j = i + 5;
+      while (j < tex.length) {
+        if (tex[j] === '\\') {
+          j += 2;
+          continue;
+        }
+        if (tex[j] === '{') depth++;
+        else if (tex[j] === '}') {
+          depth--;
+          if (depth === 0) {
+            j++;
+            break;
+          }
+        }
+        j++;
+      }
+      out += tex.slice(i, j);
+      i = j;
+      continue;
+    }
+
+    // Collect maximal non-\text chunk
+    const nextText = tex.indexOf('\\text{', i);
+    const end = nextText === -1 ? tex.length : nextText;
+    let chunk = tex.slice(i, end);
+
+    chunk = chunk
+      .replace(/\u2212/g, '-')
+      .replace(/\u2032/g, "'")
+      .replace(/\u2033/g, "''")
+      .replace(/≤/g, '\\le ')
+      .replace(/≥/g, '\\ge ')
+      .replace(/≈/g, '\\approx ')
+      .replace(/≠/g, '\\ne ')
+      .replace(/⇒/g, '\\Rightarrow ')
+      .replace(/→/g, '\\to ')
+      .replace(/∝/g, '\\propto ')
+      .replace(/≪/g, '\\ll ')
+      .replace(/≫/g, '\\gg ')
+      .replace(/∞/g, '\\infty ')
+      .replace(/±/g, '\\pm ')
+      .replace(/×/g, '\\times ')
+      .replace(/·/g, '\\cdot ')
+      .replace(/°/g, '^\\circ ')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m) => {
+        const ascii = m
+          .split('')
+          .map((ch) => SUPER_MAP[ch] ?? ch)
+          .join('');
+        return ascii.length > 1 ? `^{${ascii}}` : `^${ascii}`;
+      })
+      .replace(/[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*/g, (m) => {
+        const ascii = m
+          .split('')
+          .map((ch) => SUB_MAP[ch] ?? ch)
+          .join('');
+        return ascii.length > 1 ? `_{${ascii}}` : `_${ascii}`;
+      })
+      .replace(/[σςτεγδΔθφρναβζηκλΛξψΨωπΠΓΦΩμ]/g, (ch) => {
+        const mapped = GREEK_TO_TEX[ch];
+        return mapped ? `${mapped} ` : ch;
+      });
+
+    out += chunk;
+    i = end;
+  }
+  return out;
+}
+
 function renderKatexCached(tex: string, displayMode: boolean): string {
-  const key = `${displayMode ? 'D' : 'I'}:${tex}`;
+  const cleanTex = sanitizeUnicodeInLatex(tex);
+  const key = `${displayMode ? 'D' : 'I'}:${cleanTex}`;
   const cached = katexHtmlCache.get(key);
   if (cached !== undefined) return cached;
-  const html = katex.renderToString(tex, {
-    displayMode,
-    output: 'html',
-    throwOnError: false,
-    strict: false,
-    trust: false,
-    maxSize: 500,
-    maxExpand: 200,
-  });
-  katexHtmlCache.set(key, html);
-  return html;
+  let html: string;
+  try {
+    html = katex.renderToString(cleanTex, {
+      displayMode,
+      output: 'html',
+      throwOnError: true,
+      strict: false,
+      trust: false,
+      maxSize: 500,
+      maxExpand: 200,
+    });
+  } catch {
+    // Graceful recovery: strip unbalanced \left / \right modifiers and retry
+    const recovered = cleanTex.replace(/\\left(?![(\[|.\\{])/g, '').replace(/\\right(?![)\]|.\\}])/g, '');
+    html = katex.renderToString(recovered, {
+      displayMode,
+      output: 'html',
+      throwOnError: false,
+      strict: false,
+      trust: false,
+      maxSize: 500,
+      maxExpand: 200,
+    });
+  }
+  const finalHtml = enhanceKatexPersianHtml(html);
+  katexHtmlCache.set(key, finalHtml);
+  return finalHtml;
 }
 
 // -----------------------------------------------------------------------------
@@ -713,8 +865,11 @@ function astToLatex(node: AstNode, inlineMode = false): string {
     case 'atom':
       return `${node.tex}${formatSup(node.sup)}`;
 
-    case 'unary':
-      return `${node.op}${astToLatex(node.right, inlineMode)}`;
+    case 'unary': {
+      const rightTex = astToLatex(node.right, inlineMode);
+      const sep = node.op.startsWith('\\') && /^[A-Za-z]/.test(rightTex) ? ' ' : '';
+      return `${node.op}${sep}${rightTex}`;
+    }
 
     case 'prefix_op': {
       const inner = unwrapGroupForContainer(node.right);
@@ -738,7 +893,9 @@ function astToLatex(node: AstNode, inlineMode = false): string {
       if (node.arg.kind === 'group' && !node.arg.sup && node.arg.inner.kind === 'atom' && !node.arg.inner.sup) {
         return `${fn}${sup}\\,${astToLatex(node.arg.inner, inlineMode)}`;
       }
-      return `${fn}${sup}${astToLatex(node.arg, inlineMode)}`;
+      const argTex = astToLatex(node.arg, inlineMode);
+      const sep = !sup && fn.startsWith('\\') && /^[A-Za-z]/.test(argTex) ? ' ' : '';
+      return `${fn}${sup}${sep}${argTex}`;
     }
 
     case 'group': {
@@ -820,7 +977,10 @@ export function expressionToLatex(raw: string, inlineMode = false): string {
     (hasDelimiters && cleaned.includes('\\')) ||
     LATEX_CMD_RE.test(trimmed)
   ) {
-    result = hasDelimiters ? trimmed.replace(/^\$\$?|^\\\(|^\\\[|\$\$?$|\\\)$|\\\]$/g, '').trim() : trimmed;
+    const unwrapped = hasDelimiters
+      ? trimmed.replace(/^\$\$?|^\\\(|^\\\[|\$\$?$|\\\)$|\\\]$/g, '').trim()
+      : trimmed;
+    result = sanitizeUnicodeInLatex(unwrapped);
   } else {
     const tokens = tokenize(cleaned);
     if (!tokens.length) {
@@ -838,10 +998,75 @@ export function expressionToLatex(raw: string, inlineMode = false): string {
 export function splitFormulaClauses(expr: string): string[] {
   const cached = formulaClausesCache.get(expr);
   if (cached !== undefined) return cached;
-  const clauses = expr
-    .split(/\s+,\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+
+  // Depth-aware clause splitting: ONLY split on top-level " , " outside braces,
+  // \left...\right delimiters, and \begin{...}...\end{...} environments.
+  const clauses: string[] = [];
+  let braceDepth = 0;
+  let lrDepth = 0;
+  let envDepth = 0;
+  let parenDepth = 0;
+  let start = 0;
+  let i = 0;
+
+  while (i < expr.length) {
+    if (expr.startsWith('\\begin{', i)) {
+      envDepth++;
+      i += 7;
+      continue;
+    }
+    if (expr.startsWith('\\end{', i)) {
+      envDepth = Math.max(0, envDepth - 1);
+      i += 5;
+      continue;
+    }
+    if (expr.startsWith('\\left', i) && !/[A-Za-z]/.test(expr[i + 5] || '')) {
+      lrDepth++;
+      let next = i + 5;
+      while (next < expr.length && /\s/.test(expr[next])) next++;
+      if (expr[next] === '\\') next += 2;
+      else if (next < expr.length) next += 1;
+      i = next;
+      continue;
+    }
+    if (expr.startsWith('\\right', i) && !/[A-Za-z]/.test(expr[i + 6] || '')) {
+      lrDepth = Math.max(0, lrDepth - 1);
+      let next = i + 6;
+      while (next < expr.length && /\s/.test(expr[next])) next++;
+      if (expr[next] === '\\') next += 2;
+      else if (next < expr.length) next += 1;
+      i = next;
+      continue;
+    }
+    if (expr[i] === '\\' && i + 1 < expr.length) {
+      i += 2;
+      continue;
+    }
+    if (expr[i] === '{') braceDepth++;
+    else if (expr[i] === '}') braceDepth = Math.max(0, braceDepth - 1);
+    else if (expr[i] === '(' || expr[i] === '[') parenDepth++;
+    else if (expr[i] === ')' || expr[i] === ']') parenDepth = Math.max(0, parenDepth - 1);
+
+    if (
+      braceDepth === 0 &&
+      lrDepth === 0 &&
+      envDepth === 0 &&
+      parenDepth === 0 &&
+      expr[i] === ',' &&
+      i > start &&
+      /\s/.test(expr[i - 1]) &&
+      i + 1 < expr.length &&
+      /\s/.test(expr[i + 1])
+    ) {
+      const part = expr.slice(start, i).trim();
+      if (part) clauses.push(part);
+      start = i + 1;
+    }
+    i++;
+  }
+
+  const tail = expr.slice(start).trim();
+  if (tail) clauses.push(tail);
   formulaClausesCache.set(expr, clauses);
   return clauses;
 }
@@ -867,6 +1092,8 @@ interface TextbookMathProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   /** Defer KaTeX typesetting until near viewport (bypasses instantly on cache hit) */
   defer?: boolean;
+  /** Opt out of Interactive Formula Intelligence (e.g., inside previews) */
+  disableInteractive?: boolean;
 }
 
 export const TextbookMath: React.FC<TextbookMathProps> = memo(({
@@ -875,6 +1102,7 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
   className = '',
   size = 'md',
   defer = false,
+  disableInteractive = false,
 }) => {
   const hostRef = useRef<HTMLSpanElement | null>(null);
   const [ready, setReady] = useState<boolean>(
@@ -930,7 +1158,7 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
     const clauses = splitFormulaClauses(expr);
     return clauses.map((clause) => {
       const tex = expressionToLatex(clause, !displayMode);
-      return renderKatexCached(tex, displayMode);
+      return { tex, html: renderKatexCached(tex, displayMode) };
     });
   }, [expr, displayMode, ready]);
 
@@ -957,12 +1185,24 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
   }
 
   if (renderedClauses.length <= 1) {
+    const clause = renderedClauses[0];
+    const interactiveProps =
+      !disableInteractive && clause?.tex
+        ? {
+            'data-ifi-tex': clause.tex,
+            'data-ifi-display': displayMode ? '1' : '0',
+            tabIndex: 0,
+            role: 'button' as const,
+            'aria-haspopup': 'dialog' as const,
+          }
+        : {};
     return (
       <span
         ref={hostRef}
         dir="ltr"
-        className={`katex-textbook inline-block align-middle select-text ${sizeClass} ${className}`}
-        dangerouslySetInnerHTML={{ __html: renderedClauses[0] || '' }}
+        {...interactiveProps}
+        className={`katex-textbook ${!disableInteractive ? 'ifi-formula-host' : ''} inline-block align-middle select-text ${sizeClass} ${className}`}
+        dangerouslySetInnerHTML={{ __html: clause?.html || '' }}
       />
     );
   }
@@ -972,9 +1212,21 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
       dir="ltr"
       className={`katex-textbook flex flex-wrap items-center justify-center gap-x-4 gap-y-2 ${sizeClass} ${className}`}
     >
-      {renderedClauses.map((html, idx) => (
+      {renderedClauses.map((clause, idx) => (
         <React.Fragment key={idx}>
-          <span className="inline-block" dangerouslySetInnerHTML={{ __html: html }} />
+          <span
+            {...(!disableInteractive && clause.tex
+              ? {
+                  'data-ifi-tex': clause.tex,
+                  'data-ifi-display': displayMode ? '1' : '0',
+                  tabIndex: 0,
+                  role: 'button' as const,
+                  'aria-haspopup': 'dialog' as const,
+                }
+              : {})}
+            className={`inline-block ${!disableInteractive ? 'ifi-formula-host' : ''}`}
+            dangerouslySetInnerHTML={{ __html: clause.html }}
+          />
           {idx < renderedClauses.length - 1 && (
             <span className="text-slate-400 dark:text-slate-500 font-serif text-base select-none">,</span>
           )}
@@ -992,7 +1244,7 @@ TextbookMath.displayName = 'TextbookMath';
 // a printed textbook!
 // -----------------------------------------------------------------------------
 const DELIMITER_OR_SYM_RE =
-  /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n\\])+\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|(?<![A-Za-z0-9_])[A-Za-zσςτεγδΔθφρναωπΣΦΩμζβλκηψξ][\u0304\u0303′']*_[A-Za-z0-9,′σςτεγδΔθφρναωπζβλκηψξ]+(?![A-Za-z0-9]*_)(?:\^[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπζβλκηψξ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
+  /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n\\])+\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|(?<![A-Za-z0-9_])[A-Za-zσςτεγδΔθφρναωπΣΦΩμζβλκηψξ][\u0304\u0303′']*_(?:\{[A-Za-z0-9,+\-′σςτεγδΔθφρναωπζβλκηψξ]+\}|[A-Za-z0-9,′σςτεγδΔθφρναωπζβλκηψξ]+)(?![A-Za-z0-9]*_)(?:\^(?:\{[0-9+\-]+\}|[0-9]+)|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπζβλκηψξ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
 
 type ProseSegment =
   | { kind: 'text'; val: string }
@@ -1103,7 +1355,7 @@ function splitMarkdownProse(src: string): ProseSegment[] {
 
 type MathPart =
   | { kind: 'plain'; val: string }
-  | { kind: 'math'; html: string; isDisplay: boolean };
+  | { kind: 'math'; tex: string; html: string; isDisplay: boolean };
 
 function tokenizeMathAndVars(fragment: string): MathPart[] {
   const parts: MathPart[] = [];
@@ -1119,7 +1371,7 @@ function tokenizeMathAndVars(fragment: string): MathPart[] {
     const isDisplay = tok.startsWith('$$') || tok.startsWith('\\[');
     const tex = expressionToLatex(tok, !isDisplay);
     const html = renderKatexCached(tex, isDisplay);
-    parts.push({ kind: 'math', html, isDisplay });
+    parts.push({ kind: 'math', tex, html, isDisplay });
     last = m.index + tok.length;
   }
 
@@ -1176,10 +1428,15 @@ function renderCompiledParts(parts: MathPart[], keyPrefix: string): React.ReactN
       <span
         key={`${keyPrefix}-m-${k}`}
         dir="ltr"
+        data-ifi-tex={p.tex}
+        data-ifi-display={p.isDisplay ? '1' : '0'}
+        tabIndex={0}
+        role="button"
+        aria-haspopup="dialog"
         className={
           p.isDisplay
-            ? 'katex-textbook block my-2 text-center'
-            : 'katex-textbook inline-block align-baseline mx-0.5 text-[0.95em]'
+            ? 'katex-textbook ifi-formula-host block my-2 text-center'
+            : 'katex-textbook ifi-formula-host inline-block align-baseline mx-0.5 text-[0.95em]'
         }
         dangerouslySetInnerHTML={{ __html: p.html }}
       />

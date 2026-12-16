@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Box,
   CheckCircle2,
   Compass,
   Flame,
@@ -19,12 +20,16 @@ import {
   type ConnectionDesignFormat,
   type JointConfigurationType,
 } from '../lib/steel_connections_engine';
+import { getRecommended3DConnectionForTab } from '../lib/steel_connections_3d/catalog';
+
+const SteelConnections3DLab = lazy(() => import('./SteelConnections3DLab'));
 
 export type SteelConnectionsLabTab =
   | 'bolt_group_shear'
   | 'weld_throat_eccentric'
   | 'beam_col_panel_zone'
-  | 'base_plate_details';
+  | 'base_plate_details'
+  | 'explorer_3d';
 
 interface SteelConnectionsDesignLabProps {
   lang?: 'fa' | 'en';
@@ -101,7 +106,17 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
   const t = (fa: string, en: string) => (isFa ? fa : en);
 
   const [tab, setTab] = useState<SteelConnectionsLabTab>(defaultTab);
+  const [lastAnalyticalTab, setLastAnalyticalTab] = useState<SteelConnectionsLabTab>(
+    defaultTab === 'explorer_3d' ? 'bolt_group_shear' : defaultTab
+  );
   const [format, setFormat] = useState<ConnectionDesignFormat>('LRFD');
+
+  const handleSelectTab = (nextTab: SteelConnectionsLabTab) => {
+    if (nextTab !== 'explorer_3d') {
+      setLastAnalyticalTab(nextTab);
+    }
+    setTab(nextTab);
+  };
 
   const [bolt, setBolt] = useState(DEFAULT_BOLT);
   const [weld, setWeld] = useState(DEFAULT_WELD);
@@ -161,6 +176,12 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
       labelEn: '4. Column Base Plate & Bearing',
       icon: <Layers className="w-4 h-4" />,
     },
+    {
+      id: 'explorer_3d',
+      labelFa: '۵. آزمایشگاه سه‌بعدی (۱۹ مدل)',
+      labelEn: '5. 3D Connections Lab (19)',
+      icon: <Box className="w-4 h-4" />,
+    },
   ];
 
   // Computed SVG layout helpers for Tab 1 (Bolt Group)
@@ -216,15 +237,15 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
           <div className="inline-flex rounded-lg bg-[#0F2A40] p-0.5 border border-white/15">
             {(['LRFD', 'ASD'] as ConnectionDesignFormat[]).map((fmt) => (
               <button
- key={fmt}
- type="button"
- onClick={() => setFormat(fmt)}
- className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
- format === fmt
- ? 'bg-[#173B59] text-[#0F2537]'
- : 'text-slate-200 hover:text-white'
- }`}
- >
+                key={fmt}
+                type="button"
+                onClick={() => setFormat(fmt)}
+                className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
+                  format === fmt
+                    ? 'bg-[#0284C7] text-white shadow-xs'
+                    : 'text-slate-200 hover:text-white'
+                }`}
+              >
                 {fmt}
               </button>
             ))}
@@ -241,20 +262,20 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
       </div>
 
       {/* Mode Tabs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-slate-200 dark:border-slate-800 bg-[#F4F6F8] dark:bg-[#0D1B28]">
+      <div className="grid grid-cols-2 lg:grid-cols-5 border-b border-slate-200 dark:border-slate-800 bg-[#F4F6F8] dark:bg-[#0D1B28]">
         {tabs.map((item) => {
           const active = tab === item.id;
           return (
             <button
- key={item.id}
- type="button"
- onClick={() => setTab(item.id)}
- className={`flex items-center justify-center gap-2 px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
- active
- ? 'border-[#007AFF] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF]'
- : 'border-transparent text-[#647783] dark:text-slate-400 hover:text-[#173B59] dark:hover:text-slate-200'
- }`}
- >
+              key={item.id}
+              type="button"
+              onClick={() => handleSelectTab(item.id)}
+              className={`flex items-center justify-center gap-2 px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+                active
+                  ? 'border-[#007AFF] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF]'
+                  : 'border-transparent text-[#647783] dark:text-slate-400 hover:text-[#173B59] dark:hover:text-slate-200'
+              }`}
+            >
               {item.icon}
               <span className="truncate">{isFa ? item.labelFa : item.labelEn}</span>
             </button>
@@ -1811,6 +1832,30 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               </>
             )}
           </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 5: INTERACTIVE 3D STEEL CONNECTIONS EXPLORER (19 AISC MODELS) */}
+      {/* ================================================================= */}
+      {tab === 'explorer_3d' && (
+        <div className="p-3 sm:p-4">
+          <Suspense
+            fallback={
+              <div className="h-[740px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] flex flex-col items-center justify-center gap-2 text-slate-600 dark:text-slate-300">
+                <Box className="w-7 h-7 text-[#0284C7] animate-pulse" />
+                <span className="text-xs font-bold">
+                  {t('در حال آماده‌سازی نمایشگر سه‌بعدی اتصالات...', 'Loading 3D Steel Connections Viewer...')}
+                </span>
+              </div>
+            }
+          >
+            <SteelConnections3DLab
+              langMode={isFa ? 'fa' : 'en'}
+              initialConnectionId={getRecommended3DConnectionForTab(lastAnalyticalTab)}
+              embedded
+            />
+          </Suspense>
         </div>
       )}
 
