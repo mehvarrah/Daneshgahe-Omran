@@ -58,6 +58,8 @@ import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
 import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
 import { FAC04_HIGHWAY_LESSONS } from '../src/data/fac04_highway_lessons';
 import { FAC05_CONCRETE_LESSONS } from '../src/data/fac05_concrete_lessons';
+import { FAC08_WATER_LESSONS } from '../src/data/fac08_water_lessons';
+import { WaterCoreHub } from '../src/components/WaterCoreHub';
 import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
 import { buildFacultyCurriculum } from '../src/lib/study_progress';
 import { RichMathText, TextbookMath } from '../src/components/TextbookMath';
@@ -152,7 +154,7 @@ function checkRender(label: string, element: React.ReactElement, requireKatex = 
 
 // Pre-warm async faculty lesson loaders so synchronous renderToStaticMarkup renders full
 // faculty lessons inside FacultiesPortalView (matching hydrated browser state).
-await Promise.all(['fac01', 'fac02', 'fac03', 'fac04', 'fac05'].map((id) => loadFacultyLessons(id)));
+await Promise.all(['fac01', 'fac02', 'fac03', 'fac04', 'fac05', 'fac08'].map((id) => loadFacultyLessons(id)));
 
 const noop = () => {};
 const chapters = (data as any).chapters as {
@@ -1082,6 +1084,65 @@ for (const tab of ['orientation', 'roadmap', 'bridges', 'labs', 'glossary', 'lib
         initialTab={tab}
       />,
       requireKatex
+    );
+  }
+}
+
+// Water & Environmental Faculty (fac08) Phase 2 Verification: ALL 7 WaterCoreHub Tabs (bi/fa/en)
+for (const tab of ['orientation', 'roadmap', 'bridges', 'labs', 'glossary', 'library', 'study'] as const) {
+  const requireKatex = tab === 'orientation' || tab === 'glossary';
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `WaterCoreHub ${tab} (${lm})`,
+      <WaterCoreHub
+        langMode={lm}
+        lessonsMap={FAC08_WATER_LESSONS}
+        onOpenLesson={noop}
+        onOpenCrossFacultyLesson={noop}
+        onOpenCalculatorMode={noop}
+        onNavigateAsset={noop}
+        initialTab={tab}
+      />,
+      requireKatex
+    );
+  }
+}
+
+checkRender(
+  'FacultiesPortalView fac08 overview (bi)',
+  <FacultiesPortalView
+    langMode="bi"
+    selectedFacultyId="fac08"
+    onSelectFaculty={noop}
+    onNavigateAsset={noop}
+    onOpenAllChapters={noop}
+  />,
+  true
+);
+
+for (const lid of [
+  'f8_water_zero',
+  'f8_fluids',
+  'f8_hydraulics',
+  'f8_open_channel',
+  'f8_water_treat',
+  'f8_sediment_river',
+  'f8_groundwater_iwrm',
+  'f8_env_eco',
+  'f8_software_capstone',
+] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `UniversityLessonView fac08 Phase 4 ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={FAC08_WATER_LESSONS[lid]}
+        langMode={lm}
+        onBackToFaculty={noop}
+        onNavigateCrossFacultyLesson={noop}
+        facultyTitleFa="مهندسی آب و محیط‌زیست"
+        facultyTitleEn="Water Resources & Environmental Engineering"
+      />,
+      true
     );
   }
 }

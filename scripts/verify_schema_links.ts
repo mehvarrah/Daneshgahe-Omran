@@ -67,12 +67,28 @@ import {
   FAC06_CURRICULUM_MODULES,
   FAC06_VIRTUAL_LABS_PLAN,
 } from '../src/data/fac06_core_curriculum';
+import { FAC08_WATER_LESSONS } from '../src/data/fac08_water_lessons';
+import {
+  FAC08_BIBLIOGRAPHY,
+  FAC08_CORE_ORIENTATION,
+  FAC08_CROSS_FACULTY_BRIDGES,
+  FAC08_CURRICULUM_MODULES,
+  FAC08_GLOSSARY,
+  FAC08_GROUPS,
+  FAC08_IRAN_STANDARDS_AUDIT,
+  FAC08_LAST_SCIENTIFIC_REVIEW,
+  FAC08_PREREQ_REFRESHERS,
+  FAC08_SOFTWARE_ECOSYSTEM,
+  FAC08_TRACKS,
+  FAC08_VIRTUAL_LABS_PLAN,
+} from '../src/data/fac08_core_curriculum';
 import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
 import { MECHANICS_CHAPTER_VISUALS } from '../src/data/mechanics_chapter_visuals';
 import {
   buildFacultyCurriculum,
   computeConcreteDualTrackProgress,
 } from '../src/lib/study_progress';
+import { resolveLessonChunkKey } from '../src/lib/faculty_lessons_loader';
 import { FAC13_BIBLIOGRAPHY } from '../src/data/fac13_bibliography';
 import {
   FAC13_PLACEMENT_QUESTIONS,
@@ -936,6 +952,190 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English �
       `FAC10 capstone ${cap.id} links valid workshops & steps`,
       cap.steps.length >= 3 && cap.linkedWorkshopIds.every((wid) => fac10WorkshopIds.has(wid))
     );
+  }
+}
+
+// ============================================================================
+// 11. Faculty 8 (CE-800 — Water & Environmental Engineering) Phase 3 Integrity
+// ============================================================================
+{
+  const fac08 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac08');
+  check('fac08 registered in UNIVERSITY_FACULTIES as active CE-800', Boolean(fac08 && fac08.code === 'CE-800' && fac08.readiness === 'active'));
+  const fac08SubtopicIds = new Set((fac08?.subtopics || []).map((s) => s.id));
+  const fac08LessonIds = new Set(Object.keys(FAC08_WATER_LESSONS));
+  check(
+    'fac08 has 12 modular lessons across 7 groups and 16 mapped subtopics',
+    fac08LessonIds.size === 12 && fac08SubtopicIds.size === 16,
+    `lessons=${fac08LessonIds.size}, subtopics=${fac08SubtopicIds.size}`
+  );
+
+  for (const st of fac08?.subtopics || []) {
+    const targetId = st.lessonId ?? st.id;
+    check(`fac08 subtopic ${st.id} -> ${targetId} resolves`, fac08LessonIds.has(targetId));
+    check(`fac08 subtopic ${st.id} has valid water_group track`, Boolean(st.track && st.track.startsWith('water_group_')));
+  }
+
+  for (const [lid, les] of Object.entries(FAC08_WATER_LESSONS)) {
+    const notesText = [...les.practicalNotesFa, ...les.practicalNotesEn].join(' ');
+    check(`fac08 lesson ${lid} has zero stale Tool #24 references`, !notesText.includes('ابزار ۲۴') && !notesText.includes('Tool #24'));
+    check(
+      `fac08 lesson ${lid} has CMS reviewStatus, version & waterGroupId`,
+      Boolean(les.academicExt?.reviewStatus && les.academicExt?.version && les.academicExt?.waterGroupId)
+    );
+    const chunkKey = resolveLessonChunkKey('fac08', lid);
+    check(
+      `fac08 lesson ${lid} resolves to modular group chunk (${chunkKey})`,
+      Boolean(chunkKey && chunkKey === les.academicExt?.waterGroupId)
+    );
+    les.formulas.forEach((fm, idx) => checkKatexStrict(`KaTeX FAC08 ${lid}.formulas[${idx}]`, fm.latex));
+    les.exercises.forEach((ex, idx) => {
+      if (ex.solutionLatex) checkKatexStrict(`KaTeX FAC08 ${lid}.exercises[${idx}]`, ex.solutionLatex);
+    });
+  }
+
+  check(
+    'FAC08 core registry populated (7 groups, 4 tracks, >=12 modules, 7 labs, 5 software, >=18 bibs, 12 glossary)',
+    FAC08_GROUPS.length === 7 &&
+      FAC08_TRACKS.length === 4 &&
+      FAC08_CURRICULUM_MODULES.length >= 12 &&
+      FAC08_VIRTUAL_LABS_PLAN.length === 7 &&
+      FAC08_SOFTWARE_ECOSYSTEM.length === 5 &&
+      FAC08_BIBLIOGRAPHY.length >= 18 &&
+      FAC08_IRAN_STANDARDS_AUDIT.length >= 6 &&
+      FAC08_GLOSSARY.length >= 12 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(FAC08_LAST_SCIENTIFIC_REVIEW)
+  );
+
+  assertUniqueIds('FAC08_CURRICULUM_MODULES', FAC08_CURRICULUM_MODULES.map((m) => m.code));
+  assertUniqueIds('FAC08_BIBLIOGRAPHY', FAC08_BIBLIOGRAPHY.map((b) => b.id));
+  assertUniqueIds('FAC08_GLOSSARY', FAC08_GLOSSARY.map((g) => g.id));
+  assertUniqueIds('FAC08_VIRTUAL_LABS_PLAN', FAC08_VIRTUAL_LABS_PLAN.map((l) => l.id));
+
+  const fac08BibIds = new Set(FAC08_BIBLIOGRAPHY.map((b) => b.id));
+  const fac08ModuleCodes = new Set(FAC08_CURRICULUM_MODULES.map((m) => m.code));
+  const fac08GroupIds = new Set(FAC08_GROUPS.map((g) => g.id));
+  for (const mod of FAC08_CURRICULUM_MODULES) {
+    check(
+      `FAC08 module ${mod.code} valid group, prereqs, bibIds & linked activeLessonId`,
+      fac08GroupIds.has(mod.groupId) &&
+        mod.prereqCodes.every((p) => fac08ModuleCodes.has(p)) &&
+        mod.bibliographyIds.every((bid) => fac08BibIds.has(bid)) &&
+        Boolean(mod.activeLessonId && fac08LessonIds.has(mod.activeLessonId))
+    );
+  }
+
+  for (const bib of FAC08_BIBLIOGRAPHY) {
+    check(`FAC08 bib ${bib.id} has valid https URL & verifiedDate`, bib.officialUrl.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(bib.verifiedDate));
+  }
+  for (const ref of FAC08_PREREQ_REFRESHERS) {
+    checkKatexStrict(`KaTeX FAC08 refresher ${ref.id} formula`, ref.keyFormulaLatex);
+    checkKatexStrict(`KaTeX FAC08 refresher ${ref.id} example`, ref.miniExampleLatex);
+  }
+  for (const term of FAC08_GLOSSARY) {
+    if (term.formulaLatex) checkKatexStrict(`KaTeX FAC08 glossary ${term.id}`, term.formulaLatex);
+  }
+  for (const rq of FAC08_CORE_ORIENTATION.readinessQuestions) {
+    check(
+      `FAC08 readiness question ${rq.id} valid answer index`,
+      rq.optionsFa.length === rq.optionsEn.length && rq.correctIndex >= 0 && rq.correctIndex < rq.optionsFa.length
+    );
+  }
+  for (const br of FAC08_CROSS_FACULTY_BRIDGES) {
+    check(`FAC08 bridge ${br.id} targets valid faculty`, UNIVERSITY_FACULTIES.some((f) => f.id === br.targetFacultyId));
+  }
+  const fac08Nodes = buildFacultyCurriculum('fac08', FAC08_WATER_LESSONS);
+  const fac08Groups = new Set(fac08Nodes.map((n) => n.groupFa));
+  check(
+    'buildFacultyCurriculum(fac08) yields 12 grouped lessons spanning all 7 groups',
+    fac08Nodes.length === 12 && fac08Groups.size === 7 && fac08Nodes.every((n) => n.groupFa.startsWith('گروه'))
+  );
+
+  // Phase 4: Deep 24-element pilot lessons & cross-faculty link validation
+  const fac08Phase4Pilots = [
+    'f8_water_zero',
+    'f8_fluids',
+    'f8_hydraulics',
+    'f8_open_channel',
+    'f8_water_treat',
+  ] as const;
+  const validFacultyIds = new Set<string>(UNIVERSITY_FACULTIES.map((f) => f.id));
+
+  for (const modCode of ['CE-801A', 'CE-801', 'CE-802', 'CE-804', 'CE-806'] as const) {
+    const mod = FAC08_CURRICULUM_MODULES.find((m) => m.code === modCode);
+    check(`FAC08 Phase 4 module ${modCode} marked published`, mod?.reviewStatus === 'published');
+  }
+  for (const br of FAC08_CROSS_FACULTY_BRIDGES) {
+    check(`FAC08 bridge ${br.id} avoids deprecated f12_ode_first_order`, br.targetLessonId !== 'f12_ode_first_order');
+  }
+  for (const ref of FAC08_PREREQ_REFRESHERS) {
+    check(`FAC08 refresher ${ref.id} avoids deprecated f12_ode_first_order`, ref.crossFacultyTarget?.lessonId !== 'f12_ode_first_order');
+  }
+
+  for (const pid of fac08Phase4Pilots) {
+    const les = FAC08_WATER_LESSONS[pid];
+    const ext = les?.academicExt;
+    check(`FAC08 Phase 4 pilot ${pid} exists & published v2.0-phase4`, Boolean(les && ext?.reviewStatus === 'published' && ext?.version === '2.0-phase4'));
+    if (!ext) continue;
+    check(`FAC08 Phase 4 ${pid} has >=2 beforeYouStartPrereqs`, (ext.beforeYouStartPrereqs?.length ?? 0) >= 2);
+    check(
+      `FAC08 Phase 4 ${pid} has beginnerOrientation & >=2 readinessQuestions`,
+      Boolean(
+        ext.beginnerOrientation?.whatAndWhyFa &&
+          ext.beginnerOrientation?.whatAndWhyEn &&
+          (ext.beginnerOrientation?.readinessQuestions?.length ?? 0) >= 2
+      )
+    );
+    check(
+      `FAC08 Phase 4 ${pid} has physicalInterpretation & methodComparison (bi)`,
+      Boolean(ext.physicalInterpretationFa && ext.physicalInterpretationEn && ext.methodComparisonFa && ext.methodComparisonEn)
+    );
+    check(`FAC08 Phase 4 ${pid} has >=2 formulaDetails`, (ext.formulaDetails?.length ?? 0) >= 2);
+    check(
+      `FAC08 Phase 4 ${pid} has 3 tieredExamples (basic, intermediate, advanced)`,
+      ext.tieredExamples?.length === 3 &&
+        ext.tieredExamples.some((t) => t.level === 'basic') &&
+        ext.tieredExamples.some((t) => t.level === 'intermediate') &&
+        ext.tieredExamples.some((t) => t.level === 'advanced')
+    );
+    check(
+      `FAC08 Phase 4 ${pid} has >=1 hypothetical caseStudy flagged isHypothetical=true`,
+      (ext.caseStudies?.length ?? 0) >= 1 && Boolean(ext.caseStudies?.every((c) => c.isHypothetical === true))
+    );
+    check(`FAC08 Phase 4 ${pid} has >=1 interactiveWalkthrough`, (ext.interactiveWalkthroughs?.length ?? 0) >= 1);
+    check(`FAC08 Phase 4 ${pid} has >=4 tieredExercises`, (ext.tieredExercises?.length ?? 0) >= 4);
+    check(`FAC08 Phase 4 ${pid} has >=3 glossaryAdditions`, (ext.glossaryAdditions?.length ?? 0) >= 3);
+    check(`FAC08 Phase 4 ${pid} has >=3 flashcards`, (ext.flashcards?.length ?? 0) >= 3);
+    check(
+      `FAC08 Phase 4 ${pid} bibliographyIds resolve cleanly in FAC08_BIBLIOGRAPHY`,
+      (ext.bibliographyIds?.length ?? 0) >= 2 && Boolean(ext.bibliographyIds?.every((bid) => fac08BibIds.has(bid)))
+    );
+    check(
+      `FAC08 Phase 4 ${pid} crossFacultyLinks resolve to valid faculties`,
+      (ext.crossFacultyLinks?.length ?? 0) >= 2 && Boolean(ext.crossFacultyLinks?.every((lnk) => validFacultyIds.has(lnk.facultyId)))
+    );
+    const r = ext.qualityRubric;
+    const rubricSum = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`FAC08 Phase 4 ${pid} qualityRubric >= 90 (${rubricSum})`, rubricSum >= 90);
+
+    ext.beforeYouStartPrereqs?.forEach((p, idx) => {
+      if (p.remedialLatex) checkKatexStrict(`KaTeX FAC08 ${pid}.prereq[${idx}]`, p.remedialLatex);
+    });
+    ext.tieredExamples?.forEach((ex, exIdx) => {
+      ex.steps.forEach((st, stIdx) => {
+        if (st.latex) checkKatexStrict(`KaTeX FAC08 ${pid}.tieredEx[${exIdx}].steps[${stIdx}]`, st.latex);
+      });
+    });
+    ext.interactiveWalkthroughs?.forEach((wt, wtIdx) => {
+      wt.steps.forEach((st, stIdx) => {
+        if (st.solutionLatex) checkKatexStrict(`KaTeX FAC08 ${pid}.walkthrough[${wtIdx}].steps[${stIdx}]`, st.solutionLatex);
+      });
+    });
+    ext.tieredExercises?.forEach((ex, idx) => {
+      if (ex.solutionLatex) checkKatexStrict(`KaTeX FAC08 ${pid}.tieredExercise[${idx}]`, ex.solutionLatex);
+    });
+    ext.flashcards?.forEach((fc, idx) => {
+      if (fc.latex) checkKatexStrict(`KaTeX FAC08 ${pid}.flashcard[${idx}]`, fc.latex);
+    });
   }
 }
 

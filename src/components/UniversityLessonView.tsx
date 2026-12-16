@@ -23,6 +23,7 @@ import {
   ListChecks,
   Maximize2,
   Menu,
+  RotateCw,
   Sigma,
   X,
   XCircle,
@@ -48,6 +49,7 @@ import { FAC03_BIBLIOGRAPHY } from '../data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
 import { FAC05_BIBLIOGRAPHY } from '../data/fac05_core_curriculum';
 import { FAC06_BIBLIOGRAPHY } from '../data/fac06_core_curriculum';
+import { FAC08_BIBLIOGRAPHY } from '../data/fac08_core_curriculum';
 import { FAC12_BIBLIOGRAPHY } from '../data/fac12_core_curriculum';
 import {
   readCompletedLessonIds,
@@ -362,6 +364,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const [showVisualStudio, setShowVisualStudio] = useState<boolean>(defaultVisualTab !== null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [lightboxFigure, setLightboxFigure] = useState<LessonVisualFigure | null>(null);
+  const [flashcardIdx, setFlashcardIdx] = useState<number>(0);
+  const [flashcardFlipped, setFlashcardFlipped] = useState<boolean>(false);
 
   useEffect(() => {
     writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId);
@@ -378,6 +382,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     setTieredQuizAnswers({});
     setTieredQuizChecked({});
     setFailedImages({});
+    setFlashcardIdx(0);
+    setFlashcardFlipped(false);
   }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab]);
 
   useEffect(() => {
@@ -424,6 +430,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     ...FAC04_BIBLIOGRAPHY,
     ...FAC05_BIBLIOGRAPHY,
     ...FAC06_BIBLIOGRAPHY,
+    ...FAC08_BIBLIOGRAPHY,
     ...FAC12_BIBLIOGRAPHY,
   ];
   const resolvedBibliography = ext?.bibliographyIds
@@ -670,6 +677,22 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <>
                 <span aria-hidden="true" className="opacity-50">·</span>
                 <span dir="ltr" className="font-mono-tabular">{ext.lastReviewedDate}</span>
+                {ext.version && (
+                  <>
+                    <span aria-hidden="true" className="opacity-50">·</span>
+                    <span dir="ltr" className="font-mono-tabular">{ext.version}</span>
+                  </>
+                )}
+                {ext.reviewStatus && ext.reviewStatus !== 'published' && (
+                  <>
+                    <span aria-hidden="true" className="opacity-50">·</span>
+                    <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                      {ext.reviewStatus === 'in_review'
+                        ? t('در حال بازبینی علمی', 'In Scientific Review')
+                        : t('پیش‌نویس ساختاریافته', 'Structured Draft')}
+                    </span>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -2313,6 +2336,116 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </>
       )}
 
+      {/* Interactive Quick-Review Flashcard Deck (when lesson defines ext.flashcards) */}
+      {ext?.flashcards && ext.flashcards.length > 0 && (() => {
+        const cards = ext.flashcards!;
+        const safeIdx = Math.min(flashcardIdx, cards.length - 1);
+        const card = cards[safeIdx];
+        const catLabels: Record<string, { fa: string; en: string }> = {
+          conceptual: { fa: 'مفهومی', en: 'Conceptual' },
+          formula: { fa: 'فرمول کلیدی', en: 'Key Formula' },
+          definition: { fa: 'تعریف', en: 'Definition' },
+          comparison: { fa: 'مقایسه مهندسی', en: 'Comparison' },
+        };
+        const cat = catLabels[card.category] || { fa: 'مرور', en: 'Review' };
+        return (
+          <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:flashcards`} minHeight={200}>
+            <section
+              aria-label={uiLang === 'fa' ? 'کارت‌های مرور سریع درس' : 'Lesson quick-review flashcards'}
+              className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                  <h2 className="text-base font-bold text-[#173B59] dark:text-white">
+                    {t('فلش‌کارت‌های مرور فعال', 'Active-Recall Flashcards')}
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
+                  <span className="font-semibold text-teal-700 dark:text-teal-300">
+                    {langMode === 'en' ? cat.en : cat.fa}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-tabular font-semibold">
+                    {safeIdx + 1} / {cards.length}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8]/80 dark:bg-[#0B1722] p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <span>
+                    {flashcardFlipped
+                      ? uiLang === 'fa' ? 'پاسخ و نکته کلیدی' : 'Answer & Engineering Takeaway'
+                      : uiLang === 'fa' ? 'پرسش مرور' : 'Prompt'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFlashcardFlipped((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-teal-300 dark:border-teal-800 bg-white dark:bg-[#122333] text-teal-700 dark:text-teal-300 font-semibold hover:bg-teal-50 dark:hover:bg-teal-950/30 cursor-pointer"
+                  >
+                    <RotateCw className="w-3.5 h-3.5" />
+                    <span>
+                      {flashcardFlipped
+                        ? uiLang === 'fa' ? 'برگشت به پرسش' : 'Show Question'
+                        : uiLang === 'fa' ? 'نمایش پاسخ' : 'Reveal Answer'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="text-sm sm:text-[15px] font-medium text-[#173B59] dark:text-slate-100 leading-[1.85]">
+                  <RichMathText
+                    text={
+                      flashcardFlipped
+                        ? langMode === 'en' ? card.backEn : card.backFa
+                        : langMode === 'en' ? card.frontEn : card.frontFa
+                    }
+                  />
+                </div>
+
+                {flashcardFlipped && card.latex && (
+                  <div
+                    dir="ltr"
+                    className="bg-white dark:bg-[#122333] border border-teal-200/80 dark:border-teal-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-[#173B59] dark:text-teal-200"
+                  >
+                    <TextbookMath expr={card.latex} displayMode size="sm" />
+                  </div>
+                )}
+              </div>
+
+              {cards.length > 1 && (
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={safeIdx === 0}
+                    onClick={() => {
+                      setFlashcardIdx((i) => Math.max(0, i - 1));
+                      setFlashcardFlipped(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                  >
+                    {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+                    <span>{uiLang === 'fa' ? 'کارت قبلی' : 'Previous Card'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safeIdx >= cards.length - 1}
+                    onClick={() => {
+                      setFlashcardIdx((i) => Math.min(cards.length - 1, i + 1));
+                      setFlashcardFlipped(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-600/40 bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                  >
+                    <span>{uiLang === 'fa' ? 'کارت بعدی' : 'Next Card'}</span>
+                    {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              )}
+            </section>
+          </ViewportSection>
+        );
+      })()}
+
       {/* 15. خلاصه درس + 16. منابع معتبر */}
       <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s15`} minHeight={280} className="space-y-5">
       {lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (
@@ -2409,11 +2542,66 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {/* Bidirectional Cross-Faculty & Canonical Chopra Links */}
       {(() => {
-        const crossLinks = getBidirectionalLinksForLesson(
+        const FACULTY_META: Record<string, { code: string; fa: string; en: string }> = {
+          fac01: { code: 'CE-100', fa: 'استاتیک و مقاومت مصالح', en: 'Statics & Mechanics of Materials' },
+          fac02: { code: 'CE-200', fa: 'تحلیل سازه', en: 'Structural Analysis' },
+          fac03: { code: 'CE-300', fa: 'مکانیک خاک و مهندسی پی', en: 'Geotechnical Engineering' },
+          fac04: { code: 'CE-400', fa: 'راهسازی و حمل‌ونقل', en: 'Highway & Transportation' },
+          fac05: { code: 'CE-500', fa: 'مهندسی بتن و بتن‌آرمه', en: 'Concrete & RC Structures' },
+          fac06: { code: 'CE-600', fa: 'مهندسی فولاد', en: 'Structural Steel Design' },
+          fac07: { code: 'CE-700', fa: 'مهندسی زلزله و دینامیک سازه', en: 'Earthquake & Structural Dynamics' },
+          fac08: { code: 'CE-800', fa: 'مهندسی آب و محیط‌زیست', en: 'Water & Environmental Engineering' },
+          fac09: { code: 'CE-900', fa: 'نقشه‌برداری و ژئوماتیک', en: 'Surveying & Geomatics' },
+          fac10: { code: 'CE-950', fa: 'مدیریت ساخت و اجرا', en: 'Construction Management' },
+          fac11: { code: 'CE-990', fa: 'سازه‌های خاص', en: 'Special Structures' },
+          fac12: { code: 'CE-000', fa: 'ریاضیات مهندسی عمران', en: 'Engineering Mathematics' },
+          fac13: { code: 'ENG-000', fa: 'زبان تخصصی مهندسی عمران', en: 'Civil Engineering English' },
+        };
+        const matrixLinks = getBidirectionalLinksForLesson(
           lesson.facultyId,
           lesson.subtopicId,
           allLessonsMeta
         );
+        const mergedMap = new Map<string, {
+          facultyId: string;
+          facultyCode: string;
+          facultyTitleFa: string;
+          facultyTitleEn: string;
+          lessonId: string;
+          lessonCode: string;
+          lessonTitleFa: string;
+          lessonTitleEn: string;
+          relationFa: string;
+          relationEn?: string;
+          direction: 'prerequisite' | 'bidirectional' | 'application' | 'canonical_chopra';
+        }>();
+        for (const ml of matrixLinks) {
+          mergedMap.set(`${ml.facultyId}:${ml.lessonId}`, ml);
+        }
+        for (const extLnk of ext?.crossFacultyLinks || []) {
+          const key = `${extLnk.facultyId}:${extLnk.lessonId}`;
+          if (mergedMap.has(key) || (extLnk.facultyId === lesson.facultyId && extLnk.lessonId === lesson.subtopicId)) continue;
+          const fMeta = FACULTY_META[extLnk.facultyId] || {
+            code: extLnk.facultyId.toUpperCase(),
+            fa: extLnk.facultyId,
+            en: extLnk.facultyId,
+          };
+          const lessonMeta = allLessonsMeta?.[extLnk.lessonId];
+          mergedMap.set(key, {
+            facultyId: extLnk.facultyId,
+            facultyCode: fMeta.code,
+            facultyTitleFa: fMeta.fa,
+            facultyTitleEn: fMeta.en,
+            lessonId: extLnk.lessonId,
+            lessonCode: lessonMeta?.code || extLnk.lessonId.toUpperCase(),
+            lessonTitleFa: lessonMeta?.titleFa || extLnk.labelFa,
+            lessonTitleEn: lessonMeta?.titleEn || extLnk.labelEn,
+            relationFa: extLnk.relationFa,
+            relationEn: extLnk.relationEn,
+            direction: extLnk.direction,
+          });
+        }
+        const crossLinks = Array.from(mergedMap.values());
         if (crossLinks.length === 0) return null;
         return (
           <section
@@ -2470,18 +2658,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
                 return (
                   <button
- key={`${lnk.facultyId}:${lnk.lessonId}`}
- type="button"
- disabled={!onNavigateCrossFacultyLesson}
- onClick={() =>
- onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)
- }
- className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow] flex flex-col justify-between gap-2 ${getBalancedTwoColSpan(lnkIdx, crossLinks.length)} ${
- onNavigateCrossFacultyLesson
- ? 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
- : 'bg-white/70 dark:bg-[#122333]/70 border-[#647783]/22 dark:border-[#243B4E] cursor-default'
- }`}
- >
+                    key={`${lnk.facultyId}:${lnk.lessonId}`}
+                    type="button"
+                    disabled={!onNavigateCrossFacultyLesson}
+                    onClick={() =>
+                      onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)
+                    }
+                    className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow] flex flex-col justify-between gap-2 ${getBalancedTwoColSpan(lnkIdx, crossLinks.length)} ${
+                      onNavigateCrossFacultyLesson
+                        ? 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
+                        : 'bg-white/70 dark:bg-[#122333]/70 border-[#647783]/22 dark:border-[#243B4E] cursor-default'
+                    }`}
+                  >
                     <div className="flex items-start justify-between gap-2 w-full">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
@@ -2508,7 +2696,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
                         {uiLang === 'fa' ? lnk.facultyTitleFa : lnk.facultyTitleEn}:{' '}
                       </span>
-                      {lnk.relationFa}
+                      <RichMathText text={uiLang === 'en' ? lnk.relationEn || lnk.relationFa : lnk.relationFa} />
                     </div>
                   </button>
                 );

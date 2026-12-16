@@ -620,6 +620,34 @@ export function buildFacultyCurriculum(
           groupFa = matched.fa;
           groupEn = matched.en;
         }
+      } else if (facultyId === 'fac08') {
+        if (lid === 'f8_water_zero' || lid === 'f8_fluids') {
+          groupFa = 'گروه الف · پایه‌ها و مکانیک سیالات (از صفر)';
+          groupEn = 'Group A · Foundations & Fluid Mechanics';
+        } else if (
+          lid === 'f8_hydraulics' ||
+          lid === 'f8_open_channel' ||
+          lid === 'f8_structures' ||
+          lid === 'f8_sediment_river'
+        ) {
+          groupFa = 'گروه ب · هیدرولیک کاربردی، رسوب و سازه‌های آبی';
+          groupEn = 'Group B · Hydraulics, Sediment & Hydraulic Structures';
+        } else if (lid === 'f8_hydrology' || lid === 'f8_groundwater_iwrm') {
+          groupFa = 'گروه پ · هیدرولوژی، آب زیرزمینی و منابع آب';
+          groupEn = 'Group C · Hydrology, Groundwater & IWRM';
+        } else if (lid === 'f8_water_treat') {
+          groupFa = 'گروه ت · مهندسی آبرسانی و تصفیه آب شرب';
+          groupEn = 'Group D · Potable Water Supply & Treatment';
+        } else if (lid === 'f8_ww_treat') {
+          groupFa = 'گروه ث · شبکه و تصفیه فاضلاب و بازچرخانی';
+          groupEn = 'Group E · Wastewater Engineering & Reuse';
+        } else if (lid === 'f8_env_eco') {
+          groupFa = 'گروه ج · محیط‌زیست، کیفیت آب و اکوهیدرولیک';
+          groupEn = 'Group F · Environmental Quality & Ecohydraulics';
+        } else if (lid === 'f8_software_capstone') {
+          groupFa = 'گروه چ · نرم‌افزارهای تخصصی و پروژه جامع';
+          groupEn = 'Group G · Water Software Stack & Capstones';
+        }
       }
 
       nodes.push({

@@ -105,7 +105,14 @@ export interface FacultySubtopic {
     | 'math_track_k'
     | 'eng_general'
     | 'eng_esp'
-    | 'eng_msc';
+    | 'eng_msc'
+    | 'water_group_a'
+    | 'water_group_b'
+    | 'water_group_c'
+    | 'water_group_d'
+    | 'water_group_e'
+    | 'water_group_f'
+    | 'water_group_g';
 }
 
 export type FacultyReadiness = 'active' | 'partial' | 'roadmap';
@@ -561,17 +568,22 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
     readiness: 'active',
     targetPhase: 9,
     subtopics: [
-      { id: 'f8_fluids', titleFa: 'مکانیک سیالات', titleEn: 'Fluid Mechanics', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_pipe', hasLesson: true },
-      { id: 'f8_hydraulics', titleFa: 'هیدرولیک', titleEn: 'Hydraulics', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_pipe', hasLesson: true },
-      { id: 'f8_hydrology', titleFa: 'هیدرولوژی', titleEn: 'Engineering Hydrology', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_hyd', hasLesson: true },
-      { id: 'f8_open_channel', titleFa: 'جریان در کانال‌ها', titleEn: 'Open-Channel Flow', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_chan', hasLesson: true },
-      { id: 'f8_pipe_flow', titleFa: 'جریان در لوله‌ها', titleEn: 'Closed-Conduit Pipe Flow', status: 'shared_tool', targetPhase: 9, linkedAssetId: 'f8_vessel_shared', hasLesson: true, lessonId: 'f8_hydraulics' },
-      { id: 'f8_structures', titleFa: 'سازه‌های هیدرولیکی', titleEn: 'Hydraulic Structures (Weirs, Dams, Spillways)', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_hyd', hasLesson: true },
-      { id: 'f8_water_res', titleFa: 'منابع آب', titleEn: 'Water Resources Planning', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_hyd', hasLesson: true, lessonId: 'f8_hydrology' },
-      { id: 'f8_water_ww', titleFa: 'مهندسی آب و فاضلاب', titleEn: 'Water Supply & Sewerage', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_wt', hasLesson: true, lessonId: 'f8_water_treat' },
-      { id: 'f8_water_treat', titleFa: 'تصفیه آب', titleEn: 'Water Treatment Processes', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_wt', hasLesson: true },
-      { id: 'f8_ww_treat', titleFa: 'تصفیه فاضلاب', titleEn: 'Wastewater Treatment', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_ww', hasLesson: true },
-      { id: 'f8_env', titleFa: 'مهندسی محیط زیست', titleEn: 'Environmental Engineering', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_ww', hasLesson: true, lessonId: 'f8_ww_treat' },
+      { id: 'f8_water_zero', titleFa: 'فیزیک و شیمی آب از صفر و زبان واحدها', titleEn: 'Water Physics/Chemistry from Zero & Units', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_pipe', hasLesson: true, track: 'water_group_a' },
+      { id: 'f8_fluids', titleFa: 'مکانیک سیالات', titleEn: 'Fluid Mechanics', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_pipe', hasLesson: true, track: 'water_group_a' },
+      { id: 'f8_hydraulics', titleFa: 'هیدرولیک', titleEn: 'Hydraulics', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_pipe', hasLesson: true, track: 'water_group_b' },
+      { id: 'f8_open_channel', titleFa: 'جریان در کانال‌ها', titleEn: 'Open-Channel Flow', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_chan', hasLesson: true, track: 'water_group_b' },
+      { id: 'f8_pipe_flow', titleFa: 'جریان در لوله‌ها', titleEn: 'Closed-Conduit Pipe Flow', status: 'shared_tool', targetPhase: 9, linkedAssetId: 'f8_vessel_shared', hasLesson: true, lessonId: 'f8_hydraulics', track: 'water_group_b' },
+      { id: 'f8_structures', titleFa: 'سازه‌های هیدرولیکی', titleEn: 'Hydraulic Structures (Weirs, Dams, Spillways)', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_hyd', hasLesson: true, track: 'water_group_b' },
+      { id: 'f8_sediment_river', titleFa: 'انتقال رسوب، آب‌شستگی و مهندسی رودخانه', titleEn: 'Sediment Transport, Scour & River Engineering', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_chan', hasLesson: true, track: 'water_group_b' },
+      { id: 'f8_hydrology', titleFa: 'هیدرولوژی', titleEn: 'Engineering Hydrology', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_hyd', hasLesson: true, track: 'water_group_c' },
+      { id: 'f8_water_res', titleFa: 'منابع آب', titleEn: 'Water Resources Planning', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_hyd', hasLesson: true, lessonId: 'f8_hydrology', track: 'water_group_c' },
+      { id: 'f8_groundwater_iwrm', titleFa: 'آب زیرزمینی، هیدرولوژی آماری و منابع آب (IWRM)', titleEn: 'Groundwater Wells, Flood Frequency & IWRM', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_hyd', hasLesson: true, track: 'water_group_c' },
+      { id: 'f8_water_ww', titleFa: 'مهندسی آب و فاضلاب', titleEn: 'Water Supply & Sewerage', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_wt', hasLesson: true, lessonId: 'f8_water_treat', track: 'water_group_d' },
+      { id: 'f8_water_treat', titleFa: 'تصفیه آب', titleEn: 'Water Treatment Processes', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_wt', hasLesson: true, track: 'water_group_d' },
+      { id: 'f8_ww_treat', titleFa: 'تصفیه فاضلاب', titleEn: 'Wastewater Treatment', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_ww', hasLesson: true, track: 'water_group_e' },
+      { id: 'f8_env', titleFa: 'مهندسی محیط زیست (مرجع)', titleEn: 'Environmental Engineering Overview', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_ww', hasLesson: true, lessonId: 'f8_ww_treat', track: 'water_group_e' },
+      { id: 'f8_env_eco', titleFa: 'کیفیت آب رودخانه، انتقال آلاینده و اکوهیدرولیک', titleEn: 'Stream Water Quality, Solute Transport & Ecohydraulics', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_ww', hasLesson: true, track: 'water_group_f' },
+      { id: 'f8_software_capstone', titleFa: 'نرم‌افزارهای تخصصی آب و پروژه‌های جامع', titleEn: 'Water Software Workflows (EPANET, SWMM, HEC-RAS/HMS, QGIS)', status: 'active', targetPhase: 9, linkedAssetId: 'f8_calc_pipe', hasLesson: true, track: 'water_group_g' },
     ],
     canonicalAssets: [
       { id: 'f8_calc_pipe', labelFa: 'آزمایشگاه آب: هیدرولیک لوله تحت فشار دارسی–ویسباخ و هیزن–ویلیامز', labelEn: 'Water Lab: Pipe Hydraulics Darcy & Hazen-Williams', badge: 'Water & Env Lab', isPrimaryHome: true, target: { kind: 'calculator', calcId: 'water_env_lab', waterMode: 'pipe_hydraulics' } },

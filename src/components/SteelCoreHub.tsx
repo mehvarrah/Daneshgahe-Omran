@@ -267,26 +267,26 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
   const tabs: { id: SteelHubTabId; fa: string; en: string; icon: React.ReactNode }[] = [
     {
       id: 'orientation',
-      fa: 'شروع از صفر و آمادگی',
-      en: 'Zero-Prereq & Readiness',
+      fa: 'آشنایی',
+      en: 'Readiness',
       icon: <GraduationCap className="w-4 h-4 shrink-0" />,
     },
     {
       id: 'roadmap',
-      fa: 'نقشه راه (۱۹ واحد · ۲۲۸ سرفصل)',
-      en: '19-Unit Map (228 Topics)',
+      fa: 'نقشه راه (۲۲۸)',
+      en: 'Roadmap (228)',
       icon: <MapIcon className="w-4 h-4 shrink-0" />,
     },
     {
       id: 'connections_3d',
-      fa: 'آزمایشگاه سه‌بعدی اتصالات (۱۹ مدل)',
-      en: '3D Connections Lab (19)',
+      fa: 'اتصالات ۳بعدی (۱۹)',
+      en: '3D Connections (19)',
       icon: <Box className="w-4 h-4 shrink-0" />,
     },
     {
       id: 'labs',
-      fa: 'آزمایشگاه‌ها (۲۳ شبیه‌ساز)',
-      en: '23 Interactive Labs',
+      fa: 'آزمایشگاه (۲۳)',
+      en: 'Labs (23)',
       icon: <FlaskConical className="w-4 h-4 shrink-0" />,
     },
     {
@@ -297,14 +297,14 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
     },
     {
       id: 'library',
-      fa: `کتابخانه و آیین‌نامه‌ها (${FAC06_BIBLIOGRAPHY.length})`,
-      en: `Codes & Library (${FAC06_BIBLIOGRAPHY.length})`,
+      fa: `منابع (${FAC06_BIBLIOGRAPHY.length})`,
+      en: `Library (${FAC06_BIBLIOGRAPHY.length})`,
       icon: <Library className="w-4 h-4 shrink-0" />,
     },
     {
       id: 'study',
-      fa: `پیشرفت و یادداشت‌ها (${bookmarks.length + Object.keys(notes).length})`,
-      en: `Progress & Notes (${bookmarks.length + Object.keys(notes).length})`,
+      fa: `پیشرفت (${bookmarks.length + Object.keys(notes).length})`,
+      en: `Progress (${bookmarks.length + Object.keys(notes).length})`,
       icon: <BookMarked className="w-4 h-4 shrink-0" />,
     },
   ];
@@ -378,11 +378,12 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           <>
             {lastLessonObj ? (
               <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
- className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
- >
+                cssOnly
+                size="md"
+                material="tinted"
+                onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
+                className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
+              >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa'
@@ -393,11 +394,12 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               </UniversityGlassButton>
             ) : starterLesson ? (
               <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={() => onOpenLesson(starterLesson.subtopicId)}
- className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
- >
+                cssOnly
+                size="md"
+                material="tinted"
+                onClick={() => onOpenLesson(starterLesson.subtopicId)}
+                className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
+              >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa'
@@ -409,6 +411,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             ) : null}
 
             <UniversityGlassButton
+              cssOnly
               size="md"
               material="tinted"
               onClick={() => open3DConnectionsLab()}
@@ -419,22 +422,24 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             </UniversityGlassButton>
 
             <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={() => onOpenCalculatorMode('steel_lab', 'tension_member')}
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
- >
+              cssOnly
+              size="md"
+              material="tinted"
+              onClick={() => onOpenCalculatorMode('steel_lab', 'tension_member')}
+              className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+            >
               <Calculator className="w-3.5 h-3.5 text-white" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه مهندسی فولاد' : 'Steel Engineering Lab'}</span>
             </UniversityGlassButton>
 
             {onNavigateAsset && (
               <UniversityGlassButton
- size="md"
- material="clear"
- tint={0.35}
- onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'steel_shapes' })}
- >
+                cssOnly
+                size="md"
+                material="clear"
+                tint={0.35}
+                onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'steel_shapes' })}
+              >
                 <Table2 className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
                 <span>{uiLang === 'fa' ? 'جدول مقاطع فولادی' : 'Steel Shapes Table'}</span>
               </UniversityGlassButton>
@@ -445,6 +450,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
 
       {/* Single-Row Functional Navigation Tabs */}
       <UniversityTabBar
+        cssOnly={activeTab === 'connections_3d'}
         tabs={tabs.map((tab) => ({
           id: tab.id,
           label: uiLang === 'fa' ? tab.fa : tab.en,

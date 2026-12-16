@@ -140,6 +140,11 @@ export type LessonDiagramType =
   | 'water_hydraulic_jump'
   | 'water_treatment_basin'
   | 'water_do_sag'
+  | 'water_cycle_balance'
+  | 'water_gvf_profile'
+  | 'water_scs_hydrograph'
+  | 'water_groundwater_well'
+  | 'water_sewer_profile'
   | 'surv_leveling_loop'
   | 'surv_traverse_compass'
   | 'surv_curve_layout'
@@ -462,7 +467,12 @@ export interface AcademicModuleMetadata {
     | 'construction_planning_control_lab'
     | 'construction_site_execution_lab'
     | 'construction_cost_risk_safety_lab'
-    | 'construction_bim_info_lab';
+    | 'construction_bim_info_lab'
+    | 'water_hydraulics_lab'
+    | 'water_open_channel_lab'
+    | 'water_hydrology_lab'
+    | 'water_treatment_lab'
+    | 'water_env_sim_lab';
   interactiveSandboxDefaultTab?:
     | 'beam_nvm'
     | 'truss_2d'
@@ -619,7 +629,21 @@ export interface AcademicModuleMetadata {
     | 'bim_cde_iso19650'
     | 'bim_clash_4d'
     | 'bim_5d_audit_ws10'
-    | 'bim_tools_matrix';
+    | 'bim_tools_matrix'
+    | 'water_pipe_network'
+    | 'water_surge_hammer'
+    | 'water_channel_gvf'
+    | 'water_jump_basin'
+    | 'water_hydro_scs'
+    | 'water_well_aquifer'
+    | 'water_clarifier_sor'
+    | 'water_do_sag_curve'
+    | 'water_sewer_code118';
+  reviewStatus?: 'draft' | 'in_review' | 'published';
+  version?: string;
+  authorFa?: string;
+  authorEn?: string;
+  waterGroupId?: 'group_a' | 'group_b' | 'group_c' | 'group_d' | 'group_e' | 'group_f' | 'group_g';
   interactiveWalkthroughs?: InteractiveWalkthroughProblem[];
   physicalInterpretationFa?: string;
   physicalInterpretationEn?: string;

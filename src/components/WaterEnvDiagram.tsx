@@ -111,6 +111,96 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
     );
   }
 
+  if (type === 'water_cycle_balance') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Catchment Hydrologic Water Balance">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <path d="M 30 148 Q 140 108 265 136 T 390 154 L 390 185 L 30 185 Z" fill="#0ea5e9" fillOpacity="0.16" stroke="#334155" strokeWidth="2.2" />
+        <line x1="120" y1="36" x2="120" y2="108" stroke="#0284c7" strokeWidth="2.4" strokeDasharray="4 3" />
+        <line x1="255" y1="112" x2="255" y2="42" stroke="#0d9488" strokeWidth="2.4" />
+        <line x1="170" y1="130" x2="340" y2="148" stroke="#007AFF" strokeWidth="2.4" />
+        <text x="120" y="28" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold">Precipitation (P)</text>
+        <text x="255" y="34" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">ET (E + T)</text>
+        <text x="275" y="164" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[9px] font-bold">Runoff Q + Storage ΔS + Groundwater G</text>
+        <text x="210" y="204" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
+          {lang === 'fa' ? 'بیلان جرم و حجم آب در حوضه: P - E - T - G - Q = ΔS' : 'Catchment Water Mass Balance: P - E - T - G - Q = ΔS'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'water_gvf_profile') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Gradually Varied Flow M1/M2 Water Surface Profile">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <line x1="40" y1="150" x2="380" y2="168" stroke="#334155" strokeWidth="3" />
+        <line x1="40" y1="92" x2="380" y2="110" stroke="#0d9488" strokeWidth="1.6" strokeDasharray="5 3" />
+        <line x1="40" y1="118" x2="380" y2="136" stroke="#dc2626" strokeWidth="1.6" strokeDasharray="4 4" />
+        <path d="M 40 94 Q 210 92 360 66" fill="none" stroke="#0284c7" strokeWidth="2.8" />
+        <rect x="360" y="54" width="12" height="114" fill="#64748b" />
+        <text x="115" y="84" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold">M1 Backwater Curve</text>
+        <text x="115" y="109" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">Normal Depth y_n</text>
+        <text x="115" y="135" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">Critical Depth y_c</text>
+        <text x="210" y="202" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
+          {lang === 'fa' ? 'پروفیل جریان متغیر تدریجی (GVF) بالادست سرریز و انتقال رسوب' : 'Gradually Varied Flow (GVF) Backwater Profile Upstream of Control Weir'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'water_groundwater_well') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Pumping Well Cone of Depression">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <line x1="35" y1="54" x2="385" y2="54" stroke="#475569" strokeWidth="2.5" />
+        <line x1="35" y1="74" x2="385" y2="74" stroke="#0d9488" strokeWidth="1.5" strokeDasharray="4 3" />
+        <path d="M 35 76 Q 175 82 203 142" fill="none" stroke="#0284c7" strokeWidth="2.6" />
+        <path d="M 385 76 Q 245 82 217 142" fill="none" stroke="#0284c7" strokeWidth="2.6" />
+        <rect x="203" y="42" width="14" height="128" fill="#cbd5e1" stroke="#334155" strokeWidth="2" />
+        <line x1="35" y1="170" x2="385" y2="170" stroke="#334155" strokeWidth="2.5" />
+        <text x="110" y="68" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">Static Water Table</text>
+        <text x="305" y="108" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold">Cone of Depression s(r)</text>
+        <text x="210" y="202" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
+          {lang === 'fa' ? 'مخروط افت سطح پیزومتریک چاه پمپاژ (معادله تیئم / تیس) و مدیریت آبخوان' : 'Aquifer Pumping Drawdown Cone (Thiem / Theis) & Groundwater Management'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'water_scs_hydrograph') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Catchment Flood Hydrograph">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <line x1="55" y1="165" x2="385" y2="165" stroke="#64748b" strokeWidth="1.6" />
+        <line x1="55" y1="165" x2="55" y2="30" stroke="#64748b" strokeWidth="1.6" />
+        <path d="M 55 162 Q 115 154 155 52 Q 205 64 265 135 Q 315 158 375 162" fill="#0ea5e9" fillOpacity="0.24" stroke="#0284c7" strokeWidth="2.8" />
+        <line x1="155" y1="52" x2="155" y2="165" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="3 3" />
+        <text x="162" y="54" textAnchor="start" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">Peak Discharge Q_p</text>
+        <text x="210" y="202" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
+          {lang === 'fa' ? 'هیدروگراف رواناب حوضه و مدل‌سازی یکپارچه بارش–رواناب' : 'Catchment Flood Hydrograph & Integrated Hydrologic Modeling'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'water_sewer_profile') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Gravity Sewer Flow & Filling Ratio">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <circle cx="135" cy="108" r="52" fill="#f8fafc" stroke="#334155" strokeWidth="3" />
+        <path d="M 88 128 A 52 52 0 0 0 182 128 Z" fill="#0284c7" fillOpacity="0.45" />
+        <line x1="220" y1="74" x2="380" y2="96" stroke="#334155" strokeWidth="2.5" />
+        <line x1="220" y1="134" x2="380" y2="156" stroke="#334155" strokeWidth="2.5" />
+        <line x1="220" y1="100" x2="380" y2="122" stroke="#0284c7" strokeWidth="2.4" />
+        <text x="135" y="176" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[9px] font-bold">d / D ≤ 0.70–0.85</text>
+        <text x="300" y="64" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">Self-Cleansing V ≥ 0.6 m/s</text>
+        <text x="210" y="202" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
+          {lang === 'fa' ? 'پروفیل هیدرولیکی کلکتور ثقل فاضلاب و نسبت پرشدگی مجاز (ضابطه ۱۱۸)' : 'Gravity Sewer Profile, Self-Cleansing Velocity & Filling Ratio (Code 118)'}
+        </text>
+      </svg>
+    );
+  }
+
   // water_do_sag
   const DOsat = num('DO_sat_mgL', 9.1);
   return (

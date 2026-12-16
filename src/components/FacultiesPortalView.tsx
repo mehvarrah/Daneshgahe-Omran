@@ -45,6 +45,9 @@ const SteelCoreHub = lazy(() =>
 const SeismicCoreHub = lazy(() =>
   import('./SeismicCoreHub').then((m) => ({ default: m.SeismicCoreHub }))
 );
+const WaterCoreHub = lazy(() =>
+  import('./WaterCoreHub').then((m) => ({ default: m.WaterCoreHub }))
+);
 const MathCoreHub = lazy(() =>
   import('./MathCoreHub').then((m) => ({ default: m.MathCoreHub }))
 );
@@ -938,6 +941,41 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                   kind: 'calculator',
                   calcId,
                   seismicMode,
+                })
+              }
+              onNavigateAsset={onNavigateAsset}
+            />
+          </Suspense>
+        )}
+
+        {/* ================================================================= */}
+        {/* WATER & ENVIRONMENTAL ENGINEERING HUB — FACULTY 8 (fac08)         */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac08' && (
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en'
+                  ? 'Loading Water & Environmental Engineering Hub...'
+                  : 'در حال بارگذاری داشبورد دانشکده آب و محیط‌زیست...'}
+              </div>
+            }
+          >
+            <WaterCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+                onSelectFaculty(targetFacultyId, targetLessonId || null);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              onOpenCalculatorMode={(calcId, waterMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId,
+                  waterMode,
                 })
               }
               onNavigateAsset={onNavigateAsset}

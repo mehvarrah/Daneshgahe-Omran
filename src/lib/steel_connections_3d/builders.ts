@@ -74,6 +74,9 @@ export interface BuiltPartEntry extends RegisterPartConfig {
   assembleStep: number;
   currentOpacity: number;
   edgeLines: THREE.LineSegments[];
+  cadEdgesBuilt: boolean;
+  meshes: THREE.Mesh[];
+  materials: THREE.MeshStandardMaterial[];
   visibleUser: boolean;
 }
 
@@ -83,6 +86,46 @@ export interface BuildConnectionResult {
   forceArrowsRevGroup: THREE.Group | null;
   defaultTarget: THREE.Vector3;
   defaultCamPos: THREE.Vector3;
+}
+
+let activeGeoCache: Map<string, THREE.BufferGeometry> | null = null;
+let activeArrowMatCache: Map<number, THREE.MeshStandardMaterial> | null = null;
+
+function getOrCreateCachedGeo(key: string, create: () => THREE.BufferGeometry): THREE.BufferGeometry {
+  if (!activeGeoCache) return create();
+  let geo = activeGeoCache.get(key);
+  if (!geo) {
+    geo = create();
+    activeGeoCache.set(key, geo);
+  }
+  return geo;
+}
+
+export function ensureCadEdgesBuilt(
+  parts: BuiltPartEntry[],
+  sharedEdgeMat: THREE.LineBasicMaterial
+): void {
+  const edgesByGeo = new Map<THREE.BufferGeometry, THREE.EdgesGeometry>();
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.cadEdgesBuilt) continue;
+    p.cadEdgesBuilt = true;
+    if (p.category === 'weld' || p.category === 'hole') continue;
+    for (let j = 0; j < p.meshes.length; j++) {
+      const mesh = p.meshes[j];
+      if ((mesh as THREE.InstancedMesh).isInstancedMesh) continue;
+      let edgesGeo = edgesByGeo.get(mesh.geometry);
+      if (!edgesGeo) {
+        edgesGeo = new THREE.EdgesGeometry(mesh.geometry, 28);
+        edgesByGeo.set(mesh.geometry, edgesGeo);
+      }
+      const line = new THREE.LineSegments(edgesGeo, sharedEdgeMat);
+      line.userData.ignoreRaycast = true;
+      line.visible = true;
+      mesh.add(line);
+      p.edgeLines.push(line);
+    }
+  }
 }
 
 function createBrushedSteelTexture(baseLum: number, grain: number, anisotropy: number): THREE.CanvasTexture {
@@ -335,8 +378,12 @@ function createRoundedISection(
   s.lineTo(-hw, hd - tf);
   s.closePath();
 
-  const geo = new THREE.ExtrudeGeometry(s, { depth: length, bevelEnabled: false, curveSegments: 6 });
-  geo.translate(0, 0, -length / 2);
+  const geo = getOrCreateCachedGeo(`I:${length}:${depth}:${width}:${tf}:${tw}`, () => {
+    const hl = length / 2;
+    const g = new THREE.ExtrudeGeometry(s, { depth: length, bevelEnabled: false, curveSegments: 5 });
+    g.translate(0, 0, -hl);
+    return g;
+  });
   const mesh = new THREE.Mesh(geo, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -386,7 +433,7 @@ function createRbsDogboneBeam(
   fShape.lineTo(-hl, hw);
   fShape.closePath();
 
-  const flangeGeo = new THREE.ExtrudeGeometry(fShape, { depth: tf, bevelEnabled: false, curveSegments: 14 });
+  const flangeGeo = new THREE.ExtrudeGeometry(fShape, { depth: tf, bevelEnabled: false, curveSegments: 8 });
   flangeGeo.rotateX(Math.PI / 2);
   flangeGeo.translate(0, tf / 2, 0);
 
@@ -395,7 +442,7 @@ function createRbsDogboneBeam(
   topFlange.castShadow = true;
   topFlange.receiveShadow = true;
 
-  const botFlange = new THREE.Mesh(flangeGeo.clone(), material);
+  const botFlange = new THREE.Mesh(flangeGeo, material);
   botFlange.position.y = -(depth / 2 - tf / 2);
   botFlange.castShadow = true;
   botFlange.receiveShadow = true;
@@ -427,8 +474,11 @@ function createClippedPlate(
   shape.lineTo(-hx, hy - clip);
   shape.lineTo(-hx, -hy + clip);
   shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: dz, bevelEnabled: false });
-  geo.translate(0, 0, -dz / 2);
+  const geo = getOrCreateCachedGeo(`CP:${dx}:${dy}:${dz}:${clip}`, () => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth: dz, bevelEnabled: false });
+    g.translate(0, 0, -dz / 2);
+    return g;
+  });
   const mesh = new THREE.Mesh(geo, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -451,8 +501,11 @@ function createAngleSection(
   shape.lineTo(t, leg2);
   shape.lineTo(0, leg2);
   shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
-  geo.translate(0, 0, -length / 2);
+  const geo = getOrCreateCachedGeo(`ANG:${length}:${leg1}:${leg2}:${t}`, () => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+    g.translate(0, 0, -length / 2);
+    return g;
+  });
   const mesh = new THREE.Mesh(geo, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -474,8 +527,11 @@ function createTriangularStiffener(
   shape.lineTo(lenX, 0);
   shape.lineTo(0, lenY);
   shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
-  geo.translate(0, 0, -thickness / 2);
+  const geo = getOrCreateCachedGeo(`TRI:${lenX}:${lenY}:${thickness}`, () => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+    g.translate(0, 0, -thickness / 2);
+    return g;
+  });
   const mesh = new THREE.Mesh(geo, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -497,14 +553,17 @@ function createFilletWeld(
   shape.lineTo(legSize, 0);
   shape.lineTo(0, legSize);
   shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
-  geo.translate(0, 0, -length / 2);
+  const geo = getOrCreateCachedGeo(`WELD:${length}:${legSize}`, () => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+    g.translate(0, 0, -length / 2);
+    return g;
+  });
   const mesh = new THREE.Mesh(geo, material);
   mesh.position.set(x, y, z);
   if (axis === 'x') mesh.rotation.y = Math.PI / 2;
   else if (axis === 'y') mesh.rotation.x = Math.PI / 2;
   if (rotZ) mesh.rotation.z += rotZ;
-  mesh.castShadow = true;
+  mesh.castShadow = false;
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -528,12 +587,12 @@ function createBoltGroup(
   const shankLen = gripLen + radius * 2.1;
   const nutH = radius * 1.2;
 
-  const headGeo = new THREE.CylinderGeometry(radius * 1.75, radius * 1.75, headH, 6);
-  const capGeo = new THREE.CylinderGeometry(radius * 1.35, radius * 1.75, capH, 6);
-  const shankGeo = new THREE.CylinderGeometry(radius, radius, shankLen, 14);
-  const washerGeo = new THREE.CylinderGeometry(radius * 2.1, radius * 2.1, radius * 0.28, 16);
-  const nutGeo = new THREE.CylinderGeometry(radius * 1.75, radius * 1.75, nutH, 6);
-  const holeGeo = new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.01, 14);
+  const headGeo = getOrCreateCachedGeo(`BH:${radius}`, () => new THREE.CylinderGeometry(radius * 1.75, radius * 1.75, headH, 6));
+  const capGeo = getOrCreateCachedGeo(`BC:${radius}`, () => new THREE.CylinderGeometry(radius * 1.35, radius * 1.75, capH, 6));
+  const shankGeo = getOrCreateCachedGeo(`BS:${radius}:${shankLen.toFixed(4)}`, () => new THREE.CylinderGeometry(radius, radius, shankLen, 10));
+  const washerGeo = getOrCreateCachedGeo(`BW:${radius}`, () => new THREE.CylinderGeometry(radius * 2.1, radius * 2.1, radius * 0.28, 12));
+  const nutGeo = getOrCreateCachedGeo(`BN:${radius}`, () => new THREE.CylinderGeometry(radius * 1.75, radius * 1.75, nutH, 6));
+  const holeGeo = getOrCreateCachedGeo(`BHL:${radius}`, () => new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.01, 10));
 
   const headInst = new THREE.InstancedMesh(headGeo, mats.boltHead, count);
   const capInst = new THREE.InstancedMesh(capGeo, mats.boltHead, count);
@@ -647,7 +706,7 @@ function createHoleMarkers(
   if (positions.length === 0) return group;
   const normal = new THREE.Vector3(...normalArr).normalize();
   const quat = new THREE.Quaternion().setFromUnitVectors(UP_VEC, normal);
-  const geo = new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.014, 14);
+  const geo = getOrCreateCachedGeo(`HM:${radius}`, () => new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.014, 10));
   const inst = new THREE.InstancedMesh(geo, material, positions.length);
   inst.frustumCulled = false;
   const dummy = new THREE.Object3D();
@@ -670,16 +729,22 @@ function createForceArrow(
   colorHex: number
 ): THREE.Group {
   const group = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({
-    color: colorHex,
-    emissive: colorHex,
-    emissiveIntensity: 0.28,
-    roughness: 0.3,
-  });
+  let mat = activeArrowMatCache?.get(colorHex);
+  if (!mat) {
+    mat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      emissive: colorHex,
+      emissiveIntensity: 0.28,
+      roughness: 0.3,
+    });
+    activeArrowMatCache?.set(colorHex, mat);
+  }
   const shaftLen = Math.max(0.1, length - 0.22);
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, shaftLen, 12), mat);
+  const shaftGeo = getOrCreateCachedGeo(`AS:${shaftLen.toFixed(3)}`, () => new THREE.CylinderGeometry(0.032, 0.032, shaftLen, 8));
+  const headGeo = getOrCreateCachedGeo('AH:cone', () => new THREE.ConeGeometry(0.085, 0.22, 10));
+  const shaft = new THREE.Mesh(shaftGeo, mat);
   shaft.position.y = shaftLen / 2;
-  const head = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.22, 14), mat);
+  const head = new THREE.Mesh(headGeo, mat);
   head.position.y = shaftLen + 0.11;
   group.add(shaft, head);
   group.quaternion.setFromUnitVectors(UP_VEC, new THREE.Vector3(...dir).normalize());
@@ -701,9 +766,9 @@ export function buildConnectionIntoRoot(params: {
   boltFinish: BoltFinish;
   endPlateVariant: EndPlateVariant;
   isCadMode: boolean;
-  isDark: boolean;
+  edgeLineMat?: THREE.LineBasicMaterial;
 }): BuildConnectionResult {
-  const { connId, modelRoot, textures, boltFinish, endPlateVariant, isCadMode, isDark } = params;
+  const { connId, modelRoot, textures, boltFinish, endPlateVariant, isCadMode, edgeLineMat } = params;
   const mats = createTemplateMaterials(textures, boltFinish);
   const parts: BuiltPartEntry[] = [];
   let forceArrowsGroup: THREE.Group | null = null;
@@ -724,41 +789,46 @@ export function buildConnectionIntoRoot(params: {
   const defaultTarget = new THREE.Vector3(0.3, 0, 0);
   const defaultCamPos = new THREE.Vector3(4.5, 3.0, 5.0);
 
-  const edgeColor = isDark ? 0x93c5fd : 0x334155;
+  activeGeoCache = new Map();
+  activeArrowMatCache = new Map();
 
+  try {
   function registerPart(cfg: RegisterPartConfig): BuiltPartEntry {
     const g = cfg.group;
     g.userData.partId = cfg.id;
-    const edgeLines: THREE.LineSegments[] = [];
+    const partMatCache = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+    const meshes: THREE.Mesh[] = [];
+    const materials: THREE.MeshStandardMaterial[] = [];
 
     g.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.userData.partId = cfg.id;
-        const clonedMat = (mesh.material as THREE.MeshStandardMaterial).clone();
-        // Opaque by default — depthWrite stays true unless fading (< 0.99)!
-        clonedMat.transparent = false;
-        clonedMat.depthWrite = true;
-        clonedMat.opacity = 1;
+        meshes.push(mesh);
+
+        const baseMat = mesh.material as THREE.MeshStandardMaterial;
+        let clonedMat = partMatCache.get(baseMat);
+        if (!clonedMat) {
+          clonedMat = baseMat.clone();
+          clonedMat.transparent = false;
+          clonedMat.depthWrite = true;
+          clonedMat.opacity = 1;
+          clonedMat.userData.origColor = clonedMat.color.getHex();
+          clonedMat.userData.origEmissive = clonedMat.emissive.getHex();
+          clonedMat.userData.origEmissiveIntensity = clonedMat.emissiveIntensity;
+          if (mesh.userData.boltMatRole) {
+            clonedMat.userData.boltMatRole = mesh.userData.boltMatRole;
+          }
+          partMatCache.set(baseMat, clonedMat);
+          materials.push(clonedMat);
+        } else if (mesh.userData.boltMatRole && !clonedMat.userData.boltMatRole) {
+          clonedMat.userData.boltMatRole = mesh.userData.boltMatRole;
+        }
         mesh.material = clonedMat;
 
-        mesh.userData.origColor = clonedMat.color.getHex();
-        mesh.userData.origEmissive = clonedMat.emissive.getHex();
-        mesh.userData.origEmissiveIntensity = clonedMat.emissiveIntensity;
-
-        if (!(mesh as THREE.InstancedMesh).isInstancedMesh && cfg.category !== 'weld' && cfg.category !== 'hole') {
-          const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
-          const edgeMat = new THREE.LineBasicMaterial({
-            color: edgeColor,
-            transparent: true,
-            opacity: isDark ? 0.55 : 0.45,
-          });
-          const line = new THREE.LineSegments(edges, edgeMat);
-          line.userData.ignoreRaycast = true;
-          line.visible = isCadMode;
-          mesh.add(line);
-          edgeLines.push(line);
-        }
+        mesh.userData.origColor = clonedMat.userData.origColor;
+        mesh.userData.origEmissive = clonedMat.userData.origEmissive;
+        mesh.userData.origEmissiveIntensity = clonedMat.userData.origEmissiveIntensity;
       }
     });
 
@@ -771,7 +841,10 @@ export function buildConnectionIntoRoot(params: {
       appearStep: cfg.appearStep ?? 0,
       assembleStep: cfg.assembleStep ?? cfg.appearStep ?? 0,
       currentOpacity: 1,
-      edgeLines,
+      edgeLines: [],
+      cadEdgesBuilt: false,
+      meshes,
+      materials,
       visibleUser: true,
     };
     parts.push(entry);
@@ -3234,8 +3307,9 @@ export function buildConnectionIntoRoot(params: {
     modelRoot.add(forceArrowsGroup, forceArrowsRevGroup);
   }
 
-  // Cleanly dispose unattached template materials so zero GPU material leaks occur
-  disposeTemplateMaterials(mats);
+  if (isCadMode && edgeLineMat) {
+    ensureCadEdgesBuilt(parts, edgeLineMat);
+  }
 
   return {
     parts,
@@ -3244,4 +3318,10 @@ export function buildConnectionIntoRoot(params: {
     defaultTarget,
     defaultCamPos,
   };
+  } finally {
+    activeGeoCache = null;
+    activeArrowMatCache = null;
+    // Cleanly dispose unattached template materials so zero GPU material leaks occur
+    disposeTemplateMaterials(mats);
+  }
 }

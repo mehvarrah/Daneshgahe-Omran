@@ -57,7 +57,7 @@ export const UniversityHubHeader: React.FC<UniversityHubHeaderProps> = ({
   sideSlot,
 }) => (
   <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 pb-5 border-b uni-divider">
-    <div className={`space-y-2 min-w-0 flex-1 ${sideSlot || actions ? 'max-w-3xl' : ''}`}>
+    <div className={`space-y-2 min-w-0 flex-1 ${sideSlot ? 'lg:min-w-[280px] max-w-3xl' : ''}`}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 uni-kicker">
         {code && (
           <>
@@ -93,13 +93,17 @@ export const UniversityHubHeader: React.FC<UniversityHubHeaderProps> = ({
       </div>
 
       <h2 className="uni-h2">{title}</h2>
-      <p className="uni-lead">{description}</p>
+      <p className="uni-lead max-w-4xl">{description}</p>
+
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2 pt-2">
+          {actions}
+        </div>
+      )}
     </div>
 
     {sideSlot ? (
-      <div className="shrink-0 w-full lg:w-auto">{sideSlot}</div>
-    ) : actions ? (
-      <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+      <div className="shrink-0 w-full lg:w-auto lg:max-w-[300px]">{sideSlot}</div>
     ) : null}
   </div>
 );
@@ -119,6 +123,7 @@ export interface UniversityTabBarProps<T extends string> {
   isRtl?: boolean;
   idPrefix?: string;
   className?: string;
+  cssOnly?: boolean;
 }
 
 export function UniversityTabBar<T extends string>({
@@ -127,6 +132,7 @@ export function UniversityTabBar<T extends string>({
   onChange,
   ariaLabel,
   className = '',
+  cssOnly = false,
 }: UniversityTabBarProps<T>) {
   return (
     <div className={`overflow-x-auto no-scrollbar max-w-full ${className}`}>
@@ -135,6 +141,7 @@ export function UniversityTabBar<T extends string>({
         size="md"
         value={activeId}
         onValueChange={onChange}
+        cssOnly={cssOnly}
         options={tabs.map((tab) => ({
           value: tab.id,
           icon: tab.icon,
@@ -216,13 +223,13 @@ export const UniversityPageHeader: React.FC<UniversityPageHeaderProps> = ({
     )}
 
     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-      <div className={`space-y-1.5 min-w-0 flex-1 ${actions ? 'max-w-3xl' : ''}`}>
+      <div className={`space-y-1.5 min-w-0 flex-1 ${actions ? 'lg:min-w-[280px] max-w-3xl' : ''}`}>
         {kicker && <div className="uni-kicker">{kicker}</div>}
         <h1 className="uni-h1">{title}</h1>
         {description && <p className="uni-lead">{description}</p>}
       </div>
       {actions && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 w-full lg:w-auto">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto lg:max-w-[44%] lg:justify-end">
           {actions}
         </div>
       )}

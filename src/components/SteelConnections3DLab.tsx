@@ -41,9 +41,11 @@ import type {
   BoltFinish,
   CameraPreset,
   ConnectionCategoryId,
+  SteelConnectionDef,
   EndPlateVariant,
   EngineSnapshot,
   MaterialMode,
+  PartSummary,
 } from '../lib/steel_connections_3d/types';
 
 export interface SteelConnections3DLabProps {
@@ -54,6 +56,138 @@ export interface SteelConnections3DLabProps {
 }
 
 type InspectorTab = 'parts' | 'behavior' | 'guide';
+
+const MemoCatalogList = React.memo(function MemoCatalogList({
+  groupedConnections,
+  activeConnectionId,
+  isEn,
+  emptyLabel,
+  onSelect,
+}: {
+  groupedConnections: { cat: (typeof CONNECTION_CATEGORIES)[number]; items: SteelConnectionDef[] }[];
+  activeConnectionId: string;
+  isEn: boolean;
+  emptyLabel: string;
+  onSelect: (connId: string) => void;
+}) {
+  if (groupedConnections.length === 0) {
+    return (
+      <div className="text-center py-8 text-xs text-[#647783] dark:text-[#94A8B6]">
+        {emptyLabel}
+      </div>
+    );
+  }
+  return (
+    <>
+      {groupedConnections.map(({ cat, items }) => (
+        <div key={cat.id} className="space-y-1.5">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-bold text-[#46555F] dark:text-[#94A8B6]">
+              {isEn ? cat.titleEn : cat.titleFa}
+            </span>
+            <span className="text-[11px] font-mono-tabular font-semibold text-[#647783] dark:text-[#7E94A3]">
+              {items.length}
+            </span>
+          </div>
+
+          {items.map((c) => {
+            const isActive = c.id === activeConnectionId;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                data-connection-id={c.id}
+                onClick={() => onSelect(c.id)}
+                className={`w-full min-h-[44px] ${isEn ? 'text-left' : 'text-right'} p-2.5 rounded-xl border transition flex flex-col gap-0.5 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#E5F2FF]/75 dark:bg-[#007AFF]/18 border-[#007AFF] text-[#173B59] dark:text-white shadow-xs'
+                    : 'bg-white dark:bg-[#112030] border-[#173B59]/10 dark:border-white/8 text-[#1A242D] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#16293D] hover:border-[#173B59]/25'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-1.5 w-full">
+                  <span className="text-xs font-bold leading-snug">
+                    {isEn ? c.nameEn : c.nameFa}
+                  </span>
+                </div>
+                <span
+                  dir="ltr"
+                  className={`text-[10px] font-mono-tabular text-[#647783] dark:text-[#94A8B6] truncate w-full ${
+                    isEn ? 'text-left' : 'text-right'
+                  }`}
+                >
+                  {isEn ? c.codeRef : c.nameEn}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </>
+  );
+});
+
+const MemoPartsTree = React.memo(function MemoPartsTree({
+  parts,
+  selectedPartId,
+  isEn,
+  isWide,
+  isCompact,
+  hideLabel,
+  showLabel,
+  onSelectPart,
+  onToggleVisibility,
+}: {
+  parts: PartSummary[];
+  selectedPartId: string | null;
+  isEn: boolean;
+  isWide: boolean;
+  isCompact: boolean;
+  hideLabel: string;
+  showLabel: string;
+  onSelectPart: (partId: string) => void;
+  onToggleVisibility: (partId: string) => void;
+}) {
+  return (
+    <div
+      data-testid="steel-3d-parts-list"
+      className={isWide || isCompact ? 'space-y-1.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-1.5'}
+    >
+      {parts.map((p) => {
+        const isSel = selectedPartId === p.id;
+        return (
+          <div
+            key={p.id}
+            className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-xs transition ${
+              isSel
+                ? 'bg-[#007AFF]/10 dark:bg-[#007AFF]/20 border-[#007AFF] text-[#173B59] dark:text-[#E6F2FF] font-bold'
+                : 'bg-white dark:bg-[#112233] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => onSelectPart(p.id)}
+              className={`flex-1 ${isEn ? 'text-left' : 'text-right'} truncate cursor-pointer`}
+            >
+              {isEn ? p.nameEn : p.nameFa}
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleVisibility(p.id)}
+              title={p.visibleUser ? hideLabel : showLabel}
+              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 cursor-pointer"
+            >
+              {p.visibleUser ? (
+                <Eye className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
+              ) : (
+                <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+              )}
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+});
 
 const INITIAL_SNAPSHOT = (connId: string): EngineSnapshot => {
   const conn = getConnectionById(connId);
@@ -288,6 +422,14 @@ export default function SteelConnections3DLab({
     if (tab === 'behavior') {
       engineRef.current?.prepareBehaviorTab();
     }
+  }, []);
+
+  const handleSelectPartById = useCallback((partId: string) => {
+    engineRef.current?.selectPart(partId);
+  }, []);
+
+  const handleTogglePartVisById = useCallback((partId: string) => {
+    engineRef.current?.togglePartVisibility(partId);
   }, []);
 
   // Scoped keyboard shortcuts (only when focus is inside the 3D lab and not typing in an input)
@@ -728,55 +870,13 @@ export default function SteelConnections3DLab({
 
             {/* Connection List */}
             <div className="flex-1 overflow-y-auto p-2.5 space-y-4">
-              {groupedConnections.length === 0 ? (
-                <div className="text-center py-8 text-xs text-[#647783] dark:text-[#94A8B6]">
-                  {t('اتصالی با این عبارت پیدا نشد.', 'No matching connections found.')}
-                </div>
-              ) : (
-                groupedConnections.map(({ cat, items }) => (
-                  <div key={cat.id} className="space-y-1.5">
-                    <div className="flex items-center justify-between px-1">
-                      <span className="text-[11px] font-bold text-[#46555F] dark:text-[#94A8B6]">
-                        {isEn ? cat.titleEn : cat.titleFa}
-                      </span>
-                      <span className="text-[11px] font-mono-tabular font-semibold text-[#647783] dark:text-[#7E94A3]">
-                        {items.length}
-                      </span>
-                    </div>
-
-                    {items.map((c) => {
-                      const isActive = c.id === snap.connectionId;
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          data-connection-id={c.id}
-                          onClick={() => handleSelectConnection(c.id)}
-                          className={`w-full min-h-[44px] ${isEn ? 'text-left' : 'text-right'} p-2.5 rounded-xl border transition flex flex-col gap-0.5 cursor-pointer ${
-                            isActive
-                              ? 'bg-[#E5F2FF]/75 dark:bg-[#007AFF]/18 border-[#007AFF] text-[#173B59] dark:text-white shadow-xs'
-                              : 'bg-white dark:bg-[#112030] border-[#173B59]/10 dark:border-white/8 text-[#1A242D] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#16293D] hover:border-[#173B59]/25'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-1.5 w-full">
-                            <span className="text-xs font-bold leading-snug">
-                              {isEn ? c.nameEn : c.nameFa}
-                            </span>
-                          </div>
-                          <span
-                            dir="ltr"
-                            className={`text-[10px] font-mono-tabular text-[#647783] dark:text-[#94A8B6] truncate w-full ${
-                              isEn ? 'text-left' : 'text-right'
-                            }`}
-                          >
-                            {isEn ? c.codeRef : c.nameEn}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))
-              )}
+              <MemoCatalogList
+                groupedConnections={groupedConnections}
+                activeConnectionId={snap.connectionId}
+                isEn={isEn}
+                emptyLabel={t('اتصالی با این عبارت پیدا نشد.', 'No matching connections found.')}
+                onSelect={handleSelectConnection}
+              />
             </div>
           </aside>
 
@@ -1231,44 +1331,17 @@ export default function SteelConnections3DLab({
                   </div>
                 </div>
 
-                <div
-                  data-testid="steel-3d-parts-list"
-                  className={isWide || isCompact ? 'space-y-1.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-1.5'}
-                >
-                  {snap.parts.map((p) => {
-                    const isSel = snap.selectedPartId === p.id;
-                    return (
-                      <div
-                        key={p.id}
-                        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-xs transition ${
-                          isSel
-                            ? 'bg-[#007AFF]/10 dark:bg-[#007AFF]/20 border-[#007AFF] text-[#173B59] dark:text-[#E6F2FF] font-bold'
-                            : 'bg-white dark:bg-[#112233] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => engineRef.current?.selectPart(p.id)}
-                          className={`flex-1 ${isEn ? 'text-left' : 'text-right'} truncate cursor-pointer`}
-                        >
-                          {isEn ? p.nameEn : p.nameFa}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => engineRef.current?.togglePartVisibility(p.id)}
-                          title={p.visibleUser ? t('مخفی کردن', 'Hide') : t('نمایش دادن', 'Show')}
-                          className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 cursor-pointer"
-                        >
-                          {p.visibleUser ? (
-                            <Eye className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
-                          ) : (
-                            <EyeOff className="w-3.5 h-3.5 text-slate-400" />
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                <MemoPartsTree
+                  parts={snap.parts}
+                  selectedPartId={snap.selectedPartId}
+                  isEn={isEn}
+                  isWide={isWide}
+                  isCompact={isCompact}
+                  hideLabel={t('مخفی کردن', 'Hide')}
+                  showLabel={t('نمایش دادن', 'Show')}
+                  onSelectPart={handleSelectPartById}
+                  onToggleVisibility={handleTogglePartVisById}
+                />
               </div>
             </div>
           )}

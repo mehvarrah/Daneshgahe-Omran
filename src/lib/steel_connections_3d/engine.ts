@@ -6,6 +6,7 @@ import {
   COLOR_CODED_MAP,
   createSharedPbrTextures,
   disposeSharedPbrTextures,
+  ensureCadEdgesBuilt,
   getBoltFinishPalette,
   UP_VEC,
   type BoltMeta,
@@ -93,10 +94,14 @@ export class SteelConnections3DEngine {
 
   private modelRoot: THREE.Group | null = null;
   private partsList: BuiltPartEntry[] = [];
+  private boltGroups: THREE.Object3D[] = [];
   private forceArrowsGroup: THREE.Group | null = null;
   private forceArrowsRevGroup: THREE.Group | null = null;
   private cadLinesGroup: THREE.Group | null = null;
   private boltLinePairs: BoltLinePair[] = [];
+  private edgeLineMat: THREE.LineBasicMaterial;
+  private partsSummaryCache: PartSummary[] | null = null;
+  private partAppliedOpacity = new WeakMap<BuiltPartEntry, number>();
 
   private defaultTarget = new THREE.Vector3(0.3, 0, 0);
   private defaultCamPos = new THREE.Vector3(4.5, 3.0, 5.0);
@@ -126,8 +131,13 @@ export class SteelConnections3DEngine {
   private contextLost = false;
 
   private lastBoltS1 = -1;
+  private lastAutoEmitPct = -1;
+  private lastAutoEmitTime = 0;
   private rafId: number | null = null;
   private paceTimerId: number | null = null;
+  private inTick = false;
+  private renderRequestedInTick = false;
+  private isControlsUpdating = false;
   private lastFrameTime = 0;
   private disposed = false;
 
@@ -176,13 +186,17 @@ export class SteelConnections3DEngine {
       alpha: true,
       powerPreference: 'high-performance',
     });
+    // Disable synchronous shader validation/infoLog readback (prevents 1–2s main-thread GPU stalls)
+    this.renderer.debug.checkShaderErrors = false;
     this.renderer.domElement.style.touchAction = 'none';
     this.isSoftwareGl = detectSoftwareWebGL(this.renderer.getContext());
 
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(initW, initH);
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.06;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -203,6 +217,11 @@ export class SteelConnections3DEngine {
 
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     this.sharedTextures = createSharedPbrTextures(maxAniso);
+    this.edgeLineMat = new THREE.LineBasicMaterial({
+      color: this.isDark ? 0x93c5fd : 0x334155,
+      transparent: true,
+      opacity: this.isDark ? 0.55 : 0.45,
+    });
 
     this.controls = new OrbitControls(this.activeCamera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -220,7 +239,9 @@ export class SteelConnections3DEngine {
       this.requestRender();
     });
     this.controls.addEventListener('change', () => {
-      this.requestRender();
+      if (!this.isControlsUpdating) {
+        this.requestRender();
+      }
     });
 
     // Studio 3-point + hemisphere lighting
@@ -230,10 +251,10 @@ export class SteelConnections3DEngine {
     this.keyLight = new THREE.DirectionalLight(0xfffaf2, 1.55);
     this.keyLight.position.set(6, 9, 7);
     this.keyLight.castShadow = !this.isSoftwareGl;
-    this.keyLight.shadow.mapSize.set(2048, 2048);
+    this.keyLight.shadow.mapSize.set(1024, 1024);
     this.keyLight.shadow.camera.near = 1;
     this.keyLight.shadow.camera.far = 26;
-    const dShadow = 5.5;
+    const dShadow = 4.5;
     this.keyLight.shadow.camera.left = -dShadow;
     this.keyLight.shadow.camera.right = dShadow;
     this.keyLight.shadow.camera.top = dShadow;
@@ -261,7 +282,7 @@ export class SteelConnections3DEngine {
     this.shadowFloor.userData.ignoreRaycast = true;
     this.scene.add(this.shadowFloor);
 
-    this.applyThemeVisuals();
+    this.applyThemeVisuals(false);
 
     // Pointer & WebGL context listeners
     this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
@@ -290,7 +311,7 @@ export class SteelConnections3DEngine {
     return grid;
   }
 
-  private applyThemeVisuals(): void {
+  private applyThemeVisuals(recreateGrid = true): void {
     this.hemiLight.color.setHex(this.isDark ? 0xe0f2fe : 0xffffff);
     this.hemiLight.groundColor.setHex(this.isDark ? 0x0f1f30 : 0xcbd5e1);
     this.hemiLight.intensity = this.isDark ? 0.88 : 0.96;
@@ -304,26 +325,22 @@ export class SteelConnections3DEngine {
     const floorMat = this.shadowFloor.material as THREE.ShadowMaterial;
     floorMat.opacity = this.isDark ? 0.22 : 0.14;
 
-    // Replace grid helper cleanly for theme contrast
-    this.scene.remove(this.gridHelper);
-    this.gridHelper.geometry.dispose();
-    if (Array.isArray(this.gridHelper.material)) {
-      this.gridHelper.material.forEach((m) => m.dispose());
-    } else {
-      this.gridHelper.material.dispose();
+    if (recreateGrid) {
+      // Replace grid helper cleanly for theme contrast
+      this.scene.remove(this.gridHelper);
+      this.gridHelper.geometry.dispose();
+      if (Array.isArray(this.gridHelper.material)) {
+        this.gridHelper.material.forEach((m) => m.dispose());
+      } else {
+        this.gridHelper.material.dispose();
+      }
+      this.gridHelper = this.createThemedGrid(this.isDark);
+      this.scene.add(this.gridHelper);
     }
-    this.gridHelper = this.createThemedGrid(this.isDark);
-    this.scene.add(this.gridHelper);
 
-    // Update CAD edge & guide-line colors in-place
-    const edgeHex = this.isDark ? 0x93c5fd : 0x334155;
-    this.partsList.forEach((p) => {
-      p.edgeLines.forEach((line) => {
-        const mat = line.material as THREE.LineBasicMaterial;
-        mat.color.setHex(edgeHex);
-        mat.opacity = this.isDark ? 0.55 : 0.45;
-      });
-    });
+    // Update shared CAD edge & guide-line colors in-place in O(1)
+    this.edgeLineMat.color.setHex(this.isDark ? 0x93c5fd : 0x334155);
+    this.edgeLineMat.opacity = this.isDark ? 0.55 : 0.45;
 
     if (this.cadLinesGroup && this.cadLinesGroup.children[0]) {
       const lineObj = this.cadLinesGroup.children[0] as THREE.LineSegments;
@@ -421,6 +438,9 @@ export class SteelConnections3DEngine {
     const disposedMats = new Set<THREE.Material>();
 
     this.modelRoot.traverse((obj) => {
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        (obj as THREE.InstancedMesh).dispose();
+      }
       const geo = (obj as THREE.Mesh).geometry;
       if (geo && !disposedGeos.has(geo)) {
         geo.dispose();
@@ -430,12 +450,12 @@ export class SteelConnections3DEngine {
       if (mat) {
         if (Array.isArray(mat)) {
           mat.forEach((m) => {
-            if (!disposedMats.has(m)) {
+            if (m !== this.edgeLineMat && !disposedMats.has(m)) {
               m.dispose();
               disposedMats.add(m);
             }
           });
-        } else if (!disposedMats.has(mat)) {
+        } else if (mat !== this.edgeLineMat && !disposedMats.has(mat)) {
           mat.dispose();
           disposedMats.add(mat);
         }
@@ -443,8 +463,12 @@ export class SteelConnections3DEngine {
     });
 
     this.scene.remove(this.modelRoot);
+    this.renderer.renderLists.dispose();
     this.modelRoot = null;
     this.partsList = [];
+    this.boltGroups = [];
+    this.partsSummaryCache = null;
+    this.partAppliedOpacity = new WeakMap<BuiltPartEntry, number>();
     this.forceArrowsGroup = null;
     this.forceArrowsRevGroup = null;
     this.cadLinesGroup = null;
@@ -470,10 +494,19 @@ export class SteelConnections3DEngine {
       boltFinish: this.boltFinish,
       endPlateVariant: this.endPlateVariant,
       isCadMode: this.materialMode === 'cad',
-      isDark: this.isDark,
+      edgeLineMat: this.edgeLineMat,
     });
 
     this.partsList = built.parts;
+    this.boltGroups = [];
+    for (let i = 0; i < this.partsList.length; i++) {
+      this.partsList[i].group.traverse((child) => {
+        if (child.userData.boltMeta) {
+          this.boltGroups.push(child);
+        }
+      });
+    }
+    this.partsSummaryCache = null;
     this.forceArrowsGroup = built.forceArrowsGroup;
     this.forceArrowsRevGroup = built.forceArrowsRevGroup;
     this.defaultTarget.copy(built.defaultTarget);
@@ -491,10 +524,13 @@ export class SteelConnections3DEngine {
       this.playTimer = 0;
       this.explodeFactor = 0;
       this.autoExplode = false;
+      this.lastAutoEmitPct = 0;
       this.deformFactor = 0;
       this.controls.target.copy(this.defaultTarget);
       this.activeCamera.position.copy(this.defaultCamPos);
+      this.isControlsUpdating = true;
       this.controls.update();
+      this.isControlsUpdating = false;
       this.camAnim = null;
     } else {
       this.currentStep = clampStepIndex(conn, this.currentStep);
@@ -503,6 +539,7 @@ export class SteelConnections3DEngine {
     this.buildCadGuidelines();
     this.snapKinematicsImmediate();
     this.refreshMaterials();
+    this.renderer.shadowMap.needsUpdate = true;
     this.emitState();
     this.requestRender();
   }
@@ -643,38 +680,46 @@ export class SteelConnections3DEngine {
     lines.computeLineDistances();
   }
 
-  private applyMeshOpacity(mesh: THREE.Mesh, opacity: number, isVis: boolean): void {
-    const mat = mesh.material as THREE.MeshStandardMaterial;
-    const shouldBeTransparent = opacity < 0.99;
-    if (mat.transparent !== shouldBeTransparent) {
-      mat.transparent = shouldBeTransparent;
-      mat.depthWrite = !shouldBeTransparent;
-      mat.needsUpdate = true;
+  private applyPartOpacity(part: BuiltPartEntry, opacity: number, isVis: boolean): void {
+    const prevOp = this.partAppliedOpacity.get(part);
+    if (prevOp !== undefined && Math.abs(prevOp - opacity) < 1e-4) {
+      return;
     }
-    mat.opacity = opacity;
+    this.partAppliedOpacity.set(part, opacity);
+
+    // Keep transparent = false when completely invisible (isVis=false) so hidden step parts never trigger shader recompilation
+    const shouldBeTransparent = isVis && opacity < 0.99;
+    for (let i = 0; i < part.materials.length; i++) {
+      const mat = part.materials[i];
+      if (mat.transparent !== shouldBeTransparent) {
+        mat.transparent = shouldBeTransparent;
+        mat.depthWrite = !shouldBeTransparent;
+        mat.needsUpdate = true;
+      }
+      mat.opacity = opacity;
+    }
+
     const shadowsEnabled = !this.isSoftwareGl && isVis && opacity > 0.2;
-    mesh.castShadow = shadowsEnabled && mesh.userData.boltMatRole !== 'hole';
-    mesh.receiveShadow = shadowsEnabled && mesh.userData.boltMatRole !== 'hole';
+    for (let i = 0; i < part.meshes.length; i++) {
+      const mesh = part.meshes[i];
+      const isHoleOrWeld = mesh.userData.boltMatRole === 'hole' || part.category === 'weld' || part.category === 'hole';
+      mesh.castShadow = shadowsEnabled && !isHoleOrWeld;
+      mesh.receiveShadow = shadowsEnabled && mesh.userData.boltMatRole !== 'hole';
+    }
   }
 
   private snapKinematicsImmediate(): void {
     const stages = computeExplodeStages(this.explodeFactor);
     const dirSign = this.reverseLoad ? 1 : -1;
 
-    this.partsList.forEach((p) => {
+    for (let i = 0; i < this.partsList.length; i++) {
+      const p = this.partsList[i];
       const shouldBeVisible = p.visibleUser && this.currentStep >= p.appearStep;
       p.currentOpacity = shouldBeVisible ? 1 : 0;
       const isVis = p.currentOpacity > 0.05;
       p.group.visible = isVis;
 
-      p.group.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          this.applyMeshOpacity(child as THREE.Mesh, p.currentOpacity, isVis);
-        }
-        if (child.userData.boltMeta) {
-          this.updateBoltSubComponents(child, stages.fasteners);
-        }
-      });
+      this.applyPartOpacity(p, p.currentOpacity, isVis);
 
       const stageT =
         p.category === 'bolt'
@@ -697,7 +742,11 @@ export class SteelConnections3DEngine {
       }
 
       p.group.position.copy(_targetVec);
-    });
+    }
+
+    for (let i = 0; i < this.boltGroups.length; i++) {
+      this.updateBoltSubComponents(this.boltGroups[i], stages.fasteners);
+    }
 
     this.lastBoltS1 = stages.fasteners;
     this.updateCadGuidelines(stages.fasteners);
@@ -705,18 +754,21 @@ export class SteelConnections3DEngine {
 
   private refreshMaterials(): void {
     const conn = getConnectionById(this.connectionId);
+    const isCad = this.materialMode === 'cad';
+    if (isCad) {
+      ensureCadEdgesBuilt(this.partsList, this.edgeLineMat);
+    }
 
-    this.partsList.forEach((p) => {
+    for (let i = 0; i < this.partsList.length; i++) {
+      const p = this.partsList[i];
       const isSel = this.selectedPartId === p.id;
-      p.edgeLines.forEach((l) => {
-        l.visible = this.materialMode === 'cad';
-      });
+      for (let e = 0; e < p.edgeLines.length; e++) {
+        p.edgeLines[e].visible = isCad;
+      }
 
-      p.group.traverse((child) => {
-        if (!(child as THREE.Mesh).isMesh) return;
-        const mesh = child as THREE.Mesh;
-        const mat = mesh.material as THREE.MeshStandardMaterial;
-        let targetHex = Number(mesh.userData.origColor ?? 0x7d8b99);
+      for (let m = 0; m < p.materials.length; m++) {
+        const mat = p.materials[m];
+        let targetHex = Number(mat.userData.origColor ?? 0x7d8b99);
 
         if (this.materialMode === 'colorcoded' && COLOR_CODED_MAP[p.category]) {
           targetHex = COLOR_CODED_MAP[p.category];
@@ -733,16 +785,17 @@ export class SteelConnections3DEngine {
           mat.emissive.setHex(0x0284c7);
           mat.emissiveIntensity = 0.42;
         } else {
-          mat.emissive.setHex(Number(mesh.userData.origEmissive ?? 0x000000));
-          mat.emissiveIntensity = Number(mesh.userData.origEmissiveIntensity ?? 0);
+          mat.emissive.setHex(Number(mat.userData.origEmissive ?? 0x000000));
+          mat.emissiveIntensity = Number(mat.userData.origEmissiveIntensity ?? 0);
         }
-      });
-    });
+      }
+    }
 
     const isFinalLoadStep = this.currentStep === conn.steps.length - 1;
     const arrowsActive = this.showForceFlow || isFinalLoadStep;
     if (this.forceArrowsGroup) this.forceArrowsGroup.visible = arrowsActive && !this.reverseLoad;
     if (this.forceArrowsRevGroup) this.forceArrowsRevGroup.visible = arrowsActive && this.reverseLoad;
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   // =========================================================================
@@ -760,6 +813,7 @@ export class SteelConnections3DEngine {
     const part = this.partsList.find((p) => p.id === partId);
     if (!part) return;
     part.visibleUser = !part.visibleUser;
+    this.partsSummaryCache = null;
     this.refreshMaterials();
     this.emitState();
     this.requestRender();
@@ -769,6 +823,7 @@ export class SteelConnections3DEngine {
     this.partsList.forEach((p) => {
       p.visibleUser = true;
     });
+    this.partsSummaryCache = null;
     this.refreshMaterials();
     this.emitState();
     this.requestRender();
@@ -794,22 +849,20 @@ export class SteelConnections3DEngine {
     const bf = getBoltFinishPalette(finish);
 
     // Live in-place update without destroying step/explode/selection!
-    this.partsList.forEach((p) => {
-      p.group.traverse((child) => {
-        if (!(child as THREE.Mesh).isMesh) return;
-        const mesh = child as THREE.Mesh;
-        const role = mesh.userData.boltMatRole as string | undefined;
-        if (!role) return;
-        const mat = mesh.material as THREE.MeshStandardMaterial;
+    for (let i = 0; i < this.partsList.length; i++) {
+      const p = this.partsList[i];
+      for (let m = 0; m < p.materials.length; m++) {
+        const mat = p.materials[m];
+        const role = mat.userData.boltMatRole as string | undefined;
         if (role === 'head') {
-          mesh.userData.origColor = bf.headColor;
+          mat.userData.origColor = bf.headColor;
           mat.metalness = bf.headMetalness;
           mat.roughness = bf.headRoughness;
         } else if (role === 'shank') {
-          mesh.userData.origColor = bf.shankColor;
+          mat.userData.origColor = bf.shankColor;
         }
-      });
-    });
+      }
+    }
 
     this.refreshMaterials();
     this.emitState();
@@ -854,7 +907,9 @@ export class SteelConnections3DEngine {
     }
 
     this.controls.object = this.activeCamera;
+    this.isControlsUpdating = true;
     this.controls.update();
+    this.isControlsUpdating = false;
     this.emitState();
     this.requestRender();
   }
@@ -1023,23 +1078,25 @@ export class SteelConnections3DEngine {
   public getSnapshot(): EngineSnapshot {
     const conn = getConnectionById(this.connectionId);
     const isFinalLoadStep = this.currentStep === conn.steps.length - 1;
-    const parts: PartSummary[] = this.partsList.map((p) => ({
-      id: p.id,
-      category: p.category,
-      nameFa: p.nameFa,
-      nameEn: p.nameEn,
-      std: p.std,
-      roleFa: p.roleFa,
-      roleEn: p.roleEn,
-      noteFa: p.noteFa,
-      noteEn: p.noteEn,
-      visibleUser: p.visibleUser,
-      structuralRole: p.structuralRole,
-    }));
+    if (!this.partsSummaryCache) {
+      this.partsSummaryCache = this.partsList.map((p) => ({
+        id: p.id,
+        category: p.category,
+        nameFa: p.nameFa,
+        nameEn: p.nameEn,
+        std: p.std,
+        roleFa: p.roleFa,
+        roleEn: p.roleEn,
+        noteFa: p.noteFa,
+        noteEn: p.noteEn,
+        visibleUser: p.visibleUser,
+        structuralRole: p.structuralRole,
+      }));
+    }
 
     return {
       connectionId: this.connectionId,
-      parts,
+      parts: this.partsSummaryCache,
       selectedPartId: this.selectedPartId,
       currentStep: this.currentStep,
       totalSteps: conn.steps.length,
@@ -1073,12 +1130,17 @@ export class SteelConnections3DEngine {
 
   public requestRender(): void {
     if (this.disposed || this.contextLost) return;
+    if (this.inTick) {
+      this.renderRequestedInTick = true;
+      return;
+    }
     if (this.rafId !== null || this.paceTimerId !== null) return;
     this.lastFrameTime = performance.now();
     this.rafId = requestAnimationFrame(this.tick);
   }
 
   private cancelScheduledFrame(): void {
+    this.renderRequestedInTick = false;
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -1091,11 +1153,12 @@ export class SteelConnections3DEngine {
 
   private scheduleNextFrame(): void {
     if (this.disposed || this.contextLost) return;
+    if (this.rafId !== null || this.paceTimerId !== null) return;
     if (this.isSoftwareGl) {
       // Pace software WebGL cleanly after draw so the main thread stays interactive
       this.paceTimerId = window.setTimeout(() => {
         this.paceTimerId = null;
-        if (!this.disposed && !this.contextLost) {
+        if (!this.disposed && !this.contextLost && this.rafId === null) {
           this.rafId = requestAnimationFrame(this.tick);
         }
       }, 28);
@@ -1108,10 +1171,14 @@ export class SteelConnections3DEngine {
     this.rafId = null;
     if (this.disposed || this.contextLost) return;
 
+    this.inTick = true;
+    this.renderRequestedInTick = false;
+
     const dt = Math.min(Math.max((now - this.lastFrameTime) / 1000, 0.001), 0.05);
     this.lastFrameTime = now;
     const lerpAlpha = 1 - Math.exp(-9 * dt);
     let needsMoreFrames = false;
+    let sceneGeometryChanged = false;
 
     if (this.autoExplode) {
       let nextPct = this.explodeFactor * 100 + this.autoExplodeDir * dt * 34;
@@ -1123,8 +1190,14 @@ export class SteelConnections3DEngine {
         this.autoExplodeDir = 1;
       }
       this.explodeFactor = nextPct / 100;
-      this.emitState();
+      const roundedPct = Math.round(nextPct);
+      if (roundedPct !== this.lastAutoEmitPct && now - this.lastAutoEmitTime >= 66) {
+        this.lastAutoEmitPct = roundedPct;
+        this.lastAutoEmitTime = now;
+        this.emitState();
+      }
       needsMoreFrames = true;
+      sceneGeometryChanged = true;
     }
 
     const stages = computeExplodeStages(this.explodeFactor);
@@ -1153,6 +1226,7 @@ export class SteelConnections3DEngine {
           this.currentStep++;
           this.refreshMaterials();
           this.emitState();
+          sceneGeometryChanged = true;
         } else {
           this.isPlaying = false;
           this.emitState();
@@ -1172,21 +1246,14 @@ export class SteelConnections3DEngine {
       if (Math.abs(p.currentOpacity - targetOp) > 0.004) {
         p.currentOpacity = THREE.MathUtils.lerp(p.currentOpacity, targetOp, lerpAlpha);
         needsMoreFrames = true;
+        sceneGeometryChanged = true;
       } else {
         p.currentOpacity = targetOp;
       }
 
       const isVis = p.currentOpacity > 0.05;
       p.group.visible = isVis;
-
-      p.group.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          this.applyMeshOpacity(child as THREE.Mesh, p.currentOpacity, isVis);
-        }
-        if (boltsNeedUpdate && child.userData.boltMeta) {
-          this.updateBoltSubComponents(child, stages.fasteners);
-        }
-      });
+      this.applyPartOpacity(p, p.currentOpacity, isVis);
 
       const stageT =
         p.category === 'bolt'
@@ -1205,6 +1272,7 @@ export class SteelConnections3DEngine {
         if (Math.abs(p.group.rotation.z - targetRotZ) > 0.001) {
           p.group.rotation.z = THREE.MathUtils.lerp(p.group.rotation.z, targetRotZ, lerpAlpha);
           needsMoreFrames = true;
+          sceneGeometryChanged = true;
         } else {
           p.group.rotation.z = targetRotZ;
         }
@@ -1214,6 +1282,7 @@ export class SteelConnections3DEngine {
         if (Math.abs(p.group.scale.x - targetScaleX) > 0.001) {
           p.group.scale.x = THREE.MathUtils.lerp(p.group.scale.x, targetScaleX, lerpAlpha);
           needsMoreFrames = true;
+          sceneGeometryChanged = true;
         } else {
           p.group.scale.x = targetScaleX;
         }
@@ -1222,20 +1291,31 @@ export class SteelConnections3DEngine {
       if (p.group.position.distanceToSquared(_targetVec) > 1e-6) {
         p.group.position.lerp(_targetVec, lerpAlpha);
         needsMoreFrames = true;
+        sceneGeometryChanged = true;
       } else {
         p.group.position.copy(_targetVec);
       }
     }
 
     if (boltsNeedUpdate) {
+      for (let i = 0; i < this.boltGroups.length; i++) {
+        this.updateBoltSubComponents(this.boltGroups[i], stages.fasteners);
+      }
       this.lastBoltS1 = stages.fasteners;
+      sceneGeometryChanged = true;
     }
 
     this.updateCadGuidelines(stages.fasteners);
 
+    if (sceneGeometryChanged) {
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+
     _prevCamPos.copy(this.activeCamera.position);
     _prevTarget.copy(this.controls.target);
+    this.isControlsUpdating = true;
     this.controls.update();
+    this.isControlsUpdating = false;
     if (
       _prevCamPos.distanceToSquared(this.activeCamera.position) > 1e-7 ||
       _prevTarget.distanceToSquared(this.controls.target) > 1e-7
@@ -1245,7 +1325,9 @@ export class SteelConnections3DEngine {
 
     this.renderer.render(this.scene, this.activeCamera);
 
-    if (needsMoreFrames) {
+    this.inTick = false;
+    if (needsMoreFrames || this.renderRequestedInTick) {
+      this.renderRequestedInTick = false;
       this.scheduleNextFrame();
     }
   };
@@ -1265,6 +1347,7 @@ export class SteelConnections3DEngine {
     this.disposeCurrentModel();
     this.controls.dispose();
     this.envRT.dispose();
+    this.edgeLineMat.dispose();
     disposeSharedPbrTextures(this.sharedTextures);
 
     this.gridHelper.geometry.dispose();
@@ -1276,6 +1359,7 @@ export class SteelConnections3DEngine {
     this.shadowFloor.geometry.dispose();
     (this.shadowFloor.material as THREE.Material).dispose();
 
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.renderer.domElement);

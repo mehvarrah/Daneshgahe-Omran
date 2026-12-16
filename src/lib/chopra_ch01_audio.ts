@@ -15,6 +15,7 @@ export interface ChopraAudioEpisode {
   gradientId: string;
   testId: string;
   audioUrl: string;
+  fallbackAudioUrl?: string;
   downloadName: string;
   defaultDurationSec: number;
   kickerFa: string;
@@ -34,64 +35,77 @@ export interface ChopraAudioEpisode {
   chapters: readonly ChopraAudioChapter[];
 }
 
-export const CHOPRA_CH01_AUDIO_URL =
-  '/assets/aistudio/____1___________________________________d61e389f.m4a';
+const CHOPRA_AUDIO_CDN_BASE =
+  'https://cdn.jsdelivr.net/gh/mehvarrah/Mechanics-of-Materials@main/public/assets/aistudio';
+const CHOPRA_AUDIO_RAW_BASE =
+  'https://raw.githubusercontent.com/mehvarrah/Mechanics-of-Materials/main/public/assets/aistudio';
+
+const CHOPRA_CH01_AUDIO_FILE = '____1___________________________________d61e389f.m4a';
+export const CHOPRA_CH01_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH01_AUDIO_FILE}`;
+export const CHOPRA_CH01_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH01_AUDIO_FILE}`;
 
 export const CHOPRA_CH01_AUDIO_DOWNLOAD_NAME =
   'chopra-ch01-dalembert-equation-of-motion.m4a';
 
 export const CHOPRA_CH01_AUDIO_DEFAULT_DURATION_SEC = 1014; // 16:54
 
-export const CHOPRA_CH02_AUDIO_URL =
-  '/assets/aistudio/____2____________________________________679a7677.m4a';
+const CHOPRA_CH02_AUDIO_FILE = '____2____________________________________679a7677.m4a';
+export const CHOPRA_CH02_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH02_AUDIO_FILE}`;
+export const CHOPRA_CH02_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH02_AUDIO_FILE}`;
 
 export const CHOPRA_CH02_AUDIO_DOWNLOAD_NAME =
   'chopra-ch02-free-vibration-damping-pdelta.m4a';
 
 export const CHOPRA_CH02_AUDIO_DEFAULT_DURATION_SEC = 1089; // 18:09
 
-export const CHOPRA_CH03_AUDIO_URL =
-  '/assets/aistudio/____3___________________________________________cea1f9ff.m4a';
+const CHOPRA_CH03_AUDIO_FILE = '____3___________________________________________cea1f9ff.m4a';
+export const CHOPRA_CH03_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH03_AUDIO_FILE}`;
+export const CHOPRA_CH03_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH03_AUDIO_FILE}`;
 
 export const CHOPRA_CH03_AUDIO_DOWNLOAD_NAME =
   'chopra-ch03-harmonic-periodic-fourier.m4a';
 
 export const CHOPRA_CH03_AUDIO_DEFAULT_DURATION_SEC = 1070; // 17:50
 
-export const CHOPRA_CH04_AUDIO_URL =
-  '/assets/aistudio/____4_______________________________________ba6062b9.m4a';
+const CHOPRA_CH04_AUDIO_FILE = '____4_______________________________________ba6062b9.m4a';
+export const CHOPRA_CH04_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH04_AUDIO_FILE}`;
+export const CHOPRA_CH04_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH04_AUDIO_FILE}`;
 
 export const CHOPRA_CH04_AUDIO_DOWNLOAD_NAME =
   'chopra-ch04-duhamel-step-pulse-shock.m4a';
 
 export const CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC = 868; // 14:28
 
-export const CHOPRA_CH05_AUDIO_URL =
-  '/assets/aistudio/____5___________________________________________cf17bcdc.m4a';
+const CHOPRA_CH05_AUDIO_FILE = '____5___________________________________________cf17bcdc.m4a';
+export const CHOPRA_CH05_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH05_AUDIO_FILE}`;
+export const CHOPRA_CH05_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH05_AUDIO_FILE}`;
 
 export const CHOPRA_CH05_AUDIO_DOWNLOAD_NAME =
   'chopra-ch05-numerical-time-stepping-newmark-nonlinear.m4a';
 
 export const CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC = 1178; // 19:38
 
-export const CHOPRA_CH06_AUDIO_URL =
-  '/assets/aistudio/____6_______________________________________a4a9565e.m4a';
+const CHOPRA_CH06_AUDIO_FILE = '____6_______________________________________a4a9565e.m4a';
+export const CHOPRA_CH06_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH06_AUDIO_FILE}`;
+export const CHOPRA_CH06_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH06_AUDIO_FILE}`;
 
 export const CHOPRA_CH06_AUDIO_DOWNLOAD_NAME =
   'chopra-ch06-earthquake-response-spectrum-equivalent-static.m4a';
 
 export const CHOPRA_CH06_AUDIO_DEFAULT_DURATION_SEC = 1190; // 19:50
 
-export const CHOPRA_CH07_AUDIO_URL =
-  '/assets/aistudio/____7___________________________________94434066.m4a';
+const CHOPRA_CH07_AUDIO_FILE = '____7___________________________________94434066.m4a';
+export const CHOPRA_CH07_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH07_AUDIO_FILE}`;
+export const CHOPRA_CH07_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH07_AUDIO_FILE}`;
 
 export const CHOPRA_CH07_AUDIO_DOWNLOAD_NAME =
   'chopra-ch07-inelastic-systems-ductility-hysteresis.m4a';
 
 export const CHOPRA_CH07_AUDIO_DEFAULT_DURATION_SEC = 1416; // 23:36
 
-export const CHOPRA_CH08_AUDIO_URL =
-  '/assets/aistudio/____8________________________________________________________b1b7af91.m4a';
+const CHOPRA_CH08_AUDIO_FILE = '____8________________________________________________________b1b7af91.m4a';
+export const CHOPRA_CH08_AUDIO_URL = `${CHOPRA_AUDIO_CDN_BASE}/${CHOPRA_CH08_AUDIO_FILE}`;
+export const CHOPRA_CH08_AUDIO_FALLBACK_URL = `${CHOPRA_AUDIO_RAW_BASE}/${CHOPRA_CH08_AUDIO_FILE}`;
 
 export const CHOPRA_CH08_AUDIO_DOWNLOAD_NAME =
   'chopra-ch08-generalized-sdof-rayleigh.m4a';
@@ -802,6 +816,7 @@ export const CHOPRA_CH01_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch01-audio-wave',
   testId: 'chopra-ch01-audio-player',
   audioUrl: CHOPRA_CH01_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH01_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH01_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH01_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۱ چوپرا (ویرایش چهارم)',
@@ -828,6 +843,7 @@ export const CHOPRA_CH02_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch02-audio-wave',
   testId: 'chopra-ch02-audio-player',
   audioUrl: CHOPRA_CH02_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH02_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH02_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH02_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۲ چوپرا (ویرایش چهارم)',
@@ -854,6 +870,7 @@ export const CHOPRA_CH03_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch03-audio-wave',
   testId: 'chopra-ch03-audio-player',
   audioUrl: CHOPRA_CH03_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH03_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH03_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH03_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۳ چوپرا (ویرایش چهارم)',
@@ -880,6 +897,7 @@ export const CHOPRA_CH04_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch04-audio-wave',
   testId: 'chopra-ch04-audio-player',
   audioUrl: CHOPRA_CH04_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH04_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH04_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۴ چوپرا (ویرایش چهارم)',
@@ -906,6 +924,7 @@ export const CHOPRA_CH05_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch05-audio-wave',
   testId: 'chopra-ch05-audio-player',
   audioUrl: CHOPRA_CH05_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH05_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH05_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۵ چوپرا (ویرایش چهارم)',
@@ -933,6 +952,7 @@ export const CHOPRA_CH06_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch06-audio-wave',
   testId: 'chopra-ch06-audio-player',
   audioUrl: CHOPRA_CH06_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH06_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH06_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH06_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۶ چوپرا (ویرایش چهارم)',
@@ -960,6 +980,7 @@ export const CHOPRA_CH07_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch07-audio-wave',
   testId: 'chopra-ch07-audio-player',
   audioUrl: CHOPRA_CH07_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH07_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH07_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH07_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۷ چوپرا (ویرایش چهارم)',
@@ -987,6 +1008,7 @@ export const CHOPRA_CH08_AUDIO_EPISODE: ChopraAudioEpisode = {
   gradientId: 'ch08-audio-wave',
   testId: 'chopra-ch08-audio-player',
   audioUrl: CHOPRA_CH08_AUDIO_URL,
+  fallbackAudioUrl: CHOPRA_CH08_AUDIO_FALLBACK_URL,
   downloadName: CHOPRA_CH08_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH08_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۸ چوپرا (ویرایش چهارم)',

@@ -46,6 +46,9 @@ export default defineConfig(() => {
             // view downloads several parallel files instead of one 7 MB+ bundle.
             const lessonsMatch = id.match(/[\\/]src[\\/]data[\\/](fac\d{2}_[a-z0-9_]+_lessons)\.ts$/);
             if (lessonsMatch) return `data-${lessonsMatch[1]}`;
+            if (/[\\/]src[\\/]data[\\/]fac08_core_curriculum\.ts$/.test(id)) {
+              return 'data-fac08-water-core';
+            }
             if (/[\\/]src[\\/]data[\\/]fac10_(core_curriculum|skills_data|portfolio_projects)\.ts$/.test(id)) {
               return 'data-fac10-construction-core';
             }

@@ -87,12 +87,19 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   const [chaptersOpen, setChaptersOpen] = useState<boolean>(true);
   const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [hoverPercent, setHoverPercent] = useState<number>(0);
+  const [useFallbackSource, setUseFallbackSource] = useState<boolean>(false);
+
+  const activeAudioSrc =
+    useFallbackSource && episode.fallbackAudioUrl
+      ? episode.fallbackAudioUrl
+      : episode.audioUrl;
 
   // Reset playback state if the mounted episode changes
   useEffect(() => {
     setIsPlaying(false);
     setIsBuffering(false);
     setHasError(false);
+    setUseFallbackSource(false);
     setCurrentTime(0);
     setDuration(episode.defaultDurationSec);
     setBufferedRatio(0);
@@ -373,7 +380,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
       {/* Hidden native HTML5 audio element */}
       <audio
         ref={audioRef}
-        src={episode.audioUrl}
+        src={activeAudioSrc}
         preload="metadata"
         onLoadedMetadata={handleLoadedMetadata}
         onDurationChange={handleLoadedMetadata}
@@ -388,6 +395,11 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         onWaiting={() => setIsBuffering(true)}
         onCanPlay={() => setIsBuffering(false)}
         onError={() => {
+          if (!useFallbackSource && episode.fallbackAudioUrl) {
+            setUseFallbackSource(true);
+            setIsBuffering(true);
+            return;
+          }
           setIsPlaying(false);
           setIsBuffering(false);
           setHasError(true);
@@ -492,8 +504,10 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                   {formatAudioTime(duration)}
                 </span>
                 <a
-                  href={episode.audioUrl}
+                  href={activeAudioSrc}
                   download={episode.downloadName}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={isFa ? episode.downloadAriaFa : episode.downloadAriaEn}
                   className="lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150"
                 >

@@ -111,6 +111,31 @@ const FAC10_LESSON_TO_CHUNK: Record<string, keyof typeof FAC10_CHUNK_LOADERS> = 
   f10_bim_4d5d: 'phase13',
 };
 
+const FAC08_CHUNK_LOADERS: Record<string, ChunkLoader> = {
+  group_a: () => import('../data/fac08_group_a_lessons').then((m) => m.FAC08_GROUP_A_LESSONS),
+  group_b: () => import('../data/fac08_group_b_lessons').then((m) => m.FAC08_GROUP_B_LESSONS),
+  group_c: () => import('../data/fac08_group_c_lessons').then((m) => m.FAC08_GROUP_C_LESSONS),
+  group_d: () => import('../data/fac08_group_d_lessons').then((m) => m.FAC08_GROUP_D_LESSONS),
+  group_e: () => import('../data/fac08_group_e_lessons').then((m) => m.FAC08_GROUP_E_LESSONS),
+  group_f: () => import('../data/fac08_group_f_lessons').then((m) => m.FAC08_GROUP_F_LESSONS),
+  group_g: () => import('../data/fac08_group_g_lessons').then((m) => m.FAC08_GROUP_G_LESSONS),
+};
+
+const FAC08_LESSON_TO_CHUNK: Record<string, keyof typeof FAC08_CHUNK_LOADERS> = {
+  f8_water_zero: 'group_a',
+  f8_fluids: 'group_a',
+  f8_hydraulics: 'group_b',
+  f8_open_channel: 'group_b',
+  f8_structures: 'group_b',
+  f8_sediment_river: 'group_b',
+  f8_hydrology: 'group_c',
+  f8_groundwater_iwrm: 'group_c',
+  f8_water_treat: 'group_d',
+  f8_ww_treat: 'group_e',
+  f8_env_eco: 'group_f',
+  f8_software_capstone: 'group_g',
+};
+
 const CHUNKED_FACULTIES: Record<
   string,
   {
@@ -119,6 +144,7 @@ const CHUNKED_FACULTIES: Record<
   }
 > = {
   fac04: { chunks: FAC04_CHUNK_LOADERS, lessonToChunk: FAC04_LESSON_TO_CHUNK },
+  fac08: { chunks: FAC08_CHUNK_LOADERS, lessonToChunk: FAC08_LESSON_TO_CHUNK },
   fac10: { chunks: FAC10_CHUNK_LOADERS, lessonToChunk: FAC10_LESSON_TO_CHUNK },
 };
 
@@ -173,7 +199,7 @@ const FACULTY_LESSON_LOADERS: Record<string, () => Promise<FacultyLessonsMap>> =
   fac05: () => import('../data/fac05_concrete_lessons').then((m) => m.FAC05_CONCRETE_LESSONS),
   fac06: () => import('../data/fac06_steel_lessons').then((m) => m.FAC06_STEEL_LESSONS),
   fac07: () => import('../data/fac07_seismic_lessons').then((m) => m.FAC07_SEISMIC_LESSONS),
-  fac08: () => import('../data/fac08_water_lessons').then((m) => m.FAC08_WATER_LESSONS),
+  fac08: () => loadChunkedFacultyParallel('fac08'),
   fac09: () => import('../data/fac09_surveying_lessons').then((m) => m.FAC09_SURVEYING_LESSONS),
   fac10: () => loadChunkedFacultyParallel('fac10'),
   fac11: () => import('../data/fac11_special_lessons').then((m) => m.FAC11_SPECIAL_LESSONS),
