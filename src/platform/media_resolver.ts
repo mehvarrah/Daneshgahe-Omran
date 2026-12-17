@@ -9,10 +9,10 @@
  */
 
 export const DEFAULT_MEDIA_CDN_BASE =
-  'https://cdn.jsdelivr.net/gh/mehvarrah/Mechanics-of-Materials@main/public/assets/aistudio';
+  'https://cdn.jsdelivr.net/gh/mehvarrah/Daneshgahe-Omran@main/public/assets/aistudio';
 
 export const DEFAULT_MEDIA_FALLBACK_BASE =
-  'https://raw.githubusercontent.com/mehvarrah/Mechanics-of-Materials/main/public/assets/aistudio';
+  'https://raw.githubusercontent.com/mehvarrah/Daneshgahe-Omran/main/public/assets/aistudio';
 
 /**
  * Dedicated public media repository for all new podcasts, audio lectures,
