@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   buildConnectionIntoRoot,
+  CAD_SHADED_DARK,
+  CAD_SHADED_LIGHT,
   COLOR_CODED_MAP,
   createSharedPbrTextures,
   disposeSharedPbrTextures,
@@ -127,6 +129,7 @@ export class SteelConnections3DEngine {
   private reverseLoad = false;
   private deformFactor = 0;
   private isDark = false;
+  private hasBoltParts = false;
   private isSoftwareGl = false;
   private contextLost = false;
 
@@ -302,8 +305,8 @@ export class SteelConnections3DEngine {
     const grid = new THREE.GridHelper(
       16,
       32,
-      isDark ? 0x264766 : 0xcbd5e1,
-      isDark ? 0x13273a : 0xe2e8f0
+      isDark ? 0x335d85 : 0x94a3b8,
+      isDark ? 0x1a334b : 0xcbd5e1
     );
     grid.position.y = -2.15;
     grid.visible = this.showGrid;
@@ -312,18 +315,21 @@ export class SteelConnections3DEngine {
   }
 
   private applyThemeVisuals(recreateGrid = true): void {
-    this.hemiLight.color.setHex(this.isDark ? 0xe0f2fe : 0xffffff);
-    this.hemiLight.groundColor.setHex(this.isDark ? 0x0f1f30 : 0xcbd5e1);
-    this.hemiLight.intensity = this.isDark ? 0.88 : 0.96;
+    this.renderer.toneMappingExposure = this.isDark ? 1.15 : 1.04;
 
-    this.keyLight.intensity = this.isDark ? 1.65 : 1.55;
+    this.hemiLight.color.setHex(this.isDark ? 0xdbeafe : 0xffffff);
+    this.hemiLight.groundColor.setHex(this.isDark ? 0x16293d : 0xcbd5e1);
+    this.hemiLight.intensity = this.isDark ? 0.95 : 0.95;
+
+    this.keyLight.color.setHex(this.isDark ? 0xfff6e8 : 0xfff9ee);
+    this.keyLight.intensity = this.isDark ? 1.75 : 1.5;
     this.fillLight.color.setHex(this.isDark ? 0x7dd3fc : 0xdbeafe);
-    this.fillLight.intensity = this.isDark ? 0.68 : 0.72;
+    this.fillLight.intensity = this.isDark ? 0.85 : 0.72;
     this.rimLight.color.setHex(this.isDark ? 0xbae6fd : 0xffffff);
-    this.rimLight.intensity = this.isDark ? 0.62 : 0.5;
+    this.rimLight.intensity = this.isDark ? 0.95 : 0.48;
 
     const floorMat = this.shadowFloor.material as THREE.ShadowMaterial;
-    floorMat.opacity = this.isDark ? 0.22 : 0.14;
+    floorMat.opacity = this.isDark ? 0.34 : 0.16;
 
     if (recreateGrid) {
       // Replace grid helper cleanly for theme contrast
@@ -339,8 +345,8 @@ export class SteelConnections3DEngine {
     }
 
     // Update shared CAD edge & guide-line colors in-place in O(1)
-    this.edgeLineMat.color.setHex(this.isDark ? 0x93c5fd : 0x334155);
-    this.edgeLineMat.opacity = this.isDark ? 0.55 : 0.45;
+    this.edgeLineMat.color.setHex(this.isDark ? 0x7dd3fc : 0x1e293b);
+    this.edgeLineMat.opacity = this.isDark ? 0.85 : 0.82;
 
     if (this.cadLinesGroup && this.cadLinesGroup.children[0]) {
       const lineObj = this.cadLinesGroup.children[0] as THREE.LineSegments;
@@ -353,6 +359,9 @@ export class SteelConnections3DEngine {
     if (this.isDark === isDark || this.disposed) return;
     this.isDark = isDark;
     this.applyThemeVisuals();
+    if (this.materialMode === 'cad') {
+      this.refreshMaterials();
+    }
     this.requestRender();
   }
 
@@ -413,8 +422,10 @@ export class SteelConnections3DEngine {
 
   public updateSize(): void {
     if (this.disposed) return;
-    const w = Math.max(this.container.clientWidth, 1);
-    const h = Math.max(this.container.clientHeight, 1);
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    // Ignore transient zero/collapsed layout frames (e.g. during mobile fullscreen transitions)
+    if (w < 8 || h < 8) return;
     const asp = w / h;
 
     this.perspCamera.fov = computeResponsiveFov(40, asp);
@@ -499,13 +510,24 @@ export class SteelConnections3DEngine {
 
     this.partsList = built.parts;
     this.boltGroups = [];
+    let foundFastenerMat = false;
     for (let i = 0; i < this.partsList.length; i++) {
       this.partsList[i].group.traverse((child) => {
         if (child.userData.boltMeta) {
           this.boltGroups.push(child);
         }
       });
+      if (!foundFastenerMat) {
+        for (let m = 0; m < this.partsList[i].materials.length; m++) {
+          const role = this.partsList[i].materials[m].userData.boltMatRole as string | undefined;
+          if (role === 'head' || role === 'shank' || role === 'washer') {
+            foundFastenerMat = true;
+            break;
+          }
+        }
+      }
     }
+    this.hasBoltParts = this.boltGroups.length > 0 || foundFastenerMat;
     this.partsSummaryCache = null;
     this.forceArrowsGroup = built.forceArrowsGroup;
     this.forceArrowsRevGroup = built.forceArrowsRevGroup;
@@ -758,6 +780,7 @@ export class SteelConnections3DEngine {
     if (isCad) {
       ensureCadEdgesBuilt(this.partsList, this.edgeLineMat);
     }
+    const cadPalette = this.isDark ? CAD_SHADED_DARK : CAD_SHADED_LIGHT;
 
     for (let i = 0; i < this.partsList.length; i++) {
       const p = this.partsList[i];
@@ -768,19 +791,42 @@ export class SteelConnections3DEngine {
 
       for (let m = 0; m < p.materials.length; m++) {
         const mat = p.materials[m];
+        const boltRole = mat.userData.boltMatRole as string | undefined;
         let targetHex = Number(mat.userData.origColor ?? 0x7d8b99);
+        let targetMetal = Number(mat.userData.origMetalness ?? mat.metalness);
+        let targetRough = Number(mat.userData.origRoughness ?? mat.roughness);
+        let targetEnv = Number(mat.userData.origEnvMapIntensity ?? mat.envMapIntensity);
 
-        if (this.materialMode === 'colorcoded' && COLOR_CODED_MAP[p.category]) {
+        if (this.materialMode === 'colorcoded' && boltRole !== 'hole' && COLOR_CODED_MAP[p.category]) {
           targetHex = COLOR_CODED_MAP[p.category];
+          targetMetal = 0.28;
+          targetRough = 0.52;
+          targetEnv = 0.65;
+        } else if (isCad) {
+          if (boltRole === 'hole') {
+            targetHex = cadPalette.hole;
+            targetMetal = 0.08;
+            targetRough = 0.9;
+            targetEnv = 0.2;
+          } else if (!boltRole && cadPalette[p.category]) {
+            targetHex = cadPalette[p.category];
+            targetMetal = p.category === 'weld' ? 0.35 : 0.1;
+            targetRough = p.category === 'weld' ? 0.45 : 0.82;
+            targetEnv = 0.35;
+          }
         }
 
-        if (this.showStressZones && p.structuralRole) {
+        if (this.showStressZones && p.structuralRole && boltRole !== 'hole') {
           if (p.structuralRole === 'tension') targetHex = this.reverseLoad ? 0x2563eb : 0xe11d48;
           else if (p.structuralRole === 'compression') targetHex = this.reverseLoad ? 0xe11d48 : 0x2563eb;
           else if (p.structuralRole === 'shear') targetHex = 0xd97706;
         }
 
         mat.color.setHex(targetHex);
+        mat.metalness = targetMetal;
+        mat.roughness = targetRough;
+        mat.envMapIntensity = targetEnv;
+
         if (isSel) {
           mat.emissive.setHex(0x0284c7);
           mat.emissiveIntensity = 0.42;
@@ -848,7 +894,12 @@ export class SteelConnections3DEngine {
     this.boltFinish = finish;
     const bf = getBoltFinishPalette(finish);
 
-    // Live in-place update without destroying step/explode/selection!
+    // If user is in flat color-coded mode, switch to realistic so galvanized vs oxide finish is immediately visible
+    if (this.materialMode === 'colorcoded') {
+      this.materialMode = 'realistic';
+    }
+
+    // Live in-place update across heads, nuts, shanks, and washers without resetting camera/step/explode
     for (let i = 0; i < this.partsList.length; i++) {
       const p = this.partsList[i];
       for (let m = 0; m < p.materials.length; m++) {
@@ -856,10 +907,22 @@ export class SteelConnections3DEngine {
         const role = mat.userData.boltMatRole as string | undefined;
         if (role === 'head') {
           mat.userData.origColor = bf.headColor;
-          mat.metalness = bf.headMetalness;
-          mat.roughness = bf.headRoughness;
+          mat.userData.origMetalness = bf.headMetalness;
+          mat.userData.origRoughness = bf.headRoughness;
+          mat.userData.origEnvMapIntensity = bf.headEnvIntensity;
+          mat.needsUpdate = true;
         } else if (role === 'shank') {
           mat.userData.origColor = bf.shankColor;
+          mat.userData.origMetalness = bf.shankMetalness;
+          mat.userData.origRoughness = bf.shankRoughness;
+          mat.userData.origEnvMapIntensity = bf.shankEnvIntensity;
+          mat.needsUpdate = true;
+        } else if (role === 'washer') {
+          mat.userData.origColor = bf.washerColor;
+          mat.userData.origMetalness = bf.washerMetalness;
+          mat.userData.origRoughness = bf.washerRoughness;
+          mat.userData.origEnvMapIntensity = bf.washerEnvIntensity;
+          mat.needsUpdate = true;
         }
       }
     }
@@ -1114,6 +1177,7 @@ export class SteelConnections3DEngine {
       reverseLoad: this.reverseLoad,
       deformPct: Math.round(this.deformFactor * 100),
       arrowsActive: this.showForceFlow || isFinalLoadStep,
+      hasBolts: this.hasBoltParts,
       isSoftwareGl: this.isSoftwareGl,
       contextLost: this.contextLost,
     };

@@ -211,6 +211,7 @@ const INITIAL_SNAPSHOT = (connId: string): EngineSnapshot => {
     reverseLoad: false,
     deformPct: 0,
     arrowsActive: false,
+    hasBolts: true,
     isSoftwareGl: false,
     contextLost: false,
   };
@@ -254,14 +255,16 @@ export default function SteelConnections3DLab({
   const isCompact = layoutTier === 'compact';
   const isWide = layoutTier === 'wide';
 
-  // Collapsible rails (medium/wide) + mobile slide-over catalog drawer + Zen HUD toggle
+  // Collapsible rails (medium/wide) + mobile slide-over catalog/inspector drawers + Zen HUD toggle
   const [catalogOpenDesktop, setCatalogOpenDesktop] = useState(true);
   const [inspectorOpenDesktop, setInspectorOpenDesktop] = useState(true);
   const [catalogDrawerOpen, setCatalogDrawerOpen] = useState(false);
+  const [inspectorDrawerOpen, setInspectorDrawerOpen] = useState(false);
   const [stepDockExpanded, setStepDockExpanded] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 680 : true
   );
   const [hudCollapsed, setHudCollapsed] = useState(false);
+  const isOverlayInspector = isTheater && !isWide;
 
   // Give compact mobile screens maximum unobstructed 3D viewport when crossing into compact tier
   useEffect(() => {
@@ -294,24 +297,32 @@ export default function SteelConnections3DLab({
     };
   }, [isTheater]);
 
-  // Close mobile catalog drawer automatically when resizing up to medium/wide
+  // Close mobile drawers automatically when resizing up or toggling Theater mode
   useEffect(() => {
     if (!isCompact && catalogDrawerOpen) {
       setCatalogDrawerOpen(false);
     }
   }, [isCompact, catalogDrawerOpen]);
 
+  useEffect(() => {
+    if (!isOverlayInspector && inspectorDrawerOpen) {
+      setInspectorDrawerOpen(false);
+    }
+  }, [isOverlayInspector, inspectorDrawerOpen]);
+
   // Sync site Light / Dark theme dynamically via MutationObserver on <html>
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const sync = () => {
-      const darkNow = document.documentElement.classList.contains('dark');
+      const darkNow =
+        document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark';
       setIsDark(darkNow);
       engineRef.current?.setTheme(darkNow);
     };
     sync();
     const obs = new MutationObserver(sync);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
     return () => obs.disconnect();
   }, []);
 
@@ -355,12 +366,22 @@ export default function SteelConnections3DLab({
     }
   }, [initialConnectionId]);
 
-  // Trigger WebGL resize after layout tier, rail collapse, or Theater toggle
+  // Trigger WebGL resize cleanly across layout tier, rail collapse, Theater toggle, and mobile visualViewport changes
   useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      engineRef.current?.updateSize();
+    });
     const timer = window.setTimeout(() => {
       engineRef.current?.updateSize();
-    }, 65);
-    return () => window.clearTimeout(timer);
+    }, 110);
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const onVvResize = () => engineRef.current?.updateSize();
+    vv?.addEventListener('resize', onVvResize);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timer);
+      vv?.removeEventListener('resize', onVvResize);
+    };
   }, [catalogOpenDesktop, inspectorOpenDesktop, isTheater, layoutTier]);
 
   const activeConn = useMemo(() => getConnectionById(snap.connectionId), [snap.connectionId]);
@@ -414,6 +435,8 @@ export default function SteelConnections3DLab({
 
   // Iframe-safe & mobile-safe Theater / Full-viewport toggle (works identically on desktop, iOS, Android, and iframes)
   const handleToggleTheater = useCallback(() => {
+    setCatalogDrawerOpen(false);
+    setInspectorDrawerOpen(false);
     setIsTheater((prev) => !prev);
   }, []);
 
@@ -462,6 +485,8 @@ export default function SteelConnections3DLab({
       } else if (e.key === 'Escape') {
         if (catalogDrawerOpen) {
           setCatalogDrawerOpen(false);
+        } else if (inspectorDrawerOpen) {
+          setInspectorDrawerOpen(false);
         } else if (isTheater) {
           setIsTheater(false);
         } else if (snap.selectedPartId) {
@@ -469,15 +494,15 @@ export default function SteelConnections3DLab({
         }
       }
     },
-    [isEn, snap.explodePct, snap.selectedPartId, catalogDrawerOpen, isTheater]
+    [isEn, snap.explodePct, snap.selectedPartId, catalogDrawerOpen, inspectorDrawerOpen, isTheater]
   );
 
   const viewportBg = isDark
-    ? 'radial-gradient(circle at 50% 42%, #13273a 0%, #0b1724 65%, #071019 100%)'
-    : 'radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 62%, #e2e8f0 100%)';
+    ? 'radial-gradient(circle at 50% 42%, #172b40 0%, #0d1b2a 64%, #08121c 100%)'
+    : 'radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 64%, #e2e8f0 100%)';
 
   const containerShellClass = isTheater
-    ? 'fixed inset-0 z-50 h-dvh w-screen rounded-none border-0 shadow-none'
+    ? 'fixed inset-0 z-[90] h-dvh w-screen rounded-none border-0 shadow-none'
     : 'relative rounded-2xl border border-[#173B59]/12 dark:border-white/10 shadow-sm';
 
   const workspaceRowHeightClass = isTheater
@@ -508,8 +533,8 @@ export default function SteelConnections3DLab({
       data-layout-tier={layoutTier}
       className={`flex flex-col overflow-hidden bg-white dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none ${containerShellClass}`}
     >
-      {/* ==================== TOP STUDIO HEADER (2-TIER RESPONSIVE CHROME) ==================== */}
-      <header className="shrink-0 bg-[#173B59] dark:bg-[#0E2031] text-white border-b border-white/10 z-20">
+      {/* ==================== TOP STUDIO HEADER (LIGHT & DARK HARMONIZED 2-TIER CHROME) ==================== */}
+      <header className="shrink-0 bg-white dark:bg-[#0D1B2A] text-[#173B59] dark:text-[#EDF4FA] border-b border-[#173B59]/12 dark:border-white/10 z-20">
         {/* Tier 1: Identity + Primary Quick Actions */}
         <div className="px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
           {/* Start: Catalog Toggle + Active Connection Identity */}
@@ -517,11 +542,14 @@ export default function SteelConnections3DLab({
             {isCompact ? (
               <button
                 type="button"
-                onClick={() => setCatalogDrawerOpen((v) => !v)}
-                className="shrink-0 min-h-[38px] px-2.5 py-1.5 rounded-lg bg-white/12 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                onClick={() => {
+                  setInspectorDrawerOpen(false);
+                  setCatalogDrawerOpen((v) => !v);
+                }}
+                className="shrink-0 min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[#F0F5FA] hover:bg-[#E3EDF6] dark:bg-white/10 dark:hover:bg-white/16 border border-[#173B59]/12 dark:border-white/12 text-[#173B59] dark:text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                 aria-label={t('فهرست اتصالات فولادی', 'Open Steel Connections Catalog')}
               >
-                <Layers className="w-4 h-4 shrink-0" />
+                <Layers className="w-4 h-4 shrink-0 text-[#007AFF] dark:text-[#64B5FF]" />
                 <span className="whitespace-nowrap font-mono-tabular">
                   {activeConnIndex + 1}/{STEEL_CONNECTIONS_CATALOG.length}
                 </span>
@@ -530,7 +558,7 @@ export default function SteelConnections3DLab({
               <button
                 type="button"
                 onClick={() => setCatalogOpenDesktop((v) => !v)}
-                className="shrink-0 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-sky-100 transition cursor-pointer"
+                className="shrink-0 p-2 rounded-lg bg-[#F0F5FA] hover:bg-[#E3EDF6] dark:bg-white/10 dark:hover:bg-white/16 border border-[#173B59]/12 dark:border-white/12 text-[#173B59] dark:text-sky-100 transition cursor-pointer"
                 title={t('باز/بسته کردن کاتالوگ اتصالات', 'Toggle Connections Catalog')}
                 aria-label={t('باز/بسته کردن کاتالوگ اتصالات', 'Toggle Connections Catalog')}
               >
@@ -538,24 +566,24 @@ export default function SteelConnections3DLab({
               </button>
             )}
 
-            <div className="hidden sm:flex w-8 h-8 rounded-lg bg-[#007AFF] items-center justify-center shrink-0">
+            <div className="hidden sm:flex w-8 h-8 rounded-lg bg-[#007AFF] items-center justify-center shrink-0 shadow-xs">
               <Box className="w-4 h-4 text-white" />
             </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <h2 className="text-xs sm:text-sm font-extrabold tracking-tight truncate">
+                <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[#173B59] dark:text-white truncate">
                   {isEn ? activeConn.nameEn : activeConn.nameFa}
                 </h2>
-                <span aria-hidden="true" className="hidden md:inline text-white/35">·</span>
+                <span aria-hidden="true" className="hidden md:inline text-[#173B59]/30 dark:text-white/30">·</span>
                 <span
                   dir="ltr"
-                  className="hidden md:inline text-[11px] font-mono-tabular font-semibold text-sky-200/90 whitespace-nowrap shrink-0"
+                  className="hidden md:inline text-[11px] font-mono-tabular font-semibold text-[#0066D6] dark:text-sky-300 whitespace-nowrap shrink-0"
                 >
                   {activeConn.codeRef}
                 </span>
               </div>
-              <p className="text-[11px] text-sky-200/80 truncate">
+              <p className="text-[11px] text-[#5B7080] dark:text-sky-200/75 truncate">
                 {isEn
                   ? `${activeConn.codeRef} · Interactive 3D AISC Studio`
                   : isBi
@@ -568,11 +596,11 @@ export default function SteelConnections3DLab({
           {/* End: Mobile Prev/Next + Primary 3D Mode Actions + Theater Mode */}
           <div className="flex items-center gap-1.5 shrink-0">
             {isCompact && (
-              <div className="flex items-center bg-black/25 rounded-lg p-0.5 border border-white/10">
+              <div className="flex items-center bg-[#EEF3F8] dark:bg-black/30 rounded-lg p-0.5 border border-[#173B59]/12 dark:border-white/10">
                 <button
                   type="button"
                   onClick={() => handleCycleConnection(-1)}
-                  className="p-1.5 rounded-md text-sky-100 hover:bg-white/15 transition cursor-pointer"
+                  className="p-1.5 rounded-md text-[#173B59] dark:text-sky-100 hover:bg-white dark:hover:bg-white/15 transition cursor-pointer"
                   aria-label={t('اتصال قبلی', 'Previous Connection')}
                 >
                   {isEn ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -580,7 +608,7 @@ export default function SteelConnections3DLab({
                 <button
                   type="button"
                   onClick={() => handleCycleConnection(1)}
-                  className="p-1.5 rounded-md text-sky-100 hover:bg-white/15 transition cursor-pointer"
+                  className="p-1.5 rounded-md text-[#173B59] dark:text-sky-100 hover:bg-white dark:hover:bg-white/15 transition cursor-pointer"
                   aria-label={t('اتصال بعدی', 'Next Connection')}
                 >
                   {isEn ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -595,7 +623,7 @@ export default function SteelConnections3DLab({
               className={`min-h-[36px] px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 snap.showForceFlow
                   ? 'bg-[#E11D48] text-white border-[#FB7185] shadow-xs'
-                  : 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                  : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
               }`}
               title={t('نمایش/مخفی مسیر انتقال نیرو', 'Toggle 3D Force Paths')}
             >
@@ -610,13 +638,33 @@ export default function SteelConnections3DLab({
               className={`min-h-[36px] px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 snap.explodePct > 10
                   ? 'bg-[#F59E0B] text-slate-950 border-[#FCD34D] shadow-xs'
-                  : 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                  : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
               }`}
               title={t('باز/بسته کردن نمای انفجاری (E)', 'Toggle Exploded View (E)')}
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{t('انفجاری', 'Explode')}</span>
             </button>
+
+            {/* Overlay Inspector Toggle when in Fullscreen on Mobile / Tablet */}
+            {isOverlayInspector && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCatalogDrawerOpen(false);
+                  setInspectorDrawerOpen((v) => !v);
+                }}
+                className={`min-h-[36px] px-2 py-1.5 rounded-lg border transition flex items-center gap-1 text-[11px] font-bold cursor-pointer ${
+                  inspectorDrawerOpen
+                    ? 'bg-[#007AFF] text-white border-[#64B5FF]'
+                    : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
+                }`}
+                title={t('مشخصات قطعات و آموزش AISC', 'Parts & AISC Guide')}
+                aria-label={t('مشخصات قطعات و آموزش AISC', 'Parts & AISC Guide')}
+              >
+                <Wrench className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            )}
 
             {/* Theater / Full-Viewport Toggle (works on mobile, desktop & iframes) */}
             <button
@@ -625,7 +673,7 @@ export default function SteelConnections3DLab({
               className={`min-h-[36px] px-2 py-1.5 rounded-lg border transition flex items-center gap-1 text-[11px] font-bold cursor-pointer ${
                 isTheater
                   ? 'bg-[#007AFF] text-white border-[#64B5FF]'
-                  : 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                  : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
               }`}
               title={isTheater ? t('خروج از نمای تمام‌صفحه (Esc)', 'Exit Full View (Esc)') : t('نمای گسترده تمام‌صفحه', 'Expand Full View')}
               aria-label={isTheater ? t('خروج از نمای تمام‌صفحه', 'Exit Full View') : t('نمای گسترده تمام‌صفحه', 'Expand Full View')}
@@ -636,12 +684,12 @@ export default function SteelConnections3DLab({
               </span>
             </button>
 
-            {/* Inspector Collapse Toggle (medium / wide) */}
-            {!isCompact && (
+            {/* Inspector Collapse Toggle (medium / wide when not overlay) */}
+            {!isCompact && !isOverlayInspector && (
               <button
                 type="button"
                 onClick={() => setInspectorOpenDesktop((v) => !v)}
-                className="min-h-[36px] p-2 rounded-lg bg-white/10 hover:bg-white/20 text-sky-100 transition cursor-pointer"
+                className="min-h-[36px] p-2 rounded-lg bg-[#F0F5FA] hover:bg-[#E3EDF6] dark:bg-white/10 dark:hover:bg-white/16 border border-[#173B59]/12 dark:border-white/12 text-[#173B59] dark:text-sky-100 transition cursor-pointer"
                 title={t('باز/بسته کردن پنل مشخصات و آموزش', 'Toggle Inspector Panel')}
                 aria-label={t('باز/بسته کردن پنل مشخصات و آموزش', 'Toggle Inspector Panel')}
               >
@@ -651,11 +699,11 @@ export default function SteelConnections3DLab({
           </div>
         </div>
 
-        {/* Tier 2: Horizontally Scrollable Engineering Control Ribbon (100% accessible on phones, tablets & desktops) */}
-        <div className="bg-[#112D45] dark:bg-[#091622] border-t border-white/10 px-3 sm:px-4 py-1.5 overflow-x-auto no-scrollbar">
+        {/* Tier 2: Horizontally Scrollable Engineering Control Ribbon (Light/Dark harmonized & 100% mobile accessible) */}
+        <div className="bg-[#F4F7FB] dark:bg-[#091420] border-t border-[#173B59]/10 dark:border-white/10 px-3 sm:px-4 py-1.5 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-2 min-w-max">
             {/* Render Mode */}
-            <div className="flex items-center bg-black/25 p-0.5 rounded-lg border border-white/10 shrink-0">
+            <div className="flex items-center bg-[#E6EEF6] dark:bg-[#112233] p-0.5 rounded-lg border border-[#173B59]/10 dark:border-white/10 shrink-0">
               {(
                 [
                   ['realistic', t('واقع‌گرایانه', 'Realistic')],
@@ -670,7 +718,7 @@ export default function SteelConnections3DLab({
                   className={`px-2.5 py-1 text-[11px] rounded-md transition whitespace-nowrap cursor-pointer ${
                     snap.materialMode === mode
                       ? 'bg-[#007AFF] text-white font-bold shadow-xs'
-                      : 'text-sky-100/80 hover:text-white'
+                      : 'text-[#445B6B] dark:text-sky-100/80 hover:text-[#173B59] dark:hover:text-white'
                   }`}
                 >
                   {label}
@@ -678,39 +726,54 @@ export default function SteelConnections3DLab({
               ))}
             </div>
 
-            {/* Bolt Finish (Live In-Place Update — now accessible on EVERY screen size!) */}
+            {/* Bolt Finish (Clearly labeled + visual metallic swatches + disabled feedback on all-welded joints) */}
             <div
-              className="flex items-center bg-black/25 p-0.5 rounded-lg border border-white/10 shrink-0"
-              title={t('پوشش پیچ‌ها (تغییر زنده بدون ریست)', 'Bolt Finish (Live Update)')}
+              className={`flex items-center gap-1 bg-[#E6EEF6] dark:bg-[#112233] p-0.5 ps-2 rounded-lg border border-[#173B59]/10 dark:border-white/10 shrink-0 ${
+                snap.hasBolts ? '' : 'opacity-55'
+              }`}
+              title={
+                snap.hasBolts
+                  ? t('پوشش سطحی پیچ‌ها، مهره‌ها و واشرها (تغییر زنده)', 'Bolts, nuts & washers finish (live update)')
+                  : t('این اتصال تمام‌جوشی است و پیچ ندارد', 'All-welded connection (no bolts)')
+              }
             >
+              <span className="text-[10px] font-bold text-[#52697A] dark:text-[#8CA6BC] whitespace-nowrap select-none">
+                {t('پیچ:', 'Bolts:')}
+              </span>
               {(
                 [
-                  ['zinc', t('گالوانیزه', 'Zinc')],
-                  ['oxide', t('اکسید تیره', 'Oxide')],
-                ] as [BoltFinish, string][]
-              ).map(([fin, label]) => (
+                  ['zinc', t('گالوانیزه', 'Zinc'), 'bg-[#DCE6F0] border-[#8EA3B8]'],
+                  ['oxide', t('اکسید تیره', 'Oxide'), 'bg-[#1D242E] border-[#64748B]'],
+                ] as [BoltFinish, string, string][]
+              ).map(([fin, label, swatchCls]) => (
                 <button
                   key={fin}
                   type="button"
+                  disabled={!snap.hasBolts}
                   onClick={() => engineRef.current?.setBoltFinish(fin)}
-                  className={`px-2.5 py-1 text-[11px] rounded-md transition whitespace-nowrap cursor-pointer ${
-                    snap.boltFinish === fin
-                      ? 'bg-white text-[#173B59] font-bold shadow-xs'
-                      : 'text-sky-100/80 hover:text-white'
+                  className={`px-2 py-1 text-[11px] rounded-md transition whitespace-nowrap flex items-center gap-1.5 ${
+                    !snap.hasBolts ? 'cursor-not-allowed' : 'cursor-pointer'
+                  } ${
+                    snap.boltFinish === fin && snap.hasBolts
+                      ? 'bg-white dark:bg-[#1E3A54] text-[#173B59] dark:text-white font-bold shadow-xs border border-[#173B59]/12 dark:border-sky-300/30'
+                      : 'text-[#445B6B] dark:text-sky-100/80 hover:text-[#173B59] dark:hover:text-white border border-transparent'
                   }`}
                 >
-                  {label}
+                  <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border shrink-0 ${swatchCls}`} />
+                  <span>{label}</span>
                 </button>
               ))}
             </div>
 
             {/* Camera Projection */}
-            <div className="flex items-center bg-black/25 p-0.5 rounded-lg border border-white/10 shrink-0">
+            <div className="flex items-center bg-[#E6EEF6] dark:bg-[#112233] p-0.5 rounded-lg border border-[#173B59]/10 dark:border-white/10 shrink-0">
               <button
                 type="button"
                 onClick={() => engineRef.current?.setCameraMode(false)}
                 className={`px-2.5 py-1 text-[11px] rounded-md transition whitespace-nowrap cursor-pointer ${
-                  !snap.isOrtho ? 'bg-[#007AFF] text-white font-bold' : 'text-sky-100/80 hover:text-white'
+                  !snap.isOrtho
+                    ? 'bg-[#007AFF] text-white font-bold shadow-xs'
+                    : 'text-[#445B6B] dark:text-sky-100/80 hover:text-[#173B59] dark:hover:text-white'
                 }`}
               >
                 {t('پرسپکتیو', 'Persp')}
@@ -719,7 +782,9 @@ export default function SteelConnections3DLab({
                 type="button"
                 onClick={() => engineRef.current?.setCameraMode(true)}
                 className={`px-2.5 py-1 text-[11px] rounded-md transition whitespace-nowrap cursor-pointer ${
-                  snap.isOrtho ? 'bg-[#007AFF] text-white font-bold' : 'text-sky-100/80 hover:text-white'
+                  snap.isOrtho
+                    ? 'bg-[#007AFF] text-white font-bold shadow-xs'
+                    : 'text-[#445B6B] dark:text-sky-100/80 hover:text-[#173B59] dark:hover:text-white'
                 }`}
               >
                 {t('ارتوگرافیک', 'Ortho')}
@@ -727,7 +792,7 @@ export default function SteelConnections3DLab({
             </div>
 
             {/* View Presets */}
-            <div className="flex items-center gap-0.5 bg-black/25 p-0.5 rounded-lg border border-white/10 shrink-0">
+            <div className="flex items-center gap-0.5 bg-[#E6EEF6] dark:bg-[#112233] p-0.5 rounded-lg border border-[#173B59]/10 dark:border-white/10 shrink-0">
               {(
                 [
                   ['iso', t('ایزو', 'Iso')],
@@ -740,7 +805,7 @@ export default function SteelConnections3DLab({
                   key={preset}
                   type="button"
                   onClick={() => engineRef.current?.setCameraPreset(preset)}
-                  className="px-2 py-1 text-[11px] rounded-md text-sky-100/85 hover:bg-white/15 hover:text-white transition whitespace-nowrap cursor-pointer"
+                  className="px-2 py-1 text-[11px] rounded-md text-[#3B5263] dark:text-sky-100/85 hover:bg-white dark:hover:bg-white/12 hover:text-[#173B59] dark:hover:text-white transition whitespace-nowrap cursor-pointer"
                 >
                   {label}
                 </button>
@@ -751,7 +816,7 @@ export default function SteelConnections3DLab({
             <button
               type="button"
               onClick={() => engineRef.current?.setCameraPreset('iso')}
-              className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-sky-100 hover:text-white text-[11px] font-semibold flex items-center gap-1 transition whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#E6EEF6] hover:bg-[#DAE5F0] dark:bg-white/10 dark:hover:bg-white/18 border border-[#173B59]/10 dark:border-white/10 text-[#173B59] dark:text-sky-100 text-[11px] font-semibold flex items-center gap-1 transition whitespace-nowrap shrink-0 cursor-pointer"
               title={t('بازنشانی دوربین (R)', 'Reset Camera (R)')}
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" />
@@ -769,7 +834,7 @@ export default function SteelConnections3DLab({
             className={`${
               isCompact
                 ? catalogDrawerOpen
-                  ? 'fixed inset-y-0 start-0 w-[min(86vw,320px)] z-[60] shadow-2xl flex pb-24'
+                  ? 'fixed inset-y-0 start-0 w-[min(86vw,320px)] z-[96] shadow-2xl flex pb-24'
                   : 'hidden'
                 : catalogOpenDesktop
                   ? isWide
@@ -1199,19 +1264,23 @@ export default function SteelConnections3DLab({
         </main>
         </div>
 
-        {/* ---------- INSPECTOR PANEL (3-Col Side Panel on Wide, Bottom 2-Col on Medium, Stacked 1-Col on Compact) ---------- */}
+        {/* ---------- INSPECTOR PANEL (Side Panel on Wide, Bottom Sheet Overlay in Mobile/Tablet Fullscreen, Stacked Below in Normal Scroll) ---------- */}
         <aside
           aria-label={t('بازرس قطعات و آموزش AISC', 'Component Inspector & AISC Guide')}
           className={`${
-            !isCompact && !inspectorOpenDesktop
-              ? 'hidden'
-              : isWide
-                ? 'flex static w-[324px] xl:w-[350px] shrink-0 flex-col border-s'
-                : 'flex static w-full shrink-0 flex-col border-t'
+            isOverlayInspector
+              ? inspectorDrawerOpen
+                ? 'fixed inset-x-0 bottom-0 max-h-[65dvh] z-[96] flex flex-col rounded-t-2xl shadow-2xl border-t overflow-hidden'
+                : 'hidden'
+              : !isCompact && !inspectorOpenDesktop
+                ? 'hidden'
+                : isWide
+                  ? 'flex static w-[324px] xl:w-[350px] shrink-0 flex-col border-s'
+                  : 'flex static w-full shrink-0 flex-col border-t'
           } bg-white dark:bg-[#0D1A27] border-[#173B59]/12 dark:border-white/10`}
         >
           {/* Inspector Tabs */}
-          <div className="flex items-center border-b border-[#173B59]/12 dark:border-white/10 bg-[#F6F8FA] dark:bg-[#101F2E] px-2 pt-2 gap-1">
+          <div className="flex items-center border-b border-[#173B59]/12 dark:border-white/10 bg-[#F6F8FA] dark:bg-[#101F2E] px-2 pt-2 gap-1 shrink-0">
             {(
               [
                 ['parts', Wrench, t('قطعات و اجزا', 'Parts')],
@@ -1236,6 +1305,16 @@ export default function SteelConnections3DLab({
                 </button>
               );
             })}
+            {isOverlayInspector && (
+              <button
+                type="button"
+                onClick={() => setInspectorDrawerOpen(false)}
+                aria-label={t('بستن پنل مشخصات', 'Close inspector')}
+                className="p-1.5 mb-1 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           {/* TAB 1: PARTS & VISIBILITY TREE */}
@@ -1502,13 +1581,16 @@ export default function SteelConnections3DLab({
           )}
         </aside>
 
-        {/* Compact Catalog Drawer Backdrop (z-[55] cleanly above University mobile dock z-30) */}
-        {isCompact && catalogDrawerOpen && (
+        {/* Compact Catalog / Fullscreen Inspector Drawer Backdrop */}
+        {((isCompact && catalogDrawerOpen) || (isOverlayInspector && inspectorDrawerOpen)) && (
           <button
             type="button"
-            aria-label={t('بستن فهرست اتصالات', 'Close catalog drawer')}
-            onClick={() => setCatalogDrawerOpen(false)}
-            className="fixed inset-0 z-[55] bg-slate-950/45"
+            aria-label={t('بستن پنل کشویی', 'Close drawer')}
+            onClick={() => {
+              setCatalogDrawerOpen(false);
+              setInspectorDrawerOpen(false);
+            }}
+            className="fixed inset-0 z-[95] bg-slate-950/45"
           />
         )}
       </div>

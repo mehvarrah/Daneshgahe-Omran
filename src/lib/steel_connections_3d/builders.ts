@@ -19,6 +19,26 @@ export const COLOR_CODED_MAP: Record<string, number> = {
   concrete: 0x9ca3af,
 };
 
+export const CAD_SHADED_LIGHT: Record<string, number> = {
+  column: 0xe6edf5,
+  beam: 0xdbe5f0,
+  plate: 0xc8d7e8,
+  stiffener: 0xd3e3ee,
+  weld: 0xd97706,
+  concrete: 0xe2e8f0,
+  hole: 0x334155,
+};
+
+export const CAD_SHADED_DARK: Record<string, number> = {
+  column: 0x223b54,
+  beam: 0x294766,
+  plate: 0x32567c,
+  stiffener: 0x2c5c70,
+  weld: 0xf59e0b,
+  concrete: 0x1c2d3e,
+  hole: 0x0a1420,
+};
+
 export interface SharedPbrTextures {
   steelBump: THREE.CanvasTexture;
   plateBump: THREE.CanvasTexture;
@@ -227,10 +247,18 @@ export function disposeSharedPbrTextures(tex: SharedPbrTextures): void {
 export function getBoltFinishPalette(boltFinish: BoltFinish) {
   const isOxide = boltFinish === 'oxide';
   return {
-    headColor: isOxide ? 0x3b4450 : 0xd2dce6,
-    headMetalness: isOxide ? 0.78 : 0.88,
-    headRoughness: isOxide ? 0.36 : 0.24,
-    shankColor: isOxide ? 0x2e3640 : 0xb5c0cc,
+    headColor: isOxide ? 0x161c24 : 0xf0f6fc,
+    headMetalness: isOxide ? 0.34 : 0.92,
+    headRoughness: isOxide ? 0.62 : 0.16,
+    headEnvIntensity: isOxide ? 0.42 : 1.35,
+    shankColor: isOxide ? 0x202731 : 0xd5e0ec,
+    shankMetalness: isOxide ? 0.38 : 0.88,
+    shankRoughness: isOxide ? 0.56 : 0.22,
+    shankEnvIntensity: isOxide ? 0.42 : 1.2,
+    washerColor: isOxide ? 0x1f2630 : 0xd0dbe7,
+    washerMetalness: isOxide ? 0.36 : 0.88,
+    washerRoughness: isOxide ? 0.58 : 0.22,
+    washerEnvIntensity: isOxide ? 0.42 : 1.25,
   };
 }
 
@@ -287,19 +315,19 @@ function createTemplateMaterials(textures: SharedPbrTextures, boltFinish: BoltFi
       color: bf.headColor,
       metalness: bf.headMetalness,
       roughness: bf.headRoughness,
-      envMapIntensity: 0.95,
+      envMapIntensity: bf.headEnvIntensity,
     }),
     boltShank: new THREE.MeshStandardMaterial({
       color: bf.shankColor,
-      metalness: 0.84,
-      roughness: 0.3,
-      envMapIntensity: 0.85,
+      metalness: bf.shankMetalness,
+      roughness: bf.shankRoughness,
+      envMapIntensity: bf.shankEnvIntensity,
     }),
     washer: new THREE.MeshStandardMaterial({
-      color: 0x4b5563,
-      metalness: 0.82,
-      roughness: 0.34,
-      envMapIntensity: 0.85,
+      color: bf.washerColor,
+      metalness: bf.washerMetalness,
+      roughness: bf.washerRoughness,
+      envMapIntensity: bf.washerEnvIntensity,
     }),
     weld: new THREE.MeshStandardMaterial({
       color: 0xb5a795,
@@ -814,6 +842,9 @@ export function buildConnectionIntoRoot(params: {
           clonedMat.depthWrite = true;
           clonedMat.opacity = 1;
           clonedMat.userData.origColor = clonedMat.color.getHex();
+          clonedMat.userData.origMetalness = clonedMat.metalness;
+          clonedMat.userData.origRoughness = clonedMat.roughness;
+          clonedMat.userData.origEnvMapIntensity = clonedMat.envMapIntensity;
           clonedMat.userData.origEmissive = clonedMat.emissive.getHex();
           clonedMat.userData.origEmissiveIntensity = clonedMat.emissiveIntensity;
           if (mesh.userData.boltMatRole) {

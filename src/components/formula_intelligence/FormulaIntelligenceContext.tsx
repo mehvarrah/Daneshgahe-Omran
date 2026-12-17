@@ -6,24 +6,223 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
+import katex from 'katex';
+import { Loader2, Sparkles, X } from 'lucide-react';
 import {
   matchDomGlyphToToken,
   parseFormulaAst,
 } from '../../lib/formula_intelligence/formula_ast_parser';
+import { prefetchOnce } from '../../lib/route_prefetch';
 import type {
   ExplorerSessionState,
   HoverPreviewState,
 } from './FormulaExplorerOverlay';
 import type { FormulaContextInput } from '../../lib/formula_intelligence/types';
 
-// Lazy-load the interactive Explorer UI & curated knowledge base strictly on first interaction
-const LazyFormulaExplorerOverlay = lazy(() => import('./FormulaExplorerOverlay'));
+type ExplorerModule = typeof import('./FormulaExplorerOverlay');
+let explorerModulePromise: Promise<ExplorerModule> | null = null;
+
+function loadFormulaExplorerModule(): Promise<ExplorerModule> {
+  if (!explorerModulePromise) {
+    explorerModulePromise = import('./FormulaExplorerOverlay').catch((err) => {
+      // Allow clean retry on transient network failure
+      explorerModulePromise = null;
+      throw err;
+    });
+  }
+  return explorerModulePromise;
+}
+
+function prefetchFormulaExplorer(): void {
+  prefetchOnce('ifi:explorer-overlay', async () => {
+    await loadFormulaExplorerModule();
+  });
+}
+
+// Lazy-load the interactive Explorer UI & curated knowledge base cleanly on demand or idle prefetch
+const LazyFormulaExplorerOverlay = lazy(() => loadFormulaExplorerModule());
 const LazyFormulaHoverPreviewCard = lazy(() =>
-  import('./FormulaExplorerOverlay').then((m) => ({ default: m.FormulaHoverPreviewCard }))
+  loadFormulaExplorerModule().then((m) => ({ default: m.FormulaHoverPreviewCard }))
 );
+
+function computeLoadingPopoverStyle(anchorRect: DOMRect): React.CSSProperties {
+  if (typeof window === 'undefined') {
+    return { top: '80px', left: '24px' };
+  }
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const width = Math.min(480, vw - 32);
+  const estHeight = 250;
+  const gap = 12;
+  let left = anchorRect.left + anchorRect.width / 2 - width / 2;
+  left = Math.max(16, Math.min(left, vw - width - 16));
+
+  let top = anchorRect.bottom + gap;
+  if (top + estHeight > vh - 16) {
+    top = Math.max(16, anchorRect.top - estHeight - gap);
+  }
+  return { top: `${Math.round(top)}px`, left: `${Math.round(left)}px` };
+}
+
+const FormulaExplorerLoadingShell: React.FC<{
+  session: ExplorerSessionState;
+  langMode: 'fa' | 'bi' | 'en';
+  onClose: () => void;
+}> = ({ session, langMode, onClose }) => {
+  const isEn = langMode === 'en';
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
+  const renderedFormulaHtml = useMemo(() => {
+    try {
+      return katex.renderToString(session.tex, {
+        throwOnError: false,
+        displayMode: false,
+        output: 'html',
+        strict: false,
+        trust: false,
+      });
+    } catch {
+      return '';
+    }
+  }, [session.tex]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const card = (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      data-testid="ifi-explorer-loading"
+      dir={isEn ? 'ltr' : 'rtl'}
+      style={isMobile ? undefined : computeLoadingPopoverStyle(session.anchorRect)}
+      className={
+        isMobile
+          ? 'ifi-surface relative w-full flex flex-col rounded-t-3xl border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F1E2D] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden'
+          : 'ifi-surface fixed z-[1060] w-[480px] max-w-[calc(100vw-32px)] flex flex-col rounded-2xl border border-slate-200/90 dark:border-slate-700/90 bg-white/97 dark:bg-[#0F1E2D]/97 backdrop-blur-xl text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden'
+      }
+    >
+      {isMobile && (
+        <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-900/40 text-sky-600 dark:text-sky-300 shrink-0">
+            <Loader2 className="w-4 h-4 animate-spin" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-sky-300">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">
+                {isEn ? 'Formula Intelligence' : 'کاشف هوشمند فرمول'}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              {isEn
+                ? 'Loading symbol knowledge base & interactive analyzer…'
+                : 'در حال بارگذاری دانشنامه نمادها و تحلیلگر هوشمند فرمول…'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={isEn ? 'Close' : 'بستن'}
+          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Animated loading skeleton body */}
+      <div className="p-4 space-y-3">
+        <div
+          dir="ltr"
+          className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 text-center overflow-x-auto"
+        >
+          {renderedFormulaHtml ? (
+            <span
+              className="text-sm leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: renderedFormulaHtml }}
+            />
+          ) : (
+            <span className="font-mono text-xs text-slate-600 dark:text-slate-300 truncate block">
+              {session.tex}
+            </span>
+          )}
+        </div>
+        <div className="space-y-2 animate-pulse" aria-hidden="true">
+          <div className="h-3.5 w-2/3 rounded bg-slate-200/90 dark:bg-slate-700/70" />
+          <div className="h-3 w-full rounded bg-slate-200/70 dark:bg-slate-700/50" />
+          <div className="h-3 w-5/6 rounded bg-slate-200/70 dark:bg-slate-700/50" />
+        </div>
+        <div className="flex items-center gap-2 pt-1 text-[11px] text-sky-700 dark:text-sky-300 font-medium">
+          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+          <span>
+            {isEn
+              ? 'First launch caches locally — subsequent formulas open instantly.'
+              : 'بار اول در حافظه مرورگر ذخیره می‌شود؛ دفعات بعدی آنی باز خواهد شد.'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <div
+        className="fixed inset-0 z-[1060] flex items-end bg-slate-950/45 backdrop-blur-[2px]"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        {card}
+      </div>
+    );
+  }
+
+  return card;
+};
+
+const FormulaHoverLoadingBadge: React.FC<{
+  preview: HoverPreviewState;
+  langMode: 'fa' | 'bi' | 'en';
+}> = ({ preview, langMode }) => {
+  const isEn = langMode === 'en';
+  const top = Math.max(12, Math.round(preview.anchorRect.bottom + 8));
+  const left =
+    typeof window !== 'undefined'
+      ? Math.max(12, Math.min(Math.round(preview.anchorRect.left), window.innerWidth - 250))
+      : 12;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="ifi-hover-loading"
+      dir={isEn ? 'ltr' : 'rtl'}
+      style={{ top: `${top}px`, left: `${left}px` }}
+      className="fixed z-[1055] inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-700/90 bg-white/95 dark:bg-[#0F1E2D]/95 backdrop-blur-md text-xs font-medium text-slate-700 dark:text-slate-200 shadow-lg pointer-events-none"
+    >
+      <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600 dark:text-sky-400 shrink-0" />
+      <span>{isEn ? 'Loading formula analyzer…' : 'در حال آماده‌سازی کاشف فرمول…'}</span>
+    </div>
+  );
+};
 
 // -----------------------------------------------------------------------------
 // Safety Error Boundary: guarantees formulas & page never break if Explorer fails
@@ -173,6 +372,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       const parsed = parseFormulaAst(tex);
       if (parsed.uniqueSymbols.length === 0) return;
 
+      prefetchFormulaExplorer();
       clearHoverTimers();
       setHoverPreview(null);
       originElRef.current = anchorEl;
@@ -204,12 +404,39 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
     setHoverPreview(null);
   }, [activeView, activeFacultyId, activeLessonId]);
 
+  // Warm-prefetch Formula Intelligence during idle time on formula-rich views (Save-Data aware)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (
+      activeView !== 'faculties' &&
+      activeView !== 'chapter' &&
+      activeView !== 'calculators' &&
+      activeView !== 'assignments'
+    ) {
+      return;
+    }
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const idleId = w.requestIdleCallback(() => prefetchFormulaExplorer(), { timeout: 2500 });
+      return () => w.cancelIdleCallback?.(idleId);
+    }
+    const timer = setTimeout(() => prefetchFormulaExplorer(), 1800);
+    return () => clearTimeout(timer);
+  }, [activeView]);
+
   // Document-level event delegation (Desktop Hover + Click + Touch Long-Press/Tap + Keyboard)
   useEffect(() => {
     const findHost = (target: EventTarget | null): HTMLElement | null => {
       if (!(target instanceof Element)) return null;
-      // Never trigger inside the Explorer or Preview itself
-      if (target.closest('[data-testid="ifi-explorer-dialog"], [data-testid="ifi-explorer-sheet"], [data-testid="ifi-hover-preview"]')) {
+      // Never trigger inside the Explorer, Loading Shell, or Preview itself
+      if (
+        target.closest(
+          '[data-testid="ifi-explorer-dialog"], [data-testid="ifi-explorer-sheet"], [data-testid="ifi-explorer-loading"], [data-testid="ifi-hover-preview"]'
+        )
+      ) {
         return null;
       }
       // Never hijack navigation chrome, sidebar drawers, links, or action buttons
@@ -244,6 +471,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       clearHoverTimers();
       const tex = host.getAttribute('data-ifi-tex') ?? '';
       if (!tex) return;
+      prefetchFormulaExplorer();
       const glyph = extractClickedGlyphText(e.target, host);
 
       hoverShowTimerRef.current = setTimeout(() => {
@@ -296,7 +524,9 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       if (
         explorerSession &&
         e.target instanceof Element &&
-        !e.target.closest('[data-testid="ifi-explorer-dialog"], [data-testid="ifi-explorer-sheet"]')
+        !e.target.closest(
+          '[data-testid="ifi-explorer-dialog"], [data-testid="ifi-explorer-sheet"], [data-testid="ifi-explorer-loading"]'
+        )
       ) {
         closeFormulaExplorer();
       }
@@ -323,6 +553,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       const touch = e.touches[0];
       const tex = host.getAttribute('data-ifi-tex') ?? '';
       if (!tex) return;
+      prefetchFormulaExplorer();
 
       const ts = touchStateRef.current;
       if (ts.timer) clearTimeout(ts.timer);
@@ -422,7 +653,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       {/* Desktop Hover Preview Card (Lazy-loaded on first hover) */}
       {hoverPreview && !explorerSession && (
         <IfiErrorBoundary onReset={() => setHoverPreview(null)}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<FormulaHoverLoadingBadge preview={hoverPreview} langMode={langMode} />}>
             <LazyFormulaHoverPreviewCard
               preview={hoverPreview}
               onPointerEnter={() => {
@@ -458,7 +689,15 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       {/* Lazy-Loaded Full Formula Explorer (Desktop Floating Popover / Mobile Bottom Sheet) */}
       {explorerSession && (
         <IfiErrorBoundary onReset={closeFormulaExplorer}>
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <FormulaExplorerLoadingShell
+                session={explorerSession}
+                langMode={langMode}
+                onClose={closeFormulaExplorer}
+              />
+            }
+          >
             <LazyFormulaExplorerOverlay
               session={explorerSession}
               onClose={closeFormulaExplorer}

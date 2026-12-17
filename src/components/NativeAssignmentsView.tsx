@@ -424,7 +424,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 value={exQuery}
                 onChange={(e) => setExQuery(e.target.value)}
                 placeholder={t('جستجو در عنوان تمرین...', 'Filter exercise title...')}
-                className="uni-input ps-9"
+                className="uni-input !ps-9"
               />
             </div>
 
@@ -504,11 +504,11 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
           {/* Controls & Configuration Card */}
           <div className="uni-panel p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#E5F2FF] dark:bg-[#3291FF]/15 text-[#0066D6] dark:text-[#64B5FF] flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                     {t('آزمون‌های درجه‌بندی‌شده مقاومت مصالح (چندگزینه‌ای و محاسباتی)', 'Graded & Tiered Mechanics Exams (MCQ + Numeric)')}
                   </h2>
@@ -521,29 +521,30 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="h-10 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-slate-700 dark:text-slate-200">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto max-w-full">
+                <div className="h-10 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">
                   <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                   <span>{formatTimer(elapsedSec)}</span>
                 </div>
 
                 <UniversityGlassButton
- size="md"
- material="clear"
- tint={0.35}
- onClick={() => handleResetExam()}
- >
+                  size="md"
+                  material="clear"
+                  tint={0.35}
+                  onClick={() => handleResetExam()}
+                  className="shrink-0"
+                >
                   <RefreshCw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
                   <span>{uiLang === 'fa' ? 'تست جدید' : 'New Test'}</span>
                 </UniversityGlassButton>
 
                 {!examSubmitted && activeExamQuestions.length > 0 && (
                   <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={handleGradeExam}
- className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
- >
+                    size="md"
+                    material="tinted"
+                    onClick={handleGradeExam}
+                    className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold max-w-full"
+                  >
                     {uiLang === 'fa' ? 'ثبت و صدور کارنامه' : 'Grade & Report Card'}
                   </UniversityGlassButton>
                 )}
@@ -552,8 +553,8 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
 
             {/* Scope + Difficulty Tier Selectors */}
             <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Layers className="w-3.5 h-3.5 text-slate-400" />
+              <div className="flex items-center gap-2 max-w-full min-w-0">
+                <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <select
                   value={examScope}
                   onChange={(e) => {
@@ -563,7 +564,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                     setExamSubmitted(false);
                     setElapsedSec(0);
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white max-w-full min-w-0"
                 >
                   <option value="all">{uiLang === 'fa' ? 'آزمون جامع کل کتاب (فصول ۱ تا ۱۶)' : 'Comprehensive Exam (Ch 1–16)'}</option>
                   {chapters.map((ch) => (
@@ -574,7 +575,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 </select>
               </div>
 
-              <div className="overflow-x-auto no-scrollbar max-w-full">
+              <div className="overflow-x-auto no-scrollbar max-w-full rounded-full">
                 <UniversityGlassTabs<'all' | '1' | '2' | '3'>
                   aria-label={uiLang === 'fa' ? 'فیلتر سطح سختی آزمون' : 'Filter exam difficulty tier'}
                   size="sm"
@@ -619,7 +620,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-4 shrink-0">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0">
                   <div className="text-center px-4 py-2 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-current/20">
                     <div className="text-[10px] font-semibold opacity-75">{uiLang === 'fa' ? 'رتبه' : 'Grade'}</div>
                     <div className="text-2xl font-extrabold font-mono-tabular">{gradeInfo.letter}</div>

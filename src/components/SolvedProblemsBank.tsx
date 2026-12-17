@@ -225,7 +225,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('جستجو (مثلاً 2.9 یا پیچش)...', 'Search (e.g. 2.9, beam)...')}
-              className="uni-input ps-9"
+              className="uni-input !ps-9"
             />
           </div>
         </div>

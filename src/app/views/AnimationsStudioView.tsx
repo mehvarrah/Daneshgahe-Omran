@@ -39,14 +39,14 @@ export const AnimationsStudioView: React.FC<AnimationsStudioViewProps> = ({
   return (
     <motion.div
       key="animations"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.16 }}
       className="space-y-4"
     >
       <div className="uni-panel px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
           <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
             <button
               type="button"
@@ -61,25 +61,27 @@ export const AnimationsStudioView: React.FC<AnimationsStudioViewProps> = ({
             </span>
           </div>
 
-          <UniversityGlassTabs<'fem' | 'steel_connections'>
-            aria-label={t('انتخاب آزمایشگاه سه‌بعدی', 'Select 3D studio workstation')}
-            size="sm"
-            cssOnly
-            value={studio3DMode}
-            onValueChange={onChangeMode}
-            options={[
-              {
-                value: 'fem',
-                label: t('انیمیشن‌های FEM و شکست', 'FEM & Fracture 3D'),
-              },
-              {
-                value: 'steel_connections',
-                label: t('اتصالات فولادی سه‌بعدی (۱۹ مدل)', '3D Steel Connections (19 AISC)'),
-                onPrefetch: () =>
-                  prefetchOnce('view:steel_connections_3d', importSteelConnections3DLab),
-              },
-            ]}
-          />
+          <div className="overflow-x-auto no-scrollbar max-w-full rounded-full">
+            <UniversityGlassTabs<'fem' | 'steel_connections'>
+              aria-label={t('انتخاب آزمایشگاه سه‌بعدی', 'Select 3D studio workstation')}
+              size="sm"
+              cssOnly
+              value={studio3DMode}
+              onValueChange={onChangeMode}
+              options={[
+                {
+                  value: 'fem',
+                  label: t('انیمیشن‌های FEM و شکست', 'FEM & Fracture 3D'),
+                },
+                {
+                  value: 'steel_connections',
+                  label: t('اتصالات فولادی سه‌بعدی (۱۹ مدل)', '3D Steel Connections (19 AISC)'),
+                  onPrefetch: () =>
+                    prefetchOnce('view:steel_connections_3d', importSteelConnections3DLab),
+                },
+              ]}
+            />
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

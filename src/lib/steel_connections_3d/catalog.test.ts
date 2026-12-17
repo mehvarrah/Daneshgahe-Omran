@@ -156,4 +156,17 @@ describe('Steel Connections 3D Catalog & Kinematics', () => {
     assert.equal(getAdjacentConnectionId(first, -1), last);
     assert.equal(getAdjacentConnectionId(last, 1), first);
   });
+
+  it('produces clearly distinct PBR palettes for galvanized zinc vs black oxide fasteners and Light/Dark CAD modes', async () => {
+    const { getBoltFinishPalette, CAD_SHADED_LIGHT, CAD_SHADED_DARK } = await import('./builders');
+    const zinc = getBoltFinishPalette('zinc');
+    const oxide = getBoltFinishPalette('oxide');
+
+    assert.ok(zinc.headColor > oxide.headColor, 'Galvanized zinc heads must be brighter than black oxide');
+    assert.ok(zinc.washerColor > oxide.washerColor, 'Galvanized washers must be brighter than black oxide washers');
+    assert.ok(zinc.headMetalness - oxide.headMetalness >= 0.4, 'Galvanized must have much stronger metallic sheen');
+    assert.ok(oxide.headRoughness - zinc.headRoughness >= 0.35, 'Black oxide must be noticeably more matte than zinc');
+    assert.notEqual(CAD_SHADED_LIGHT.column, CAD_SHADED_DARK.column);
+    assert.notEqual(CAD_SHADED_LIGHT.plate, CAD_SHADED_DARK.plate);
+  });
 });

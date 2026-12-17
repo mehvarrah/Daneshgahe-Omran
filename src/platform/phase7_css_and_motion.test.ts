@@ -127,6 +127,10 @@ test('src/index.css has consolidated reduced-motion, zero idle card will-change,
   assert.equal(report.hasLtrFontRule, true);
   assert.equal(report.hasFlippedHeroReducedMotionRule, true, 'LTR flipped hero must preserve scaleX(-1) under reduced motion');
   assert.ok(css.includes('scrollbar-gutter: stable'), 'Desktop scrollbar-gutter stability rule should be present');
+  assert.ok(
+    css.includes('svg:not(.lucide)'),
+    'SVG LTR coordinate override must exclude .lucide icons so logical start-*/end-* positioning works in RTL'
+  );
 });
 
 test('src/ contains zero wildcard transition utility usages (all transitions target explicit properties)', () => {

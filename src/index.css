@@ -275,8 +275,9 @@
   }
 
   /* Keep Cartesian SVG coordinates LTR so text-anchor="start" never clips in RTL pages,
-     while plaintext bidi preserves natural RTL order for Persian SVG labels and LTR for math symbols (+X, +Y, +M). */
-  svg {
+     while plaintext bidi preserves natural RTL order for Persian SVG labels and LTR for math symbols (+X, +Y, +M).
+     Exclude Lucide UI icons (.lucide) so logical inset utilities (start / end) follow RTL/LTR direction. */
+  svg:not(.lucide) {
     direction: ltr;
   }
 

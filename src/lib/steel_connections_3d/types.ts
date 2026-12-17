@@ -109,6 +109,7 @@ export interface EngineSnapshot {
   reverseLoad: boolean;
   deformPct: number;
   arrowsActive: boolean;
+  hasBolts: boolean;
   isSoftwareGl: boolean;
   contextLost: boolean;
 }
