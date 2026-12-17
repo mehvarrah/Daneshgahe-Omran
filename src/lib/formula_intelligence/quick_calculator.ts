@@ -2195,6 +2195,692 @@ const CANONICAL_CALCULATORS: Record<string, QuickCalcDefinition> = {
       };
     },
   },
+  eq_hydrostatic_gamma_h: {
+    id: 'eq_hydrostatic_gamma_h',
+    mode: 'canonical',
+    titleFa: 'محاسبه سریع فشار هیدرواستاتیک سیال (p = γ h)',
+    titleEn: 'Hydrostatic Fluid Pressure Quick Calculator (p = ρgh)',
+    equationTex: 'p = \\rho g h = \\gamma h',
+    inputs: [
+      { key: 'rho', symbolTex: '\\rho', labelFa: 'چگالی سیال (آب ≈ 1000)', labelEn: 'Fluid Density ρ', unit: 'kg/m³', defaultValue: 1000, min: 100, step: 10, positiveOnly: true },
+      { key: 'h', symbolTex: 'h', labelFa: 'عمق زیر سطح آزاد', labelEn: 'Submergence Depth h', unit: 'm', defaultValue: 8.5, min: 0, step: 0.5 },
+    ],
+    evaluate: ({ rho, h }) => {
+      if (rho <= 0 || h < 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'kPa', outputSymbolTex: 'p', outputLabelFa: 'فشار نسبی هیدرواستاتیک', outputLabelEn: 'Gauge Hydrostatic Pressure', errorFa: 'چگالی باید مثبت و عمق نامنفی باشد.', errorEn: 'Density must be positive and depth non-negative.' };
+      }
+      const pKpa = (rho * 9.81 * h) / 1000;
+      return {
+        valid: true,
+        value: pKpa,
+        formattedValue: fmtNum(pKpa),
+        unit: 'kPa',
+        outputSymbolTex: 'p',
+        outputLabelFa: 'فشار نسبی هیدرواستاتیک',
+        outputLabelEn: 'Gauge Hydrostatic Pressure',
+        interpretationFa: `معادل ${(pKpa / 100).toFixed(2)} bar یا ${(pKpa / 101.325).toFixed(2)} اتمسفر (فشار مطلق ≈ ${(pKpa + 101.325).toFixed(1)} kPa).`,
+        interpretationEn: `Equivalent to ${(pKpa / 100).toFixed(2)} bar or ${(pKpa / 101.325).toFixed(2)} atm (absolute ≈ ${(pKpa + 101.325).toFixed(1)} kPa).`,
+      };
+    },
+  },
+  eq_hazen_williams_headloss: {
+    id: 'eq_hazen_williams_headloss',
+    mode: 'canonical',
+    titleFa: 'محاسبه افت هد لوله هیزن–ویلیامز (SI)',
+    titleEn: 'Hazen–Williams Pipe Head Loss Quick Calculator (SI)',
+    equationTex: 'h_{\\text{HW}} = 10.67 \\frac{L\\,Q^{1.852}}{C^{1.852}\\,D^{4.87}}',
+    inputs: [
+      { key: 'L', symbolTex: 'L', labelFa: 'طول خط لوله', labelEn: 'Pipe Length L', unit: 'm', defaultValue: 1200, min: 1, step: 50, positiveOnly: true },
+      { key: 'Q', symbolTex: 'Q', labelFa: 'دبی جریان', labelEn: 'Discharge Q', unit: 'm³/s', defaultValue: 0.12, min: 0.001, step: 0.01, positiveOnly: true },
+      { key: 'C', symbolTex: 'C', labelFa: 'ضریب هیزن–ویلیامز (پلی‌اتیلن≈140)', labelEn: 'Hazen–Williams C', unit: '—', defaultValue: 130, min: 60, max: 160, step: 5, positiveOnly: true },
+      { key: 'D', symbolTex: 'D', labelFa: 'قطر داخلی لوله', labelEn: 'Internal Diameter D', unit: 'm', defaultValue: 0.3, min: 0.05, step: 0.02, positiveOnly: true },
+    ],
+    evaluate: ({ L, Q, C, D }) => {
+      if (L <= 0 || Q <= 0 || C <= 0 || D <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm', outputSymbolTex: 'h_{\\text{HW}}', outputLabelFa: 'افت هد اصطکاکی', outputLabelEn: 'Friction Head Loss', errorFa: 'تمام پارامترهای خط لوله باید مثبت باشند.', errorEn: 'All pipe parameters must be strictly positive.' };
+      }
+      const hf = 10.67 * L * Math.pow(Q, 1.852) / (Math.pow(C, 1.852) * Math.pow(D, 4.87));
+      const V = Q / (Math.PI * D * D / 4);
+      const slopePct = (hf / L) * 1000;
+      return {
+        valid: true,
+        value: hf,
+        formattedValue: fmtNum(hf),
+        unit: 'm',
+        outputSymbolTex: 'h_{\\text{HW}}',
+        outputLabelFa: 'افت هد اصطکاکی هیزن–ویلیامز',
+        outputLabelEn: 'Hazen–Williams Head Loss',
+        interpretationFa: `سرعت جریان $V = ${V.toFixed(2)}\\,\\text{m/s}$ (${V >= 0.6 && V <= 2.5 ? 'در بازه مجاز نشریه ۳-۱۱۷' : V < 0.6 ? 'خطر ته‌نشینی (<0.6 m/s)' : 'سرعت بالا (>2.5 m/s)'}) و شیب هیدرولیکی ${slopePct.toFixed(2)} m/km.`,
+        interpretationEn: `Velocity $V = ${V.toFixed(2)}\\,\\text{m/s}$ and hydraulic gradient ${slopePct.toFixed(2)} m/km.`,
+      };
+    },
+  },
+  eq_manning_discharge: {
+    id: 'eq_manning_discharge',
+    mode: 'canonical',
+    titleFa: 'محاسبه دبی جریان یکنواخت مانینگ در کانال ذوزنقه‌ای/مستطیلی',
+    titleEn: 'Manning Uniform Open-Channel Discharge Calculator (SI)',
+    equationTex: 'Q = \\frac{1}{n} A R^{2/3} S_0^{1/2}',
+    inputs: [
+      { key: 'b', symbolTex: 'b', labelFa: 'عرض کف کانال', labelEn: 'Bottom Width b', unit: 'm', defaultValue: 3.0, min: 0.2, step: 0.2, positiveOnly: true },
+      { key: 'y', symbolTex: 'y', labelFa: 'عمق جریان', labelEn: 'Flow Depth y', unit: 'm', defaultValue: 1.2, min: 0.05, step: 0.1, positiveOnly: true },
+      { key: 'z', symbolTex: 'z', labelFa: 'شیب دیواره (0=مستطیلی)', labelEn: 'Side Slope z (H:V)', unit: '—', defaultValue: 1.5, min: 0, max: 5, step: 0.5 },
+      { key: 'n', symbolTex: 'n', labelFa: 'ضریب زبری مانینگ', labelEn: 'Manning n', unit: 's/m¹/³', defaultValue: 0.015, min: 0.009, max: 0.1, step: 0.001, positiveOnly: true },
+      { key: 'S0', symbolTex: 'S_0', labelFa: 'شیب طولی کف کانال', labelEn: 'Bed Slope S_0', unit: 'm/m', defaultValue: 0.001, min: 0.00005, step: 0.0005, positiveOnly: true },
+    ],
+    evaluate: ({ b, y, z, n, S0 }) => {
+      if (b <= 0 || y <= 0 || z < 0 || n <= 0 || S0 <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm³/s', outputSymbolTex: 'Q', outputLabelFa: 'دبی عبور کانال', outputLabelEn: 'Channel Discharge Q', errorFa: 'ابعاد کانال، زبری و شیب بستر باید معتبر و مثبت باشند.', errorEn: 'Channel dimensions, roughness n, and slope S_0 must be positive.' };
+      }
+      const A = (b + z * y) * y;
+      const P = b + 2 * y * Math.sqrt(1 + z * z);
+      const R = A / P;
+      const T = b + 2 * z * y;
+      const Q = (1 / n) * A * Math.pow(R, 2 / 3) * Math.sqrt(S0);
+      const V = Q / A;
+      const Fr = V / Math.sqrt(9.81 * (A / T));
+      return {
+        valid: true,
+        value: Q,
+        formattedValue: fmtNum(Q),
+        unit: 'm³/s',
+        outputSymbolTex: 'Q',
+        outputLabelFa: 'دبی جریان یکنواخت مانینگ',
+        outputLabelEn: 'Manning Uniform Discharge',
+        interpretationFa: `$V = ${V.toFixed(2)}\\,\\text{m/s}$، $R = ${R.toFixed(2)}\\,\\text{m}$ و عدد فرود $Fr = ${Fr.toFixed(2)}$ (${Fr < 1 ? 'زیربحرانی' : Fr > 1 ? 'فوق‌بحرانی' : 'بحرانی'}).`,
+        interpretationEn: `$V = ${V.toFixed(2)}\\,\\text{m/s}$, $R = ${R.toFixed(2)}\\,\\text{m}$, $Fr = ${Fr.toFixed(2)}$ (${Fr < 1 ? 'Subcritical' : Fr > 1 ? 'Supercritical' : 'Critical'}).`,
+      };
+    },
+  },
+  eq_specific_energy: {
+    id: 'eq_specific_energy',
+    mode: 'canonical',
+    titleFa: 'محاسبه سریع انرژی مخصوص، عمق بحرانی و رژیم جریان کانال باز',
+    titleEn: 'Specific Energy E, Critical Depth y_c & Froude Quick Calculator',
+    equationTex: 'E = y + \\frac{V^2}{2g}, \\quad y_c = \\left(\\frac{q^2}{g}\\right)^{1/3}',
+    inputs: [
+      { key: 'q', symbolTex: 'q', labelFa: 'دبی واحد عرض (Q/b)', labelEn: 'Unit Discharge q = Q/b', unit: 'm²/s', defaultValue: 3.0, min: 0.1, step: 0.25, positiveOnly: true },
+      { key: 'y', symbolTex: 'y', labelFa: 'عمق جریان کانال', labelEn: 'Flow Depth y', unit: 'm', defaultValue: 1.4, min: 0.05, step: 0.1, positiveOnly: true },
+    ],
+    evaluate: ({ q, y }) => {
+      if (q <= 0 || y <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm', outputSymbolTex: 'E', outputLabelFa: 'انرژی مخصوص', outputLabelEn: 'Specific Energy E', errorFa: 'دبی واحد عرض و عمق جریان باید مثبت باشند.', errorEn: 'Unit discharge q and depth y must be strictly positive.' };
+      }
+      const g = 9.81;
+      const V = q / y;
+      const E = y + (V * V) / (2 * g);
+      const yc = Math.cbrt((q * q) / g);
+      const Emin = 1.5 * yc;
+      const Fr = V / Math.sqrt(g * y);
+      return {
+        valid: true,
+        value: E,
+        formattedValue: fmtNum(E),
+        unit: 'm',
+        outputSymbolTex: 'E',
+        outputLabelFa: 'انرژی مخصوص جریان',
+        outputLabelEn: 'Specific Energy E',
+        interpretationFa: `$y_c = ${yc.toFixed(2)}\\,\\text{m}$، $E_{\\min} = ${Emin.toFixed(2)}\\,\\text{m}$ و $Fr = ${Fr.toFixed(2)}$ (${Fr < 0.98 ? 'جریان زیربحرانی — کنترل از پایین‌دست' : Fr > 1.02 ? 'جریان فوق‌بحرانی — کنترل از بالادست' : 'جریان بحرانی'}).`,
+        interpretationEn: `$y_c = ${yc.toFixed(2)}\\,\\text{m}$, $E_{\\min} = ${Emin.toFixed(2)}\\,\\text{m}$, $Fr = ${Fr.toFixed(2)}$ (${Fr < 0.98 ? 'Subcritical' : Fr > 1.02 ? 'Supercritical' : 'Critical'}).`,
+      };
+    },
+  },
+  eq_ogee_spillway: {
+    id: 'eq_ogee_spillway',
+    mode: 'canonical',
+    titleFa: 'محاسبه دبی تخلیه سرریز اوجی (Q = C_d L_eff H_d^{3/2})',
+    titleEn: 'Ogee Spillway Discharge Quick Calculator',
+    equationTex: 'Q = C_d\\,L_{\\text{eff}}\\,H_d^{3/2}',
+    inputs: [
+      { key: 'Cd', symbolTex: 'C_d', labelFa: 'ضریب دبی سرریز (SI ≈ 2.1–2.2)', labelEn: 'Discharge Coefficient C_d', unit: 'm¹/²/s', defaultValue: 2.15, min: 1.2, max: 2.4, step: 0.05, positiveOnly: true },
+      { key: 'Leff', symbolTex: 'L_{\\text{eff}}', labelFa: 'طول مؤثر تاج سرریز', labelEn: 'Effective Crest Length L_{eff}', unit: 'm', defaultValue: 40, min: 1, step: 2, positiveOnly: true },
+      { key: 'Hd', symbolTex: 'H_d', labelFa: 'هد کل روی تاج', labelEn: 'Total Head over Crest H_d', unit: 'm', defaultValue: 2.8, min: 0.1, step: 0.2, positiveOnly: true },
+    ],
+    evaluate: ({ Cd, Leff, Hd }) => {
+      if (Cd <= 0 || Leff <= 0 || Hd <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm³/s', outputSymbolTex: 'Q', outputLabelFa: 'دبی تخلیه سرریز', outputLabelEn: 'Spillway Discharge', errorFa: 'ضریب دبی، طول مؤثر و هد باید مثبت باشند.', errorEn: 'All spillway inputs must be positive.' };
+      }
+      const Q = Cd * Leff * Math.pow(Hd, 1.5);
+      return {
+        valid: true,
+        value: Q,
+        formattedValue: fmtNum(Q),
+        unit: 'm³/s',
+        outputSymbolTex: 'Q',
+        outputLabelFa: 'دبی عبور از سرریز اوجی',
+        outputLabelEn: 'Ogee Spillway Discharge',
+        interpretationFa: `دبی واحد طول تاج برابر $q = ${(Q / Leff).toFixed(2)}\\,\\text{m}^2/\\text{s}$ (حداکثر توان تخلیه بدون فشار منفی مخرب تا $H/H_d \\le 1.33$).`,
+        interpretationEn: `Unit crest discharge $q = ${(Q / Leff).toFixed(2)}\\,\\text{m}^2/\\text{s}$ (cavitation-safe up to $H/H_d \\le 1.33$).`,
+      };
+    },
+  },
+  eq_shields_bed_shear: {
+    id: 'eq_shields_bed_shear',
+    mode: 'canonical',
+    titleFa: 'محاسبه تنش برشی بستر و پارامتر شیلدز آستانه حرکت رسوب',
+    titleEn: 'Bed Shear Stress τ_0 & Shields Parameter θ_* Quick Calculator',
+    equationTex: '\\tau_0 = \\gamma R S_0, \\quad \\theta_* = \\frac{\\tau_0}{(G_s - 1)\\gamma d_{50}}',
+    inputs: [
+      { key: 'R', symbolTex: 'R', labelFa: 'شعاع هیدرولیکی جریان', labelEn: 'Hydraulic Radius R', unit: 'm', defaultValue: 1.5, min: 0.05, step: 0.1, positiveOnly: true },
+      { key: 'S0', symbolTex: 'S_0', labelFa: 'شیب انرژی/بستر', labelEn: 'Energy/Bed Slope S_0', unit: 'm/m', defaultValue: 0.0012, min: 0.00005, step: 0.0002, positiveOnly: true },
+      { key: 'd50mm', symbolTex: 'd_{50}', labelFa: 'قطر میانه رسوب (mm)', labelEn: 'Median Grain Size d_{50}', unit: 'mm', defaultValue: 12, min: 0.1, step: 1, positiveOnly: true },
+      { key: 'Gs', symbolTex: 'G_s', labelFa: 'چگالی ویژه رسوب (کوارتز=2.65)', labelEn: 'Specific Gravity G_s', unit: '—', defaultValue: 2.65, min: 1.2, max: 4, step: 0.05 },
+    ],
+    evaluate: ({ R, S0, d50mm, Gs }) => {
+      if (R <= 0 || S0 <= 0 || d50mm <= 0 || Gs <= 1) {
+        return { valid: false, value: null, formattedValue: '—', unit: '—', outputSymbolTex: '\\theta_*', outputLabelFa: 'پارامتر بی‌بعد شیلدز', outputLabelEn: 'Shields Parameter', errorFa: 'پارامترها باید مثبت و G_s > 1 باشد.', errorEn: 'Inputs must be positive with G_s > 1.' };
+      }
+      const gamma = 9810;
+      const tau0 = gamma * R * S0;
+      const uStar = Math.sqrt(tau0 / 1000);
+      const theta = tau0 / ((Gs - 1) * gamma * (d50mm / 1000));
+      const mobile = theta >= 0.047;
+      return {
+        valid: true,
+        value: theta,
+        formattedValue: fmtNum(theta),
+        unit: 'بی‌بعد',
+        outputSymbolTex: '\\theta_*',
+        outputLabelFa: 'عدد بی‌بعد شیلدز',
+        outputLabelEn: 'Shields Mobility Parameter',
+        interpretationFa: `$\\tau_0 = ${tau0.toFixed(1)}\\,\\text{Pa}$ و $u_* = ${uStar.toFixed(3)}\\,\\text{m/s}$ — ${mobile ? 'بیش از آستانه بحرانی ($\\theta_c \\approx 0.047$): رسوب بستر در حال حرکت و فرسایش است.' : 'کمتر از آستانه بحرانی ($\\theta_c \\approx 0.047$): بستر پایدار است.'}`,
+        interpretationEn: `$\\tau_0 = ${tau0.toFixed(1)}\\,\\text{Pa}$, $u_* = ${uStar.toFixed(3)}\\,\\text{m/s}$ — ${mobile ? 'Exceeds critical Shields threshold (~0.047): bed is mobile.' : 'Below critical threshold (~0.047): bed remains stable.'}`,
+      };
+    },
+  },
+  eq_hec18_pier_scour: {
+    id: 'eq_hec18_pier_scour',
+    mode: 'canonical',
+    titleFa: 'برآورد عمق آبشستگی موضعی پایه پل (HEC-18 / CSU)',
+    titleEn: 'HEC-18 Bridge Pier Local Scour Depth Calculator',
+    equationTex: '\\frac{y_s}{y_1} = 2.0\\,K_1 K_2 K_3 \\left(\\frac{a}{y_1}\\right)^{0.65} Fr_1^{0.43}',
+    inputs: [
+      { key: 'a', symbolTex: 'a', labelFa: 'عرض پایه پل', labelEn: 'Pier Width a', unit: 'm', defaultValue: 1.5, min: 0.2, step: 0.1, positiveOnly: true },
+      { key: 'y1', symbolTex: 'y_1', labelFa: 'عمق جریان بالادست', labelEn: 'Upstream Depth y_1', unit: 'm', defaultValue: 3.5, min: 0.2, step: 0.2, positiveOnly: true },
+      { key: 'Fr1', symbolTex: 'Fr_1', labelFa: 'عدد فرود بالادست', labelEn: 'Approach Froude Fr_1', unit: '—', defaultValue: 0.45, min: 0.05, max: 2.5, step: 0.05, positiveOnly: true },
+      { key: 'K', symbolTex: 'K_1 K_2 K_3', labelFa: 'حاصل‌ضرب ضرایب اصلاح K', labelEn: 'Combined Factor K_1 K_2 K_3', unit: '—', defaultValue: 1.1, min: 0.5, max: 4, step: 0.1, positiveOnly: true },
+    ],
+    evaluate: ({ a, y1, Fr1, K }) => {
+      if (a <= 0 || y1 <= 0 || Fr1 <= 0 || K <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm', outputSymbolTex: 'y_s', outputLabelFa: 'عمق آبشستگی پایه پل', outputLabelEn: 'Pier Scour Depth', errorFa: 'همه ورودی‌های پایه پل باید مثبت باشند.', errorEn: 'All pier scour inputs must be strictly positive.' };
+      }
+      const ys = y1 * 2.0 * K * Math.pow(a / y1, 0.65) * Math.pow(Fr1, 0.43);
+      return {
+        valid: true,
+        value: ys,
+        formattedValue: fmtNum(ys),
+        unit: 'm',
+        outputSymbolTex: 'y_s',
+        outputLabelFa: 'عمق آبشستگی موضعی (HEC-18)',
+        outputLabelEn: 'Local Pier Scour Depth y_s',
+        interpretationFa: `نسبت $y_s/a = ${(ys / a).toFixed(2)}$ — تراز کف پی یا شمع پایه پل باید با حاشیه ایمنی کافی پایین‌تر از عمق ${ys.toFixed(2)} m اجرا شود.`,
+        interpretationEn: `Ratio $y_s/a = ${(ys / a).toFixed(2)}$ — foundation embedment must safely clear ${ys.toFixed(2)} m scour depth.`,
+      };
+    },
+  },
+  eq_scs_cn_runoff: {
+    id: 'eq_scs_cn_runoff',
+    mode: 'canonical',
+    titleFa: 'محاسبه عمق رواناب مستقیم به روش SCS–CN (NRCS)',
+    titleEn: 'SCS Curve Number (CN) Direct Runoff Quick Calculator',
+    equationTex: 'Q = \\frac{(P - 0.2S)^2}{P + 0.8S}, \\quad S = \\frac{25400}{\\text{CN}} - 254',
+    inputs: [
+      { key: 'P', symbolTex: 'P', labelFa: 'عمق بارش کل رگبار', labelEn: 'Total Storm Rainfall P', unit: 'mm', defaultValue: 85, min: 1, step: 5, positiveOnly: true },
+      { key: 'CN', symbolTex: '\\text{CN}', labelFa: 'شماره منحنی حوضه (30–98)', labelEn: 'Curve Number CN', unit: '—', defaultValue: 78, min: 30, max: 98, step: 2 },
+    ],
+    evaluate: ({ P, CN }) => {
+      if (P <= 0 || CN < 30 || CN > 100) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'mm', outputSymbolTex: 'Q', outputLabelFa: 'عمق رواناب مستقیم', outputLabelEn: 'Direct Runoff Depth', errorFa: 'بارش باید مثبت و شماره منحنی CN بین 30 تا 100 باشد.', errorEn: 'Rainfall P must be positive and CN between 30 and 100.' };
+      }
+      const S = 25400 / CN - 254;
+      const Ia = 0.2 * S;
+      const Q = P <= Ia ? 0 : Math.pow(P - Ia, 2) / (P + 0.8 * S);
+      return {
+        valid: true,
+        value: Q,
+        formattedValue: fmtNum(Q),
+        unit: 'mm',
+        outputSymbolTex: 'Q',
+        outputLabelFa: 'عمق رواناب مستقیم (SCS-CN)',
+        outputLabelEn: 'Direct Runoff Depth Q',
+        interpretationFa: `نگهداشت پتانسیل $S = ${S.toFixed(1)}\\,\\text{mm}$ و تلفات اولیه $I_a = 0.2S = ${Ia.toFixed(1)}\\,\\text{mm}$ (${Q === 0 ? 'بارش کمتر از تلفات اولیه بوده و روانابی تولید نمی‌شود' : `ضریب رواناب مؤثر ${(Q / P * 100).toFixed(1)}%`}).`,
+        interpretationEn: `Potential retention $S = ${S.toFixed(1)}\\,\\text{mm}$, initial abstraction $I_a = ${Ia.toFixed(1)}\\,\\text{mm}$ (effective runoff ratio ${(Q / P * 100).toFixed(1)}%).`,
+      };
+    },
+  },
+  eq_thiem_well: {
+    id: 'eq_thiem_well',
+    mode: 'canonical',
+    titleFa: 'محاسبه قابلیت انتقال آبخوان محصور (معادله تیئم)',
+    titleEn: 'Thiem Confined-Aquifer Transmissivity Quick Calculator',
+    equationTex: 'T = \\frac{Q}{2\\pi (s_1 - s_2)} \\ln\\left(\\frac{r_2}{r_1}\\right)',
+    inputs: [
+      { key: 'Q', symbolTex: 'Q', labelFa: 'دبی پمپاژ ثابت چاه', labelEn: 'Steady Pumping Rate Q', unit: 'm³/day', defaultValue: 1800, min: 10, step: 100, positiveOnly: true },
+      { key: 's1', symbolTex: 's_1', labelFa: 'افت چاه مشاهده‌ای نزدیک', labelEn: 'Near Drawdown s_1', unit: 'm', defaultValue: 3.4, min: 0.1, step: 0.2, positiveOnly: true },
+      { key: 's2', symbolTex: 's_2', labelFa: 'افت چاه مشاهده‌ای دور', labelEn: 'Far Drawdown s_2', unit: 'm', defaultValue: 1.6, min: 0.05, step: 0.2, positiveOnly: true },
+      { key: 'r1', symbolTex: 'r_1', labelFa: 'فاصله شعاعی نزدیک', labelEn: 'Near Radius r_1', unit: 'm', defaultValue: 20, min: 1, step: 5, positiveOnly: true },
+      { key: 'r2', symbolTex: 'r_2', labelFa: 'فاصله شعاعی دور', labelEn: 'Far Radius r_2', unit: 'm', defaultValue: 120, min: 2, step: 10, positiveOnly: true },
+    ],
+    evaluate: ({ Q, s1, s2, r1, r2 }) => {
+      if (Q <= 0 || r1 <= 0 || r2 <= r1 || s1 <= s2) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm²/day', outputSymbolTex: 'T', outputLabelFa: 'قابلیت انتقال آبخوان', outputLabelEn: 'Aquifer Transmissivity T', errorFa: 'باید r_2 > r_1 و افت نزدیک s_1 > s_2 باشد.', errorEn: 'Requires r_2 > r_1 and near drawdown s_1 > s_2.' };
+      }
+      const T = (Q / (2 * Math.PI * (s1 - s2))) * Math.log(r2 / r1);
+      return {
+        valid: true,
+        value: T,
+        formattedValue: fmtNum(T),
+        unit: 'm²/day',
+        outputSymbolTex: 'T',
+        outputLabelFa: 'قابلیت انتقال آبخوان (T = Kb)',
+        outputLabelEn: 'Aquifer Transmissivity T',
+        interpretationFa: T > 250 ? 'آبخوان با قابلیت انتقال بالا (مناسب بهره‌برداری شرب/کشاورزی منطقه‌ای).' : 'قابلیت انتقال متوسط تا پایین — مدیریت فاصله چاه‌ها جهت جلوگیری از تداخل افت ضروری است.',
+        interpretationEn: T > 250 ? 'High-transmissivity aquifer suitable for regional supply.' : 'Moderate/low transmissivity — manage well spacing to curb drawdown interference.',
+      };
+    },
+  },
+  eq_clarifier_sor_td: {
+    id: 'eq_clarifier_sor_td',
+    mode: 'canonical',
+    titleFa: 'محاسبه نرخ بارگذاری سطحی (SOR) و زمان ماند حوض ته‌نشینی',
+    titleEn: 'Clarifier Surface Overflow Rate (SOR) & Detention Time Calculator',
+    equationTex: '\\text{SOR} = \\frac{Q}{L \\cdot W}, \\quad t_d = \\frac{L \\cdot W \\cdot H}{Q}',
+    inputs: [
+      { key: 'Q', symbolTex: 'Q', labelFa: 'دبی ورودی حوضچه', labelEn: 'Inflow Discharge Q', unit: 'm³/day', defaultValue: 9600, min: 100, step: 500, positiveOnly: true },
+      { key: 'L', symbolTex: 'L', labelFa: 'طول حوض ته‌نشینی', labelEn: 'Basin Length L', unit: 'm', defaultValue: 30, min: 4, step: 2, positiveOnly: true },
+      { key: 'W', symbolTex: 'W', labelFa: 'عرض حوض ته‌نشینی', labelEn: 'Basin Width W', unit: 'm', defaultValue: 10, min: 2, step: 1, positiveOnly: true },
+      { key: 'H', symbolTex: 'H', labelFa: 'عمق مفید حوضچه', labelEn: 'Effective Depth H', unit: 'm', defaultValue: 3.5, min: 1.5, max: 6, step: 0.25, positiveOnly: true },
+    ],
+    evaluate: ({ Q, L, W, H }) => {
+      if (Q <= 0 || L <= 0 || W <= 0 || H <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm/day', outputSymbolTex: '\\text{SOR}', outputLabelFa: 'نرخ بارگذاری سطحی', outputLabelEn: 'Surface Overflow Rate', errorFa: 'دبی و ابعاد حوضچه باید مثبت باشند.', errorEn: 'Flow rate and clarifier dimensions must be positive.' };
+      }
+      const A = L * W;
+      const sor = Q / A;
+      const tdHr = (A * H / Q) * 24;
+      const ok = sor >= 20 && sor <= 45;
+      return {
+        valid: true,
+        value: sor,
+        formattedValue: fmtNum(sor),
+        unit: 'm³/m²·day',
+        outputSymbolTex: '\\text{SOR}',
+        outputLabelFa: 'نرخ بارگذاری سطحی (SOR)',
+        outputLabelEn: 'Surface Overflow Rate',
+        interpretationFa: `زمان ماند هیدرولیکی $t_d = ${tdHr.toFixed(2)}\\,\\text{hr}$ — ${ok ? 'در محدوده استاندارد حوض ته‌نشینی تصفیه‌خانه (20–45 m/day).' : sor > 45 ? 'بیش از حد مجاز؛ ریسک فرار لخته‌ها به سرریز خروجی!' : 'بسیار محافظه‌کارانه (ابعاد حوضچه بزرگ‌تر از نیاز معمول).'}`,
+        interpretationEn: `Hydraulic detention time $t_d = ${tdHr.toFixed(2)}\\,\\text{hr}$ (${ok ? 'within standard 20–45 m/day clarifier range' : sor > 45 ? 'high overflow rate — risk of floc carryover' : 'conservative sizing'}).`,
+      };
+    },
+  },
+  eq_camp_gradient_g: {
+    id: 'eq_camp_gradient_g',
+    mode: 'canonical',
+    titleFa: 'محاسبه گرادیان سرعت کمپ–استاین (G) و عدد Gτ در انعقاد/لخته‌سازی',
+    titleEn: 'Camp–Stein Velocity Gradient G & Camp Number Gτ Calculator',
+    equationTex: 'G = \\sqrt{\\frac{P}{\\mu V}}, \\quad G\\tau = G \\cdot t',
+    inputs: [
+      { key: 'P', symbolTex: 'P', labelFa: 'توان منتقل‌شده به آب', labelEn: 'Water Power P', unit: 'W', defaultValue: 1800, min: 10, step: 100, positiveOnly: true },
+      { key: 'V', symbolTex: 'V', labelFa: 'حجم حوضچه اختلاط/لخته‌سازی', labelEn: 'Basin Volume V', unit: 'm³', defaultValue: 600, min: 0.5, step: 25, positiveOnly: true },
+      { key: 'tMin', symbolTex: '\\tau', labelFa: 'زمان ماند (دقیقه)', labelEn: 'Detention Time (min)', unit: 'min', defaultValue: 30, min: 0.2, step: 2, positiveOnly: true },
+      { key: 'mu', symbolTex: '\\mu', labelFa: 'ویسکوزیته دینامیکی (20°C≈0.001)', labelEn: 'Dynamic Viscosity μ', unit: 'Pa·s', defaultValue: 0.001, min: 0.0004, max: 0.002, step: 0.0001, positiveOnly: true },
+    ],
+    evaluate: ({ P, V, tMin, mu }) => {
+      if (P <= 0 || V <= 0 || tMin <= 0 || mu <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 's⁻¹', outputSymbolTex: 'G', outputLabelFa: 'گرادیان سرعت کمپ', outputLabelEn: 'Velocity Gradient G', errorFa: 'همه ورودی‌های اختلاط باید مثبت باشند.', errorEn: 'All mixing parameters must be positive.' };
+      }
+      const G = Math.sqrt(P / (mu * V));
+      const Gtau = G * tMin * 60;
+      const regimeFa = G > 500 ? 'ناحیه اختلاط سریع انعقاد (Rapid Mix)' : G >= 15 && G <= 80 ? 'ناحیه استاندارد لخته‌سازی (Flocculation)' : 'شدت اختلاط خارج از بازه متعارف انعقاد/لخته‌سازی';
+      const regimeEn = G > 500 ? 'Rapid-mix coagulation regime' : G >= 15 && G <= 80 ? 'Standard flocculation regime' : 'Outside typical rapid-mix/flocculation range';
+      return {
+        valid: true,
+        value: G,
+        formattedValue: fmtNum(G),
+        unit: 's⁻¹',
+        outputSymbolTex: 'G',
+        outputLabelFa: 'گرادیان سرعت (G)',
+        outputLabelEn: 'Velocity Gradient G',
+        interpretationFa: `عدد کمپ $G\\tau = ${Math.round(Gtau).toLocaleString('en-US')}$ — ${regimeFa}.`,
+        interpretationEn: `Camp number $G\\tau = ${Math.round(Gtau).toLocaleString('en-US')}$ — ${regimeEn}.`,
+      };
+    },
+  },
+  eq_streeter_phelps_do_sag: {
+    id: 'eq_streeter_phelps_do_sag',
+    mode: 'canonical',
+    titleFa: 'محاسبه کمبود بحرانی اکسیژن رودخانه (استریتر–فلپس)',
+    titleEn: 'Streeter–Phelps Critical DO Deficit Quick Calculator',
+    equationTex: 'D(t) = \\frac{k_d L_0}{k_r - k_d}(e^{-k_d t} - e^{-k_r t}) + D_0 e^{-k_r t}',
+    inputs: [
+      { key: 'L0', symbolTex: 'L_0', labelFa: 'BOD نهایی مخلوط اولیه', labelEn: 'Initial Ultimate BOD L_0', unit: 'mg/L', defaultValue: 25, min: 1, step: 2, positiveOnly: true },
+      { key: 'D0', symbolTex: 'D_0', labelFa: 'کمبود اکسیژن اولیه', labelEn: 'Initial DO Deficit D_0', unit: 'mg/L', defaultValue: 1.5, min: 0, max: 10, step: 0.5 },
+      { key: 'kd', symbolTex: 'k_d', labelFa: 'ثابت مصرف اکسیژن', labelEn: 'Deoxygenation Rate k_d', unit: 'day⁻¹', defaultValue: 0.25, min: 0.05, max: 2, step: 0.05, positiveOnly: true },
+      { key: 'kr', symbolTex: 'k_r', labelFa: 'ثابت هوادهی مجدد', labelEn: 'Reaeration Rate k_r', unit: 'day⁻¹', defaultValue: 0.55, min: 0.05, max: 5, step: 0.05, positiveOnly: true },
+    ],
+    evaluate: ({ L0, D0, kd, kr }) => {
+      if (L0 <= 0 || D0 < 0 || kd <= 0 || kr <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'mg/L', outputSymbolTex: 'D_c', outputLabelFa: 'بیشینه کمبود اکسیژن', outputLabelEn: 'Critical DO Deficit D_c', errorFa: 'ضرایب سینتیکی و L_0 باید مثبت باشند.', errorEn: 'Kinetic rates and L_0 must be positive.' };
+      }
+      let tc: number;
+      let Dc: number;
+      if (Math.abs(kr - kd) < 1e-6) {
+        tc = Math.max(0, (1 / kd) - D0 / (kd * L0));
+        Dc = (kd * L0 * tc + D0) * Math.exp(-kd * tc);
+      } else {
+        const inner = (kr / kd) * (1 - (D0 * (kr - kd)) / (kd * L0));
+        tc = inner > 1 ? Math.log(inner) / (kr - kd) : 0;
+        Dc = ((kd * L0) / (kr - kd)) * (Math.exp(-kd * tc) - Math.exp(-kr * tc)) + D0 * Math.exp(-kr * tc);
+      }
+      const DOmin = Math.max(0, 9.0 - Dc);
+      return {
+        valid: true,
+        value: Dc,
+        formattedValue: fmtNum(Dc),
+        unit: 'mg/L',
+        outputSymbolTex: 'D_c',
+        outputLabelFa: 'بیشینه کمبود اکسیژن (D_c)',
+        outputLabelEn: 'Critical DO Deficit D_c',
+        interpretationFa: `زمان بحرانی $t_c = ${tc.toFixed(2)}\\,\\text{day}$ و با فرض $DO_{\\text{sat}} = 9\\,\\text{mg/L}$ کمینه اکسیژن $DO_{\\min} \\approx ${DOmin.toFixed(2)}\\,\\text{mg/L}$ (${DOmin >= 4 ? 'ایمن برای آبزیان ≥4 mg/L' : 'هشدار هیپوکسی (<4 mg/L)!'}).`,
+        interpretationEn: `Critical time $t_c = ${tc.toFixed(2)}\\,\\text{day}$; assuming $DO_{\\text{sat}}=9\\,\\text{mg/L}$, $DO_{\\min} \\approx ${DOmin.toFixed(2)}\\,\\text{mg/L}$.`,
+      };
+    },
+  },
+  eq_wetland_kadlec_peclet: {
+    id: 'eq_wetland_kadlec_peclet',
+    mode: 'canonical',
+    titleFa: 'محاسبه مساحت تالاب مصنوعی تصفیه فاضلاب (مدل k–C*)',
+    titleEn: 'Constructed Wetland Area Quick Calculator (First-Order Model)',
+    equationTex: 'A_w = \\frac{Q}{k_A} \\ln\\left(\\frac{C_{\\text{in}}}{C_{\\text{out}}}\\right)',
+    inputs: [
+      { key: 'Q', symbolTex: 'Q', labelFa: 'دبی فاضلاب ورودی', labelEn: 'Inflow Q', unit: 'm³/day', defaultValue: 200, min: 1, step: 20, positiveOnly: true },
+      { key: 'kA', symbolTex: 'k_A', labelFa: 'ثابت نرخ سطحی حذف', labelEn: 'Areal Rate Constant k_A', unit: 'm/day', defaultValue: 0.12, min: 0.01, step: 0.02, positiveOnly: true },
+      { key: 'Cin', symbolTex: 'C_{\\text{in}}', labelFa: 'غلظت آلاینده ورودی', labelEn: 'Influent C_{in}', unit: 'mg/L', defaultValue: 160, min: 5, step: 10, positiveOnly: true },
+      { key: 'Cout', symbolTex: 'C_{\\text{out}}', labelFa: 'غلظت مجاز خروجی', labelEn: 'Target Effluent C_{out}', unit: 'mg/L', defaultValue: 25, min: 1, step: 5, positiveOnly: true },
+    ],
+    evaluate: ({ Q, kA, Cin, Cout }) => {
+      if (Q <= 0 || kA <= 0 || Cin <= Cout || Cout <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm²', outputSymbolTex: 'A_w', outputLabelFa: 'مساحت تالاب مصنوعی', outputLabelEn: 'Wetland Area A_w', errorFa: 'ورودی‌ها باید مثبت و C_{in} > C_{out} باشد.', errorEn: 'Inputs must be positive with C_{in} > C_{out}.' };
+      }
+      const Aw = (Q / kA) * Math.log(Cin / Cout);
+      const eff = ((Cin - Cout) / Cin) * 100;
+      return {
+        valid: true,
+        value: Aw,
+        formattedValue: fmtNum(Aw),
+        unit: 'm²',
+        outputSymbolTex: 'A_w',
+        outputLabelFa: 'مساحت سطحی تالاب (A_w)',
+        outputLabelEn: 'Constructed Wetland Area A_w',
+        interpretationFa: `معادل ${(Aw / 10000).toFixed(2)} هکتار با راندمان حذف ${eff.toFixed(1)}% و بارگذاری هیدرولیکی ${(Q / Aw * 100).toFixed(1)} cm/day.`,
+        interpretationEn: `Equivalent to ${(Aw / 10000).toFixed(2)} ha achieving ${eff.toFixed(1)}% removal.`,
+      };
+    },
+  },
+  eq_courant_cfl: {
+    id: 'eq_courant_cfl',
+    mode: 'canonical',
+    titleFa: 'کنترل شرط پایداری عددی کورانت (CFL) در HEC-RAS / SWMM',
+    titleEn: 'Courant–Friedrichs–Lewy (CFL) Stability Quick Calculator',
+    equationTex: 'C_r = \\frac{(|V| + \\sqrt{g y})\\,\\Delta t}{\\Delta x} \\le 1',
+    inputs: [
+      { key: 'V', symbolTex: 'V', labelFa: 'سرعت متوسط جریان', labelEn: 'Flow Velocity V', unit: 'm/s', defaultValue: 2.2, min: 0, step: 0.2 },
+      { key: 'y', symbolTex: 'y', labelFa: 'عمق جریان', labelEn: 'Flow Depth y', unit: 'm', defaultValue: 2.5, min: 0.05, step: 0.25, positiveOnly: true },
+      { key: 'dt', symbolTex: '\\Delta t', labelFa: 'گام زمانی مدل', labelEn: 'Time Step Δt', unit: 's', defaultValue: 10, min: 0.5, step: 1, positiveOnly: true },
+      { key: 'dx', symbolTex: '\\Delta x', labelFa: 'فاصله مکانی سلول/مقطع', labelEn: 'Grid Spacing Δx', unit: 'm', defaultValue: 80, min: 1, step: 5, positiveOnly: true },
+    ],
+    evaluate: ({ V, y, dt, dx }) => {
+      if (y <= 0 || dt <= 0 || dx <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: '—', outputSymbolTex: 'C_r', outputLabelFa: 'عدد کورانت (CFL)', outputLabelEn: 'Courant Number C_r', errorFa: 'عمق و گام‌های زمانی/مکانی باید مثبت باشند.', errorEn: 'Depth y, Δt, and Δx must be positive.' };
+      }
+      const cWave = Math.sqrt(9.81 * y);
+      const Cr = ((Math.abs(V) + cWave) * dt) / dx;
+      const dtMax = dx / (Math.abs(V) + cWave);
+      return {
+        valid: true,
+        value: Cr,
+        formattedValue: fmtNum(Cr),
+        unit: 'بی‌بعد',
+        outputSymbolTex: 'C_r',
+        outputLabelFa: 'عدد کورانت (C_r)',
+        outputLabelEn: 'Courant Number C_r',
+        interpretationFa: Cr <= 1 ? `پایدار عددی ($C_r \\le 1$) — سرعت موج گرانشی $\\sqrt{gy} = ${cWave.toFixed(2)}\\,\\text{m/s}$ و بیشینه گام مجاز $\\Delta t_{\\max} = ${dtMax.toFixed(1)}\\,\\text{s}$.` : `ناپایدار در روش صریح ($C_r > 1$)! گام زمانی را به کمتر از ${dtMax.toFixed(1)} ثانیه کاهش دهید.`,
+        interpretationEn: Cr <= 1 ? `Numerically stable ($C_r \\le 1$); max stable $\\Delta t = ${dtMax.toFixed(1)}\\,\\text{s}$.` : `Exceeds CFL limit ($C_r > 1$); reduce $\\Delta t$ below ${dtMax.toFixed(1)} s.`,
+      };
+    },
+  },
+  eq_fluid_viscosity_capillarity: {
+    id: 'eq_fluid_viscosity_capillarity',
+    mode: 'canonical',
+    titleFa: 'محاسبه صعود موئینگی آب در لوله پیزومتر (h_c)',
+    titleEn: 'Capillary Rise Quick Calculator (h_c = 4σ cosθ / γD)',
+    equationTex: 'h_c = \\frac{4\\,\\sigma\\,\\cos\\theta}{\\gamma\\,D}',
+    inputs: [
+      { key: 'Dmm', symbolTex: 'D', labelFa: 'قطر داخلی لوله پیزومتر', labelEn: 'Tube Diameter D', unit: 'mm', defaultValue: 4, min: 0.2, max: 50, step: 0.5, positiveOnly: true },
+      { key: 'sigma', symbolTex: '\\sigma', labelFa: 'کشش سطحی آب (20°C = 0.0728)', labelEn: 'Surface Tension σ', unit: 'N/m', defaultValue: 0.0728, min: 0.01, max: 0.5, step: 0.005, positiveOnly: true },
+      { key: 'thetaDeg', symbolTex: '\\theta', labelFa: 'زاویه تماس (آب–شیشه تمیز ≈ 0°)', labelEn: 'Contact Angle θ', unit: '°', defaultValue: 0, min: 0, max: 180, step: 5 },
+      { key: 'gamma', symbolTex: '\\gamma', labelFa: 'وزن مخصوص سیال', labelEn: 'Specific Weight γ', unit: 'kN/m³', defaultValue: 9.789, min: 5, max: 140, step: 0.1, positiveOnly: true },
+    ],
+    evaluate: ({ Dmm, sigma, thetaDeg, gamma }) => {
+      if (Dmm <= 0 || sigma <= 0 || gamma <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'mm', outputSymbolTex: 'h_c', outputLabelFa: 'صعود موئینگی', outputLabelEn: 'Capillary Rise h_c', errorFa: 'قطر، کشش سطحی و وزن مخصوص باید مثبت باشند.', errorEn: 'D, σ, and γ must be positive.' };
+      }
+      const hcM = (4 * sigma * Math.cos((thetaDeg * Math.PI) / 180)) / (gamma * 1000 * (Dmm / 1000));
+      const hcMm = hcM * 1000;
+      return {
+        valid: true,
+        value: hcMm,
+        formattedValue: fmtNum(hcMm),
+        unit: 'mm',
+        outputSymbolTex: 'h_c',
+        outputLabelFa: 'ارتفاع صعود موئینگی (h_c)',
+        outputLabelEn: 'Capillary Rise h_c',
+        interpretationFa: Math.abs(hcMm) > 2.5 ? `خطای موئینگی قابل‌توجه (${hcMm.toFixed(2)} mm)! برای حذف خطای قرائت پیزومتر، قطر لوله را به $D \\ge 12\\,\\text{mm}$ افزایش دهید.` : `خطای موئینگی ناچیز (${hcMm.toFixed(2)} mm) — مناسب برای قرائت دقیق پیزومتر.`,
+        interpretationEn: Math.abs(hcMm) > 2.5 ? `Significant capillary bias (${hcMm.toFixed(2)} mm); use piezometer $D \\ge 12\\,\\text{mm}$.` : `Negligible capillary error (${hcMm.toFixed(2)} mm) for accurate piezometer readings.`,
+      };
+    },
+  },
+  eq_hydrostatic_gate_force: {
+    id: 'eq_hydrostatic_gate_force',
+    mode: 'canonical',
+    titleFa: 'محاسبه نیروی هیدرواستاتیک و مرکز فشار دریچه مستطیلی مستغرق',
+    titleEn: 'Submerged Rectangular Gate Force (F_R) & Center of Pressure (y_p)',
+    equationTex: 'F_R = \\gamma\\,\\bar{h}\\,A, \\quad y_p = \\bar{y} + \\frac{I_{xc}}{\\bar{y}\\,A}',
+    inputs: [
+      { key: 'b', symbolTex: 'b', labelFa: 'عرض دریچه', labelEn: 'Gate Width b', unit: 'm', defaultValue: 2.5, min: 0.2, step: 0.25, positiveOnly: true },
+      { key: 'L', symbolTex: 'L', labelFa: 'طول مایل دریچه', labelEn: 'Gate Length L', unit: 'm', defaultValue: 3.0, min: 0.2, step: 0.25, positiveOnly: true },
+      { key: 'hTop', symbolTex: 'h_1', labelFa: 'عمق لبه بالایی تا سطح آب', labelEn: 'Top Edge Depth h_1', unit: 'm', defaultValue: 1.5, min: 0, step: 0.25 },
+      { key: 'thetaDeg', symbolTex: '\\theta', labelFa: 'زاویه شیب دریچه نسبت به افق', labelEn: 'Gate Inclination θ', unit: '°', defaultValue: 60, min: 10, max: 90, step: 5 },
+    ],
+    evaluate: ({ b, L, hTop, thetaDeg }) => {
+      if (b <= 0 || L <= 0 || hTop < 0 || thetaDeg <= 0 || thetaDeg > 90) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'kN', outputSymbolTex: 'F_R', outputLabelFa: 'نیروی کل دریچه', outputLabelEn: 'Resultant Gate Force F_R', errorFa: 'ابعاد باید مثبت و زاویه بین 10° تا 90° باشد.', errorEn: 'Dimensions must be positive and 10° ≤ θ ≤ 90°.' };
+      }
+      const sinT = Math.sin((thetaDeg * Math.PI) / 180);
+      const hBar = hTop + 0.5 * L * sinT;
+      const yBar = hBar / sinT;
+      const A = b * L;
+      const Ixc = (b * L ** 3) / 12;
+      const FR = 9.81 * hBar * A;
+      const yp = yBar + Ixc / (yBar * A);
+      const ecc = yp - yBar;
+      return {
+        valid: true,
+        value: FR,
+        formattedValue: fmtNum(FR),
+        unit: 'kN',
+        outputSymbolTex: 'F_R',
+        outputLabelFa: 'نیروی برآیند هیدرواستاتیک (F_R)',
+        outputLabelEn: 'Hydrostatic Resultant Force F_R',
+        interpretationFa: `عمق مرکز سطح $\\bar{h} = ${hBar.toFixed(2)}\\,\\text{m}$، فاصله مایل مرکز فشار $y_p = ${yp.toFixed(3)}\\,\\text{m}$ (خروج از مرکز $e = ${(ecc * 100).toFixed(1)}\\,\\text{cm}$ زیر مرکز سطح).`,
+        interpretationEn: `Centroid depth $\\bar{h} = ${hBar.toFixed(2)}\\,\\text{m}$, center of pressure $y_p = ${yp.toFixed(3)}\\,\\text{m}$ (${(ecc * 100).toFixed(1)} cm below centroid).`,
+      };
+    },
+  },
+  eq_fluid_metacentric_gm: {
+    id: 'eq_fluid_metacentric_gm',
+    mode: 'canonical',
+    titleFa: 'کنترل پایداری دورانی کیسون شناور (ارتفاع متاسنتریک GM)',
+    titleEn: 'Floating Rectangular Caisson Metacentric Stability (GM) Calculator',
+    equationTex: 'BM = \\frac{B^2}{12\\,d}, \\quad GM = BM - (KG - KB)',
+    inputs: [
+      { key: 'B', symbolTex: 'B', labelFa: 'عرض کیسون (بُعد غلتش)', labelEn: 'Caisson Width B', unit: 'm', defaultValue: 8.0, min: 1, step: 0.5, positiveOnly: true },
+      { key: 'd', symbolTex: 'd', labelFa: 'آبخور مستغرق کیسون', labelEn: 'Submerged Draft d', unit: 'm', defaultValue: 3.2, min: 0.3, step: 0.2, positiveOnly: true },
+      { key: 'KG', symbolTex: 'KG', labelFa: 'ارتفاع مرکز ثقل از کف', labelEn: 'Center of Gravity KG', unit: 'm', defaultValue: 2.8, min: 0.2, step: 0.2, positiveOnly: true },
+    ],
+    evaluate: ({ B, d, KG }) => {
+      if (B <= 0 || d <= 0 || KG <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'm', outputSymbolTex: 'GM', outputLabelFa: 'ارتفاع متاسنتریک', outputLabelEn: 'Metacentric Height GM', errorFa: 'ابعاد و ارتفاع مرکز ثقل باید مثبت باشند.', errorEn: 'B, d, and KG must be positive.' };
+      }
+      const KB = d / 2;
+      const BM = (B * B) / (12 * d);
+      const BG = KG - KB;
+      const GM = BM - BG;
+      return {
+        valid: true,
+        value: GM,
+        formattedValue: fmtNum(GM),
+        unit: 'm',
+        outputSymbolTex: 'GM',
+        outputLabelFa: 'ارتفاع متاسنتریک (GM)',
+        outputLabelEn: 'Metacentric Height GM',
+        interpretationFa: GM > 0 ? `پایدار ($GM > 0$) — $KB = ${KB.toFixed(2)}\\,\\text{m}$، $BM = ${BM.toFixed(3)}\\,\\text{m}$ و $BG = ${BG.toFixed(2)}\\,\\text{m}$.` : `ناپایدار و در آستانه واژگونی ($GM \\le 0$)! عرض کیسون را افزایش دهید یا با بالاست‌ریزی $KG$ را پایین بیاورید.`,
+        interpretationEn: GM > 0 ? `Stable ($GM > 0$): $KB = ${KB.toFixed(2)}\\,\\text{m}$, $BM = ${BM.toFixed(3)}\\,\\text{m}$, $BG = ${BG.toFixed(2)}\\,\\text{m}$.` : `Unstable ($GM \\le 0$): capsizing risk! Widen beam B or lower KG with ballast.`,
+      };
+    },
+  },
+  eq_fluid_venturi_meter: {
+    id: 'eq_fluid_venturi_meter',
+    mode: 'canonical',
+    titleFa: 'محاسبه دبی واقعی و سرعت گلوگاه دبی‌سنج ونتوری (Venturi)',
+    titleEn: 'Venturi Meter Discharge (Q) & Throat Velocity Calculator',
+    equationTex: 'Q = C_d\\,A_2\\sqrt{\\frac{2\\,\\Delta p}{\\rho\\,(1 - \\beta^4)}}',
+    inputs: [
+      { key: 'D1mm', symbolTex: 'D_1', labelFa: 'قطر لوله اصلی', labelEn: 'Pipe Diameter D_1', unit: 'mm', defaultValue: 200, min: 25, step: 10, positiveOnly: true },
+      { key: 'D2mm', symbolTex: 'D_2', labelFa: 'قطر گلوگاه ونتوری', labelEn: 'Throat Diameter D_2', unit: 'mm', defaultValue: 100, min: 15, step: 5, positiveOnly: true },
+      { key: 'dpKpa', symbolTex: '\\Delta p', labelFa: 'افت فشار بین ورودی و گلوگاه', labelEn: 'Pressure Drop Δp', unit: 'kPa', defaultValue: 45, min: 0.5, step: 5, positiveOnly: true },
+      { key: 'Cd', symbolTex: 'C_d', labelFa: 'ضریب دبی ونتوری (معمولاً 0.98)', labelEn: 'Discharge Coeff. C_d', unit: '—', defaultValue: 0.98, min: 0.5, max: 1.0, step: 0.01, positiveOnly: true },
+    ],
+    evaluate: ({ D1mm, D2mm, dpKpa, Cd }) => {
+      if (D1mm <= D2mm || D2mm <= 0 || dpKpa <= 0 || Cd <= 0 || Cd > 1) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'L/s', outputSymbolTex: 'Q', outputLabelFa: 'دبی واقعی ونتوری', outputLabelEn: 'Venturi Discharge Q', errorFa: 'باید D_1 > D_2 > 0، افت فشار مثبت و 0 < C_d ≤ 1 باشد.', errorEn: 'Require D_1 > D_2 > 0, Δp > 0, and 0 < C_d ≤ 1.' };
+      }
+      const beta = D2mm / D1mm;
+      const A2 = (Math.PI * (D2mm / 1000) ** 2) / 4;
+      const rho = 998.2;
+      const Q = Cd * A2 * Math.sqrt((2 * dpKpa * 1000) / (rho * (1 - beta ** 4)));
+      const V2 = Q / A2;
+      return {
+        valid: true,
+        value: Q * 1000,
+        formattedValue: fmtNum(Q * 1000),
+        unit: 'L/s',
+        outputSymbolTex: 'Q',
+        outputLabelFa: 'دبی عبوری (Q)',
+        outputLabelEn: 'Venturi Flow Rate Q',
+        interpretationFa: `معادل $Q = ${Q.toFixed(4)}\\,\\text{m}^3/\\text{s}$ با نسبت قطر $\\beta = ${beta.toFixed(2)}$ و سرعت گلوگاه $V_2 = ${V2.toFixed(2)}\\,\\text{m/s}$.`,
+        interpretationEn: `Equals $Q = ${Q.toFixed(4)}\\,\\text{m}^3/\\text{s}$ with $\\beta = ${beta.toFixed(2)}$ and throat speed $V_2 = ${V2.toFixed(2)}\\,\\text{m/s}$.`,
+      };
+    },
+  },
+  eq_fluid_cv_momentum: {
+    id: 'eq_fluid_cv_momentum',
+    mode: 'canonical',
+    titleFa: 'محاسبه نیروی بلوک مهار زانویی افقی لوله (مومنتوم حجم کنترل)',
+    titleEn: 'Horizontal Pipe-Bend Thrust Block Force Calculator',
+    equationTex: 'F_{\\text{block}} = 2\\,(p_g A + \\beta\\,\\rho\\,Q\\,V)\\,\\sin(\\theta / 2)',
+    inputs: [
+      { key: 'Dmm', symbolTex: 'D', labelFa: 'قطر داخلی لوله', labelEn: 'Pipe Diameter D', unit: 'mm', defaultValue: 500, min: 50, step: 50, positiveOnly: true },
+      { key: 'Q', symbolTex: 'Q', labelFa: 'دبی عبوری', labelEn: 'Discharge Q', unit: 'm³/s', defaultValue: 0.45, min: 0.01, step: 0.05, positiveOnly: true },
+      { key: 'pKpa', symbolTex: 'p_g', labelFa: 'فشار نسبی خط لوله', labelEn: 'Gauge Pressure p_g', unit: 'kPa', defaultValue: 400, min: 0, step: 25 },
+      { key: 'thetaDeg', symbolTex: '\\theta', labelFa: 'زاویه انحراف زانویی', labelEn: 'Bend Deflection Angle θ', unit: '°', defaultValue: 90, min: 10, max: 180, step: 15 },
+    ],
+    evaluate: ({ Dmm, Q, pKpa, thetaDeg }) => {
+      if (Dmm <= 0 || Q <= 0 || pKpa < 0 || thetaDeg <= 0 || thetaDeg > 180) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'kN', outputSymbolTex: 'F_{\\text{block}}', outputLabelFa: 'نیروی بلوک مهار', outputLabelEn: 'Thrust Block Force F_block', errorFa: 'قطر و دبی باید مثبت و زاویه بین 10° تا 180° باشد.', errorEn: 'D and Q must be positive with 10° ≤ θ ≤ 180°.' };
+      }
+      const A = (Math.PI * (Dmm / 1000) ** 2) / 4;
+      const V = Q / A;
+      const Fp = pKpa * A; // kN
+      const Fm = (1.02 * 998.2 * Q * V) / 1000; // kN
+      const Fblock = 2 * (Fp + Fm) * Math.sin(((thetaDeg / 2) * Math.PI) / 180);
+      const pShare = ((Fp / (Fp + Fm)) * 100).toFixed(1);
+      return {
+        valid: true,
+        value: Fblock,
+        formattedValue: fmtNum(Fblock),
+        unit: 'kN',
+        outputSymbolTex: 'F_{\\text{block}}',
+        outputLabelFa: 'برآیند نیروی وارد بر بلوک مهار (F_block)',
+        outputLabelEn: 'Resultant Thrust Block Force F_block',
+        interpretationFa: `سهم فشار استاتیکی (${pShare}%) بسیار غالب‌تر از سهم مومنتوم دینامیکی (${Fm.toFixed(2)} kN) است — سرعت خط $V = ${V.toFixed(2)}\\,\\text{m/s}$.`,
+        interpretationEn: `Static pressure accounts for ${pShare}% of thrust vs. ${Fm.toFixed(2)} kN momentum flux at $V = ${V.toFixed(2)}\\,\\text{m/s}$.`,
+      };
+    },
+  },
+  eq_fluid_navier_blasius: {
+    id: 'eq_fluid_navier_blasius',
+    mode: 'canonical',
+    titleFa: 'محاسبه ضخامت لایه مرزی بلازیوس / آشفته (δ(x)) و عدد رینولدز موضعی',
+    titleEn: 'Blasius Laminar / Turbulent Boundary Layer Thickness δ(x) Calculator',
+    equationTex: '\\frac{\\delta(x)}{x} = \\frac{5.0}{\\sqrt{Re_x}} \\; (Re_x < 5\\times 10^5)',
+    inputs: [
+      { key: 'U', symbolTex: 'U_\\infty', labelFa: 'سرعت جریان آزاد آب', labelEn: 'Free-Stream Velocity U_∞', unit: 'm/s', defaultValue: 0.5, min: 0.05, step: 0.1, positiveOnly: true },
+      { key: 'x', symbolTex: 'x', labelFa: 'فاصله از لبه حمله صفحه', labelEn: 'Distance from Leading Edge x', unit: 'm', defaultValue: 0.6, min: 0.05, step: 0.1, positiveOnly: true },
+      { key: 'nuE6', symbolTex: '\\nu', labelFa: 'ویسکوزیته سینماتیکی (×10⁻⁶)', labelEn: 'Kinematic Viscosity (×10⁻⁶)', unit: 'mm²/s', defaultValue: 1.004, min: 0.25, max: 3, step: 0.1, positiveOnly: true },
+    ],
+    evaluate: ({ U, x, nuE6 }) => {
+      if (U <= 0 || x <= 0 || nuE6 <= 0) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'mm', outputSymbolTex: '\\delta', outputLabelFa: 'ضخامت لایه مرزی', outputLabelEn: 'Boundary Layer Thickness δ', errorFa: 'تمام ورودی‌ها باید مثبت باشند.', errorEn: 'All inputs must be positive.' };
+      }
+      const nu = nuE6 * 1e-6;
+      const Rex = (U * x) / nu;
+      const isLam = Rex < 5e5;
+      const deltaMm = (isLam ? (5.0 * x) / Math.sqrt(Rex) : (0.37 * x) / Math.pow(Rex, 0.2)) * 1000;
+      return {
+        valid: true,
+        value: deltaMm,
+        formattedValue: fmtNum(deltaMm),
+        unit: 'mm',
+        outputSymbolTex: '\\delta',
+        outputLabelFa: 'ضخامت لایه مرزی (δ)',
+        outputLabelEn: 'Boundary Layer Thickness δ',
+        interpretationFa: `عدد رینولدز موضعی $Re_x = ${Math.round(Rex).toLocaleString('en-US')}$ — رژیم ${isLam ? 'آرام بلازیوس ($Re_x < 5\\times 10^5$)' : 'آشفته ($\\delta \\approx 0.37 x / Re_x^{1/5}$)'}.`,
+        interpretationEn: `Local $Re_x = ${Math.round(Rex).toLocaleString('en-US')}$ — ${isLam ? 'Laminar Blasius regime' : 'Turbulent 1/7th-power boundary layer'}.`,
+      };
+    },
+  },
+  eq_fluid_drag_similitude: {
+    id: 'eq_fluid_drag_similitude',
+    mode: 'canonical',
+    titleFa: 'محاسبه نیروی درگ پایه پل (F_D) و مقیاس دبی مدل فرود (Q_m)',
+    titleEn: 'Bridge Pier Drag Force (F_D) & Froude 1:L_r Model Discharge Calculator',
+    equationTex: 'F_D = \\frac{1}{2}\\,C_D\\,\\rho\\,V^2\\,A, \\quad Q_m = \\frac{Q_p}{L_r^{5/2}}',
+    inputs: [
+      { key: 'CD', symbolTex: 'C_D', labelFa: 'ضریب درگ (دایره 1.2 / مربع 2.05)', labelEn: 'Drag Coefficient C_D', unit: '—', defaultValue: 1.2, min: 0.1, max: 2.5, step: 0.1, positiveOnly: true },
+      { key: 'V', symbolTex: 'V', labelFa: 'سرعت سیلاب برخوردی', labelEn: 'Approach Flow Velocity V', unit: 'm/s', defaultValue: 3.5, min: 0.2, step: 0.25, positiveOnly: true },
+      { key: 'A', symbolTex: 'A', labelFa: 'سطح تصویرشده مستغرق پایه (D×y)', labelEn: 'Submerged Frontal Area A', unit: 'm²', defaultValue: 7.2, min: 0.1, step: 0.5, positiveOnly: true },
+      { key: 'Lr', symbolTex: 'L_r', labelFa: 'مقیاس مدل آزمایشگاهی فرود (1:L_r)', labelEn: 'Froude Model Scale L_r', unit: '—', defaultValue: 25, min: 1, step: 5, positiveOnly: true },
+    ],
+    evaluate: ({ CD, V, A, Lr }) => {
+      if (CD <= 0 || V <= 0 || A <= 0 || Lr < 1) {
+        return { valid: false, value: null, formattedValue: '—', unit: 'kN', outputSymbolTex: 'F_D', outputLabelFa: 'نیروی درگ پایه پل', outputLabelEn: 'Pier Drag Force F_D', errorFa: 'ورودی‌ها باید مثبت و مقیاس L_r ≥ 1 باشد.', errorEn: 'Inputs must be positive with L_r ≥ 1.' };
+      }
+      const FDkN = (0.5 * CD * 998.2 * V * V * A) / 1000;
+      const Fratio = Lr ** 3;
+      const Qratio = Math.pow(Lr, 2.5);
+      return {
+        valid: true,
+        value: FDkN,
+        formattedValue: fmtNum(FDkN),
+        unit: 'kN',
+        outputSymbolTex: 'F_D',
+        outputLabelFa: 'نیروی هیدرودینامیکی درگ (F_D)',
+        outputLabelEn: 'Hydrodynamic Drag Force F_D',
+        interpretationFa: `در مدل فیزیکی فرود 1:${Lr}، نسبت مقیاس دبی $Q_r = ${Math.round(Qratio).toLocaleString('en-US')}$ و نیروی متناظر مدل برابر ${(FDkN * 1000 / Fratio).toFixed(2)} N است.`,
+        interpretationEn: `In a 1:${Lr} Froude model, discharge ratio $Q_r = ${Math.round(Qratio).toLocaleString('en-US')}$ and scaled model force is ${(FDkN * 1000 / Fratio).toFixed(2)} N.`,
+      };
+    },
+  },
 };
 
 // -----------------------------------------------------------------------------

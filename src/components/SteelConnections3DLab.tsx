@@ -1099,7 +1099,7 @@ export default function SteelConnections3DLab({
                           onClick={() => engineRef.current?.setStep(idx)}
                           title={`${idx + 1}. ${isEn ? s.titleEn : s.titleFa}`}
                           aria-label={`${idx + 1}. ${isEn ? s.titleEn : s.titleFa}`}
-                          className={`h-2 rounded-full transition-all cursor-pointer ${
+                          className={`h-2 rounded-full transition-[width,background-color] cursor-pointer ${
                             idx === snap.currentStep
                               ? 'w-5 bg-[#007AFF]'
                               : idx < snap.currentStep

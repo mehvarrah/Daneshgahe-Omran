@@ -34,6 +34,7 @@ const HighwayVisualStudio = lazy(() =>
 );
 import type { LangMode } from './ChapterSandbox';
 import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
+import type { FluidWorkbenchTabId } from '../data/fluids_course/types';
 import { getBidirectionalLinksForLesson } from '../data/chopra_tracking_matrix';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import {
@@ -215,6 +216,12 @@ const SeismicDiagram = lazy(() =>
 const WaterEnvDiagram = lazy(() =>
   import('./WaterEnvDiagram').then((m) => ({ default: m.WaterEnvDiagram }))
 );
+const FluidMechanicsStudio = lazy(() =>
+  import('./FluidMechanicsStudio').then((m) => ({ default: m.FluidMechanicsStudio }))
+);
+const FluidMechanicsCourseHub = lazy(() =>
+  import('./FluidMechanicsCourseHub').then((m) => ({ default: m.FluidMechanicsCourseHub }))
+);
 const SurveyingDiagram = lazy(() =>
   import('./SurveyingDiagram').then((m) => ({ default: m.SurveyingDiagram }))
 );
@@ -366,6 +373,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const [lightboxFigure, setLightboxFigure] = useState<LessonVisualFigure | null>(null);
   const [flashcardIdx, setFlashcardIdx] = useState<number>(0);
   const [flashcardFlipped, setFlashcardFlipped] = useState<boolean>(false);
+  const [fluidStudioTab, setFluidStudioTab] = useState<FluidWorkbenchTabId | undefined>(undefined);
+  const [fluidStudioTick, setFluidStudioTick] = useState<number>(0);
 
   useEffect(() => {
     writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId);
@@ -817,6 +826,92 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
           <ChopraCh08AudioPlayer isFa={langMode !== 'en'} />
         </Suspense>
+      )}
+
+      {/* Integrated 14-Chapter Fluid Mechanics Course Shell + 7-Tab Live SI Workbench for CE-801 (f8_fluids) */}
+      {lesson.subtopicId === 'f8_fluids' && (
+        <div className="space-y-6">
+          <Suspense fallback={<div className="h-80 rounded-2xl bg-slate-100 dark:bg-slate-800/60 animate-pulse" />}>
+            <FluidMechanicsCourseHub
+              langMode={langMode}
+              embeddedInLesson
+              onOpenLesson={
+                onNavigateCrossFacultyLesson
+                  ? (lessonId) => onNavigateCrossFacultyLesson('fac08', lessonId)
+                  : undefined
+              }
+              onOpenCrossFacultyLesson={
+                onNavigateCrossFacultyLesson
+                  ? (fid, lid) => {
+                      if (lid) onNavigateCrossFacultyLesson(fid, lid);
+                    }
+                  : undefined
+              }
+              onOpenLiveWorkbench={(tab) => {
+                if (tab) {
+                  setFluidStudioTab(tab);
+                  setFluidStudioTick((n) => n + 1);
+                }
+                document
+                  .getElementById('fluid-mechanics-studio')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            />
+          </Suspense>
+          <div className="scroll-mt-24">
+            <Suspense fallback={<div className="h-96 rounded-2xl bg-slate-100 dark:bg-slate-800/60 animate-pulse" />}>
+              <FluidMechanicsStudio
+                langMode={langMode}
+                requestedTab={fluidStudioTab}
+                requestedTabTick={fluidStudioTick}
+              />
+            </Suspense>
+          </div>
+        </div>
+      )}
+
+      {/* Sleek Fluid Mechanics Chapter Navigation Strip for published FM-01..FM-04 chapters */}
+      {lesson.subtopicId.startsWith('fm_ch') && onNavigateCrossFacultyLesson && (
+        <nav
+          aria-label={t('ناوبری فصول منتشرشده مکانیک سیالات', 'Fluid Mechanics Published Chapters Navigation')}
+          className="rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3.5 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'fm_ch01', code: 'FM-01', fa: 'فصل ۱: مبانی و SI', en: 'Ch. 1: Fundamentals' },
+              { id: 'fm_ch02', code: 'FM-02', fa: 'فصل ۲: خواص سیالات', en: 'Ch. 2: Properties' },
+              { id: 'fm_ch03', code: 'FM-03', fa: 'فصل ۳: استاتیک سیالات', en: 'Ch. 3: Statics' },
+              { id: 'fm_ch04', code: 'FM-04', fa: 'فصل ۴: سینماتیک', en: 'Ch. 4: Kinematics' },
+            ].map((item) => {
+              const active = lesson.subtopicId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigateCrossFacultyLesson('fac08', item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-[#007AFF] text-white'
+                      : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#C8D6E2] hover:bg-slate-200/80 dark:hover:bg-[#173046]'
+                  }`}
+                >
+                  <span dir="ltr" className="font-mono-tabular text-[11px] opacity-85">
+                    {item.code}
+                  </span>
+                  <span>{uiLang === 'en' ? item.en : item.fa}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateCrossFacultyLesson('fac08', 'f8_fluids')}
+            className="text-xs font-semibold text-[#007AFF] hover:underline"
+          >
+            {t('بازگشت به نقشه ۱۴ فصل و استودیوی CE-801', 'Back to 14-Chapter Course Hub (CE-801)')}
+          </button>
+        </nav>
       )}
 
       {/* Legacy lesson sections 0, 4–14 are superseded on f7_ch03 & f7_ch04 by their dedicated TextbookStudios */}

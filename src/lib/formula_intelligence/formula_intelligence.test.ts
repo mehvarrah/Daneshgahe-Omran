@@ -28,6 +28,7 @@ import {
   renderSafeStaticKatex,
   segmentProseMath,
 } from './prose_math_formatter';
+import { FAC08_GROUP_A_LESSONS } from '../../data/fac08_group_a_lessons';
 import {
   enhanceKatexPersianHtml,
   sanitizeUnicodeInLatex,
@@ -978,6 +979,165 @@ describe('Civil Engineering Chemical Formulas — Concrete, Corrosion & Water Ch
     assert.ok(Math.abs(alkRes.value! - 0.7106) < 0.01, `Unexpected Na_2O_eq = ${alkRes.value}`);
   });
 });
+
+describe('Water & Environment Faculty (fac08) — Hydraulics Formula Intelligence Full Compatibility', () => {
+  it('resolves all core Hydraulics & Water symbols in fac08 with zero cross-domain leakage', () => {
+    const cases: [string, string, string][] = [
+      ['Q = \\frac{1}{n} A R^{2/3} S_0^{1/2}', 'S_0', 'شیب'],
+      ['E = y + \\frac{V^2}{2g}', 'E', 'انرژی مخصوص'],
+      ['E = y + \\frac{V^2}{2g}', 'y', 'عمق'],
+      ['\\Delta H_{\\max} = \\frac{c \\Delta V}{g}', 'c', 'موج'],
+      ['G = \\sqrt{\\frac{P}{\\mu V}}', 'G', 'گرادیان'],
+      ['C_r = \\frac{(V + \\sqrt{g y})\\Delta t}{\\Delta x} \\le 1', 'C_r', 'کورانت'],
+      ['\\theta_* = \\frac{\\tau_0}{(G_s - 1)\\gamma d_{50}}', 'G_s', 'رسوب'],
+      ['T = K b = \\frac{Q}{2\\pi(s_1 - s_2)}\\ln\\left(\\frac{r_2}{r_1}\\right)', 'T', 'آبخوان'],
+      ['R = 1 - (1 - 1/T_R)^N', 'T_R', 'بازگشت'],
+      ['\\text{SOR} = \\frac{Q}{L \\cdot W}, \\quad t_d = \\frac{V}{Q}', 't_d', 'ماند'],
+    ];
+
+    for (const [tex, key, expectedFragment] of cases) {
+      const ast = parseFormulaAst(tex);
+      const tok = ast.uniqueSymbols.find((t) => t.canonicalKey === key || t.baseSymbol === key);
+      assert.ok(tok, `Expected token ${key} in ${tex}`);
+      const exp = resolveSymbolExplanation(tok, ast, { fullTex: tex, facultyId: 'fac08' });
+      assert.notEqual(exp.verificationStatus, 'unverified', `${key} must be verified in fac08`);
+      assert.equal(exp.primaryContext?.domain, 'hydraulics_water', `${key} leaked to ${exp.primaryContext?.domain}`);
+      assert.ok(exp.titleFa.includes(expectedFragment), `Expected "${exp.titleFa}" to include "${expectedFragment}"`);
+    }
+  });
+
+  it('recognizes and accurately evaluates canonical Hydraulics & Water Tier 1 Quick Calculators', () => {
+    // 1) Manning open-channel discharge
+    const manTex = 'Q = \\frac{1}{n} A R^{2/3} S_0^{1/2}';
+    const manCalc = resolveQuickCalculator(parseFormulaAst(manTex), 'hydraulics_water', { fullTex: manTex, facultyId: 'fac08' });
+    assert.equal(manCalc?.id, 'eq_manning_discharge');
+    const manOut = manCalc!.evaluate({ b: 3, y: 1.2, z: 1.5, n: 0.015, S0: 0.001 });
+    assert.equal(manOut.valid, true);
+    assert.ok(manOut.value! > 10 && manOut.value! < 16);
+
+    // 2) Specific energy & critical depth
+    const seTex = 'E = y + \\frac{V^2}{2g}, \\quad y_c = \\left(\\frac{q^2}{g}\\right)^{1/3}';
+    const seCalc = resolveQuickCalculator(parseFormulaAst(seTex), 'hydraulics_water', { fullTex: seTex, facultyId: 'fac08' });
+    assert.equal(seCalc?.id, 'eq_specific_energy');
+    const seOut = seCalc!.evaluate({ q: 3, y: 1.4 });
+    assert.equal(seOut.valid, true);
+    assert.ok(Math.abs(seOut.value! - (1.4 + (3 / 1.4) ** 2 / (2 * 9.81))) < 1e-4);
+
+    // 3) Hazen-Williams SI head loss
+    const hwTex = 'h_{\\text{HW}} = 10.67 \\frac{L Q^{1.852}}{C^{1.852} D^{4.87}}';
+    const hwCalc = resolveQuickCalculator(parseFormulaAst(hwTex), 'hydraulics_water', { fullTex: hwTex, facultyId: 'fac08' });
+    assert.equal(hwCalc?.id, 'eq_hazen_williams_headloss');
+    assert.equal(hwCalc!.evaluate({ L: 1000, Q: 0.1, C: 130, D: 0.3 }).valid, true);
+
+    // 4) Shields bed shear & mobility
+    const shTex = '\\tau_0 = \\gamma R S_0, \\quad \\theta_* = \\frac{\\tau_0}{(G_s - 1)\\gamma d_{50}}';
+    const shCalc = resolveQuickCalculator(parseFormulaAst(shTex), 'hydraulics_water', { fullTex: shTex, facultyId: 'fac08' });
+    assert.equal(shCalc?.id, 'eq_shields_bed_shear');
+    assert.equal(shCalc!.evaluate({ R: 1.5, S0: 0.0012, d50mm: 12, Gs: 2.65 }).valid, true);
+
+    // 5) SCS-CN direct runoff
+    const scsTex = 'Q = \\frac{(P - 0.2S)^2}{P + 0.8S}, \\quad S = \\frac{25400}{\\text{CN}} - 254';
+    const scsCalc = resolveQuickCalculator(parseFormulaAst(scsTex), 'hydraulics_water', { fullTex: scsTex, facultyId: 'fac08' });
+    assert.equal(scsCalc?.id, 'eq_scs_cn_runoff');
+    assert.ok(scsCalc!.evaluate({ P: 85, CN: 78 }).value! > 30);
+
+    // 6) Courant CFL
+    const cflTex = 'C_r = \\frac{(V + \\sqrt{g y})\\Delta t}{\\Delta x} \\le 1';
+    const cflCalc = resolveQuickCalculator(parseFormulaAst(cflTex), 'hydraulics_water', { fullTex: cflTex, facultyId: 'fac08' });
+    assert.equal(cflCalc?.id, 'eq_courant_cfl');
+    const cflOut = cflCalc!.evaluate({ V: 2.2, y: 2.5, dt: 10, dx: 80 });
+    assert.equal(cflOut.valid, true);
+    assert.ok(cflOut.value! < 1.0);
+  });
+
+  it('achieves 100% curated overview, Tier-1 calculator, and zero-leak symbol accuracy across all 8 Fluid Mechanics (CE-801) formulas', () => {
+    const lesson = FAC08_GROUP_A_LESSONS['f8_fluids'];
+    assert.ok(lesson, 'f8_fluids lesson must exist');
+    assert.equal(lesson.formulas.length, 8);
+
+    const expectedOverviews = [
+      'eq_fluid_viscosity_capillarity',
+      'eq_hydrostatic_gate_force',
+      'eq_fluid_metacentric_gm',
+      'eq_fluid_rtt_kinematics',
+      'eq_fluid_venturi_meter',
+      'eq_fluid_cv_momentum',
+      'eq_fluid_navier_blasius',
+      'eq_fluid_drag_similitude',
+    ];
+    const expectedCalcs: (string | null)[] = [
+      'eq_fluid_viscosity_capillarity',
+      'eq_hydrostatic_gate_force',
+      'eq_fluid_metacentric_gm',
+      null, // RTT vector integral theorem
+      'eq_fluid_venturi_meter',
+      'eq_fluid_cv_momentum',
+      'eq_fluid_navier_blasius',
+      'eq_fluid_drag_similitude',
+    ];
+
+    for (let i = 0; i < lesson.formulas.length; i++) {
+      const f = lesson.formulas[i];
+      const tex = typeof f === 'string' ? f : f.latex;
+      const ast = parseFormulaAst(tex);
+      const ctxInput = { fullTex: tex, facultyId: 'fac08', lessonTitleFa: lesson.titleFa };
+      const dom = detectFormulaDomain(ast, ctxInput);
+      assert.equal(dom, 'hydraulics_water', `F${i} must detect hydraulics_water`);
+      const ov = resolveFormulaOverview(ast, dom);
+      assert.equal(ov?.id, expectedOverviews[i], `F${i} overview mismatch`);
+      const calc = resolveQuickCalculator(ast, dom, ctxInput);
+      if (expectedCalcs[i] !== null) {
+        assert.equal(calc?.id, expectedCalcs[i], `F${i} calculator mismatch`);
+        const defaults: Record<string, number> = {};
+        for (const inp of calc!.inputs) defaults[inp.key] = inp.defaultValue;
+        const out = calc!.evaluate(defaults);
+        assert.equal(out.valid, true, `F${i} calculator must evaluate validly on defaults`);
+        assert.ok(out.value !== null && Number.isFinite(out.value), `F${i} calculator value must be finite`);
+      }
+    }
+
+    // Verify critical cross-domain disambiguations in Fluid Mechanics vs. other faculties:
+    // 1) BM in fac08 -> Metacentric Radius, BM in fac09 -> Surveying Benchmark
+    const gmAst = parseFormulaAst('GM = BM - BG');
+    const bmTok = gmAst.uniqueSymbols.find((t) => t.canonicalKey === 'BM');
+    assert.ok(bmTok, 'BM token must parse atomically');
+    const bmFluid = resolveSymbolExplanation(bmTok, gmAst, { fullTex: gmAst.rawTex, facultyId: 'fac08' });
+    assert.equal(bmFluid.primaryContext?.domain, 'hydraulics_water');
+    assert.ok(bmFluid.titleFa.includes('متاسنتریک'), `Expected BM in fac08 to mean Metacentric Radius, got "${bmFluid.titleFa}"`);
+
+    const lvlAst = parseFormulaAst('HI = BM + BS');
+    const bmSurvTok = lvlAst.uniqueSymbols.find((t) => t.canonicalKey === 'BM');
+    assert.ok(bmSurvTok);
+    const bmSurv = resolveSymbolExplanation(bmSurvTok, lvlAst, { fullTex: lvlAst.rawTex, facultyId: 'fac09' });
+    assert.equal(bmSurv.primaryContext?.domain, 'surveying');
+    assert.ok(bmSurv.titleFa.includes('بنچمارک'), `Expected BM in fac09 to remain Benchmark, got "${bmSurv.titleFa}"`);
+
+    // 2) CV in fac08 -> Control Volume (NOT Cost Variance)
+    const rttAst = parseFormulaAst('\\int_{CV} \\rho b\\,d\\forall');
+    const cvTok = rttAst.uniqueSymbols.find((t) => t.canonicalKey === 'CV');
+    assert.ok(cvTok);
+    const cvFluid = resolveSymbolExplanation(cvTok, rttAst, { fullTex: rttAst.rawTex, facultyId: 'fac08' });
+    assert.equal(cvFluid.primaryContext?.domain, 'hydraulics_water');
+    assert.ok(cvFluid.titleFa.includes('حجم کنترل'));
+
+    // 3) L_r in fac08 -> Froude Scale Ratio (NOT Steel LTB length)
+    const lrAst = parseFormulaAst('Q_r = L_r^{5/2}');
+    const lrTok = lrAst.uniqueSymbols.find((t) => t.canonicalKey === 'L_r');
+    assert.ok(lrTok);
+    const lrFluid = resolveSymbolExplanation(lrTok, lrAst, { fullTex: lrAst.rawTex, facultyId: 'fac08' });
+    assert.equal(lrFluid.primaryContext?.domain, 'hydraulics_water');
+    assert.ok(lrFluid.titleFa.includes('مقیاس'));
+
+    // 4) \nu in fac08 -> Kinematic Viscosity (NOT Poisson's Ratio)
+    const nuAst = parseFormulaAst('Re = \\frac{V D}{\\nu}');
+    const nuTok = nuAst.uniqueSymbols.find((t) => t.canonicalKey === '\\nu');
+    assert.ok(nuTok);
+    const nuFluid = resolveSymbolExplanation(nuTok, nuAst, { fullTex: nuAst.rawTex, facultyId: 'fac08' });
+    assert.equal(nuFluid.primaryContext?.domain, 'hydraulics_water');
+    assert.ok(nuFluid.titleFa.includes('ویسکوزیته سینماتیکی'));
+  });
+});
+
 
 
 

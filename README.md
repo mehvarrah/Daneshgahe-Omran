@@ -1,210 +1,171 @@
 <div align="center">
 
-# دانشگاه عمران (`Daneshkade Omran`) — آزمایشگاه دیجیتال جامع مهندسی عمران و هسته MecMovies 4.1
+<img src="public/images/university_crest.webp" alt="Daneshkade Omran — Civil Engineering Digital University Crest" width="96" height="96" />
 
-**Bilingual (`FA / EN / FA+EN`) Civil Engineering Digital University · 11 Faculties · 27 Engineering Calculators & Virtual Labs · 2D Frame $P\text{-}\Delta$ FEM**
+# دانشگاه عمران · Daneshkade Omran
+### Civil Engineering Digital University, Interactive Virtual Labs & Engineering Simulation Platform
+
+**Trilingual (`FA / FA+EN / EN`) · 13 Academic Faculties · 28 Engineering Solvers & Virtual Labs · Three.js 3D Studio · Interactive Formula Intelligence**
 
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions%20(Node%2022)-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 ![Version](https://img.shields.io/badge/version-4.1.0-0ea5e9)
-![Node](https://img.shields.io/badge/node-%3E%3D20.0.0%20(CI%20v22)-339933)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-3178c6)
-![Checks](https://img.shields.io/badge/npm%20run%20check-4926%20assertions%20passed-16a34a)
-![SSR Views](https://img.shields.io/badge/React%20SSR%20Views-582%20passed-10b981)
+![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-3178c6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![Checks](https://img.shields.io/badge/npm%20run%20check-8%2C701%20passed-16a34a)
+![Unit Tests](https://img.shields.io/badge/node%3Atest-237%20passed-10b981)
 
-*پلتفرم آموزش تعاملی و شبیه‌سازی مهندسی عمران بر پایه هسته بازپیاده‌سازی‌شده **MecMovies 4.1** اثر **Timothy A. Philpot**، گسترش‌یافته به **۱۱ دانشکده تخصصی (`CE-100` تا `CE-990`)**، **۲۷ موتور تحلیلی و آزمایشگاه محاسباتی**، رندر سه‌بعدی **Three.js / WebGL** و حلگر المان محدود قاب و خرپای دوبعدی ($P\text{-}\Delta$).*
-
-[معرفی پلتفرم](#-معرفی-overview) • [۱۱ دانشکده تخصصی](#-۱۱-دانشکده-تخصصی-eleven-faculties) • [تحلیل سازه و آزمایشگاه‌های مجازی](#-تحلیل-سازه-ce-200-و-تحلیلگر-قاب-دوبعدی) • [معماری پروژه](#-معماری-و-ساختار-پروژه-architecture) • [نصب و اجرا](#-نصب-و-اجرای-سریع-quick-start) • [تست و اعتبارسنجی](#-تست-اعتبارسنجی-و-ci-verification) • [محدودیت‌ها](#-محدودیتهای-مهندسی-و-وضعیت-qa)
+[Overview](#-overview) · [13 Faculties](#-13-academic-faculties) · [Flagship Systems](#-flagship-engineering-systems) · [Architecture](#-repository-architecture) · [Quick Start](#-quick-start) · [Verification](#-testing--verification) · [Disclaimer](#-engineering-disclaimer)
 
 </div>
 
 ---
 
-## معرفی (Overview)
+## Overview
 
-**دانشگاه عمران (Civil Engineering Digital University)** یک محیط یادگیری، آزمایشگاه مجازی و حلگر محاسباتی مهندسی عمران است که به‌صورت کاملاً سه‌حالته (**فارسی RTL / انگلیسی LTR / دوزبانه FA+EN**) همراه با تم روشن/تیره و فرمول‌نویسی **KaTeX** در مرورگر اجرا می‌شود.
+**Daneshkade Omran (دانشگاه عمران)** is a full-featured, browser-native digital university and computational laboratory for undergraduate and graduate **Civil Engineering**. Designed with full **Persian (RTL)**, **English (LTR)**, and **Bilingual (`FA+EN`)** modes, calibrated **Light / Sepia / Dark** reading themes, and **KaTeX** mathematical typesetting, the platform combines structured academic curricula with live engineering solvers.
 
-برخلاف اسلایدهای ایستا، تمام مثال‌ها، نمودارهای برش و خمش، دایره‌های مور، آزمایشگاه تنش–کرنش، آزمایشگاه‌های تخصصی ۱۱ گرایش عمران و حلگر اجزای محدود قاب و خرپای دوبعدی به‌صورت زنده در **۲۷ ماژول خالص TypeScript** (مستقل از React و DOM) محاسبه می‌شوند. هسته اولیه پروژه شامل کاتالوگ کامل **۱۶ فصل مقاومت مصالح (`ch01`–`ch16` / ۱۶۴ ماژول)**، **۳۴ مسئله حل‌شده تشریحی** و **۲۲ سوال آزمون نمره‌دار** بوده و اکنون در ساختار ۱۱ دانشکده و ۲۷ ابزار مهندسی یکپارچه شده است.
-
----
-
-## ۱۱ دانشکده تخصصی (Eleven Faculties)
-
-| کد | دانشکده (`FA / EN`) | ابزار / آزمایشگاه اختصاصی (`calculators_catalog.ts`) | محورهای اصلی پوشش‌داده‌شده |
-|---|---|---|---|
-| `CE-100` | **استاتیک و مقاومت مصالح**<br>Statics & Mechanics of Materials | ابزار `01–15` + **آزمایشگاه استاتیک (`17`)** | بردار و گشتاور، تعادل جسم صلب، اصطکاک، کل ۱۶ فصل MecMovies (۱۶۴ ماژول)، تنش–کرنش، دایره مور، پیچش، خمش، برش و کمانش |
-| `CE-200` | **تحلیل سازه**<br>Structural Analysis | **تحلیلگر FEM قاب ۲بعدی (`16`)** + **آزمایشگاه تحلیل سازه (`18`)** | نقشه ۱۵بخشی ۱۷۱ سرفصل (فازهای ۰ تا ۱۲ فعال): معین/نامعین، خرپا و قوس، شیب–افت و هاردی کراس، کار مجازی، سختی مستقیم و چولسکی، خطوط تأثیر، کمانش/$P\text{-}\Delta$/پوش‌اور، دینامیک SDOF/MDOF/نیومارک، همگرایی مش FEM، ممیزی ۲۲ آزمایشگاه و ۱۱ پروژه جامع |
-| `CE-300` | **مکانیک خاک و مهندسی پی**<br>Soil Mechanics & Foundations | **آزمایشگاه ژئوتکنیک (`19`)** + `GeotechCoreHub` | روابط فازی و USCS، جریان و تنش مؤثر، تحکیم یک‌بعدی، فشار جانبی رانکین، دیوار حائل و گودبرداری، ظرفیت باربری پی سطحی و عمیق، پایداری شیروانی و روانگرایی |
-| `CE-400` | **راهسازی و مهندسی حمل‌ونقل**<br>Highway & Transportation | **آزمایشگاه ۱۲مُده راهسازی (`20`)** + `HighwayCoreHub` | قوس افقی/دوربرگرد، قوس قائم و دید توقف، روسازی AASHTO 93، مصالح/مارشال، ترافیک گرین‌شیلدز، مدل ۴مرحله‌ای، ایمنی HSM، زهکشی/کالورت، عملیات خاکی، BRT/راه‌آهن/ITS و اقتصاد حمل‌ونقل |
-| `CE-500` | **مهندسی بتن و بتن‌آرمه**<br>Concrete & RC Design | **آزمایشگاه بتن و بتن‌آرمه (`21`)** | طرح اختلاط ACI 211، طراحی خمش و بلوک ویتنی، برش و خاموت ACI 318، اندرکنش $P\text{-}M$ ستون، طول مهاری، کنترل خیز و بتن پیش‌تنیده |
-| `CE-600` | **مهندسی فولاد**<br>Structural Steel Design | **آزمایشگاه فولاد AISC (`22`)** + جداول W-Shapes | اعضای کششی و برش بلوکی، کمانش ستون، کمانش جانبی–پیچشی تیر (LTB)، اتصالات پیچی و جوشی، تیرورق و ستون مرکب |
-| `CE-700` | **مهندسی زلزله و دینامیک سازه**<br>Earthquake & Dynamics | **آزمایشگاه دینامیک و زلزله (`23`)** | ارتعاش SDOF، تحلیل مودال MDOF و SRSS، طیف طرح و استاتیکی معادل، شکل‌پذیری و پیچش پلان، جداساز پایه LRB و میراگر |
-| `CE-800` | **مهندسی آب و محیط‌زیست**<br>Water & Environmental Eng. | **آزمایشگاه آب و محیط‌زیست (`24`)** | هیدرولیک لوله (دارسی–ویسباخ/هیزن–ویلیامز)، کانال باز مانینگ، هیدرولوژی و جهش هیدرولیکی، تصفیه‌خانه و منحنی BOD/DO استریتر–فلپس |
-| `CE-900` | **نقشه‌برداری و ژئوماتیک**<br>Surveying & Geomatics | **آزمایشگاه نقشه‌برداری (`25`)** | ترازیابی تفاضلی و کنترل خطای بست، پیمایش بسته باودیچ، پیاده‌سازی قوس، حجم عملیات خاکی منشوری و فتوگرامتری GSD / GNSS |
-| `CE-950` | **مدیریت ساخت و اجرا**<br>Construction Management | **آزمایشگاه مدیریت ساخت (`26`)** | شبکه‌های CPM/PERT، ارزش کسب‌شده EVM (`CPI/SPI/EAC`)، متره بتن/قالب/میلگرد، بهره‌وری ناوگان خاکی، ایمنی HSE و کنترل کیفیت بتن |
-| `CE-990` | **سازه‌های خاص**<br>Special Structures | **آزمایشگاه سازه‌های خاص (`27`)** | پل شاهتیری HL-93، تونل و سیستم Q بارتون، دریفت و $P\text{-}\Delta$ برج بلند، نیروی موج اری/موریسون در سازه دریایی و گنبد/کابل |
+Every analytical engine—from 2D $P\text{-}\Delta$ Frame Finite Element Analysis and Open-Channel Fluid Hydraulics to Structural Dynamics (Chopra 4e), AISC 360-22 Steel Connections 3D CAD, and ACI 318 Concrete Design—is written as **pure, DOM-independent TypeScript modules** under `src/lib/`, backed by automated numerical regression tests, SSR rendering checks, and strict schema validation.
 
 ---
 
-## تحلیل سازه (`CE-200`) و تحلیلگر قاب دوبعدی
+## 13 Academic Faculties
 
-### ۱. ارتقای مرحله‌ای دانشکده تحلیل سازه (`fac02`) — فازهای ۰ تا ۱۲
-دروس دانشکده ۲ در چارچوب استاندارد **۲۲بلوکی دانشگاهی** (`FAC02_COURSE_ASSESSMENT_SPEC`) همراه با **مرور جبرانی پیش‌نیازها (`P1`–`P4`)**، آزمون تشخیصی، ۳ مثال سطح‌بندی‌شده، SVGهای محاسبه‌شده و آزمایشگاه‌های مجازی پیاده‌سازی شده‌اند:
-- **تمام ۲۲ آزمایشگاه مجازی فعال (شماره ۱ تا ۲۲ از ۲۲):**
-  - `DeterminateStructuresLab`: تعادل و FBD، واکنش تکیه‌گاه، نمودارهای زنده $N\text{-}V\text{-}M$ و خط کشسان تیر، روش گره‌ها و مقاطع خرپا و قوس سه‌مفصلی.
-  - `IndeterminateStructuresLab`: روش نیرو ($D_s=1,2$ با نشست و دما)، قاب با حرکت جانبی و شیب–افت، جدول تعاملی هاردی کراس و هم‌خوانی با ابزار `18`.
-  - `EnergyMethodsLab`: روش بار واحد در تیر/خرپا/قاب، تقارن ماکسول–بتی، قضیه کاستیلیانو و منحنی کمینه انرژی پتانسیل $\Pi(v)$.
-  - `MatrixStiffnessLab`: تبدیل عضو $[T]^T[k'][T]$، مونتاژ Scatter-Add، هم‌سنجی مستقیم با `solveFrame2D`، پیوت‌های $LDL^T$ و تحلیل بدشرطی عددی $\kappa([K])$.
-  - `MovingLoadSpecialLab`: خطوط تأثیر و مولر–برسلو (تیر ساده، گربر، پیوسته دودهانه، خرپای پل)، حرکت پیوسته قطار بار، پوش $V^\pm / M$ و قوس/کابل/خرپای ۳بعدی/دریفت برج.
-  - `StabilityNonlinearLab`: کمانش اویلری و مسیر نقص اولیه، کمانش ماتریسی $[K_e - P K_g]$، مقایسه زنده مرتبه اول و $P\text{-}\Delta$ در `solveFrame2D` و بارافزون (Pushover) با تشکیل گام‌به‌گام مفاصل پلاستیک و ردیابی نیوتن–رافسون.
-  - `DynamicsSeismicLab`: اسیلاتور SDOF، هم‌پوشانی منحنی‌های تشدید $\zeta$، مودهای ۳طبقه ژاکوبی و میرایی رایلی، انتگرال‌گیری نیومارک–بتا (با کنترل پایداری $\Delta t / T_n$) و طیف پاسخ الاستیک.
-  - `FemSoftwareLab`: توابع شکل خطی و هرمیت، همگرایی مش $h$-refinement میله و تیر در مقایسه با حل تحلیلی، کران انرژی $U_{\text{FEM}} \le U_{\text{exact}}$ و چک‌لیست ممیزی نرم‌افزارهای `ETABS / SAP2000 / OpenSees / ABAQUS` (آزمایشگاه ۲۱).
-  - `CapstoneProjectsLab` + `capstone_audit_engine.ts`: **۱۱ پروژه جامع یکپارچه** (مباحث ۱۶۱–۱۷۱: تیر ساده، خرپا، قاب دو دهانه، تیر پیوسته، قاب $P\text{-}\Delta$، نشست تکیه‌گاه، بار متحرک، مودال و نیومارک)، **آزمایشگاه ۲۲** (ممیزی سه‌جانبه حل دستی / کد ماتریسی `Frame2D` / مرجع نرم‌افزار)، چک‌لیست ۶گانه QA و خروجی دفترچه گزارش محاسباتی Markdown (فاز ۱۲).
-
-### ۲. تحلیلگر قاب و خرپای دوبعدی (`Frame2DAnalyzer`)
-ماژول `frame2d_engine.ts` + `frame2d_report.ts` یک حلگر کامل ماتریس سختی مستقیم دوبعدی است:
-
-| قابلیت مهندسی | پیاده‌سازی دقیق در موتور (`src/lib/frame2d_engine.ts`) |
-|---|---|
-| **المان‌ها و رهاسازی مفصل** | المان تیر–ستون اویلر–برنولی دوبعدی (۶ درجه آزادی)، مفصل انتهایی $(i, j)$ با چگالش استاتیکی ($K_E + K_G$) و اعضای خرپایی |
-| **بارگذاری ترکیبی و تعاملی** | چند بار متمرکز هم‌زمان روی یک عضو، بار گسترده خطی/ذوزنقه‌ای و لنگر متمرکز با **دستگیره کشیدن روی بوم** |
-| **تکیه‌گاه فنری کشسان** | تکیه‌گاه `spring` با سختی‌های غیرمنفی محلی چرخانده‌شده $(k_x, k_y, k_\theta)$ و محاسبه واکنش $R = -k \cdot d_{\text{local}}$ |
-| **نشست تکیه‌گاهی تجویز‌شده** | پارتیشن ماتریسی $F_{\text{eff}} = F_{\text{rot}} - K_{fs} d_s$ برای $(\Delta_x, \Delta_y, \Delta_\theta)$ |
-| **بارگذاری حرارتی اعضا** | بار محوری حرارتی $EA\alpha\Delta T$، گرادیان عمقی $EI\kappa_{\text{th}}$ ($\kappa_{\text{th}}=\alpha\Delta T_g/h$) و انحنای آزاد حرارتی |
-| **تحلیل مرتبه دوم $P\text{-}\Delta / P\text{-}\delta$** | حلقه تکراری تا ۲۵ گام با ماتریس سختی هندسی هرمیت (`buildLocalGeometricFull`)، **کنترل مثبت‌معین‌بودن $LDL^T$ (`isSymmetricPositiveDefinite`)** برای تشخیص کمانش $P \ge P_{\text{cr}}$ |
-| **گزارش محاسباتی قابل چاپ** | خروجی **HTML** (ایمن در برابر XSS با `escapeHtml`) و **Markdown** شامل مانده‌های تعادل $\Sigma F_x, \Sigma F_y, \Sigma M_z$، تغییرمکان‌ها و پوش نیروهای اعضا |
+| Code | Faculty (`FA / EN`) | Core Curriculum, Solvers & Virtual Labs |
+|---|---|---|
+| `CE-000` | **ریاضیات و محاسبات مهندسی عمران**<br>Engineering Math & Computation | Calculus, Linear Algebra, ODE/Fourier, Numerical Methods, Probability/Statistics, Optimization & Civil Modeling Engines |
+| `CE-100` | **استاتیک و مقاومت مصالح**<br>Statics & Mechanics of Materials | Statics Lab, full 16-chapter MecMovies 4.1 core (**164 interactive modules**), **48 standard beams**, Stress–Strain Lab, Mohr's Circle, Torsion, Buckling & 18 Advanced Mechanics Topics |
+| `CE-200` | **تحلیل سازه**<br>Structural Analysis | 171-topic curriculum, **22 Virtual Labs**, **2D Frame & Truss FEM Solver** ($P\text{-}\Delta$, springs, settlements, thermal), Influence Lines, Pushover, Mesh Convergence & 11 Integrated Capstones |
+| `CE-300` | **مکانیک خاک و مهندسی پی**<br>Geotechnical & Foundation Eng. | `GeotechCoreHub`, USCS/Phase Relations, Seepage & Effective Stress, 1D Consolidation, Rankine Retaining Walls, Shallow/Deep Foundations, Slope Stability & Liquefaction |
+| `CE-400` | **راهسازی و مهندسی حمل‌ونقل**<br>Highway & Transportation Eng. | `HighwayCoreHub` & 12-mode Highway Lab: Horizontal/Vertical Curves, AASHTO 93 Pavement, Marshall Mix, Greenshields Traffic, 4-Step Modeling, HSM Safety, Culverts & Transit |
+| `CE-500` | **مهندسی بتن و بتن‌آرمه**<br>Concrete & Reinforced Concrete | Concrete Technology & ACI 211 Mix Design, Whitney Block Flexure, ACI 318 Shear & Stirrups, $P\text{-}M$ Column Interaction, Development Length, Deflection, Prestressing & RC Capstones |
+| `CE-600` | **مهندسی فولاد**<br>Structural Steel Design | `SteelCoreHub`, AISC 360-22 Member & Connection Designers, W-Shape Catalog, Seismic Braced/Moment Frames, **19 Interactive Three.js 3D Steel Connections** & 14 Capstones |
+| `CE-700` | **مهندسی زلزله و دینامیک سازه**<br>Earthquake Eng. & Dynamics | **Chopra 4e Interactive Studios** (Chapters 1–4 physics engines + Persian audio study tracks), SDOF/MDOF Modal & SRSS, Newmark-$\beta$, Response Spectra, Base Isolation & Dampers |
+| `CE-800` | **مهندسی آب و محیط‌زیست**<br>Water & Environmental Eng. | `WaterCoreHub`, **CE-801 Civil Fluid Mechanics Course Hub** (14 chapters, 15 Virtual Labs, 12 Live SI Simulations, 20 Graded Problems, 3 Exams), Pipe/Hardy-Cross Networks, Open Channels (GVF/Manning), Hydrology & Streeter–Phelps |
+| `CE-900` | **نقشه‌برداری و ژئوماتیک**<br>Surveying & Geomatics | Differential Leveling & Closure Control, Bowditch Closed Traverse, Curve Stakeout, Prismoidal Earthwork Volumes, Photogrammetry GSD & GNSS |
+| `CE-950` | **مدیریت ساخت و اجرا**<br>Construction Management | CPM/PERT Scheduling, Earned Value Management (`CPI/SPI/EAC`), Quantity Takeoff, Earthmoving Fleet Productivity, HSE Safety & Concrete QC |
+| `CE-990` | **سازه‌های خاص**<br>Special Structures | HL-93 Girder Bridges, Tunneling & Barton Q-System, Tall Building Drift/$P\text{-}\Delta$, Airy/Morison Offshore Wave Loads, Domes & Cable Systems |
+| `ENG-000` | **زبان انگلیسی عمومی و تخصصی عمران**<br>General & Civil Engineering English | Placement Assessment, Civil Engineering ESP Glossary, Spaced-Repetition System (SRS), MSc 1264 Vocabulary Track & Interactive Speech/Reading Coach |
 
 ---
 
-## امکانات هسته پایه و محیط کاربری
+## Flagship Engineering Systems
 
-- **۱۶ فصل کامل مقاومت مصالح (`ch01`–`ch16` / ۱۶۴ ماژول):** استوری‌بورد ۶–۷ اسلایدی غیرتکراری، کنترل تعاملی پارامترها (`Try One`)، چک‌پوینت مفهومی و **۴۸ حالت استاندارد تیر (`Beam48Explorer`)**.
-- **آزمایشگاه تنش–کرنش (`StressStrainLab`) و مباحث پیشرفته (`AdvancedTopicsView`):** مدل پیوسته ۸ ماده مهندسی، آفست ۰.۲٪ و ۱۲ مبحث پیشرفته مستقل.
-- **استودیو سه‌بعدی Three.js:** صحنه‌های `Mechanics3DViewer`، `Advanced3DViewer` و `StructuralAnimationStudio` همراه با تشخیص ایمن WebGL (`webgl_detect.ts`).
-- **بانک ۳۴ مسئله حل‌شده، ۲۲ سوال آزمون و پشتیبان‌گیری امن:** ذخیره‌سازی مقاوم `localStorage` (`safe_storage.ts`) با خروجی/ورودی JSON و پشتیبانی از مسیرهای `/assignments/*.html`.
+- **Interactive Formula Intelligence (`src/lib/formula_intelligence/`):** Click any KaTeX formula across all 13 faculties to open a domain-aware inspector that disambiguates shared symbols (e.g., $p, H, \lambda, \zeta, F_y, L_p$) strictly within the active faculty, explains physical meaning & SI dimensions, and provides an interactive plug-in Quick Calculator.
+- **2D Frame & Truss FEM Analyzer (`src/lib/frame2d_engine.ts`):** Direct stiffness solver supporting 6-DOF Euler–Bernoulli beam-columns, end-moment releases with static condensation, rotated elastic springs, prescribed settlements, axial/gradient thermal loads, iterative $P\text{-}\Delta / P\text{-}\delta$ analysis with $LDL^T$ positive-definiteness buckling detection, and XSS-safe HTML/Markdown calculation reports.
+- **Civil Engineering Fluid Mechanics (`CE-801` · `src/data/fluids_course/`):** Complete 14-chapter SI curriculum featuring 3 learning tracks, clear scope boundaries against downstream Hydraulics/Hydraulic Structures, 15 virtual lab protocols with explicit synthetic educational datasets and Theory-vs-Experiment plots, 12 live simulations inside `FluidMechanicsStudio`, 20 auto-graded SI problems (supporting Persian/English numerals), and 3 full assessments. See [`docs/FLUID_MECHANICS_COURSE_ARCHITECTURE.md`](./docs/FLUID_MECHANICS_COURSE_ARCHITECTURE.md).
+- **Three.js 3D Structural & Steel Connections Studio (`src/lib/steel_connections_3d/`):** 19 AISC steel connections with 3-stage staggered CAD explosion kinematics, 3D mechanics viewers, WebGL capability detection, and automatic software-WebGL throttling.
+- **WCAG 2.2 AAA Academic Reader Mode (`src/lib/reader_mode_engine.ts`):** Distraction-free long-form lesson reader with Light, Sepia, and Dark palettes, fluid typography controls, bookmarks, and bilingual reading-time estimation.
+- **Adaptive Liquid Glass UI (`src/components/university-glass/`):** Hardware-gated WebGL2 glass effects capped to a strict GPU surface budget with automatic CSS fallbacks for mobile, low-RAM, and reduced-motion environments.
 
 ---
 
-## معماری و ساختار پروژه (Architecture)
+## Repository Architecture
 
-منطق محاسباتی به‌طور کامل از کامپوننت‌های React و DOM جدا شده است تا تمامی موتورها در محیط Node/TSX به‌صورت مستقل تست شوند:
+Computational engines (`src/lib/`) are strictly decoupled from React UI components (`src/components/`) so every numerical solver runs directly in Node/TSX without browser dependencies.
 
 ```text
-daneshkade-omran/
-├── .github/workflows/ci.yml        # پایپ‌لاین CI (npm run check + npm run build روی Node 22)
-├── server.ts                       # سرور Express 4 (Vite middleware در dev، static در prod، /healthz، /readyz، /api/chapters)
+.
+├── .github/workflows/ci.yml      # GitHub Actions CI (Node 22 · npm run check + build)
+├── docs/
+│   └── FLUID_MECHANICS_COURSE_ARCHITECTURE.md  # CE-801 architecture & chapter authoring guide
 ├── public/
-│   ├── assignments/*.html          # صفحات ریدایرکت ۵ تکلیف به SPA
-│   ├── ch01..ch16/                 # دارایی‌ها و مدیای فصول ۱ تا ۱۶ مقاومت مصالح
-│   ├── images/
-│   │   ├── MecMovies.ico           # فاوآیکون برنامه
-│   │   ├── lessons/*.jpg           # ۹ تصویر آزمایشگاهی/صحرایی مکانیک خاک و پی (fac03)
-│   │   └── mechanics/*.jpg         # ۶ تصویر آزمایشگاهی مکانیک مصالح (ch01..ch16)
-│   └── assets/aistudio/*.txt       # اسناد مشخصات فنی و برنامه فازی مهندسی
+│   ├── _headers                  # Static security & cache headers
+│   ├── assignments/              # Legacy assignment redirect routes
+│   ├── assets/aistudio/*.m4a     # Chopra Ch. 1 audio study tracks
+│   ├── favicon.ico               # University crest favicon
+│   ├── fonts/                    # Self-hosted Vazirmatn variable font
+│   └── images/                   # WebP crest, campus panorama & geotechnical/steel/mechanics figures
 ├── scripts/
-│   ├── verify_calculators.ts       # ۳۹۴ تست ماشین‌حساب‌ها، تنش-کرنش، Frame2D و بنچمارک تیموشنکو P-Δ
-│   ├── verify_all_16_chapters.ts   # ۳۳۱۳ تست یکپارچگی ۱۶ فصل، ۱۶۴ ماژول، ۳۴ مسئله و ۲۲ آزمون
-│   ├── verify_ui_render.tsx        # ۵۸۲ تست رندر SSR نماهای React، ۱۱ دانشکده و آزمایشگاه‌ها
-│   ├── verify_schema_links.ts      # ۶۳۷ تست یکتابودن IDها، KaTeX سخت‌گیرانه و سلامت فایل‌های محلی و تصاویر
-│   └── verify_browser_e2e.mjs      # اسکریپت تست E2E مرورگر Chromium واقعی (CDP)
-└── src/
-    ├── App.tsx                     # مسیریاب Hash، درگاه دانشگاه، سوییچ زبان/تم، جستجوی سراسری و Suspenseهای تنبل
-    ├── data/
-    │   ├── university_faculties.ts # رجیستری جامع ۱۱ دانشکده تخصصی (CE-100 تا CE-990) و زیرسرفصل‌ها
-    │   ├── university_lessons_types.ts # قرارداد دروس استاندارد ۱۶ تا ۲۲ بلوکی و انواع دیاگرام‌ها
-    │   ├── calculators_catalog.ts  # کاتالوگ ۲۷ ماشین‌حساب و آزمایشگاه مهندسی
-    │   ├── fac01_statics_lessons.ts .. fac11_special_lessons.ts # بانک دروس دانشکده‌ها
-    │   ├── fac02_core_curriculum.ts + fac02_phase3..12_lessons.ts # برنامه ۱۷۱ سرفصلی و ۲۲ آزمایشگاه دانشکده ۲
-    │   ├── mecmovies.json          # دیتاست اصلی ۱۶ فصل و ۱۶۴ ماژول
-    │   ├── solved_problems_bank.ts / exams_bank.ts / appendices_data.ts / translations_fa.ts
-    ├── lib/                        # ماژول‌های محاسباتی خالص TypeScript (بدون وابستگی به React/DOM)
-    │   ├── frame2d_engine.ts       # حلگر FEM قاب/خرپا، فنر، نشست، حرارت و مرتبه دوم P-Δ با LDL^T
-    │   ├── frame2d_report.ts       # مولد گزارش محاسباتی HTML (ضد XSS) و Markdown
-    │   ├── mechanics_calculators.ts / beam48_engine.ts / stress_strain_engine.ts
-    │   ├── determinate_structures_engine.ts / indeterminate_structures_engine.ts / energy_methods_engine.ts
-    │   ├── matrix_stiffness_engine.ts / influence_special_engine.ts / stability_nonlinear_engine.ts
-    │   ├── dynamics_seismic_engine.ts / fem_mesh_engine.ts / capstone_audit_engine.ts
-    │   ├── statics_calculator.ts / structural_analysis_calculator.ts / geotech_calculator.ts / highway_calculator.ts
-    │   ├── concrete_calculator.ts / steel_calculator.ts / seismic_calculator.ts / water_env_calculator.ts
-    │   ├── surveying_calculator.ts / construction_calculator.ts / special_structures_calculator.ts
-    │   └── study_progress.ts / safe_storage.ts / webgl_detect.ts
-    └── components/                 # ۵۲ کامپوننت UI، نمودار SVG تخصصی، KaTeX، Three.js و آزمایشگاه‌های مجازی
+│   ├── verify_calculators.ts     # Analytical solvers, stress-strain, Frame2D & Timoshenko P-Δ suite
+│   ├── verify_all_16_chapters.ts # 164 MecMovies modules, 34 solved problems & 22 exams suite
+│   ├── verify_ui_render.tsx      # React SSR rendering verification across all 13 faculties
+│   ├── verify_schema_links.ts    # Bilingual schema, strict KaTeX, asset & CE-801 Phases 1–8 gate
+│   └── verify_browser_e2e.mjs    # Headless Chromium CDP end-to-end check
+├── server.ts                     # Express 4 server (Vite dev middleware, static prod, /healthz, /readyz, /api/chapters)
+├── src/
+│   ├── App.tsx                   # Hash router, faculty portal, global search & lazy Suspense boundaries
+│   ├── components/               # 123 modular React UI, SVG diagram, KaTeX, 3D & virtual lab components
+│   ├── data/                     # 13-faculty registries, lesson banks, fluids_course/ & mecmovies.json
+│   ├── lib/                      # 89 pure TypeScript solvers, engines, formula_intelligence/ & 28 unit test suites
+│   └── utils/                    # Advanced mechanics mathematical helpers & tests
+├── index.html                    # SPA entry point & SEO/OpenGraph metadata
+├── netlify.toml                  # Netlify static deployment configuration
+├── package.json                  # Scripts & dependencies
+└── vite.config.ts                # Vite 8 + Tailwind CSS 4 + manual code-splitting config
 ```
 
-### اندپوینت‌های سرور (`server.ts`)
-- `GET /healthz` — بررسی سلامت سرویس (`200 OK`)
-- `GET /readyz` — بررسی آماده‌به‌کار بودن کاتالوگ `mecmovies.json` (`200` یا `503`)
-- `GET /api/chapters` — سرو کاتالوگ فصول با `Cache-Control: public, max-age=300`
-- همراه با هدرهای امنیتی پایه: `X-Content-Type-Options: nosniff`، `Referrer-Policy: strict-origin-when-cross-origin`، `Permissions-Policy` و `X-DNS-Prefetch-Control: off`.
+### Server Endpoints (`server.ts`)
+- `GET /healthz` — Service health probe (`200 OK`)
+- `GET /readyz` — Readiness probe verifying `src/data/mecmovies.json` availability (`200` / `503`)
+- `GET /api/chapters` — Cached chapter catalog (`Cache-Control: public, max-age=300`)
 
 ---
 
-## نصب و اجرای سریع (Quick Start)
+## Quick Start
 
-### پیش‌نیازها
-- **Node.js `>= 20.0.0`** (نسخه تنظیم‌شده در CI: **Node 22 LTS**)
-- **npm `>= 10`**
+### Prerequisites
+- **Node.js** `>= 20.0.0` (Node **22 LTS** recommended)
+- **npm** `>= 10`
 
-### ۱. نصب وابستگی‌ها و اجرای محیط توسعه
+### 1. Install & Run Development Server
 ```bash
 git clone <REPOSITORY_URL>
 cd <PROJECT_DIR>
 npm install
 npm run dev
 ```
-سرور توسعه به‌صورت پیش‌فرض روی پورت `3000` (`http://localhost:3000`) بالا می‌آید.
+The app runs at **`http://localhost:3000`** with Express + Vite middleware.
 
-### ۲. متغیرهای محیطی (اختیاری)
-فایل `.env.example` را در صورت نیاز کپی کنید (برای اجرای محلی ماژول‌های آموزشی و حلگرها اجباری نیست):
-```env
-PORT=3000
-APP_URL="http://localhost:3000"
-```
-
-### ۳. بیلد و اجرای نسخه تولید (Production)
+### 2. Production Build & Serve
 ```bash
 npm run build
 NODE_ENV=production npm start
 ```
 
+### 3. Optional Environment Variables
+```env
+PORT=3000
+APP_URL="http://localhost:3000"
+```
+No external API keys or database credentials are required to run the full offline/client-side educational platform.
+
 ---
 
-## تست، اعتبارسنجی و CI (Verification)
+## Testing & Verification
 
-اسکریپت‌های اعتبارسنجی زیر در `package.json` تعریف شده و در بررسی اخیر همگی با موفقیت اجرا شده‌اند:
+All verification suites run locally and on GitHub Actions CI:
 
-| دستور (`npm run ...`) | شرح بررسی | آخرین نتیجه تاییدشده |
+| Command | Scope | Verified Result |
 |---|---|---|
-| `npm run typecheck` | بررسی کامل تایپ‌های TypeScript (`tsc --noEmit`) | `0 errors` (`PASSED`) |
-| `npm run test:calculators` | تست رگرسیون ۱۵ ماشین‌حساب، تنش–کرنش، فنر، نشست، حرارت و بنچمارک $P\text{-}\Delta$ تیموشنکو + رد بار فوق‌بحرانی | `394 passed, 0 failed` |
-| `npm run test:content` | تطابق ۱۶ فصل، ۱۶۴ ماژول، ۳۴ مسئله حل‌شده و ۲۲ سوال آزمون | `3313 passed, 0 failed` |
-| `npm run test:ui` | تست رندر SSR نماهای React (شامل ۱۱ دانشکده و آزمایشگاه‌های جدید) و نبود `NaN` در خروجی DOM | `582 passed, 0 failed` |
-| `npm run test:schema` | یکتابودن شناسه‌ها، کامل‌بودن فیلدهای دوزبانه، اعتبارسنجی KaTeX سخت‌گیرانه (`trust: false`) و سلامت تمام فایل‌های محلی و تصاویر | `637 passed, 0 failed` |
-| `npm run check` | اجرای یکپارچه کل زنجیره (`typecheck` + چهار سوئیت بالا) — متصل به **GitHub Actions CI** | `4926 passed, 0 failed` |
-| `npm run test:e2e` | تست مرورگر واقعی Chromium (CDP) در ۵ سایز صفحه (`scripts/verify_browser_e2e.mjs`) | *نیازمند اجرای سرور + باینری Chromium* |
+| `npm run typecheck` | Strict TypeScript validation (`tsc --noEmit`) | `0 errors` |
+| `npm run test:calculators` | 28 engineering solvers, `Frame2D` $P\text{-}\Delta$, Timoshenko buckling & capstones | `990 passed, 0 failed` |
+| `npm run test:content` | 16 MecMovies chapters, 164 modules, 34 solved problems & 22 exams | `3,313 passed, 0 failed` |
+| `npm run test:ui` | React SSR render verification across all 13 faculties (zero `NaN` / crashes) | `838 passed, 0 failed` |
+| `npm run test:schema` | Unique IDs, bilingual completeness, strict KaTeX (`trust: false`), local assets & CE-801 Phases 1–8 | `3,560 passed, 0 failed` |
+| **`npm run check`** | Full integrated CI gate (`typecheck` + all 4 suites above) | **`8,701 passed, 0 failed`** |
+| `npx tsx --test $(find src -name "*.test.ts")` | 28 modular `node:test` suites (Formula Intelligence, CE-801 QA, Chopra, Steel 3D, Reader Mode, Perf) | **`237 passed, 0 failed`** |
 
-برای اجرای کل سوئیت اعتبارسنجی پیش از Pull Request:
+Run the complete pre-PR validation:
 ```bash
 npm run check && npm run build
 ```
 
 ---
 
-## محدودیت‌های مهندسی و وضعیت QA
+## Tech Stack
 
-1. **محدودیت دامنه مهندسی (Educational Disclaimer):**
-   تمامی محاسبات برای **آموزش تحلیل و طراحی مهندسی** (از جمله تحلیل الاستیک خطی، مرتبه دوم خطی‌شده $P\text{-}\Delta$ و مدل‌های آموزشی) طراحی شده‌اند و هرگز جایگزین محاسبات طراحی اجرایی، مهندس محاسب دارای صلاحیت یا کنترل کامل آیین‌نامه‌های معتبر (**ACI 318 / AISC 360 / AASHTO / Eurocode / مقررات ملی ساختمان / استاندارد ۲۸۰۰**) نیستند.
-2. **موارد نیازمند بررسی انسانی (`NEEDS MANUAL QA`):**
-   - اسکن خودکار دسترس‌پذیری **`axe-core`** و ممیزی کامل ترتیب پیمایش با کلید `Tab` / `Focus-Trap` در مودال‌ها.
-   - آزمایش تعاملی درگ ماوس/لمس روی دستگیره‌های بار گسترده و کنترل چرخش دوربین `OrbitControls` در نمایشگرهای لمسی واقعی.
-   - اجرای **فاز ۱۳ (ارزیابی نهایی، دسترس‌پذیری و تثبیت کامل)** در دانشکده تحلیل سازه (`fac02`).
-3. **پشته فنی (Tech Stack):**
-   `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Three.js` · `KaTeX` · `Motion` · `Lucide React` · `Express 4`
+`React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Three.js` · `KaTeX` · `Motion` · `Lucide React` · `Express 4`
 
 ---
 
-## مستندات تکمیلی مخزن
+## Engineering Disclaimer
 
-- [`PROJECT_AUDIT.md`](./PROJECT_AUDIT.md) — گزارش ممیزی معماری، مهندسی و انطباق فصول
-- [`VALIDATION_REPORT.md`](./VALIDATION_REPORT.md) — جزئیات بنچمارک‌ها، تست‌های E2E و گزارش اعتبارسنجی
-- [`IMPLEMENTATION_STATUS.md`](./IMPLEMENTATION_STATUS.md) — وضعیت تفکیکی قابلیت‌های هسته MecMovies و ابزارهای پایه
-- [`SOURCES.md`](./SOURCES.md) و [`ROADMAP.md`](./ROADMAP.md) — منابع درسی و نقشه راه توسعه آینده
+All equations, solvers, virtual laboratory datasets, and simulations in **Daneshkade Omran** are built strictly for **academic instruction, conceptual understanding, and numerical verification**. Synthetic lab tables are explicitly labeled (`داده آموزشی فرضی` / `Synthetic Educational Data`). This software must **never** replace licensed structural, geotechnical, hydraulic, or transportation engineering design or full compliance with governing codes (**ACI 318 · AISC 360 · AASHTO · Eurocode · Iranian National Building Code / Standard 2800**).
+
+---
+
+<div align="center">
+
+Developed by **Morteza Abdi (مرتضی عبدی)** · [morteza.abdi@gmail.com](mailto:morteza.abdi@gmail.com)
+
+</div>

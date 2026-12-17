@@ -4,7 +4,7 @@ import type {
 } from './university_lessons_types';
 import type { WaterEnvModeId } from '../lib/water_env_calculator';
 
-export const FAC08_LAST_SCIENTIFIC_REVIEW = '2026-12-15';
+export const FAC08_LAST_SCIENTIFIC_REVIEW = '2026-12-16';
 
 export type WaterGroupId =
   | 'group_a'
@@ -109,7 +109,7 @@ export interface Fac08VirtualLabItem {
   titleFa: string;
   titleEn: string;
   groupId: WaterGroupId;
-  status: 'active_now' | 'planned_phase6';
+  status: 'active_now';
   calcId: 'water_env_lab' | 'pressure_vessel';
   waterMode?: WaterEnvModeId;
   hostLessonId: string;
@@ -117,6 +117,38 @@ export interface Fac08VirtualLabItem {
   goalEn: string;
   parametersFa: string;
   parametersEn: string;
+}
+
+export interface Fac08PracticalLabProtocol {
+  id: string;
+  code: string;
+  category: 'hydraulics' | 'hydrometry' | 'water_quality';
+  titleFa: string;
+  titleEn: string;
+  instrumentsFa: string;
+  instrumentsEn: string;
+  procedureFa: string[];
+  procedureEn: string[];
+  qaSafetyFa: string;
+  qaSafetyEn: string;
+  hostLessonId: string;
+}
+
+export interface Fac08CapstoneCase {
+  id: string;
+  code: string;
+  titleFa: string;
+  titleEn: string;
+  dataTag: 'synthetic_sample';
+  standardsCitedFa: string;
+  standardsCitedEn: string;
+  softwareChain: string[];
+  scenarioFa: string;
+  scenarioEn: string;
+  deliverablesFa: string[];
+  deliverablesEn: string[];
+  linkedLessonIds: string[];
+  recommendedWaterMode: WaterEnvModeId;
 }
 
 export interface Fac08SoftwareItem {
@@ -285,12 +317,12 @@ export const FAC08_CORE_ORIENTATION = {
     'The Faculty of Water & Environmental Engineering (CE-800) unifies fluid fundamentals, pressurized/open-channel hydraulics, hydrology, water/wastewater treatment, ecohydraulics, and open engineering software workflows.',
   howToStudyFa: [
     'اگر پیش‌نیاز مکانیک سیالات یا شیمی آب را فراموش کرده‌اید، از بخش «مرور پیش‌نیاز از صفر» و گروه الف شروع کنید.',
-    'برای هر درس کارشناسی، ابتدا پل شهودی و فرمول‌ها را بخوانید و سپس مستقیماً در ۵ حالت ابزار ۲۵ (water_env_lab) عددگذاری کنید.',
+    'برای هر درس کارشناسی و ارشد، ابتدا پل شهودی و فرمول‌ها را بخوانید و سپس مستقیماً در ۷ حالت ابزار ۲۵ (`water_env_lab`) — از لوله و مانینگ تا پروفیل GVF و هاردی‌کراس — عددگذاری کنید.',
     'مباحث مشترک با خاک (تراوش و روانگرایی)، راه (کالورت بزرگراه)، تنش لوله و ریاضیات از طریق ماتریس پیوند به دانشکده‌های مرجع ارجاع شده‌اند تا هیچ درسی دوباره تکرار نشود.',
   ],
   howToStudyEn: [
     'Start in Group A and Prerequisite Refreshers if you need a clean from-zero review of hydrostatics or mg/L chemistry.',
-    'Pair each core lesson with interactive experiments in Tool #25 (water_env_lab).',
+    'Pair each core lesson with interactive experiments across all 7 modes of Tool #25 (`water_env_lab`), including Specific Energy/GVF and Hardy-Cross pipe loops.',
     'Shared topics (soil seepage, highway culverts, pipe hoop stress, ODEs) link directly to partner faculties without duplication.',
   ],
   readinessQuestions: [
@@ -403,7 +435,7 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     softwareTools: ['Spreadsheet / Python'],
     bibliographyIds: ['bib_w_usgs_school', 'bib_w_who_gdwq'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'تکمیل ۲۴بخشی فاز ۴ (نسخه 2.0-phase4) همراه با تمرین تعاملی، فلش‌کارت و مثال‌های سه‌سطحی منتشر شد',
+    authorNoteFa: 'پوشش کامل مبانی فیزیک و شیمی آب از سطح پایه همراه با تمرین تعاملی، فلش‌کارت و مثال‌های سه‌سطحی.',
   },
   {
     code: 'CE-801',
@@ -411,19 +443,19 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     trackId: 'bs_core',
     level: 'undergraduate',
     reviewStatus: 'published',
-    titleFa: 'مکانیک سیالات مهندسی: هیدروستاتیک، شناوری، برنولی و مومنتوم',
-    titleEn: 'Engineering Fluid Mechanics: Hydrostatics, Buoyancy, Bernoulli & Momentum',
-    summaryFa: 'فشار روی سطوح تخت و منحنی، مرکز فشار، معادلات انرژی و اندازه حرکت خطی و آنالیز ابعادی.',
-    summaryEn: 'Forces on submerged gates, center of pressure, EGL/HGL energy, momentum & similarity.',
+    titleFa: 'مکانیک سیالات مهندسی: خواص سیال، هیدروستاتیک، شناوری، برنولی، مومنتوم، لایه مرزی و تشابه',
+    titleEn: 'Engineering Fluid Mechanics: Statics, Buoyancy, Kinematics, Bernoulli, Momentum, Boundary Layers & Similitude',
+    summaryFa: 'ویسکوزیته و مویینگی، دریچه‌های مایل/منحنی، پایداری متاسنتریک GM، قضیه انتقال رینولدز، ونتوری/کاویتاسیون، مومنتوم زانویی، ناویر–استوکس، درگ و تشابه فرود/رینولدز.',
+    summaryEn: 'Viscosity & capillarity, inclined/curved gates, metacentric GM stability, RTT, Venturi cavitation, bend momentum, Navier–Stokes, drag & Froude/Reynolds similitude.',
     activeLessonId: 'f8_fluids',
     targetChunkKey: 'group_a',
     prereqCodes: ['CE-801A'],
     recommendedWaterMode: 'pipe_hydraulics',
     relatedCalcId: 'water_env_lab',
-    softwareTools: ['Water Lab Mode 1'],
-    bibliographyIds: ['bib_w_usgs_school', 'bib_w_tudelft_ocw'],
+    softwareTools: ['CE-801 Fluid Studio (4 Labs)', 'Water Lab Mode 1'],
+    bibliographyIds: ['bib_w_mit_1060', 'bib_w_munson_fluids', 'bib_w_white_fluids', 'bib_w_cengel_fluids', 'bib_w_tudelft_ocw'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'تکمیل ۲۴بخشی فاز ۴ (نسخه 2.0-phase4) همراه با تحلیل دریچه مستغرق، برنولی و مومنتوم منتشر شد',
+    authorNoteFa: 'نسخه کامل دانشگاهی مکانیک سیالات منطبق بر سرفصل MIT 1.060 و مراجع مانسون، وایت و سنجل به همراه استودیوی تعاملی ۴ آزمایش زنده.',
   },
 
   // Group B: Applied Hydraulics & Structures
@@ -442,10 +474,10 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     prereqCodes: ['CE-801'],
     recommendedWaterMode: 'pipe_hydraulics',
     relatedCalcId: 'water_env_lab',
-    softwareTools: ['EPANET 2.2', 'Water Lab Mode 1'],
+    softwareTools: ['EPANET 2.2', 'Water Lab Modes 1 & 7'],
     bibliographyIds: ['bib_w_epa_epanet', 'bib_w_pub_3_117'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'تکمیل ۲۴بخشی فاز ۴ (نسخه 2.0-phase4) همراه با ضربه قوچ ژوکوفسکی، توان پمپاژ و پیوند مخازن تحت فشار منتشر شد',
+    authorNoteFa: 'شامل افت دارسی–ویسباخ، هیزن–ویلیامز، ضربه قوچ ژوکوفسکی، توان پمپاژ و پیوند مخازن تحت فشار.',
   },
   {
     code: 'CE-804',
@@ -460,12 +492,12 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     activeLessonId: 'f8_open_channel',
     targetChunkKey: 'group_b',
     prereqCodes: ['CE-801'],
-    recommendedWaterMode: 'open_channel',
+    recommendedWaterMode: 'gvf_specific_energy',
     relatedCalcId: 'water_env_lab',
-    softwareTools: ['HEC-RAS', 'Water Lab Mode 2'],
+    softwareTools: ['HEC-RAS', 'Water Lab Modes 2 & 6'],
     bibliographyIds: ['bib_w_usace_hecras', 'bib_w_pub_282'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'تکمیل ۲۴بخشی فاز ۴ (نسخه 2.0-phase4) همراه با انرژی مخصوص، عمق بحرانی و پروفیل‌های M/S منتشر شد',
+    authorNoteFa: 'شامل حلگر مانینگ، منحنی انرژی مخصوص $E(y)$، عمق بحرانی و پروفیل‌های GVF (M1/M2/S1/S2).',
   },
   {
     code: 'CE-805',
@@ -485,14 +517,14 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     softwareTools: ['HEC-RAS', 'Water Lab Mode 3'],
     bibliographyIds: ['bib_w_pub_282', 'bib_w_usace_hecras'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'درس پایه فعال فعلی؛ پیوند با ژئوتکنیک برای تراوش زیر پی',
+    authorNoteFa: 'طراحی سرریز اوجی، حوضچه آرامش بلانژه، پایداری سد وزنی و پیوند با ژئوتکنیک برای تراوش زیرپی.',
   },
   {
     code: 'CE-805B',
     groupId: 'group_b',
     trackId: 'ms_software',
     level: 'graduate_software',
-    reviewStatus: 'draft',
+    reviewStatus: 'published',
     titleFa: 'انتقال رسوب، آب‌شستگی پایه‌ها و مهندسی رودخانه طبیعت‌محور',
     titleEn: 'Sediment Transport, Pier Scour & River Engineering',
     summaryFa: 'آستانه حرکت شیلدز، بار بستر و معلق، آب‌شستگی موضعی و تثبیت سواحل رودخانه.',
@@ -500,10 +532,12 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     activeLessonId: 'f8_sediment_river',
     targetChunkKey: 'group_b',
     prereqCodes: ['CE-804', 'CE-805'],
-    softwareTools: ['HEC-RAS Sediment'],
+    recommendedWaterMode: 'gvf_specific_energy',
+    relatedCalcId: 'water_env_lab',
+    softwareTools: ['HEC-RAS Sediment', 'Water Lab Mode 6'],
     bibliographyIds: ['bib_w_tudelft_ocw', 'bib_w_iahr_portal'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'اسکلت ساختاریافته فاز ۳ فعال است؛ بسط کامل مسائل و شبیه‌ساز در فاز ۵ انجام می‌شود',
+    authorNoteFa: 'شامل پارامتر شیلدز، عدد راوس، آب‌شستگی پایه پل (HEC-18/CSU) و حفاظت ساحل طبیعت‌محور.',
   },
 
   // Group C: Hydrology, Water Resources & Climate
@@ -525,14 +559,14 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     softwareTools: ['HEC-HMS', 'Water Lab Mode 3'],
     bibliographyIds: ['bib_w_usace_hechms', 'bib_w_wmo_hydro'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'درس پایه فعال فعلی؛ پیوند دوطرفه با زهکشی راه (fac04)',
+    authorNoteFa: 'برآورد زمان تمرکز کیرپیچ، سیلاب منطقی، SCS-CN، روندیابی ماسکینگهام و پیوند دوطرفه با زهکشی راه.',
   },
   {
     code: 'CE-803B',
     groupId: 'group_c',
     trackId: 'ms_software',
     level: 'graduate_software',
-    reviewStatus: 'draft',
+    reviewStatus: 'published',
     titleFa: 'هیدرولوژی آماری، آب زیرزمینی، مدیریت منابع آب (IWRM) و اقلیم',
     titleEn: 'Flood Frequency, Groundwater Wells, IWRM & Climate Resilience',
     summaryFa: 'توزیع گامبل و لوگ-پیرسون III، معادلات چاه تیس/تیئم، بهینه‌سازی مخزن و گزارش‌های IPCC/UNESCO.',
@@ -540,10 +574,12 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     activeLessonId: 'f8_groundwater_iwrm',
     targetChunkKey: 'group_c',
     prereqCodes: ['CE-803'],
+    recommendedWaterMode: 'hydrology_structures',
+    relatedCalcId: 'water_env_lab',
     softwareTools: ['HEC-HMS', 'QGIS', 'Python'],
     bibliographyIds: ['bib_w_mit_1731', 'bib_w_ipcc_ar6', 'bib_w_unesco_wwdr'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'اسکلت ساختاریافته فاز ۳ فعال است؛ بسط کامل چاه و فراوانی سیل در فاز ۵ انجام می‌شود',
+    authorNoteFa: 'تحلیل فراوانی سیلاب گامبل، ریسک هیدرولوژیکی، هیدرولیک چاه تیئم/کوپر–جیکوب و مدیریت یکپارچه حوضه.',
   },
 
   // Group D: Water Supply & Potable Treatment
@@ -565,7 +601,7 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     softwareTools: ['Water Lab Mode 4', 'EPANET Water Quality'],
     bibliographyIds: ['bib_w_who_gdwq', 'bib_w_inso_1053', 'bib_w_pub_3_117'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'تکمیل ۲۴بخشی فاز ۴ (نسخه 2.0-phase4) همراه با $G\\tau$ انعقاد، $\\text{SOR}$ ته‌نشینی، بافل $C\\cdot t$ و ممیزی WHO/1053 منتشر شد',
+    authorNoteFa: 'زنجیره کامل تصفیه شرب شامل $G\\tau$ انعقاد، $\\text{SOR}$ ته‌نشینی، بافل $C\\cdot t$ و ممیزی WHO/1053.',
   },
 
   // Group E: Wastewater & Circular Economy
@@ -587,7 +623,7 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     softwareTools: ['EPA SWMM', 'Water Lab Mode 5'],
     bibliographyIds: ['bib_w_code_118', 'bib_w_wef_mop8', 'bib_w_epa_swmm'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'درس پایه فعال فعلی؛ تقسیم دقیق‌تر بین فاضلاب و اکولوژی رودخانه در فاز ۵',
+    authorNoteFa: 'طراحی لوله‌های نیمه‌پر طبق ضابطه ۱۱۸، سینتیک BOD/COD، لجن فعال و مدل اکسیژن استریتر–فلپس.',
   },
 
   // Group F: Environmental Engineering & Ecohydraulics
@@ -596,7 +632,7 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     groupId: 'group_f',
     trackId: 'ms_software',
     level: 'graduate_software',
-    reviewStatus: 'draft',
+    reviewStatus: 'published',
     titleFa: 'کیفیت آب رودخانه، انتقال آلاینده زیرزمینی، EIA و راه‌حل‌های مبتنی بر طبیعت',
     titleEn: 'Stream Water Quality, Solute Transport, EIA & Nature-Based Solutions',
     summaryFa: 'مدل اکسیژن Streeter–Phelps، پخش هیدرودینامیکی، مدیریت شیرابه، ارزیابی اثرات محیط‌زیست و اکوهیدرولیک.',
@@ -609,7 +645,7 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     softwareTools: ['Water Lab Mode 5', 'Python'],
     bibliographyIds: ['bib_w_epa_iran_law', 'bib_w_tudelft_ocw', 'bib_w_ihe_delft'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'اسکلت ساختاریافته فاز ۳ فعال است؛ توسعه کامل در فاز ۵ انجام می‌شود',
+    authorNoteFa: 'انتقال فرارفت–پراکندگی آلاینده، ضریب تاخیر جذب، تالاب مصنوعی (NbS) و ضوابط زیست‌محیطی.',
   },
 
   // Group G: Software Workflows & Capstone
@@ -618,7 +654,7 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     groupId: 'group_g',
     trackId: 'capstone_project',
     level: 'capstone',
-    reviewStatus: 'draft',
+    reviewStatus: 'published',
     titleFa: 'نرم‌افزارهای تخصصی آب (EPANET، SWMM، HEC-RAS، HEC-HMS، QGIS) و پروژه جامع',
     titleEn: 'Water Software Stack (EPANET, SWMM, HEC-RAS, HEC-HMS, QGIS) & Capstones',
     summaryFa: 'آموزش گام‌به‌گام ورود داده، کالیبراسیون، کنترل خطای عددی و تحویل پروژه جامع آبرسانی و سیلاب.',
@@ -626,12 +662,12 @@ export const FAC08_CURRICULUM_MODULES: readonly Fac08CurriculumModule[] = [
     activeLessonId: 'f8_software_capstone',
     targetChunkKey: 'group_g',
     prereqCodes: ['CE-802', 'CE-803', 'CE-804', 'CE-806', 'CE-807'],
-    recommendedWaterMode: 'pipe_hydraulics',
+    recommendedWaterMode: 'hardy_cross_network',
     relatedCalcId: 'water_env_lab',
-    softwareTools: ['EPANET 2.2', 'EPA SWMM', 'HEC-RAS', 'HEC-HMS', 'QGIS'],
+    softwareTools: ['EPANET 2.2', 'EPA SWMM', 'HEC-RAS', 'HEC-HMS', 'QGIS', 'Water Lab Mode 7'],
     bibliographyIds: ['bib_w_epa_epanet', 'bib_w_epa_swmm', 'bib_w_usace_hecras', 'bib_w_usace_hechms', 'bib_w_qgis'],
     lastReviewedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
-    authorNoteFa: 'اسکلت ساختاریافته فاز ۳ فعال است؛ پروژه‌های جامع نرم‌افزاری در فاز ۵–۶ تکمیل می‌شود',
+    authorNoteFa: 'گردش‌کار پیوسته نرم‌افزارهای آزاد مهندسی آب، پایداری عددی کورانت، هاردی‌کراس و ممیزی پروژه جامع.',
   },
 ];
 
@@ -820,19 +856,34 @@ export const FAC08_VIRTUAL_LABS_PLAN: readonly Fac08VirtualLabItem[] = [
     parametersEn: 'Internal pressure $p$, inner radius $r$ & wall thickness $t$',
   },
   {
-    id: 'wlab_hardy_cross',
+    id: 'wlab_gvf_energy',
     labNum: 7,
-    titleFa: 'شبیه‌ساز شبکه حلقوی هاردی‌کراس و پروفیل متغیر تدریجی GVF',
-    titleEn: 'Hardy Cross Pipe Loop & GVF Profile Simulator',
+    titleFa: 'شبیه‌ساز انرژی مخصوص، عمق بحرانی و پروفیل متغیر تدریجی (GVF)',
+    titleEn: 'Specific Energy E(y), Critical Depth & GVF Profile Simulator',
     groupId: 'group_b',
-    status: 'planned_phase6',
+    status: 'active_now',
     calcId: 'water_env_lab',
-    waterMode: 'pipe_hydraulics',
+    waterMode: 'gvf_specific_energy',
     hostLessonId: 'f8_open_channel',
-    goalFa: 'نمایش همگرایی تکراری دبی در شبکه دوحلقه‌ای و ترسیم پویای پروفیل M1/M2/S1 همراه با پرش هیدرولیکی.',
-    goalEn: 'Interactive loop discharge balancing and dynamic M1/M2/S1 GVF + jump positioning.',
-    parametersFa: 'در برنامه توسعه فاز ۶ (هم‌زمان با ارتقای `WaterEnvDiagram`)',
-    parametersEn: 'Scheduled for Phase 6 interactive simulator suite',
+    goalFa: 'محاسبه دقیق عمق نرمال $y_n$ و عمق بحرانی $y_c$، تشخیص نوع شیب (M/S/C) و پروفیل M1/M2/S1/S2 همراه با رسم هم‌زمان منحنی $E(y)$ و سطح آب.',
+    goalEn: 'Solve exact normal depth $y_n$ and critical depth $y_c$, classify M1/M2/S1/S2 GVF curves, and plot dual Specific Energy + water-surface diagrams.',
+    parametersFa: 'دبی $Q$، عرض کف $b$، شیب دیواره $z$، شیب بستر $S_0$، زبری $n$ و عمق مرزی $y_{\\text{ctrl}}$',
+    parametersEn: 'Discharge $Q$, bottom width $b$, side slope $z$, bed slope $S_0$, Manning $n$ & control depth $y_{\\text{ctrl}}$',
+  },
+  {
+    id: 'wlab_hardy_cross',
+    labNum: 8,
+    titleFa: 'شبیه‌ساز شبکه لوله‌ای دوحلقه‌ای هاردی‌کراس و ضربه قوچ ژوکوفسکی',
+    titleEn: 'Two-Loop Hardy Cross Pipe Network & Joukowsky Water Hammer Lab',
+    groupId: 'group_g',
+    status: 'active_now',
+    calcId: 'water_env_lab',
+    waterMode: 'hardy_cross_network',
+    hostLessonId: 'f8_software_capstone',
+    goalFa: 'موازنه تکراری دبی و افت هد در شبکه ۵ لوله‌ای دوحلقه‌ای همراه با محاسبه فشار ضربه قوچ $\\Delta H$ و زمان بحرانی بستن شیر $t_{\\text{crit}}$.',
+    goalEn: 'Iterative Hardy Cross balancing for a 5-pipe two-loop water network plus Joukowsky surge $\\Delta H$ and critical valve-closure time $t_{\\text{crit}}$.',
+    parametersFa: 'دبی کل ورودی $Q_{\\text{in}}$، مقاومت لوله‌ها $K_1..K_5$، سرعت موج $c$ و طول خط لوله $L$',
+    parametersEn: 'Inflow $Q_{\\text{in}}$, pipe resistances $K_1..K_5$, wave celerity $c$ & pipeline length $L$',
   },
 ];
 
@@ -895,6 +946,74 @@ export const FAC08_SOFTWARE_ECOSYSTEM: readonly Fac08SoftwareItem[] = [
 ];
 
 export const FAC08_BIBLIOGRAPHY: readonly AcademicBibliographyEntry[] = [
+  {
+    id: 'bib_w_mit_1060',
+    title: 'MIT OpenCourseWare 1.060: Engineering Mechanics II (Fluid Mechanics for Civil & Environmental Engineers)',
+    authorsOrOrg: 'Prof. Heidi Nepf · Massachusetts Institute of Technology (MIT OCW)',
+    publisher: 'MIT OpenCourseWare',
+    year: '2006+',
+    edition: 'Open Civil Engineering Fluid Mechanics Course',
+    isbnOrDoi: 'ocw.mit.edu · 1.060',
+    language: 'EN',
+    level: 'Undergraduate',
+    topicsFa: 'هیدروستاتیک، پایداری شناوری، سینماتیک سیال، برنولی، قضیه انتقال رینولدز، مومنتوم حجم کنترل، لایه مرزی و درگ',
+    topicsEn: 'Hydrostatics, buoyancy stability, kinematics, Bernoulli, RTT, control-volume momentum, boundary layers & drag',
+    sourceType: 'Open Courseware',
+    accessType: 'Official Free / Open Access',
+    officialUrl: 'https://ocw.mit.edu/courses/1-060-engineering-mechanics-ii-spring-2006/',
+    verifiedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
+  },
+  {
+    id: 'bib_w_munson_fluids',
+    title: 'Munson, Young and Okiishi’s Fundamentals of Fluid Mechanics (8th / 9th Ed., SI)',
+    authorsOrOrg: 'Gerhart, P.M., Gerhart, A.L., & Hochstein, J.I. (orig. Munson, Young, Okiishi)',
+    publisher: 'Wiley',
+    year: '2016–2020',
+    edition: '8th / 9th Edition (SI Units)',
+    isbnOrDoi: 'ISBN 978-1-119-08070-1',
+    language: 'EN',
+    level: 'Undergraduate',
+    topicsFa: 'مرجع اصلی کارشناسی عمران: خواص آب SI، دریچه‌های مایل/منحنی، پایداری متاسنتریک، ونتوری، ناویر–استوکس و تحلیل ابعادی باکینگهام',
+    topicsEn: 'Core B.Sc. reference: SI water properties, inclined/curved gates, metacentric stability, Venturi, Navier–Stokes & Buckingham Pi',
+    sourceType: 'Textbook',
+    accessType: 'Commercial Print/eBook',
+    officialUrl: 'https://www.wiley.com',
+    verifiedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
+  },
+  {
+    id: 'bib_w_white_fluids',
+    title: 'Fluid Mechanics (8th / 9th Edition, SI)',
+    authorsOrOrg: 'White, F.M. & Xue, H.',
+    publisher: 'McGraw-Hill Education',
+    year: '2016–2021',
+    edition: '8th / 9th Edition',
+    isbnOrDoi: 'ISBN 978-1-260-22231-9',
+    language: 'EN',
+    level: 'Undergraduate',
+    topicsFa: 'تحلیل حجم کنترل و دیفرانسیلی، لایه مرزی بلازیوس و آشفته، ضرایب درگ اجسام عمرانی (پایه پل، استوانه، کره) و تشابه مدل فیزیکی',
+    topicsEn: 'Control-volume & differential analysis, Blasius/turbulent boundary layers, bluff-body drag coefficients & hydraulic similitude',
+    sourceType: 'Textbook',
+    accessType: 'Commercial Print/eBook',
+    officialUrl: 'https://www.mheducation.com',
+    verifiedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
+  },
+  {
+    id: 'bib_w_cengel_fluids',
+    title: 'Fluid Mechanics: Fundamentals and Applications (4th Edition, SI)',
+    authorsOrOrg: 'Cengel, Y.A. & Cimbala, J.M.',
+    publisher: 'McGraw-Hill Education',
+    year: '2018',
+    edition: '4th Edition (SI)',
+    isbnOrDoi: 'ISBN 978-1-259-69653-4',
+    language: 'EN',
+    level: 'Undergraduate',
+    topicsFa: 'آموزش شهودی و مهندسی ویسکوزیته، مانومتری، کاویتاسیون در ارتفاعات، معادله انرژی اصلاح‌شده و نیروی تکیه‌گاهی خم‌های لوله',
+    topicsEn: 'Intuitive engineering coverage of viscosity, manometry, altitude cavitation, extended energy equation & pipe-bend thrust',
+    sourceType: 'Textbook',
+    accessType: 'Commercial Print/eBook',
+    officialUrl: 'https://www.mheducation.com',
+    verifiedDate: FAC08_LAST_SCIENTIFIC_REVIEW,
+  },
   {
     id: 'bib_w_mit_1731',
     title: 'MIT OpenCourseWare 1-731: Water Resource Systems',
@@ -1467,5 +1586,193 @@ export const FAC08_GLOSSARY: readonly Fac08GlossaryTerm[] = [
     definitionFa: 'پیش‌بینی کمبود اکسیژن محلول در پایین‌دست نقطه تخلیه فاضلاب بر اثر رقابت مصرف میکروبی و بازهوادهی.',
     definitionEn: 'Stream dissolved oxygen deficit curve balancing deoxygenation ($k_d$) and atmospheric reaeration ($k_r$).',
     formulaLatex: 'D(t) = \\frac{k_d L_0}{k_r - k_d}\\left(e^{-k_d t} - e^{-k_r t}\\right) + D_0 e^{-k_r t}',
+  },
+];
+
+export const FAC08_PRACTICAL_LAB_PROTOCOLS: readonly Fac08PracticalLabProtocol[] = [
+  {
+    id: 'plab_pipe_moody',
+    code: 'LAB-P01',
+    category: 'hydraulics',
+    titleFa: 'آزمایش افت اصطکاکی لوله و کالیبراسیون نمودار مودی',
+    titleEn: 'Pipe Friction Head-Loss & Moody Diagram Calibration',
+    instrumentsFa: 'میز هیدرولیک، لوله آزمایش با پیزومتر تفاضلی، دبی‌سنج حجمی/زمان‌سنج و دماسنج آب',
+    instrumentsEn: 'Hydraulic bench, test pipe with differential piezometer, volumetric tank/stopwatch & thermometer',
+    procedureFa: [
+      'دمای آب را برای تعیین ویسکوزیته سینماتیکی $\\nu$ ثبت کرده و لوله‌های پیزومتر را هواگیری کامل کنید.',
+      'در ۶ تا ۸ دبی مختلف (از آرام تا آشفته)، دبی $Q$ و افت هد $\\Delta h$ بین دو مقطع به فاصله $L$ را قرائت کنید.',
+      'عدد رینولدز $Re = VD/\\nu$ و ضریب اصطکاک تجربی $f = \\Delta h \\cdot 2gD/(LV^2)$ را محاسبه و با معادله سوامی–جین مقایسه کنید.',
+    ],
+    procedureEn: [
+      'Record water temperature for kinematic viscosity $\\nu$ and purge all air bubbles from piezometer lines.',
+      'Measure discharge $Q$ and piezometric head drop $\\Delta h$ over length $L$ across 6–8 flow rates.',
+      'Compute experimental $Re$ and Darcy friction factor $f$ and compare against Swamee–Jain predictions.',
+    ],
+    qaSafetyFa: 'حباب هوا در شیلنگ پیزومتر خطای سیستماتیک ایجاد می‌کند؛ از باز و بسته کردن ناگهانی شیر برای جلوگیری از ضربه فشاری روی ستون شیشه‌ای پرهیز کنید.',
+    qaSafetyEn: 'Trapped air in manometer tubing skews readings; open/close control valves slowly to protect glass piezometers.',
+    hostLessonId: 'f8_hydraulics',
+  },
+  {
+    id: 'plab_flume_jump',
+    code: 'LAB-P02',
+    category: 'hydraulics',
+    titleFa: 'آزمایش فلوم کانال باز: دریچه کشویی، عمق بحرانی و پرش هیدرولیکی',
+    titleEn: 'Open-Channel Flume: Sluice Gate, Critical Depth & Hydraulic Jump',
+    instrumentsFa: 'فلوم شیشه‌ای با شیب قابل تنظیم، دریچه کشویی، سرریز لبه تیز و عمق‌سنج سوزنی (Point Gauge)',
+    instrumentsEn: 'Tilting glass-walled flume, sluice gate, tailgate weir & Vernier point gauge',
+    procedureFa: [
+      'دبی ثابت $Q$ را تنظیم کرده و با دریچه کشویی جریان فوق‌بحرانی ($y_1 < y_c$) ایجاد کنید.',
+      'با بالا آوردن سرریز انتهایی، پرش هیدرولیکی را در بخش میانی فلوم تثبیت و اعماق $y_1$ و $y_2$ را با عمق‌سنج سوزنی ثبت کنید.',
+      'نسبت تجربی $y_2/y_1$ و افت انرژی $\\Delta E = (y_2-y_1)^3/(4y_1y_2)$ را با معادله بلانژه تطبیق دهید.',
+    ],
+    procedureEn: [
+      'Establish steady discharge $Q$ and set a sluice gate to produce supercritical depth $y_1 < y_c$.',
+      'Raise the downstream tailgate to stabilize a hydraulic jump mid-flume and record $y_1, y_2$ with a point gauge.',
+      'Compare measured $y_2/y_1$ and head loss $\\Delta E$ against the Belanger momentum equation.',
+    ],
+    qaSafetyFa: 'کف فلوم را پیش از آزمایش تراز صفر کنید؛ از پاشش آب به کلیدهای برق پمپ فلوم جلوگیری شود.',
+    qaSafetyEn: 'Zero the point gauge on the flume bed before testing and keep splash away from pump electrical controls.',
+    hostLessonId: 'f8_structures',
+  },
+  {
+    id: 'plab_stream_gauging',
+    code: 'LAB-P03',
+    category: 'hydrometry',
+    titleFa: 'هیدرومتری میدانی رودخانه: اندازه‌گیری دبی به روش سرعت–سطح مقطع',
+    titleEn: 'Field Hydrometry: Velocity-Area Streamflow Gauging',
+    instrumentsFa: 'مولینه جریان (Current Meter / ADCP)، متر نواری عرض رودخانه و میله عمق‌سنج',
+    instrumentsEn: 'Propeller/electromagnetic current meter, tagline tape & wading rod',
+    procedureFa: [
+      'مقطعی مستقیم، یکنواخت و بدون گرداب انتخاب کرده و عرض رودخانه را به ۱۰ تا ۲۰ نوار عمودی تقسیم کنید.',
+      'در هر نوار، عمق $d_i$ و سرعت را در تراز $0.6 d_i$ (یا میانگین $0.2 d_i$ و $0.8 d_i$ در اعماق بالای $0.75\\;\\text{m}$) قرائت کنید.',
+      'دبی کل را از جمع $Q = \\sum (b_i d_i V_i)$ محاسبه و با منحنی دبی–اشل ایستگاه مقایسه کنید.',
+    ],
+    procedureEn: [
+      'Select a straight, uniform reach and divide stream width into 10–20 vertical panels.',
+      'Measure panel depth $d_i$ and velocity at $0.6 d_i$ (or average of $0.2 d_i$ and $0.8 d_i$ when $d_i > 0.75\\;\\text{m}$).',
+      'Sum elemental discharges $Q = \\sum b_i d_i V_i$ to verify the station rating curve.',
+    ],
+    qaSafetyFa: 'ورود پیاده به رودخانه تنها زمانی مجاز است که حاصل‌ضرب عمق در سرعت ($d \\cdot V$) در محدوده ایمن دستورالعمل ایمنی میدانی باشد؛ در سیلاب فقط از پل یا کابل‌وی استفاده کنید.',
+    qaSafetyEn: 'Never wade when depth-velocity product exceeds field safety limits; use bridge or cableway gauging during high flows.',
+    hostLessonId: 'f8_hydrology',
+  },
+  {
+    id: 'plab_jar_test',
+    code: 'LAB-P04',
+    category: 'water_quality',
+    titleFa: 'آزمایش جار (Jar Test)، pH، هدایت الکتریکی (EC) و کدورت‌سنجی',
+    titleEn: 'Coagulation Jar Test, pH, Electrical Conductivity & Turbidity',
+    instrumentsFa: 'دستگاه جار ۶‌بشره، کدورت‌سنج نفلومتریک (NTU)، pH‌متر و EC‌متر کالیبره‌شده',
+    instrumentsEn: '6-beaker jar tester, nephelometric turbidimeter (NTU), calibrated pH & EC meters',
+    procedureFa: [
+      'pH‌متر را با بافرهای استاندارد ۴، ۷ و ۱۰ و کدورت‌سنج را با استاندارد فورمازین کالیبره کنید.',
+      'دوزهای پلکانی منعقدکننده (مثلاً ۱۰ تا ۶۰ میلی‌گرم بر لیتر آلوم) را به بشرها اضافه کرده، ۱ دقیقه اختلاط سریع و ۲۰ دقیقه لخته‌سازی آرام و ۳۰ دقیقه ته‌نشینی اعمال کنید.',
+      'کدورت و pH آب زلال‌شده هر بشر را ثبت و دوز بهینه را برای طراحی تصفیه‌خانه رسم کنید.',
+    ],
+    procedureEn: [
+      'Calibrate pH meter with pH 4/7/10 buffers and turbidimeter with formazin standards.',
+      'Dose incremental coagulant across 6 beakers, apply rapid mix (1 min), flocculation (20 min), and settling (30 min).',
+      'Measure supernatant turbidity and pH to plot the optimum coagulant dosage curve.',
+    ],
+    qaSafetyFa: 'هنگام کار با محلول‌های اسیدی/قلیایی و نمک‌های منعقدکننده از دستکش و عینک آزمایشگاهی استفاده کرده و پسماند آزمایشگاهی را طبق دستورالعمل محیط‌زیست دفع کنید.',
+    qaSafetyEn: 'Wear gloves and safety goggles when handling coagulants or calibration buffers; follow institutional chemical disposal protocols.',
+    hostLessonId: 'f8_water_treat',
+  },
+  {
+    id: 'plab_do_bod',
+    code: 'LAB-P05',
+    category: 'water_quality',
+    titleFa: 'اندازه‌گیری اکسیژن محلول (DO) و آزمون ۵روزه BOD₅',
+    titleEn: 'Dissolved Oxygen (DO) & 5-Day Biochemical Oxygen Demand (BOD₅)',
+    instrumentsFa: 'DO‌متر غشایی/اپتیکال، بطری‌های شیشه‌ای ۳۰۰ میلی‌لیتری BOD و انکوباتور ۲۰ درجه سانتی‌گراد',
+    instrumentsEn: 'Optical/membrane DO probe, 300 mL glass BOD bottles & 20°C dark incubator',
+    procedureFa: [
+      'نمونه فاضلاب را با آب رقیق‌سازی هوادهی‌شده و مواد مغذی به نسبت مشخص ($P$) رقیق کرده و بدون حباب در بطری BOD مهروموم کنید.',
+      'اکسیژن اولیه $\\text{DO}_0$ را قرائت کرده و بطری‌ها را به مدت ۵ روز در تاریکی و دمای $20^\\circ\\text{C}$ نگهداری کنید.',
+      'پس از ۵ روز $\\text{DO}_5$ را قرائت و $\\text{BOD}_5 = (\\text{DO}_0 - \\text{DO}_5)/P$ را (به‌شرط افت حداقل $2\\;\\text{mg/L}$ و باقی‌مانده $\\ge 1\\;\\text{mg/L}$) محاسبه کنید.',
+    ],
+    procedureEn: [
+      'Dilute sample with aerated nutrient dilution water at fraction $P$ and water-seal 300 mL bottles bubble-free.',
+      'Record initial $\\text{DO}_0$ and incubate in complete darkness at $20^\\circ\\text{C}$ for 5 days.',
+      'Measure $\\text{DO}_5$ and compute $\\text{BOD}_5 = (\\text{DO}_0 - \\text{DO}_5)/P$ (valid when depletion $\\ge 2$ and residual $\\ge 1\\;\\text{mg/L}$).',
+    ],
+    qaSafetyFa: 'نمونه‌های فاضلاب خام دارای عوامل بیماری‌زا هستند؛ رعایت بهداشت زیستی (دستکش، شست‌وشو و ضدعفونی سطوح) الزامی است.',
+    qaSafetyEn: 'Raw wastewater samples carry biohazard risks; strictly wear PPE and disinfect work surfaces after handling.',
+    hostLessonId: 'f8_ww_treat',
+  },
+];
+
+export const FAC08_CAPSTONE_CASES: readonly Fac08CapstoneCase[] = [
+  {
+    id: 'cap_w_supply',
+    code: 'CAP-801',
+    titleFa: 'پروژه جامع ۱: شبکه آبرسانی و ایستگاه پمپاژ شهرک جدید (داده آموزشی فرضی)',
+    titleEn: 'Capstone 1: New Town Water Supply & Looped Network (Synthetic Sample)',
+    dataTag: 'synthetic_sample',
+    standardsCitedFa: 'مبتنی بر ضوابط نشریه ۳-۱۱۷ و استاندارد کیفیت ۱۰۵۳/۱۰۱۱ (ارقام مصرف و توپوگرافی آموزشی فرضی هستند)',
+    standardsCitedEn: 'Structured per Iran Pub. 3-117 & INSO 1053/1011 (synthetic demand & elevation dataset)',
+    softwareChain: ['Water Lab Mode 1 & 7', 'EPANET 2.2'],
+    scenarioFa: 'طراحی خط انتقال و شبکه توزیع دوحلقه‌ای برای جمعیت طرح فرضی ۱۸٬۰۰۰ نفر با کنترل سرعت (۰.۶ تا ۲.۰ m/s)، فشار حداقل/حداکثر شبکه، توان پمپاژ و تحلیل ضربه قوچ ژوکوفسکی.',
+    scenarioEn: 'Design a transmission main and looped distribution network for a synthetic 18,000-resident town verifying velocities, nodal pressures, pump kW, and Joukowsky surge protection.',
+    deliverablesFa: [
+      'برآورد دبی متوسط، پیک روزانه و پیک ساعتی به همراه کنترل حجم مخزن ذخیره',
+      'حل دستی توازن دبی دوحلقه به روش هاردی‌کراس (ابزار ۲۵ حالت ۷) و تطبیق با خروجی EPANET',
+      'کنترل تنش محیطی جدار لوله تحت موج ضربه قوچ (ابزار ۱۲) و انتخاب زمان بستن ایمن شیر',
+    ],
+    deliverablesEn: [
+      'Average, max-day, and peak-hour demand schedule plus storage tank sizing',
+      'Manual 2-loop Hardy Cross balance (Tool #25 Mode 7) cross-checked against EPANET 2.2',
+      'Surge-pressure hoop stress audit (Tool #12) and safe valve-closure specification',
+    ],
+    linkedLessonIds: ['f8_hydraulics', 'f8_water_treat', 'f8_software_capstone'],
+    recommendedWaterMode: 'hardy_cross_network',
+  },
+  {
+    id: 'cap_w_flood_spillway',
+    code: 'CAP-802',
+    titleFa: 'پروژه جامع ۲: سیلاب حوضه، پروفیل GVF رودخانه و حوضچه آرامش سرریز (داده آموزشی فرضی)',
+    titleEn: 'Capstone 2: Catchment Flood, River GVF Profile & Stilling Basin (Synthetic Sample)',
+    dataTag: 'synthetic_sample',
+    standardsCitedFa: 'مبتنی بر نشریه ۲۸۲ و چارچوب هیدرولوژی/هیدرولیک USACE (داده‌های بارش و مقطع آموزشی فرضی هستند)',
+    standardsCitedEn: 'Structured per Iran Pub. 282 & USACE HEC-HMS/HEC-RAS workflow (synthetic catchment data)',
+    softwareChain: ['QGIS', 'HEC-HMS', 'HEC-RAS', 'Water Lab Modes 3 & 6'],
+    scenarioFa: 'استخراج سیلاب طرح ۱۰۰ساله یک حوضه کوهپایه‌ای فرضی، تعیین پروفیل پس‌زدگی M1 بالادست سرریز اوجی، طراحی حوضچه آرامش بلانژه و برآورد آب‌شستگی پایه پل پایین‌دست.',
+    scenarioEn: 'Route a synthetic 100-year flood, compute upstream M1 backwater behind an ogee spillway, size the Belanger stilling basin, and check downstream pier scour.',
+    deliverablesFa: [
+      'محاسبه $t_c$ کیرپیچ، رواناب SCS-CN و دبی پیک سیلاب در حالت پایه و سناریوی +۱۵٪ بارش اقلیمی',
+      'رسم منحنی انرژی مخصوص $E(y)$ و پروفیل M1/S2 در حالت ۶ ابزار ۲۵ و مقایسه با HEC-RAS',
+      'تعیین طول و عمق کف حوضچه آرامش ($y_2$) و کنترل ضریب اطمینان لغزش و واژگونی سرریز',
+    ],
+    deliverablesEn: [
+      'Kirpich $t_c$, SCS-CN runoff, and baseline vs. +15% climate-adjusted peak discharge',
+      'Specific energy $E(y)$ and M1/S2 GVF curve verification in Tool #25 Mode 6 & HEC-RAS',
+      'Stilling basin sequent depth ($y_2$), apron elevation, and gravity dam stability audit',
+    ],
+    linkedLessonIds: ['f8_open_channel', 'f8_structures', 'f8_sediment_river', 'f8_hydrology'],
+    recommendedWaterMode: 'gvf_specific_energy',
+  },
+  {
+    id: 'cap_w_ww_river',
+    code: 'CAP-803',
+    titleFa: 'پروژه جامع ۳: شبکه فاضلاب شهری، تصفیه‌خانه لجن فعال و ممیزی اکسیژن رودخانه (داده آموزشی فرضی)',
+    titleEn: 'Capstone 3: Urban Sewer Network, Activated Sludge & River DO Audit (Synthetic Sample)',
+    dataTag: 'synthetic_sample',
+    standardsCitedFa: 'مبتنی بر ضابطه ۱۱۸ و ماده ۵ آیین‌نامه جلوگیری از آلودگی آب (ارقام جمعیتی و کیفی آموزشی فرضی هستند)',
+    standardsCitedEn: 'Structured per Iran Code 118 & DoE Art. 5 wastewater framework (synthetic municipal dataset)',
+    softwareChain: ['EPA SWMM', 'Water Lab Mode 5'],
+    scenarioFa: 'طراحی خط اصلی فاضلاب نیمه‌پر با کنترل سرعت خودشویندگی، ابعادگذاری حوض هوادهی لجن فعال برای کاهش ۹۰٪ BOD و کنترل کف منحنی اکسیژن رودخانه پذیرنده در کم‌آبی تابستان.',
+    scenarioEn: 'Size a self-cleansing gravity trunk sewer, design an activated sludge aeration basin (>90% BOD removal), and verify summer low-flow river DO sag compliance.',
+    deliverablesFa: [
+      'کنترل نسبت پرشدگی $d/D$ و سرعت خودشویندگی خط اصلی فاضلاب طبق ضابطه ۱۱۸',
+      'محاسبه حجم حوض هوادهی ($F/M$, $HRT$, $SRT$) و ارزیابی گزینه بازچرخانی ایمن پساب برای آبیاری',
+      'شبیه‌سازی منحنی استریتر–فلپس در حالت ۵ ابزار ۲۵ و اثبات حفظ $\\text{DO}_{\\min} \\ge 4.0\\;\\text{mg/L}$',
+    ],
+    deliverablesEn: [
+      'Code 118 partial-full pipe velocity and filling ratio ($d/D$) verification',
+      'Activated sludge basin sizing ($F/M$, $HRT$, $SRT$) and circular agricultural reuse screening',
+      'Tool #25 Mode 5 Streeter–Phelps simulation confirming receiving stream $\\text{DO}_{\\min} \\ge 4.0\\;\\text{mg/L}$',
+    ],
+    linkedLessonIds: ['f8_ww_treat', 'f8_env_eco', 'f8_software_capstone'],
+    recommendedWaterMode: 'wastewater_bod',
   },
 ];

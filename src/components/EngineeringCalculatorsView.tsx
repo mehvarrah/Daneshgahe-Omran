@@ -725,6 +725,14 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           DO0_mgL: num('DO0_mgL'),
           t_travel_d: num('t_travel_d'),
           BOD_out_mgL: num('BOD_out_mgL'),
+          Q_gvf_m3s: num('Q_gvf_m3s'),
+          y_ctrl_m: num('y_ctrl_m'),
+          Q_in_Ls: num('Q_in_Ls'),
+          D_main_mm: num('D_main_mm'),
+          D_branch_mm: num('D_branch_mm'),
+          L_loop_m: num('L_loop_m'),
+          c_wave_mps: num('c_wave_mps'),
+          t_close_s: num('t_close_s'),
         });
       }
       case 'surveying_lab': {
@@ -2175,6 +2183,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="hydrology_structures">{uiLang === 'fa' ? '۳. هیدرولوژی (منطقی/کرپیچ) و جهش هیدرولیکی' : '3. Hydrology (Rational/Kirpich) & Hydraulic Jump'}</option>
                       <option value="water_treatment">{uiLang === 'fa' ? '۴. تصفیه‌خانه آب: حوض ته‌نشینی (SOR) و اختلاط سریع G' : '4. Water Treatment: Clarifier SOR & Rapid-Mix G'}</option>
                       <option value="wastewater_bod">{uiLang === 'fa' ? '۵. فاضلاب و محیط زیست: BOD و منحنی DO استریتر–فلپس' : '5. Wastewater BOD & Streeter-Phelps DO Sag'}</option>
+                      <option value="gvf_specific_energy">{uiLang === 'fa' ? '۶. هیدرولیک پیشرفته: انرژی مخصوص E(y)، عمق بحرانی و پروفیل GVF' : '6. Hydraulics: Specific Energy E(y), y_c / y_n & GVF Profiles'}</option>
+                      <option value="hardy_cross_network">{uiLang === 'fa' ? '۷. هیدرولیک شبکه: هاردی‌کراس ۲حلقه‌ای و ضربه قوچ ژوکوفسکی' : '7. Pipe Network: 2-Loop Hardy-Cross & Joukowsky Water Hammer'}</option>
                     </select>
                   </label>
 
@@ -2234,6 +2244,29 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="DO0_mgL" fa="اکسیژن محلول اولیه DO₀" en="Initial Mix DO₀" unit="mg/L" step={0.2} />
                       <NumberField k="t_travel_d" fa="زمان حرکت آب تا ایستگاه هدف t" en="Downstream Travel Time t" unit="day" step={0.2} />
                       <NumberField k="BOD_out_mgL" fa="BOD₅ خروجی تصفیه‌خانه" en="Effluent BOD₅" unit="mg/L" step={2} />
+                    </>
+                  )}
+
+                  {str('waterMode') === 'gvf_specific_energy' && (
+                    <>
+                      <NumberField k="Q_gvf_m3s" fa="دبی طراحی کانال Q" en="Channel Discharge Q" unit="m³/s" step={0.5} />
+                      <NumberField k="b_m" fa="عرض کف کانال b" en="Channel Bottom Width b" unit="m" step={0.25} />
+                      <NumberField k="z_side" fa="شیب دیواره کناری z (zH:1V)" en="Side Slope z (zH:1V)" unit="" step={0.25} />
+                      <NumberField k="S0_slope" fa="شیب بستر کانال S₀" en="Bed Slope S₀" unit="m/m" step={0.0002} />
+                      <NumberField k="n_manning" fa="ضریب زبری مانینگ n" en="Manning Roughness n" unit="" step={0.001} />
+                      <NumberField k="y_ctrl_m" fa="عمق کنترلی جریان y (برای طبقه‌بندی GVF)" en="Control Depth y (GVF Classification)" unit="m" step={0.1} />
+                    </>
+                  )}
+
+                  {str('waterMode') === 'hardy_cross_network' && (
+                    <>
+                      <NumberField k="Q_in_Ls" fa="دبی کل ورودی به شبکه حلقوی (Q)" en="Total Network Inflow (Q)" unit="L/s" step={10} />
+                      <NumberField k="D_main_mm" fa="قطر لوله‌های اصلی حلقه اول (D₁)" en="Primary Ring Diameter (D₁)" unit="mm" step={25} />
+                      <NumberField k="D_branch_mm" fa="قطر لوله‌های فرعی و مشترک (D₂)" en="Secondary & Shared Pipe Diameter (D₂)" unit="mm" step={25} />
+                      <NumberField k="L_loop_m" fa="طول مبنای اضلاع حلقه (L)" en="Loop Side Base Length (L)" unit="m" step={25} />
+                      <NumberField k="C_hw" fa="ضریب هیزن–ویلیامز لوله‌ها (C)" en="Hazen-Williams Coeff (C)" unit="" step={5} />
+                      <NumberField k="c_wave_mps" fa="سرعت موج ضربه قوچ (c)" en="Water Hammer Celerity (c)" unit="m/s" step={25} />
+                      <NumberField k="t_close_s" fa="زمان بستن شیر انتهایی (t)" en="Valve Closure Time (t)" unit="s" step={0.2} />
                     </>
                   )}
                 </>
@@ -2807,6 +2840,10 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                             ? 'water_treatment_basin'
                             : str('waterMode') === 'wastewater_bod'
                             ? 'water_do_sag'
+                            : str('waterMode') === 'gvf_specific_energy'
+                            ? 'water_gvf_profile'
+                            : str('waterMode') === 'hardy_cross_network'
+                            ? 'water_hardy_cross'
                             : 'water_pipe_egl'
                         }
                         params={{
@@ -2815,10 +2852,22 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                           b_m: safeDiagramNum('b_m', 3.5),
                           y_m: safeDiagramNum('y_m', 1.4),
                           z_side: safeDiagramNum('z_side', 1.5),
+                          S0_slope: safeDiagramNum('S0_slope', 0.0012),
+                          n_manning: safeDiagramNum('n_manning', 0.015),
                           y1_jump_m: safeDiagramNum('y1_jump_m', 0.42),
+                          v1_jump_mps: safeDiagramNum('v1_jump_mps', 7.8),
                           L_tank_m: safeDiagramNum('L_tank_m', 32),
                           H_tank_m: safeDiagramNum('H_tank_m', 3.6),
                           DO_sat_mgL: safeDiagramNum('DO_sat_mgL', 9.1),
+                          Q_gvf_m3s: safeDiagramNum('Q_gvf_m3s', 12.0),
+                          y_ctrl_m: safeDiagramNum('y_ctrl_m', 2.1),
+                          Q_in_Ls: safeDiagramNum('Q_in_Ls', 160),
+                          D_main_mm: safeDiagramNum('D_main_mm', 300),
+                          D_branch_mm: safeDiagramNum('D_branch_mm', 200),
+                          L_loop_m: safeDiagramNum('L_loop_m', 400),
+                          C_hw: safeDiagramNum('C_hw', 120),
+                          c_wave_mps: safeDiagramNum('c_wave_mps', 1050),
+                          t_close_s: safeDiagramNum('t_close_s', 1.2),
                         }}
                         lang={uiLang}
                       />

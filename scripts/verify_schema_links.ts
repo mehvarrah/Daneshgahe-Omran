@@ -69,7 +69,25 @@ import {
 } from '../src/data/fac06_core_curriculum';
 import { FAC08_WATER_LESSONS } from '../src/data/fac08_water_lessons';
 import {
+  FLUID_CHAPTERS_14,
+  FLUID_DOWNSTREAM_BOUNDARIES,
+  FLUID_SIMULATIONS_12,
+  FLUID_TEXTBOOK_REFERENCES,
+  FLUID_UNIVERSITY_SYLLABI,
+  FLUID_VIRTUAL_LABS_15,
+} from '../src/data/fluids_course/curriculum_map';
+import { FLUIDS_CH01_04_LESSONS } from '../src/data/fluids_course/chapters_01_04_lessons';
+import { FLUID_VIRTUAL_LAB_DATASETS } from '../src/data/fluids_course/virtual_labs_data';
+import {
+  FLUID_COMPETENCY_OUTCOMES_9,
+  FLUID_OFFICIAL_STANDARDS_AND_GUIDES,
+  FLUID_PROBLEM_BANK,
+  FLUID_SELF_ASSESSMENT_EXAMS,
+  FLUID_SOFTWARE_EXERCISES,
+} from '../src/data/fluids_course/assessment_and_resources';
+import {
   FAC08_BIBLIOGRAPHY,
+  FAC08_CAPSTONE_CASES,
   FAC08_CORE_ORIENTATION,
   FAC08_CROSS_FACULTY_BRIDGES,
   FAC08_CURRICULUM_MODULES,
@@ -77,6 +95,7 @@ import {
   FAC08_GROUPS,
   FAC08_IRAN_STANDARDS_AUDIT,
   FAC08_LAST_SCIENTIFIC_REVIEW,
+  FAC08_PRACTICAL_LAB_PROTOCOLS,
   FAC08_PREREQ_REFRESHERS,
   FAC08_SOFTWARE_ECOSYSTEM,
   FAC08_TRACKS,
@@ -964,8 +983,8 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   const fac08SubtopicIds = new Set((fac08?.subtopics || []).map((s) => s.id));
   const fac08LessonIds = new Set(Object.keys(FAC08_WATER_LESSONS));
   check(
-    'fac08 has 12 modular lessons across 7 groups and 16 mapped subtopics',
-    fac08LessonIds.size === 12 && fac08SubtopicIds.size === 16,
+    'fac08 has >= 16 modular lessons (12 core + 4 FM chapters) across 7 groups and 16 mapped subtopics',
+    fac08LessonIds.size >= 16 && fac08SubtopicIds.size === 16,
     `lessons=${fac08LessonIds.size}, subtopics=${fac08SubtopicIds.size}`
   );
 
@@ -983,9 +1002,12 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
       Boolean(les.academicExt?.reviewStatus && les.academicExt?.version && les.academicExt?.waterGroupId)
     );
     const chunkKey = resolveLessonChunkKey('fac08', lid);
+    const expectedChunkOk = lid.startsWith('fm_ch')
+      ? Boolean(chunkKey && chunkKey.startsWith('fluids_ch'))
+      : Boolean(chunkKey && chunkKey === les.academicExt?.waterGroupId);
     check(
-      `fac08 lesson ${lid} resolves to modular group chunk (${chunkKey})`,
-      Boolean(chunkKey && chunkKey === les.academicExt?.waterGroupId)
+      `fac08 lesson ${lid} resolves to modular chunk (${chunkKey})`,
+      expectedChunkOk
     );
     les.formulas.forEach((fm, idx) => checkKatexStrict(`KaTeX FAC08 ${lid}.formulas[${idx}]`, fm.latex));
     les.exercises.forEach((ex, idx) => {
@@ -994,11 +1016,14 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   }
 
   check(
-    'FAC08 core registry populated (7 groups, 4 tracks, >=12 modules, 7 labs, 5 software, >=18 bibs, 12 glossary)',
+    'FAC08 core registry populated (7 groups, 4 tracks, >=12 modules, 8 active labs, 5 protocols, 3 capstones, 5 software, >=18 bibs, 12 glossary)',
     FAC08_GROUPS.length === 7 &&
       FAC08_TRACKS.length === 4 &&
       FAC08_CURRICULUM_MODULES.length >= 12 &&
-      FAC08_VIRTUAL_LABS_PLAN.length === 7 &&
+      FAC08_VIRTUAL_LABS_PLAN.length === 8 &&
+      FAC08_VIRTUAL_LABS_PLAN.every((l) => l.status === 'active_now') &&
+      FAC08_PRACTICAL_LAB_PROTOCOLS.length >= 5 &&
+      FAC08_CAPSTONE_CASES.length >= 3 &&
       FAC08_SOFTWARE_ECOSYSTEM.length === 5 &&
       FAC08_BIBLIOGRAPHY.length >= 18 &&
       FAC08_IRAN_STANDARDS_AUDIT.length >= 6 &&
@@ -1010,14 +1035,17 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   assertUniqueIds('FAC08_BIBLIOGRAPHY', FAC08_BIBLIOGRAPHY.map((b) => b.id));
   assertUniqueIds('FAC08_GLOSSARY', FAC08_GLOSSARY.map((g) => g.id));
   assertUniqueIds('FAC08_VIRTUAL_LABS_PLAN', FAC08_VIRTUAL_LABS_PLAN.map((l) => l.id));
+  assertUniqueIds('FAC08_PRACTICAL_LAB_PROTOCOLS', FAC08_PRACTICAL_LAB_PROTOCOLS.map((p) => p.id));
+  assertUniqueIds('FAC08_CAPSTONE_CASES', FAC08_CAPSTONE_CASES.map((c) => c.id));
 
   const fac08BibIds = new Set(FAC08_BIBLIOGRAPHY.map((b) => b.id));
   const fac08ModuleCodes = new Set(FAC08_CURRICULUM_MODULES.map((m) => m.code));
   const fac08GroupIds = new Set(FAC08_GROUPS.map((g) => g.id));
   for (const mod of FAC08_CURRICULUM_MODULES) {
     check(
-      `FAC08 module ${mod.code} valid group, prereqs, bibIds & linked activeLessonId`,
-      fac08GroupIds.has(mod.groupId) &&
+      `FAC08 module ${mod.code} published, valid group, prereqs, bibIds & linked activeLessonId`,
+      mod.reviewStatus === 'published' &&
+        fac08GroupIds.has(mod.groupId) &&
         mod.prereqCodes.every((p) => fac08ModuleCodes.has(p)) &&
         mod.bibliographyIds.every((bid) => fac08BibIds.has(bid)) &&
         Boolean(mod.activeLessonId && fac08LessonIds.has(mod.activeLessonId))
@@ -1050,20 +1078,9 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
     fac08Nodes.length === 12 && fac08Groups.size === 7 && fac08Nodes.every((n) => n.groupFa.startsWith('Ú¯Ø±ÙˆÙ‡'))
   );
 
-  // Phase 4: Deep 24-element pilot lessons & cross-faculty link validation
-  const fac08Phase4Pilots = [
-    'f8_water_zero',
-    'f8_fluids',
-    'f8_hydraulics',
-    'f8_open_channel',
-    'f8_water_treat',
-  ] as const;
+  // Full 12-lesson published 24-element & cross-faculty link validation
   const validFacultyIds = new Set<string>(UNIVERSITY_FACULTIES.map((f) => f.id));
 
-  for (const modCode of ['CE-801A', 'CE-801', 'CE-802', 'CE-804', 'CE-806'] as const) {
-    const mod = FAC08_CURRICULUM_MODULES.find((m) => m.code === modCode);
-    check(`FAC08 Phase 4 module ${modCode} marked published`, mod?.reviewStatus === 'published');
-  }
   for (const br of FAC08_CROSS_FACULTY_BRIDGES) {
     check(`FAC08 bridge ${br.id} avoids deprecated f12_ode_first_order`, br.targetLessonId !== 'f12_ode_first_order');
   }
@@ -1071,14 +1088,13 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
     check(`FAC08 refresher ${ref.id} avoids deprecated f12_ode_first_order`, ref.crossFacultyTarget?.lessonId !== 'f12_ode_first_order');
   }
 
-  for (const pid of fac08Phase4Pilots) {
-    const les = FAC08_WATER_LESSONS[pid];
+  for (const [pid, les] of Object.entries(FAC08_WATER_LESSONS)) {
     const ext = les?.academicExt;
-    check(`FAC08 Phase 4 pilot ${pid} exists & published v2.0-phase4`, Boolean(les && ext?.reviewStatus === 'published' && ext?.version === '2.0-phase4'));
+    check(`FAC08 lesson ${pid} exists & published v2.0`, Boolean(les && ext?.reviewStatus === 'published' && ext?.version?.startsWith('2.0')));
     if (!ext) continue;
-    check(`FAC08 Phase 4 ${pid} has >=2 beforeYouStartPrereqs`, (ext.beforeYouStartPrereqs?.length ?? 0) >= 2);
+    check(`FAC08 ${pid} has >=2 beforeYouStartPrereqs`, (ext.beforeYouStartPrereqs?.length ?? 0) >= 2);
     check(
-      `FAC08 Phase 4 ${pid} has beginnerOrientation & >=2 readinessQuestions`,
+      `FAC08 ${pid} has beginnerOrientation & >=2 readinessQuestions`,
       Boolean(
         ext.beginnerOrientation?.whatAndWhyFa &&
           ext.beginnerOrientation?.whatAndWhyEn &&
@@ -1086,36 +1102,36 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
       )
     );
     check(
-      `FAC08 Phase 4 ${pid} has physicalInterpretation & methodComparison (bi)`,
+      `FAC08 ${pid} has physicalInterpretation & methodComparison (bi)`,
       Boolean(ext.physicalInterpretationFa && ext.physicalInterpretationEn && ext.methodComparisonFa && ext.methodComparisonEn)
     );
-    check(`FAC08 Phase 4 ${pid} has >=2 formulaDetails`, (ext.formulaDetails?.length ?? 0) >= 2);
+    check(`FAC08 ${pid} has >=2 formulaDetails`, (ext.formulaDetails?.length ?? 0) >= 2);
     check(
-      `FAC08 Phase 4 ${pid} has 3 tieredExamples (basic, intermediate, advanced)`,
+      `FAC08 ${pid} has 3 tieredExamples (basic, intermediate, advanced)`,
       ext.tieredExamples?.length === 3 &&
         ext.tieredExamples.some((t) => t.level === 'basic') &&
         ext.tieredExamples.some((t) => t.level === 'intermediate') &&
         ext.tieredExamples.some((t) => t.level === 'advanced')
     );
     check(
-      `FAC08 Phase 4 ${pid} has >=1 hypothetical caseStudy flagged isHypothetical=true`,
+      `FAC08 ${pid} has >=1 hypothetical caseStudy flagged isHypothetical=true`,
       (ext.caseStudies?.length ?? 0) >= 1 && Boolean(ext.caseStudies?.every((c) => c.isHypothetical === true))
     );
-    check(`FAC08 Phase 4 ${pid} has >=1 interactiveWalkthrough`, (ext.interactiveWalkthroughs?.length ?? 0) >= 1);
-    check(`FAC08 Phase 4 ${pid} has >=4 tieredExercises`, (ext.tieredExercises?.length ?? 0) >= 4);
-    check(`FAC08 Phase 4 ${pid} has >=3 glossaryAdditions`, (ext.glossaryAdditions?.length ?? 0) >= 3);
-    check(`FAC08 Phase 4 ${pid} has >=3 flashcards`, (ext.flashcards?.length ?? 0) >= 3);
+    check(`FAC08 ${pid} has >=1 interactiveWalkthrough`, (ext.interactiveWalkthroughs?.length ?? 0) >= 1);
+    check(`FAC08 ${pid} has >=4 tieredExercises`, (ext.tieredExercises?.length ?? 0) >= 4);
+    check(`FAC08 ${pid} has >=3 glossaryAdditions`, (ext.glossaryAdditions?.length ?? 0) >= 3);
+    check(`FAC08 ${pid} has >=3 flashcards`, (ext.flashcards?.length ?? 0) >= 3);
     check(
-      `FAC08 Phase 4 ${pid} bibliographyIds resolve cleanly in FAC08_BIBLIOGRAPHY`,
+      `FAC08 ${pid} bibliographyIds resolve cleanly in FAC08_BIBLIOGRAPHY`,
       (ext.bibliographyIds?.length ?? 0) >= 2 && Boolean(ext.bibliographyIds?.every((bid) => fac08BibIds.has(bid)))
     );
     check(
-      `FAC08 Phase 4 ${pid} crossFacultyLinks resolve to valid faculties`,
+      `FAC08 ${pid} crossFacultyLinks resolve to valid faculties`,
       (ext.crossFacultyLinks?.length ?? 0) >= 2 && Boolean(ext.crossFacultyLinks?.every((lnk) => validFacultyIds.has(lnk.facultyId)))
     );
     const r = ext.qualityRubric;
     const rubricSum = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
-    check(`FAC08 Phase 4 ${pid} qualityRubric >= 90 (${rubricSum})`, rubricSum >= 90);
+    check(`FAC08 ${pid} qualityRubric >= 90 (${rubricSum})`, rubricSum >= 90);
 
     ext.beforeYouStartPrereqs?.forEach((p, idx) => {
       if (p.remedialLatex) checkKatexStrict(`KaTeX FAC08 ${pid}.prereq[${idx}]`, p.remedialLatex);
@@ -1136,6 +1152,34 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
     ext.flashcards?.forEach((fc, idx) => {
       if (fc.latex) checkKatexStrict(`KaTeX FAC08 ${pid}.flashcard[${idx}]`, fc.latex);
     });
+  }
+}
+
+console.log('=== 10. Verifying Civil Engineering Fluid Mechanics (CE-801) Phases 1â€“8 Complete Integrity ===');
+{
+  check('CE-801 has 14 structured chapters (FM-01..FM-14)', FLUID_CHAPTERS_14.length === 14, `found ${FLUID_CHAPTERS_14.length}`);
+  assertUniqueIds('ce801.chapters', FLUID_CHAPTERS_14.map((c) => c.id));
+  check('CE-801 has 10 verified textbooks & 7 university syllabi', FLUID_TEXTBOOK_REFERENCES.length === 10 && FLUID_UNIVERSITY_SYLLABI.length === 7);
+  check('CE-801 has 12 live SI simulations & 15 virtual labs', FLUID_SIMULATIONS_12.length === 12 && FLUID_VIRTUAL_LABS_15.length === 15);
+  check('CE-801 has 20 categorized SI problems & 3 self-assessment exams (24 Qs)', FLUID_PROBLEM_BANK.length === 20 && FLUID_SELF_ASSESSMENT_EXAMS.length === 3);
+  check('CE-801 has 9 official competencies, 6 standards/manuals & 5 software exercises', FLUID_COMPETENCY_OUTCOMES_9.length === 9 && FLUID_OFFICIAL_STANDARDS_AND_GUIDES.length === 6 && FLUID_SOFTWARE_EXERCISES.length === 5);
+
+  for (const ch of FLUID_CHAPTERS_14) {
+    check(`CE-801 ${ch.code} linkedLessonId "${ch.linkedLessonId}" resolves`, Boolean(FAC08_WATER_LESSONS[ch.linkedLessonId]));
+    checkKatexStrict(`KaTeX CE-801 ${ch.code}.preview`, ch.keyFormulaPreviewLatex);
+  }
+  for (const [cid, lesson] of Object.entries(FLUIDS_CH01_04_LESSONS)) {
+    check(`CE-801 Phase 5 chapter ${cid} resolves in FAC08_WATER_LESSONS`, Boolean(FAC08_WATER_LESSONS[cid]));
+    lesson.formulas.forEach((f, idx) => checkKatexStrict(`KaTeX CE-801 ${cid}.f[${idx}]`, f.latex));
+  }
+  for (const lab of FLUID_VIRTUAL_LABS_15) {
+    check(`CE-801 ${lab.id} has synthetic SI dataset`, Boolean(FLUID_VIRTUAL_LAB_DATASETS[lab.id]?.rows?.length >= 4));
+  }
+  for (const prob of FLUID_PROBLEM_BANK) {
+    checkKatexStrict(`KaTeX CE-801 ${prob.code}`, prob.formulaLatex);
+  }
+  for (const bnd of FLUID_DOWNSTREAM_BOUNDARIES) {
+    check(`CE-801 boundary ${bnd.id} targetLessonId "${bnd.targetLessonId}" resolves`, Boolean(FAC08_WATER_LESSONS[bnd.targetLessonId]));
   }
 }
 

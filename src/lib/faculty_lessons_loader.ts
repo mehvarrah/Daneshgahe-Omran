@@ -119,11 +119,16 @@ const FAC08_CHUNK_LOADERS: Record<string, ChunkLoader> = {
   group_e: () => import('../data/fac08_group_e_lessons').then((m) => m.FAC08_GROUP_E_LESSONS),
   group_f: () => import('../data/fac08_group_f_lessons').then((m) => m.FAC08_GROUP_F_LESSONS),
   group_g: () => import('../data/fac08_group_g_lessons').then((m) => m.FAC08_GROUP_G_LESSONS),
+  fluids_ch01_04: () => import('../data/fluids_course/chapters_01_04_lessons').then((m) => m.FLUIDS_CH01_04_LESSONS),
 };
 
 const FAC08_LESSON_TO_CHUNK: Record<string, keyof typeof FAC08_CHUNK_LOADERS> = {
   f8_water_zero: 'group_a',
   f8_fluids: 'group_a',
+  fm_ch01: 'fluids_ch01_04',
+  fm_ch02: 'fluids_ch01_04',
+  fm_ch03: 'fluids_ch01_04',
+  fm_ch04: 'fluids_ch01_04',
   f8_hydraulics: 'group_b',
   f8_open_channel: 'group_b',
   f8_structures: 'group_b',

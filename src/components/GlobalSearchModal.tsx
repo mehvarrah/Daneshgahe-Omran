@@ -5,6 +5,7 @@ import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
 import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
 import { FA_CHAPTERS, FA_MOVIES, translateCategory } from '../data/translations_fa';
 import { getModuleSpec } from '../data/module_specs';
+import { FLUID_CHAPTERS_14 } from '../data/fluids_course/curriculum_map';
 import type { LangMode } from './ChapterSandbox';
 import type { Chapter, Movie } from '../App';
 
@@ -122,6 +123,27 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
         }
       });
     });
+
+    FLUID_CHAPTERS_14.forEach((ch) => {
+      const chHit =
+        ch.code.toLowerCase().includes(q) ||
+        ch.titleFa.toLowerCase().includes(q) ||
+        ch.titleEn.toLowerCase().includes(q) ||
+        ch.searchKeywords.some((kw) => kw.toLowerCase().includes(q));
+      if (chHit) {
+        hits.push({
+          facultyId: 'fac08',
+          facultyCode: ch.code,
+          facultyFa: 'مکانیک سیالات (CE-801)',
+          facultyEn: 'Fluid Mechanics (CE-801)',
+          subtopicId: ch.linkedLessonId,
+          titleFa: `فصل ${ch.number}: ${ch.titleFa}`,
+          titleEn: `Ch. ${ch.number}: ${ch.titleEn}`,
+          hasLesson: true,
+        });
+      }
+    });
+
     return hits;
   }, [deferredQuery]);
 
