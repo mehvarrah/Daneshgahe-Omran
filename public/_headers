@@ -1,4 +1,4 @@
-# Tiered static caching & baseline security headers (synced with src/lib/http_cache_policy.ts)
+# Tiered static caching & baseline security headers (synced with src/platform/http_cache_policy.ts)
 
 /*
   X-Content-Type-Options: nosniff

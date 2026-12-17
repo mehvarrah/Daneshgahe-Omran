@@ -26,7 +26,7 @@ import {
   type FatigueDetailCategory,
   type FireProtectionType,
   type IsoCorrosivityClass,
-} from '../lib/steel_fabrication_durability_engine';
+} from '../lib/steel/steel_fabrication_durability_engine';
 
 export type SteelFabDurTab = 'erection_stability' | 'corrosion_decay' | 'fatigue_sn' | 'fire_ndt';
 

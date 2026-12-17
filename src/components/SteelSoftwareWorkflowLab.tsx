@@ -21,7 +21,7 @@ import {
   type AuditMemberKind,
   type SoftwareBugScenarioId,
   type SteelProjectArchetype,
-} from '../lib/steel_software_workflow_engine';
+} from '../lib/steel/steel_software_workflow_engine';
 
 export type SteelSoftwareWorkflowTabId =
   | 'hand_vs_software'

@@ -34,7 +34,7 @@ import {
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
-import type { GeotechModeId } from '../lib/geotech_calculator';
+import type { GeotechModeId } from '../lib/civil_calculators/geotech_calculator';
 import {
   FAC03_BIBLIOGRAPHY,
   FAC03_CORE_ORIENTATION,
@@ -45,7 +45,7 @@ import {
   FAC03_PREREQ_REFRESHERS,
   FAC03_ROADMAP_15,
   type GeotechGlossaryCategory,
-} from '../data/fac03_core_curriculum';
+} from '../data/faculties/fac03/fac03_core_curriculum';
 import {
   readLastStudiedLesson,
   readLessonBookmarks,

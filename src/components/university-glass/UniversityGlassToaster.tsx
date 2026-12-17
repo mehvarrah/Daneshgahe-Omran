@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { detectLiquidGlassWebGLEligibility } from '../../lib/liquid_glass_policy';
+import { detectLiquidGlassWebGLEligibility } from '../../platform/liquid_glass_policy';
 
 const LazyWebGLGlassToaster = lazy(() =>
   import('../liquid-glass/glass-toast').then((m) => ({

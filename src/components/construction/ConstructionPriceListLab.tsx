@@ -18,7 +18,7 @@ import type { LangMode } from '../ChapterSandbox';
 import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
-} from '../../lib/fac10_progress';
+} from '../../lib/construction/fac10_progress';
 
 export type ConstructionPriceListTab =
   | 'pl_explorer_1404'

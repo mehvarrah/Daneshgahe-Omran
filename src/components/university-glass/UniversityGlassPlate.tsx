@@ -10,7 +10,7 @@ import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
-} from '../../lib/liquid_glass_policy';
+} from '../../platform/liquid_glass_policy';
 
 // Lazy-load verbatim MIT GlassCard (bilalgursen/liquid-glass) only on capable GPU clients.
 const LazyWebGLGlassCard = lazy(() =>

@@ -1,6 +1,6 @@
 import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
 import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
-import type { AssignmentTab } from '../components/NativeAssignmentsView';
+import type { AssignmentTab } from '../contracts/calculator_modes';
 
 export type ActiveView =
   | 'home'

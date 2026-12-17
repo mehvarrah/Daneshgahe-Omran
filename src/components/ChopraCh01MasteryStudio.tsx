@@ -42,11 +42,11 @@ import {
   type ExcitationMode,
   type PresetId,
   type UnitSystem,
-} from '../lib/chopra_ch01_lab_engine';
+} from '../lib/chopra/chopra_ch01_lab_engine';
 import { ChopraCh01TimeCharts, ElCentroSparkline } from './ChopraCh01TimeCharts';
 import { ChopraCh01PushoverWidget } from './ChopraCh01PushoverWidget';
 import { ChopraCh01AudioPlayer } from './ChopraCh01AudioPlayer';
-import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../lib/liquid_glass_policy';
+import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../platform/liquid_glass_policy';
 
 // Vite-bundled bespoke high-resolution studio illustrations generated specifically for Chopra Ch. 1
 export const CH01_BESPOKE_PLATES = [

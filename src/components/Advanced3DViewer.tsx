@@ -9,9 +9,9 @@ import {
   detectSoftwareWebGL,
   disposeThreeTree,
   getAdaptivePixelRatio,
-} from '../lib/webgl_lifecycle';
+} from '../platform/webgl_lifecycle';
 
-import { evaluateBucklingModeShape } from '../utils/advancedMechanicsMath';
+import { evaluateBucklingModeShape } from '../lib/mechanics/advanced_mechanics_math';
 export { evaluateBucklingModeShape };
 
 interface Advanced3DViewerProps {

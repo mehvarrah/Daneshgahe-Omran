@@ -7,7 +7,7 @@ import { FA_CHAPTERS, FA_MOVIES, translateCategory } from '../data/translations_
 import { getModuleSpec } from '../data/module_specs';
 import { FLUID_CHAPTERS_14 } from '../data/fluids_course/curriculum_map';
 import type { LangMode } from './ChapterSandbox';
-import type { Chapter, Movie } from '../App';
+import type { Chapter, Movie } from '../contracts/app';
 
 const EngineeringDiagram = lazy(() =>
   import('./EngineeringDiagram').then((m) => ({ default: m.EngineeringDiagram }))

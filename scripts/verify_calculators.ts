@@ -23,26 +23,26 @@ import {
   calcFactorOfSafety,
   calcColumnBuckling,
   CalcOutput,
-} from '../src/lib/mechanics_calculators';
+} from '../src/lib/mechanics/mechanics_calculators';
 import {
   TENSILE_MATERIALS,
   evalStressStrain,
   computeMaterialEnergies,
-} from '../src/lib/stress_strain_engine';
+} from '../src/lib/mechanics/stress_strain_engine';
 import {
   solveFrame2D,
   FRAME_2D_PRESETS,
-} from '../src/lib/frame2d_engine';
+} from '../src/lib/structural/frame2d_engine';
 import {
   BEAM_48_CATALOG,
   solveBeam48,
-} from '../src/lib/beam48_engine';
+} from '../src/lib/mechanics/beam48_engine';
 import {
   generateFrame2DReportHtml,
   generateFrame2DReportMarkdown,
-} from '../src/lib/frame2d_report';
-import { calcGeotechLab } from '../src/lib/geotech_calculator';
-import { calcSpecialStructuresLab } from '../src/lib/special_structures_calculator';
+} from '../src/lib/structural/frame2d_report';
+import { calcGeotechLab } from '../src/lib/civil_calculators/geotech_calculator';
+import { calcSpecialStructuresLab } from '../src/lib/civil_calculators/special_structures_calculator';
 import {
   analyzeAggregateGradation,
   analyzeAggregateSgMoisture,
@@ -60,7 +60,7 @@ import {
   analyzeDurabilityServiceLifeLab8,
   analyzeSccMixLab9,
   analyzeSpecialConcreteSustainability,
-} from '../src/lib/concrete_tech_labs';
+} from '../src/lib/concrete/concrete_tech_labs';
 import {
   computeAciBeta1,
   computeAciPhi,
@@ -71,30 +71,30 @@ import {
   analyzeRcAnchorageDetailingLab15,
   analyzeRcServiceabilityLab16,
   analyzeRcFootingLab17,
-} from '../src/lib/concrete_rc_labs';
+} from '../src/lib/concrete/concrete_rc_labs';
 import {
   analyzeRcSeismicSmfJointLab18,
   analyzeRcShearWallTallLab18,
   analyzeRcCorbelPrecastLab18,
   analyzeRcPrestressBridgeLab19,
-} from '../src/lib/concrete_rc_advanced_labs';
+} from '../src/lib/concrete/concrete_rc_advanced_labs';
 import {
   analyzeRcNonlinearPushoverLab,
   analyzeRcRetrofitAssessmentLab,
   analyzeRcSoftwareAuditLab,
   analyzeRcCapstoneProjects910,
-} from '../src/lib/concrete_rc_phase10_engine';
+} from '../src/lib/concrete/concrete_rc_phase10_engine';
 import {
   STEEL_GRADE_PRESETS,
   computeSteelStressStrain,
   compareSteelGradesAxial,
   computeSteelTempAndWeldability,
-} from '../src/lib/steel_materials_engine';
+} from '../src/lib/steel/steel_materials_engine';
 import {
   STEEL_PROFILE_PRESETS,
   computeSteelSectionProperties,
   computeLrfdVsAsdDesign,
-} from '../src/lib/steel_sections_design_engine';
+} from '../src/lib/steel/steel_sections_design_engine';
 import {
   STEEL_COLUMN_PRESETS,
   STEEL_BEAM_PRESETS,
@@ -103,7 +103,7 @@ import {
   computeCbFromQuarterPoints,
   computeBeamFlexureLtbShear,
   computeBeamColumnInteraction,
-} from '../src/lib/steel_members_design_engine';
+} from '../src/lib/steel/steel_members_design_engine';
 import {
   STEEL_BOLT_GRADES,
   getStandardBoltPretension_kN,
@@ -112,7 +112,7 @@ import {
   computeWeldedConnectionDesign,
   computeBeamColumnJointPanelZone,
   computeBasePlateDesign,
-} from '../src/lib/steel_connections_engine';
+} from '../src/lib/steel/steel_connections_engine';
 import {
   SEISMIC_SYSTEM_SPECS,
   computeLateralSystemComparator,
@@ -121,14 +121,14 @@ import {
   computeScwbCheck,
   computeStabilityBracing,
   computePlanTorsion,
-} from '../src/lib/steel_seismic_frames_engine';
+} from '../src/lib/steel/steel_seismic_frames_engine';
 import {
   computePlateGirderDesign,
   computeIndustrialShedPurlin,
   computeOverheadCraneGirder,
   computeCfsWinterEffectiveWidth,
   SPECIAL_STEEL_TYPOLOGIES,
-} from '../src/lib/steel_industrial_structures_engine';
+} from '../src/lib/steel/steel_industrial_structures_engine';
 import {
   CANONICAL_ERECTION_STAGES,
   evaluateErectionSequence,
@@ -139,13 +139,13 @@ import {
   interpolateEc3SteelFire,
   computeSteelFireAssessment,
   AWS_NDT_METHODS,
-} from '../src/lib/steel_fabrication_durability_engine';
+} from '../src/lib/steel/steel_fabrication_durability_engine';
 import {
   computeSecondOrderImperfection,
   computePlasticMechanismPushover,
   computeFemMeshConvergence,
   ADVANCED_ANALYSIS_METHODS,
-} from '../src/lib/steel_advanced_analysis_engine';
+} from '../src/lib/steel/steel_advanced_analysis_engine';
 import {
   computeHandVsSoftwareAudit,
   computeGlobalModelChecks,
@@ -153,7 +153,7 @@ import {
   recommendSteelSoftwareStack,
   STEEL_WORKFLOW_QA_GATES,
   evaluateWorkflowQaScore,
-} from '../src/lib/steel_software_workflow_engine';
+} from '../src/lib/steel/steel_software_workflow_engine';
 import {
   STEEL_CAPSTONE_PROJECTS_14,
   CAPSTONE_TRIAL_PROFILES,
@@ -162,43 +162,43 @@ import {
   evaluateIntegratedBuildingCapstone,
   computeTripleVerificationAudit,
   generateCapstoneReportSummary,
-} from '../src/lib/steel_capstone_projects_engine';
-import { calcSteelLab } from '../src/lib/steel_calculator';
-import { calcConcreteLab } from '../src/lib/concrete_calculator';
-import { calcSeismicLab } from '../src/lib/seismic_calculator';
-import { calcWaterEnvLab } from '../src/lib/water_env_calculator';
-import { calcConstructionLab } from '../src/lib/construction_calculator';
-import { solveSdofDynamicsDamping } from '../src/lib/dynamics_seismic_engine';
-import { solveBeamFemConvergence } from '../src/lib/fem_mesh_engine';
-import { solveFrameSecondOrderPDelta } from '../src/lib/stability_nonlinear_engine';
-import { solveDeterminateFrameArch } from '../src/lib/determinate_structures_engine';
+} from '../src/lib/steel/steel_capstone_projects_engine';
+import { calcSteelLab } from '../src/lib/steel/steel_calculator';
+import { calcConcreteLab } from '../src/lib/concrete/concrete_calculator';
+import { calcSeismicLab } from '../src/lib/chopra/seismic_calculator';
+import { calcWaterEnvLab } from '../src/lib/fluids/water_env_calculator';
+import { calcConstructionLab } from '../src/lib/construction/construction_calculator';
+import { solveSdofDynamicsDamping } from '../src/lib/structural/dynamics_seismic_engine';
+import { solveBeamFemConvergence } from '../src/lib/structural/fem_mesh_engine';
+import { solveFrameSecondOrderPDelta } from '../src/lib/structural/stability_nonlinear_engine';
+import { solveDeterminateFrameArch } from '../src/lib/structural/determinate_structures_engine';
 import {
   runCapstoneBenchmark,
   CAPSTONE_PROJECTS_11,
   CAPSTONE_QA_CHECKLIST,
   buildCapstoneAuditReportMarkdown,
-} from '../src/lib/capstone_structural_engine';
-import { calcStructuralLab } from '../src/lib/structural_analysis_calculator';
+} from '../src/lib/structural/capstone_structural_engine';
+import { calcStructuralLab } from '../src/lib/structural/structural_analysis_calculator';
 import {
   solveForceMethodBeam,
   solveSlopeDeflectionPortalFrame,
   solveHardyCross3Span,
-} from '../src/lib/indeterminate_structures_engine';
+} from '../src/lib/structural/indeterminate_structures_engine';
 import {
   solveUnitLoadBeamFrame,
   solveTrussEnergyLab,
   solvePotentialEnergySpringSystem,
-} from '../src/lib/energy_methods_engine';
+} from '../src/lib/structural/energy_methods_engine';
 import {
   inspectElementStiffnessTransform,
   solveMatrixAssemblyLab,
   analyzeNumericalConditioning,
-} from '../src/lib/matrix_stiffness_engine';
+} from '../src/lib/structural/matrix_stiffness_engine';
 import {
   solveMovingLoadInfluenceLab,
   solveBridgeTrussPanelIL,
   solveSpecialStructuresLab,
-} from '../src/lib/influence_special_engine';
+} from '../src/lib/structural/influence_special_engine';
 
 let passed = 0;
 let failed = 0;

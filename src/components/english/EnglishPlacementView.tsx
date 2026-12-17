@@ -7,10 +7,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import { FAC13_PLACEMENT_QUESTIONS } from '../../data/fac13_placement_and_skills';
-import type { PlacementResult } from '../../data/fac13_english_types';
-import { evaluateEnglishPlacement } from '../../lib/english_placement';
-import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
+import { FAC13_PLACEMENT_QUESTIONS } from '../../data/faculties/fac13/fac13_placement_and_skills';
+import type { PlacementResult } from '../../data/faculties/fac13/fac13_english_types';
+import { evaluateEnglishPlacement } from '../../lib/english/english_placement';
+import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 
 interface EnglishPlacementViewProps {
   langMode: LangMode;

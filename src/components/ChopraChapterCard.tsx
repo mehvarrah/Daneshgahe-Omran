@@ -11,7 +11,7 @@ import {
   Play,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import type { ChopraChapterRegistryItem } from '../data/chopra_tracking_matrix';
+import type { ChopraChapterRegistryItem } from '../data/faculties/fac07/chopra_tracking_matrix';
 import { RichMathText } from './TextbookMath';
 import {
   CHOPRA_CHAPTER_VISUAL_META,
@@ -23,7 +23,7 @@ import {
   toPersianDigits,
   type ChopraPartMeta,
   type ChopraPhysicsMotif,
-} from '../lib/chopra_chapter_cards';
+} from '../lib/chopra/chopra_chapter_cards';
 
 /**
  * Minimalist Architectural Blueprint Vector Motifs (36×36 viewport)

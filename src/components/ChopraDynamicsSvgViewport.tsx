@@ -10,7 +10,7 @@ import type {
   PulseNumericalResult,
   PushoverResult,
   SdofFreeHarmonicResult,
-} from '../lib/chopra_dynamics_engine';
+} from '../lib/chopra/chopra_dynamics_engine';
 
 interface ChopraViewportProps {
   uiLang: 'fa' | 'en';

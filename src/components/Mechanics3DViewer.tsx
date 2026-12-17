@@ -12,7 +12,7 @@ import {
   detectSoftwareWebGL,
   disposeThreeTree,
   getAdaptivePixelRatio,
-} from '../lib/webgl_lifecycle';
+} from '../platform/webgl_lifecycle';
 import { mapDiagramTo3DMode, type Mode3D } from '../lib/mechanics_3d_mode';
 
 export { mapDiagramTo3DMode, type Mode3D };

@@ -18,7 +18,7 @@ import {
   computeFiniteDiffErrorCurve,
   solveOdeComparison,
   type OdeNumericPresetId,
-} from '../lib/math_numerical_engine';
+} from '../lib/math/math_numerical_engine';
 
 export type MathNumericalLabTab = 'ode_numeric_lab' | 'numeric_error_lab';
 

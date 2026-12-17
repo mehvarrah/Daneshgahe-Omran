@@ -14,24 +14,24 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import type { EnglishExercise, EnglishLesson } from '../../data/fac13_english_types';
+import type { EnglishExercise, EnglishLesson } from '../../data/faculties/fac13/fac13_english_types';
 import {
   FAC13_GENERAL_LESSONS,
   FAC13_LESSON_KEY_WORDS,
   FAC13_SPEAKING_PROMPTS,
-} from '../../data/fac13_general_lessons';
+} from '../../data/faculties/fac13/fac13_general_lessons';
 import {
   FAC13_ESP_LESSONS,
   FAC13_ESP_SPEAKING_PROMPTS,
-} from '../../data/fac13_esp_lessons';
-import { FAC13_GLOSSARY_MAP } from '../../data/fac13_civil_glossary';
-import { FAC13_SKILL_TREE } from '../../data/fac13_placement_and_skills';
-import { FAC13_BIBLIOGRAPHY } from '../../data/fac13_bibliography';
+} from '../../data/faculties/fac13/fac13_esp_lessons';
+import { FAC13_GLOSSARY_MAP } from '../../data/faculties/fac13/fac13_civil_glossary';
+import { FAC13_SKILL_TREE } from '../../data/faculties/fac13/fac13_placement_and_skills';
+import { FAC13_BIBLIOGRAPHY } from '../../data/faculties/fac13/fac13_bibliography';
 import {
   recommendNextLessonAndDifficulty,
   type ExerciseEvaluationResult,
-} from '../../lib/english_exercise_engine';
-import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
+} from '../../lib/english/english_exercise_engine';
+import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 import { EnglishExerciseRunner } from './EnglishExerciseRunner';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 import { ReaderModeToggleButton } from '../reader/ReaderModeToggleButton';

@@ -1,32 +1,5 @@
-export type CalculatorId =
-  | 'axial_stress'
-  | 'strain'
-  | 'axial_deform'
-  | 'torsion_angle'
-  | 'torsion_shear'
-  | 'section_inertia'
-  | 'bending_stress'
-  | 'transverse_shear'
-  | 'beam_reactions'
-  | 'beam_deflection'
-  | 'stress_transform'
-  | 'pressure_vessel'
-  | 'combined_load'
-  | 'factor_safety'
-  | 'column_buckling'
-  | 'frame_2d'
-  | 'chopra_dynamics'
-  | 'statics_lab'
-  | 'structural_lab'
-  | 'geotech_lab'
-  | 'highway_lab'
-  | 'concrete_lab'
-  | 'steel_lab'
-  | 'seismic_lab'
-  | 'water_env_lab'
-  | 'surveying_lab'
-  | 'construction_lab'
-  | 'special_structures_lab';
+import type { CalculatorId } from '../contracts/calculator_modes';
+export type { CalculatorId };
 
 export interface CalcMeta {
   id: CalculatorId;

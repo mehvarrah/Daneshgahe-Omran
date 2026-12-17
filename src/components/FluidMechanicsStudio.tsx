@@ -24,7 +24,7 @@ import {
   solvePipeBendMomentum,
   solveVenturiAndPitot,
   type CivilDragBodyShape,
-} from '../lib/fluid_mechanics_lab';
+} from '../lib/fluids/fluid_mechanics_lab';
 import { SvgSymText } from './TextbookMath';
 import {
   ManometerAndStreamlinesPanel,

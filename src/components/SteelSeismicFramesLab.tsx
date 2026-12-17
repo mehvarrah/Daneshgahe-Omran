@@ -22,7 +22,7 @@ import {
   type HysteresisFuseType,
   type SeismicSystemType,
   type SteelDesignMethod,
-} from '../lib/steel_seismic_frames_engine';
+} from '../lib/steel/steel_seismic_frames_engine';
 
 export type SteelSeismicTabId =
   | 'mrf_cbf_ebf_compare'

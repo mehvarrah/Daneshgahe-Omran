@@ -28,9 +28,10 @@ import {
   disposeThreeTree,
   getAdaptivePixelRatio,
   markSharedMaterials,
-} from '../lib/webgl_lifecycle';
+} from '../platform/webgl_lifecycle';
 
-export type AnimationSceneId = 'tension_comp' | 'cantilever' | 'cross_section' | 'material_lab';
+import type { AnimationSceneId } from '../contracts/calculator_modes';
+export type { AnimationSceneId };
 export type LabSubMode = 'dual_utm' | 'rc_flow';
 
 interface StructuralAnimationStudioProps {

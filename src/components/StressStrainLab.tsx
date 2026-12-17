@@ -15,8 +15,8 @@ import {
   CurveRegimeId,
   evalStressStrain,
   computeMaterialEnergies,
-} from '../lib/stress_strain_engine';
-import type { LangMode } from './ChapterSandbox';
+} from '../lib/mechanics/stress_strain_engine';
+import type { LangMode } from '../contracts/app';
 import { TextbookMath, RichMathText } from './TextbookMath';
 
 interface StressStrainLabProps {

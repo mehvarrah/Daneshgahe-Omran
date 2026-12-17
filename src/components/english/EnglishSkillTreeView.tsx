@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Link2, Play, Search } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import { FAC13_SKILL_TREE } from '../../data/fac13_placement_and_skills';
-import type { EnglishTrackId } from '../../data/fac13_english_types';
+import { FAC13_SKILL_TREE } from '../../data/faculties/fac13/fac13_placement_and_skills';
+import type { EnglishTrackId } from '../../data/faculties/fac13/fac13_english_types';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishSkillTreeViewProps {

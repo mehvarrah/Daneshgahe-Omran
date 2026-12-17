@@ -19,7 +19,7 @@ import {
   type ItzQualityId,
   type SpecimenGeometryId,
   type StressStrainModelId,
-} from '../lib/concrete_tech_labs';
+} from '../lib/concrete/concrete_tech_labs';
 
 export type ConcreteHardenedLabTab = 'compression_c39' | 'stress_strain' | 'creep_ndt';
 

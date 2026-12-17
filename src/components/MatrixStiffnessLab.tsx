@@ -19,7 +19,7 @@ import {
   solveMatrixAssemblyLab,
   type MatrixAssemblyPreset,
   type MatrixElementKind,
-} from '../lib/matrix_stiffness_engine';
+} from '../lib/structural/matrix_stiffness_engine';
 
 export type MatrixLabTab =
   | 'element_transform'

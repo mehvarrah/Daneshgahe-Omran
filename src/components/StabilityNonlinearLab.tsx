@@ -6,7 +6,7 @@ import {
   solvePlasticNonlinearPushover,
   type ColumnEndCondition,
   type PushoverSystemMode,
-} from '../lib/stability_nonlinear_engine';
+} from '../lib/structural/stability_nonlinear_engine';
 
 export type StabilityNonlinearTab = 'buckling_euler' | 'p_delta_frame' | 'nonlinear_pushover';
 

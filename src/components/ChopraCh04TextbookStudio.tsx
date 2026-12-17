@@ -26,7 +26,7 @@ import {
   CH04_NOMENCLATURE,
   type Ch04ContentTier,
   type Ch04DiagramId,
-} from '../data/chopra_ch04_textbook_core';
+} from '../data/faculties/fac07/chopra_ch04_textbook_core';
 import {
   CH04_CHAPTER5_BRIDGE,
   CH04_DECISION_RULES,
@@ -37,7 +37,7 @@ import {
   CH04_WORKED_EXAMPLES,
   type Ch04ReferenceTable,
   type Ch04WorkedExample,
-} from '../data/chopra_ch04_textbook_practice';
+} from '../data/faculties/fac07/chopra_ch04_textbook_practice';
 import {
   ChopraCh04ConceptMapSvg,
   ChopraCh04DecisionMapSvg,

@@ -19,7 +19,7 @@ import {
   FINE_AGG_C33_SIEVES,
   type AggregateGradationKind,
   type AggregateMoistureState,
-} from '../lib/concrete_tech_labs';
+} from '../lib/concrete/concrete_tech_labs';
 
 export type ConcreteMaterialsLabTab = 'gradation' | 'sg_moisture' | 'bogue_hydration';
 

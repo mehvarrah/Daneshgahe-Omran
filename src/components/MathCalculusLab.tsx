@@ -21,7 +21,7 @@ import {
   type IntegralMethodId,
   type IntegralPresetId,
   type MultivarPresetId,
-} from '../lib/math_calculus_engine';
+} from '../lib/math/math_calculus_engine';
 
 export type MathCalculusLabTab = 'deriv_lab' | 'integral_lab' | 'multivar_lab';
 

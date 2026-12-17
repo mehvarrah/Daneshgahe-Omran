@@ -10,7 +10,7 @@ import {
   solveLinearProgram2D,
   type LpPresetId,
   type OptimizationProblemId,
-} from '../lib/math_optimization_engine';
+} from '../lib/math/math_optimization_engine';
 
 export type MathOptimizationLabTab = 'gd_contour_lab' | 'lp_simplex_lab';
 

@@ -10,7 +10,7 @@ import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
-} from '../../lib/liquid_glass_policy';
+} from '../../platform/liquid_glass_policy';
 import type { GlassButtonSize } from '../liquid-glass/glass-button';
 
 // Lazy-load verbatim MIT GlassButton (bilalgursen/liquid-glass) only on capable GPU clients

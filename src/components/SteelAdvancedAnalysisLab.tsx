@@ -16,7 +16,7 @@ import {
   computePlasticMechanismPushover,
   computeSecondOrderImperfection,
   type AdvancedAnalysisMethodSpec,
-} from '../lib/steel_advanced_analysis_engine';
+} from '../lib/steel/steel_advanced_analysis_engine';
 
 export type SteelAdvancedLabTab =
   | 'pdelta_imperfection'

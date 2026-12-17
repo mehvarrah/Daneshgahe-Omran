@@ -27,7 +27,7 @@ const Mechanics3DViewer = lazy(() =>
 );
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { UniversityFilterStrip } from './UniversityUiPrimitives';
-import { loadValidatedStringArray, saveValidatedJson } from '../lib/safe_storage';
+import { loadValidatedStringArray, saveValidatedJson } from '../platform/safe_storage';
 
 interface SolvedProblemsBankProps {
   langMode: LangMode;

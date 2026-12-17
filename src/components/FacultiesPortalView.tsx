@@ -80,7 +80,7 @@ import {
   resolveFac13ActiveNodeKey,
   type FacultyCurriculumNode,
 } from '../lib/study_progress';
-import { readEnglishLearnerState } from '../lib/english_progress';
+import { readEnglishLearnerState } from '../lib/english/english_progress';
 import { FACULTY_FOUNDATIONS } from '../data/faculty_foundations';
 import {
   prefetchFacultyLessons,

@@ -19,7 +19,7 @@ import {
   type BoltGradeSpec,
   type ConnectionDesignFormat,
   type JointConfigurationType,
-} from '../lib/steel_connections_engine';
+} from '../lib/steel/steel_connections_engine';
 import { getRecommended3DConnectionForTab } from '../lib/steel_connections_3d/catalog';
 
 const SteelConnections3DLab = lazy(() => import('./SteelConnections3DLab'));

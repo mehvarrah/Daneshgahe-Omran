@@ -25,7 +25,7 @@ import {
   CH03_EDITION_PROVENANCE,
   type Ch03ContentTier,
   type Ch03DiagramId,
-} from '../data/chopra_ch03_textbook_core';
+} from '../data/faculties/fac07/chopra_ch03_textbook_core';
 import {
   CH03_ASSESSMENT_PROBLEMS,
   CH03_FORMULA_SHEET,
@@ -35,7 +35,7 @@ import {
   CH03_WORKED_EXAMPLES,
   type Ch03ReferenceTable,
   type Ch03WorkedExample,
-} from '../data/chopra_ch03_textbook_practice';
+} from '../data/faculties/fac07/chopra_ch03_textbook_practice';
 import {
   ChopraCh03ConceptMapSvg,
   ChopraCh03DiagramCard,

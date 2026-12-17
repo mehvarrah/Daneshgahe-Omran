@@ -14,20 +14,20 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import type { EnglishExamAttempt } from '../../data/fac13_english_types';
+import type { EnglishExamAttempt } from '../../data/faculties/fac13/fac13_english_types';
 import {
   FAC13_MSC1264_EXAMS,
   MSC1264_OFFICIAL_NOTICE,
   MSC1264_STRATEGY_MODULES,
-} from '../../data/fac13_msc1264_data';
-import { FAC13_BIBLIOGRAPHY } from '../../data/fac13_bibliography';
+} from '../../data/faculties/fac13/fac13_msc1264_data';
+import { FAC13_BIBLIOGRAPHY } from '../../data/faculties/fac13/fac13_bibliography';
 import {
   evaluateMscExam,
   formatExamTimer,
   MSC_SECTION_META,
   type MscExamEvaluation,
   type MscMockExam,
-} from '../../lib/english_msc_engine';
+} from '../../lib/english/english_msc_engine';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishMsc1264ViewProps {

@@ -15,7 +15,7 @@ import {
   solveChannelModeling,
   solveConsolidationModeling,
   type CivilModelingTabId,
-} from '../lib/math_civil_modeling_engine';
+} from '../lib/math/math_civil_modeling_engine';
 
 export type MathCivilModelingLabTab = CivilModelingTabId;
 

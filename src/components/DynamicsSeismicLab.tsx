@@ -6,7 +6,7 @@ import {
   solveSdofDynamicsDamping,
   type GroundMotionPresetId,
   type NewmarkSchemeId,
-} from '../lib/dynamics_seismic_engine';
+} from '../lib/structural/dynamics_seismic_engine';
 import { RichMathText } from './TextbookMath';
 
 export type DynamicsSeismicTab = 'sdof_freq_damping' | 'mdof_modal_rayleigh' | 'spectrum_newmark';

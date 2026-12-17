@@ -30,13 +30,13 @@ import {
   type Ch02DerivationBlock,
   type Ch02WorkedExample,
   type ContentTier,
-} from '../data/chopra_ch02_textbook_data';
+} from '../data/faculties/fac07/chopra_ch02_textbook_data';
 import {
   ChopraCh02ConceptMapSvg,
   ChopraCh02DiagramCard,
 } from './ChopraCh02EngineeringDiagrams';
 import { ChopraCh02InteractiveAnimations } from './ChopraCh02InteractiveAnimations';
-import { solveLogarithmicDecrement } from '../lib/chopra_ch02_physics';
+import { solveLogarithmicDecrement } from '../lib/chopra/chopra_ch02_physics';
 
 const CH02_CONCEPT_PLATE_URL = new URL(
   '../assets/images/ch02_building_sdof_concept.webp',

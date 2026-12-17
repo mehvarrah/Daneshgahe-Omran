@@ -61,7 +61,7 @@ import {
   type PulseShapeId,
   type SoilClass2800,
   type StoryInput,
-} from '../lib/chopra_dynamics_engine';
+} from '../lib/chopra/chopra_dynamics_engine';
 
 interface ChopraDynamicsStudioProps {
   langMode: LangMode;

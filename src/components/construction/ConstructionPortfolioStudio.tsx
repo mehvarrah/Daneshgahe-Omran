@@ -15,17 +15,17 @@ import {
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
-import type { ConstructionModeId } from '../../lib/construction_calculator';
+import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import {
   FAC10_CAREER_ROLES,
   FAC10_MODULES,
   FAC10_VERIFIED_SOURCES,
   FAC10_WORKSHOPS,
-} from '../../data/fac10_core_curriculum';
+} from '../../data/faculties/fac10/fac10_core_curriculum';
 import {
   FAC10_PORTFOLIO_CAPSTONES,
   FAC10_PORTFOLIO_QA_CRITERIA,
-} from '../../data/fac10_portfolio_projects';
+} from '../../data/faculties/fac10/fac10_portfolio_projects';
 import {
   FAC10_PROGRESS_EVENT,
   readFac10PortfolioState,
@@ -35,7 +35,7 @@ import {
   toggleFac10PortfolioQa,
   type Fac10DashboardSnapshot,
   type Fac10PortfolioState,
-} from '../../lib/fac10_progress';
+} from '../../lib/construction/fac10_progress';
 
 interface ConstructionPortfolioStudioProps {
   langMode: LangMode;

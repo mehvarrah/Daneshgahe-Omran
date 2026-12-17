@@ -17,7 +17,7 @@ import {
   type DurabilityBinderType,
   type DurabilityExposureClass,
   type SustainableBinderSystemId,
-} from '../lib/concrete_tech_labs';
+} from '../lib/concrete/concrete_tech_labs';
 
 export type ConcreteDurabilitySpecialTab =
   | 'durability_service_life'

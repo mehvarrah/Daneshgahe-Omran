@@ -16,7 +16,7 @@ import {
   analyzeRcShearWallTallLab18,
   type JointConfinementClass,
   type PrestressMethod,
-} from '../lib/concrete_rc_advanced_labs';
+} from '../lib/concrete/concrete_rc_advanced_labs';
 
 export type ConcreteRcAdvancedTabId =
   | 'rc_smf_joint_lab18'

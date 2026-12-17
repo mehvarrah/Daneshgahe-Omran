@@ -13,7 +13,7 @@ import type { LangMode } from './ChapterSandbox';
 import {
   CH01_ANIMATION_STORYBOARDS,
   type Ch01AnimationStoryboard,
-} from '../data/chopra_ch01_textbook_core';
+} from '../data/faculties/fac07/chopra_ch01_textbook_core';
 import {
   computeColumnStiffness,
   computeElementForces,
@@ -21,7 +21,7 @@ import {
   simulateBaseExcitationSDOF,
   simulateExternalForceSDOF,
   simulateStaticDynamicSuperposition,
-} from '../lib/chopra_ch01_textbook_physics';
+} from '../lib/chopra/chopra_ch01_textbook_physics';
 import { RichMathText } from './TextbookMath';
 
 interface Props {

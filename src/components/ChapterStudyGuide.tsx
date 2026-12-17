@@ -21,7 +21,7 @@ import { MECHANICS_CHAPTER_VISUALS } from '../data/mechanics_chapter_visuals';
 import type { LangMode } from './ChapterSandbox';
 import { MechanicsChapterDiagram } from './MechanicsChapterDiagram';
 import { RichMathText, TextbookMath } from './TextbookMath';
-import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
+import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
 
 interface ChapterStudyGuideProps {
   chapterMeta: ChapterRichMeta;

@@ -9,7 +9,7 @@ import {
   getStaticCacheControl,
   isCompressiblePath,
   selectContentEncoding,
-} from './src/lib/http_cache_policy.ts';
+} from './src/platform/http_cache_policy.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

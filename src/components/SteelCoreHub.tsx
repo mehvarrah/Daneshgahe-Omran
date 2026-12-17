@@ -39,7 +39,7 @@ import {
 import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
-import type { SteelModeId } from '../lib/steel_calculator';
+import type { SteelModeId } from '../lib/steel/steel_calculator';
 import {
   FAC06_BIBLIOGRAPHY,
   FAC06_CORE_ORIENTATION,
@@ -51,7 +51,7 @@ import {
   FAC06_STANDARDS_FAMILIES,
   FAC06_VIRTUAL_LABS_PLAN,
   type Fac06GlossaryTerm,
-} from '../data/fac06_core_curriculum';
+} from '../data/faculties/fac06/fac06_core_curriculum';
 import {
   readCompletedLessonIds,
   readLastStudiedLesson,

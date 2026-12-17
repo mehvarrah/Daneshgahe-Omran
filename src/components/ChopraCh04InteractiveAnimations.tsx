@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
-import { CH04_ANIMATION_SPECS } from '../data/chopra_ch04_textbook_core';
+import { CH04_ANIMATION_SPECS } from '../data/faculties/fac07/chopra_ch04_textbook_core';
 import {
   computeDuhamelDecomposition,
   evalPulseForceNorm,
@@ -9,7 +9,7 @@ import {
   evalStepFiniteRiseNorm,
   simulateBasePulseGroundMotion,
   type PulseShapeKind,
-} from '../lib/chopra_ch04_textbook_physics';
+} from '../lib/chopra/chopra_ch04_textbook_physics';
 import { RichMathText } from './TextbookMath';
 
 function useAnimationClock(running: boolean, periodSec: number): [number, () => void] {

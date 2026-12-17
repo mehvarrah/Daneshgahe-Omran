@@ -1,15 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, Compass, Play } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import type { CefrLevel, EnglishExercise, EnglishLesson } from '../../data/fac13_english_types';
+import type { CefrLevel, EnglishExercise, EnglishLesson } from '../../data/faculties/fac13/fac13_english_types';
 import {
   FAC13_GENERAL_LESSONS,
   getGeneralLessonById,
-} from '../../data/fac13_general_lessons';
+} from '../../data/faculties/fac13/fac13_general_lessons';
 import {
   EXERCISE_TYPE_LABELS,
   type ExerciseEvaluationResult,
-} from '../../lib/english_exercise_engine';
+} from '../../lib/english/english_exercise_engine';
 import { EnglishLessonReader } from './EnglishLessonReader';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 

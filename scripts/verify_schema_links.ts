@@ -19,21 +19,21 @@ import {
   MATERIAL_PROPERTIES_TABLE,
   STEEL_SHAPES_TABLE,
 } from '../src/data/appendices_data';
-import { FRAME_2D_PRESETS, SECTION_PROFILES } from '../src/lib/frame2d_engine';
-import { BEAM_48_CATALOG } from '../src/lib/beam48_engine';
+import { FRAME_2D_PRESETS, SECTION_PROFILES } from '../src/lib/structural/frame2d_engine';
+import { BEAM_48_CATALOG } from '../src/lib/mechanics/beam48_engine';
 import { ADVANCED_TOPICS } from '../src/components/AdvancedTopicsView';
 import { ADVANCED_TOPICS_GUIDES } from '../src/data/advanced_topics_data';
-import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
-import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
-import { FAC04_HIGHWAY_LESSONS } from '../src/data/fac04_highway_lessons';
+import { FAC02_STRUCTURAL_LESSONS } from '../src/data/faculties/fac02/fac02_structural_lessons';
+import { FAC03_GEOTECH_LESSONS } from '../src/data/faculties/fac03/fac03_geotech_lessons';
+import { FAC04_HIGHWAY_LESSONS } from '../src/data/faculties/fac04/fac04_highway_lessons';
 import {
   FAC02_BIBLIOGRAPHY,
   FAC02_CURRICULUM_MODULES,
   FAC02_VIRTUAL_LABS_PLAN,
-} from '../src/data/fac02_core_curriculum';
-import { FAC03_BIBLIOGRAPHY } from '../src/data/fac03_core_curriculum';
-import { FAC04_BIBLIOGRAPHY } from '../src/data/fac04_core_curriculum';
-import { FAC10_CONSTRUCTION_LESSONS } from '../src/data/fac10_construction_lessons';
+} from '../src/data/faculties/fac02/fac02_core_curriculum';
+import { FAC03_BIBLIOGRAPHY } from '../src/data/faculties/fac03/fac03_core_curriculum';
+import { FAC04_BIBLIOGRAPHY } from '../src/data/faculties/fac04/fac04_core_curriculum';
+import { FAC10_CONSTRUCTION_LESSONS } from '../src/data/faculties/fac10/fac10_construction_lessons';
 import {
   FAC10_CAREER_ROLES,
   FAC10_COMPETENCIES,
@@ -42,10 +42,10 @@ import {
   FAC10_TRACKS,
   FAC10_VERIFIED_SOURCES,
   FAC10_WORKSHOPS,
-} from '../src/data/fac10_core_curriculum';
-import { FAC10_RECALL_CARDS, FAC10_SKILL_NODES } from '../src/data/fac10_skills_data';
-import { FAC10_PORTFOLIO_CAPSTONES } from '../src/data/fac10_portfolio_projects';
-import { FAC05_CONCRETE_LESSONS } from '../src/data/fac05_concrete_lessons';
+} from '../src/data/faculties/fac10/fac10_core_curriculum';
+import { FAC10_RECALL_CARDS, FAC10_SKILL_NODES } from '../src/data/faculties/fac10/fac10_skills_data';
+import { FAC10_PORTFOLIO_CAPSTONES } from '../src/data/faculties/fac10/fac10_portfolio_projects';
+import { FAC05_CONCRETE_LESSONS } from '../src/data/faculties/fac05/fac05_concrete_lessons';
 import {
   FAC05_BIBLIOGRAPHY,
   FAC05_CORE_ORIENTATION,
@@ -60,14 +60,14 @@ import {
   FAC05_TRACK_BRIDGES,
   FAC05_TRACKS,
   FAC05_VIRTUAL_LABS_PLAN,
-} from '../src/data/fac05_core_curriculum';
-import { FAC06_STEEL_LESSONS } from '../src/data/fac06_steel_lessons';
+} from '../src/data/faculties/fac05/fac05_core_curriculum';
+import { FAC06_STEEL_LESSONS } from '../src/data/faculties/fac06/fac06_steel_lessons';
 import {
   FAC06_BIBLIOGRAPHY,
   FAC06_CURRICULUM_MODULES,
   FAC06_VIRTUAL_LABS_PLAN,
-} from '../src/data/fac06_core_curriculum';
-import { FAC08_WATER_LESSONS } from '../src/data/fac08_water_lessons';
+} from '../src/data/faculties/fac06/fac06_core_curriculum';
+import { FAC08_WATER_LESSONS } from '../src/data/faculties/fac08/fac08_water_lessons';
 import {
   FLUID_CHAPTERS_14,
   FLUID_DOWNSTREAM_BOUNDARIES,
@@ -100,7 +100,7 @@ import {
   FAC08_SOFTWARE_ECOSYSTEM,
   FAC08_TRACKS,
   FAC08_VIRTUAL_LABS_PLAN,
-} from '../src/data/fac08_core_curriculum';
+} from '../src/data/faculties/fac08/fac08_core_curriculum';
 import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
 import { MECHANICS_CHAPTER_VISUALS } from '../src/data/mechanics_chapter_visuals';
 import {
@@ -108,32 +108,32 @@ import {
   computeConcreteDualTrackProgress,
 } from '../src/lib/study_progress';
 import { resolveLessonChunkKey } from '../src/lib/faculty_lessons_loader';
-import { FAC13_BIBLIOGRAPHY } from '../src/data/fac13_bibliography';
+import { FAC13_BIBLIOGRAPHY } from '../src/data/faculties/fac13/fac13_bibliography';
 import {
   FAC13_PLACEMENT_QUESTIONS,
   FAC13_SKILL_TREE,
-} from '../src/data/fac13_placement_and_skills';
+} from '../src/data/faculties/fac13/fac13_placement_and_skills';
 import {
   FAC13_GENERAL_LESSONS,
   FAC13_LESSON_KEY_WORDS,
-} from '../src/data/fac13_general_lessons';
+} from '../src/data/faculties/fac13/fac13_general_lessons';
 import {
   FAC13_CIVIL_GLOSSARY,
   FAC13_GLOSSARY_MAP,
-} from '../src/data/fac13_civil_glossary';
-import { FAC13_ESP_LESSONS } from '../src/data/fac13_esp_lessons';
+} from '../src/data/faculties/fac13/fac13_civil_glossary';
+import { FAC13_ESP_LESSONS } from '../src/data/faculties/fac13/fac13_esp_lessons';
 import {
   FAC13_MSC1264_EXAMS,
   MSC1264_STRATEGY_MODULES,
-} from '../src/data/fac13_msc1264_data';
+} from '../src/data/faculties/fac13/fac13_msc1264_data';
 import {
   COACH_AWL_LEXICON,
   COACH_GRAMMAR_TOPICS,
   COACH_SAMPLE_DRAFTS,
   COACH_SAMPLE_PASSAGES,
   COACH_SPEAKING_SCENARIOS,
-} from '../src/data/fac13_coach_data';
-import { CEFR_ORDER } from '../src/data/fac13_english_types';
+} from '../src/data/faculties/fac13/fac13_coach_data';
+import { CEFR_ORDER } from '../src/data/faculties/fac13/fac13_english_types';
 
 let passed = 0;
 let failed = 0;

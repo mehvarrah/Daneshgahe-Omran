@@ -4,8 +4,8 @@ import {
   computeSdofParams,
   sampleCoulombSeries,
   sampleViscousSeries,
-} from '../lib/chopra_ch02_physics';
-import { CH02_DIAGRAM_SPECS, type Ch02DiagramSpec } from '../data/chopra_ch02_textbook_data';
+} from '../lib/chopra/chopra_ch02_physics';
+import { CH02_DIAGRAM_SPECS, type Ch02DiagramSpec } from '../data/faculties/fac07/chopra_ch02_textbook_data';
 import { RichMathText, SvgSymText } from './TextbookMath';
 
 interface DiagramGraphicProps {

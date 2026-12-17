@@ -20,7 +20,7 @@ import {
   detectSoftwareWebGL,
   disposeThreeTree,
   getAdaptivePixelRatio,
-} from '../lib/webgl_lifecycle';
+} from '../platform/webgl_lifecycle';
 
 interface CantileverVideoReplicaProps {
   langMode: LangMode;

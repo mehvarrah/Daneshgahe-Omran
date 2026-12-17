@@ -13,8 +13,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import type { ConstructionModeId } from '../../lib/construction_calculator';
-import { solveAci214ConcreteQc } from '../../lib/fac10_engineering_solvers';
+import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
+import { solveAci214ConcreteQc } from '../../lib/construction/fac10_engineering_solvers';
 
 export type ConstructionCostRiskSafetyTab =
   | 'cost_cashflow_lcca'

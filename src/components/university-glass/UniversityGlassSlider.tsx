@@ -3,7 +3,7 @@ import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
-} from '../../lib/liquid_glass_policy';
+} from '../../platform/liquid_glass_policy';
 
 const LazyWebGLRangeSlider = lazy(() =>
   import('../liquid-glass/controls/RangeSlider').then((m) => ({

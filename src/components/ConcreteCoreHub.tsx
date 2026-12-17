@@ -35,7 +35,7 @@ import { UniversityGlassButton } from './university-glass';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
-import type { ConcreteModeId } from '../lib/concrete_calculator';
+import type { ConcreteModeId } from '../lib/concrete/concrete_calculator';
 import {
   FAC05_BIBLIOGRAPHY,
   FAC05_CORE_ORIENTATION,
@@ -54,7 +54,7 @@ import {
   type ConcreteTrackId,
   type Fac05DifficultyLevel,
   type Fac05GlossaryTerm,
-} from '../data/fac05_core_curriculum';
+} from '../data/faculties/fac05/fac05_core_curriculum';
 import {
   computeConcreteDualTrackProgress,
   readCompletedLessonIds,

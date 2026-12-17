@@ -11,10 +11,10 @@
 ![Version](https://img.shields.io/badge/version-4.1.0-0ea5e9)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
-![Checks](https://img.shields.io/badge/npm%20run%20check-8%2C701%20passed-16a34a)
-![Unit Tests](https://img.shields.io/badge/node%3Atest-237%20passed-10b981)
+![Checks](https://img.shields.io/badge/npm%20run%20check-8%2C951%20passed-16a34a)
+![Unit Tests](https://img.shields.io/badge/node%3Atest-250%20passed-10b981)
 
-[Overview](#-overview) · [13 Faculties](#-13-academic-faculties) · [Flagship Systems](#-flagship-engineering-systems) · [Architecture](#-repository-architecture) · [Quick Start](#-quick-start) · [Verification](#-testing--verification) · [Disclaimer](#-engineering-disclaimer)
+[Overview](#overview) · [13 Faculties](#13-academic-faculties) · [Flagship Systems](#flagship-engineering-systems) · [Architecture](#repository-architecture) · [Quick Start](#quick-start) · [Verification](#testing--verification) · [Contributing](./CONTRIBUTING.md) · [Disclaimer](#engineering-disclaimer)
 
 </div>
 
@@ -51,7 +51,7 @@ Every analytical engine—from 2D $P\text{-}\Delta$ Frame Finite Element Analysi
 ## Flagship Engineering Systems
 
 - **Interactive Formula Intelligence (`src/lib/formula_intelligence/`):** Click any KaTeX formula across all 13 faculties to open a domain-aware inspector that disambiguates shared symbols (e.g., $p, H, \lambda, \zeta, F_y, L_p$) strictly within the active faculty, explains physical meaning & SI dimensions, and provides an interactive plug-in Quick Calculator.
-- **2D Frame & Truss FEM Analyzer (`src/lib/frame2d_engine.ts`):** Direct stiffness solver supporting 6-DOF Euler–Bernoulli beam-columns, end-moment releases with static condensation, rotated elastic springs, prescribed settlements, axial/gradient thermal loads, iterative $P\text{-}\Delta / P\text{-}\delta$ analysis with $LDL^T$ positive-definiteness buckling detection, and XSS-safe HTML/Markdown calculation reports.
+- **2D Frame & Truss FEM Analyzer (`src/lib/structural/frame2d_engine.ts`):** Direct stiffness solver supporting 6-DOF Euler–Bernoulli beam-columns, end-moment releases with static condensation, rotated elastic springs, prescribed settlements, axial/gradient thermal loads, iterative $P\text{-}\Delta / P\text{-}\delta$ analysis with $LDL^T$ positive-definiteness buckling detection, and XSS-safe HTML/Markdown calculation reports.
 - **Civil Engineering Fluid Mechanics (`CE-801` · `src/data/fluids_course/`):** Complete 14-chapter SI curriculum featuring 3 learning tracks, clear scope boundaries against downstream Hydraulics/Hydraulic Structures, 15 virtual lab protocols with explicit synthetic educational datasets and Theory-vs-Experiment plots, 12 live simulations inside `FluidMechanicsStudio`, 20 auto-graded SI problems (supporting Persian/English numerals), and 3 full assessments. See [`docs/FLUID_MECHANICS_COURSE_ARCHITECTURE.md`](./docs/FLUID_MECHANICS_COURSE_ARCHITECTURE.md).
 - **Three.js 3D Structural & Steel Connections Studio (`src/lib/steel_connections_3d/`):** 19 AISC steel connections with 3-stage staggered CAD explosion kinematics, 3D mechanics viewers, WebGL capability detection, and automatic software-WebGL throttling.
 - **WCAG 2.2 AAA Academic Reader Mode (`src/lib/reader_mode_engine.ts`):** Distraction-free long-form lesson reader with Light, Sepia, and Dark palettes, fluid typography controls, bookmarks, and bilingual reading-time estimation.
@@ -61,21 +61,32 @@ Every analytical engine—from 2D $P\text{-}\Delta$ Frame Finite Element Analysi
 
 ## Repository Architecture
 
-Computational engines (`src/lib/`) are strictly decoupled from React UI components (`src/components/`) so every numerical solver runs directly in Node/TSX without browser dependencies.
+Daneshkade Omran follows a **Hybrid Layered + Domain/Faculty-Oriented Architecture** with automated boundary enforcement (`src/contracts/architecture_boundaries.test.ts` guarantees zero circular dependencies and strict unidirectional layer imports). Computational engines (`src/lib/`) are strictly decoupled from React UI (`src/components/`) so every solver runs natively in Node/TSX.
+
+- **Architecture Guide:** [`docs/architecture/ARCHITECTURE.md`](./docs/architecture/ARCHITECTURE.md)
+- **ADR-0001 (Layered & Faculty Architecture):** [`docs/architecture/ADR-0001-hybrid-layered-faculty-architecture.md`](./docs/architecture/ADR-0001-hybrid-layered-faculty-architecture.md)
+- **ADR-0002 (External Media & Podcast CDN):** [`docs/architecture/ADR-0002-external-media-cdn-strategy.md`](./docs/architecture/ADR-0002-external-media-cdn-strategy.md)
+- **Contributor Guide:** [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 
 ```text
 .
 ├── .github/workflows/ci.yml      # GitHub Actions CI (Node 22 · npm run check + build)
+├── CONTRIBUTING.md               # Contributor & architecture compliance guide
 ├── docs/
-│   └── FLUID_MECHANICS_COURSE_ARCHITECTURE.md  # CE-801 architecture & chapter authoring guide
+│   ├── FLUID_MECHANICS_COURSE_ARCHITECTURE.md  # CE-801 architecture & chapter authoring guide
+│   └── architecture/
+│       ├── ARCHITECTURE.md                     # Layered & domain-oriented system architecture
+│       ├── ADR-0001-hybrid-layered-faculty-architecture.md
+│       └── ADR-0002-external-media-cdn-strategy.md
 ├── public/
-│   ├── _headers                  # Static security & cache headers
+│   ├── _headers                  # Static security & immutable cache headers
 │   ├── assignments/              # Legacy assignment redirect routes
-│   ├── assets/aistudio/*.m4a     # Chopra Ch. 1 audio study tracks
+│   ├── assets/aistudio/*.m4a     # Chopra Ch. 1 local audio fallback tracks
 │   ├── favicon.ico               # University crest favicon
-│   ├── fonts/                    # Self-hosted Vazirmatn variable font
-│   └── images/                   # WebP crest, campus panorama & geotechnical/steel/mechanics figures
+│   ├── fonts/                    # Self-hosted Vazirmatn variable WOFF2 font
+│   └── images/                   # WebP crest, campus panorama & technical figures
 ├── scripts/
+│   ├── run_unit_tests.mjs        # Auto-discovers & runs all src/**/*.test.ts suites
 │   ├── verify_calculators.ts     # Analytical solvers, stress-strain, Frame2D & Timoshenko P-Δ suite
 │   ├── verify_all_16_chapters.ts # 164 MecMovies modules, 34 solved problems & 22 exams suite
 │   ├── verify_ui_render.tsx      # React SSR rendering verification across all 13 faculties
@@ -83,15 +94,33 @@ Computational engines (`src/lib/`) are strictly decoupled from React UI componen
 │   └── verify_browser_e2e.mjs    # Headless Chromium CDP end-to-end check
 ├── server.ts                     # Express 4 server (Vite dev middleware, static prod, /healthz, /readyz, /api/chapters)
 ├── src/
-│   ├── App.tsx                   # Hash router, faculty portal, global search & lazy Suspense boundaries
-│   ├── components/               # 123 modular React UI, SVG diagram, KaTeX, 3D & virtual lab components
-│   ├── data/                     # 13-faculty registries, lesson banks, fluids_course/ & mecmovies.json
-│   ├── lib/                      # 89 pure TypeScript solvers, engines, formula_intelligence/ & 28 unit test suites
-│   └── utils/                    # Advanced mechanics mathematical helpers & tests
+│   ├── App.tsx                   # Top-level SPA router, state orchestration & Suspense host
+│   ├── app/                      # Extracted app shell: lazy_views, AppHeader, MobileNavDock & top-level views
+│   ├── components/               # Modular React UI, SVG diagrams, KaTeX, Three.js 3D & virtual lab components
+│   ├── contracts/                # Leaf-only shared TypeScript contracts & automated architecture boundary guards
+│   ├── platform/                 # Cross-cutting runtime policies (media CDN resolver, WebGL, cache, storage, motion)
+│   ├── data/
+│   │   ├── faculties/fac01..13/  # 99 faculty-scoped curricula, lessons, glossaries & Chopra datasets
+│   │   ├── fluids_course/        # CE-801 14-chapter Fluid Mechanics curriculum & virtual lab datasets
+│   │   └── *.ts / mecmovies.json # 17 shared cross-faculty catalogs, exams & MecMovies core
+│   └── lib/
+│       ├── mechanics/            # Statics, strength of materials, stress-strain & Beam48
+│       ├── structural/           # Frame2D FEM, matrix stiffness, energy, stability & dynamics
+│       ├── concrete/             # Concrete tech & ACI 318 RC design engines
+│       ├── steel/ & steel_connections_3d/ # AISC 360-22 design engines & 19 3D CAD connections
+│       ├── chopra/               # Chopra 4e physics engines, seismic calculator & CDN audio catalog
+│       ├── fluids/               # Fluid mechanics lab, assessment & water/env engines
+│       ├── construction/         # Faculty 10 CPM/EVM solvers, learning & offline assistant
+│       ├── math/                 # Calculus, linear algebra, ODE/Fourier, numerical & optimization
+│       ├── english/              # Placement, SRS, ESP glossary, MSc 1264 & speech coach
+│       ├── civil_calculators/    # Geotech, highway, surveying & special structures calculators
+│       ├── formula_intelligence/ # AST parser, dimensional analysis & interactive Quick Calculator
+│       └── *.ts                  # Shared app services (hash router, dynamic lesson loader, KaTeX engine, reader)
+├── .env.example                  # Optional server & external media CDN variables
 ├── index.html                    # SPA entry point & SEO/OpenGraph metadata
 ├── netlify.toml                  # Netlify static deployment configuration
 ├── package.json                  # Scripts & dependencies
-└── vite.config.ts                # Vite 8 + Tailwind CSS 4 + manual code-splitting config
+└── vite.config.ts                # Vite 8 + Tailwind CSS 4 + per-faculty chunk splitting config
 ```
 
 ### Server Endpoints (`server.ts`)
@@ -122,12 +151,16 @@ npm run build
 NODE_ENV=production npm start
 ```
 
-### 3. Optional Environment Variables
+### 3. Optional Environment Variables (`.env.example`)
 ```env
 PORT=3000
 APP_URL="http://localhost:3000"
+
+# External Media / Podcast CDN (optional; keeps large audio/video outside the code repo)
+VITE_MEDIA_BASE_URL=""
+VITE_MEDIA_FALLBACK_BASE_URL=""
 ```
-No external API keys or database credentials are required to run the full offline/client-side educational platform.
+No external API keys or database credentials are required to run the full offline/client-side educational platform. To serve heavy podcasts from a dedicated media repo or CDN (jsDelivr, Cloudflare R2, ArvanCloud), set `VITE_MEDIA_BASE_URL` as documented in [`ADR-0002`](./docs/architecture/ADR-0002-external-media-cdn-strategy.md).
 
 ---
 
@@ -138,12 +171,12 @@ All verification suites run locally and on GitHub Actions CI:
 | Command | Scope | Verified Result |
 |---|---|---|
 | `npm run typecheck` | Strict TypeScript validation (`tsc --noEmit`) | `0 errors` |
+| `npm run test:unit` | 31 modular `node:test` suites (Architecture Guards, Media CDN, Formula Intelligence, CE-801 QA, Chopra, Steel 3D, Reader Mode, Perf) | `250 passed, 0 failed` |
 | `npm run test:calculators` | 28 engineering solvers, `Frame2D` $P\text{-}\Delta$, Timoshenko buckling & capstones | `990 passed, 0 failed` |
 | `npm run test:content` | 16 MecMovies chapters, 164 modules, 34 solved problems & 22 exams | `3,313 passed, 0 failed` |
 | `npm run test:ui` | React SSR render verification across all 13 faculties (zero `NaN` / crashes) | `838 passed, 0 failed` |
 | `npm run test:schema` | Unique IDs, bilingual completeness, strict KaTeX (`trust: false`), local assets & CE-801 Phases 1–8 | `3,560 passed, 0 failed` |
-| **`npm run check`** | Full integrated CI gate (`typecheck` + all 4 suites above) | **`8,701 passed, 0 failed`** |
-| `npx tsx --test $(find src -name "*.test.ts")` | 28 modular `node:test` suites (Formula Intelligence, CE-801 QA, Chopra, Steel 3D, Reader Mode, Perf) | **`237 passed, 0 failed`** |
+| **`npm run check`** | Full integrated CI gate (`typecheck` + all 5 suites above) | **`8,951 passed, 0 failed`** |
 
 Run the complete pre-PR validation:
 ```bash

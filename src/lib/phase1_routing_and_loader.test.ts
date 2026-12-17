@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import mecmoviesRaw from '../data/mecmovies.json';
-import { FAC12_VIRTUAL_LABS } from '../data/fac12_core_curriculum';
-import { FAC04_HIGHWAY_LESSONS } from '../data/fac04_highway_lessons';
-import { FAC10_CONSTRUCTION_LESSONS } from '../data/fac10_construction_lessons';
+import { FAC12_VIRTUAL_LABS } from '../data/faculties/fac12/fac12_core_curriculum';
+import { FAC04_HIGHWAY_LESSONS } from '../data/faculties/fac04/fac04_highway_lessons';
+import { FAC10_CONSTRUCTION_LESSONS } from '../data/faculties/fac10/fac10_construction_lessons';
 import { parseHashRoute, type RouteChapter } from './hash_route';
 import {
   FAC12_ACTIVE_VIRTUAL_LABS_COUNT,

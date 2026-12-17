@@ -19,12 +19,12 @@ import {
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
 import { UniversityTabBar } from '../UniversityUiPrimitives';
-import type { ConstructionModeId } from '../../lib/construction_calculator';
+import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import {
   computeFac10DashboardSnapshot,
   FAC10_PROGRESS_EVENT,
   toggleFac10WorkshopDone,
-} from '../../lib/fac10_progress';
+} from '../../lib/construction/fac10_progress';
 
 export type ConstructionBimInfoTab =
   | 'bim_cde_iso19650'

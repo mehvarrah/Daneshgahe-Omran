@@ -35,16 +35,16 @@ import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
 import { FAC12_ACTIVE_VIRTUAL_LABS_COUNT } from '../lib/faculty_lessons_loader';
 import type { AnimationSceneId } from './StructuralAnimationStudio';
 import type { AssignmentTab } from './NativeAssignmentsView';
-import type { SpecialStructuresModeId } from '../lib/special_structures_calculator';
-import type { SeismicModeId } from '../lib/seismic_calculator';
-import type { WaterEnvModeId } from '../lib/water_env_calculator';
+import type { SpecialStructuresModeId } from '../lib/civil_calculators/special_structures_calculator';
+import type { SeismicModeId } from '../lib/chopra/seismic_calculator';
+import type { WaterEnvModeId } from '../lib/fluids/water_env_calculator';
 
 import heroBridgeNightWebp from '../assets/images/hero_civil_campus_1796553683826.webp';
 import heroBridgeNightAvif from '../assets/images/hero_bridge_night.avif';
 import heroBridgeDayAvif from '../assets/images/hero_bridge_day.avif';
 import studioStructuralLabImg from '../assets/images/studio_structural_lab_1796553684402.webp';
 import studioBridgeViaductImg from '../assets/images/studio_bridge_viaduct_1796553684719.webp';
-import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
+import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
 import {
   UniversityGlassActionButton,
   UniversityGlassButton,

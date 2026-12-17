@@ -15,11 +15,11 @@ import {
   evaluateViscousFreeVibration,
   sampleCoulombSeries,
   sampleViscousSeries,
-} from '../lib/chopra_ch02_physics';
+} from '../lib/chopra/chopra_ch02_physics';
 import {
   CH02_ANIMATION_STORYBOARDS,
   type Ch02AnimationStoryboard,
-} from '../data/chopra_ch02_textbook_data';
+} from '../data/faculties/fac07/chopra_ch02_textbook_data';
 import { RichMathText, SvgSymText } from './TextbookMath';
 
 type AnimId = Ch02AnimationStoryboard['id'];

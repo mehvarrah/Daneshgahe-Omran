@@ -18,7 +18,7 @@ import {
   type Matrix2x2,
   type MatrixPresetId,
   type Vec2,
-} from '../lib/math_linalg_engine';
+} from '../lib/math/math_linalg_engine';
 
 export type MathLinearAlgebraLabTab = 'matrix_transform_lab' | 'eigen_modal_lab';
 

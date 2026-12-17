@@ -15,12 +15,13 @@
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "npx tsx scripts/verify_calculators.ts",
+    "test:unit": "node scripts/run_unit_tests.mjs",
     "test:calculators": "npx tsx scripts/verify_calculators.ts",
     "test:content": "npx tsx scripts/verify_all_16_chapters.ts",
     "test:ui": "npx tsx --import ./scripts/node_asset_loader.mjs scripts/verify_ui_render.tsx",
     "test:schema": "npx tsx scripts/verify_schema_links.ts",
     "test:e2e": "node scripts/verify_browser_e2e.mjs",
-    "check": "npm run typecheck && npm run test:calculators && npm run test:content && npm run test:ui && npm run test:schema"
+    "check": "npm run typecheck && npm run test:unit && npm run test:calculators && npm run test:content && npm run test:ui && npm run test:schema"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

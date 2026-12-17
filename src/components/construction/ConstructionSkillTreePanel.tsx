@@ -16,23 +16,23 @@ import {
 import type { LangMode } from '../ChapterSandbox';
 import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
-import type { ConstructionModeId } from '../../lib/construction_calculator';
+import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import {
   FAC10_COMPETENCIES,
   FAC10_MODULES,
   type Fac10CompetencyId,
-} from '../../data/fac10_core_curriculum';
+} from '../../data/faculties/fac10/fac10_core_curriculum';
 import {
   FAC10_ACHIEVEMENTS,
   FAC10_RECALL_CARDS,
   FAC10_SKILL_NODES,
-} from '../../data/fac10_skills_data';
+} from '../../data/faculties/fac10/fac10_skills_data';
 import {
   clearFac10MistakeEntry,
   recordFac10RecallReview,
   setFac10DailyGoalTarget,
   type Fac10LearningSnapshot,
-} from '../../lib/fac10_learning_engine';
+} from '../../lib/construction/fac10_learning_engine';
 
 type SkillSubView = 'tree' | 'recall' | 'mistakes';
 

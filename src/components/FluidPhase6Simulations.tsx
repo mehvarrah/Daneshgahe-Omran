@@ -13,7 +13,7 @@ import {
   solveStreamlineContinuity,
   type HydraulicJumpClass,
   type MoodyHydraulicZone,
-} from '../lib/fluid_mechanics_lab';
+} from '../lib/fluids/fluid_mechanics_lab';
 import { SvgSymText } from './TextbookMath';
 
 interface SimPanelProps {

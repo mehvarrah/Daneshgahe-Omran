@@ -13,7 +13,7 @@ import {
   solveSdofFree,
   solveHarmonicAndPulse,
   syntheticGroundAccelG,
-} from '../lib/chopra_sim_engine';
+} from '../lib/chopra/chopra_sim_engine';
 import {
   createStudioEnvironment,
   createViewportVisibilityController,
@@ -21,7 +21,7 @@ import {
   detectSoftwareWebGL,
   disposeThreeTree,
   getAdaptivePixelRatio,
-} from '../lib/webgl_lifecycle';
+} from '../platform/webgl_lifecycle';
 
 interface Chopra3DViewportProps {
   scenarioId: ChopraScenarioId;

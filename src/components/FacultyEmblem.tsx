@@ -1,6 +1,6 @@
 import React from 'react';
 import type { FacultyId } from '../data/university_faculties';
-import { scheduleIosCardSpotlight } from '../lib/motion_preferences';
+import { scheduleIosCardSpotlight } from '../platform/motion_preferences';
 
 export type FacultyEmblemSize = 'sm' | 'md' | 'lg';
 

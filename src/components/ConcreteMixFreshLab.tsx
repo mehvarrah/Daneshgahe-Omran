@@ -21,7 +21,7 @@ import {
   type MixDesignACI211Input,
   type RiskLevelId,
   type ScmTypeId,
-} from '../lib/concrete_tech_labs';
+} from '../lib/concrete/concrete_tech_labs';
 
 export type ConcreteMixFreshTab = 'mix_design_aci211' | 'slump_workability' | 'admixture_scm';
 

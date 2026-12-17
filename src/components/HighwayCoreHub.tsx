@@ -36,7 +36,7 @@ import {
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
-import type { HighwayModeId } from '../lib/highway_calculator';
+import type { HighwayModeId } from '../lib/civil_calculators/highway_calculator';
 import {
   FAC04_BIBLIOGRAPHY,
   FAC04_CORE_ORIENTATION,
@@ -47,7 +47,7 @@ import {
   FAC04_PREREQ_REFRESHERS,
   FAC04_ROADMAP_15,
   type GlossaryCategory,
-} from '../data/fac04_core_curriculum';
+} from '../data/faculties/fac04/fac04_core_curriculum';
 
 export const FAC04_STORAGE_KEYS = {
   bookmarks: 'daneshkade_fac04_bookmarks',

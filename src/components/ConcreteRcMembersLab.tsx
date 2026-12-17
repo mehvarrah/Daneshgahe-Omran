@@ -24,7 +24,7 @@ import {
   type PunchingColumnPosition,
   type RcBeamSectionType,
   type TorsionBehaviorType,
-} from '../lib/concrete_rc_labs';
+} from '../lib/concrete/concrete_rc_labs';
 
 export type ConcreteRcMembersTab =
   | 'rc_flexure_lab11'

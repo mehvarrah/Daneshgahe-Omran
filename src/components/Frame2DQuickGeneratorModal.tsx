@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FrameModel, SECTION_PROFILES } from '../lib/frame2d_engine';
+import { FrameModel, SECTION_PROFILES } from '../lib/structural/frame2d_engine';
 import {
   ContinuousBeamParams,
   PortalFrameParams,
@@ -7,7 +7,7 @@ import {
   generateContinuousBeamModel,
   generatePortalFrameModel,
   generateTrussModel,
-} from '../lib/frame2d_utils';
+} from '../lib/structural/frame2d_utils';
 import { Grid3X3, Keyboard, Layers, Sparkles, X } from 'lucide-react';
 import { UniversityGlassButton } from './university-glass';
 

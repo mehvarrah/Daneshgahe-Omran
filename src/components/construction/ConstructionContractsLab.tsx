@@ -14,8 +14,8 @@ import type { LangMode } from '../ChapterSandbox';
 import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
-} from '../../lib/fac10_progress';
-import { solveDelayAndProlongation } from '../../lib/fac10_engineering_solvers';
+} from '../../lib/construction/fac10_progress';
+import { solveDelayAndProlongation } from '../../lib/construction/fac10_engineering_solvers';
 
 export type ConstructionContractsTab =
   | 'con_delivery_tender'

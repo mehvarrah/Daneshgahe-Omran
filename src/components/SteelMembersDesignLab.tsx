@@ -18,7 +18,7 @@ import {
   computeCompressionColumnDesign,
   computeTensionMemberDesign,
   type SteelDesignFormat,
-} from '../lib/steel_members_design_engine';
+} from '../lib/steel/steel_members_design_engine';
 
 export type SteelMembersTabId =
   | 'tension_net_block'

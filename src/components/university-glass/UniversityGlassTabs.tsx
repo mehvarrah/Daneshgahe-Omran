@@ -3,7 +3,7 @@ import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
-} from '../../lib/liquid_glass_policy';
+} from '../../platform/liquid_glass_policy';
 import type { GlassTabOption } from '../liquid-glass/glass-tabs';
 
 // Lazy-load verbatim MIT GlassTabs (GlassLens + @ui-sdk/react) only on capable GPU clients.

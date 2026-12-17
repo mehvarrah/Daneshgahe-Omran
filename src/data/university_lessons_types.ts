@@ -197,14 +197,16 @@ export type LessonDiagramType =
   | 'math_k_tensor_variational'
   | 'math_k_fem_buckingham';
 
-import type { HighwayModeId } from '../lib/highway_calculator';
-import type { ConcreteModeId } from '../lib/concrete_calculator';
-import type { SteelModeId } from '../lib/steel_calculator';
-import type { SeismicModeId } from '../lib/seismic_calculator';
-import type { WaterEnvModeId } from '../lib/water_env_calculator';
-import type { SurveyingModeId } from '../lib/surveying_calculator';
-import type { ConstructionModeId } from '../lib/construction_calculator';
-import type { SpecialStructuresModeId } from '../lib/special_structures_calculator';
+import type {
+  ConcreteModeId,
+  ConstructionModeId,
+  HighwayModeId,
+  SeismicModeId,
+  SpecialStructuresModeId,
+  SteelModeId,
+  SurveyingModeId,
+  WaterEnvModeId,
+} from '../contracts/calculator_modes';
 
 export interface LessonDefinitionItem {
   termFa: string;

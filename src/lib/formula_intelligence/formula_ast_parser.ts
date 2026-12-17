@@ -13,7 +13,7 @@
  *  - Exact source offsets for safe KaTeX highlight rendering
  */
 
-import { BoundedCache } from '../math_cache';
+import { BoundedCache } from '../../platform/math_cache';
 import type {
   ParentConstructKind,
   ParsedFormulaResult,

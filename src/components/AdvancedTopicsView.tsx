@@ -48,7 +48,7 @@ import {
   computeLTBMoment,
   computeSecantColumn,
   evaluateBucklingModeShape,
-} from '../utils/advancedMechanicsMath';
+} from '../lib/mechanics/advanced_mechanics_math';
 
 export type AdvancedTopicCategory =
   | 'stability'

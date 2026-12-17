@@ -1,5 +1,5 @@
 import type { DiagramType } from '../data/module_specs';
-import { resolveSubVariant } from '../components/EngineeringDiagram';
+import { resolveSubVariant } from './diagram_subvariant';
 
 export type Mode3D =
   | 'beam'

@@ -16,8 +16,8 @@ import {
   analyzeRcSoftwareAuditLab,
   type CapstoneExposure,
   type KnowledgeLevel,
-} from '../lib/concrete_rc_phase10_engine';
-import { FAC05_SOFTWARE_ECOSYSTEM } from '../data/fac05_core_curriculum';
+} from '../lib/concrete/concrete_rc_phase10_engine';
+import { FAC05_SOFTWARE_ECOSYSTEM } from '../data/faculties/fac05/fac05_core_curriculum';
 
 export type ConcretePhase10TabId =
   | 'rc_nonlinear_pushover'

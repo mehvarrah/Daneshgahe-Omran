@@ -21,7 +21,7 @@ import {
   disposeThreeTree,
   getAdaptivePixelRatio,
   markSharedMaterials,
-} from '../lib/webgl_lifecycle';
+} from '../platform/webgl_lifecycle';
 
 import { TOPIC_ANIM_META, type TopicAnimId } from '../data/topic_anim_meta';
 export { TOPIC_ANIM_META, type TopicAnimId };

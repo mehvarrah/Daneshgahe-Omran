@@ -33,8 +33,8 @@ import {
   stepAudioTime,
   type ChopraAudioChapter,
   type ChopraAudioEpisode,
-} from '../lib/chopra_ch01_audio';
-import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../lib/liquid_glass_policy';
+} from '../lib/chopra/chopra_ch01_audio';
+import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../platform/liquid_glass_policy';
 import { RichMathText } from './TextbookMath';
 import { UniversityGlassButton, UniversityGlassSlider, notifyGlassToast } from './university-glass';
 

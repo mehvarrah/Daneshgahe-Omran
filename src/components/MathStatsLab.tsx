@@ -24,7 +24,7 @@ import {
   type RegressionPoint,
   type ReliabilityModelKind,
   type StatsDistributionId,
-} from '../lib/math_stats_engine';
+} from '../lib/math/math_stats_engine';
 
 export type MathStatsLabTab = 'stats_dist_lab' | 'montecarlo_lab' | 'regression_lab';
 

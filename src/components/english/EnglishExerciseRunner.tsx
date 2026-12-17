@@ -8,15 +8,15 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import type { EnglishExercise } from '../../data/fac13_english_types';
-import { FAC13_DIAGRAM_SPECS } from '../../data/fac13_general_lessons';
+import type { EnglishExercise } from '../../data/faculties/fac13/fac13_english_types';
+import { FAC13_DIAGRAM_SPECS } from '../../data/faculties/fac13/fac13_general_lessons';
 import {
   EXERCISE_TYPE_LABELS,
   evaluateEnglishExercise,
   type ExerciseEvaluationResult,
   type ExerciseUserInput,
-} from '../../lib/english_exercise_engine';
-import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
+} from '../../lib/english/english_exercise_engine';
+import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 
 interface EnglishExerciseRunnerProps {
   exercises: EnglishExercise[];

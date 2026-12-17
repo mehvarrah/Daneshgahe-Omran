@@ -64,17 +64,17 @@ const ConstructionDiagram = lazy(() =>
 const SpecialStructuresDiagram = lazy(() =>
   import('./SpecialStructuresDiagram').then((m) => ({ default: m.SpecialStructuresDiagram }))
 );
-import { calcStaticsLab, type StaticsModeId } from '../lib/statics_calculator';
-import { calcStructuralLab, type StructuralLabModeId } from '../lib/structural_analysis_calculator';
-import { calcGeotechLab, type GeotechModeId } from '../lib/geotech_calculator';
-import { calcHighwayLab, type HighwayModeId } from '../lib/highway_calculator';
-import { calcConcreteLab, type ConcreteModeId } from '../lib/concrete_calculator';
-import { calcSteelLab, type SteelModeId } from '../lib/steel_calculator';
-import { calcSeismicLab, type SeismicModeId } from '../lib/seismic_calculator';
-import { calcWaterEnvLab, type WaterEnvModeId } from '../lib/water_env_calculator';
-import { calcSurveyingLab, type SurveyingModeId } from '../lib/surveying_calculator';
-import { calcConstructionLab, type ConstructionModeId } from '../lib/construction_calculator';
-import { calcSpecialStructuresLab, type SpecialStructuresModeId } from '../lib/special_structures_calculator';
+import { calcStaticsLab, type StaticsModeId } from '../lib/mechanics/statics_calculator';
+import { calcStructuralLab, type StructuralLabModeId } from '../lib/structural/structural_analysis_calculator';
+import { calcGeotechLab, type GeotechModeId } from '../lib/civil_calculators/geotech_calculator';
+import { calcHighwayLab, type HighwayModeId } from '../lib/civil_calculators/highway_calculator';
+import { calcConcreteLab, type ConcreteModeId } from '../lib/concrete/concrete_calculator';
+import { calcSteelLab, type SteelModeId } from '../lib/steel/steel_calculator';
+import { calcSeismicLab, type SeismicModeId } from '../lib/chopra/seismic_calculator';
+import { calcWaterEnvLab, type WaterEnvModeId } from '../lib/fluids/water_env_calculator';
+import { calcSurveyingLab, type SurveyingModeId } from '../lib/civil_calculators/surveying_calculator';
+import { calcConstructionLab, type ConstructionModeId } from '../lib/construction/construction_calculator';
+import { calcSpecialStructuresLab, type SpecialStructuresModeId } from '../lib/civil_calculators/special_structures_calculator';
 import type { DiagramType } from '../data/module_specs';
 import {
   calcAxialStress,
@@ -97,7 +97,7 @@ import {
   BeamReactionType,
   DeflectionCaseId,
   VesselType,
-} from '../lib/mechanics_calculators';
+} from '../lib/mechanics/mechanics_calculators';
 
 import { CALCULATORS, type CalcMeta, type CalculatorId } from '../data/calculators_catalog';
 export { CALCULATORS, type CalcMeta, type CalculatorId };

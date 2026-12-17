@@ -19,13 +19,13 @@ type ChunkLoader = () => Promise<FacultyLessonsMap>;
  *  2) Parallel HTTP/2 fetching and smaller JS parse units when opening the faculty hub.
  */
 const FAC04_CHUNK_LOADERS: Record<string, ChunkLoader> = {
-  part1: () => import('../data/fac04_part1_geometric_lessons').then((m) => m.FAC04_PART1_GEOMETRIC_LESSONS),
-  part2: () => import('../data/fac04_part2_pavement_lessons').then((m) => m.FAC04_PART2_PAVEMENT_LESSONS),
-  part3: () => import('../data/fac04_part3_traffic_lessons').then((m) => m.FAC04_PART3_TRAFFIC_LESSONS),
+  part1: () => import('../data/faculties/fac04/fac04_part1_geometric_lessons').then((m) => m.FAC04_PART1_GEOMETRIC_LESSONS),
+  part2: () => import('../data/faculties/fac04/fac04_part2_pavement_lessons').then((m) => m.FAC04_PART2_PAVEMENT_LESSONS),
+  part3: () => import('../data/faculties/fac04/fac04_part3_traffic_lessons').then((m) => m.FAC04_PART3_TRAFFIC_LESSONS),
   part4: () =>
-    import('../data/fac04_part4_drainage_earthwork_lessons').then((m) => m.FAC04_PART4_DRAINAGE_EARTHWORK_LESSONS),
+    import('../data/faculties/fac04/fac04_part4_drainage_earthwork_lessons').then((m) => m.FAC04_PART4_DRAINAGE_EARTHWORK_LESSONS),
   part5: () =>
-    import('../data/fac04_part5_transit_capstone_lessons').then((m) => m.FAC04_PART5_TRANSIT_CAPSTONE_LESSONS),
+    import('../data/faculties/fac04/fac04_part5_transit_capstone_lessons').then((m) => m.FAC04_PART5_TRANSIT_CAPSTONE_LESSONS),
 };
 
 const FAC04_LESSON_TO_CHUNK: Record<string, keyof typeof FAC04_CHUNK_LOADERS> = {
@@ -61,17 +61,17 @@ const FAC04_LESSON_TO_CHUNK: Record<string, keyof typeof FAC04_CHUNK_LOADERS> = 
 };
 
 const FAC10_CHUNK_LOADERS: Record<string, ChunkLoader> = {
-  phase3: () => import('../data/fac10_phase3_lessons').then((m) => m.FAC10_PHASE3_LESSONS),
-  phase4: () => import('../data/fac10_phase4_lessons').then((m) => m.FAC10_PHASE4_LESSONS),
-  phase5: () => import('../data/fac10_phase5_lessons').then((m) => m.FAC10_PHASE5_LESSONS),
-  phase6: () => import('../data/fac10_phase6_lessons').then((m) => m.FAC10_PHASE6_LESSONS),
-  phase7: () => import('../data/fac10_phase7_lessons').then((m) => m.FAC10_PHASE7_LESSONS),
-  phase8: () => import('../data/fac10_phase8_lessons').then((m) => m.FAC10_PHASE8_LESSONS),
-  phase9: () => import('../data/fac10_phase9_lessons').then((m) => m.FAC10_PHASE9_LESSONS),
-  phase10: () => import('../data/fac10_phase10_lessons').then((m) => m.FAC10_PHASE10_LESSONS),
-  phase11: () => import('../data/fac10_phase11_lessons').then((m) => m.FAC10_PHASE11_LESSONS),
-  phase12: () => import('../data/fac10_phase12_lessons').then((m) => m.FAC10_PHASE12_LESSONS),
-  phase13: () => import('../data/fac10_phase13_lessons').then((m) => m.FAC10_PHASE13_LESSONS),
+  phase3: () => import('../data/faculties/fac10/fac10_phase3_lessons').then((m) => m.FAC10_PHASE3_LESSONS),
+  phase4: () => import('../data/faculties/fac10/fac10_phase4_lessons').then((m) => m.FAC10_PHASE4_LESSONS),
+  phase5: () => import('../data/faculties/fac10/fac10_phase5_lessons').then((m) => m.FAC10_PHASE5_LESSONS),
+  phase6: () => import('../data/faculties/fac10/fac10_phase6_lessons').then((m) => m.FAC10_PHASE6_LESSONS),
+  phase7: () => import('../data/faculties/fac10/fac10_phase7_lessons').then((m) => m.FAC10_PHASE7_LESSONS),
+  phase8: () => import('../data/faculties/fac10/fac10_phase8_lessons').then((m) => m.FAC10_PHASE8_LESSONS),
+  phase9: () => import('../data/faculties/fac10/fac10_phase9_lessons').then((m) => m.FAC10_PHASE9_LESSONS),
+  phase10: () => import('../data/faculties/fac10/fac10_phase10_lessons').then((m) => m.FAC10_PHASE10_LESSONS),
+  phase11: () => import('../data/faculties/fac10/fac10_phase11_lessons').then((m) => m.FAC10_PHASE11_LESSONS),
+  phase12: () => import('../data/faculties/fac10/fac10_phase12_lessons').then((m) => m.FAC10_PHASE12_LESSONS),
+  phase13: () => import('../data/faculties/fac10/fac10_phase13_lessons').then((m) => m.FAC10_PHASE13_LESSONS),
 };
 
 const FAC10_LESSON_TO_CHUNK: Record<string, keyof typeof FAC10_CHUNK_LOADERS> = {
@@ -112,13 +112,13 @@ const FAC10_LESSON_TO_CHUNK: Record<string, keyof typeof FAC10_CHUNK_LOADERS> = 
 };
 
 const FAC08_CHUNK_LOADERS: Record<string, ChunkLoader> = {
-  group_a: () => import('../data/fac08_group_a_lessons').then((m) => m.FAC08_GROUP_A_LESSONS),
-  group_b: () => import('../data/fac08_group_b_lessons').then((m) => m.FAC08_GROUP_B_LESSONS),
-  group_c: () => import('../data/fac08_group_c_lessons').then((m) => m.FAC08_GROUP_C_LESSONS),
-  group_d: () => import('../data/fac08_group_d_lessons').then((m) => m.FAC08_GROUP_D_LESSONS),
-  group_e: () => import('../data/fac08_group_e_lessons').then((m) => m.FAC08_GROUP_E_LESSONS),
-  group_f: () => import('../data/fac08_group_f_lessons').then((m) => m.FAC08_GROUP_F_LESSONS),
-  group_g: () => import('../data/fac08_group_g_lessons').then((m) => m.FAC08_GROUP_G_LESSONS),
+  group_a: () => import('../data/faculties/fac08/fac08_group_a_lessons').then((m) => m.FAC08_GROUP_A_LESSONS),
+  group_b: () => import('../data/faculties/fac08/fac08_group_b_lessons').then((m) => m.FAC08_GROUP_B_LESSONS),
+  group_c: () => import('../data/faculties/fac08/fac08_group_c_lessons').then((m) => m.FAC08_GROUP_C_LESSONS),
+  group_d: () => import('../data/faculties/fac08/fac08_group_d_lessons').then((m) => m.FAC08_GROUP_D_LESSONS),
+  group_e: () => import('../data/faculties/fac08/fac08_group_e_lessons').then((m) => m.FAC08_GROUP_E_LESSONS),
+  group_f: () => import('../data/faculties/fac08/fac08_group_f_lessons').then((m) => m.FAC08_GROUP_F_LESSONS),
+  group_g: () => import('../data/faculties/fac08/fac08_group_g_lessons').then((m) => m.FAC08_GROUP_G_LESSONS),
   fluids_ch01_04: () => import('../data/fluids_course/chapters_01_04_lessons').then((m) => m.FLUIDS_CH01_04_LESSONS),
 };
 
@@ -197,18 +197,18 @@ function loadChunkedFacultyParallel(facultyId: string): Promise<FacultyLessonsMa
 }
 
 const FACULTY_LESSON_LOADERS: Record<string, () => Promise<FacultyLessonsMap>> = {
-  fac01: () => import('../data/fac01_statics_lessons').then((m) => m.FAC01_STATICS_LESSONS),
-  fac02: () => import('../data/fac02_structural_lessons').then((m) => m.FAC02_STRUCTURAL_LESSONS),
-  fac03: () => import('../data/fac03_geotech_lessons').then((m) => m.FAC03_GEOTECH_LESSONS),
+  fac01: () => import('../data/faculties/fac01/fac01_statics_lessons').then((m) => m.FAC01_STATICS_LESSONS),
+  fac02: () => import('../data/faculties/fac02/fac02_structural_lessons').then((m) => m.FAC02_STRUCTURAL_LESSONS),
+  fac03: () => import('../data/faculties/fac03/fac03_geotech_lessons').then((m) => m.FAC03_GEOTECH_LESSONS),
   fac04: () => loadChunkedFacultyParallel('fac04'),
-  fac05: () => import('../data/fac05_concrete_lessons').then((m) => m.FAC05_CONCRETE_LESSONS),
-  fac06: () => import('../data/fac06_steel_lessons').then((m) => m.FAC06_STEEL_LESSONS),
-  fac07: () => import('../data/fac07_seismic_lessons').then((m) => m.FAC07_SEISMIC_LESSONS),
+  fac05: () => import('../data/faculties/fac05/fac05_concrete_lessons').then((m) => m.FAC05_CONCRETE_LESSONS),
+  fac06: () => import('../data/faculties/fac06/fac06_steel_lessons').then((m) => m.FAC06_STEEL_LESSONS),
+  fac07: () => import('../data/faculties/fac07/fac07_seismic_lessons').then((m) => m.FAC07_SEISMIC_LESSONS),
   fac08: () => loadChunkedFacultyParallel('fac08'),
-  fac09: () => import('../data/fac09_surveying_lessons').then((m) => m.FAC09_SURVEYING_LESSONS),
+  fac09: () => import('../data/faculties/fac09/fac09_surveying_lessons').then((m) => m.FAC09_SURVEYING_LESSONS),
   fac10: () => loadChunkedFacultyParallel('fac10'),
-  fac11: () => import('../data/fac11_special_lessons').then((m) => m.FAC11_SPECIAL_LESSONS),
-  fac12: () => import('../data/fac12_math_lessons').then((m) => m.FAC12_MATH_LESSONS),
+  fac11: () => import('../data/faculties/fac11/fac11_special_lessons').then((m) => m.FAC11_SPECIAL_LESSONS),
+  fac12: () => import('../data/faculties/fac12/fac12_math_lessons').then((m) => m.FAC12_MATH_LESSONS),
 };
 
 const EMPTY_LESSONS: FacultyLessonsMap = {};

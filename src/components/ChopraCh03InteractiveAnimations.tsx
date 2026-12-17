@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import {
   CH03_ANIMATION_STORYBOARDS,
-} from '../data/chopra_ch03_textbook_core';
+} from '../data/faculties/fac07/chopra_ch03_textbook_core';
 import {
   computeCoulombHarmonicApprox,
   computeHalfPowerBandwidth,
@@ -25,7 +25,7 @@ import {
   simulateHarmonicTimeHistory,
   simulateViscousVsCoulomb,
   type PeriodicWaveformKind,
-} from '../lib/chopra_ch03_textbook_physics';
+} from '../lib/chopra/chopra_ch03_textbook_physics';
 import { RichMathText } from './TextbookMath';
 
 interface Props {

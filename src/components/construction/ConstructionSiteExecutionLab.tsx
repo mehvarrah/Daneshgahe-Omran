@@ -16,12 +16,12 @@ import type { LangMode } from '../ChapterSandbox';
 import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
-} from '../../lib/fac10_progress';
-import type { ConstructionModeId } from '../../lib/construction_calculator';
+} from '../../lib/construction/fac10_progress';
+import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import {
   solveConcretePourPhysics,
   solveFleetBalance,
-} from '../../lib/fac10_engineering_solvers';
+} from '../../lib/construction/fac10_engineering_solvers';
 
 export type ConstructionSiteTab =
   | 'site_layout_fleet'

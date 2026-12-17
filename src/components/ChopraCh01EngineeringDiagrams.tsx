@@ -2,7 +2,7 @@ import React from 'react';
 import {
   CH01_DIAGRAM_SPECS,
   type Ch01DiagramId,
-} from '../data/chopra_ch01_textbook_core';
+} from '../data/faculties/fac07/chopra_ch01_textbook_core';
 import { RichMathText } from './TextbookMath';
 
 interface DiagramCardProps {

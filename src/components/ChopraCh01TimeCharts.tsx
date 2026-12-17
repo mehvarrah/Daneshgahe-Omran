@@ -8,8 +8,8 @@ import {
   getUnitLabels,
   type SimulationResult,
   type UnitSystem,
-} from '../lib/chopra_ch01_lab_engine';
-import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../lib/liquid_glass_policy';
+} from '../lib/chopra/chopra_ch01_lab_engine';
+import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../platform/liquid_glass_policy';
 import { TextbookMath } from './TextbookMath';
 
 function useChartDarkMode(explicit?: boolean): boolean {

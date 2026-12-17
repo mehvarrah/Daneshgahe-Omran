@@ -70,7 +70,7 @@ import {
   setFluidLastVisitedChapter,
   setFluidSelectedTrack,
   type FluidAssessmentState,
-} from '../lib/fluid_assessment_engine';
+} from '../lib/fluids/fluid_assessment_engine';
 
 export type FluidCourseSubTab =
   | 'chapters'

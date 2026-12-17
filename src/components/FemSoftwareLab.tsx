@@ -9,7 +9,7 @@ import {
   type BeamFemLoadMode,
   type BeamFemPresetId,
   type SoftwareBenchmarkId,
-} from '../lib/fem_mesh_engine';
+} from '../lib/structural/fem_mesh_engine';
 
 export type FemSoftwareTab =
   | 'fem_bar_shapes'

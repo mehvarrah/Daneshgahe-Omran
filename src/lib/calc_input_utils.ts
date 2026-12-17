@@ -1,5 +1,5 @@
 import type { CalcMeta, CalculatorId } from '../data/calculators_catalog';
-import type { CalcOutput } from './mechanics_calculators';
+import type { CalcOutput } from './mechanics/mechanics_calculators';
 
 export type LabCategoryId = 'all' | 'mechanics' | 'structures' | 'geo_infra' | 'mgmt_special';
 

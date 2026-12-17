@@ -17,7 +17,7 @@ import {
   runCapstoneBenchmark,
   type CapstoneBenchmarkId,
   type CapstoneBenchmarkResult,
-} from '../lib/capstone_structural_engine';
+} from '../lib/structural/capstone_structural_engine';
 import type { LangMode } from './ChapterSandbox';
 
 export type CapstoneLabTabId =

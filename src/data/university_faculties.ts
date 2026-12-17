@@ -6,20 +6,22 @@
  * without duplicating any component or altering existing module IDs / routes.
  */
 
-import type { CalculatorId } from '../components/EngineeringCalculatorsView';
-import type { AnimationSceneId } from '../components/StructuralAnimationStudio';
-import type { AssignmentTab } from '../components/NativeAssignmentsView';
-import type { StaticsModeId } from '../lib/statics_calculator';
-import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
-import type { GeotechModeId } from '../lib/geotech_calculator';
-import type { HighwayModeId } from '../lib/highway_calculator';
-import type { ConcreteModeId } from '../lib/concrete_calculator';
-import type { SteelModeId } from '../lib/steel_calculator';
-import type { SeismicModeId } from '../lib/seismic_calculator';
-import type { WaterEnvModeId } from '../lib/water_env_calculator';
-import type { SurveyingModeId } from '../lib/surveying_calculator';
-import type { ConstructionModeId } from '../lib/construction_calculator';
-import type { SpecialStructuresModeId } from '../lib/special_structures_calculator';
+import type {
+  AnimationSceneId,
+  AssignmentTab,
+  CalculatorId,
+  ConcreteModeId,
+  ConstructionModeId,
+  GeotechModeId,
+  HighwayModeId,
+  SeismicModeId,
+  SpecialStructuresModeId,
+  StaticsModeId,
+  SteelModeId,
+  StructuralLabModeId,
+  SurveyingModeId,
+  WaterEnvModeId,
+} from '../contracts/calculator_modes';
 
 export type FacultyId =
   | 'fac01'

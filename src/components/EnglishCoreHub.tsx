@@ -23,7 +23,7 @@ import {
   UniversityTabBar,
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
-import { FAC13_SKILL_TREE } from '../data/fac13_placement_and_skills';
+import { FAC13_SKILL_TREE } from '../data/faculties/fac13/fac13_placement_and_skills';
 import type {
   CivilDomainId,
   CivilEnglishTerm,
@@ -32,7 +32,7 @@ import type {
   EnglishLesson,
   PlacementResult,
   SrsRating,
-} from '../data/fac13_english_types';
+} from '../data/faculties/fac13/fac13_english_types';
 import {
   addSrsCardsBatch,
   awardMeaningfulXp,
@@ -49,16 +49,16 @@ import {
   saveEnglishLearnerState,
   setEnglishSpeechPreferences,
   toggleFavoriteEnglishTerm,
-} from '../lib/english_progress';
-import { createSrsCard } from '../lib/english_srs';
-import type { ExerciseEvaluationResult } from '../lib/english_exercise_engine';
-import type { GlossaryQuizEvaluation } from '../lib/english_glossary_engine';
+} from '../lib/english/english_progress';
+import { createSrsCard } from '../lib/english/english_srs';
+import type { ExerciseEvaluationResult } from '../lib/english/english_exercise_engine';
+import type { GlossaryQuizEvaluation } from '../lib/english/english_glossary_engine';
 import {
   MSC_SECTION_META,
   type MscExamEvaluation,
   type MscMockExam,
-} from '../lib/english_msc_engine';
-import { getRecommendedSkillNode } from '../lib/english_placement';
+} from '../lib/english/english_msc_engine';
+import { getRecommendedSkillNode } from '../lib/english/english_placement';
 import { STUDY_PROGRESS_EVENT } from '../lib/study_progress';
 import { EnglishPlacementView } from './english/EnglishPlacementView';
 import { EnglishSkillTreeView } from './english/EnglishSkillTreeView';

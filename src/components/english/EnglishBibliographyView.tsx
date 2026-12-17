@@ -4,11 +4,11 @@ import type { LangMode } from '../ChapterSandbox';
 import {
   FAC13_BIBLIOGRAPHY,
   FAC13_CITATION_POLICY,
-} from '../../data/fac13_bibliography';
+} from '../../data/faculties/fac13/fac13_bibliography';
 import type {
   BibliographyCategory,
   BibliographyTier,
-} from '../../data/fac13_english_types';
+} from '../../data/faculties/fac13/fac13_english_types';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishBibliographyViewProps {

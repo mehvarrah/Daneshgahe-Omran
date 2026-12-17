@@ -34,7 +34,7 @@ import {
 import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
-import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
+import type { StructuralLabModeId } from '../lib/structural/structural_analysis_calculator';
 import {
   FAC02_BIBLIOGRAPHY,
   FAC02_CORE_ORIENTATION,
@@ -44,7 +44,7 @@ import {
   FAC02_PREREQ_REFRESHERS,
   FAC02_STANDARDS_FAMILIES,
   FAC02_VIRTUAL_LABS_PLAN,
-} from '../data/fac02_core_curriculum';
+} from '../data/faculties/fac02/fac02_core_curriculum';
 import {
   readLastStudiedLesson,
   readLessonBookmarks,

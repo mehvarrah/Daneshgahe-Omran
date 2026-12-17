@@ -1,43 +1,17 @@
 import { ADVANCED_TOPICS_EXTRA_GUIDES } from './advanced_topics_extra';
+import type {
+  AdvancedLessonSection,
+  AdvancedParameterDef,
+  AdvancedTopicRichGuide,
+  AdvancedWorkedExample,
+} from '../contracts/advanced_topics';
 
-export interface AdvancedParameterDef {
-  symbol: string;
-  nameFa: string;
-  nameEn: string;
-  unit: string;
-  meaningFa: string;
-  meaningEn: string;
-}
-
-export interface AdvancedLessonSection {
-  titleFa: string;
-  titleEn: string;
-  bodyFa: string;
-  bodyEn: string;
-  formula?: string;
-}
-
-export interface AdvancedWorkedExample {
-  titleFa: string;
-  titleEn: string;
-  problemFa: string;
-  problemEn: string;
-  steps: { labelFa: string; labelEn: string; latex: string }[];
-  conclusionFa: string;
-  conclusionEn: string;
-}
-
-export interface AdvancedTopicRichGuide {
-  parameters: AdvancedParameterDef[];
-  lessonSections: AdvancedLessonSection[];
-  solvingStepsFa: string[];
-  solvingStepsEn: string[];
-  workedExample: AdvancedWorkedExample;
-  pitfallsFa: string[];
-  pitfallsEn: string[];
-  applicationsFa: string[];
-  applicationsEn: string[];
-}
+export type {
+  AdvancedLessonSection,
+  AdvancedParameterDef,
+  AdvancedTopicRichGuide,
+  AdvancedWorkedExample,
+};
 
 export const ADVANCED_TOPICS_GUIDES: Record<string, AdvancedTopicRichGuide> = {
   buckling_columns: {

@@ -16,7 +16,7 @@ import {
   analyzeHotColdWeatherPlacement,
   type CuringRegimeId,
   type MaturityCementType,
-} from '../lib/concrete_tech_labs';
+} from '../lib/concrete/concrete_tech_labs';
 
 export type ConcreteExecutionQcTab = 'weather_evap' | 'curing_maturity' | 'qc_aci214';
 

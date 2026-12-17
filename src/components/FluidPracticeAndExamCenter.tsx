@@ -31,7 +31,7 @@ import {
   toggleFluidProblemSolved,
   type FluidAssessmentState,
   type NumericAnswerEvaluation,
-} from '../lib/fluid_assessment_engine';
+} from '../lib/fluids/fluid_assessment_engine';
 
 export interface FluidPracticeAndExamCenterProps {
   langMode: LangMode;

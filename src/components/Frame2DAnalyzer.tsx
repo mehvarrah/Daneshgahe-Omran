@@ -55,8 +55,8 @@ import {
   getMemberPointLoads,
   solveFrame2D,
   syncMemberLegacyLoadFields,
-} from '../lib/frame2d_engine';
-import { generateFrame2DReportHtml } from '../lib/frame2d_report';
+} from '../lib/structural/frame2d_engine';
+import { generateFrame2DReportHtml } from '../lib/structural/frame2d_report';
 import {
   buildMembersTableCsv,
   buildNodesTableCsv,
@@ -70,7 +70,7 @@ import {
   serializeStandaloneSvg,
   splitMemberAtRatio,
   toggleSelfWeightOnModel,
-} from '../lib/frame2d_utils';
+} from '../lib/structural/frame2d_utils';
 import { Frame2DQuickGeneratorModal, Frame2DShortcutsModal } from './Frame2DQuickGeneratorModal';
 
 type DiagramOverlay = 'none' | 'bmd' | 'sfd' | 'afd' | 'deformed' | 'stress';

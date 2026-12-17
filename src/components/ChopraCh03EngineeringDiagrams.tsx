@@ -2,13 +2,13 @@ import React, { memo, useMemo } from 'react';
 import {
   CH03_DIAGRAM_SPECS,
   type Ch03DiagramId,
-} from '../data/chopra_ch03_textbook_core';
+} from '../data/faculties/fac07/chopra_ch03_textbook_core';
 import {
   computeHalfPowerBandwidth,
   computeHarmonicMetrics,
   computePeriodicSDOFResponse,
   simulateHarmonicTimeHistory,
-} from '../lib/chopra_ch03_textbook_physics';
+} from '../lib/chopra/chopra_ch03_textbook_physics';
 import { RichMathText } from './TextbookMath';
 
 function springPolyline(x1: number, y: number, x2: number, coils = 6, amp = 7): string {

@@ -5,7 +5,7 @@
  * 100% SSR-safe and deterministically unit-testable with `node:test`.
  */
 
-import { getSafe, saveValidatedJson } from './safe_storage';
+import { getSafe, saveValidatedJson } from '../platform/safe_storage';
 
 export type ReaderThemeId = 'light' | 'sepia' | 'dark' | 'auto' | 'custom';
 export type ResolvedReaderTheme = 'light' | 'sepia' | 'dark' | 'custom';

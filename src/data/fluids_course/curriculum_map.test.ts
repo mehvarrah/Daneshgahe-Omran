@@ -18,7 +18,7 @@ import {
   getTrackChapterFocusLabel,
   validateFluidLessonAgainstSevenPartRule,
 } from './lesson_template';
-import { FAC08_WATER_LESSONS } from '../fac08_water_lessons';
+import { FAC08_WATER_LESSONS } from '../faculties/fac08/fac08_water_lessons';
 import { FLUID_VIRTUAL_LAB_DATASETS, LAB_SAFETY_NOTICE } from './virtual_labs_data';
 import type { FluidWorkbenchTabId } from './types';
 

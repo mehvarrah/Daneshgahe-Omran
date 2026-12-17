@@ -28,7 +28,7 @@ import {
   CH01_SOLUTION_METHODS,
   type Ch01ContentTier,
   type Ch01DiagramId,
-} from '../data/chopra_ch01_textbook_core';
+} from '../data/faculties/fac07/chopra_ch01_textbook_core';
 import {
   CH01_ASSESSMENT_PROBLEMS,
   CH01_EOM_CHECKLIST,
@@ -39,7 +39,7 @@ import {
   CH01_WORKED_EXAMPLES,
   type Ch01ReferenceTable,
   type Ch01WorkedExample,
-} from '../data/chopra_ch01_textbook_practice';
+} from '../data/faculties/fac07/chopra_ch01_textbook_practice';
 import {
   ChopraCh01ConceptMapSvg,
   ChopraCh01DiagramCard,

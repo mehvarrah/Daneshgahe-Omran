@@ -23,7 +23,7 @@ import {
   setFluidSelectedTrack,
   toggleFluidRefresherDone,
   type FluidAssessmentState,
-} from '../lib/fluid_assessment_engine';
+} from '../lib/fluids/fluid_assessment_engine';
 
 export interface FluidProgressAndPathwayPanelProps {
   langMode: LangMode;

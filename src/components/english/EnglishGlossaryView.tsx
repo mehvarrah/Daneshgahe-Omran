@@ -18,9 +18,9 @@ import type {
   CivilDomainId,
   CivilEnglishTerm,
   SrsRating,
-} from '../../data/fac13_english_types';
-import { FAC13_CIVIL_GLOSSARY } from '../../data/fac13_civil_glossary';
-import { FAC13_BIBLIOGRAPHY } from '../../data/fac13_bibliography';
+} from '../../data/faculties/fac13/fac13_english_types';
+import { FAC13_CIVIL_GLOSSARY } from '../../data/faculties/fac13/fac13_civil_glossary';
+import { FAC13_BIBLIOGRAPHY } from '../../data/faculties/fac13/fac13_bibliography';
 import {
   buildVocabularyQuizItems,
   CIVIL_DOMAIN_META,
@@ -29,8 +29,8 @@ import {
   extractTopicTagsForDomain,
   filterCivilGlossaryTerms,
   type GlossaryQuizEvaluation,
-} from '../../lib/english_glossary_engine';
-import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
+} from '../../lib/english/english_glossary_engine';
+import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 import { getBalancedLgTwoColSpan } from '../UniversityUiPrimitives';
 
 interface EnglishGlossaryViewProps {

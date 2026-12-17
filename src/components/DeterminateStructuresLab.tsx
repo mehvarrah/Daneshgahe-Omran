@@ -18,7 +18,7 @@ import {
   solveDeterminateTruss2D,
   type DeterminateBeamKind,
   type TrussPresetId,
-} from '../lib/determinate_structures_engine';
+} from '../lib/structural/determinate_structures_engine';
 
 export type DeterminateLabTab = 'beam_nvm' | 'truss_2d' | 'frame_arch';
 

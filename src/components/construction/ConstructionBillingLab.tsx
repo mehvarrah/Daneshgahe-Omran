@@ -15,8 +15,8 @@ import type { LangMode } from '../ChapterSandbox';
 import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
-} from '../../lib/fac10_progress';
-import { solveClause29Compliance } from '../../lib/fac10_engineering_solvers';
+} from '../../lib/construction/fac10_progress';
+import { solveClause29Compliance } from '../../lib/construction/fac10_engineering_solvers';
 import { RichMathText } from '../TextbookMath';
 
 export type ConstructionBillingTab =

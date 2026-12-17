@@ -107,7 +107,7 @@ import {
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
-import type { ConstructionModeId } from '../lib/construction_calculator';
+import type { ConstructionModeId } from '../lib/construction/construction_calculator';
 import {
   FAC10_CAREER_ROLES,
   FAC10_COMPETENCIES,
@@ -119,7 +119,7 @@ import {
   FAC10_WORKSHOPS,
   type Fac10LevelId,
   type Fac10TrackId,
-} from '../data/fac10_core_curriculum';
+} from '../data/faculties/fac10/fac10_core_curriculum';
 import {
   STUDY_PROGRESS_EVENT,
   toggleLessonBookmark,
@@ -132,11 +132,11 @@ import {
   toggleFac10ReviewedSource,
   toggleFac10WorkshopDone,
   type Fac10DashboardSnapshot,
-} from '../lib/fac10_progress';
+} from '../lib/construction/fac10_progress';
 import {
   computeFac10LearningSnapshot,
   type Fac10LearningSnapshot,
-} from '../lib/fac10_learning_engine';
+} from '../lib/construction/fac10_learning_engine';
 
 type ConstructionHubTab =
   | 'dashboard'

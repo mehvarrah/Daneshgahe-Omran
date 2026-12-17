@@ -27,7 +27,7 @@ import {
   FLUID_SELF_ASSESSMENT_EXAMS,
   FLUID_SOFTWARE_EXERCISES,
 } from './assessment_and_resources';
-import { FAC08_WATER_LESSONS } from '../fac08_water_lessons';
+import { FAC08_WATER_LESSONS } from '../faculties/fac08/fac08_water_lessons';
 import { parseFormulaAst } from '../../lib/formula_intelligence/formula_ast_parser';
 import {
   resolveFormulaOverview,
@@ -36,7 +36,7 @@ import {
 import {
   parseStudentNumber,
   sanitizeFluidAssessmentState,
-} from '../../lib/fluid_assessment_engine';
+} from '../../lib/fluids/fluid_assessment_engine';
 
 test('Phase 8 Scientific Audit: 100% of CE-801 formulas render in KaTeX with zero errors and zero cross-domain leakage', () => {
   const formulas: { source: string; latex: string }[] = [];

@@ -14,13 +14,13 @@ import type { LangMode } from '../ChapterSandbox';
 import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
-} from '../../lib/fac10_progress';
+} from '../../lib/construction/fac10_progress';
 import {
   solveBbsSchedule,
   solveConcreteAndFormworkQto,
   solveMasonryQtoWithThreshold,
   type RebarHookType,
-} from '../../lib/fac10_engineering_solvers';
+} from '../../lib/construction/fac10_engineering_solvers';
 
 export type ConstructionTakeoffTab =
   | 'blueprint_grid'

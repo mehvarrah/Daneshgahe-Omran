@@ -1,4 +1,4 @@
-name: MecMovies 4.1 CI
+name: Daneshkade Omran CI
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Typecheck, Analytical Calculators, 164-Module Content, SSR UI & Schema Checks
+      - name: Run Typecheck, Unit Tests, Calculators, Content, SSR UI & Schema Checks
         run: npm run check
 
       - name: Build production bundle

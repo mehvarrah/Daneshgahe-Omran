@@ -15,7 +15,7 @@ import {
   Beam48Case,
   BeamFamilyId,
   solveBeam48,
-} from '../lib/beam48_engine';
+} from '../lib/mechanics/beam48_engine';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, SvgSymText } from './TextbookMath';
 

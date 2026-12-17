@@ -15,20 +15,20 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
-import type { CivilEnglishTerm } from '../../data/fac13_english_types';
-import { FAC13_BIBLIOGRAPHY } from '../../data/fac13_bibliography';
+import type { CivilEnglishTerm } from '../../data/faculties/fac13/fac13_english_types';
+import { FAC13_BIBLIOGRAPHY } from '../../data/faculties/fac13/fac13_bibliography';
 import {
   COACH_SAMPLE_DRAFTS,
   COACH_SAMPLE_PASSAGES,
   COACH_SPEAKING_SCENARIOS,
-} from '../../data/fac13_coach_data';
+} from '../../data/faculties/fac13/fac13_coach_data';
 import {
   analyzeEnglishTechnicalText,
   extractConfusableComparisons,
   filterGrammarTopics,
   reviewEnglishWritingDraft,
-} from '../../lib/english_coach_engine';
-import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
+} from '../../lib/english/english_coach_engine';
+import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 
 interface EnglishSmartCoachViewProps {
   langMode: LangMode;

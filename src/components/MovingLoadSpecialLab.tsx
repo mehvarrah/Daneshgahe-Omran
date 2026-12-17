@@ -5,7 +5,7 @@ import {
   solveBridgeTrussPanelIL,
   solveSpecialStructuresLab,
   type SpanInfluenceMode,
-} from '../lib/influence_special_engine';
+} from '../lib/structural/influence_special_engine';
 
 export type MovingSpecialTab = 'moving_load_il' | 'truss_bridge_il' | 'arch_cable_3d';
 

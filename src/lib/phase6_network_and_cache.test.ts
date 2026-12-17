@@ -6,7 +6,7 @@ import {
   computeWeakEtag,
   getStaticCacheControl,
   selectContentEncoding,
-} from './http_cache_policy';
+} from '../platform/http_cache_policy';
 import {
   prefetchOnce,
   resetPrefetchRegistryForTests,

@@ -21,7 +21,7 @@ import {
   type EnergyTargetDof,
   type TrussEnergyMode,
   type TrussVirtualTarget,
-} from '../lib/energy_methods_engine';
+} from '../lib/structural/energy_methods_engine';
 
 export type EnergyLabTab =
   | 'unit_load_beam_frame'

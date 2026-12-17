@@ -21,7 +21,7 @@ import {
   computeSteelStressStrain,
   computeSteelTempAndWeldability,
   type SteelGradeId,
-} from '../lib/steel_materials_engine';
+} from '../lib/steel/steel_materials_engine';
 
 export type SteelMaterialsLabTabId =
   | 'stress_strain_grades'

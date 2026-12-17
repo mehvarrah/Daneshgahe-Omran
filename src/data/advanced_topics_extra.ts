@@ -1,4 +1,4 @@
-import type { AdvancedTopicRichGuide } from './advanced_topics_data';
+import type { AdvancedTopicRichGuide } from '../contracts/advanced_topics';
 
 export const ADVANCED_TOPICS_EXTRA_GUIDES: Record<string, AdvancedTopicRichGuide> = {
   curved_beams: {

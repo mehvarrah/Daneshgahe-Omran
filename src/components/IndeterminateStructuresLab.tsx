@@ -18,7 +18,7 @@ import {
   solveSlopeDeflectionPortalFrame,
   type ForceMethodPresetMode,
   type OuterSupportType,
-} from '../lib/indeterminate_structures_engine';
+} from '../lib/structural/indeterminate_structures_engine';
 
 export type IndeterminateLabTab =
   | 'force_method'

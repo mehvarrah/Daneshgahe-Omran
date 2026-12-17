@@ -27,9 +27,9 @@ import {
   FAC10_MODULES,
   FAC10_VERIFIED_SOURCES,
   FAC10_WORKSHOPS,
-} from '../../data/fac10_core_curriculum';
-import { FAC10_RECALL_CARDS } from '../../data/fac10_skills_data';
-import type { ConstructionModeId } from '../../lib/construction_calculator';
+} from '../../data/faculties/fac10/fac10_core_curriculum';
+import { FAC10_RECALL_CARDS } from '../../data/faculties/fac10/fac10_skills_data';
+import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import {
   evalAci214Target,
   evalClause29Quick,
@@ -39,7 +39,7 @@ import {
   evalRebarWeight,
   queryFac10OfflineAssistant,
   type OfflineAssistantAnswer,
-} from '../../lib/fac10_offline_assistant';
+} from '../../lib/construction/fac10_offline_assistant';
 import {
   clearFac10AssistantHistory,
   deleteFac10AssistantEntry,
@@ -49,8 +49,8 @@ import {
   toggleFac10AssistantPin,
   type Fac10AssistantSavedItem,
   type Fac10DashboardSnapshot,
-} from '../../lib/fac10_progress';
-import type { Fac10LearningSnapshot } from '../../lib/fac10_learning_engine';
+} from '../../lib/construction/fac10_progress';
+import type { Fac10LearningSnapshot } from '../../lib/construction/fac10_learning_engine';
 import { RichMathText, TextbookMath } from '../TextbookMath';
 
 interface ConstructionOfflineAssistantProps {

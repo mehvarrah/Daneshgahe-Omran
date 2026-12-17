@@ -25,7 +25,7 @@ import {
 import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
-import type { SeismicModeId } from '../lib/seismic_calculator';
+import type { SeismicModeId } from '../lib/chopra/seismic_calculator';
 import {
   CHOPRA_CHAPTER_REGISTRY,
   CHOPRA_COURSE_ARCHITECTURE,
@@ -34,7 +34,7 @@ import {
   FAC07_EXISTING_LESSON_RECONCILIATION,
   getChopraMatrixSummary,
   type ChopraPartId,
-} from '../data/chopra_tracking_matrix';
+} from '../data/faculties/fac07/chopra_tracking_matrix';
 import {
   computeChopraCourseProgress,
   readCompletedLessonIds,
@@ -46,7 +46,7 @@ import {
   filterChopraChapters,
   groupChaptersByPart,
   toPersianDigits,
-} from '../lib/chopra_chapter_cards';
+} from '../lib/chopra/chopra_chapter_cards';
 import {
   ChopraChapterCard,
   ChopraChapterCompactRow,

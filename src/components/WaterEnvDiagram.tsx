@@ -9,7 +9,7 @@ import { SvgSymText } from './TextbookMath';
 import {
   solveHardyCrossTwoLoop,
   solveSpecificEnergyAndGvf,
-} from '../lib/water_env_calculator';
+} from '../lib/fluids/water_env_calculator';
 
 export type WaterEnvDiagramType =
   | 'water_pipe_egl'

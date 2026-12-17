@@ -16,12 +16,12 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import type { HighwayModeId } from '../lib/highway_calculator';
+import type { HighwayModeId } from '../lib/civil_calculators/highway_calculator';
 import {
   FAC04_CAPSTONE_PROJECTS_13,
   FAC04_SOFTWARE_STACK,
   FAC04_VIRTUAL_LABS_8,
-} from '../data/fac04_core_curriculum';
+} from '../data/faculties/fac04/fac04_core_curriculum';
 
 export type VisualStudioTabId = 'machinery' | 'layers' | 'materials' | 'stage12_capstone';
 

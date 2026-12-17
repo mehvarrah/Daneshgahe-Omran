@@ -53,7 +53,7 @@ import {
   solveHardyCrossTwoLoop,
   solveSpecificEnergyAndGvf,
   type WaterEnvModeId,
-} from '../lib/water_env_calculator';
+} from '../lib/fluids/water_env_calculator';
 import {
   FAC08_BIBLIOGRAPHY,
   FAC08_CAPSTONE_CASES,
@@ -76,7 +76,7 @@ import {
   type WaterGroupId,
   type WaterReviewStatus,
   type WaterTrackId,
-} from '../data/fac08_core_curriculum';
+} from '../data/faculties/fac08/fac08_core_curriculum';
 import {
   readCompletedLessonIds,
   readLastStudiedLesson,

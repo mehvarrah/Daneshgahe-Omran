@@ -2,7 +2,7 @@ import React from 'react';
 import {
   CH04_DIAGRAM_SPECS,
   type Ch04DiagramId,
-} from '../data/chopra_ch04_textbook_core';
+} from '../data/faculties/fac07/chopra_ch04_textbook_core';
 import {
   computeDuhamelDecomposition,
   computeShockSpectrum,
@@ -15,7 +15,7 @@ import {
   evalStepResponseNorm,
   evalUnitImpulseResponse,
   simulateBasePulseGroundMotion,
-} from '../lib/chopra_ch04_textbook_physics';
+} from '../lib/chopra/chopra_ch04_textbook_physics';
 import { RichMathText } from './TextbookMath';
 
 function toPolyline(pts: { x: number; y: number }[]): string {

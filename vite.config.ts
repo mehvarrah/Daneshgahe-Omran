@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
-import { optimizeKatexCss } from './src/lib/katex_css_optimizer';
+import { optimizeKatexCss } from './src/platform/katex_css_optimizer';
 
 function katexFontOptimizerPlugin(): Plugin {
   return {
@@ -25,7 +25,7 @@ export default defineConfig(() => {
     plugins: [katexFontOptimizerPlugin(), react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(import.meta.dirname, '.'),
+        '@': path.resolve(import.meta.dirname, 'src'),
       },
     },
     build: {
@@ -44,15 +44,25 @@ export default defineConfig(() => {
             }
             // Split per-faculty lesson data into its own chunks so the Faculties
             // view downloads several parallel files instead of one 7 MB+ bundle.
-            const lessonsMatch = id.match(/[\\/]src[\\/]data[\\/](fac\d{2}_[a-z0-9_]+_lessons)\.ts$/);
+            const lessonsMatch = id.match(
+              /[\\/]src[\\/]data[\\/]faculties[\\/]fac\d{2}[\\/](fac\d{2}_[a-z0-9_]+_lessons)\.ts$/
+            );
             if (lessonsMatch) return `data-${lessonsMatch[1]}`;
-            if (/[\\/]src[\\/]data[\\/]fac08_core_curriculum\.ts$/.test(id)) {
+            if (/[\\/]src[\\/]data[\\/]faculties[\\/]fac08[\\/]fac08_core_curriculum\.ts$/.test(id)) {
               return 'data-fac08-water-core';
             }
-            if (/[\\/]src[\\/]data[\\/]fac10_(core_curriculum|skills_data|portfolio_projects)\.ts$/.test(id)) {
+            if (
+              /[\\/]src[\\/]data[\\/]faculties[\\/]fac10[\\/]fac10_(core_curriculum|skills_data|portfolio_projects)\.ts$/.test(
+                id
+              )
+            ) {
               return 'data-fac10-construction-core';
             }
-            if (/[\\/]src[\\/]data[\\/]fac13_(civil_glossary|msc1264_data|coach_data|bibliography|placement_and_skills)\.ts$/.test(id)) {
+            if (
+              /[\\/]src[\\/]data[\\/]faculties[\\/]fac13[\\/]fac13_(civil_glossary|msc1264_data|coach_data|bibliography|placement_and_skills)\.ts$/.test(
+                id
+              )
+            ) {
               return 'data-fac13-english-core';
             }
             return undefined;

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { observeOnceNearViewport } from '../lib/viewport_observer';
+import { observeOnceNearViewport } from '../platform/viewport_observer';
 
 interface ViewportSectionProps {
   children: React.ReactNode;

@@ -28,7 +28,7 @@ import {
   renderSafeStaticKatex,
   segmentProseMath,
 } from './prose_math_formatter';
-import { FAC08_GROUP_A_LESSONS } from '../../data/fac08_group_a_lessons';
+import { FAC08_GROUP_A_LESSONS } from '../../data/faculties/fac08/fac08_group_a_lessons';
 import {
   enhanceKatexPersianHtml,
   sanitizeUnicodeInLatex,

@@ -15,7 +15,7 @@ import {
   BookOpenCheck,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import { loadValidatedExamHistory, saveValidatedJson, type ExamHistoryEntry } from '../lib/safe_storage';
+import { loadValidatedExamHistory, saveValidatedJson, type ExamHistoryEntry } from '../platform/safe_storage';
 import { FA_CHAPTERS, FA_MOVIES, translateCategory } from '../data/translations_fa';
 import { getModuleSpec } from '../data/module_specs';
 import {
@@ -30,7 +30,8 @@ import { SolvedProblemsBank } from './SolvedProblemsBank';
 import { UniversityPageHeader, UniversityTabBar } from './UniversityUiPrimitives';
 import { UniversityGlassButton, UniversityGlassTabs } from './university-glass';
 
-export type AssignmentTab = 'calendar' | 'exercises' | 'checkpoints' | 'finalexam' | 'solved';
+import type { AssignmentTab } from '../contracts/calculator_modes';
+export type { AssignmentTab };
 
 interface AssignmentMovie {
   file: string;

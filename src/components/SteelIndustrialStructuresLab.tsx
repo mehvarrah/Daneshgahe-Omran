@@ -20,7 +20,7 @@ import {
   type CraneServiceClass,
   type IndustrialDesignMethod,
   type SpecialSteelTypologyId,
-} from '../lib/steel_industrial_structures_engine';
+} from '../lib/steel/steel_industrial_structures_engine';
 
 export type SteelIndustrialTabId =
   | 'plate_girder_tfa'

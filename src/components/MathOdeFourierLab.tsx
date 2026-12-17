@@ -22,7 +22,7 @@ import {
   evalMassSpringDamperAt,
   type FourierWaveId,
   type OdePresetId,
-} from '../lib/math_ode_fourier_engine';
+} from '../lib/math/math_ode_fourier_engine';
 
 export type MathOdeFourierLabTab = 'ode_slope_lab' | 'vibration_ode_lab' | 'fourier_lab';
 

@@ -7,7 +7,8 @@ const StressStrainLab = lazy(() =>
   import('./StressStrainLab').then((m) => ({ default: m.StressStrainLab }))
 );
 
-export type LangMode = 'bi' | 'fa' | 'en';
+import type { LangMode } from '../contracts/app';
+export type { LangMode };
 
 interface ChapterSandboxProps {
   chapterId: string;

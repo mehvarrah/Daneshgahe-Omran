@@ -27,7 +27,7 @@ import {
   type IntegratedTypology,
   type SteelGradeId,
   type TripleVerificationRowInput,
-} from '../lib/steel_capstone_projects_engine';
+} from '../lib/steel/steel_capstone_projects_engine';
 
 export type SteelCapstoneTabId =
   | 'fourteen_capstones'

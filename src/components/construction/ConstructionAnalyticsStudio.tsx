@@ -20,16 +20,16 @@ import {
   FAC10_TRACKS,
   FAC10_WORKSHOPS,
   type Fac10TrackId,
-} from '../../data/fac10_core_curriculum';
-import { FAC10_RECALL_CARDS } from '../../data/fac10_skills_data';
+} from '../../data/faculties/fac10/fac10_core_curriculum';
+import { FAC10_RECALL_CARDS } from '../../data/faculties/fac10/fac10_skills_data';
 import {
   FAC10_SOFTWARE_TOOLS,
   saveFac10ActiveRoleId,
   setFac10SoftwareProficiency,
   type Fac10DashboardSnapshot,
   type SoftwareProficiencyLevel,
-} from '../../lib/fac10_progress';
-import type { Fac10LearningSnapshot } from '../../lib/fac10_learning_engine';
+} from '../../lib/construction/fac10_progress';
+import type { Fac10LearningSnapshot } from '../../lib/construction/fac10_learning_engine';
 
 interface ConstructionAnalyticsStudioProps {
   langMode: LangMode;

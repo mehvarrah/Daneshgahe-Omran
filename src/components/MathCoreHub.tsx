@@ -50,7 +50,7 @@ import {
   searchMathCurriculum,
   type MathCourseNode,
   type MathTrackId,
-} from '../data/fac12_core_curriculum';
+} from '../data/faculties/fac12/fac12_core_curriculum';
 import {
   STUDY_PROGRESS_EVENT,
   readCompletedLessonIds,

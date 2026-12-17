@@ -16,11 +16,11 @@ import type {
   MistakeEntry,
   SrsCardState,
   SrsRating,
-} from '../../data/fac13_english_types';
-import { FAC13_CIVIL_GLOSSARY } from '../../data/fac13_civil_glossary';
-import { getDueSrsCards, getSrsDeckStats, reviewSrsCard } from '../../lib/english_srs';
-import { SKILL_LABELS } from '../../lib/english_analytics_engine';
-import { isSpeechSupported, speakEnglish } from '../../lib/english_speech';
+} from '../../data/faculties/fac13/fac13_english_types';
+import { FAC13_CIVIL_GLOSSARY } from '../../data/faculties/fac13/fac13_civil_glossary';
+import { getDueSrsCards, getSrsDeckStats, reviewSrsCard } from '../../lib/english/english_srs';
+import { SKILL_LABELS } from '../../lib/english/english_analytics_engine';
+import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 
 interface EnglishReviewStudioViewProps {
   langMode: LangMode;

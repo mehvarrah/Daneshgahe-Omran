@@ -18,7 +18,7 @@ import {
   type ElementMemberMode,
   type SteelLimitStateKind,
   type SteelShapeFamily,
-} from '../lib/steel_sections_design_engine';
+} from '../lib/steel/steel_sections_design_engine';
 
 export type SteelSectionsLabTabId =
   | 'section_geometry'

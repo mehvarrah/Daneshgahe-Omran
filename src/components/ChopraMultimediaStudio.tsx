@@ -26,13 +26,13 @@ import {
   solveNonclassical,
   solveSdofFree,
   syntheticGroundAccelG,
-} from '../lib/chopra_sim_engine';
+} from '../lib/chopra/chopra_sim_engine';
 import {
   ChopraMultimediaConfig,
   VisualPlate,
   getChopraMultimediaConfig,
   resolveSimParams,
-} from '../data/chopra_multimedia_catalog';
+} from '../data/faculties/fac07/chopra_multimedia_catalog';
 const Chopra3DViewport = lazy(() =>
   import('./Chopra3DViewport').then((m) => ({ default: m.Chopra3DViewport }))
 );

@@ -1,10 +1,10 @@
 import katex from 'katex';
-import { BoundedCache } from '../math_cache';
+import { BoundedCache } from '../../platform/math_cache';
 import {
   enhanceKatexPersianHtml,
   expressionToLatex,
   sanitizeUnicodeInLatex,
-} from '../../components/TextbookMath';
+} from '../katex_latex_engine';
 
 export type ProseMathSegment =
   | { kind: 'text'; value: string }

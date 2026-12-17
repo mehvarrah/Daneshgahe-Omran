@@ -35,7 +35,7 @@ const HighwayVisualStudio = lazy(() =>
 import type { LangMode } from './ChapterSandbox';
 import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FluidWorkbenchTabId } from '../data/fluids_course/types';
-import { getBidirectionalLinksForLesson } from '../data/chopra_tracking_matrix';
+import { getBidirectionalLinksForLesson } from '../data/faculties/fac07/chopra_tracking_matrix';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import {
   getBalancedLgTwoColSpan,
@@ -44,14 +44,14 @@ import {
 import { UniversityGlassButton } from './university-glass';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 import { ViewportSection } from './ViewportSection';
-import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
-import { FAC02_BIBLIOGRAPHY } from '../data/fac02_core_curriculum';
-import { FAC03_BIBLIOGRAPHY } from '../data/fac03_core_curriculum';
-import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
-import { FAC05_BIBLIOGRAPHY } from '../data/fac05_core_curriculum';
-import { FAC06_BIBLIOGRAPHY } from '../data/fac06_core_curriculum';
-import { FAC08_BIBLIOGRAPHY } from '../data/fac08_core_curriculum';
-import { FAC12_BIBLIOGRAPHY } from '../data/fac12_core_curriculum';
+import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
+import { FAC02_BIBLIOGRAPHY } from '../data/faculties/fac02/fac02_core_curriculum';
+import { FAC03_BIBLIOGRAPHY } from '../data/faculties/fac03/fac03_core_curriculum';
+import { FAC04_BIBLIOGRAPHY } from '../data/faculties/fac04/fac04_core_curriculum';
+import { FAC05_BIBLIOGRAPHY } from '../data/faculties/fac05/fac05_core_curriculum';
+import { FAC06_BIBLIOGRAPHY } from '../data/faculties/fac06/fac06_core_curriculum';
+import { FAC08_BIBLIOGRAPHY } from '../data/faculties/fac08/fac08_core_curriculum';
+import { FAC12_BIBLIOGRAPHY } from '../data/faculties/fac12/fac12_core_curriculum';
 import {
   readCompletedLessonIds,
   readLessonBookmarks,
@@ -290,17 +290,17 @@ const ConstructionBimInfoLab = lazy(() =>
   import('./construction/ConstructionBimInfoLab').then((m) => ({ default: m.ConstructionBimInfoLab }))
 );
 import type { CalculatorId } from './EngineeringCalculatorsView';
-import type { StaticsModeId } from '../lib/statics_calculator';
-import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
-import type { GeotechModeId } from '../lib/geotech_calculator';
-import type { HighwayModeId } from '../lib/highway_calculator';
-import type { ConcreteModeId } from '../lib/concrete_calculator';
-import type { SteelModeId } from '../lib/steel_calculator';
-import type { SeismicModeId } from '../lib/seismic_calculator';
-import type { WaterEnvModeId } from '../lib/water_env_calculator';
-import type { SurveyingModeId } from '../lib/surveying_calculator';
-import type { ConstructionModeId } from '../lib/construction_calculator';
-import type { SpecialStructuresModeId } from '../lib/special_structures_calculator';
+import type { StaticsModeId } from '../lib/mechanics/statics_calculator';
+import type { StructuralLabModeId } from '../lib/structural/structural_analysis_calculator';
+import type { GeotechModeId } from '../lib/civil_calculators/geotech_calculator';
+import type { HighwayModeId } from '../lib/civil_calculators/highway_calculator';
+import type { ConcreteModeId } from '../lib/concrete/concrete_calculator';
+import type { SteelModeId } from '../lib/steel/steel_calculator';
+import type { SeismicModeId } from '../lib/chopra/seismic_calculator';
+import type { WaterEnvModeId } from '../lib/fluids/water_env_calculator';
+import type { SurveyingModeId } from '../lib/civil_calculators/surveying_calculator';
+import type { ConstructionModeId } from '../lib/construction/construction_calculator';
+import type { SpecialStructuresModeId } from '../lib/civil_calculators/special_structures_calculator';
 
 interface UniversityLessonViewProps {
   lesson: StandardUniversityLesson;

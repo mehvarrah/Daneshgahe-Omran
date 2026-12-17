@@ -30,7 +30,7 @@ import {
   type ChopraMcqQuestion,
   type FlashcardCategory,
   type QuestionDifficulty,
-} from '../data/chopra_study_pack';
+} from '../data/faculties/fac07/chopra_study_pack';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { UniversityTabBar } from './UniversityUiPrimitives';
 

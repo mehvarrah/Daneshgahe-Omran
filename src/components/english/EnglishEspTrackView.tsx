@@ -5,11 +5,11 @@ import type {
   CivilDomainId,
   EnglishExercise,
   EnglishLesson,
-} from '../../data/fac13_english_types';
-import { FAC13_ESP_LESSONS, getEspLessonById } from '../../data/fac13_esp_lessons';
-import { FAC13_CIVIL_GLOSSARY } from '../../data/fac13_civil_glossary';
-import { CIVIL_DOMAIN_META } from '../../lib/english_glossary_engine';
-import type { ExerciseEvaluationResult } from '../../lib/english_exercise_engine';
+} from '../../data/faculties/fac13/fac13_english_types';
+import { FAC13_ESP_LESSONS, getEspLessonById } from '../../data/faculties/fac13/fac13_esp_lessons';
+import { FAC13_CIVIL_GLOSSARY } from '../../data/faculties/fac13/fac13_civil_glossary';
+import { CIVIL_DOMAIN_META } from '../../lib/english/english_glossary_engine';
+import type { ExerciseEvaluationResult } from '../../lib/english/english_exercise_engine';
 import { EnglishLessonReader } from './EnglishLessonReader';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
 
