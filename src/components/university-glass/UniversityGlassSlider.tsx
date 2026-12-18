@@ -3,6 +3,7 @@ import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
+  scheduleIdleWebGLGlassActivation,
 } from '../../platform/liquid_glass_policy';
 
 const LazyWebGLRangeSlider = lazy(() =>
@@ -49,10 +50,17 @@ export const UniversityGlassSlider: React.FC<UniversityGlassSliderProps> = ({
       return;
     }
     if (!detectLiquidGlassWebGLEligibility()) return;
-    if (!acquireWebGLGlassSlot()) return;
-    setUseWebGL(true);
+    let acquired = false;
+    const cancelSchedule = scheduleIdleWebGLGlassActivation(() => {
+      if (!acquireWebGLGlassSlot()) return;
+      acquired = true;
+      setUseWebGL(true);
+    });
     return () => {
-      releaseWebGLGlassSlot();
+      cancelSchedule();
+      if (acquired) {
+        releaseWebGLGlassSlot();
+      }
       setUseWebGL(false);
     };
   }, [cssOnly]);
@@ -85,6 +93,7 @@ export const UniversityGlassSlider: React.FC<UniversityGlassSliderProps> = ({
           max={max}
           step={step}
           label=""
+          ariaLabel={ariaLabel}
           showValue={false}
           color={accentColor}
           size={size}

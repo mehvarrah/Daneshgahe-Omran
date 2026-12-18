@@ -138,3 +138,46 @@ export function subscribeDocumentDarkMode(listener: DarkModeListener): () => voi
     }
   };
 }
+
+/**
+ * Defers WebGL2 Liquid Glass chunk loading and DOM-snapshot refraction until
+ * after initial paint / LCP settles so first load incurs zero forced reflows
+ * and zero eager WebGL chunk downloads on the critical rendering path.
+ */
+export function scheduleIdleWebGLGlassActivation(
+  onActivate: () => void,
+  delayMs = 1200
+): () => void {
+  if (typeof window === 'undefined') return () => {};
+  let cancelled = false;
+  let idleId: number | null = null;
+  let timerId: number | null = null;
+
+  const run = () => {
+    if (cancelled) return;
+    if ('requestIdleCallback' in window) {
+      idleId = (
+        window as unknown as {
+          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback(
+        () => {
+          if (!cancelled) onActivate();
+        },
+        { timeout: 1500 }
+      );
+    } else {
+      onActivate();
+    }
+  };
+
+  timerId = window.setTimeout(run, delayMs);
+
+  return () => {
+    cancelled = true;
+    if (timerId !== null) window.clearTimeout(timerId);
+    if (idleId !== null && 'cancelIdleCallback' in window) {
+      (window as unknown as { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleId);
+    }
+  };
+}

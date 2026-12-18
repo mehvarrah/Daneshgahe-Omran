@@ -1,0 +1,1450 @@
+{
+  "chapters": [
+    {
+      "id": "ch01",
+      "num": 1,
+      "title": "Stress",
+      "movies": [
+        {
+          "file": "m01_01_s000.html",
+          "title": "M1.1: Normal, Shear, and Bearing Stress",
+          "thumb": "ch01/images/thumb_m01_01.png",
+          "category": "Example | Try one",
+          "comment": "Simple pin connections used to illustrate various types of stress.",
+          "btnText": "View M1.1 >>"
+        },
+        {
+          "file": "m01_02_s000.html",
+          "title": "M1.2: Normal Stress - Basic Problems",
+          "thumb": "ch01/images/thumb_m01_02.png",
+          "category": "Concept Checkpoint",
+          "comment": "Use normal stress concepts for four introductory problems.",
+          "btnText": "View M1.2 >>"
+        },
+        {
+          "file": "m01_03_s000.html",
+          "title": "M1.3: Shear Stress - Basic Problems",
+          "thumb": "ch01/images/thumb_m01_03.png",
+          "category": "Concept Checkpoint",
+          "comment": "Use shear stress concepts for four introductory problems.",
+          "btnText": "View M1.3 >>"
+        },
+        {
+          "file": "m01_04_s000.html",
+          "title": "M1.4: Load Capacity of Two-Bar Assembly",
+          "thumb": "ch01/images/thumb_m01_04.png",
+          "category": "Example | Try one",
+          "comment": "Determinate load capacity of two-bar structure given areas and allowable stresses for the two members.",
+          "btnText": "View M1.4 >>"
+        },
+        {
+          "file": "m01_05_s000.html",
+          "title": "M1.5: Shear Stress in Pin Support",
+          "thumb": "ch01/images/thumb_m01_05.png",
+          "category": "Example | Concept Checkpoint",
+          "comment": "Determine shear stress in bolted connection.",
+          "btnText": "View M1.5 >>"
+        },
+        {
+          "file": "m01_06_s000.html",
+          "title": "M1.6: Shear Stress in Bolted Flanges",
+          "thumb": "ch01/images/thumb_m01_06.png",
+          "category": "Illustration",
+          "comment": "Direct shear stress in bolted connection.",
+          "btnText": "View M1.6 >>"
+        },
+        {
+          "file": "m01_07_s000.html",
+          "title": "M1.7: Single Shear Bolted Connection",
+          "thumb": "ch01/images/thumb_m01_07.png",
+          "category": "Illustration",
+          "comment": "Direct shear stress in bolted connection.",
+          "btnText": "View M1.7 >>"
+        },
+        {
+          "file": "m01_08_s000.html",
+          "title": "M1.8: Double Shear Bolted Connection",
+          "thumb": "ch01/images/thumb_m01_08.png",
+          "category": "Illustration",
+          "comment": "Double shear bolted connection.",
+          "btnText": "View M1.8 >>"
+        },
+        {
+          "file": "m01_09_s000.html",
+          "title": "M1.9: Shear Key and Gear",
+          "thumb": "ch01/images/thumb_m01_09.png",
+          "category": "Illustration",
+          "comment": "Direct shear stress.",
+          "btnText": "View M1.9 >>"
+        },
+        {
+          "file": "m01_10_s000.html",
+          "title": "M1.10: Punching Shear - Slot",
+          "thumb": "ch01/images/thumb_m01_10.png",
+          "category": "Illustration",
+          "comment": "Direct shear stress in hole punch.",
+          "btnText": "View M1.10 >>"
+        },
+        {
+          "file": "m01_11_s000.html",
+          "title": "M1.11: Inclined Plane Stresses: Theory",
+          "thumb": "ch01/images/thumb_m01_11.png",
+          "category": "Theory",
+          "comment": "Normal and shear stress on an inclined plane surface.",
+          "btnText": "View M1.11 >>"
+        },
+        {
+          "file": "m01_12_s000.html",
+          "title": "M1.12: Stresses on an Inclined Plane",
+          "thumb": "ch01/images/thumb_m01_12.png",
+          "category": "Example | Try one",
+          "comment": "Calculating normal and shear stresses acting on an inclined plane in an axial member.",
+          "btnText": "View M1.12 >>"
+        },
+        {
+          "file": "m01_13_s000.html",
+          "title": "M1.13: Force Based on Inclined Plane Stresses",
+          "thumb": "ch01/images/thumb_m01_13.png",
+          "category": "Example | Try one",
+          "comment": "Given allowable normal and shear stresses and a specified inclined plane surface, determine the maximum axial load that can be applied.",
+          "btnText": "View M1.13 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch02",
+      "num": 2,
+      "title": "Strain",
+      "movies": [
+        {
+          "file": "m02_01_s000.html",
+          "title": "M2.1: Normal Strain in Rod Assembly",
+          "thumb": "ch02/images/thumb_m02_01.png",
+          "category": "Example | Try one",
+          "comment": "Normal Strain in Rod Assembly.",
+          "btnText": "View M2.1 >>"
+        },
+        {
+          "file": "m02_02_s000.html",
+          "title": "M2.2: Normal Strain in Pinned Rod Assembly",
+          "thumb": "ch02/images/thumb_m02_02.png",
+          "category": "Example | Try one",
+          "comment": "Normal Strain in Pinned Rod Assembly.",
+          "btnText": "View M2.2 >>"
+        },
+        {
+          "file": "m02_03_s000.html",
+          "title": "M2.3: Normal Strain Basic Problems",
+          "thumb": "ch02/images/thumb_m02_03.png",
+          "category": "Concept Checkpoint",
+          "comment": "Normal Strain Basic Problems.",
+          "btnText": "View M2.3 >>"
+        },
+        {
+          "file": "m02_04_s000.html",
+          "title": "M2.4: Normal Strain in Rotating Mechanism",
+          "thumb": "ch02/images/thumb_m02_04.png",
+          "category": "Illustration",
+          "comment": "Normal Strain in Rotating Mechanism.",
+          "btnText": "View M2.4 >>"
+        },
+        {
+          "file": "m02_05_s000.html",
+          "title": "M2.5: Shear Strain in a Plate",
+          "thumb": "ch02/images/thumb_m02_05.png",
+          "category": "Illustration",
+          "comment": "Shear Strain in a Plate.",
+          "btnText": "View M2.5 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch03",
+      "num": 3,
+      "title": "Mechanical Properties of Materials",
+      "movies": [
+        {
+          "file": "m03_01_s000.html",
+          "title": "M3.1: The Tension Test",
+          "thumb": "ch03/images/thumb_m03_01.png",
+          "category": "Illustration",
+          "comment": "The tension test.",
+          "btnText": "View M3.1 >>"
+        },
+        {
+          "file": "m03_02_s000.html",
+          "title": "M3.2: The Stress-strain Diagram",
+          "thumb": "ch03/images/thumb_m03_02.png",
+          "category": "Illustration",
+          "comment": "The stress-strain diagram.",
+          "btnText": "View M3.2 >>"
+        },
+        {
+          "file": "m03_03_s000.html",
+          "title": "M3.3: Hooke's Law Basic Problems",
+          "thumb": "ch03/images/thumb_m03_03.png",
+          "category": "Concept Checkpoint",
+          "comment": "Hooke's Law basic problems.",
+          "btnText": "View M3.3 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch04",
+      "num": 4,
+      "title": "Design Concepts",
+      "movies": [
+        {
+          "file": "m04_01_s000.html",
+          "title": "M4.1: Beam-strut Structure Factors of Safety",
+          "thumb": "ch04/images/thumb_m04_01.png",
+          "category": "Example | Try one",
+          "comment": "Beam-strut structure factors of safety.",
+          "btnText": "View M4.1 >>"
+        },
+        {
+          "file": "m04_02_s000.html",
+          "title": "M4.2: Design Bolts for Splice Plate Connection",
+          "thumb": "ch04/images/thumb_m04_02.png",
+          "category": "Example | Try one",
+          "comment": "Design bolts for splice plate connection.",
+          "btnText": "View M4.2 >>"
+        },
+        {
+          "file": "m04_03_s000.html",
+          "title": "M4.3: Load Capacity of Beam-strut Structure",
+          "thumb": "ch04/images/thumb_m04_03.png",
+          "category": "Example | Try one",
+          "comment": "Load capacity of beam-strut structure.",
+          "btnText": "View M4.3 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch05",
+      "num": 5,
+      "title": "Axial Deformation",
+      "movies": [
+        {
+          "file": "m05_01_s000.html",
+          "title": "M5.1: Axial Deformations Basic Problems",
+          "thumb": "ch05/images/thumb_m05_01.png",
+          "category": "Concept Checkpoint",
+          "comment": "Axial Deformations Basic Problems.",
+          "btnText": "View M5.1 >>"
+        },
+        {
+          "file": "m05_02_s000.html",
+          "title": "M5.2: Compound Axial Members Basic Problems",
+          "thumb": "ch05/images/thumb_m05_02.png",
+          "category": "Example | Concept Checkpoint",
+          "comment": "Compound Axial Members Basic Poblems.",
+          "btnText": "View M5.2 >>"
+        },
+        {
+          "file": "m05_03_s000.html",
+          "title": "M5.3: Deformation of a Compound Axial Member",
+          "thumb": "ch05/images/thumb_m05_03.png",
+          "category": "Illustration",
+          "comment": "Deformation of a Compound Axial Member.",
+          "btnText": "View M5.3 >>"
+        },
+        {
+          "file": "m05_04_s000.html",
+          "title": "M5.4: Deformations in a Three-rod Assembly",
+          "thumb": "ch05/images/thumb_m05_04.png",
+          "category": "Illustration",
+          "comment": "Deformations in a Three-rod Assembly.",
+          "btnText": "View M5.4 >>"
+        },
+        {
+          "file": "m05_05_s000.html",
+          "title": "M5.5: Rod and Post in Series",
+          "thumb": "ch05/images/thumb_m05_05.png",
+          "category": "Example | Try one",
+          "comment": "Rod and Post in Series.",
+          "btnText": "View M5.5 >>"
+        },
+        {
+          "file": "m05_06_s000.html",
+          "title": "M5.6: Coaxial Tube and Core",
+          "thumb": "ch05/images/thumb_m05_06.png",
+          "category": "Example | Try one",
+          "comment": "Coaxial Tube and Core.",
+          "btnText": "View M5.6 >>"
+        },
+        {
+          "file": "m05_07_s000.html",
+          "title": "M5.7: Rigid Bar and Two Axial Members",
+          "thumb": "ch05/images/thumb_m05_07.png",
+          "category": "Example | Try one",
+          "comment": "Rigid Bar and Two Axial Members.",
+          "btnText": "View M5.7 >>"
+        },
+        {
+          "file": "m05_08_s000.html",
+          "title": "M5.8: Rigid Bar with Opposing Members",
+          "thumb": "ch05/images/thumb_m05_08.png",
+          "category": "Example | Try one",
+          "comment": "Rigid Bar with Opposing Members.",
+          "btnText": "View M5.8 >>"
+        },
+        {
+          "file": "m05_09_s000.html",
+          "title": "M5.9: Right-angle Bar with Two Axial Mmembers",
+          "thumb": "ch05/images/thumb_m05_09.png",
+          "category": "Illustration",
+          "comment": "Right-angle Bar with Two Axial Mmembers.",
+          "btnText": "View M5.9 >>"
+        },
+        {
+          "file": "m05_10_s000.html",
+          "title": "M5.10: End-to-end Rods with Misfit",
+          "thumb": "ch05/images/thumb_m05_10.png",
+          "category": "Example",
+          "comment": "End-to-end Rods with Misfit.",
+          "btnText": "View M5.10 >>"
+        },
+        {
+          "file": "m05_11_s000.html",
+          "title": "M5.11: Axial Member Subject to Temperature",
+          "thumb": "ch05/images/thumb_m05_11.png",
+          "category": "Theory",
+          "comment": "Axial Member Subject to Temperature.",
+          "btnText": "View M5.11 >>"
+        },
+        {
+          "file": "m05_12_s000.html",
+          "title": "M5.12: Temperature Effects in Axial Member",
+          "thumb": "ch05/images/thumb_m05_12.png",
+          "category": "Theory",
+          "comment": "Temperature Effects in Axial Member.",
+          "btnText": "View M5.12 >>"
+        },
+        {
+          "file": "m05_13_s000.html",
+          "title": "M5.13: Rod and Post with Temperature Change",
+          "thumb": "ch05/images/thumb_m05_13.png",
+          "category": "Example | Try one",
+          "comment": "Rod and Post with Temperature Change.",
+          "btnText": "View M5.13 >>"
+        },
+        {
+          "file": "m05_14_s000.html",
+          "title": "M5.14: Coaxial Bars with Temperature Change",
+          "thumb": "ch05/images/thumb_m05_14.png",
+          "category": "Example | Try one",
+          "comment": "Coaxial Bars with Temperature Change.",
+          "btnText": "View M5.14 >>"
+        },
+        {
+          "file": "m05_15_s000.html",
+          "title": "M5.15: Misfit in Coaxial Members: Link-and-rod",
+          "thumb": "ch05/images/thumb_m05_15.png",
+          "category": "Theory",
+          "comment": "Misfit in Coaxial Members: Link-and-rod.",
+          "btnText": "View M5.15 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch06",
+      "num": 6,
+      "title": "Torsion",
+      "movies": [
+        {
+          "file": "m06_01_s000.html",
+          "title": "M6.1: Torsion Concepts",
+          "thumb": "ch06/images/thumb_m06_01.png",
+          "category": "Concept Checkpoint",
+          "comment": "Basic torsion problems involving internal torques, shear stress, and angles of twist.",
+          "btnText": "View M6.1 >>"
+        },
+        {
+          "file": "m06_02_s000.html",
+          "title": "M6.2: Torsion Theory for Circular Sections",
+          "thumb": "ch06/images/thumb_m06_02.png",
+          "category": "Theory",
+          "comment": "Derive elastic torsion formula and angle of twist formula.",
+          "btnText": "View M6.2 >>"
+        },
+        {
+          "file": "m06_03_s000.html",
+          "title": "M6.3: Sign Conventions for Torsion Analysis",
+          "thumb": "ch06/images/thumb_m06_03.png",
+          "category": "Theory",
+          "comment": "Sign conventions used for internal torque, shaft element twist angles, and rotation angles.",
+          "btnText": "View M6.3 >>"
+        },
+        {
+          "file": "m06_04_s000.html",
+          "title": "M6.4: Allowable Torque in a Pipe Shaft",
+          "thumb": "ch06/images/thumb_m06_04.png",
+          "category": "Example",
+          "comment": "Given an allowable shear stress, determine the maximum torque that can be applied to a pipe shaft.",
+          "btnText": "View M6.4 >>"
+        },
+        {
+          "file": "m06_05_s000.html",
+          "title": "M6.5: Minimum Diameter for a Solid Shaft",
+          "thumb": "ch06/images/thumb_m06_05.png",
+          "category": "Example",
+          "comment": "Determine the minimum diameter required for a solid shaft.",
+          "btnText": "View M6.5 >>"
+        },
+        {
+          "file": "m06_06_s000.html",
+          "title": "M6.6: Twisting of a Compound Torsion Member",
+          "thumb": "ch06/images/thumb_m06_06.png",
+          "category": "Example",
+          "comment": "Determine minimum shaft diameter required to satisfy a twist angle limit.",
+          "btnText": "View M6.6 >>"
+        },
+        {
+          "file": "m06_07_s000.html",
+          "title": "M6.7: Multiple Torques",
+          "thumb": "ch06/images/thumb_m06_07.png",
+          "category": "Example",
+          "comment": "Use both the elastic torsion formula and the angle of twist formula to determine shear stresses and rotation angles.",
+          "btnText": "View M6.7 >>"
+        },
+        {
+          "file": "m06_08_s000.html",
+          "title": "M6.8: Maximum Torque Based on Twist Angle",
+          "thumb": "ch06/images/thumb_m06_08.png",
+          "category": "Example",
+          "comment": "Based on a twist angle limit, determine the maximum torque that can be applied to a gear.",
+          "btnText": "View M6.8 >>"
+        },
+        {
+          "file": "m06_09_s000.html",
+          "title": "M6.9: Gear Basics",
+          "thumb": "ch06/images/thumb_m06_09.png",
+          "category": "Theory | Concept checkpoints",
+          "comment": "Basic gear relationships for torque, rotation angle, rotation speed, and power transmission.",
+          "btnText": "View M6.9 >>"
+        },
+        {
+          "file": "m06_10_s000.html",
+          "title": "M6.10: Gear Trains: Torque and Shear Stress (Two Shafts)",
+          "thumb": "ch06/images/thumb_m06_10.png",
+          "category": "Concept checkpoints",
+          "comment": "Basic calculations involving two shafts connected by gears.",
+          "btnText": "View M6.10 >>"
+        },
+        {
+          "file": "m06_11_s000.html",
+          "title": "M6.11: Gear Trains: Torque and Shear Stress (Three Shafts)",
+          "thumb": "ch06/images/thumb_m06_11.png",
+          "category": "Concept checkpoints",
+          "comment": "Basic calculations involving three shafts connected by gears.",
+          "btnText": "View M6.11 >>"
+        },
+        {
+          "file": "m06_12_s000.html",
+          "title": "M6.12: Gear Trains: Angles of Twist",
+          "thumb": "ch06/images/thumb_m06_12.png",
+          "category": "Concept checkpoints",
+          "comment": "Basic twist and rotation angle calculations involving two shafts connected by gears.",
+          "btnText": "View M6.12 >>"
+        },
+        {
+          "file": "m06_13_s000.html",
+          "title": "M6.13: Two Shafts Connected by Gears",
+          "thumb": "ch06/images/thumb_m06_13.png",
+          "category": "Example",
+          "comment": "Determine the shear stress in each shaft and the rotation angle at the free end.",
+          "btnText": "View M6.13 >>"
+        },
+        {
+          "file": "m06_14_s000.html",
+          "title": "M6.14: Gear Trains: Power Transmission (Two Shafts)",
+          "thumb": "ch06/images/thumb_m06_14.png",
+          "category": "Concept checkpoints",
+          "comment": "Basic calculations involving power transmission in two shafts connected by gears.",
+          "btnText": "View M6.14 >>"
+        },
+        {
+          "file": "m06_15_s000.html",
+          "title": "M6.15: Gear Trains: Power Transmission (Three Shafts)",
+          "thumb": "ch06/images/thumb_m06_15.png",
+          "category": "Concept checkpoints",
+          "comment": "Basic calculations involving power transmission in three shafts connected by gears.",
+          "btnText": "View M6.15 >>"
+        },
+        {
+          "file": "m06_16_s000.html",
+          "title": "M6.16: Determine Power Transmitted by a Shaft",
+          "thumb": "ch06/images/thumb_m06_16.png",
+          "category": "Example",
+          "comment": "Determine the maximum power that can be transmitted by a shaft within limits on shear stress and twist angle.",
+          "btnText": "View M6.16 >>"
+        },
+        {
+          "file": "m06_17_s000.html",
+          "title": "M6.17: Shaft Diameter Based on Power",
+          "thumb": "ch06/images/thumb_m06_17.png",
+          "category": "Example",
+          "comment": "Determine the minimum diameter required to transmit a specified power.",
+          "btnText": "View M6.17 >>"
+        },
+        {
+          "file": "m06_18_s000.html",
+          "title": "M6.18: Motor-driven Shafts",
+          "thumb": "ch06/images/thumb_m06_18.png",
+          "category": "Example",
+          "comment": "Determine the maximum shear stress in two gear-connected shafts.  Also, determine the rotation angle of a gear.",
+          "btnText": "View M6.18 >>"
+        },
+        {
+          "file": "m06_19_s000.html",
+          "title": "M6.19: Shear Stresses in Coaxial Shafts",
+          "thumb": "ch06/images/thumb_m06_19.png",
+          "category": "Example | Try one",
+          "comment": "Determine internal torques and shear stresses, and shaft rotation angle in two coaxial shafts.",
+          "btnText": "View M6.19 >>"
+        },
+        {
+          "file": "m06_20_s000.html",
+          "title": "M6.20: Shear Stresses in End-to-end Shafts",
+          "thumb": "ch06/images/thumb_m06_20.png",
+          "category": "Example | Try one",
+          "comment": "Determine internal torques, shear stresses, and rotation angles for a compound torsion member.",
+          "btnText": "View M6.20 >>"
+        },
+        {
+          "file": "m06_21_s000.html",
+          "title": "M6.21: Maximum Torque for Composite Shaft",
+          "thumb": "ch06/images/thumb_m06_21.png",
+          "category": "Example | Try one",
+          "comment": "Determine the maximum torque that can be applied to a compound torsion member given allowable shear stresses.",
+          "btnText": "View M6.21 >>"
+        },
+        {
+          "file": "m06_22_s000.html",
+          "title": "M6.22: Maximum Torque Applied to Coaxial Shaft",
+          "thumb": "ch06/images/thumb_m06_22.png",
+          "category": "Example",
+          "comment": "Given allowable shear stresses for two coaxial shafts, determine the maximum torque that can be applied to the assembly.",
+          "btnText": "View M6.22 >>"
+        },
+        {
+          "file": "m06_23_s000.html",
+          "title": "M6.23: Shafts With Specified Rotation Angle",
+          "thumb": "ch06/images/thumb_m06_23.png",
+          "category": "Example",
+          "comment": "Determine the maximum torque that can be applied to a compound torsion member based on a rotation angle limit.",
+          "btnText": "View M6.23 >>"
+        },
+        {
+          "file": "m06_24_s000.html",
+          "title": "M6.24: Indeterminate Gear Mechanism",
+          "thumb": "ch06/images/thumb_m06_24.png",
+          "category": "Example",
+          "comment": "Determine the shear stresses produced in two shafts connected by gears.",
+          "btnText": "View M6.24 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch07",
+      "num": 7,
+      "title": "Equilibrium of Beams",
+      "movies": [
+        {
+          "file": "m07_01_s000.html",
+          "title": "M7.1: Six Rules for Constructing V & M Diagrams",
+          "thumb": "ch07/images/thumb_m07_01.png",
+          "category": "Interactive example",
+          "comment": "Exercises to develop skills needed to successfully construct shear-force and bending-moment diagrams.",
+          "btnText": "View M7.1 >>"
+        },
+        {
+          "file": "m07_02_s000.html",
+          "title": "M7.2: Shear-Force and Bending-Moment Diagrams Following the Rules",
+          "thumb": "ch07/images/thumb_m07_02.png",
+          "category": "Game",
+          "comment": "Five-round game emphasizing the six rules needed to construct shear-force and bending-moment diagrams.",
+          "btnText": "View M7.2 >>"
+        },
+        {
+          "file": "m07_03_s000.html",
+          "title": "M7.3: Step-by-Step Examples",
+          "thumb": "ch07/images/thumb_m07_03.png",
+          "category": "Example",
+          "comment": "Dynamically-generated shear-force and bending-moment diagrams for 48 beams with various support and loading configurations.  Brief explanations are given for all key points on both the V and M diagrams.",
+          "btnText": "View M7.3 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch08",
+      "num": 8,
+      "title": "Bending",
+      "movies": [
+        {
+          "file": "m08_01_s000.html",
+          "title": "M8.1: The Centroids Game - Learning the Ropes",
+          "thumb": "ch08/images/thumb_m08_01.png",
+          "category": "Game",
+          "comment": "Applying the centroid calculation procedure to shapes made up of rectangles.",
+          "btnText": "View M8.1 >>"
+        },
+        {
+          "file": "m08_02_s000.html",
+          "title": "M8.2: The Moment of Inertia Game - Starting from Square One",
+          "thumb": "ch08/images/thumb_m08_02.png",
+          "category": "Game",
+          "comment": "Calculation procedure for moments of inertia applied to shapes comprised of rectangles.",
+          "btnText": "View M8.2 >>"
+        },
+        {
+          "file": "m08_03_s000.html",
+          "title": "M8.3: Bending Stresses in a Flanged Shape",
+          "thumb": "ch08/images/thumb_m08_03.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Use the flexure formula to determine bending stresses in a flanged shape.",
+          "btnText": "View M8.3 >>"
+        },
+        {
+          "file": "m08_04_s000.html",
+          "title": "M8.4: Visualize Bending Stresses",
+          "thumb": "ch08/images/thumb_m08_04.png",
+          "category": "Example",
+          "comment": "Investigate bending stresses acting on various portions of a cross section.  Determine internal moments given bending stresses.",
+          "btnText": "View M8.4 >>"
+        },
+        {
+          "file": "m08_05_s000.html",
+          "title": "M8.5: Centroid Calculation Tee Shape",
+          "thumb": "ch08/images/thumb_m08_05.png",
+          "category": "Example",
+          "comment": "Animated example of centroid calculation procedure.",
+          "btnText": "View M8.5 >>"
+        },
+        {
+          "file": "m08_06_s000.html",
+          "title": "M8.6: Centroid Calculation U-Shape",
+          "thumb": "ch08/images/thumb_m08_06.png",
+          "category": "Example",
+          "comment": "Animated example of centroid calculation procedure.",
+          "btnText": "View M8.6 >>"
+        },
+        {
+          "file": "m08_07_s000.html",
+          "title": "M8.7: Tee Shape Section Properties",
+          "thumb": "ch08/images/thumb_m08_07.png",
+          "category": "Example",
+          "comment": "Determine the centroid location and the moment of inertia about the centroidal axis for a tee shape.",
+          "btnText": "View M8.7 >>"
+        },
+        {
+          "file": "m08_08_s000.html",
+          "title": "M8.8: Moments and Bending Stress",
+          "thumb": "ch08/images/thumb_m08_08.png",
+          "category": "Concept Checkpoints",
+          "comment": "Relating bending moment values to beam tension and compression bending stresses.",
+          "btnText": "View M8.8 >>"
+        },
+        {
+          "file": "m08_09_s000.html",
+          "title": "M8.9: Determine Maximum Bending Stresses",
+          "thumb": "ch08/images/thumb_m08_09.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Determine bending moment diagram and maximum tension and compression bending stresses for a tee shape.",
+          "btnText": "View M8.9 >>"
+        },
+        {
+          "file": "m08_10_s000.html",
+          "title": "M8.10: Extruded Aluminum Beam",
+          "thumb": "ch08/images/thumb_m08_10.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Determine maximum bending moments given allowable tension and compression stresses.",
+          "btnText": "View M8.10 >>"
+        },
+        {
+          "file": "m08_11_s000.html",
+          "title": "M8.11: Flexure of a Wide-Flange Shape",
+          "thumb": "ch08/images/thumb_m08_11.png",
+          "category": "Example",
+          "comment": "Determine bending moment diagram, moment of inertia, and bending stress for a simple span beam consisting of a wide flange steel shape.",
+          "btnText": "View M8.11 >>"
+        },
+        {
+          "file": "m08_12_s000.html",
+          "title": "M8.12: Bending Stress - Tee Beam",
+          "thumb": "ch08/images/thumb_m08_12.png",
+          "category": "Example",
+          "comment": "Determine bending moment diagram, moment of inertia, and bending stress for a cantilever beam consisting of a steel tee shape.",
+          "btnText": "View M8.12 >>"
+        },
+        {
+          "file": "m08_13_s000.html",
+          "title": "M8.13: Tension Bending Stress in U-Beam",
+          "thumb": "ch08/images/thumb_m08_13.png",
+          "category": "Example",
+          "comment": "Determine bending moment diagram, centroid location, moment of inertia, and bending stress for a simple span beam consisting of a U-shape beam.",
+          "btnText": "View M8.13 >>"
+        },
+        {
+          "file": "m08_14_s000.html",
+          "title": "M8.14: Bending Stress in a Beam with Overhang",
+          "thumb": "ch08/images/thumb_m08_14.png",
+          "category": "Example",
+          "comment": "Determine bending moment diagram and bending stress for a standard steel beam that is simply supported beam with an overhang.",
+          "btnText": "View M8.14 >>"
+        },
+        {
+          "file": "m08_15_s000.html",
+          "title": "M8.15: Moment of Inertia Calcs for Built-Up Sections",
+          "thumb": "ch08/images/thumb_m08_15.png",
+          "category": "Example",
+          "comment": "Moment of inertia calculations involving standard steel shapes.",
+          "btnText": "View M8.15 >>"
+        },
+        {
+          "file": "m08_16_s000.html",
+          "title": "M8.16: The Transformed-Section Method",
+          "thumb": "ch08/images/thumb_m08_16.png",
+          "category": "Example | Try one",
+          "comment": "Determine bending stresses in a composite beam using the transformed-section method.",
+          "btnText": "View M8.16 >>"
+        },
+        {
+          "file": "m08_17_s000.html",
+          "title": "M8.17: Aluminum and Brass Composite",
+          "thumb": "ch08/images/thumb_m08_17.png",
+          "category": "Example | Try one",
+          "comment": "Given allowable stresses for two materials, determine the largest allowable moment that can be applied to the beam cross section.",
+          "btnText": "View M8.17 >>"
+        },
+        {
+          "file": "m08_18_s000.html",
+          "title": "M8.18: Timber Beam Reinforced with CFRP",
+          "thumb": "ch08/images/thumb_m08_18.png",
+          "category": "Example",
+          "comment": "Given stress limits, determine the allowable bending moment for a composite beam.",
+          "btnText": "View M8.18 >>"
+        },
+        {
+          "file": "m08_19_s000.html",
+          "title": "M8.19: Composite Wood-Steel Beam",
+          "thumb": "ch08/images/thumb_m08_19.png",
+          "category": "Example",
+          "comment": "Given allowable stresses for wood and steel, determine the maximum distributed load magnitude that can be applied to a simply supported beam.",
+          "btnText": "View M8.19 >>"
+        },
+        {
+          "file": "m08_20_s000.html",
+          "title": "M8.20: C-Clamp Normal Stresses",
+          "thumb": "ch08/images/thumb_m08_20.png",
+          "category": "Example | Try one",
+          "comment": "Combined normal stresses due to axial force and bending moment.",
+          "btnText": "View M8.20 >>"
+        },
+        {
+          "file": "m08_21_s000.html",
+          "title": "M8.21: Precast Concrete Beam and Corbel",
+          "thumb": "ch08/images/thumb_m08_21.png",
+          "category": "Example | Try one",
+          "comment": "Combined normal stresses due to axial force and bending moment",
+          "btnText": "View M8.21 >>"
+        },
+        {
+          "file": "m08_22_s000.html",
+          "title": "M8.22: The Tree - Combined Axial and Bending",
+          "thumb": "ch08/images/thumb_m08_22.png",
+          "category": "Concept Checkpoints",
+          "comment": "Determine axial force, bending moment, moment of inertia, axial stress, bending stress, and combined stress values for a simple tree structure.",
+          "btnText": "View M8.22 >>"
+        },
+        {
+          "file": "m08_23_s000.html",
+          "title": "M8.23: Jib Crane Boom",
+          "thumb": "ch08/images/thumb_m08_23.png",
+          "category": "Example | Try one",
+          "comment": "Combined normal stresses due to axial force and bending moment.",
+          "btnText": "View M8.23 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch09",
+      "num": 9,
+      "title": "Shear Stress In Beams",
+      "movies": [
+        {
+          "file": "m09_01_s000.html",
+          "title": "M9.1: Investigating Shear in Beams",
+          "thumb": "ch09/images/thumb_m09_01.png",
+          "category": "Theory | Example",
+          "comment": "Discussion of horizontal shear force developed in a flexural member.",
+          "btnText": "View M9.1 >>"
+        },
+        {
+          "file": "m09_02_s000.html",
+          "title": "M9.2: Derivation of Shear Stress Formula",
+          "thumb": "ch09/images/thumb_m09_02.png",
+          "category": "Theory",
+          "comment": "Derivation of the shear stress formula.",
+          "btnText": "View M9.2 >>"
+        },
+        {
+          "file": "m09_03_s000.html",
+          "title": "M9.3: Q-Tile The Q Section Property Game",
+          "thumb": "ch09/images/thumb_m09_03.png",
+          "category": "Game",
+          "comment": "Identify proper area needed to compute Q for transverse shear stress calculations. Compute Q for various configurations.",
+          "btnText": "View M9.3 >>"
+        },
+        {
+          "file": "m09_04_s000.html",
+          "title": "M9.4: Shear Stress in a Standard Steel Shape",
+          "thumb": "ch09/images/thumb_m09_04.png",
+          "category": "Example | Try one",
+          "comment": "Determine the shear stress at specified points in a steel tee shape.",
+          "btnText": "View M9.4 >>"
+        },
+        {
+          "file": "m09_05_s000.html",
+          "title": "M9.5: Shear Stress Distribution in a Tee Beam",
+          "thumb": "ch09/images/thumb_m09_05.png",
+          "category": "Interactive example",
+          "comment": "Illustrates the method for calculating transverse shear stress and the distribution of shear stress over the depth of a tee shape.",
+          "btnText": "View M9.5 >>"
+        },
+        {
+          "file": "m09_06_s000.html",
+          "title": "M9.6: Shear Stress in a Flanged Shape",
+          "thumb": "ch09/images/thumb_m09_06.png",
+          "category": "Example",
+          "comment": "Determine shear force diagram, moment of inertia, Q, and transverse shear stress at a specified location in a simply supported beam.",
+          "btnText": "View M9.6 >>"
+        },
+        {
+          "file": "m09_07_s000.html",
+          "title": "M9.7: Shear Stress in a Sign Post",
+          "thumb": "ch09/images/thumb_m09_07.png",
+          "category": "Example",
+          "comment": "Compute transverse shear stress at a specified point in a rectangular tube shape.",
+          "btnText": "View M9.7 >>"
+        },
+        {
+          "file": "m09_08_s000.html",
+          "title": "M9.8: Stresses at a Point in a Beam",
+          "thumb": "ch09/images/thumb_m09_08.png",
+          "category": "Interactive example",
+          "comment": "Determine both bending and shear stress acting at a specified point in a steel wide flange shape.",
+          "btnText": "View M9.8 >>"
+        },
+        {
+          "file": "m09_09_s000.html",
+          "title": "M9.9: Nailing Two Box Beams",
+          "thumb": "ch09/images/thumb_m09_09.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Determine box beam shear capacity for two cross-section configurations.",
+          "btnText": "View M9.9 >>"
+        },
+        {
+          "file": "m09_10_s000.html",
+          "title": "M9.10: Nail Spacing for U-Beam",
+          "thumb": "ch09/images/thumb_m09_10.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Determine nail spacing for beam made up of three boards.",
+          "btnText": "View M9.10 >>"
+        },
+        {
+          "file": "m09_11_s000.html",
+          "title": "M9.11: Bolt Spacing in Built-Up Steel Beam",
+          "thumb": "ch09/images/thumb_m09_11.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Determine maximum bolt spacing for built-up steel beam.",
+          "btnText": "View M9.11 >>"
+        },
+        {
+          "file": "m09_12_s000.html",
+          "title": "M9.12: Shear Flow in Back-to-Back Channels",
+          "thumb": "ch09/images/thumb_m09_12.png",
+          "category": "Example",
+          "comment": "Determine bolt shear stress in a beam section made up of two channels bolted back-to-back.",
+          "btnText": "View M9.12 >>"
+        },
+        {
+          "file": "m09_13_s000.html",
+          "title": "M9.13: Shear Flow in Bolted Box Beam",
+          "thumb": "ch09/images/thumb_m09_13.png",
+          "category": "Example",
+          "comment": "Determine shear stress in bolts and bearing stress between bolts and beam web.",
+          "btnText": "View M9.13 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch10",
+      "num": 10,
+      "title": "Beam Deflections",
+      "movies": [
+        {
+          "file": "m10_01_s000.html",
+          "title": "M10.1: Beam Boundary Condition Game",
+          "thumb": "ch10/images/thumb_m10_01.png",
+          "category": "Game",
+          "comment": "Determine appropriate boundary conditions necessary to determine beam deflections using the double integration method.",
+          "btnText": "View M10.1 >>"
+        },
+        {
+          "file": "m10_02_s000.html",
+          "title": "M10.2: Beam Deflections by Integration Method",
+          "thumb": "ch10/images/thumb_m10_02.png",
+          "category": "Interactive example",
+          "comment": "Use the double integration method to determine slope and deflection equations for a cantilever beam with a concentrated load at the tip.",
+          "btnText": "View M10.2 >>"
+        },
+        {
+          "file": "m10_03_s000.html",
+          "title": "M10.3: 8 Skills - Part I",
+          "thumb": "ch10/images/thumb_m10_03.png",
+          "category": "Theory | Concept Checkpoints",
+          "comment": "Series of skills necessary to solve beam deflection problems using the superposition method.",
+          "btnText": "View M10.3 >>"
+        },
+        {
+          "file": "m10_04_s000.html",
+          "title": "M10.4: 8 Skills - Part II",
+          "thumb": "ch10/images/thumb_m10_04.png",
+          "category": "Theory | Concept Checkpoints",
+          "comment": "Series of skills necessary to solve beam deflection problems using the superposition method.",
+          "btnText": "View M10.4 >>"
+        },
+        {
+          "file": "m10_05_s000.html",
+          "title": "M10.5: Superposition Warm-Up",
+          "thumb": "ch10/images/thumb_m10_05.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Examples and concept checkpoints pertaining to four basic superposition skills.",
+          "btnText": "View M10.5 >>"
+        },
+        {
+          "file": "m10_06_s000.html",
+          "title": "M10.6: One Simple Beam, One Load, Three Cases",
+          "thumb": "ch10/images/thumb_m10_06.png",
+          "category": "Concept Checkpoints",
+          "comment": "Determine beam deflections at various points in a simply supported beam with two overhangs.  All deflections can be determined with superposition of no more than three basic deflection cases.  Numeric values rather than symbolic variables.",
+          "btnText": "View M10.6 >>"
+        },
+        {
+          "file": "m10_07_s000.html",
+          "title": "M10.7: Beam Deflections by Superposition",
+          "thumb": "ch10/images/thumb_m10_07.png",
+          "category": "Example",
+          "comment": "Introduction to the superposition method.  Two of the most basic examples — one simply supported beam example and one cantilever beam example.",
+          "btnText": "View M10.7 >>"
+        },
+        {
+          "file": "m10_08_s000.html",
+          "title": "M10.8: Cantilever Beam with Two Point Loads",
+          "thumb": "ch10/images/thumb_m10_08.png",
+          "category": "Example",
+          "comment": "Use both slope and deflection equations to compute deflection at cantilever tip.",
+          "btnText": "View M10.8 >>"
+        },
+        {
+          "file": "m10_09_s000.html",
+          "title": "M10.9: Cantilever Beam with Linear Loading",
+          "thumb": "ch10/images/thumb_m10_09.png",
+          "category": "Example",
+          "comment": "Determine deflection using both upward and downward deflection cases.",
+          "btnText": "View M10.9 >>"
+        },
+        {
+          "file": "m10_10_s000.html",
+          "title": "M10.10: Simple Beam with Overhang",
+          "thumb": "ch10/images/thumb_m10_10.png",
+          "category": "Example",
+          "comment": "Use both simply supported and cantilever beam equations to determine slope and deflection at the free end of the overhang.",
+          "btnText": "View M10.10 >>"
+        },
+        {
+          "file": "m10_11_s000.html",
+          "title": "M10.11: Simple Beam with Two Overhangs",
+          "thumb": "ch10/images/thumb_m10_11.png",
+          "category": "Example",
+          "comment": "Use simple and cantilever beam equations to determine deflection in the middle of the simple span.",
+          "btnText": "View M10.11 >>"
+        },
+        {
+          "file": "m10_12_s000.html",
+          "title": "M10.12: Cantilever with Partial Loading",
+          "thumb": "ch10/images/thumb_m10_12.png",
+          "category": "Example",
+          "comment": "Subtract loading from portion of span.",
+          "btnText": "View M10.12 >>"
+        },
+        {
+          "file": "m10_13_s000.html",
+          "title": "M10.13: Computing Forces from Known Deflections",
+          "thumb": "ch10/images/thumb_m10_13.png",
+          "category": "Example",
+          "comment": "Determine the force magnitude required to make the beam deflection equal a specified value.",
+          "btnText": "View M10.13 >>"
+        },
+        {
+          "file": "m10_14_s000.html",
+          "title": "M10.14: Computing Moments from Known Slopes",
+          "thumb": "ch10/images/thumb_m10_14.png",
+          "category": "Example",
+          "comment": "Determine the moment magnitude required to make the beam slope equal a specified value.",
+          "btnText": "View M10.14 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch11",
+      "num": 11,
+      "title": "Statically Indeterminate Beams",
+      "movies": [
+        {
+          "file": "m11_01_s000.html",
+          "title": "M11.1: Propped Cantilevers",
+          "thumb": "ch11/images/thumb_m11_01.png",
+          "category": "Example | Concept Checkpoints",
+          "comment": "Determine the roller reaction for a propped cantilever.  In each configuration, the roller reaction can be determined using superposition of two cantilever cases:  cantilever with P and cantilever with w.",
+          "btnText": "View M11.1 >>"
+        },
+        {
+          "file": "m11_02_s000.html",
+          "title": "M11.2: Beam on Three Supports",
+          "thumb": "ch11/images/thumb_m11_02.png",
+          "category": "Concept Checkpoints",
+          "comment": "Determine one roller reaction for a simply supported beam on three supports using superposition.",
+          "btnText": "View M11.2 >>"
+        },
+        {
+          "file": "m11_03_s000.html",
+          "title": "M11.3: Alterative Approaches",
+          "thumb": "ch11/images/thumb_m11_03.png",
+          "category": "Example",
+          "comment": "Example illustrating two approaches to determine the roller reaction force for a propped cantilever.",
+          "btnText": "View M11.3 >>"
+        },
+        {
+          "file": "m11_04_s000.html",
+          "title": "M11.4: Indeterminate Beam with Elastic Support",
+          "thumb": "ch11/images/thumb_m11_04.png",
+          "category": "Example",
+          "comment": "Determine the beam reactions for a simply supported beam with an elastic support at midspan.",
+          "btnText": "View M11.4 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch12",
+      "num": 12,
+      "title": "Stress Transformations",
+      "movies": [
+        {
+          "file": "m12_01_s000.html",
+          "title": "M12.1: The Amazing Stress Camera",
+          "thumb": "ch12/images/thumb_m12_01.png",
+          "category": "Discovery example",
+          "comment": "Illustrates the reason for stress transformations.",
+          "btnText": "View M12.1 >>"
+        },
+        {
+          "file": "m12_02_s000.html",
+          "title": "M12.2: Correct Angle for Stress Transformations",
+          "thumb": "ch12/images/thumb_m12_02.png",
+          "category": "Theory | Concept Checkpoints",
+          "comment": "Easy method for finding the proper value of tau for use in the stress transformation equations.",
+          "btnText": "View M12.2 >>"
+        },
+        {
+          "file": "m12_03_s000.html",
+          "title": "M12.3: Sign, Sign, Everywhere a Sign",
+          "thumb": "ch12/images/thumb_m12_03.png",
+          "category": "Game",
+          "comment": "Game focused on the correct sign conventions needed for the stress transformation equations.",
+          "btnText": "View M12.3 >>"
+        },
+        {
+          "file": "m12_04_s000.html",
+          "title": "M12.4: Sketching Stress Transformation Results",
+          "thumb": "ch12/images/thumb_m12_04.png",
+          "category": "Learning Tool",
+          "comment": "Constructing appropriate sketches showing orientation of principal and maximum shear stresses.",
+          "btnText": "View M12.4 >>"
+        },
+        {
+          "file": "m12_05_s000.html",
+          "title": "M12.5: Stress Component Terminology",
+          "thumb": "ch12/images/thumb_m12_05.png",
+          "category": "Theory | Concept Checkpoints",
+          "comment": "Terminology and sign conventions used in stress transformations.",
+          "btnText": "View M12.5 >>"
+        },
+        {
+          "file": "m12_06_s000.html",
+          "title": "M12.6: Derivation of Stress Transform Equations",
+          "thumb": "ch12/images/thumb_m12_06.png",
+          "category": "Theory",
+          "comment": "Derivation of stress transformation equations based on equilibrium considerations.",
+          "btnText": "View M12.6 >>"
+        },
+        {
+          "file": "m12_07_s000.html",
+          "title": "M12.7: Stresses on a Specified Plane",
+          "thumb": "ch12/images/thumb_m12_07.png",
+          "category": "Example",
+          "comment": "Determine normal and shear stress acting on a specified plane.",
+          "btnText": "View M12.7 >>"
+        },
+        {
+          "file": "m12_08_s000.html",
+          "title": "M12.8: Wood Grain Stresses",
+          "thumb": "ch12/images/thumb_m12_08.png",
+          "category": "Example",
+          "comment": "Determine normal and shear stress acting on a specified plane.",
+          "btnText": "View M12.8 >>"
+        },
+        {
+          "file": "m12_09_s000.html",
+          "title": "M12.9: Stress Transformation Equation Learning Tool",
+          "thumb": "ch12/images/thumb_m12_09.png",
+          "category": "Learning Tool",
+          "comment": "Illustrates the correct usage of the stress transformation equations in determining stresses acting on a specified plane, principal stresses, and the maximum in-plane shear stress state for stress values specified by the user.",
+          "btnText": "View M12.9 >>"
+        },
+        {
+          "file": "m12_10_s000.html",
+          "title": "M12.10: Coach Mohr's Circle of Stress",
+          "thumb": "ch12/images/thumb_m12_10.png",
+          "category": "Theory | Interactive example | Learning Tool",
+          "comment": "Learn to construct and use Mohr's circle to determine principal stresses including the proper orientation of the principal stress planes.",
+          "btnText": "View M12.10 >>"
+        },
+        {
+          "file": "m12_11_s000.html",
+          "title": "M12.11: Mohr's Circle Game",
+          "thumb": "ch12/images/thumb_m12_11.png",
+          "category": "Game",
+          "comment": "Recognize correctly constructed Mohr's circles.",
+          "btnText": "View M12.11 >>"
+        },
+        {
+          "file": "m12_12_s000.html",
+          "title": "M12.12: Mohr's Circle Game",
+          "thumb": "ch12/images/thumb_m12_12.png",
+          "category": "Game",
+          "comment": "Given a Mohr's circle, recognize the corresponding stress element for the prinicipal stress state and the maximum in-plane shear stress state.",
+          "btnText": "View M12.12 >>"
+        },
+        {
+          "file": "m12_13_s000.html",
+          "title": "M12.13: Absolute Maximum Shear Stress",
+          "thumb": "ch12/images/thumb_m12_13.png",
+          "category": "Example | Try one",
+          "comment": "Investigate three-dimensional stress state at a point.",
+          "btnText": "View M12.13 >>"
+        },
+        {
+          "file": "m12_04_s000.html",
+          "title": ":",
+          "thumb": "ch12/images/thumb_m12_14.png",
+          "category": "Learning Tool",
+          "comment": "Constructing appropriate sketches showing orientation of principal and maximum shear stresses.",
+          "btnText": "View  >>"
+        },
+        {
+          "file": "m12_15_s000.html",
+          "title": "M12.15: Deriving Equations for Mohr's Circle",
+          "thumb": "ch12/images/thumb_m12_15.png",
+          "category": "Theory",
+          "comment": "Deriving the Mohr's circle equations from the stress transformation equations.",
+          "btnText": "View M12.15 >>"
+        },
+        {
+          "file": "m12_16_s000.html",
+          "title": "M12.16: Drawing Mohr's Circle for Plane Stress",
+          "thumb": "ch12/images/thumb_m12_16.png",
+          "category": "Theory",
+          "comment": "Step-by-step guide to constructing Mohr's circle for plane stress.",
+          "btnText": "View M12.16 >>"
+        },
+        {
+          "file": "m12_17_s000.html",
+          "title": "M12.17: Principal Stresses Using Mohr's Circle",
+          "thumb": "ch12/images/thumb_m12_17.png",
+          "category": "Theory",
+          "comment": "How to determine principal stresses using Mohr's circle for plane stress.",
+          "btnText": "View M12.17 >>"
+        },
+        {
+          "file": "m12_18_s000.html",
+          "title": "M12.18: Max Shear Stress Using Mohr's Circle",
+          "thumb": "ch12/images/thumb_m12_18.png",
+          "category": "Theory",
+          "comment": "How to determine the maximum in-plane shear stress state using Mohr's circle for plane stress.",
+          "btnText": "View M12.18 >>"
+        },
+        {
+          "file": "m12_19_s000.html",
+          "title": "M12.19: Mohr's Circle Learning Tool",
+          "thumb": "ch12/images/thumb_m12_19.png",
+          "category": "Learning Tool",
+          "comment": "Illustrates the proper usage of Mohr's circle to determine stresses acting on a specified plane, principal stresses, and the maximum in-plane shear stress state for values specified by the user.  Detailed \"how-to\" instructions.",
+          "btnText": "View M12.19 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch13",
+      "num": 13,
+      "title": "Strain Transformations",
+      "movies": [
+        {
+          "file": "m13_01_s000.html",
+          "title": "M13.1: Strain Transformation Example",
+          "thumb": "ch13/images/thumb_m13_01.png",
+          "category": "Example",
+          "comment": "Determine normal strains in specified directions.",
+          "btnText": "View M13.1 >>"
+        },
+        {
+          "file": "m13_02_s000.html",
+          "title": "M13.2: Strain Transformation Example",
+          "thumb": "ch13/images/thumb_m13_02.png",
+          "category": "Example",
+          "comment": "Determine normal and shear strains at specified orientation.",
+          "btnText": "View M13.2 >>"
+        },
+        {
+          "file": "m13_03_s000.html",
+          "title": "M13.3: Strain Transformation Example",
+          "thumb": "ch13/images/thumb_m13_03.png",
+          "category": "Example",
+          "comment": "Determine normal and shear strains based on measurements in three directions.",
+          "btnText": "View M13.3 >>"
+        },
+        {
+          "file": "m13_04_s000.html",
+          "title": "M13.4: Coach Mohr's Circle of Strain",
+          "thumb": "ch13/images/thumb_m13_04.png",
+          "category": "Theory | Interactive example | Learning Tool",
+          "comment": "Learn to construct and use Mohr's circle to determine principal strains including the proper orientation of the principal strain planes.",
+          "btnText": "View M13.4 >>"
+        },
+        {
+          "file": "m13_05_s000.html",
+          "title": "M13.5: Strain Measurement with Rosettes",
+          "thumb": "ch13/images/thumb_m13_05.png",
+          "category": "Example | Try one",
+          "comment": "Calculating strain states with rosette strain data.",
+          "btnText": "View M13.5 >>"
+        },
+        {
+          "file": "m13_06_s000.html",
+          "title": "M13.6: Principal Stresses from Rosette Data",
+          "thumb": "ch13/images/thumb_m13_06.png",
+          "category": "Example | Try one",
+          "comment": "Using strain gage rosette data to compute the normal and shear strains, the normal and shear stresses, and the principal stresses in the x-y plane.",
+          "btnText": "View M13.6 >>"
+        },
+        {
+          "file": "m13_07_s000.html",
+          "title": "M13.7: Generalized Hooke's Law Biaxial Stress",
+          "thumb": "ch13/images/thumb_m13_07.png",
+          "category": "Theory",
+          "comment": "Derivation of stress and strain relationships for plane stress.",
+          "btnText": "View M13.7 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch14",
+      "num": 14,
+      "title": "Thin-Walled Pressure Vessels",
+      "movies": [
+        {
+          "file": "m14_01_s000.html",
+          "title": "M14.1: Spherical Pressure Vessels",
+          "thumb": "ch14/images/thumb_m14_01.png",
+          "category": "Theory | Derivations",
+          "comment": "Derivation of equations for axial stress due to pressure.",
+          "btnText": "View M14.1 >>"
+        },
+        {
+          "file": "m14_02_s000.html",
+          "title": "M14.2: Cylindrical Pressure Vessels",
+          "thumb": "ch14/images/thumb_m14_02.png",
+          "category": "Theory | Derivations",
+          "comment": "Derivation of equations for longitudinal and circumferential stress due to pressure.",
+          "btnText": "View M14.2 >>"
+        },
+        {
+          "file": "m14_03_s000.html",
+          "title": "M14.3: Cylindrical Vessel Weld Stresses",
+          "thumb": "ch14/images/thumb_m14_03.png",
+          "category": "Example | Try one",
+          "comment": "Example finding normal and shear stresses produced on a weld seam as a result of internal pressure in a cylindrical tank.",
+          "btnText": "View M14.3 >>"
+        },
+        {
+          "file": "m14_04_s000.html",
+          "title": "M14.4: Strain Gage to Measure Tank Pressure",
+          "thumb": "ch14/images/thumb_m14_04.png",
+          "category": "Example | Try one",
+          "comment": "Application of Hooke's Law for biaxial stress and strain transformation equations to determine pressure in a cylindrical tank.",
+          "btnText": "View M14.4 >>"
+        },
+        {
+          "file": "m14_05_s000.html",
+          "title": "M14.5: Critical Strain for Pressure Tank",
+          "thumb": "ch14/images/thumb_m14_05.png",
+          "category": "Example | Try one",
+          "comment": "Use generalized Hooke's Law and 3D Mohr's circle to find strain corresponding to a specified shear stress.",
+          "btnText": "View M14.5 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch15",
+      "num": 15,
+      "title": "Combined Loads",
+      "movies": [
+        {
+          "file": "m15_01_s000.html",
+          "title": "M15.1: Combined Axial Force and Torsion",
+          "thumb": "ch15/images/thumb_m15_01.png",
+          "category": "Example",
+          "comment": "Determine principal stresses and the maximum shear stress at a point on a shaft subjected to a torque and an axial force.",
+          "btnText": "View M15.1 >>"
+        },
+        {
+          "file": "m15_02_s000.html",
+          "title": "M15.2: Principal Stresses in a Tee Beam",
+          "thumb": "ch15/images/thumb_m15_02.png",
+          "category": "Example | Try one",
+          "comment": "Determine normal and shear stresses at a specific point in a beam, and determine the principal and maximum in-plane shear stresses.",
+          "btnText": "View M15.2 >>"
+        },
+        {
+          "file": "m15_03_s000.html",
+          "title": "M15.3: Principal Stresses in a Rectangular Tube Beam",
+          "thumb": "ch15/images/thumb_m15_03.png",
+          "category": "Example | Try one",
+          "comment": "Determine normal and shear stresses at a specific point in a beam, and determine the principal and maximum in-plane shear stresses.",
+          "btnText": "View M15.3 >>"
+        },
+        {
+          "file": "m15_04_s000.html",
+          "title": "M15.4: Principal Stresses in a Wide-Flange Beam",
+          "thumb": "ch15/images/thumb_m15_04.png",
+          "category": "Example | Try one",
+          "comment": "Determine normal and shear stresses at a specific point in a beam, and determine the principal and maximum in-plane shear stresses.",
+          "btnText": "View M15.4 >>"
+        },
+        {
+          "file": "m15_05_s000.html",
+          "title": "M15.5: Beam Bending About Two Axes",
+          "thumb": "ch15/images/thumb_m15_05.png",
+          "category": "Two examples | Concept Checkpoints",
+          "comment": "Combined normal stresses due to bending moments about two axes plus transverse shear stress.",
+          "btnText": "View M15.5 >>"
+        },
+        {
+          "file": "m15_06_s000.html",
+          "title": "M15.6: Up Periscope",
+          "thumb": "ch15/images/thumb_m15_06.png",
+          "category": "Two examples | Concept Checkpoints",
+          "comment": "Determine internal forces (axial force, shear force, torque, and bending moments) at a specific location in a member subjected to in-plane and out-of-plane forces.",
+          "btnText": "View M15.6 >>"
+        },
+        {
+          "file": "m15_07_s000.html",
+          "title": "M15.7: Combined Loadings - Post and Beam",
+          "thumb": "ch15/images/thumb_m15_07.png",
+          "category": "Example",
+          "comment": "Combined normal stresses (axial and bending) and shear stresses (transverse shear stress) at a specific point in a rectangular post.",
+          "btnText": "View M15.7 >>"
+        }
+      ]
+    },
+    {
+      "id": "ch16",
+      "num": null,
+      "title": "Appendices",
+      "movies": [
+        {
+          "file": "m16_01_s000.html",
+          "title": "A.1: The Centroids Game - Learning the Ropes",
+          "thumb": "ch16/images/thumb_m16_01.png",
+          "category": "Game",
+          "comment": "Applying the centroid calculation procedure to shapes made up of rectangles.",
+          "btnText": "View A.1 >>"
+        },
+        {
+          "file": "m16_02_s000.html",
+          "title": "A.2: Centroid Calculation Tee Shape",
+          "thumb": "ch16/images/thumb_m16_02.png",
+          "category": "Example",
+          "comment": "Animated example of centroid calculation procedure.",
+          "btnText": "View A.2 >>"
+        },
+        {
+          "file": "m16_03_s000.html",
+          "title": "A.3: Centroid Calculation U-shape",
+          "thumb": "ch16/images/thumb_m16_03.png",
+          "category": "Example",
+          "comment": "Animated example of centroid calculation procedure.",
+          "btnText": "View A.3 >>"
+        },
+        {
+          "file": "m16_04_s000.html",
+          "title": "A.4: The Moment of Inertia Game - Starting from Square One",
+          "thumb": "ch16/images/thumb_m16_04.png",
+          "category": "Game",
+          "comment": "Calculation procedure for moments of inertia applied to shapes comprised of rectangles.",
+          "btnText": "View A.4 >>"
+        },
+        {
+          "file": "m16_05_s000.html",
+          "title": "A.5: Centroid and Moment of Inertia - Tee Shape",
+          "thumb": "ch16/images/thumb_m16_05.png",
+          "category": "Example",
+          "comment": "Determine the centroid location and the moment of inertia about the centroidal axis for a tee shape.",
+          "btnText": "View A.5 >>"
+        },
+        {
+          "file": "m16_06_s000.html",
+          "title": "A.6: Coach Mohr's Circle of Inertia",
+          "thumb": "ch16/images/thumb_m16_06.png",
+          "category": "Game",
+          "comment": "Procedure for determining principal moments of inertia using the Mohr's circle transformation.",
+          "btnText": "View A.6 >>"
+        }
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "file": "calendar.html",
+      "title": "IDE110 Philpot",
+      "tooltip": "View Homework assignments: Semester schedule"
+    },
+    {
+      "file": "exercises.html",
+      "title": "Exercises",
+      "tooltip": "View Full list of Exercises"
+    },
+    {
+      "file": "checkpoints.html",
+      "title": "Checkpoints and Try Ones",
+      "tooltip": "View Full list of Checkpoints"
+    },
+    {
+      "file": "finalexam.html",
+      "title": "Final Exam Preparation",
+      "tooltip": "View Full list of animation to prepare exam"
+    }
+  ]
+}

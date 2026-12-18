@@ -2,31 +2,40 @@
 
 > Daneshkade Omran is a free, trilingual (Persian RTL, Bilingual FA+EN, English LTR) browser-native digital university and computational laboratory for Civil Engineering, featuring 13 specialized academic faculties, 164 interactive Mechanics of Materials modules, 28 engineering solvers & virtual labs, Three.js 3D steel connection models, Chopra 4e Structural Dynamics studios with Persian audio lectures, and the CE-801 Civil Engineering Fluid Mechanics course.
 
-## Key Platform Capabilities
-- **13 Academic Faculties (`#faculties`):** Complete structured curricula covering undergraduate and graduate civil engineering disciplines.
-- **Interactive Formula Intelligence:** Clickable KaTeX equations with faculty-scoped symbol disambiguation, SI dimensional analysis, and interactive plug-in calculators.
-- **2D Frame & Truss FEM Analyzer (`#calculators/frame_2d`):** Direct stiffness solver with end releases, rotated springs, settlements, thermal loads, iterative P-Delta stability, and calculation report export.
-- **Three.js 3D Steel Connections Studio (`#faculty/fac06`):** 19 AISC 360-22 steel connections with staggered CAD explosion kinematics.
-- **Chopra 4e Structural Dynamics Studios (`#faculty/fac07`):** Interactive SDOF/MDOF simulations, response spectra, and chapter-indexed Persian audio study tracks.
-- **CE-801 Civil Engineering Fluid Mechanics (`#faculty/fac08`):** 14-chapter SI curriculum, 15 virtual lab protocols with synthetic educational datasets, 12 live simulations, 20 auto-graded SI problems, and 3 exams.
+## Core Navigation & Machine-Readable Endpoints
+
+- [Daneshkade Omran Home](/): Main digital campus portal, bilingual overview, and live engineering observatory bench
+- [13 Academic Faculties Portal](/#faculties): Structured undergraduate and graduate Civil Engineering faculties (`CE-000` through `ENG-000`)
+- [Engineering Solvers & Virtual Labs](/#calculators): 28 browser-native civil engineering calculators and computational simulators
+- [2D Frame & Truss FEM Analyzer](/#calculators/frame_2d): Direct stiffness solver with end releases, rotated springs, settlements, thermal loads, P-Delta stability, and calculation reports
+- [16 Mechanics of Materials Chapters](/#chapters): Complete 164 interactive MecMovies modules and concept walkthroughs
+- [3D Mechanics Animation Studio](/#animations): Interactive Three.js deformation and stress-element visualizations
+- [Appendices & Steel Tables](/#appendices): W-shape tables, beam deflection formulas, centroids, inertia, and material properties
+- [Solved Problems & Graded Exams](/#assignments): 34 worked textbook examples with KaTeX derivations and 5 graded exams
+- [18 Advanced Mechanics Topics](/#advanced): Buckling, fracture mechanics, energy methods, and advanced structural topics
+- [Chapters & Modules Catalog API](/api/chapters): JSON catalog of the 16 Mechanics of Materials chapters and 164 modules
+- [OpenAPI 3.1 Specification](/openapi.json): Machine-readable REST schema for catalog, health, and readiness endpoints
+- [Agentic Resource Discovery Manifest](/.well-known/ard.json): ARD v0.91 manifest describing discoverable site resources
 
 ## 13 Academic Faculties
-- `CE-000` (`#faculty/fac12`): Engineering Mathematics & Computation (ریاضیات و محاسبات مهندسی عمران) — Calculus, Linear Algebra, ODE/Fourier, Numerical Methods, Probability/Stats, Optimization.
-- `CE-100` (`#faculty/fac01` & `#chapters`): Statics & Mechanics of Materials (استاتیک و مقاومت مصالح) — 16 MecMovies chapters (164 modules), 48 standard beams, Stress–Strain Lab, Mohr's Circle, Torsion, Buckling.
-- `CE-200` (`#faculty/fac02`): Structural Analysis (تحلیل سازه) — 171 topics, 22 Virtual Labs, 2D Frame/Truss FEM, Influence Lines, Matrix Stiffness, Stability & Pushover.
-- `CE-300` (`#faculty/fac03`): Geotechnical & Foundation Engineering (مکانیک خاک و مهندسی پی) — USCS/Phase Relations, Seepage, 1D Consolidation, Retaining Walls, Shallow/Deep Foundations, Slope Stability, Liquefaction.
-- `CE-400` (`#faculty/fac04`): Highway & Transportation Engineering (راهسازی و مهندسی حمل‌ونقل) — Horizontal/Vertical Curves, AASHTO 93 Pavement, Marshall Mix, Traffic Flow, 4-Step Modeling, HSM Safety.
-- `CE-500` (`#faculty/fac05`): Concrete & Reinforced Concrete Engineering (مهندسی بتن و بتن‌آرمه) — ACI 211 Mix Design, ACI 318 Flexure, Shear & Stirrups, P-M Column Interaction, Development Length, Prestressing.
-- `CE-600` (`#faculty/fac06`): Structural Steel Design (مهندسی فولاد) — AISC 360-22 Member & Connection Designers, Seismic Braced/Moment Frames, 19 Three.js 3D Steel Connections.
-- `CE-700` (`#faculty/fac07`): Earthquake Engineering & Structural Dynamics (مهندسی زلزله و دینامیک سازه) — Chopra 4e Studios, SDOF/MDOF Modal, Newmark-Beta, Response Spectra, Base Isolation.
-- `CE-800` (`#faculty/fac08`): Water, Environmental Engineering & CE-801 Fluid Mechanics (مهندسی آب، محیط‌زیست و مکانیک سیالات) — 14-chapter Fluid Mechanics, Pipe/Hardy-Cross Networks, Open Channels (Manning/GVF), Hydrology.
-- `CE-900` (`#faculty/fac09`): Surveying & Geomatics (نقشه‌برداری و ژئوماتیک) — Differential Leveling, Bowditch Traverse, Curve Stakeout, Prismoidal Earthwork, Photogrammetry GSD, GNSS.
-- `CE-950` (`#faculty/fac10`): Construction Management (مدیریت ساخت و اجرا) — CPM/PERT Scheduling, Earned Value Management (EVM), Quantity Takeoff, Fleet Productivity, HSE & Concrete QC.
-- `CE-990` (`#faculty/fac11`): Special Structures (سازه‌های خاص) — HL-93 Girder Bridges, Tunneling (Barton Q-System), Tall Building Drift/P-Delta, Offshore Wave Loads, Domes & Cables.
-- `ENG-000` (`#faculty/fac13`): General & Civil Engineering English (زبان انگلیسی عمومی و تخصصی عمران) — Placement Test, Civil ESP Glossary, SRS Flashcards, MSc 1264 Track, Interactive Speech/Reading Coach.
 
-## API & Technical Metadata
-- `GET /api/chapters`: JSON catalog of the 16 Mechanics of Materials chapters and 164 modules.
-- `GET /healthz` & `GET /readyz`: Service health and readiness endpoints.
-- Developer: Morteza Abdi (مرتضی عبدی) — `morteza.abdi@gmail.com`
-- Disclaimer: Academic instruction and numerical verification only; not a substitute for licensed structural/geotechnical/hydraulic engineering design.
+- [CE-000: Engineering Mathematics & Computation](/#faculty/fac12): Calculus, Linear Algebra, ODE/Fourier, Numerical Methods, Probability/Stats, and Optimization
+- [CE-100: Statics & Mechanics of Materials](/#faculty/fac01): Equilibrium, 16 MecMovies chapters (164 modules), 48 standard beams, Stress-Strain Lab, Mohr's Circle, Torsion, and Buckling
+- [CE-200: Structural Analysis](/#faculty/fac02): 171 curriculum topics, 22 Virtual Labs, 2D Frame/Truss FEM, Influence Lines, Matrix Stiffness, Stability & Pushover
+- [CE-300: Geotechnical & Foundation Engineering](/#faculty/fac03): USCS/Phase Relations, Seepage, 1D Consolidation, Retaining Walls, Shallow/Deep Foundations, Slope Stability, and Liquefaction
+- [CE-400: Highway & Transportation Engineering](/#faculty/fac04): Horizontal/Vertical Curves, AASHTO 93 Pavement, Marshall Mix, Traffic Flow, 4-Step Modeling, and HSM Safety
+- [CE-500: Concrete & Reinforced Concrete Engineering](/#faculty/fac05): ACI 211 Mix Design, ACI 318 Flexure, Shear & Stirrups, P-M Column Interaction, Development Length, and Prestressing
+- [CE-600: Structural Steel Design](/#faculty/fac06): AISC 360-22 Member & Connection Designers, Seismic Braced/Moment Frames, and 19 Three.js 3D Steel Connections
+- [CE-700: Earthquake Engineering & Structural Dynamics](/#faculty/fac07): Chopra 4e Studios, SDOF/MDOF Modal, Newmark-Beta, Response Spectra, Base Isolation, and Persian Audio Tracks
+- [CE-800: Water, Environmental Engineering & CE-801 Fluid Mechanics](/#faculty/fac08): 14-chapter Fluid Mechanics, 15 Virtual Lab protocols, Pipe/Hardy-Cross Networks, Open Channels, and Hydrology
+- [CE-900: Surveying & Geomatics](/#faculty/fac09): Differential Leveling, Bowditch Traverse, Curve Stakeout, Prismoidal Earthwork, Photogrammetry GSD, and GNSS
+- [CE-950: Construction Management](/#faculty/fac10): CPM/PERT Scheduling, Earned Value Management (EVM), Quantity Takeoff, Fleet Productivity, HSE & Concrete QC
+- [CE-990: Special Structures](/#faculty/fac11): HL-93 Girder Bridges, Tunneling (Barton Q-System), Tall Building Drift/P-Delta, Offshore Wave Loads, Domes & Cables
+- [ENG-000: General & Civil Engineering English](/#faculty/fac13): Placement Test, Civil ESP Glossary, SRS Flashcards, MSc 1264 Track, and Interactive Reading Coach
+
+## Service Operations & Attribution
+
+- [Health Endpoint](/healthz): JSON liveness status check (`{ ok: true }`)
+- [Readiness Endpoint](/readyz): JSON readiness check reporting loaded chapters count
+- Developer: Morteza Abdi (`mailto:morteza.abdi@gmail.com`)
+- Academic Disclaimer: Educational instruction and numerical verification only; not a substitute for licensed structural, geotechnical, or hydraulic engineering design.

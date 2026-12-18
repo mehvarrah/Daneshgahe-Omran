@@ -10,6 +10,7 @@ import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
+  scheduleIdleWebGLGlassActivation,
 } from '../../platform/liquid_glass_policy';
 import type { GlassButtonSize } from '../liquid-glass/glass-button';
 
@@ -79,10 +80,17 @@ export const UniversityGlassButton: React.FC<UniversityGlassButtonProps> = ({
       return;
     }
     if (!detectLiquidGlassWebGLEligibility()) return;
-    if (!acquireWebGLGlassSlot()) return;
-    setUseWebGL(true);
+    let acquired = false;
+    const cancelSchedule = scheduleIdleWebGLGlassActivation(() => {
+      if (!acquireWebGLGlassSlot()) return;
+      acquired = true;
+      setUseWebGL(true);
+    });
     return () => {
-      releaseWebGLGlassSlot();
+      cancelSchedule();
+      if (acquired) {
+        releaseWebGLGlassSlot();
+      }
       setUseWebGL(false);
     };
   }, [cssOnly]);

@@ -6,16 +6,10 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
-import katex from 'katex';
 import { Loader2, Sparkles, X } from 'lucide-react';
-import {
-  matchDomGlyphToToken,
-  parseFormulaAst,
-} from '../../lib/formula_intelligence/formula_ast_parser';
 import { prefetchOnce } from '../../lib/route_prefetch';
 import type {
   ExplorerSessionState,
@@ -24,6 +18,30 @@ import type {
 import type { FormulaContextInput } from '../../lib/formula_intelligence/types';
 
 type ExplorerModule = typeof import('./FormulaExplorerOverlay');
+type AstParserModule = typeof import('../../lib/formula_intelligence/formula_ast_parser');
+type KatexModule = typeof import('katex');
+
+let astParserPromise: Promise<AstParserModule> | null = null;
+function loadFormulaAstParser(): Promise<AstParserModule> {
+  if (!astParserPromise) {
+    astParserPromise = import('../../lib/formula_intelligence/formula_ast_parser').catch((err) => {
+      astParserPromise = null;
+      throw err;
+    });
+  }
+  return astParserPromise;
+}
+
+let katexPromise: Promise<KatexModule> | null = null;
+function loadKatexModule(): Promise<KatexModule> {
+  if (!katexPromise) {
+    katexPromise = import('katex').catch((err) => {
+      katexPromise = null;
+      throw err;
+    });
+  }
+  return katexPromise;
+}
 let explorerModulePromise: Promise<ExplorerModule> | null = null;
 
 function loadFormulaExplorerModule(): Promise<ExplorerModule> {
@@ -76,18 +94,32 @@ const FormulaExplorerLoadingShell: React.FC<{
   const isEn = langMode === 'en';
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
-  const renderedFormulaHtml = useMemo(() => {
-    try {
-      return katex.renderToString(session.tex, {
-        throwOnError: false,
-        displayMode: false,
-        output: 'html',
-        strict: false,
-        trust: false,
+  const [renderedFormulaHtml, setRenderedFormulaHtml] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadKatexModule()
+      .then((mod) => {
+        if (cancelled) return;
+        try {
+          const html = mod.default.renderToString(session.tex, {
+            throwOnError: false,
+            displayMode: false,
+            output: 'html',
+            strict: false,
+            trust: false,
+          });
+          setRenderedFormulaHtml(html);
+        } catch {
+          setRenderedFormulaHtml('');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setRenderedFormulaHtml('');
       });
-    } catch {
-      return '';
-    }
+    return () => {
+      cancelled = true;
+    };
   }, [session.tex]);
 
   useEffect(() => {
@@ -369,21 +401,23 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
 
   const openFormulaExplorer = useCallback(
     (tex: string, anchorEl: HTMLElement, clickedGlyph?: string | null) => {
-      const parsed = parseFormulaAst(tex);
-      if (parsed.uniqueSymbols.length === 0) return;
-
       prefetchFormulaExplorer();
       clearHoverTimers();
       setHoverPreview(null);
       originElRef.current = anchorEl;
-
-      const matched = clickedGlyph ? matchDomGlyphToToken(parsed, clickedGlyph) : null;
       const anchorRect = anchorEl.getBoundingClientRect();
-      setExplorerSession({
-        tex,
-        anchorRect,
-        initialGroupKey: matched?.groupKey ?? parsed.uniqueSymbols[0]?.groupKey ?? null,
-        contextInput: buildContextInput(tex, anchorEl),
+      const contextInput = buildContextInput(tex, anchorEl);
+
+      void loadFormulaAstParser().then(({ parseFormulaAst, matchDomGlyphToToken }) => {
+        const parsed = parseFormulaAst(tex);
+        if (parsed.uniqueSymbols.length === 0) return;
+        const matched = clickedGlyph ? matchDomGlyphToToken(parsed, clickedGlyph) : null;
+        setExplorerSession({
+          tex,
+          anchorRect,
+          initialGroupKey: matched?.groupKey ?? parsed.uniqueSymbols[0]?.groupKey ?? null,
+          contextInput,
+        });
       });
     },
     [buildContextInput, clearHoverTimers]
@@ -476,14 +510,19 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
 
       hoverShowTimerRef.current = setTimeout(() => {
         if (hasActiveTextSelection() || hoveredHostRef.current !== host) return;
-        const parsed = parseFormulaAst(tex);
-        if (parsed.uniqueSymbols.length === 0) return;
-        const matched = glyph ? matchDomGlyphToToken(parsed, glyph) : null;
-        setHoverPreview({
-          tex,
-          anchorRect: host.getBoundingClientRect(),
-          initialSymbolKey: matched?.groupKey ?? parsed.uniqueSymbols[0]?.groupKey ?? null,
-          contextInput: buildContextInput(tex, host),
+        const anchorRect = host.getBoundingClientRect();
+        const contextInput = buildContextInput(tex, host);
+        void loadFormulaAstParser().then(({ parseFormulaAst, matchDomGlyphToToken }) => {
+          if (hasActiveTextSelection() || hoveredHostRef.current !== host) return;
+          const parsed = parseFormulaAst(tex);
+          if (parsed.uniqueSymbols.length === 0) return;
+          const matched = glyph ? matchDomGlyphToToken(parsed, glyph) : null;
+          setHoverPreview({
+            tex,
+            anchorRect,
+            initialSymbolKey: matched?.groupKey ?? parsed.uniqueSymbols[0]?.groupKey ?? null,
+            contextInput,
+          });
         });
       }, 260);
     };

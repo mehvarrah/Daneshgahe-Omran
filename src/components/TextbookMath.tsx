@@ -21,6 +21,14 @@ export {
 };
 
 const katexHtmlCache = new BoundedCache<string>(4000);
+let katexCssRequested = false;
+
+function ensureKatexCss(): void {
+  if (!katexCssRequested && typeof window !== 'undefined') {
+    katexCssRequested = true;
+    void import('katex/dist/katex.min.css');
+  }
+}
 
 function getCachedKatexHtml(tex: string, displayMode: boolean): string | undefined {
   return katexHtmlCache.get(`${displayMode ? 'D' : 'I'}:${tex}`);
@@ -58,6 +66,69 @@ function renderKatexCached(tex: string, displayMode: boolean): string {
   const finalHtml = enhanceKatexPersianHtml(html);
   katexHtmlCache.set(key, finalHtml);
   return finalHtml;
+}
+
+const GREEK_WORD_MAP: Record<string, string> = {
+  '\\sigma': 'sigma',
+  '\\Sigma': 'Sigma',
+  '\\tau': 'tau',
+  '\\alpha': 'alpha',
+  '\\beta': 'beta',
+  '\\gamma': 'gamma',
+  '\\Gamma': 'Gamma',
+  '\\delta': 'delta',
+  '\\Delta': 'Delta',
+  '\\epsilon': 'epsilon',
+  '\\varepsilon': 'epsilon',
+  '\\theta': 'theta',
+  '\\Theta': 'Theta',
+  '\\phi': 'phi',
+  '\\varphi': 'phi',
+  '\\Phi': 'Phi',
+  '\\rho': 'rho',
+  '\\lambda': 'lambda',
+  '\\Lambda': 'Lambda',
+  '\\omega': 'omega',
+  '\\Omega': 'Omega',
+  '\\mu': 'mu',
+  '\\nu': 'nu',
+  '\\zeta': 'zeta',
+  '\\eta': 'eta',
+  '\\pi': 'pi',
+  '\\cdot': '*',
+  '\\times': 'x',
+  '\\pm': '+/-',
+  '\\leq': '<=',
+  '\\geq': '>=',
+  '\\neq': '!=',
+  '\\approx': '~=',
+  '\\infty': 'infinity',
+  '\\quad': ' ',
+  '\\qquad': ' ',
+  '\\,': ' ',
+};
+
+function texToAccessibleLabel(tex: string): string {
+  if (!tex) return 'Engineering formula';
+  let plain = tex
+    .replace(/\$/g, '')
+    .replace(/\\d?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '$1 / $2')
+    .replace(/\\t?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '$1 / $2')
+    .replace(/\\sqrt\s*\{([^{}]+)\}/g, 'sqrt($1)')
+    .replace(/\\(?:text|mathrm|mathbf|mathit|operatorname|boldsymbol)\s*\{([^{}]*)\}/g, '$1')
+    .replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr)/g, '');
+  for (const [cmd, rep] of Object.entries(GREEK_WORD_MAP)) {
+    plain = plain.split(cmd).join(` ${rep} `);
+  }
+  plain = plain
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plain || /\b(?:undefined|NaN)\b/.test(plain)) {
+    return 'Engineering formula';
+  }
+  return `Formula: ${plain.slice(0, 120)}`;
 }
 
 function isFormulaAlreadyCached(expr: string, displayMode: boolean): boolean {
@@ -99,6 +170,7 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
   );
 
   useEffect(() => {
+    ensureKatexCss();
     if (!defer) {
       setReady(true);
       return;
@@ -183,6 +255,7 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
             tabIndex: 0,
             role: 'button' as const,
             'aria-haspopup': 'dialog' as const,
+            'aria-label': texToAccessibleLabel(clause.tex),
           }
         : {};
     return (
@@ -211,6 +284,7 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
                   tabIndex: 0,
                   role: 'button' as const,
                   'aria-haspopup': 'dialog' as const,
+                  'aria-label': texToAccessibleLabel(clause.tex),
                 }
               : {})}
             className={`inline-block ${!disableInteractive ? 'ifi-formula-host' : ''}`}
@@ -422,6 +496,7 @@ function renderCompiledParts(parts: MathPart[], keyPrefix: string): React.ReactN
         tabIndex={0}
         role="button"
         aria-haspopup="dialog"
+        aria-label={texToAccessibleLabel(p.tex)}
         className={
           p.isDisplay
             ? 'katex-textbook ifi-formula-host block my-2 text-center'
@@ -440,6 +515,12 @@ export const RichMathText: React.FC<{ text: string; className?: string }> = memo
     () => (isPlain ? null : compileRichMathText(safeText)),
     [isPlain, safeText]
   );
+
+  useEffect(() => {
+    if (!isPlain) {
+      ensureKatexCss();
+    }
+  }, [isPlain]);
 
   if (isPlain || !compiled) {
     return <span className={className}>{safeText}</span>;

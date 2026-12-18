@@ -575,6 +575,7 @@ export const ConstructionPlanningControlLab: React.FC<
                 <svg
                   viewBox="0 0 740 240"
                   className="w-full min-w-[540px] h-auto select-none"
+                  role="img"
                   aria-label="Interactive PDM Network Diagram"
                 >
                   <defs>
@@ -836,7 +837,7 @@ export const ConstructionPlanningControlLab: React.FC<
 
             {/* SVG Bar Comparison Histogram */}
             <div className="overflow-x-auto" dir="ltr">
-              <svg viewBox="0 0 680 210" className="w-full min-w-[480px] h-auto" aria-label="Resource Leveling Histogram">
+              <svg viewBox="0 0 680 210" className="w-full min-w-[480px] h-auto" role="img" aria-label="Resource Leveling Histogram">
                 {/* Crew Cap Threshold Line */}
                 <line
                   x1="40"
@@ -1028,7 +1029,7 @@ export const ConstructionPlanningControlLab: React.FC<
               </div>
 
               <div className="overflow-x-auto" dir="ltr">
-                <svg viewBox="0 0 600 230" className="w-full min-w-[440px] h-auto" aria-label="Workshop 6 S-Curve">
+                <svg viewBox="0 0 600 230" className="w-full min-w-[440px] h-auto" role="img" aria-label="Workshop 6 S-Curve">
                   {(() => {
                     const maxY = Math.max(ws6Metrics.bac * 1.15, ws6Metrics.eacTyp * 1.05, 12000);
                     const mapX = (weekIdx: number) => 55 + weekIdx * 125; // 0, 5, 10, 15, 20

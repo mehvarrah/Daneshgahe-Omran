@@ -604,7 +604,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
               </div>
 
               <div className="overflow-x-auto" dir="ltr">
-                <svg viewBox="0 0 560 280" className="w-full min-w-[440px] h-auto select-none" aria-label="Interactive Site Logistics Map">
+                <svg viewBox="0 0 560 280" className="w-full min-w-[440px] h-auto select-none" role="img" aria-label="Interactive Site Logistics Map">
                   {/* Perimeter Fence */}
                   <rect x="14" y="14" width="532" height="252" rx="10" fill="#F8FAFC" stroke="#64748B" strokeDasharray="6 4" strokeWidth="1.6" />
                   <text x="280" y="29" textAnchor="middle" fontSize="10" fill="#475569" fontWeight="bold">SITE PERIMETER &amp; CODE 12 HOARDING</text>
@@ -1165,7 +1165,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                   {t('نمودار پارتو علل عدم تحقق هفتگی (Root-Cause Pareto)', 'Weekly Miss Root-Cause Pareto')}
                 </div>
                 <div className="overflow-x-auto" dir="ltr">
-                  <svg viewBox="0 0 360 140" className="w-full h-auto" aria-label="PPC Pareto Chart">
+                  <svg viewBox="0 0 360 140" className="w-full h-auto" role="img" aria-label="PPC Pareto Chart">
                     {ws9Metrics.pareto.map(([cat, count], idx) => {
                       const y = 14 + idx * 20;
                       const barW = count * 55;

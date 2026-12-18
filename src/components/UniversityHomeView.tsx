@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -18,7 +18,10 @@ import {
   TableProperties,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import { TextbookMath } from './TextbookMath';
+
+const LazyTextbookMath = lazy(() =>
+  import('./TextbookMath').then((m) => ({ default: m.TextbookMath }))
+);
 import {
   FacultyCardHoverChrome,
   FacultyEmblemBadge,
@@ -41,7 +44,6 @@ import type { WaterEnvModeId } from '../lib/fluids/water_env_calculator';
 
 import heroBridgeNightWebp from '../assets/images/hero_civil_campus_1796553683826.webp';
 import heroBridgeNightAvif from '../assets/images/hero_bridge_night.avif';
-import heroBridgeDayAvif from '../assets/images/hero_bridge_day.avif';
 import studioStructuralLabImg from '../assets/images/studio_structural_lab_1796553684402.webp';
 import studioBridgeViaductImg from '../assets/images/studio_bridge_viaduct_1796553684719.webp';
 import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
@@ -470,7 +472,7 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
           {/* Adaptive Architectural Drafting Canvas */}
           <div className="lg:col-span-7 rounded-[22px] lg-observatory-stage overflow-hidden relative flex flex-col justify-between">
-            <svg viewBox="0 0 380 185" className="w-full h-52 sm:h-60 select-none" aria-label={obsData.titleEn}>
+            <svg viewBox="0 0 380 185" className="w-full h-52 sm:h-60 select-none" role="img" aria-label={obsData.titleEn}>
               <defs>
                 <pattern id="uni-obs-blueprint-grid" width="20" height="20" patternUnits="userSpaceOnUse">
                   <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--obs-grid)" strokeWidth="0.7" />
@@ -719,13 +721,12 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
             <div className="space-y-4">
               <div className="rounded-2xl bg-[#F4F8FC] dark:bg-[#0B1722]/85 border border-[#173B59]/12 dark:border-white/10 p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <label
-                    htmlFor="home-obs-load-slider"
+                  <span
                     className="font-semibold text-[#173B59] dark:text-[#E6EDF3] inline-flex items-center gap-1.5"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-[#007AFF] shrink-0" />
                     <span>{uiLang === 'fa' ? obsData.sliderLabelFa : obsData.sliderLabelEn}</span>
-                  </label>
+                  </span>
                   <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                     {loadFactor.toFixed(2)}×
                   </span>
@@ -756,7 +757,9 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
                   dir="ltr"
                   className="rounded-2xl bg-[#F4F8FC] dark:bg-[#0B1722]/85 border border-[#173B59]/12 dark:border-white/10 px-3.5 py-3 text-center text-[#173B59] dark:text-[#9AC0DC] overflow-x-auto"
                 >
-                  <TextbookMath expr={obsData.eq} displayMode={false} size="xs" />
+                  <Suspense fallback={<code className="font-mono-tabular text-xs">{obsData.eq}</code>}>
+                    <LazyTextbookMath expr={obsData.eq} displayMode={false} size="xs" />
+                  </Suspense>
                 </div>
               </div>
             </div>
@@ -878,7 +881,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
     scrollToSection('faculties-directory');
   };
 
-  const heroAvifSrc = isDarkTheme ? heroBridgeNightAvif : heroBridgeDayAvif;
+  const heroAvifSrc = isDarkTheme ? heroBridgeNightAvif : '/images/hero_bridge_day.avif';
   const heroWebpSrc = isDarkTheme ? heroBridgeNightWebp : '/images/civil_campus_panorama.webp';
   const heroDeliveryAttrs = getImageDeliveryAttrs('hero', 'panorama_16_9');
 
@@ -1195,6 +1198,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           {/* Full-Width 4-Column Refracting GlassCard Proof Dock Below Balanced Split */}
           <div>
             <UniversityGlassPlate
+              cssOnly
               role="group"
               aria-label={uiLang === 'fa' ? 'آمار زنده دانشگاه عمران' : 'University Live Statistics'}
               className="rounded-[24px] px-5 sm:px-7 py-4 text-[#0F273B] dark:text-white"

@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
-import { optimizeKatexCss } from './src/platform/katex_css_optimizer';
+import { optimizeKatexCss } from './src/platform/katex_css_optimizer.ts';
 
 function katexFontOptimizerPlugin(): Plugin {
   return {

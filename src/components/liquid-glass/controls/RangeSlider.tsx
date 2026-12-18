@@ -21,6 +21,7 @@ export type RangeSliderProps = {
   max?: number
   step?: number
   label?: string
+  ariaLabel?: string
   /** Submits the value with the form around it under this name. */
   name?: string
   theme?: Theme
@@ -61,6 +62,7 @@ export function RangeSlider({
   max = 100,
   step = 1,
   label = 'Volume',
+  ariaLabel,
   name,
   theme,
   color,
@@ -230,7 +232,7 @@ export function RangeSlider({
             }}
           />
           {/* The thumb carries the input that takes focus; the canvas draws the glass. */}
-          <SliderThumb className="pointer-events-none size-px" />
+          <SliderThumb aria-label={ariaLabel || label || undefined} className="pointer-events-none size-px" />
         </SliderTrack>
         {endIcon !== 'none' && <Icon name={endIcon} size={Math.max(14, trackHeights[size] + 4)} className="relative z-10" />}
       </Slider>

@@ -8,7 +8,6 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AlertTriangle } from 'lucide-react';
 import mecmoviesDataRaw from './data/mecmovies.json';
 import { FA_CHAPTERS } from './data/translations_fa';
-import { CHAPTERS_RICH } from './data/chapters_rich';
 import {
   UNIVERSITY_FACULTIES,
   getFacultyById,
@@ -75,7 +74,21 @@ import {
   NativeAssignmentsView,
   NativeModulePlayer,
   importFacultiesPortalView,
+  lazyWithRetry,
 } from './app/lazy_views';
+
+const ChaptersDirectoryView = lazyWithRetry(() =>
+  import('./app/views/ChaptersDirectoryView').then((m) => ({ default: m.ChaptersDirectoryView }))
+);
+const ChapterStudioView = lazyWithRetry(() =>
+  import('./app/views/ChapterStudioView').then((m) => ({ default: m.ChapterStudioView }))
+);
+const AnimationsStudioView = lazyWithRetry(() =>
+  import('./app/views/AnimationsStudioView').then((m) => ({ default: m.AnimationsStudioView }))
+);
+const SavedLibraryView = lazyWithRetry(() =>
+  import('./app/views/SavedLibraryView').then((m) => ({ default: m.SavedLibraryView }))
+);
 import {
   formatBilingual,
   getChapterDisplay,
@@ -84,10 +97,6 @@ import {
 } from './app/chapter_display';
 import { AppHeader } from './app/AppHeader';
 import { MobileNavDock } from './app/MobileNavDock';
-import { ChaptersDirectoryView } from './app/views/ChaptersDirectoryView';
-import { ChapterStudioView } from './app/views/ChapterStudioView';
-import { AnimationsStudioView } from './app/views/AnimationsStudioView';
-import { SavedLibraryView } from './app/views/SavedLibraryView';
 
 export type { AssignmentItem, Chapter, Movie };
 
@@ -451,14 +460,11 @@ export default function App() {
     return data.chapters.map((ch) => {
       const { done, total } = getChapterProgress(ch);
       const faShort = FA_CHAPTERS[ch.id] || ch.title;
-      const rich = CHAPTERS_RICH[ch.id];
       return {
         id: ch.id,
         num: ch.num,
         faShort,
         enShort: ch.title,
-        subtitleFa: rich?.subtitleFa,
-        subtitleEn: rich?.subtitleEn,
         done,
         total,
       };
@@ -997,9 +1003,8 @@ export default function App() {
                     {activeView === 'home' && (
                       <motion.div
                         key="home"
-                        initial={{ opacity: 0, y: 8 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.16 }}
                       >
                         <UniversityHomeView

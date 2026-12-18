@@ -1,6 +1,7 @@
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import fs from 'fs';
+import http from 'node:http';
 import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
@@ -14,9 +15,34 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function readCliFlag(names: string[]): string | undefined {
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    for (const name of names) {
+      if (arg === name && i + 1 < argv.length && !argv[i + 1].startsWith('-')) {
+        return argv[i + 1];
+      }
+      if (arg.startsWith(`${name}=`)) {
+        return arg.slice(name.length + 1);
+      }
+    }
+  }
+  return undefined;
+}
+
+const cliPortRaw = readCliFlag(['--port', '-p']);
+const parsedCliPort = cliPortRaw ? Number.parseInt(cliPortRaw, 10) : Number.NaN;
+const parsedEnvPort = process.env.PORT ? Number.parseInt(process.env.PORT, 10) : Number.NaN;
+const PORT = Number.isFinite(parsedCliPort) && parsedCliPort > 0
+  ? parsedCliPort
+  : Number.isFinite(parsedEnvPort) && parsedEnvPort > 0
+    ? parsedEnvPort
+    : 3000;
+const HOST = readCliFlag(['--host', '-H']) || process.env.HOST || '0.0.0.0';
+
 const app = express();
 app.disable('x-powered-by');
-const PORT = parseInt(process.env.PORT || '3000', 10);
 
 // Load native chapter & module catalog with readiness tracking
 const mecmoviesDataPath = path.resolve(__dirname, 'src/data/mecmovies.json');
@@ -127,13 +153,150 @@ function sendCompressedBuffer(
   res.status(200).send(rawBuf);
 }
 
-// Baseline HTTP security headers (iframe-compatible: omit X-Frame-Options)
-app.use((_req: Request, res: Response, next: NextFunction) => {
+// Baseline HTTP security & agent-discovery headers (iframe-compatible: omit X-Frame-Options)
+app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('X-DNS-Prefetch-Control', 'off');
+  if (req.path === '/' || req.path === '/index.html') {
+    res.setHeader('Link', '</.well-known/ard.json>; rel="ard"');
+  }
   next();
+});
+
+function readPublicOrDistFile(relPath: string): Buffer | null {
+  const isProd = process.env.NODE_ENV === 'production';
+  const candidates = isProd
+    ? [path.resolve(__dirname, 'dist', relPath), path.resolve(__dirname, 'public', relPath)]
+    : [path.resolve(__dirname, 'public', relPath)];
+  for (const p of candidates) {
+    if (fs.existsSync(p) && fs.statSync(p).isFile()) {
+      return fs.readFileSync(p);
+    }
+  }
+  return null;
+}
+
+function buildRequestScopedArdManifest(req: Request, rawManifestBuf: Buffer): { buf: Buffer; cacheKey: string } {
+  const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const proto = forwardedProto || req.protocol || 'http';
+  const hostHeader = req.get('x-forwarded-host')?.split(',')[0]?.trim() || req.get('host');
+  if (!hostHeader) {
+    return { buf: rawManifestBuf, cacheKey: 'ard:static' };
+  }
+
+  const origin = `${proto}://${hostHeader}`;
+  const rawHostname = hostHeader.split(':')[0]?.toLowerCase().replace(/[^a-z0-9.-]/g, '') || '';
+  const domainId = !rawHostname || rawHostname === '127.0.0.1' ? 'localhost' : rawHostname;
+
+  try {
+    const manifest = JSON.parse(rawManifestBuf.toString('utf-8')) as {
+      specVersion?: string;
+      host?: { displayName?: string; identifier?: string };
+      entries?: Array<{
+        identifier?: string;
+        displayName?: string;
+        description?: string;
+        type?: string;
+        url?: string;
+        representativeQueries?: string[];
+      }>;
+    };
+
+    if (manifest.host) {
+      manifest.host.identifier = domainId;
+    }
+    if (Array.isArray(manifest.entries)) {
+      manifest.entries = manifest.entries.map((entry) => ({
+        ...entry,
+        identifier:
+          typeof entry.identifier === 'string'
+            ? entry.identifier.replace('urn:air:daneshkade-omran.org:', `urn:air:${domainId}:`)
+            : entry.identifier,
+        url:
+          typeof entry.url === 'string'
+            ? entry.url.replace('https://daneshkade-omran.org', origin)
+            : entry.url,
+      }));
+    }
+
+    return {
+      buf: Buffer.from(JSON.stringify(manifest, null, 2), 'utf-8'),
+      cacheKey: `ard:${origin}`,
+    };
+  } catch {
+    return { buf: rawManifestBuf, cacheKey: 'ard:static' };
+  }
+}
+
+app.get('/.well-known/ard.json', (req: Request, res: Response) => {
+  const raw = readPublicOrDistFile('.well-known/ard.json');
+  if (!raw) {
+    res.status(404).json({ error: 'ARD manifest not found' });
+    return;
+  }
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const { buf, cacheKey } = buildRequestScopedArdManifest(req, raw);
+  sendCompressedBuffer(
+    req,
+    res,
+    cacheKey,
+    buf,
+    'application/json; charset=utf-8',
+    'public, max-age=300, must-revalidate'
+  );
+});
+
+app.get('/llms.txt', (req: Request, res: Response) => {
+  const raw = readPublicOrDistFile('llms.txt');
+  if (!raw) {
+    res.status(404).type('text/plain; charset=utf-8').send('llms.txt not found');
+    return;
+  }
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  sendCompressedBuffer(
+    req,
+    res,
+    'static:llms.txt',
+    raw,
+    'text/markdown; charset=utf-8',
+    'public, max-age=300, must-revalidate'
+  );
+});
+
+app.get('/openapi.json', (req: Request, res: Response) => {
+  const raw = readPublicOrDistFile('openapi.json');
+  if (!raw) {
+    res.status(404).json({ error: 'OpenAPI spec not found' });
+    return;
+  }
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  sendCompressedBuffer(
+    req,
+    res,
+    'static:openapi.json',
+    raw,
+    'application/json; charset=utf-8',
+    'public, max-age=300, must-revalidate'
+  );
+});
+
+app.get('/robots.txt', (req: Request, res: Response) => {
+  const raw = readPublicOrDistFile('robots.txt');
+  if (!raw) {
+    res.status(404).type('text/plain; charset=utf-8').send('robots.txt not found');
+    return;
+  }
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  sendCompressedBuffer(
+    req,
+    res,
+    'static:robots.txt',
+    raw,
+    'text/plain; charset=utf-8',
+    'public, max-age=300, must-revalidate'
+  );
 });
 
 app.get('/healthz', (_req: Request, res: Response) => {
@@ -174,10 +337,18 @@ async function startServer() {
     process.exit(1);
   }
 
+  const httpServer = http.createServer(app);
+
   if (isDev) {
     const { createServer: createViteServer } = await import('vite');
+    const disableHmr = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: disableHmr ? false : undefined,
+        ws: disableHmr ? false : { server: httpServer },
+        watch: disableHmr ? null : undefined,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -248,6 +419,7 @@ async function startServer() {
 
     app.use(
       express.static(distPath, {
+        dotfiles: 'allow',
         etag: true,
         lastModified: true,
         setHeaders: (res, filePath) => {
@@ -275,8 +447,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`MecMovies 4.1 Native Server running on http://0.0.0.0:${PORT}`);
+  httpServer.listen(PORT, HOST, () => {
+    console.log(`MecMovies 4.1 Native Server running on http://${HOST}:${PORT}`);
   });
 }
 

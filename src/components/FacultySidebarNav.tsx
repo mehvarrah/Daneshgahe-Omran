@@ -142,6 +142,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  type="button"
  onClick={onToggleCollapse}
  title={uiLang === 'fa' ? 'جمع‌کردن فهرست' : 'Collapse sidebar'}
+ aria-label={uiLang === 'fa' ? 'جمع‌کردن فهرست' : 'Collapse sidebar'}
  className="lg-btn-clear w-8 h-8 rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
  >
               <PanelLeftClose className="w-4 h-4" />
