@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import type { LangMode } from '../../contracts/app';
 import type { AnimationSceneId, CalculatorId } from '../../contracts/calculator_modes';
 import { prefetchOnce } from '../../lib/route_prefetch';
@@ -37,14 +36,7 @@ export const AnimationsStudioView: React.FC<AnimationsStudioViewProps> = ({
   const t = (fa: string, en: string) => formatBilingual(langMode, fa, en);
 
   return (
-    <motion.div
-      key="animations"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.16 }}
-      className="space-y-4"
-    >
+    <div key="animations" className="uni-view-enter space-y-4">
       <div className="uni-panel px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
           <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
@@ -118,6 +110,6 @@ export const AnimationsStudioView: React.FC<AnimationsStudioViewProps> = ({
           theme={theme}
         />
       )}
-    </motion.div>
+    </div>
   );
 };

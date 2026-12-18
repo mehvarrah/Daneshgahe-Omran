@@ -37,5 +37,6 @@
 
 - [Health Endpoint](/healthz): JSON liveness status check (`{ ok: true }`)
 - [Readiness Endpoint](/readyz): JSON readiness check reporting loaded chapters count
-- Developer: Morteza Abdi (`mailto:morteza.abdi@gmail.com`)
-- Academic Disclaimer: Educational instruction and numerical verification only; not a substitute for licensed structural, geotechnical, or hydraulic engineering design.
+- [Developer Contact — Morteza Abdi](mailto:morteza.abdi@gmail.com): Platform author and civil engineering curriculum maintainer
+
+Academic Disclaimer: Educational instruction and numerical verification only; not a substitute for licensed structural, geotechnical, or hydraulic engineering design.

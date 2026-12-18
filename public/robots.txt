@@ -27,4 +27,4 @@ Allow: /
 
 # AI-readable structured catalog of all 13 Civil Engineering faculties
 # See https://llmstxt.org/ and https://agenticresourcediscovery.org/
-# ARD manifest: /.well-known/ard.json
+Agentmap: /.well-known/ard.json

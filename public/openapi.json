@@ -1,0 +1,103 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Daneshkade Omran · Civil Engineering Digital University API",
+    "version": "4.1.0",
+    "description": "Machine-readable REST catalog and service status API for Daneshkade Omran (دانشگاه عمران), a trilingual (Persian RTL, Bilingual FA+EN, English LTR) Civil Engineering digital university with 13 faculties, 16 Mechanics of Materials chapters (164 interactive modules), and 28 engineering solvers.",
+    "contact": {
+      "name": "Morteza Abdi",
+      "email": "morteza.abdi@gmail.com"
+    }
+  },
+  "paths": {
+    "/api/chapters": {
+      "get": {
+        "operationId": "getChaptersCatalog",
+        "summary": "Retrieve the 16 Mechanics of Materials chapters and 164 interactive modules catalog",
+        "responses": {
+          "200": {
+            "description": "JSON catalog of Mechanics of Materials chapters, modules, and assignments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["chapters", "assignments"],
+                  "properties": {
+                    "chapters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "title": { "type": "string" },
+                          "movies": { "type": "array", "items": { "type": "object" } }
+                        }
+                      }
+                    },
+                    "assignments": {
+                      "type": "array",
+                      "items": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Catalog data temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Liveness check for the Daneshkade Omran service",
+        "responses": {
+          "200": {
+            "description": "Service is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "service", "timestamp"],
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "service": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "Readiness check reporting loaded catalog chapters count",
+        "responses": {
+          "200": {
+            "description": "Catalog loaded and service ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ready", "chapters"],
+                  "properties": {
+                    "ready": { "type": "boolean" },
+                    "chapters": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Catalog not yet ready"
+          }
+        }
+      }
+    }
+  }
+}

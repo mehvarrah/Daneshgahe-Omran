@@ -1,5 +1,8 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { detectLiquidGlassWebGLEligibility } from '../../platform/liquid_glass_policy';
+import {
+  detectLiquidGlassWebGLEligibility,
+  scheduleIdleWebGLGlassActivation,
+} from '../../platform/liquid_glass_policy';
 
 const LazyWebGLGlassToaster = lazy(() =>
   import('../liquid-glass/glass-toast').then((m) => ({
@@ -7,21 +10,30 @@ const LazyWebGLGlassToaster = lazy(() =>
   }))
 );
 
+const toastWakeListeners = new Set<() => void>();
+
 export interface UniversityGlassToasterProps {
   uiLang: 'fa' | 'en';
 }
 
 /**
  * Lazy-mounted verbatim MIT `GlassToaster` (bilalgursen/liquid-glass).
- * Loads only after hydration on capable GPU clients so initial bundle stays zero-bloat.
+ * Defers chunk download and DOM measurement until first user interaction or
+ * an imperative `notifyGlassToast()` call so initial paint incurs zero forced
+ * reflows and zero eager WebGL chunk downloads.
  */
 export const UniversityGlassToaster: React.FC<UniversityGlassToasterProps> = ({ uiLang }) => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (detectLiquidGlassWebGLEligibility()) {
-      setMounted(true);
-    }
+    if (!detectLiquidGlassWebGLEligibility()) return;
+    const wake = () => setMounted(true);
+    toastWakeListeners.add(wake);
+    const cancelSchedule = scheduleIdleWebGLGlassActivation(wake, 300);
+    return () => {
+      toastWakeListeners.delete(wake);
+      cancelSchedule();
+    };
   }, []);
 
   if (!mounted) return null;
@@ -52,6 +64,7 @@ export function notifyGlassToast(
 ): void {
   if (typeof window === 'undefined') return;
   if (!detectLiquidGlassWebGLEligibility()) return;
+  toastWakeListeners.forEach((cb) => cb());
   void import('../liquid-glass/glass-toast').then(({ toast }) => {
     if (opts?.variant === 'success') {
       toast.success(message, opts.description ? { description: opts.description } : undefined);

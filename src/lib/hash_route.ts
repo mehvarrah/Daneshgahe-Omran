@@ -1,6 +1,10 @@
-import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
-import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
+import type { CalculatorId } from '../contracts/calculator_modes';
 import type { AssignmentTab } from '../contracts/calculator_modes';
+import {
+  VALID_CALC_IDS,
+  VALID_CHAPTER_IDS,
+  VALID_FACULTY_IDS,
+} from '../data/home_catalog_lite';
 
 export type ActiveView =
   | 'home'
@@ -44,11 +48,9 @@ export interface ParsedHashRoute {
   calcInitialId?: CalculatorId;
 }
 
-const VALID_CALC_IDS = new Set<string>(CALCULATORS.map((c) => c.id));
-
 export function parseHashRoute(
   rawHashWithPrefix: string,
-  chapters: RouteChapter[]
+  chapters: RouteChapter[] = []
 ): ParsedHashRoute {
   const base: ParsedHashRoute = {
     activeView: 'home',
@@ -76,6 +78,18 @@ export function parseHashRoute(
       decodedFile = decodeURIComponent(rawFile);
     } catch {
       decodedFile = rawFile;
+    }
+    if (chapters.length === 0) {
+      if (chId && rawFile && VALID_CHAPTER_IDS.has(chId)) {
+        return {
+          ...base,
+          activeView: 'player',
+          selectedChapterId: chId,
+          activeMovie: null,
+          activeMovieIdx: undefined,
+        };
+      }
+      return base;
     }
     const matchedChapter = chapters.find((c) => c.id === chId);
     if (matchedChapter) {
@@ -116,14 +130,14 @@ export function parseHashRoute(
     const slashIdx = rest.indexOf('/');
     const facId = slashIdx >= 0 ? rest.slice(0, slashIdx) : rest;
     const pathLessonId = slashIdx >= 0 ? rest.slice(slashIdx + 1) : '';
-    const matchedFac = UNIVERSITY_FACULTIES.find((f) => f.id === facId);
+    const isValidFac = VALID_FACULTY_IDS.has(facId);
     const params = new URLSearchParams(queryPart || '');
     const lessonParam = params.get('lesson') || pathLessonId || null;
     return {
       ...base,
       activeView: 'faculties',
-      selectedFacultyId: matchedFac ? matchedFac.id : null,
-      selectedLessonId: matchedFac && lessonParam ? lessonParam : null,
+      selectedFacultyId: isValidFac ? facId : null,
+      selectedLessonId: isValidFac && lessonParam ? lessonParam : null,
     };
   }
 
@@ -150,7 +164,9 @@ export function parseHashRoute(
     return {
       ...base,
       activeView: 'calculators',
-      calcInitialId: VALID_CALC_IDS.has(maybeCalcId) ? (maybeCalcId as CalculatorId) : undefined,
+      calcInitialId: VALID_CALC_IDS.has(maybeCalcId as CalculatorId)
+        ? (maybeCalcId as CalculatorId)
+        : undefined,
     };
   }
 
@@ -174,7 +190,7 @@ export function parseHashRoute(
     return { ...base, activeView: 'saved' };
   }
 
-  if (chapters.some((c) => c.id === hashPath)) {
+  if (chapters.some((c) => c.id === hashPath) || VALID_CHAPTER_IDS.has(hashPath)) {
     return {
       ...base,
       activeView: 'chapter',

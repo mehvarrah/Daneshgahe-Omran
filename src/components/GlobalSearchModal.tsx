@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { Building2, Search, X } from 'lucide-react';
 import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
 import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
@@ -184,20 +183,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
   }, [deferredQuery, chapters, langMode]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.14 }}
-      className="fixed inset-0 z-50 bg-[#0C2133]/58 backdrop-blur-sm flex items-start justify-center pt-6 sm:pt-16 px-3 sm:px-4"
+    <div
+      className="uni-drawer-backdrop fixed inset-0 z-50 bg-[#0C2133]/58 backdrop-blur-sm flex items-start justify-center pt-6 sm:pt-16 px-3 sm:px-4"
       onClick={onClose}
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.98, y: -8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.98, y: -8 }}
-        transition={{ duration: 0.14 }}
-        className="w-full max-w-2xl lg-surface-elevated rounded-[28px] overflow-hidden"
+      <div
+        className="uni-view-enter w-full max-w-2xl lg-surface-elevated rounded-[28px] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 py-3 border-b border-[#647783]/20 dark:border-[#243B4E] flex items-center gap-3">
@@ -341,8 +332,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
             </>
           )}
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 });
 GlobalSearchModal.displayName = 'GlobalSearchModal';

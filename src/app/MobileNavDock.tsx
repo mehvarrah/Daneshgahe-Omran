@@ -1,5 +1,4 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   Bookmark,
   BookOpenCheck,
@@ -146,24 +145,15 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
         </div>
       </nav>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-            className="md:hidden fixed inset-0 z-40 bg-[#0C2133]/60 backdrop-blur-xs flex items-end"
-            onClick={onClose}
+      {isOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-40 bg-[#0C2133]/60 backdrop-blur-xs flex items-end uni-drawer-backdrop"
+          onClick={onClose}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-h-[82vh] overflow-y-auto rounded-t-3xl lg-surface-elevated border-x-0 border-b-0 px-5 pt-4 pb-20 space-y-5 uni-drawer-sheet"
           >
-            <motion.div
-              initial={{ y: 40, opacity: 0.9 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0.9 }}
-              transition={{ duration: 0.18 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-h-[82vh] overflow-y-auto rounded-t-3xl lg-surface-elevated border-x-0 border-b-0 px-5 pt-4 pb-20 space-y-5"
-            >
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-[#173B59] dark:text-white">
                   {uiLang === 'fa' ? 'تنظیمات و سایر بخش‌ها' : 'Settings & More'}
@@ -282,10 +272,9 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
                   {arrow}
                 </button>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </>
   );
 };

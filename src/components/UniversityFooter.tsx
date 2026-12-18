@@ -10,12 +10,12 @@ import {
   Sun,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import type { FacultyId } from '../data/university_faculties';
 import {
-  UNIVERSITY_FACULTIES,
-  type FacultyId,
-  type UniversityFaculty,
-} from '../data/university_faculties';
-import type { CalculatorId } from '../data/calculators_catalog';
+  HOME_FACULTIES_LITE,
+  type HomeFacultySummary,
+} from '../data/home_catalog_lite';
+import type { CalculatorId } from '../contracts/calculator_modes';
 import type { AnimationSceneId } from './StructuralAnimationStudio';
 import type { AssignmentTab } from './NativeAssignmentsView';
 import { UniversityGlassButton, UniversityGlassTabs } from './university-glass';
@@ -64,8 +64,8 @@ const FOOTER_FACULTY_LABEL_OVERRIDES: Partial<
   },
 };
 
-const FACULTY_MAP = new Map<FacultyId, UniversityFaculty>(
-  UNIVERSITY_FACULTIES.map((fac) => [fac.id, fac])
+const FACULTY_MAP = new Map<FacultyId, HomeFacultySummary>(
+  HOME_FACULTIES_LITE.map((fac) => [fac.id, fac])
 );
 
 type FooterSectionId = 'core' | 'infra' | 'labs' | 'resources';
@@ -133,7 +133,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
     window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
-  const renderFacultyItem = (fac: UniversityFaculty) => {
+  const renderFacultyItem = (fac: HomeFacultySummary) => {
     const override = FOOTER_FACULTY_LABEL_OVERRIDES[fac.id];
     const displayLabel = isFa
       ? (override?.fa ?? fac.titleFa)

@@ -351,6 +351,7 @@ export const AcademicReaderProvider: React.FC<AcademicReaderProviderProps> = ({
     const root = document.documentElement;
 
     if (!isReaderActive) {
+      if (!root.dataset.readerMode) return;
       delete root.dataset.readerMode;
       delete root.dataset.readerTheme;
       delete root.dataset.readerDark;

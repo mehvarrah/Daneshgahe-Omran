@@ -4,16 +4,9 @@
  */
 
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AlertTriangle } from 'lucide-react';
-import mecmoviesDataRaw from './data/mecmovies.json';
-import { FA_CHAPTERS } from './data/translations_fa';
-import {
-  UNIVERSITY_FACULTIES,
-  getFacultyById,
-  type AppendixTabId,
-  type FacultyAssetTarget,
-} from './data/university_faculties';
+import type { AppendixTabId, FacultyAssetTarget } from './data/university_faculties';
+import type { FacultyLessonsMap } from './lib/faculty_lessons_loader';
 import type { AssignmentItem, Chapter, LangMode, Movie } from './contracts/app';
 import type {
   AnimationSceneId,
@@ -43,15 +36,22 @@ import {
   AcademicReaderProvider,
   useAcademicReader,
 } from './components/reader/AcademicReaderContext';
-import { AcademicReaderToolbar } from './components/reader/AcademicReaderToolbar';
 import { FormulaIntelligenceProvider } from './components/formula_intelligence/FormulaIntelligenceContext';
 import {
-  STUDY_PROGRESS_EVENT,
-  buildFacultyCurriculum,
-  getOwnerFacultyForChapter,
-  readCompletedLessonIds,
-} from './lib/study_progress';
-import { useFacultyLessons } from './lib/faculty_lessons_loader';
+  HOME_CHAPTERS_LITE,
+  HOME_FACULTIES_LITE,
+  HOME_STUDY_PROGRESS_EVENT,
+  HOME_TOTAL_MODULES_COUNT,
+  getHomeFacultyLiteById,
+  getOwnerFacultyForChapterLite,
+  readCompletedLessonIdsLite,
+} from './data/home_catalog_lite';
+import {
+  getCachedFullCatalog,
+  loadFullCatalog,
+  prefetchFullCatalog,
+  type FullCatalogBundle,
+} from './app/full_catalog_loader';
 import { parseHashRoute, type ActiveView } from './lib/hash_route';
 import { prefetchFacultyRoute } from './lib/route_prefetch';
 import {
@@ -89,16 +89,27 @@ const AnimationsStudioView = lazyWithRetry(() =>
 const SavedLibraryView = lazyWithRetry(() =>
   import('./app/views/SavedLibraryView').then((m) => ({ default: m.SavedLibraryView }))
 );
-import {
-  formatBilingual,
-  getChapterDisplay,
-  getModuleKey,
-  getMovieDisplay,
-} from './app/chapter_display';
+const LazyAcademicReaderToolbar = lazyWithRetry(() =>
+  import('./components/reader/AcademicReaderToolbar').then((m) => ({
+    default: m.AcademicReaderToolbar,
+  }))
+);
+
 import { AppHeader } from './app/AppHeader';
 import { MobileNavDock } from './app/MobileNavDock';
 
 export type { AssignmentItem, Chapter, Movie };
+
+function formatBilingual(langMode: LangMode, fa: string, en: string): string {
+  if (langMode === 'fa') return fa;
+  if (langMode === 'en') return en;
+  return `${fa} · ${en}`;
+}
+
+function getModuleKey(chId: string, file: string, idx?: number): string {
+  if (chId === 'ch12' && idx === 13) return 'ch12/m12_14_dup';
+  return `${chId}/${file}`;
+}
 
 type Theme = 'light' | 'dark';
 
@@ -125,11 +136,27 @@ const ReaderRouteGuard: React.FC<{ activeView: ActiveView }> = ({ activeView }) 
   return null;
 };
 
+const AcademicReaderToolbarGate: React.FC = () => {
+  const { isReaderActive } = useAcademicReader();
+  if (!isReaderActive) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazyAcademicReaderToolbar />
+    </Suspense>
+  );
+};
+
 export default function App() {
-  const data = mecmoviesDataRaw as { chapters: Chapter[]; assignments: AssignmentItem[] };
+  const [fullCatalog, setFullCatalog] = useState<FullCatalogBundle | null>(() =>
+    getCachedFullCatalog()
+  );
   const initialRoute = useMemo(
-    () => parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '', data.chapters),
-    [data.chapters]
+    () =>
+      parseHashRoute(
+        typeof window !== 'undefined' ? window.location.hash : '',
+        getCachedFullCatalog()?.chapters ?? []
+      ),
+    []
   );
 
   const storageAvailable = useMemo(() => isStorageAvailable(), []);
@@ -149,7 +176,7 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() =>
-    readCompletedLessonIds()
+    readCompletedLessonIdsLite()
   );
   const [completedIds, setCompletedIds] = useState<string[]>(() =>
     loadValidatedStringArray(STORAGE_COMPLETED)
@@ -218,6 +245,36 @@ export default function App() {
   const [advancedInitialTopicId, setAdvancedInitialTopicId] = useState<string>('buckling_columns');
   const [appendixInitialTab, setAppendixInitialTab] = useState<AppendixTabId>('deflections');
 
+  // Lazily load the full catalog bundle whenever leaving Home or opening Search
+  useEffect(() => {
+    if (fullCatalog) return;
+    if (activeView === 'home' && !isSearchOpen) return;
+    let active = true;
+    void loadFullCatalog()
+      .then((bundle) => {
+        if (active) setFullCatalog(bundle);
+      })
+      .catch(() => {
+        // Retry on next navigation if transient network failure occurs
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeView, isSearchOpen, fullCatalog]);
+
+  // Hydrate deep-linked #player/<chId>/<file> once full catalog resolves
+  useEffect(() => {
+    if (!fullCatalog || activeView !== 'player' || activeMovie) return;
+    const parsed = parseHashRoute(window.location.hash, fullCatalog.chapters);
+    if (parsed.activeView === 'player' && parsed.activeMovie) {
+      setSelectedChapterId(parsed.selectedChapterId);
+      setActiveMovie(parsed.activeMovie);
+      setActiveMovieIdx(parsed.activeMovieIdx);
+    } else {
+      setActiveView('home');
+    }
+  }, [fullCatalog, activeView, activeMovie]);
+
   // Parallel-prefetch deep-linked faculty lessons on initial mount
   useEffect(() => {
     if (initialRoute.activeView === 'faculties' && initialRoute.selectedFacultyId) {
@@ -229,44 +286,66 @@ export default function App() {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const t = (fa: string, en: string) => formatBilingual(langMode, fa, en);
 
+  const chaptersList = fullCatalog?.chapters ?? [];
+
   const currentChapterIndex = useMemo(() => {
-    const idx = data.chapters.findIndex((c) => c.id === selectedChapterId);
+    const idx = chaptersList.findIndex((c) => c.id === selectedChapterId);
     return idx >= 0 ? idx : 0;
-  }, [selectedChapterId, data.chapters]);
+  }, [selectedChapterId, chaptersList]);
 
-  const currentChapter = data.chapters[currentChapterIndex] || data.chapters[0];
-  const prevChapter = currentChapterIndex > 0 ? data.chapters[currentChapterIndex - 1] : null;
+  const currentChapter = chaptersList[currentChapterIndex] || chaptersList[0] || null;
+  const prevChapter = currentChapterIndex > 0 ? chaptersList[currentChapterIndex - 1] : null;
   const nextChapter =
-    currentChapterIndex < data.chapters.length - 1 ? data.chapters[currentChapterIndex + 1] : null;
+    currentChapterIndex >= 0 && currentChapterIndex < chaptersList.length - 1
+      ? chaptersList[currentChapterIndex + 1]
+      : null;
 
-  const totalModulesCount = useMemo(
-    () => data.chapters.reduce((acc, c) => acc + c.movies.length, 0),
-    [data.chapters]
-  );
+  const totalModulesCount = HOME_TOTAL_MODULES_COUNT;
 
   const chapterModuleKeysMap = useMemo(() => {
     const out: Record<string, string[]> = {};
-    for (const ch of data.chapters) {
-      out[ch.id] = ch.movies.map((m, idx) => getModuleKey(ch.id, m.file, idx));
+    for (const ch of HOME_CHAPTERS_LITE) {
+      out[ch.id] = [...ch.movieKeys];
     }
     return out;
-  }, [data.chapters]);
+  }, []);
 
-  const ownerFacultyId = getOwnerFacultyForChapter(currentChapter.id);
-  const ownerFaculty = getFacultyById(ownerFacultyId) || UNIVERSITY_FACULTIES[0];
-  const { lessons: ownerFacultyLessons } = useFacultyLessons(
-    activeView === 'chapter' ? ownerFaculty.id : null
-  );
+  const ownerFacultyId = fullCatalog
+    ? fullCatalog.getOwnerFacultyForChapter(selectedChapterId)
+    : getOwnerFacultyForChapterLite(selectedChapterId);
+  const ownerFaculty = fullCatalog
+    ? fullCatalog.getFacultyById(ownerFacultyId) || fullCatalog.UNIVERSITY_FACULTIES[0]
+    : null;
+  const [ownerFacultyLessons, setOwnerFacultyLessons] = useState<FacultyLessonsMap>({});
+
+  useEffect(() => {
+    if (activeView !== 'chapter' || !fullCatalog || !ownerFaculty) return;
+    let active = true;
+    void fullCatalog
+      .loadFacultyLessons(ownerFaculty.id)
+      .then((map) => {
+        if (active) setOwnerFacultyLessons(map);
+      })
+      .catch(() => {
+        if (active) setOwnerFacultyLessons({});
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeView, fullCatalog, ownerFaculty]);
+
   const ownerFacultyNodes = useMemo(
     () =>
-      activeView === 'chapter' ? buildFacultyCurriculum(ownerFaculty.id, ownerFacultyLessons) : [],
-    [activeView, ownerFaculty.id, ownerFacultyLessons]
+      activeView === 'chapter' && fullCatalog && ownerFaculty
+        ? fullCatalog.buildFacultyCurriculum(ownerFaculty.id, ownerFacultyLessons)
+        : [],
+    [activeView, fullCatalog, ownerFaculty, ownerFacultyLessons]
   );
 
   useEffect(() => {
-    const syncLessons = () => setCompletedLessonIds(readCompletedLessonIds());
-    window.addEventListener(STUDY_PROGRESS_EVENT, syncLessons);
-    return () => window.removeEventListener(STUDY_PROGRESS_EVENT, syncLessons);
+    const syncLessons = () => setCompletedLessonIds(readCompletedLessonIdsLite());
+    window.addEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
+    return () => window.removeEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
   }, []);
 
   // Sync HTML lang, dir, cookie, and safe storage
@@ -332,7 +411,7 @@ export default function App() {
   // Sync URL hash + Back/Forward popstate
   useEffect(() => {
     const syncFromHash = () => {
-      const parsed = parseHashRoute(window.location.hash, data.chapters);
+      const parsed = parseHashRoute(window.location.hash, chaptersList);
       if (parsed.activeView === 'player') {
         setSelectedChapterId(parsed.selectedChapterId);
         setActiveMovie(parsed.activeMovie);
@@ -366,13 +445,18 @@ export default function App() {
       window.removeEventListener('hashchange', syncFromHash);
       window.removeEventListener('popstate', syncFromHash);
     };
-  }, [data.chapters]);
+  }, [chaptersList]);
 
   const playerTitle = useMemo(() => {
-    if (!activeMovie) return '';
-    const disp = getMovieDisplay(selectedChapterId, activeMovie, langMode, activeMovieIdx);
+    if (!activeMovie || !fullCatalog) return '';
+    const disp = fullCatalog.getMovieDisplay(
+      selectedChapterId,
+      activeMovie,
+      langMode,
+      activeMovieIdx
+    );
     return langMode === 'en' ? disp.enTitle : disp.faTitle;
-  }, [activeMovie, activeMovieIdx, selectedChapterId, langMode]);
+  }, [activeMovie, activeMovieIdx, selectedChapterId, langMode, fullCatalog]);
 
   // Update page title
   useEffect(() => {
@@ -392,12 +476,12 @@ export default function App() {
           ? 'Engineering Appendices · Civil Engineering University'
           : 'ضمائم کامل مهندسی · دانشگاه عمران';
     } else if (activeView === 'faculties') {
-      const fac = selectedFacultyId ? getFacultyById(selectedFacultyId) : null;
+      const fac = selectedFacultyId ? getHomeFacultyLiteById(selectedFacultyId) : null;
       document.title = fac
         ? `${langMode === 'en' ? fac.titleEn : fac.titleFa} · دانشگاه عمران`
         : langMode === 'en'
-          ? `${UNIVERSITY_FACULTIES.length} Civil Engineering Faculties · Civil Engineering University`
-          : `${UNIVERSITY_FACULTIES.length} دانشکده تخصصی · دانشگاه عمران`;
+          ? `${HOME_FACULTIES_LITE.length} Civil Engineering Faculties · Civil Engineering University`
+          : `${HOME_FACULTIES_LITE.length} دانشکده تخصصی · دانشگاه عمران`;
     } else if (activeView === 'civil_intro') {
       document.title =
         langMode === 'en'
@@ -434,11 +518,18 @@ export default function App() {
           ? 'Saved Modules · Civil Engineering University'
           : 'نشان‌شده‌ها · دانشگاه عمران';
     } else if (activeView === 'chapter') {
-      document.title = `${getChapterDisplay(currentChapter, langMode).primaryTitle} · دانشگاه عمران`;
-    } else if (activeView === 'player') {
+      if (fullCatalog && currentChapter) {
+        document.title = `${fullCatalog.getChapterDisplay(currentChapter, langMode).primaryTitle} · دانشگاه عمران`;
+      } else {
+        const chLite = HOME_CHAPTERS_LITE.find((c) => c.id === selectedChapterId);
+        if (chLite) {
+          document.title = `${langMode === 'en' ? chLite.enShort : chLite.faShort} · دانشگاه عمران`;
+        }
+      }
+    } else if (activeView === 'player' && playerTitle) {
       document.title = `${playerTitle} · دانشگاه عمران`;
     }
-  }, [langMode, activeView, currentChapter, playerTitle, selectedFacultyId]);
+  }, [langMode, activeView, currentChapter, playerTitle, selectedFacultyId, selectedChapterId, fullCatalog]);
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
   const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
@@ -457,24 +548,26 @@ export default function App() {
   );
 
   const homeChapters = useMemo(() => {
-    return data.chapters.map((ch) => {
-      const { done, total } = getChapterProgress(ch);
-      const faShort = FA_CHAPTERS[ch.id] || ch.title;
+    return HOME_CHAPTERS_LITE.map((ch) => {
+      let done = 0;
+      for (const key of ch.movieKeys) {
+        if (completedSet.has(key)) done += 1;
+      }
       return {
         id: ch.id,
         num: ch.num,
-        faShort,
-        enShort: ch.title,
+        faShort: ch.faShort,
+        enShort: ch.enShort,
         done,
-        total,
+        total: ch.total,
       };
     });
-  }, [data.chapters, getChapterProgress]);
+  }, [completedSet]);
 
   const savedModules = useMemo(() => {
-    if (savedSet.size === 0) return [];
+    if (savedSet.size === 0 || chaptersList.length === 0) return [];
     const list: { chapter: Chapter; movie: Movie; key: string; idx: number }[] = [];
-    data.chapters.forEach((ch) => {
+    chaptersList.forEach((ch) => {
       ch.movies.forEach((m, idx) => {
         const key = getModuleKey(ch.id, m.file, idx);
         if (savedSet.has(key)) {
@@ -483,7 +576,7 @@ export default function App() {
       });
     });
     return list;
-  }, [savedSet, data.chapters]);
+  }, [savedSet, chaptersList]);
 
   const toggleCompleted = useCallback((key: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -559,6 +652,7 @@ export default function App() {
   );
 
   const handlePrefetchFaculty = useCallback((facId: string) => {
+    prefetchFullCatalog();
     prefetchFacultyRoute(facId, importFacultiesPortalView);
   }, []);
 
@@ -834,123 +928,132 @@ export default function App() {
   );
 
   // PLAYER VIEW (100% Native Interactive Bilingual Engine)
-  if (activeView === 'player' && activeMovie) {
+  if (activeView === 'player') {
+    if (!activeMovie || !fullCatalog || !currentChapter) {
+      return (
+        <div className="min-h-screen p-8 bg-slate-50 dark:bg-[#0B1316]">
+          {viewLoadingFallback}
+        </div>
+      );
+    }
     const activeKey = getModuleKey(selectedChapterId, activeMovie.file, activeMovieIdx);
-    const disp = getMovieDisplay(selectedChapterId, activeMovie, langMode, activeMovieIdx);
-    const chDisp = getChapterDisplay(currentChapter, langMode);
+    const disp = fullCatalog.getMovieDisplay(
+      selectedChapterId,
+      activeMovie,
+      langMode,
+      activeMovieIdx
+    );
+    const chDisp = fullCatalog.getChapterDisplay(currentChapter, langMode);
     const currentIdx =
       typeof activeMovieIdx === 'number'
         ? activeMovieIdx
         : currentChapter.movies.findIndex((m) => m.file === activeMovie.file);
     const hasPrev = currentIdx > 0;
     const hasNext = currentIdx >= 0 && currentIdx < currentChapter.movies.length - 1;
-    const playerOwnerFacId = getOwnerFacultyForChapter(selectedChapterId);
-    const playerOwnerFac = getFacultyById(playerOwnerFacId);
+    const playerOwnerFacId = fullCatalog.getOwnerFacultyForChapter(selectedChapterId);
+    const playerOwnerFac = fullCatalog.getFacultyById(playerOwnerFacId);
 
     return (
-      <MotionConfig reducedMotion="user">
-        <FormulaIntelligenceProvider
-          langMode={langMode}
-          activeView="player"
-          activeFacultyId={playerOwnerFacId}
-          activeLessonId={selectedChapterId}
-        >
-          <ErrorBoundary langMode={langMode} onReset={() => openChapter(selectedChapterId)}>
-            <Suspense
-              fallback={
-                <div className="min-h-screen p-8 bg-slate-50 dark:bg-[#0B1316]">
-                  {viewLoadingFallback}
-                </div>
+      <FormulaIntelligenceProvider
+        langMode={langMode}
+        activeView="player"
+        activeFacultyId={playerOwnerFacId}
+        activeLessonId={selectedChapterId}
+      >
+        <ErrorBoundary langMode={langMode} onReset={() => openChapter(selectedChapterId)}>
+          <Suspense
+            fallback={
+              <div className="min-h-screen p-8 bg-slate-50 dark:bg-[#0B1316]">
+                {viewLoadingFallback}
+              </div>
+            }
+          >
+            <NativeModulePlayer
+              chapterTitleFa={chDisp.faShort}
+              chapterTitleEn={chDisp.enShort}
+              modKey={activeKey}
+              titleFa={disp.faTitle}
+              titleEn={disp.enTitle}
+              commentFa={disp.faComment}
+              commentEn={disp.enComment}
+              categoryFa={disp.faCategory}
+              categoryEn={disp.enCategory}
+              langMode={langMode}
+              onLangModeChange={handleLangModeChange}
+              isCompleted={completedSet.has(activeKey)}
+              onToggleCompleted={() => toggleCompleted(activeKey)}
+              onMarkCompleted={() => markCompletedOnce(activeKey)}
+              isSaved={savedSet.has(activeKey)}
+              onToggleSaved={() => toggleSaved(activeKey)}
+              onBackToChapter={() => openChapter(selectedChapterId)}
+              onOpenChapters={openChaptersOverview}
+              hasPrevModule={hasPrev}
+              hasNextModule={hasNext}
+              initialScene={playerInitialScene}
+              initialPracticeTab={playerInitialPracticeTab}
+              theme={theme}
+              facultyTitleFa={playerOwnerFac?.titleFa}
+              facultyTitleEn={playerOwnerFac?.titleEn}
+              onOpenFaculty={
+                playerOwnerFac ? () => openFaculties(playerOwnerFac.id) : undefined
               }
-            >
-              <NativeModulePlayer
-                chapterTitleFa={chDisp.faShort}
-                chapterTitleEn={chDisp.enShort}
-                modKey={activeKey}
-                titleFa={disp.faTitle}
-                titleEn={disp.enTitle}
-                commentFa={disp.faComment}
-                commentEn={disp.enComment}
-                categoryFa={disp.faCategory}
-                categoryEn={disp.enCategory}
-                langMode={langMode}
-                onLangModeChange={handleLangModeChange}
-                isCompleted={completedSet.has(activeKey)}
-                onToggleCompleted={() => toggleCompleted(activeKey)}
-                onMarkCompleted={() => markCompletedOnce(activeKey)}
-                isSaved={savedSet.has(activeKey)}
-                onToggleSaved={() => toggleSaved(activeKey)}
-                onBackToChapter={() => openChapter(selectedChapterId)}
-                onOpenChapters={openChaptersOverview}
-                hasPrevModule={hasPrev}
-                hasNextModule={hasNext}
-                initialScene={playerInitialScene}
-                initialPracticeTab={playerInitialPracticeTab}
-                theme={theme}
-                facultyTitleFa={playerOwnerFac?.titleFa}
-                facultyTitleEn={playerOwnerFac?.titleEn}
-                onOpenFaculty={
-                  playerOwnerFac ? () => openFaculties(playerOwnerFac.id) : undefined
+              moduleIndex={currentIdx}
+              totalModulesInChapter={currentChapter.movies.length}
+              onNextChapter={
+                nextChapter
+                  ? () => openChapter(nextChapter.id)
+                  : () => openFaculties(playerOwnerFacId)
+              }
+              nextChapterLabel={
+                nextChapter
+                  ? uiLang === 'fa'
+                    ? `اتمام و فصل بعدی: ${fullCatalog.getChapterDisplay(nextChapter, langMode).faShort}`
+                    : `Next Chapter: ${fullCatalog.getChapterDisplay(nextChapter, langMode).enShort}`
+                  : uiLang === 'fa'
+                    ? 'پایان فصل و بازگشت به دانشکده'
+                    : 'Finish & Return to Faculty'
+              }
+              onSelectAdjacentModule={(delta) => {
+                const targetIdx = currentIdx + delta;
+                const targetMovie = currentChapter.movies[targetIdx];
+                if (targetMovie) {
+                  openMoviePlayer(selectedChapterId, targetMovie, targetIdx);
                 }
-                moduleIndex={currentIdx}
-                totalModulesInChapter={currentChapter.movies.length}
-                onNextChapter={
-                  nextChapter
-                    ? () => openChapter(nextChapter.id)
-                    : () => openFaculties(playerOwnerFacId)
-                }
-                nextChapterLabel={
-                  nextChapter
-                    ? uiLang === 'fa'
-                      ? `اتمام و فصل بعدی: ${getChapterDisplay(nextChapter, langMode).faShort}`
-                      : `Next Chapter: ${getChapterDisplay(nextChapter, langMode).enShort}`
-                    : uiLang === 'fa'
-                      ? 'پایان فصل و بازگشت به دانشکده'
-                      : 'Finish & Return to Faculty'
-                }
-                onSelectAdjacentModule={(delta) => {
-                  const targetIdx = currentIdx + delta;
-                  const targetMovie = currentChapter.movies[targetIdx];
-                  if (targetMovie) {
-                    openMoviePlayer(selectedChapterId, targetMovie, targetIdx);
-                  }
-                }}
-              />
-            </Suspense>
-          </ErrorBoundary>
-        </FormulaIntelligenceProvider>
-      </MotionConfig>
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </FormulaIntelligenceProvider>
     );
   }
 
   // MAIN BILINGUAL UNIVERSITY SHELL
   return (
-    <MotionConfig reducedMotion="user">
-      <AcademicReaderProvider siteLangMode={langMode}>
-        <FormulaIntelligenceProvider
-          langMode={langMode}
-          activeView={activeView}
-          activeFacultyId={
-            activeView === 'chapter'
-              ? getOwnerFacultyForChapter(selectedChapterId)
-              : activeView === 'faculties'
-                ? (selectedFacultyId ?? undefined)
-                : undefined
-          }
-          activeLessonId={
-            activeView === 'chapter'
-              ? selectedChapterId
-              : activeView === 'faculties'
-                ? (selectedLessonId ?? undefined)
-                : undefined
-          }
+    <AcademicReaderProvider siteLangMode={langMode}>
+      <FormulaIntelligenceProvider
+        langMode={langMode}
+        activeView={activeView}
+        activeFacultyId={
+          activeView === 'chapter'
+            ? ownerFacultyId
+            : activeView === 'faculties'
+              ? (selectedFacultyId ?? undefined)
+              : undefined
+        }
+        activeLessonId={
+          activeView === 'chapter'
+            ? selectedChapterId
+            : activeView === 'faculties'
+              ? (selectedLessonId ?? undefined)
+              : undefined
+        }
+      >
+        <ReaderRouteGuard activeView={activeView} />
+        <AcademicReaderToolbarGate />
+        <div
+          data-reader-shell="true"
+          className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200"
         >
-          <ReaderRouteGuard activeView={activeView} />
-          <AcademicReaderToolbar />
-          <div
-            data-reader-shell="true"
-            className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200"
-          >
             <AppHeader
               activeView={activeView}
               langMode={langMode}
@@ -1001,12 +1104,7 @@ export default function App() {
                 <ErrorBoundary langMode={langMode} onReset={openHome}>
                   <Suspense fallback={viewLoadingFallback}>
                     {activeView === 'home' && (
-                      <motion.div
-                        key="home"
-                        initial={false}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.16 }}
-                      >
+                      <div key="home">
                         <UniversityHomeView
                           langMode={langMode}
                           theme={theme}
@@ -1024,58 +1122,58 @@ export default function App() {
                           onOpenAssignments={openAssignments}
                           onOpenAdvanced={openAdvanced}
                         />
-                      </motion.div>
+                      </div>
                     )}
 
-                    {activeView === 'chapters' && (
-                      <ChaptersDirectoryView
-                        chapters={data.chapters}
-                        langMode={langMode}
-                        uiLang={uiLang}
-                        getChapterProgress={getChapterProgress}
-                        onOpenHome={openHome}
-                        onOpenFaculties={openFaculties}
-                        onOpenIntro={openIntro}
-                        onOpenChapter={openChapter}
-                      />
-                    )}
+                    {activeView === 'chapters' &&
+                      (fullCatalog ? (
+                        <ChaptersDirectoryView
+                          chapters={fullCatalog.chapters}
+                          langMode={langMode}
+                          uiLang={uiLang}
+                          getChapterProgress={getChapterProgress}
+                          onOpenHome={openHome}
+                          onOpenFaculties={openFaculties}
+                          onOpenIntro={openIntro}
+                          onOpenChapter={openChapter}
+                        />
+                      ) : (
+                        viewLoadingFallback
+                      ))}
 
-                    {activeView === 'chapter' && (
-                      <ChapterStudioView
-                        chapters={data.chapters}
-                        currentChapter={currentChapter}
-                        prevChapter={prevChapter}
-                        nextChapter={nextChapter}
-                        ownerFaculty={ownerFaculty}
-                        ownerFacultyNodes={ownerFacultyNodes}
-                        langMode={langMode}
-                        uiLang={uiLang}
-                        isRtl={isRtl}
-                        completedIds={completedIds}
-                        completedLessonIds={completedLessonIds}
-                        completedSet={completedSet}
-                        savedSet={savedSet}
-                        chapterModuleKeysMap={chapterModuleKeysMap}
-                        getChapterProgress={getChapterProgress}
-                        onOpenHome={openHome}
-                        onOpenIntro={openIntro}
-                        onOpenChapter={openChapter}
-                        onOpenFaculties={openFaculties}
-                        onOpenAdvancedTo={openAdvancedTo}
-                        onOpenMoviePlayer={openMoviePlayer}
-                        onToggleCompleted={toggleCompleted}
-                        onToggleSaved={toggleSaved}
-                      />
-                    )}
+                    {activeView === 'chapter' &&
+                      (fullCatalog && currentChapter && ownerFaculty ? (
+                        <ChapterStudioView
+                          chapters={fullCatalog.chapters}
+                          currentChapter={currentChapter}
+                          prevChapter={prevChapter}
+                          nextChapter={nextChapter}
+                          ownerFaculty={ownerFaculty}
+                          ownerFacultyNodes={ownerFacultyNodes}
+                          langMode={langMode}
+                          uiLang={uiLang}
+                          isRtl={isRtl}
+                          completedIds={completedIds}
+                          completedLessonIds={completedLessonIds}
+                          completedSet={completedSet}
+                          savedSet={savedSet}
+                          chapterModuleKeysMap={chapterModuleKeysMap}
+                          getChapterProgress={getChapterProgress}
+                          onOpenHome={openHome}
+                          onOpenIntro={openIntro}
+                          onOpenChapter={openChapter}
+                          onOpenFaculties={openFaculties}
+                          onOpenAdvancedTo={openAdvancedTo}
+                          onOpenMoviePlayer={openMoviePlayer}
+                          onToggleCompleted={toggleCompleted}
+                          onToggleSaved={toggleSaved}
+                        />
+                      ) : (
+                        viewLoadingFallback
+                      ))}
 
                     {activeView === 'intro' && (
-                      <motion.div
-                        key="intro"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                      >
+                      <div key="intro" className="uni-view-enter">
                         <MechanicsIntroView
                           langMode={langMode}
                           onOpenChapter={openChapter}
@@ -1083,18 +1181,11 @@ export default function App() {
                           onOpenFaculty1={() => openFaculties('fac01')}
                           onBackHome={openHome}
                         />
-                      </motion.div>
+                      </div>
                     )}
 
                     {activeView === 'appendices' && (
-                      <motion.div
-                        key="appendices"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                        className="space-y-5"
-                      >
+                      <div key="appendices" className="uni-view-enter space-y-5">
                         <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
                           <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
                             <button
@@ -1124,33 +1215,24 @@ export default function App() {
                           langMode={langMode}
                           initialTab={appendixInitialTab}
                         />
-                      </motion.div>
+                      </div>
                     )}
 
                     {activeView === 'civil_intro' && (
-                      <motion.div
-                        key="civil-intro"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                      >
+                      <div key="civil-intro" className="uni-view-enter">
                         <CivilIntroView
                           langMode={langMode}
                           onBackHome={openHome}
                           onOpenFaculty={(facId) => openFaculties(facId)}
                           onOpenMechanicsIntro={openIntro}
                         />
-                      </motion.div>
+                      </div>
                     )}
 
                     {activeView === 'faculties' && (
-                      <motion.div
+                      <div
                         key={`faculties-${selectedFacultyId || 'all'}-${selectedLessonId || 'list'}`}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
+                        className="uni-view-enter"
                       >
                         <FacultiesPortalView
                           langMode={langMode}
@@ -1167,17 +1249,11 @@ export default function App() {
                           onOpenAdvancedTopic={openAdvancedTo}
                           onOpenHome={openHome}
                         />
-                      </motion.div>
+                      </div>
                     )}
 
                     {activeView === 'calculators' && (
-                      <motion.div
-                        key="calculators"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                      >
+                      <div key="calculators" className="uni-view-enter">
                         <EngineeringCalculatorsView
                           key={`calc-${calcInitialId}-${staticsInitialMode || 'default'}-${structuralInitialMode || 'default'}-${geotechInitialMode || 'default'}-${highwayInitialMode || 'default'}-${concreteInitialMode || 'default'}-${steelInitialMode || 'default'}-${seismicInitialMode || 'default'}-${waterInitialMode || 'default'}-${surveyingInitialMode || 'default'}-${constructionInitialMode || 'default'}-${specialInitialMode || 'default'}`}
                           langMode={langMode}
@@ -1194,24 +1270,18 @@ export default function App() {
                           initialConstructionMode={constructionInitialMode}
                           initialSpecialMode={specialInitialMode}
                         />
-                      </motion.div>
+                      </div>
                     )}
 
                     {activeView === 'advanced' && (
-                      <motion.div
-                        key="advanced"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                      >
+                      <div key="advanced" className="uni-view-enter">
                         <AdvancedTopicsView
                           key={`adv-${advancedInitialTopicId}`}
                           langMode={langMode}
                           theme={theme}
                           initialTopicId={advancedInitialTopicId}
                         />
-                      </motion.div>
+                      </div>
                     )}
 
                     {activeView === 'animations' && (
@@ -1228,44 +1298,44 @@ export default function App() {
                       />
                     )}
 
-                    {activeView === 'assignments' && (
-                      <motion.div
-                        key="assignments"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                      >
-                        <NativeAssignmentsView
-                          chapters={data.chapters}
-                          langMode={langMode}
-                          theme={theme}
-                          completedIds={completedIds}
-                          activeTab={activeAssignmentTab}
-                          onChangeTab={setActiveAssignmentTab}
-                          onOpenModule={(chId, movie, idx, scene) =>
-                            openMoviePlayer(chId, movie, idx, scene)
-                          }
-                          onOpenChapter={(chId) => openChapter(chId)}
-                          onBackHome={openHome}
-                        />
-                      </motion.div>
-                    )}
+                    {activeView === 'assignments' &&
+                      (fullCatalog ? (
+                        <div key="assignments" className="uni-view-enter">
+                          <NativeAssignmentsView
+                            chapters={fullCatalog.chapters}
+                            langMode={langMode}
+                            theme={theme}
+                            completedIds={completedIds}
+                            activeTab={activeAssignmentTab}
+                            onChangeTab={setActiveAssignmentTab}
+                            onOpenModule={(chId, movie, idx, scene) =>
+                              openMoviePlayer(chId, movie, idx, scene)
+                            }
+                            onOpenChapter={(chId) => openChapter(chId)}
+                            onBackHome={openHome}
+                          />
+                        </div>
+                      ) : (
+                        viewLoadingFallback
+                      ))}
 
-                    {activeView === 'saved' && (
-                      <SavedLibraryView
-                        langMode={langMode}
-                        uiLang={uiLang}
-                        savedModules={savedModules}
-                        importFeedback={importFeedback}
-                        onOpenHome={openHome}
-                        onOpenChaptersOverview={openChaptersOverview}
-                        onExportProgress={handleExportProgress}
-                        onImportProgressFile={handleImportProgressFile}
-                        onOpenMoviePlayer={openMoviePlayer}
-                        onRemoveSaved={(key) => toggleSaved(key)}
-                      />
-                    )}
+                    {activeView === 'saved' &&
+                      (fullCatalog ? (
+                        <SavedLibraryView
+                          langMode={langMode}
+                          uiLang={uiLang}
+                          savedModules={savedModules}
+                          importFeedback={importFeedback}
+                          onOpenHome={openHome}
+                          onOpenChaptersOverview={openChaptersOverview}
+                          onExportProgress={handleExportProgress}
+                          onImportProgressFile={handleImportProgressFile}
+                          onOpenMoviePlayer={openMoviePlayer}
+                          onRemoveSaved={(key) => toggleSaved(key)}
+                        />
+                      ) : (
+                        viewLoadingFallback
+                      ))}
                   </Suspense>
                 </ErrorBoundary>
               </main>
@@ -1323,25 +1393,22 @@ export default function App() {
               onOpenSaved={openSaved}
             />
 
-            <AnimatePresence>
-              {isSearchOpen && (
-                <Suspense fallback={null}>
-                  <GlobalSearchModal
-                    langMode={langMode}
-                    chapters={data.chapters}
-                    onClose={() => setIsSearchOpen(false)}
-                    onSelectFaculty={openFaculties}
-                    onSelectCalculator={(calcId) => openCalculatorsTo(calcId)}
-                    onOpenMoviePlayer={openMoviePlayer}
-                  />
-                </Suspense>
-              )}
-            </AnimatePresence>
+            {isSearchOpen && fullCatalog && (
+              <Suspense fallback={null}>
+                <GlobalSearchModal
+                  langMode={langMode}
+                  chapters={fullCatalog.chapters}
+                  onClose={() => setIsSearchOpen(false)}
+                  onSelectFaculty={openFaculties}
+                  onSelectCalculator={(calcId) => openCalculatorsTo(calcId)}
+                  onOpenMoviePlayer={openMoviePlayer}
+                />
+              </Suspense>
+            )}
 
             <UniversityGlassToaster uiLang={uiLang} />
           </div>
-        </FormulaIntelligenceProvider>
-      </AcademicReaderProvider>
-    </MotionConfig>
+      </FormulaIntelligenceProvider>
+    </AcademicReaderProvider>
   );
 }

@@ -69,6 +69,51 @@ test('SEO & AI Crawler Guard: public/robots.txt and public/llms.txt exist and al
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.match(robots, /User-agent:\s*\*/);
   assert.match(robots, /Allow:\s*\//);
+  assert.match(robots, /Agentmap:\s*\/\.well-known\/ard\.json/);
+  assert.match(llms, /^#\s+.+/m, 'public/llms.txt must start with an H1 heading');
+  assert.match(llms, /^>\s+.+/m, 'public/llms.txt must contain a blockquote summary');
+  assert.match(llms, /\[[^\]]+\]\([^)]+\)/, 'public/llms.txt must include valid Markdown links');
   assert.match(llms, /Daneshkade Omran/);
   assert.match(llms, /CE-801/);
+});
+
+test('Agentic Browsing Guard: public/.well-known/ard.json and public/openapi.json are valid manifests', () => {
+  const ardPath = path.join(ROOT, 'public/.well-known/ard.json');
+  const openApiPath = path.join(ROOT, 'public/openapi.json');
+  assert.equal(fs.existsSync(ardPath), true, 'public/.well-known/ard.json must exist');
+  assert.equal(fs.existsSync(openApiPath), true, 'public/openapi.json must exist');
+
+  const ard = JSON.parse(fs.readFileSync(ardPath, 'utf8')) as {
+    specVersion?: string;
+    host?: { displayName?: string; identifier?: string };
+    entries?: Array<{
+      identifier?: string;
+      displayName?: string;
+      type?: string;
+      url?: string;
+      data?: unknown;
+      representativeQueries?: string[];
+    }>;
+  };
+  assert.ok(typeof ard.specVersion === 'string' && ard.specVersion.length > 0);
+  assert.ok(Array.isArray(ard.entries) && ard.entries.length >= 1);
+  for (const entry of ard.entries) {
+    assert.match(entry.identifier || '', /^urn:air:[a-z0-9.-]+:[a-z0-9._-]+:[a-z0-9._-]+$/);
+    assert.ok(typeof entry.displayName === 'string' && entry.displayName.length > 0);
+    assert.match(entry.type || '', /^[a-z]+\/[a-z0-9.+-]+$/i);
+    assert.ok(Boolean(entry.url) !== Boolean(entry.data), 'ARD entry must define exclusively url or data');
+    assert.ok(
+      Array.isArray(entry.representativeQueries) &&
+        entry.representativeQueries.length >= 2 &&
+        entry.representativeQueries.length <= 5,
+      'ARD entry should include 2-5 representativeQueries'
+    );
+  }
+
+  const openapi = JSON.parse(fs.readFileSync(openApiPath, 'utf8')) as {
+    openapi?: string;
+    paths?: Record<string, unknown>;
+  };
+  assert.match(openapi.openapi || '', /^3\.1\./);
+  assert.ok(openapi.paths && '/api/chapters' in openapi.paths && '/healthz' in openapi.paths && '/readyz' in openapi.paths);
 });

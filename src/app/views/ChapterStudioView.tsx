@@ -1,5 +1,4 @@
 import React, { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   Activity,
   Bookmark,
@@ -173,13 +172,9 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
   }, [currentChapter, categoryFilter, deferredChapterSearch, langMode]);
 
   return (
-    <motion.div
+    <div
       key={`chapter-${currentChapter.id}`}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.16 }}
-      className="flex flex-col lg:flex-row gap-6 items-start"
+      className="uni-view-enter flex flex-col lg:flex-row gap-6 items-start"
     >
       <FacultySidebarNav
         langMode={langMode}
@@ -867,6 +862,6 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
           )}
         </nav>
       </div>
-    </motion.div>
+    </div>
   );
 };

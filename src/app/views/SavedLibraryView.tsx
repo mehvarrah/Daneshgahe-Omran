@@ -1,5 +1,4 @@
 import React, { Suspense, useRef } from 'react';
-import { motion } from 'motion/react';
 import { Compass, Download, Upload } from 'lucide-react';
 import type { Chapter, LangMode, Movie } from '../../contracts/app';
 import { getModuleSpec } from '../../data/module_specs';
@@ -43,14 +42,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
   const t = (fa: string, en: string) => formatBilingual(langMode, fa, en);
 
   return (
-    <motion.div
-      key="saved"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.16 }}
-      className="space-y-6"
-    >
+    <div key="saved" className="uni-view-enter space-y-6">
       <div className="uni-panel p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
@@ -187,6 +179,6 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
           })}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 };

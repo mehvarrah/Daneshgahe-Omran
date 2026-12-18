@@ -1,5 +1,4 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import { BookOpen, Search, X } from 'lucide-react';
 import type { Chapter, LangMode } from '../../contracts/app';
 import { CHAPTERS_RICH } from '../../data/chapters_rich';
@@ -54,14 +53,7 @@ export const ChaptersDirectoryView: React.FC<ChaptersDirectoryViewProps> = ({
   }, [deferredSearch, chapters]);
 
   return (
-    <motion.div
-      key="chapters-overview"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.16 }}
-      className="space-y-6"
-    >
+    <div key="chapters-overview" className="uni-view-enter space-y-6">
       <div className="uni-panel p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
@@ -241,6 +233,6 @@ export const ChaptersDirectoryView: React.FC<ChaptersDirectoryViewProps> = ({
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 };

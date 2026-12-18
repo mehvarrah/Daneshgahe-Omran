@@ -6,7 +6,6 @@
  * Save-Data and slow cellular connections (`slow-2g` / `2g`).
  */
 
-import { loadFacultyLessons } from './faculty_lessons_loader';
 
 export interface NetworkConnectionLike {
   saveData?: boolean;
@@ -65,7 +64,11 @@ export function prefetchFacultyRoute(
 ): void {
   prefetchOnce('view:faculties', portalLoader, connection);
   if (facultyId) {
-    prefetchOnce(`faculty-data:${facultyId}`, () => loadFacultyLessons(facultyId), connection);
+    prefetchOnce(
+      `faculty-data:${facultyId}`,
+      () => import('./faculty_lessons_loader').then((m) => m.loadFacultyLessons(facultyId)),
+      connection
+    );
   }
 }
 

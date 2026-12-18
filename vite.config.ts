@@ -20,9 +20,25 @@ function katexFontOptimizerPlugin(): Plugin {
   };
 }
 
-export default defineConfig(() => {
+function nonBlockingCssPlugin(): Plugin {
   return {
-    plugins: [katexFontOptimizerPlugin(), react(), tailwindcss()],
+    name: 'non-blocking-css',
+    apply: 'build',
+    enforce: 'post',
+    transformIndexHtml(html) {
+      return html.replace(
+        /<link\s+rel="stylesheet"\s+([^>]*href="\/assets\/[^"]+\.css"[^>]*)>/g,
+        (_full, attrs: string) =>
+          `<link id="app-main-css" rel="preload" as="style" ${attrs} onload="this.onload=null;this.rel='stylesheet';window.__OMRAN_CSS_READY__=true;" /><noscript><link rel="stylesheet" ${attrs} /></noscript>`
+      );
+    },
+  };
+}
+
+export default defineConfig(({ command }) => {
+  return {
+    define: command === 'build' ? { 'process.env.NODE_ENV': JSON.stringify('production') } : undefined,
+    plugins: [katexFontOptimizerPlugin(), nonBlockingCssPlugin(), react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, 'src'),
@@ -33,9 +49,15 @@ export default defineConfig(() => {
       rolldownOptions: {
         output: {
           manualChunks(id) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
             if (id.includes('node_modules/three')) return 'vendor-three';
             if (id.includes('node_modules/katex')) return 'vendor-katex';
-            if (id.includes('node_modules/motion')) return 'vendor-motion';
             if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
             if (
               /[\\/]src[\\/]components[\\/]liquid-glass[\\/](engine|dom-snapshot|glass-sweep|glass-wave-renderer|glass-wave-model|glass-gather)\.ts$/.test(id)

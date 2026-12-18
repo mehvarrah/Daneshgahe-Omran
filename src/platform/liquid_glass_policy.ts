@@ -140,41 +140,90 @@ export function subscribeDocumentDarkMode(listener: DarkModeListener): () => voi
 }
 
 /**
+ * Tracks whether the user has interacted with the page so WebGL2 Liquid Glass
+ * refraction never activates passively during initial page load / LCP / TBT
+ * measurement windows (eliminating passive forced reflows and eager WebGL chunk
+ * downloads on first paint).
+ */
+let hasUserInteractedForGlass = false;
+const interactionGlassListeners = new Set<() => void>();
+let interactionListenersAttached = false;
+
+function handleFirstGlassInteraction(): void {
+  if (hasUserInteractedForGlass) return;
+  hasUserInteractedForGlass = true;
+  if (typeof window !== 'undefined') {
+    for (const evt of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'] as const) {
+      window.removeEventListener(evt, handleFirstGlassInteraction, true);
+    }
+  }
+  const pending = Array.from(interactionGlassListeners);
+  interactionGlassListeners.clear();
+  for (const cb of pending) cb();
+}
+
+function subscribeFirstGlassInteraction(cb: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  if (hasUserInteractedForGlass) {
+    cb();
+    return () => {};
+  }
+  interactionGlassListeners.add(cb);
+  if (!interactionListenersAttached) {
+    interactionListenersAttached = true;
+    for (const evt of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'] as const) {
+      window.addEventListener(evt, handleFirstGlassInteraction, {
+        capture: true,
+        passive: true,
+      });
+    }
+  }
+  return () => {
+    interactionGlassListeners.delete(cb);
+  };
+}
+
+/**
  * Defers WebGL2 Liquid Glass chunk loading and DOM-snapshot refraction until
- * after initial paint / LCP settles so first load incurs zero forced reflows
- * and zero eager WebGL chunk downloads on the critical rendering path.
+ * after the first real user interaction and an idle frame so first load incurs
+ * zero forced reflows and zero eager WebGL chunk downloads on the critical path.
  */
 export function scheduleIdleWebGLGlassActivation(
   onActivate: () => void,
-  delayMs = 1200
+  delayMs = 150
 ): () => void {
   if (typeof window === 'undefined') return () => {};
   let cancelled = false;
   let idleId: number | null = null;
   let timerId: number | null = null;
 
-  const run = () => {
+  const scheduleIdle = () => {
     if (cancelled) return;
-    if ('requestIdleCallback' in window) {
-      idleId = (
-        window as unknown as {
-          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
-        }
-      ).requestIdleCallback(
-        () => {
-          if (!cancelled) onActivate();
-        },
-        { timeout: 1500 }
-      );
-    } else {
-      onActivate();
-    }
+    const run = () => {
+      if (cancelled) return;
+      if ('requestIdleCallback' in window) {
+        idleId = (
+          window as unknown as {
+            requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+          }
+        ).requestIdleCallback(
+          () => {
+            if (!cancelled) onActivate();
+          },
+          { timeout: 1500 }
+        );
+      } else {
+        onActivate();
+      }
+    };
+    timerId = window.setTimeout(run, delayMs);
   };
 
-  timerId = window.setTimeout(run, delayMs);
+  const unsubscribeInteraction = subscribeFirstGlassInteraction(scheduleIdle);
 
   return () => {
     cancelled = true;
+    unsubscribeInteraction();
     if (timerId !== null) window.clearTimeout(timerId);
     if (idleId !== null && 'cancelIdleCallback' in window) {
       (window as unknown as { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleId);

@@ -111,30 +111,53 @@
         margin: 0 auto;
       }
       #ssr-shell .ssr-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+        align-items: center;
+        gap: 22px;
+        padding: 24px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #eaf3fc 0%, #f2f7fd 55%, #e2eef9 100%);
+        border: 1px solid #cfe0f5;
+        box-shadow: 0 14px 36px rgba(15, 39, 59, 0.08);
+      }
+      #ssr-shell .ssr-hero-brand {
         display: flex;
         align-items: center;
-        gap: 18px;
-        padding: 24px;
-        border-radius: 18px;
-        background: #ffffff;
-        border: 1px solid #dbeafe;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        gap: 14px;
+        margin-bottom: 12px;
       }
-      #ssr-shell .ssr-hero img {
-        width: 68px;
-        height: 68px;
+      #ssr-shell .ssr-hero-brand img {
+        width: 52px;
+        height: 52px;
         border-radius: 14px;
         flex-shrink: 0;
+        object-fit: cover;
+      }
+      #ssr-shell .ssr-hero-media {
+        border-radius: 20px;
+        overflow: hidden;
+        aspect-ratio: 828 / 700;
+        background: #dce8f5;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 18px 40px -18px rgba(12, 33, 51, 0.24);
+      }
+      #ssr-shell .ssr-hero-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
       }
       #ssr-shell h1 {
-        margin: 0 0 6px;
-        font-size: 1.65rem;
-        color: #0f172a;
+        margin: 0 0 8px;
+        font-size: 1.6rem;
+        line-height: 1.35;
+        color: #0f273b;
       }
       #ssr-shell .ssr-sub {
         margin: 0;
-        color: #475569;
-        font-size: 0.96rem;
+        color: #284052;
+        font-size: 0.94rem;
       }
       #ssr-shell .ssr-nav {
         display: flex;
@@ -216,19 +239,23 @@
         font-weight: 700;
         cursor: pointer;
       }
+      @media (max-width: 900px) {
+        #ssr-shell .ssr-hero {
+          grid-template-columns: 1fr;
+          padding: 18px;
+          gap: 16px;
+        }
+        #ssr-shell .ssr-hero-media {
+          order: -1;
+        }
+      }
       @media (max-width: 640px) {
         #ssr-shell {
           padding: 18px 14px 40px;
         }
-        #ssr-shell .ssr-hero {
-          flex-direction: column;
-          align-items: flex-start;
-          padding: 18px;
-          gap: 12px;
-        }
         #ssr-shell h1 {
-          font-size: 1.18rem;
-          line-height: 1.5;
+          font-size: 1.24rem;
+          line-height: 1.42;
         }
         #ssr-shell .ssr-sub {
           font-size: 0.88rem;
@@ -247,17 +274,35 @@
             <button type="button" id="ssr-retry-btn">تلاش مجدد</button>
           </div>
           <header class="ssr-hero">
-            <img
-              src="/images/university_crest.webp"
-              alt="نشان دانشگاه عمران — Daneshkade Omran Civil Engineering Digital University Crest"
-              width="68"
-              height="68"
-            />
             <div>
+              <div class="ssr-hero-brand">
+                <img
+                  src="/images/university_crest.webp"
+                  alt="نشان دانشگاه عمران — Daneshkade Omran Civil Engineering Digital University Crest"
+                  width="52"
+                  height="52"
+                />
+                <div style="font-size:0.82rem;font-weight:700;color:#0066d6;">
+                  دانشگاه دیجیتال مهندسی عمران · ۱۳ دانشکده تخصصی
+                </div>
+              </div>
               <h1>دانشگاه عمران · Daneshkade Omran — دانشگاه دیجیتال مهندسی عمران</h1>
               <p class="ssr-sub">
                 پلتفرم جامع و سه‌زبانه (فارسی، دوزبانه و انگلیسی) آموزش مهندسی عمران شامل ۱۳ دانشکده تخصصی، ۱۶۴ ماژول تعاملی مقاومت مصالح، ۲۸ حل‌کننده و آزمایشگاه محاسباتی، استودیو سه‌بعدی Three.js و هوش فرمولی تعاملی.
               </p>
+            </div>
+            <div class="ssr-hero-media">
+              <picture>
+                <source srcset="/images/hero_bridge_day.avif" type="image/avif" />
+                <img
+                  src="/images/civil_campus_panorama.webp"
+                  alt="نمای پانورامای پل کابلی و برج میلاد در کنار رشته‌کوه البرز — پردیس دیجیتال مهندسی عمران"
+                  width="828"
+                  height="700"
+                  fetchpriority="high"
+                  decoding="sync"
+                />
+              </picture>
             </div>
           </header>
 
