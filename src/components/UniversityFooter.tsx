@@ -153,7 +153,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
         >
           <span
             dir="ltr"
-            className="w-[54px] shrink-0 text-left rtl:text-right font-mono-tabular text-[11px] font-semibold tracking-tight text-[#647783] group-hover:text-[#0066D6] dark:text-[#7E94A3] dark:group-hover:text-[#7CC4FF] transition-colors duration-150"
+            className="w-[54px] shrink-0 text-left rtl:text-right font-mono-tabular text-[11px] font-semibold tracking-tight text-[#4A6070] group-hover:text-[#0058BC] dark:text-[#9AB1C2] dark:group-hover:text-[#7CC4FF] transition-colors duration-150"
           >
             {fac.code}
           </span>
@@ -358,7 +358,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
               <button
                 type="button"
                 onClick={() => onOpenFaculties(null)}
-                className="group w-full min-h-[38px] sm:min-h-[30px] flex items-center justify-start gap-2.5 py-1 text-[13px] leading-snug text-start text-[#0066D6] hover:text-[#004FA8] dark:text-[#7CC4FF] dark:hover:text-[#A8D8FF] transition-colors duration-150 cursor-pointer"
+                className="group w-full min-h-[38px] sm:min-h-[30px] flex items-center justify-start gap-2.5 py-1 text-[13px] leading-snug text-start text-[#0058BC] hover:text-[#004494] dark:text-[#7CC4FF] dark:hover:text-[#A8D8FF] transition-colors duration-150 cursor-pointer"
               >
                 <span
                   dir="ltr"
@@ -536,7 +536,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
             <a
               href="mailto:morteza.abdi@gmail.com"
               dir="ltr"
-              className="font-mono-tabular text-[#0066D6] dark:text-[#7CC4FF] font-semibold hover:underline"
+              className="font-mono-tabular text-[#0058BC] dark:text-[#7CC4FF] font-semibold hover:underline"
             >
               morteza.abdi@gmail.com
             </a>
@@ -572,7 +572,7 @@ const FooterColumn: React.FC<{
         <span className="text-xs font-bold tracking-wide text-[#173B59] dark:text-[#7CC4FF]">
           {title}
         </span>
-        <span className="inline-flex items-center gap-2 text-[11px] font-medium text-[#647783] dark:text-[#8BA0AE]">
+        <span className="inline-flex items-center gap-2 text-[11px] font-medium text-[#4A6070] dark:text-[#9AB1C2]">
           <span>{countLabel}</span>
           <ChevronDown
             className={`w-4 h-4 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}

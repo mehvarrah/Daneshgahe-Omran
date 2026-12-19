@@ -511,7 +511,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             en="Labs and learning resources"
             className="text-xs font-medium text-[#52697A] dark:text-[#9AB1C2]"
           />
-          <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
+          <p className="text-xs sm:text-sm text-[#4A6070] dark:text-[#94A8B6]">
             {pickLangText(
               langMode,
               'برای پروژهٔ بعدی خود یک ابزار انتخاب کنید یا با حل تمرین، آموخته‌هایتان را بسنجید.',
@@ -553,8 +553,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             </span>
 
             <UniversityGlassPlate className="relative z-10 rounded-[22px] p-4 sm:p-5 space-y-2 max-w-lg text-[#0F273B] dark:text-white pointer-events-none">
-              <div className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-[#0066D6] dark:text-[#007AFF] shrink-0" />
+              <div className="text-xs font-semibold text-[#0058BC] dark:text-[#7CC4FF] flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-[#0058BC] dark:text-[#007AFF] shrink-0" />
                 <span className="font-mono-tabular">
                   {uiLang === 'fa'
                     ? `${HOME_CALCULATORS_COUNT} ماشین‌حساب SI · قاب FEM · استودیو چوپرا`
@@ -571,7 +571,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   'Run 2D frame FEM, concrete & steel member checks, soil consolidation, seismic spectra, and open-channel flow.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#0066D6] dark:text-[#7CC4FF] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#0058BC] dark:text-[#7CC4FF] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'ورود به آزمایشگاه‌ها' : 'Open Engineering Labs'}</span>
                 {isRtl ? (
                   <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />
@@ -619,8 +619,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             </span>
 
             <UniversityGlassPlate className="relative z-10 rounded-[22px] p-4 sm:p-5 space-y-2 text-[#0F273B] dark:text-white pointer-events-none">
-              <div className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-[#0066D6] dark:text-[#007AFF] shrink-0" />
+              <div className="text-xs font-semibold text-[#0058BC] dark:text-[#7CC4FF] flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-[#0058BC] dark:text-[#007AFF] shrink-0" />
                 <span>{uiLang === 'fa' ? 'شبیه‌ساز تعاملی ۳بعدی' : 'Interactive 3D WebGL Studio'}</span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-[#0F273B] dark:text-white leading-snug">
@@ -633,7 +633,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   'Explore steel necking, cantilever shear cracks, Euler column buckling, and 3D stress prisms.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#0066D6] dark:text-[#7CC4FF] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#0058BC] dark:text-[#7CC4FF] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'اجرای استودیو ۳بعدی' : 'Launch 3D Studio'}</span>
                 {isRtl ? (
                   <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />

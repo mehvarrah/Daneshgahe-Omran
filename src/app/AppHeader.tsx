@@ -89,7 +89,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <button
           type="button"
           onClick={onOpenHome}
-          aria-label={langMode === 'en' ? 'Civil Engineering University Home' : 'صفحه اصلی دانشگاه عمران'}
+          aria-label={langMode === 'en' ? 'Civil Eng. University Home' : 'صفحه اصلی دانشگاه عمران'}
           className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
         >
           <img
@@ -270,7 +270,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             material="clear"
             cssOnly
             onClick={() => onLangModeChange(nextLangMode(langMode))}
-            aria-label={uiLang === 'fa' ? 'تغییر زبان نمایش' : 'Cycle display language'}
+            aria-label={
+              uiLang === 'fa'
+                ? `${getLangModeMeta(langMode).shortCode} — تغییر زبان نمایش`
+                : `${getLangModeMeta(langMode).shortCode} — Cycle display language`
+            }
             title={
               uiLang === 'fa'
                 ? getLangModeMeta(langMode).descriptionFa

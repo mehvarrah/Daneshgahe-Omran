@@ -83,7 +83,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
             onClick={onOpenHome}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'home' && !isOpen
-                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -99,7 +99,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
                 activeView === 'chapter' ||
                 activeView === 'chapters') &&
               !isOpen
-                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -112,7 +112,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
             onClick={onOpenCalculators}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'calculators' && !isOpen
-                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -135,7 +135,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
                 'advanced',
                 'saved',
               ].includes(activeView)
-                ? 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -169,7 +169,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs font-medium text-[#647783] dark:text-[#94A8B6]">
+                <div className="text-xs font-medium text-[#4A6070] dark:text-[#94A8B6]">
                   {uiLang === 'fa' ? 'زبان نمایش محتوا' : 'Display Language'}
                 </div>
                 <UniversityGlassTabs<LangMode>
@@ -186,7 +186,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
                 />
               </div>
 
-              <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-4 py-3 flex items-center justify-between text-xs text-[#647783] dark:text-[#94A8B6]">
+              <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-4 py-3 flex items-center justify-between text-xs text-[#4A6070] dark:text-[#94A8B6]">
                 <span>{uiLang === 'fa' ? 'پیشرفت مطالعه شما' : 'Your Study Progress'}</span>
                 <span className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#64B5FF]">
                   {completedLessonsCount} {uiLang === 'fa' ? 'درس' : 'lessons'} ·{' '}

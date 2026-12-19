@@ -368,7 +368,7 @@ export const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
               <span aria-hidden="true" className="text-[#647783]">
                 ·
               </span>
-              <span className="font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
+              <span className="font-mono-tabular text-[#4A6070] dark:text-[#94A8B6]" dir="ltr">
                 {obsData.facCode}
               </span>
             </div>
@@ -666,7 +666,7 @@ export const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
                   accentColor="#007AFF"
                   size="sm"
                 />
-                <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
+                <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#4A6070] dark:text-[#94A8B6]" dir="ltr">
                   <span>0.45×</span>
                   <span>1.20×</span>
                   <span>1.95×</span>
@@ -674,7 +674,7 @@ export const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-[#647783] dark:text-[#94A8B6]">
+                <div className="text-[11px] font-semibold text-[#4A6070] dark:text-[#94A8B6]">
                   {uiLang === 'fa' ? 'معادله حاکم بر مدل:' : 'Governing Engineering Equation:'}
                 </div>
                 <div
