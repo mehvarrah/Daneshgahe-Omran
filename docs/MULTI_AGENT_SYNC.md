@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — University UI/UX phase 6 (lesson practice and feedback)
+- Extracted `LessonPractice.tsx` from the standard practice and beginner readiness sections in `UniversityLessonView.tsx`. Written work and quizzes use separate question sets. Students can compare a draft with the worked solution, self-assess and revisit questions. The academic reader keeps all questions together. Drafts and attempts last only for the open lesson. No changes to lesson completion, storage, labs or routes.
+- `src/lib/lesson_practice.ts` controls checking, retry and solution visibility. Incorrect choices allow a retry before revealing the key. `RichMathText` in `TextbookMath.tsx` can render noninteractive equations in radio labels. Existing question data and dedicated studios are unchanged.
+- Checked both languages across 284 catalog entries (736 written questions, 224 quiz items and 184 readiness checks). Lint, 409 unit tests including three new practice tests, 841 SSR checks and production build passed. Chromium covered 320/390/1260 px, en/fa/bi, keyboard choices, wrong/correct answers, retry, draft retention and reset across lessons. Existing Chopra image URL and large chunk warnings remain. Platform audit queue unchanged.
+
 ### 2026-12-19 — Codex, Lane B — Mobile faculty readability before UI/UX phase 6
 - Added a compact mobile directory with a card view option. The faculty overview opens on six searchable curriculum items per page with access to the full syllabus. `MobileSyllabus.tsx` uses existing lesson, chapter, advanced topic and English studio targets. The studio control is present only for faculties with a hub. Steel and English shortcuts reveal the appropriate hub.
 - `MobileStudyNav.tsx` and `mobile-study.css` provide sticky section buttons, expandable reference material and larger type below 64rem. The course drawer wraps long titles. Lesson panes preserve local input while switching. Desktop and reader mode keep continuous content. No changes to routes, persistence, quizzes or 3D scenes. Phase 6 and the platform audit queue remain pending.

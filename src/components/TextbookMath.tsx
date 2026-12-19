@@ -485,7 +485,7 @@ function compileRichMathText(src: string): CompiledRichSegment[] {
   return compiled;
 }
 
-function renderCompiledParts(parts: MathPart[], keyPrefix: string): React.ReactNode[] {
+function renderCompiledParts(parts: MathPart[], keyPrefix: string, disableInteractive: boolean): React.ReactNode[] {
   return parts.map((p, k) =>
     p.kind === 'plain' ? (
       <React.Fragment key={`${keyPrefix}-t-${k}`}>{p.val}</React.Fragment>
@@ -493,24 +493,20 @@ function renderCompiledParts(parts: MathPart[], keyPrefix: string): React.ReactN
       <span
         key={`${keyPrefix}-m-${k}`}
         dir="ltr"
-        data-ifi-tex={p.tex}
-        data-ifi-display={p.isDisplay ? '1' : '0'}
-        tabIndex={0}
-        role="button"
-        aria-haspopup="dialog"
-        aria-label={texToAccessibleLabel(p.tex)}
-        className={
-          p.isDisplay
-            ? 'katex-textbook ifi-formula-host block my-2 text-center'
-            : 'katex-textbook ifi-formula-host inline-block align-baseline mx-0.5 text-[0.95em]'
-        }
+        {...(disableInteractive ? {} : {
+          'data-ifi-tex': p.tex, 'data-ifi-display': p.isDisplay ? '1' : '0',
+          tabIndex: 0, role: 'button', 'aria-haspopup': 'dialog' as const,
+          'aria-label': texToAccessibleLabel(p.tex),
+        })}
+        className={`katex-textbook ${disableInteractive ? '' : 'ifi-formula-host'} ${p.isDisplay
+          ? 'block my-2 text-center' : 'inline-block align-baseline mx-0.5 text-[0.95em]'}`}
         dangerouslySetInnerHTML={{ __html: p.html }}
       />
     )
   );
 }
 
-export const RichMathText: React.FC<{ text: string; className?: string }> = memo(({ text, className = '' }) => {
+export const RichMathText: React.FC<{ text: string; className?: string; disableInteractive?: boolean }> = memo(({ text, className = '', disableInteractive = false }) => {
   const safeText = typeof text === 'string' ? text : String(text ?? '');
   const isPlain = !hasRichMathSyntax(safeText);
   const compiled = useMemo(
@@ -545,7 +541,7 @@ export const RichMathText: React.FC<{ text: string; className?: string }> = memo
                   </code>
                 ) : (
                   <React.Fragment key={`b-${idx}-t-${pIdx}`}>
-                    {renderCompiledParts(part.parts, `b-${idx}-${pIdx}`)}
+                    {renderCompiledParts(part.parts, `b-${idx}-${pIdx}`, disableInteractive)}
                   </React.Fragment>
                 )
               )}
@@ -563,7 +559,7 @@ export const RichMathText: React.FC<{ text: string; className?: string }> = memo
             </code>
           );
         }
-        return <React.Fragment key={`p-${idx}`}>{renderCompiledParts(seg.parts, `p-${idx}`)}</React.Fragment>;
+        return <React.Fragment key={`p-${idx}`}>{renderCompiledParts(seg.parts, `p-${idx}`, disableInteractive)}</React.Fragment>;
       })}
     </span>
   );

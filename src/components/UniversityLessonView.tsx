@@ -14,8 +14,6 @@ import {
   ChevronRight,
   Compass,
   ExternalLink,
-  Eye,
-  EyeOff,
   FileText,
   GraduationCap,
   HardHat,
@@ -29,7 +27,6 @@ import {
   RotateCw,
   Sigma,
   X,
-  XCircle,
 } from 'lucide-react';
 import type { VisualStudioTabId } from './HighwayVisualStudio';
 const HighwayVisualStudio = lazy(() =>
@@ -48,6 +45,7 @@ import { UniversityGlassButton } from './university-glass';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 import { MobileStudyDetails, MobileStudyNav, useStudySection } from './MobileStudyNav';
 import { LessonNavigation } from './LessonNavigation';
+import { LessonPractice } from './LessonPractice';
 import { LessonEquation } from './LessonEquation';
 import { ViewportSection } from './ViewportSection';
 import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
@@ -355,17 +353,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
-  const [revealedExercises, setRevealedExercises] = useState<Record<string, boolean>>({});
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [enlarged, setEnlarged] = useState(false);
   const [noteOpen, setNoteOpen] = useState<boolean>(false);
   const [noteDraft, setNoteDraft] = useState<string>('');
   const [noteSavedToast, setNoteSavedToast] = useState<boolean>(false);
-  const [readyAnswers, setReadyAnswers] = useState<Record<string, number>>({});
-  const [readyChecked, setReadyChecked] = useState<boolean>(false);
-  const [tieredQuizAnswers, setTieredQuizAnswers] = useState<Record<string, number>>({});
-  const [tieredQuizChecked, setTieredQuizChecked] = useState<Record<string, boolean>>({});
   const defaultVisualTab: VisualStudioTabId | null =
     lesson.subtopicId === 'f4_machinery' || lesson.subtopicId === 'f4_earthwork' || lesson.subtopicId === 'f4_maintenance'
       ? 'machinery'
@@ -393,11 +386,6 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     setNoteOpen(false);
     setLightboxFigure(null);
     setShowVisualStudio(defaultVisualTab !== null);
-    setRevealedExercises({});
-    setReadyAnswers({});
-    setReadyChecked(false);
-    setTieredQuizAnswers({});
-    setTieredQuizChecked({});
     setFailedImages({});
     setFlashcardIdx(0);
     setFlashcardFlipped(false);
@@ -416,10 +404,6 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     if (langMode === 'fa') return fa;
     if (langMode === 'en') return en;
     return `${fa} · ${en}`;
-  };
-
-  const toggleExercise = (id: string) => {
-    setRevealedExercises((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const handleToggleBookmark = () => {
@@ -961,61 +945,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </div>
           </div>
 
-          {ext.beginnerOrientation.readinessQuestions.length > 0 && (
-            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#173B59] dark:text-white">
-                  {t('سنجش سریع آمادگی پیش از مطالعه عمیق', 'Quick Readiness Check')}
-                </span>
-                <button
- type="button"
- onClick={() => setReadyChecked((p) => !p)}
- className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-teal-700 text-white cursor-pointer"
- >
-                  {readyChecked
-                    ? uiLang === 'fa' ? 'مخفی کردن پاسخ' : 'Hide Check'
-                    : uiLang === 'fa' ? 'بررسی پاسخ' : 'Check Answer'}
-                </button>
-              </div>
-              {ext.beginnerOrientation.readinessQuestions.map((rq) => (
-                <div key={rq.id} className="space-y-2">
-                  <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                    <RichMathText text={langMode === 'en' ? rq.qEn : rq.qFa} />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {(langMode === 'en' ? rq.optionsEn : rq.optionsFa).map((opt, oIdx) => {
-                      const chosen = readyAnswers[rq.id] === oIdx;
-                      return (
-                        <button
- key={oIdx}
- type="button"
- onClick={() => setReadyAnswers((p) => ({ ...p, [rq.id]: oIdx }))}
- className={`text-start px-3 py-1.5 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
- readyChecked && oIdx === rq.correctIndex
- ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
- : readyChecked && chosen && oIdx !== rq.correctIndex
- ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
- : chosen
- ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
- : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300'
- }`}
- >
-                          <RichMathText text={opt} />
-                          {readyChecked && oIdx === rq.correctIndex && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
-                          {readyChecked && chosen && oIdx !== rq.correctIndex && <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {readyChecked && (
-                    <div className="text-[11px] text-emerald-800 dark:text-emerald-300">
-                      <RichMathText text={langMode === 'en' ? rq.explanationEn : rq.explanationFa} />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          <LessonPractice key={lesson.subtopicId} fa={isRtl}
+            source={{ readiness: ext.beginnerOrientation.readinessQuestions }} />
         </section>
       )}
 
@@ -2287,144 +2218,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       <div data-study-inactive={lessonPane !== 'lesson-exercises'}>
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
       <ViewportSection id="lesson-exercises" className={`study-pane ${jumpTarget}`} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
-      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
-        <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-teal-600" />
-          <span>{t('۱۳ و ۱۴. تمرین‌های آموزشی و پاسخ تشریحی', '13 & 14. Practice Exercises & Worked Solutions')}</span>
-        </h2>
-        <div className="space-y-3">
-          {lesson.exercises.map((ex, idx) => {
-            const shown = !!revealedExercises[ex.id];
-            return (
-              <div key={ex.id} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed flex-1">
-                    <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400 me-2">
-                      #{idx + 1}
-                    </span>
-                    <RichMathText text={langMode === 'en' ? ex.questionEn : ex.questionFa} />
-                  </div>
-                  <button
- type="button"
- onClick={() => toggleExercise(ex.id)}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer shrink-0"
- >
-                    {shown ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    <span>{shown ? (uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Solution') : (uiLang === 'fa' ? 'نمایش پاسخ تشریحی' : 'Show Solution')}</span>
-                  </button>
-                </div>
-
-                {shown && (
-                  <div className="pt-3 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-2">
-                    <p className="text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed">
-                      <RichMathText text={langMode === 'en' ? ex.solutionEn : ex.solutionFa} />
-                    </p>
-                    {ex.solutionLatex && (
-                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg px-3 py-2 formula-scroll-box text-emerald-800 dark:text-emerald-300">
-                        <TextbookMath expr={ex.solutionLatex} displayMode size="sm" />
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* 4-Tier Practice Bank & End-of-Chapter Quiz */}
-        {ext?.tieredExercises && ext.tieredExercises.length > 0 && (
-          <div className="pt-4 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-3">
-            <h3 className="text-sm font-bold text-[#173B59] dark:text-white">
-              {t('بسته تمرینی ۴رده (مفهومی، عددی، ترکیبی، آزمون پایان فصل)', '4-Tier Practice Bank (Conceptual, Numerical, Combined, Quiz)')}
-            </h3>
-            <div className="space-y-3">
-              {ext.tieredExercises.map((tex) => {
-                const shown = !!revealedExercises[tex.id];
-                const isQuiz = tex.category === 'quiz' && tex.optionsFa && tex.optionsFa.length > 0;
-                const qChecked = !!tieredQuizChecked[tex.id];
-                const selectedOpt = tieredQuizAnswers[tex.id];
-
-                return (
-                  <div key={tex.id} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="space-y-1 flex-1">
-                        <div className="text-[11px] font-bold text-teal-700 dark:text-teal-400">
-                          {langMode === 'en' ? tex.categoryEn : tex.categoryFa}
-                        </div>
-                        <div className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
-                          <RichMathText text={langMode === 'en' ? tex.questionEn : tex.questionFa} />
-                        </div>
-                      </div>
-
-                      {!isQuiz ? (
-                        <button
- type="button"
- onClick={() => toggleExercise(tex.id)}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer shrink-0"
- >
-                          {shown ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          <span>{shown ? (uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Solution') : (uiLang === 'fa' ? 'نمایش پاسخ تشریحی' : 'Show Solution')}</span>
-                        </button>
-                      ) : (
-                        <button
- type="button"
- onClick={() => setTieredQuizChecked((p) => ({ ...p, [tex.id]: !p[tex.id] }))}
- className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer shrink-0"
- >
-                          {qChecked
-                            ? uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Check'
-                            : uiLang === 'fa' ? 'بررسی گزینه' : 'Check Answer'}
-                        </button>
-                      )}
-                    </div>
-
-                    {isQuiz && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {(langMode === 'en' ? tex.optionsEn || tex.optionsFa! : tex.optionsFa!).map((opt, oIdx) => {
-                          const chosen = selectedOpt === oIdx;
-                          return (
-                            <button
- key={oIdx}
- type="button"
- onClick={() => setTieredQuizAnswers((p) => ({ ...p, [tex.id]: oIdx }))}
- className={`text-start px-3 py-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
- qChecked && oIdx === tex.correctIndex
- ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
- : qChecked && chosen && oIdx !== tex.correctIndex
- ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
- : chosen
- ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
- : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300'
- }`}
- >
-                              <RichMathText text={opt} />
-                              {qChecked && oIdx === tex.correctIndex && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
-                              {qChecked && chosen && oIdx !== tex.correctIndex && <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {((!isQuiz && shown) || (isQuiz && qChecked)) && (
-                      <div className="pt-3 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-2">
-                        <p className="text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed">
-                          <RichMathText text={langMode === 'en' ? tex.solutionEn : tex.solutionFa} />
-                        </p>
-                        {tex.solutionLatex && (
-                          <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg px-3 py-2 formula-scroll-box text-emerald-800 dark:text-emerald-300">
-                            <TextbookMath expr={tex.solutionLatex} displayMode size="sm" />
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </section>
+        <LessonPractice key={lesson.subtopicId} fa={isRtl}
+          source={{ exercises: lesson.exercises, tiered: ext?.tieredExercises }} />
       </ViewportSection>
       </div>
         </>
