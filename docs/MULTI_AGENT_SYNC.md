@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — University UI/UX phase 1 (shared navigation)
+- Aligned desktop Resources and mobile More in `AppHeader.tsx` and `MobileNavDock.tsx` using `src/app/resourceItems.tsx` and the shared list in `UniversityGlassDropdown.tsx`. Both menus mark the current page and show study progress. The 3D Studio keeps its own desktop tab.
+- Added a mobile dialog with safe-area spacing, keyboard focus handling and bounded scrolling. Both menus support Escape and outside dismissal. The search shortcut in `src/App.tsx` closes the mobile sheet. Routes, lab content and global styles are unchanged.
+- Lint, all 398 unit tests and the production build passed. Existing Chopra URL and large chunk warnings remain. Local Chromium covered fa/bi/en, light and dark, 320–1440 px, keyboard focus, outside dismissal, resizing, language switching and navigation to `/saved`. A possible next short phase is global search. The platform audit queue is unchanged.
+
 ### 2026-12-19 — Codex, Lane B — Start from Zero, phase 1
 - Rewrote `/civil-intro` around a fictional first day on campus. Students compare two crossings, consider wheelchair access, move a person across a simply supported span, meet three engineering roles and try a folded-paper bridge at home. Study and career questions, the guide to all 13 faculties, the building exercise and school maths are optional.
 - `src/components/CivilIntroView.tsx` now composes the activities in `src/components/civil-intro/`. The introductory card in `src/data/home_start_here.ts` and the story share the new AI-generated `public/images/first_day_bridge.webp`. Updated the WebP count in `src/platform/phase5_assets_and_images.test.ts` and added three SSR cases in `scripts/verify_ui_render.tsx`.

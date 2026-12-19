@@ -421,6 +421,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setIsMobileNavOpen(false);
         setIsSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setIsSearchOpen(false);
@@ -1554,7 +1555,6 @@ export default function App() {
               activeView={activeView}
               langMode={langMode}
               uiLang={uiLang}
-              isRtl={isRtl}
               isOpen={isMobileNavOpen}
               completedLessonsCount={completedLessonIds.length}
               completedModulesCount={completedIds.length}

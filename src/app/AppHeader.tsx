@@ -1,18 +1,12 @@
 import React from 'react';
 import {
-  Bookmark,
-  BookOpenCheck,
-  GraduationCap,
   Moon,
   Search,
-  Sparkles,
   Sun,
-  TableProperties,
 } from 'lucide-react';
 import type { LangMode } from '../contracts/app';
 import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../platform/bilingual';
-import type { AnimationSceneId, AssignmentTab } from '../contracts/calculator_modes';
-import type { ActiveView } from '../lib/hash_route';
+import { resourceItems, type ResourceActions } from './resourceItems';
 import { prefetchOnce } from '../lib/route_prefetch';
 import {
   UniversityGlassButton,
@@ -20,56 +14,39 @@ import {
   UniversityGlassTabs,
 } from '../components/university-glass';
 import {
-  importAdvancedTopicsView,
-  importAppendicesReference,
-  importCivilIntroView,
   importEngineeringCalculatorsView,
   importFacultiesPortalView,
-  importNativeAssignmentsView,
   importStructuralAnimationStudio,
 } from './lazy_views';
 
-export interface AppHeaderProps {
-  activeView: ActiveView;
+export interface AppHeaderProps extends ResourceActions {
   langMode: LangMode;
-  uiLang: 'fa' | 'en';
   theme: 'light' | 'dark';
   completedTotal: number;
-  savedCount: number;
   onLangModeChange: (mode: LangMode) => void;
   onToggleTheme: () => void;
   onOpenSearch: () => void;
   onOpenHome: () => void;
   onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
   onOpenCalculators: () => void;
-  onOpenAnimations: (scene?: AnimationSceneId) => void;
-  onOpenCivilIntro: () => void;
-  onOpenAppendices: () => void;
-  onOpenAssignments: (tab?: AssignmentTab) => void;
-  onOpenAdvanced: () => void;
-  onOpenSaved: () => void;
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({
-  activeView,
-  langMode,
-  uiLang,
-  theme,
-  completedTotal,
-  savedCount,
-  onLangModeChange,
-  onToggleTheme,
-  onOpenSearch,
-  onOpenHome,
-  onOpenFaculties,
-  onOpenCalculators,
-  onOpenAnimations,
-  onOpenCivilIntro,
-  onOpenAppendices,
-  onOpenAssignments,
-  onOpenAdvanced,
-  onOpenSaved,
-}) => {
+export const AppHeader: React.FC<AppHeaderProps> = (props) => {
+  const {
+    activeView,
+    langMode,
+    uiLang,
+    theme,
+    completedTotal,
+    onLangModeChange,
+    onToggleTheme,
+    onOpenSearch,
+    onOpenHome,
+    onOpenFaculties,
+    onOpenCalculators,
+    onOpenAnimations,
+  } = props;
+  const items = resourceItems(props);
   const maxWidthClass =
     activeView === 'calculators'
       ? 'max-w-[1680px]'
@@ -120,6 +97,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               activeView === 'home'
                 ? 'home'
                 : activeView === 'faculties' ||
+                    activeView === 'intro' ||
                     activeView === 'chapter' ||
                     activeView === 'chapters'
                   ? 'faculties'
@@ -160,79 +138,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <UniversityGlassDropdown
             cssOnly
             triggerLabel={uiLang === 'fa' ? 'منابع' : 'Resources'}
-            triggerActive={[
-              'civil_intro',
-              'intro',
-              'appendices',
-              'assignments',
-              'advanced',
-              'saved',
-            ].includes(activeView)}
+            triggerActive={items.some(item => item.current)}
             headerSummary={
               <>
                 <span>{uiLang === 'fa' ? 'پیشرفت مطالعه' : 'Study Progress'}</span>
                 <span className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#7CC4FF]">
-                  {completedTotal} {uiLang === 'fa' ? 'تکمیل‌شده' : 'done'}
+                  {completedTotal.toLocaleString(uiLang === 'fa' ? 'fa-IR' : 'en')} {uiLang === 'fa' ? 'تکمیل‌شده' : 'done'}
                 </span>
               </>
             }
-            items={[
-              {
-                id: 'civil_intro',
-                icon: <GraduationCap className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />,
-                title: uiLang === 'fa' ? 'پیش‌فصل ۰: شروع از پایه' : 'Pre-Ch. 0: Start From Zero',
-                subtitle:
-                  uiLang === 'fa' ? 'آشنایی ساده بدون پیش‌نیاز' : 'Zero-prerequisite intuition',
-                onSelect: onOpenCivilIntro,
-                onPrefetch: () => prefetchOnce('view:civil_intro', importCivilIntroView),
-              },
-              {
-                id: 'appendices',
-                icon: (
-                  <TableProperties className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF] shrink-0" />
-                ),
-                title: uiLang === 'fa' ? 'ضمائم، پروفیل‌ها و جداول' : 'Appendices & Steel Tables',
-                subtitle:
-                  uiLang === 'fa'
-                    ? 'جداول W، خیز تیرها و مصالح'
-                    : 'W-shapes, deflections & materials',
-                onSelect: onOpenAppendices,
-                onPrefetch: () => prefetchOnce('view:appendices', importAppendicesReference),
-              },
-              {
-                id: 'assignments',
-                icon: (
-                  <BookOpenCheck className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />
-                ),
-                title: uiLang === 'fa' ? 'مسائل حل‌شده و آزمون‌ها' : 'Solved Problems & Exams',
-                subtitle:
-                  uiLang === 'fa'
-                    ? '۳۴ مسئله تشریحی و آزمون نمره‌دار'
-                    : '34 worked examples & 5 exams',
-                onSelect: () => onOpenAssignments('solved'),
-                onPrefetch: () => prefetchOnce('view:assignments', importNativeAssignmentsView),
-              },
-              {
-                id: 'advanced',
-                icon: <Sparkles className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF] shrink-0" />,
-                title: uiLang === 'fa' ? '۱۸ مبحث پیشرفته سازه' : '18 Advanced Topics',
-                subtitle:
-                  uiLang === 'fa' ? 'کمانش، شکست، تحلیل ماتریسی' : 'Buckling, failure & FEM',
-                onSelect: onOpenAdvanced,
-                onPrefetch: () => prefetchOnce('view:advanced', importAdvancedTopicsView),
-              },
-              {
-                id: 'saved',
-                icon: <Bookmark className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />,
-                title:
-                  uiLang === 'fa'
-                    ? `نشان‌شده‌ها (${savedCount}) و پشتیبان`
-                    : `Saved (${savedCount}) & Backup`,
-                subtitle:
-                  uiLang === 'fa' ? 'ذخیره و انتقال پیشرفت مطالعه' : 'Bookmarks & JSON backup',
-                onSelect: onOpenSaved,
-              },
-            ]}
+            items={items}
           />
         </nav>
 

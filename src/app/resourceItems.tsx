@@ -1,0 +1,73 @@
+import { Bookmark, BookOpenCheck, Box, GraduationCap, Sparkles, TableProperties } from 'lucide-react';
+import type { UniversityGlassDropdownItem } from '../components/university-glass';
+import type { AnimationSceneId, AssignmentTab } from '../contracts/calculator_modes';
+import type { ActiveView } from '../lib/hash_route';
+import { prefetchOnce } from '../lib/route_prefetch';
+import {
+  importAdvancedTopicsView,
+  importAppendicesReference,
+  importCivilIntroView,
+  importNativeAssignmentsView,
+} from './lazy_views';
+
+export interface ResourceActions {
+  activeView: ActiveView;
+  uiLang: 'fa' | 'en';
+  savedCount: number;
+  onOpenCivilIntro: () => void;
+  onOpenAnimations: (scene?: AnimationSceneId) => void;
+  onOpenAssignments: (tab?: AssignmentTab) => void;
+  onOpenAppendices: () => void;
+  onOpenAdvanced: () => void;
+  onOpenSaved: () => void;
+}
+
+export function resourceItems(actions: ResourceActions, mobile = false): UniversityGlassDropdownItem[] {
+  const fa = actions.uiLang === 'fa';
+  const items: UniversityGlassDropdownItem[] = [
+    {
+      id: 'civil_intro', icon: <GraduationCap/>,
+      title: fa ? 'شروع از صفر' : 'Start from zero',
+      subtitle: fa ? 'اولین روز دانشگاه و تجربهٔ ساخت پل' : 'Your first day and a bridge experiment',
+      onSelect: actions.onOpenCivilIntro,
+      onPrefetch: () => prefetchOnce('view:civil_intro', importCivilIntroView),
+    },
+    {
+      id: 'saved', icon: <Bookmark/>,
+      title: fa ? 'نشان‌شده‌ها و پشتیبان‌گیری' : 'Bookmarks & backup',
+      subtitle: fa
+        ? `${actions.savedCount.toLocaleString('fa-IR')} نشان‌شده · انتقال پیشرفت مطالعه`
+        : `${actions.savedCount} saved · Transfer study progress`,
+      onSelect: actions.onOpenSaved,
+    },
+    {
+      id: 'assignments', icon: <BookOpenCheck/>,
+      title: fa ? 'تمرین و آزمون' : 'Practice & exams',
+      subtitle: fa ? '۳۴ مسئلهٔ حل‌شده و ۵ آزمون' : '34 worked examples and 5 exams',
+      onSelect: () => actions.onOpenAssignments('solved'),
+      onPrefetch: () => prefetchOnce('view:assignments', importNativeAssignmentsView),
+    },
+    {
+      id: 'appendices', icon: <TableProperties/>,
+      title: fa ? 'جداول و ضمائم' : 'Tables & appendices',
+      subtitle: fa ? 'مقاطع فولادی، خیز تیرها و خواص مصالح' : 'Steel profiles, deflections and materials',
+      onSelect: actions.onOpenAppendices,
+      onPrefetch: () => prefetchOnce('view:appendices', importAppendicesReference),
+    },
+    {
+      id: 'advanced', icon: <Sparkles/>,
+      title: fa ? 'مباحث پیشرفتهٔ سازه' : 'Advanced structures',
+      subtitle: fa ? '۱۸ مبحث از کمانش تا تحلیل ماتریسی' : '18 topics from buckling to matrix analysis',
+      onSelect: actions.onOpenAdvanced,
+      onPrefetch: () => prefetchOnce('view:advanced', importAdvancedTopicsView),
+    },
+  ];
+  // The desktop header already has a dedicated studio tab.
+  if (mobile) items.splice(2, 0, {
+    id: 'animations', icon: <Box/>,
+    title: fa ? 'استودیو سه‌بعدی' : '3D Studio',
+    subtitle: fa ? 'انیمیشن سازه‌ها و اتصالات فولادی' : 'Structural animations and steel connections',
+    onSelect: () => actions.onOpenAnimations('tension_comp'),
+  });
+  return items.map(item => ({ ...item, current: actions.activeView === item.id }));
+}

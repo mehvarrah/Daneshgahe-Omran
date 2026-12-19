@@ -1,86 +1,85 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { UniversityGlassDropdownList } from '../components/university-glass/UniversityGlassDropdown';
 import {
-  Bookmark,
-  BookOpenCheck,
   Building2,
   Calculator,
-  ChevronLeft,
-  ChevronRight,
-  Cpu,
-  GraduationCap,
   Home,
   Menu,
-  Sparkles,
-  TableProperties,
   X,
 } from 'lucide-react';
 import type { LangMode } from '../contracts/app';
-import type { AnimationSceneId, AssignmentTab } from '../contracts/calculator_modes';
-import type { ActiveView } from '../lib/hash_route';
+import { resourceItems, type ResourceActions } from './resourceItems';
 import { UniversityGlassTabs } from '../components/university-glass';
 
-export interface MobileNavDockProps {
-  activeView: ActiveView;
+export interface MobileNavDockProps extends ResourceActions {
   langMode: LangMode;
-  uiLang: 'fa' | 'en';
-  isRtl: boolean;
   isOpen: boolean;
   completedLessonsCount: number;
   completedModulesCount: number;
-  savedCount: number;
   onToggleOpen: () => void;
   onClose: () => void;
   onLangModeChange: (mode: LangMode) => void;
   onOpenHome: () => void;
   onOpenFaculties: (facId?: string | null) => void;
   onOpenCalculators: () => void;
-  onOpenCivilIntro: () => void;
-  onOpenAnimations: (scene?: AnimationSceneId) => void;
-  onOpenAssignments: (tab?: AssignmentTab) => void;
-  onOpenAppendices: () => void;
-  onOpenAdvanced: () => void;
-  onOpenSaved: () => void;
 }
 
-export const MobileNavDock: React.FC<MobileNavDockProps> = ({
-  activeView,
-  langMode,
-  uiLang,
-  isRtl,
-  isOpen,
-  completedLessonsCount,
-  completedModulesCount,
-  savedCount,
-  onToggleOpen,
-  onClose,
-  onLangModeChange,
-  onOpenHome,
-  onOpenFaculties,
-  onOpenCalculators,
-  onOpenCivilIntro,
-  onOpenAnimations,
-  onOpenAssignments,
-  onOpenAppendices,
-  onOpenAdvanced,
-  onOpenSaved,
-}) => {
-  const arrow = isRtl ? (
-    <ChevronLeft className="w-4 h-4 text-[#647783]" />
-  ) : (
-    <ChevronRight className="w-4 h-4 text-[#647783]" />
-  );
+export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
+  const {
+    activeView,
+    langMode,
+    uiLang,
+    isOpen,
+    completedLessonsCount,
+    completedModulesCount,
+    onToggleOpen,
+    onClose,
+    onLangModeChange,
+    onOpenHome,
+    onOpenFaculties,
+    onOpenCalculators,
+  } = props;
+  const items = resourceItems(props, true);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const fa = uiLang === 'fa';
+  const number = new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format;
+  const inFaculty = ['faculties', 'intro', 'chapter', 'chapters'].includes(activeView);
+
+  useEffect(() => {
+    const sheet = dialog.current;
+    if (!isOpen || !sheet) return;
+    sheet.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      sheet.close();
+      document.body.style.overflow = previous;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    desktop.addEventListener('change', onClose);
+    window.addEventListener('popstate', onClose);
+    return () => {
+      desktop.removeEventListener('change', onClose);
+      window.removeEventListener('popstate', onClose);
+    };
+  }, [isOpen, onClose]);
 
   return (
     <>
       <nav
         data-reader-chrome="hide"
         aria-label={uiLang === 'fa' ? 'ناوبری سریع موبایل' : 'Mobile bottom navigation'}
-        className="md:hidden fixed bottom-3 inset-x-3 z-30 max-w-md mx-auto rounded-[28px] lg-mobile-dock p-1.5"
+        className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 max-w-md mx-auto rounded-[28px] lg-mobile-dock p-1.5"
       >
         <div className="grid grid-cols-4 gap-1">
           <button
             type="button"
             onClick={onOpenHome}
+            aria-current={activeView === 'home' ? 'page' : undefined}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'home' && !isOpen
                 ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
@@ -94,11 +93,9 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
           <button
             type="button"
             onClick={() => onOpenFaculties(null)}
+            aria-current={inFaculty ? 'page' : undefined}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
-              (activeView === 'faculties' ||
-                activeView === 'chapter' ||
-                activeView === 'chapters') &&
-              !isOpen
+              inFaculty && !isOpen
                 ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
@@ -110,6 +107,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
           <button
             type="button"
             onClick={onOpenCalculators}
+            aria-current={activeView === 'calculators' ? 'page' : undefined}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'calculators' && !isOpen
                 ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
@@ -124,17 +122,10 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
             type="button"
             onClick={onToggleOpen}
             aria-expanded={isOpen}
+            aria-controls="mobile-resources"
+            aria-haspopup="dialog"
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
-              isOpen ||
-              [
-                'animations',
-                'civil_intro',
-                'intro',
-                'appendices',
-                'assignments',
-                'advanced',
-                'saved',
-              ].includes(activeView)
+              isOpen || items.some(item => item.current)
                 ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
@@ -145,35 +136,36 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
         </div>
       </nav>
 
-      {isOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-40 bg-[#0C2133]/60 backdrop-blur-xs flex items-end uni-drawer-backdrop"
-          onClick={onClose}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-h-[82vh] overflow-y-auto rounded-t-3xl lg-surface-elevated border-x-0 border-b-0 px-5 pt-4 pb-20 space-y-5 uni-drawer-sheet"
-          >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[#173B59] dark:text-white">
-                  {uiLang === 'fa' ? 'تنظیمات و سایر بخش‌ها' : 'Settings & More'}
-                </span>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label={uiLang === 'fa' ? 'بستن منو' : 'Close menu'}
-                  className="min-h-[44px] min-w-[44px] -me-2 rounded-xl flex items-center justify-center text-[#647783] hover:text-[#173B59] dark:hover:text-white cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+      <dialog
+        ref={dialog}
+        id="mobile-resources"
+        aria-labelledby="resources-title"
+        onCancel={onClose}
+        onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent open:flex items-end justify-center backdrop:bg-[#0C2133]/50 backdrop:backdrop-blur-xs"
+      >
+        {isOpen && (
+          <div className="uni-drawer-sheet lg-surface-elevated flex flex-col w-full max-w-lg max-h-[92dvh] rounded-t-[28px] text-[#0F273B] dark:text-white pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#173B59]/10 dark:border-white/15">
+              <div>
+                <h2 id="resources-title" className="font-bold text-lg">{fa ? 'منابع دانشگاه' : 'University resources'}</h2>
+                <p className="text-xs mt-1 text-[#4B6170] dark:text-[#B2C9DB]">
+                  {fa
+                    ? `تکمیل‌شده · ${number(completedLessonsCount)} درس و ${number(completedModulesCount)} ماژول`
+                    : `Completed · Lessons ${number(completedLessonsCount)} · Modules ${number(completedModulesCount)}`}
+                </p>
               </div>
-
-              <div className="space-y-2">
-                <div className="text-xs font-medium text-[#4A6070] dark:text-[#94A8B6]">
-                  {uiLang === 'fa' ? 'زبان نمایش محتوا' : 'Display Language'}
-                </div>
+              <button type="button" onClick={onClose} aria-label={fa ? 'بستن منو' : 'Close menu'}
+                className="lg-btn-clear size-11 rounded-full grid place-items-center cursor-pointer">
+                <X size={19}/>
+              </button>
+            </div>
+            <div className="overflow-y-auto overscroll-contain px-3 pt-2">
+              <UniversityGlassDropdownList items={items} onDismiss={onClose}/>
+              <div className="mt-2 mx-2 pt-3 border-t border-[#173B59]/10 dark:border-white/15">
                 <UniversityGlassTabs<LangMode>
-                  aria-label={uiLang === 'fa' ? 'زبان نمایش محتوا' : 'Display Language'}
+                  cssOnly
+                  aria-label={fa ? 'زبان نمایش محتوا' : 'Display language'}
                   size="md"
                   className="w-full justify-between"
                   value={langMode}
@@ -185,96 +177,10 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = ({
                   ]}
                 />
               </div>
-
-              <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-4 py-3 flex items-center justify-between text-xs text-[#4A6070] dark:text-[#94A8B6]">
-                <span>{uiLang === 'fa' ? 'پیشرفت مطالعه شما' : 'Your Study Progress'}</span>
-                <span className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#64B5FF]">
-                  {completedLessonsCount} {uiLang === 'fa' ? 'درس' : 'lessons'} ·{' '}
-                  {completedModulesCount} {uiLang === 'fa' ? 'ماژول' : 'modules'}
-                </span>
-              </div>
-
-              <div className="divide-y divide-[#647783]/15 dark:divide-[#243B4E]">
-                <button
-                  type="button"
-                  onClick={onOpenCivilIntro}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between text-sm font-medium text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
-                >
-                  <span className="flex items-center gap-3">
-                    <GraduationCap className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />
-                    <span>
-                      {uiLang === 'fa' ? 'پیش‌فصل ۰: شروع از پایه' : 'Pre-Ch. 0: Start From Zero'}
-                    </span>
-                  </span>
-                  {arrow}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenAnimations('tension_comp')}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between text-sm font-medium text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
-                >
-                  <span className="flex items-center gap-3">
-                    <Cpu className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF] shrink-0" />
-                    <span>{uiLang === 'fa' ? 'استودیو سه‌بعدی FEM' : '3D FEM Studio'}</span>
-                  </span>
-                  {arrow}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenAssignments('solved')}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between text-sm font-medium text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
-                >
-                  <span className="flex items-center gap-3">
-                    <BookOpenCheck className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />
-                    <span>
-                      {uiLang === 'fa' ? 'مسائل حل‌شده و آزمون‌ها' : 'Solved Problems & Exams'}
-                    </span>
-                  </span>
-                  {arrow}
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenAppendices}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between text-sm font-medium text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
-                >
-                  <span className="flex items-center gap-3">
-                    <TableProperties className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF] shrink-0" />
-                    <span>
-                      {uiLang === 'fa' ? 'ضمائم، پروفیل‌ها و جداول' : 'Appendices & Tables'}
-                    </span>
-                  </span>
-                  {arrow}
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenAdvanced}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between text-sm font-medium text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
-                >
-                  <span className="flex items-center gap-3">
-                    <Sparkles className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />
-                    <span>{uiLang === 'fa' ? '۱۸ مبحث پیشرفته سازه' : '18 Advanced Topics'}</span>
-                  </span>
-                  {arrow}
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenSaved}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between text-sm font-medium text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
-                >
-                  <span className="flex items-center gap-3">
-                    <Bookmark className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF] shrink-0" />
-                    <span>
-                      {uiLang === 'fa'
-                        ? `نشان‌شده‌ها (${savedCount}) و پشتیبان`
-                        : `Saved (${savedCount}) & Backup`}
-                    </span>
-                  </span>
-                  {arrow}
-                </button>
-              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </>
   );
 };

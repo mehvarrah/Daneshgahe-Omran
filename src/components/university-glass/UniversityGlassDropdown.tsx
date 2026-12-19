@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight } from 'lucide-react';
 import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
@@ -73,8 +73,39 @@ export interface UniversityGlassDropdownItem {
   icon: ReactNode;
   title: string;
   subtitle?: string;
+  current?: boolean;
   onSelect: () => void;
   onPrefetch?: () => void;
+}
+
+export function UniversityGlassDropdownList({ items, onDismiss }: {
+  items: readonly UniversityGlassDropdownItem[];
+  onDismiss: () => void;
+}) {
+  return items.map(item => (
+    <button
+      key={item.id}
+      type="button"
+      aria-current={item.current ? 'page' : undefined}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') item.onPrefetch?.(); }}
+      onFocus={item.onPrefetch}
+      onClick={() => { onDismiss(); item.onSelect(); }}
+      className="w-full flex items-center gap-3 text-start px-3 py-2.5 rounded-2xl cursor-pointer transition-colors text-[#112e46] dark:text-[#eff7ff] hover:bg-[#007aff]/6 dark:hover:bg-white/8 aria-[current=page]:bg-[#007aff]/10 dark:aria-[current=page]:bg-[#3291ff]/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#007aff]"
+    >
+      <span className={`grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:size-[19px] ${item.current
+        ? 'lg-btn-tinted bg-[#0064cc] text-white'
+        : 'bg-[#007aff]/8 text-[#005dbe] dark:bg-[#3291ff]/15 dark:text-[#8dcaff]'}`} aria-hidden="true">
+        {item.icon}
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-bold text-sm">{item.title}</span>
+        {item.subtitle && <span className="block mt-0.5 text-xs leading-5 text-[#455e73] dark:text-[#b4ccdf]">{item.subtitle}</span>}
+      </span>
+      {item.current
+        ? <Check aria-hidden="true" size={18} className="text-[#005dbe] dark:text-[#8dcaff]"/>
+        : <ChevronRight aria-hidden="true" size={16} className="opacity-60 rtl:rotate-180"/>}
+    </button>
+  ));
 }
 
 export interface UniversityGlassDropdownProps {
@@ -99,6 +130,8 @@ export const UniversityGlassDropdown: React.FC<UniversityGlassDropdownProps> = (
 }) => {
   const [useWebGL, setUseWebGL] = useState(false);
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = React.useId();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -117,11 +150,23 @@ export const UniversityGlassDropdown: React.FC<UniversityGlassDropdownProps> = (
 
   useEffect(() => {
     if (!open) return;
+    const dismissOutside = (event: Event) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+    };
   }, [open]);
 
   const fallbackMenu = (
@@ -129,6 +174,8 @@ export const UniversityGlassDropdown: React.FC<UniversityGlassDropdownProps> = (
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
+        ref={triggerRef}
+        aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap select-none transition-colors ${
           triggerActive || open
@@ -141,37 +188,14 @@ export const UniversityGlassDropdown: React.FC<UniversityGlassDropdownProps> = (
       </button>
 
       {open && (
-        <>
-          <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className="absolute top-full mt-2.5 end-0 z-40 w-76 rounded-[24px] lg-surface-elevated p-2 space-y-1 text-xs">
-            {headerSummary && (
-              <div className="px-3 py-2 mb-1 rounded-2xl bg-[#0F273B]/[0.045] dark:bg-white/[0.06] flex items-center justify-between text-[11px] text-[#556773] dark:text-[#94A8B6]">
-                {headerSummary}
-              </div>
-            )}
-            {items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onPointerEnter={item.onPrefetch}
-                onFocus={item.onPrefetch}
-                onClick={() => {
-                  setOpen(false);
-                  item.onSelect();
-                }}
-                className="w-full text-start px-3 py-2.5 rounded-2xl hover:bg-[#0F273B]/[0.05] dark:hover:bg-white/[0.08] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer transition-colors"
-              >
-                {item.icon}
-                <div className="min-w-0">
-                  <div className="font-semibold">{item.title}</div>
-                  {item.subtitle && (
-                    <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]">{item.subtitle}</div>
-                  )}
-                </div>
-              </button>
-            ))}
-          </div>
-        </>
+        <div id={menuId} className="absolute top-full mt-2.5 end-0 z-40 w-[21rem] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-[24px] lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.97)] dark:[--lg-surface-elevated-bg:rgb(18_33_48/0.97)] p-2">
+          {headerSummary && (
+            <div className="px-3 py-2 mb-1 rounded-2xl bg-[#0F273B]/[0.045] dark:bg-white/[0.06] flex items-center justify-between text-xs text-[#455e73] dark:text-[#b4ccdf]">
+              {headerSummary}
+            </div>
+          )}
+          <UniversityGlassDropdownList items={items} onDismiss={() => setOpen(false)}/>
+        </div>
       )}
     </div>
   );
