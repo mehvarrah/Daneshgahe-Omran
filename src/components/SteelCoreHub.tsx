@@ -1012,7 +1012,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
       {/* TAB 2.5: INTERACTIVE 3D STEEL CONNECTIONS STUDIO (19 AISC MODELS)   */}
       {/* =================================================================== */}
       {activeTab === 'connections_3d' && (
-        <div id="fac06-connections-3d-panel" className="space-y-4">
+        <div id="fac06-connections-3d-panel" className="scroll-mt-20 space-y-4">
           <Suspense
             fallback={
               <div className="h-[440px] sm:h-[580px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] flex flex-col items-center justify-center gap-3 text-slate-600 dark:text-slate-300">

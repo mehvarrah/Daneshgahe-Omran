@@ -1494,13 +1494,16 @@ export function computeExplodeStages(explodeFactor: number): ExplodeStages {
  * Axial bolt-assembly disassembly travel and 720° nut unscrewing rotation.
  */
 export function computeBoltDisassembly(fastenerStage: number): BoltDisassemblyOffsets {
-  const s1 = Math.max(0, Math.min(1, fastenerStage));
+  // Break the nut free on the threaded end before withdrawing the shank.
+  // The head and front washer stay together until the shank starts moving.
+  const unthread = smoothstep(0, 0.34, fastenerStage);
+  const withdraw = smoothstep(0.34, 1, fastenerStage);
   return {
-    bodyTravel: 0.65 * s1,
-    frontWasherTravel: 0.30 * s1,
-    rearWasherTravel: 0.28 * s1,
-    nutTravel: 0.60 * s1,
-    nutSpinRad: s1 * Math.PI * 4,
+    bodyTravel: 0.65 * withdraw,
+    frontWasherTravel: 0.30 * smoothstep(0.56, 1, fastenerStage),
+    rearWasherTravel: 0.28 * smoothstep(0.48, 0.93, fastenerStage),
+    nutTravel: 0.04 * unthread + (0.6 - 0.04) * smoothstep(0.34, 0.9, fastenerStage),
+    nutSpinRad: unthread * Math.PI * 4,
   };
 }
 

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Activity,
@@ -228,6 +229,8 @@ export default function SteelConnections3DLab({
   const dir = isEn ? 'ltr' : 'rtl';
   const t = useCallback((fa: string, en: string) => (isEn ? en : fa), [isEn]);
 
+  const slotRef = useRef<HTMLDivElement>(null);
+  const [studioHost] = useState(() => typeof document === 'undefined' ? null : document.createElement('div'));
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<SteelConnections3DEngine | null>(null);
@@ -236,6 +239,7 @@ export default function SteelConnections3DLab({
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
   const [snap, setSnap] = useState<EngineSnapshot>(() => INITIAL_SNAPSHOT(initialConnectionId));
+  const [rendererAttempt, setRendererAttempt] = useState(0);
   const [webglError, setWebglError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -287,13 +291,30 @@ export default function SteelConnections3DLab({
     return () => ro.disconnect();
   }, [isTheater]);
 
-  // Lock page scroll while Theater / Full-viewport mode is open
-  useEffect(() => {
-    if (!isTheater || typeof document === 'undefined') return;
+  // The faculty page has transformed ancestors, which would otherwise trap a fixed viewport.
+  // Move a stable portal host so entering/exiting full view keeps the same WebGL canvas and playhead.
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    if (!studioHost || !slot) return;
+    if (isTheater) {
+      document.body.appendChild(studioHost);
+      rootRef.current?.focus({ preventScroll: true });
+    } else {
+      slot.appendChild(studioHost);
+      slot.style.height = '';
+    }
+    return () => { studioHost.remove(); };
+  }, [studioHost, isTheater]);
+
+  useLayoutEffect(() => {
+    if (!isTheater) return;
     const prev = document.body.style.overflow;
+    const gutter = document.documentElement.style.scrollbarGutter;
+    document.documentElement.style.scrollbarGutter = 'auto';
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
+      document.documentElement.style.scrollbarGutter = gutter;
     };
   }, [isTheater]);
 
@@ -326,7 +347,7 @@ export default function SteelConnections3DLab({
     return () => obs.disconnect();
   }, []);
 
-  // Mount Three.js engine once
+  // A lost or failed WebGL context needs a new renderer, not just another model.
   useEffect(() => {
     const mountEl = canvasMountRef.current;
     if (!mountEl) return;
@@ -335,15 +356,17 @@ export default function SteelConnections3DLab({
       const initialDark = document.documentElement.classList.contains('dark');
       const engine = new SteelConnections3DEngine(
         mountEl,
-        initialConnectionId,
+        rendererAttempt ? snap.connectionId : initialConnectionId,
         initialDark,
         (nextSnap) => {
           setSnap(nextSnap);
         }
       );
+      engine.setAnimSpeed(animSpeed);
       engineRef.current = engine;
       setWebglError(null);
     } catch (err) {
+      mountEl.replaceChildren();
       setWebglError(
         err instanceof Error
           ? err.message
@@ -356,7 +379,7 @@ export default function SteelConnections3DLab({
       engineRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [rendererAttempt]);
 
   // Sync external initialConnectionId changes when embedded inside lessons
   useEffect(() => {
@@ -437,8 +460,10 @@ export default function SteelConnections3DLab({
   const handleToggleTheater = useCallback(() => {
     setCatalogDrawerOpen(false);
     setInspectorDrawerOpen(false);
+    const slot = slotRef.current;
+    if (!isTheater && slot) slot.style.height = `${slot.offsetHeight}px`;
     setIsTheater((prev) => !prev);
-  }, []);
+  }, [isTheater]);
 
   const handleSwitchInspectorTab = useCallback((tab: InspectorTab) => {
     setInspectorTab(tab);
@@ -459,9 +484,11 @@ export default function SteelConnections3DLab({
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+      if (e.key !== 'Escape' && target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
         return;
       }
+      if (e.code === 'Space' && target?.closest('button')) return;
+      if (e.repeat && (e.code === 'Space' || e.key.toLowerCase() === 'e')) return;
       if (e.code === 'Space') {
         e.preventDefault();
         engineRef.current?.togglePlay();
@@ -475,7 +502,7 @@ export default function SteelConnections3DLab({
         else engineRef.current?.stepNext();
       } else if (e.key === 'e' || e.key === 'E') {
         e.preventDefault();
-        engineRef.current?.setExplodePct(snap.explodePct > 10 ? 0 : 100);
+        engineRef.current?.setExplodePct(snap.explodePct > 10 ? 0 : 100, true);
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         engineRef.current?.setCameraPreset('iso');
@@ -518,12 +545,12 @@ export default function SteelConnections3DLab({
     : isWide
       ? 'flex-1 min-h-0'
       : isCompact
-        ? 'h-[clamp(390px,54dvh,470px)]'
+        ? 'h-[clamp(460px,60dvh,540px)]'
         : embedded
-          ? 'h-[clamp(460px,58dvh,560px)]'
+          ? 'h-[clamp(530px,65dvh,645px)]'
           : 'h-[clamp(490px,60dvh,590px)]';
 
-  return (
+  const studio = (
     <div
       ref={rootRef}
       dir={dir}
@@ -536,9 +563,9 @@ export default function SteelConnections3DLab({
       {/* ==================== TOP STUDIO HEADER (LIGHT & DARK HARMONIZED 2-TIER CHROME) ==================== */}
       <header className="shrink-0 bg-white dark:bg-[#0D1B2A] text-[#173B59] dark:text-[#EDF4FA] border-b border-[#173B59]/12 dark:border-white/10 z-20">
         {/* Tier 1: Identity + Primary Quick Actions */}
-        <div className="px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+        <div className={`px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 ${isCompact ? 'flex-wrap' : ''}`}>
           {/* Start: Catalog Toggle + Active Connection Identity */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+          <div className={`flex items-center gap-2 sm:gap-2.5 min-w-0 ${isCompact ? 'w-full' : 'flex-1'}`}>
             {isCompact ? (
               <button
                 type="button"
@@ -594,7 +621,7 @@ export default function SteelConnections3DLab({
           </div>
 
           {/* End: Mobile Prev/Next + Primary 3D Mode Actions + Theater Mode */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className={`flex items-center gap-1.5 shrink-0 ${isCompact ? 'w-full justify-between' : ''}`}>
             {isCompact && (
               <div className="flex items-center bg-[#EEF3F8] dark:bg-black/30 rounded-lg p-0.5 border border-[#173B59]/12 dark:border-white/10">
                 <button
@@ -625,6 +652,7 @@ export default function SteelConnections3DLab({
                   ? 'bg-[#E11D48] text-white border-[#FB7185] shadow-xs'
                   : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
               }`}
+              aria-pressed={snap.showForceFlow}
               title={t('نمایش/مخفی مسیر انتقال نیرو', 'Toggle 3D Force Paths')}
             >
               <Activity className="w-3.5 h-3.5 shrink-0" />
@@ -634,7 +662,7 @@ export default function SteelConnections3DLab({
             {/* Quick Explode Toggle (explicit gold hex immune to amber->blue CSS remap) */}
             <button
               type="button"
-              onClick={() => engineRef.current?.setExplodePct(snap.explodePct > 10 ? 0 : 100)}
+              onClick={() => engineRef.current?.setExplodePct(snap.explodePct > 10 ? 0 : 100, true)}
               className={`min-h-[36px] px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 snap.explodePct > 10
                   ? 'bg-[#F59E0B] text-slate-950 border-[#FCD34D] shadow-xs'
@@ -834,7 +862,7 @@ export default function SteelConnections3DLab({
             className={`${
               isCompact
                 ? catalogDrawerOpen
-                  ? 'fixed inset-y-0 start-0 w-[min(86vw,320px)] z-[96] shadow-2xl flex pb-24'
+                  ? 'absolute inset-y-0 start-0 w-[min(90%,320px)] z-[96] shadow-2xl flex'
                   : 'hidden'
                 : catalogOpenDesktop
                   ? isWide
@@ -947,8 +975,29 @@ export default function SteelConnections3DLab({
 
         {/* ---------- CENTRAL 3D VIEWPORT ---------- */}
         <main className="relative flex-1 min-w-0 flex flex-col overflow-hidden" style={{ background: viewportBg }}>
-          {/* Isolated WebGL Canvas Mount — ZERO React children inside! */}
-          <div ref={canvasMountRef} className="w-full h-full" />
+          <div className="relative flex justify-center w-full flex-1 min-h-0 overflow-hidden">
+            <div ref={canvasMountRef} className="absolute inset-0" />
+            {/* Force path legend */}
+            {(snap.arrowsActive || snap.showStressZones) && (
+              <div className="pointer-events-none absolute bottom-1 z-10 bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/15 rounded-xl px-2 py-1 shadow-sm text-[10px] flex flex-wrap items-center justify-center gap-2">
+                <div className="hidden lg:block font-bold text-[#1A242D] dark:text-slate-100">
+                  {t('راهنمای مسیر نیرو', 'Force Path Legend')}
+                </div>
+                <div className="flex items-center gap-2 text-[#1A242D] dark:text-slate-200">
+                  <span className="w-3 h-1.5 rounded-xs bg-[#E11D48] inline-block shrink-0" />
+                  <span>{t('کشش (T)', 'Tension (T)')}</span>
+                </div>
+                <div className="flex items-center gap-2 text-[#1A242D] dark:text-slate-200">
+                  <span className="w-3 h-1.5 rounded-xs bg-[#2563EB] inline-block shrink-0" />
+                  <span>{t('فشار (C)', 'Compression (C)')}</span>
+                </div>
+                <div className="flex items-center gap-2 text-[#1A242D] dark:text-slate-200">
+                  <span className="w-3 h-1.5 rounded-xs bg-[#F59E0B] inline-block shrink-0" />
+                  <span>{t('برش (V)', 'Shear (V)')}</span>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* WebGL Error or Context Loss Fallback */}
           {(webglError || snap.contextLost) && (
@@ -969,7 +1018,7 @@ export default function SteelConnections3DLab({
                 </p>
                 <button
                   type="button"
-                  onClick={() => engineRef.current?.loadConnection(snap.connectionId)}
+                  onClick={() => setRendererAttempt(n => n + 1)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold transition"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -1026,29 +1075,8 @@ export default function SteelConnections3DLab({
             </div>
           ) : null}
 
-          {/* Top-End Floating Legend: ONLY when Force Flow or Stress Zones are active (explicit hexes immune to CSS remap!) */}
-          {(snap.arrowsActive || snap.showStressZones) && (
-            <div className="absolute top-2.5 end-2.5 z-10 bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/15 rounded-xl p-2.5 shadow-md text-[11px] space-y-1.5">
-              <div className="font-bold text-[#1A242D] dark:text-slate-100 border-b border-[#173B59]/12 dark:border-white/10 pb-1">
-                {t('راهنمای مسیر نیرو', 'Force Path Legend')}
-              </div>
-              <div className="flex items-center gap-2 text-[#1A242D] dark:text-slate-200">
-                <span className="w-3 h-1.5 rounded-xs bg-[#E11D48] inline-block shrink-0" />
-                <span>{t('کشش (Tension)', 'Tension (T)')}</span>
-              </div>
-              <div className="flex items-center gap-2 text-[#1A242D] dark:text-slate-200">
-                <span className="w-3 h-1.5 rounded-xs bg-[#2563EB] inline-block shrink-0" />
-                <span>{t('فشار (Compression)', 'Compression (C)')}</span>
-              </div>
-              <div className="flex items-center gap-2 text-[#1A242D] dark:text-slate-200">
-                <span className="w-3 h-1.5 rounded-xs bg-[#F59E0B] inline-block shrink-0" />
-                <span>{t('برش (Shear)', 'Shear (V)')}</span>
-              </div>
-            </div>
-          )}
-
           {/* Bottom Step-by-Step Assembly & Collapsible Zen/Cinema CAD Dock (solid surface, zero backdrop-blur!) */}
-          <div className="absolute bottom-2.5 inset-x-2.5 sm:inset-x-3 z-10 flex flex-col items-center gap-1.5 pointer-events-none">
+          <div className="relative mx-2.5 mb-2.5 sm:mx-3 z-10 flex flex-col shrink-0 items-center gap-1.5 max-h-[55%] overflow-y-auto [&>*]:shrink-0">
             {/* Zen HUD Collapse / Expand Pill */}
             <button
               type="button"
@@ -1094,7 +1122,7 @@ export default function SteelConnections3DLab({
                         {t('مخفی شرح', 'Hide')}
                       </button>
                     </div>
-                    <p className="text-[11px] text-[#46555F] dark:text-slate-300 leading-relaxed line-clamp-2">
+                    <p className="text-[11px] text-[#46555F] dark:text-slate-300 leading-relaxed h-9 line-clamp-2">
                       {isEn ? activeStep.descEn : activeStep.descFa}
                     </p>
                   </div>
@@ -1135,33 +1163,32 @@ export default function SteelConnections3DLab({
                         {isEn ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
                       </button>
 
-                      {!isCompact && (
-                        <select
-                          dir="ltr"
-                          value={animSpeed}
-                          onChange={(e) => {
-                            const spd = parseFloat(e.target.value);
-                            setAnimSpeed(spd);
-                            engineRef.current?.setAnimSpeed(spd);
-                          }}
-                          aria-label={t('سرعت انیمیشن', 'Animation Speed')}
-                          className="bg-[#F4F6F8] dark:bg-slate-800 border border-[#173B59]/12 dark:border-slate-700 text-[#1A242D] dark:text-slate-200 text-[11px] font-mono-tabular font-semibold rounded-lg px-1.5 py-1 focus:outline-none focus:border-[#007AFF]"
-                        >
-                          <option value={0.5}>0.5x</option>
-                          <option value={1}>1x</option>
-                          <option value={1.5}>1.5x</option>
-                          <option value={2}>2x</option>
-                        </select>
-                      )}
+                      <select
+                        dir="ltr"
+                        value={animSpeed}
+                        onChange={(e) => {
+                          const spd = parseFloat(e.target.value);
+                          setAnimSpeed(spd);
+                          engineRef.current?.setAnimSpeed(spd);
+                        }}
+                        aria-label={t('سرعت انیمیشن', 'Animation Speed')}
+                        className="bg-[#F4F6F8] dark:bg-slate-800 border border-[#173B59]/12 dark:border-slate-700 text-[#1A242D] dark:text-slate-200 text-[11px] font-mono-tabular font-semibold rounded-lg px-1.5 py-1 focus:outline-none focus:border-[#007AFF]"
+                      >
+                        <option value={0.5}>0.5x</option>
+                        <option value={1}>1x</option>
+                        <option value={1.5}>1.5x</option>
+                        <option value={2}>2x</option>
+                      </select>
                     </div>
 
                     {/* Step Progress Bar Segments */}
-                    <div className="hidden sm:flex items-center gap-1">
+                    <div className="flex items-center gap-1">
                       {activeConn.steps.map((s, idx) => (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => engineRef.current?.setStep(idx)}
+                          aria-current={idx === snap.currentStep ? 'step' : undefined}
                           title={`${idx + 1}. ${isEn ? s.titleEn : s.titleFa}`}
                           aria-label={`${idx + 1}. ${isEn ? s.titleEn : s.titleFa}`}
                           className={`h-2 rounded-full transition-[width,background-color] cursor-pointer ${
@@ -1176,7 +1203,7 @@ export default function SteelConnections3DLab({
                     </div>
 
                     {/* Exploded View Slider */}
-                    <div className="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end min-w-[140px]">
+                    <div className="flex items-center gap-1.5 flex-1 justify-end min-w-[148px]">
                       <span className="text-[11px] font-bold text-[#1A242D] dark:text-slate-200 whitespace-nowrap">
                         {t('انفجاری:', 'Explode:')}
                       </span>
@@ -1187,7 +1214,7 @@ export default function SteelConnections3DLab({
                         value={snap.explodePct}
                         onChange={(e) => engineRef.current?.setExplodePct(Number(e.target.value))}
                         aria-label={t('درصد نمای انفجاری', 'Exploded View Percentage')}
-                        className="w-20 sm:w-28 accent-[#007AFF] cursor-pointer"
+                        className="w-20 min-w-0 flex-1 accent-[#007AFF] cursor-pointer"
                       />
                       <span dir="ltr" className="text-[11px] font-mono-tabular font-bold text-[#007AFF] dark:text-[#64B5FF] w-8 text-end">
                         {snap.explodePct}%
@@ -1200,9 +1227,9 @@ export default function SteelConnections3DLab({
                     <div className="flex items-center gap-1">
                       {(
                         [
-                          [0, isCompact ? '۰٪' : t('مونتاژ ۰٪', '0%')],
-                          [50, isCompact ? '۵۰٪' : t('نیمه‌باز ۵۰٪', '50%')],
-                          [100, isCompact ? '۱۰۰٪' : t('کامل ۱۰۰٪', '100%')],
+                          [0, isCompact ? t('۰٪', '0%') : t('مونتاژ ۰٪', '0%')],
+                          [50, isCompact ? t('۵۰٪', '50%') : t('نیمه‌باز ۵۰٪', '50%')],
+                          [100, isCompact ? t('۱۰۰٪', '100%') : t('کامل ۱۰۰٪', '100%')],
                         ] as [number, string][]
                       ).map(([pct, label]) => {
                         const active = Math.abs(snap.explodePct - pct) < 4;
@@ -1210,7 +1237,7 @@ export default function SteelConnections3DLab({
                           <button
                             key={pct}
                             type="button"
-                            onClick={() => engineRef.current?.setExplodePct(pct)}
+                            onClick={() => engineRef.current?.setExplodePct(pct, true)}
                             className={`px-2 py-0.5 rounded-md border font-semibold transition whitespace-nowrap cursor-pointer ${
                               active
                                 ? 'bg-[#E5F2FF] dark:bg-[#007AFF]/20 text-[#007AFF] dark:text-[#64B5FF] border-[#007AFF]/40'
@@ -1236,6 +1263,7 @@ export default function SteelConnections3DLab({
 
                       <button
                         type="button"
+                        aria-pressed={snap.autoExplode}
                         onClick={() => engineRef.current?.toggleAutoExplode()}
                         className={`px-2 py-0.5 rounded-md border font-semibold transition whitespace-nowrap cursor-pointer ${
                           snap.autoExplode
@@ -1507,6 +1535,7 @@ export default function SteelConnections3DLab({
                       type="range"
                       min={0}
                       max={100}
+                      aria-label={t('تغییر شکل مفهومی', 'Conceptual drift')}
                       value={snap.deformPct}
                       onChange={(e) => engineRef.current?.setDeformPct(Number(e.target.value))}
                       className="w-full accent-[#007AFF] cursor-pointer"
@@ -1590,10 +1619,13 @@ export default function SteelConnections3DLab({
               setCatalogDrawerOpen(false);
               setInspectorDrawerOpen(false);
             }}
-            className="fixed inset-0 z-[95] bg-slate-950/45"
+            className="absolute inset-0 z-[95] bg-slate-950/45"
           />
         )}
       </div>
     </div>
   );
+
+  if (!studioHost) return studio;
+  return <div ref={slotRef} className="w-full min-w-0">{createPortal(studio, studioHost)}</div>;
 }

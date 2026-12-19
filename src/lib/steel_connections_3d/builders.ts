@@ -1,10 +1,13 @@
 import * as THREE from 'three';
+import { applyDrift } from './pose';
 import type {
   BoltFinish,
   EndPlateVariant,
-  PartCategory,
-  StructuralRole,
+  BoltMeta,
+  BuiltPartEntry,
+  RegisterPartConfig,
 } from './types';
+export type { BoltMeta, BuiltPartEntry, RegisterPartConfig } from './types';
 
 export const CLR = 0.0025; // Anti-Z-fighting physical clearance
 export const UP_VEC = new THREE.Vector3(0, 1, 0);
@@ -46,60 +49,6 @@ export interface SharedPbrTextures {
   concreteBump: THREE.CanvasTexture;
 }
 
-export interface BoltMeta {
-  positions: THREE.Vector3[];
-  normal: THREE.Vector3;
-  quat: THREE.Quaternion;
-  gripLen: number;
-  headOff: number;
-  capOff: number;
-  shankOff: number;
-  fwOff: number;
-  rwOff: number;
-  nutOff: number;
-  headInst: THREE.InstancedMesh;
-  capInst: THREE.InstancedMesh;
-  shankInst: THREE.InstancedMesh;
-  fwInst: THREE.InstancedMesh;
-  rwInst: THREE.InstancedMesh;
-  nutInst: THREE.InstancedMesh;
-  isAnchorRod?: boolean;
-}
-
-export interface RegisterPartConfig {
-  id: string;
-  category: PartCategory;
-  nameFa: string;
-  nameEn: string;
-  std: string;
-  roleFa: string;
-  roleEn: string;
-  noteFa: string;
-  noteEn: string;
-  group: THREE.Group;
-  explode?: [number, number, number];
-  startOffset?: [number, number, number];
-  appearStep?: number;
-  assembleStep?: number;
-  deformProfile?: 'beam' | 'brace';
-  structuralRole?: StructuralRole;
-}
-
-export interface BuiltPartEntry extends RegisterPartConfig {
-  basePos: THREE.Vector3;
-  baseRot: THREE.Euler;
-  explodeVec: THREE.Vector3;
-  startOffsetVec: THREE.Vector3;
-  appearStep: number;
-  assembleStep: number;
-  currentOpacity: number;
-  edgeLines: THREE.LineSegments[];
-  cadEdgesBuilt: boolean;
-  meshes: THREE.Mesh[];
-  materials: THREE.MeshStandardMaterial[];
-  visibleUser: boolean;
-}
-
 export interface BuildConnectionResult {
   parts: BuiltPartEntry[];
   forceArrowsGroup: THREE.Group | null;
@@ -130,6 +79,7 @@ export function ensureCadEdgesBuilt(
     const p = parts[i];
     if (p.cadEdgesBuilt) continue;
     p.cadEdgesBuilt = true;
+    if (p.deformProfile && p.deformProfile !== 'brace') applyDrift(p, 0);
     if (p.category === 'weld' || p.category === 'hole') continue;
     for (let j = 0; j < p.meshes.length; j++) {
       const mesh = p.meshes[j];
@@ -408,7 +358,7 @@ function createRoundedISection(
 
   const geo = getOrCreateCachedGeo(`I:${length}:${depth}:${width}:${tf}:${tw}`, () => {
     const hl = length / 2;
-    const g = new THREE.ExtrudeGeometry(s, { depth: length, bevelEnabled: false, curveSegments: 5 });
+    const g = new THREE.ExtrudeGeometry(s, { depth: length, steps: 18, bevelEnabled: false, curveSegments: 5 });
     g.translate(0, 0, -hl);
     return g;
   });
@@ -443,27 +393,18 @@ function createRbsDogboneBeam(
   material: THREE.Material
 ): THREE.Group {
   const group = new THREE.Group();
-  const hl = length / 2;
-  const hw = width / 2;
-  const xStart = -hl + cutStartFromLeft;
-  const xEnd = xStart + cutLen;
-  const xMid = (xStart + xEnd) / 2;
-
-  // Build planar flange profile in X-Z (extruded along Y = tf)
-  const fShape = new THREE.Shape();
-  fShape.moveTo(-hl, -hw);
-  fShape.lineTo(xStart, -hw);
-  fShape.quadraticCurveTo(xMid, -hw + cutDepthEachSide * 1.9, xEnd, -hw);
-  fShape.lineTo(hl, -hw);
-  fShape.lineTo(hl, hw);
-  fShape.lineTo(xEnd, hw);
-  fShape.quadraticCurveTo(xMid, hw - cutDepthEachSide * 1.9, xStart, hw);
-  fShape.lineTo(-hl, hw);
-  fShape.closePath();
-
-  const flangeGeo = new THREE.ExtrudeGeometry(fShape, { depth: tf, bevelEnabled: false, curveSegments: 8 });
-  flangeGeo.rotateX(Math.PI / 2);
-  flangeGeo.translate(0, tf / 2, 0);
+  // Longitudinal stations also let the web and flanges bend together.
+  const flangeGeo = new THREE.BoxGeometry(length, tf, width, 64);
+  const pos = flangeGeo.attributes.position;
+  const halfCut = cutLen / 2;
+  const radius = (halfCut ** 2 + cutDepthEachSide ** 2) / (2 * cutDepthEachSide);
+  for (let i = 0; i < pos.count; i++) {
+    const dx = pos.getX(i) + length / 2 - cutStartFromLeft - halfCut;
+    if (Math.abs(dx) >= halfCut) continue;
+    const cut = Math.sqrt(radius ** 2 - dx ** 2) - radius + cutDepthEachSide;
+    pos.setZ(i, Math.sign(pos.getZ(i)) * (width / 2 - cut));
+  }
+  flangeGeo.computeVertexNormals();
 
   const topFlange = new THREE.Mesh(flangeGeo, material);
   topFlange.position.y = depth / 2 - tf / 2;
@@ -475,7 +416,7 @@ function createRbsDogboneBeam(
   botFlange.castShadow = true;
   botFlange.receiveShadow = true;
 
-  const webMesh = new THREE.Mesh(new THREE.BoxGeometry(length, depth - 2 * tf + 0.002, tw), material);
+  const webMesh = new THREE.Mesh(new THREE.BoxGeometry(length, depth - 2 * tf + 0.002, tw, 64), material);
   webMesh.castShadow = true;
   webMesh.receiveShadow = true;
 
@@ -596,6 +537,23 @@ function createFilletWeld(
   return mesh;
 }
 
+// Extrude a ring so the bore remains open when viewing detached nuts and washers.
+function fastenerRing(outer: number, inner: number, height: number, sides: number) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < sides; i++) {
+    const angle = 2 * Math.PI * i / sides;
+    const x = outer * Math.sin(angle), y = outer * Math.cos(angle);
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const bore = new THREE.Path();
+  bore.absarc(0, 0, inner, 0, Math.PI * 2, false);
+  shape.holes.push(bore);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 8 });
+  return geo.translate(0, 0, -height / 2).rotateX(-Math.PI / 2);
+}
+
 function createBoltGroup(
   positions: [number, number, number][],
   normalArr: [number, number, number],
@@ -612,15 +570,15 @@ function createBoltGroup(
 
   const headH = radius * 1.1;
   const capH = radius * 0.25;
-  const shankLen = gripLen + radius * 2.1;
+  const shankLen = gripLen + radius * 2.4;
   const nutH = radius * 1.2;
 
   const headGeo = getOrCreateCachedGeo(`BH:${radius}`, () => new THREE.CylinderGeometry(radius * 1.75, radius * 1.75, headH, 6));
   const capGeo = getOrCreateCachedGeo(`BC:${radius}`, () => new THREE.CylinderGeometry(radius * 1.35, radius * 1.75, capH, 6));
   const shankGeo = getOrCreateCachedGeo(`BS:${radius}:${shankLen.toFixed(4)}`, () => new THREE.CylinderGeometry(radius, radius, shankLen, 10));
-  const washerGeo = getOrCreateCachedGeo(`BW:${radius}`, () => new THREE.CylinderGeometry(radius * 2.1, radius * 2.1, radius * 0.28, 12));
-  const nutGeo = getOrCreateCachedGeo(`BN:${radius}`, () => new THREE.CylinderGeometry(radius * 1.75, radius * 1.75, nutH, 6));
-  const holeGeo = getOrCreateCachedGeo(`BHL:${radius}`, () => new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.01, 10));
+  const washerGeo = getOrCreateCachedGeo(`BW:${radius}`, () => fastenerRing(radius * 2.1, radius * 1.1, radius * 0.28, 24));
+  const nutGeo = getOrCreateCachedGeo(`BN:${radius}`, () => fastenerRing(radius * 1.75, radius * 1.04, nutH, 6));
+  const holeGeo = getOrCreateCachedGeo(`BHL:${radius}`, () => new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.004, 16));
 
   const headInst = new THREE.InstancedMesh(headGeo, mats.boltHead, count);
   const capInst = new THREE.InstancedMesh(capGeo, mats.boltHead, count);
@@ -650,7 +608,7 @@ function createBoltGroup(
 
   const headOff = gripLen / 2 + radius * 0.28 + headH / 2;
   const capOff = headOff + headH / 2 + capH / 2;
-  const shankOff = -(radius * 1.05);
+  const shankOff = -(radius * 0.92);
   const fwOff = gripLen / 2 + radius * 0.14;
   const rwOff = -(gripLen / 2 + radius * 0.14);
   const nutOff = -(gripLen / 2 + radius * 0.28 + nutH / 2);
@@ -686,11 +644,11 @@ function createBoltGroup(
     dummy.updateMatrix();
     nutInst.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.copy(posVec).addScaledVector(normal, gripLen / 2 - 0.002);
+    dummy.position.copy(posVec).addScaledVector(normal, gripLen / 2 - 0.0015);
     dummy.updateMatrix();
     holeFInst.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.copy(posVec).addScaledVector(normal, -(gripLen / 2 - 0.002));
+    dummy.position.copy(posVec).addScaledVector(normal, -(gripLen / 2 - 0.0015));
     dummy.updateMatrix();
     holeRInst.setMatrixAt(i, dummy.matrix);
   });
@@ -719,6 +677,8 @@ function createBoltGroup(
     fwInst,
     rwInst,
     nutInst,
+    holeFInst,
+    holeRInst,
   };
   group.userData.boltMeta = boltMeta;
   return group;
@@ -734,7 +694,7 @@ function createHoleMarkers(
   if (positions.length === 0) return group;
   const normal = new THREE.Vector3(...normalArr).normalize();
   const quat = new THREE.Quaternion().setFromUnitVectors(UP_VEC, normal);
-  const geo = getOrCreateCachedGeo(`HM:${radius}`, () => new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.014, 10));
+  const geo = getOrCreateCachedGeo(`HM:${radius}`, () => new THREE.CylinderGeometry(radius * 1.15, radius * 1.15, 0.003, 16));
   const inst = new THREE.InstancedMesh(geo, material, positions.length);
   inst.frustumCulled = false;
   const dummy = new THREE.Object3D();
@@ -814,7 +774,7 @@ export function buildConnectionIntoRoot(params: {
   const beamL = 2.05;
   const colFaceX = colD / 2;
 
-  const defaultTarget = new THREE.Vector3(0.3, 0, 0);
+  const defaultTarget = new THREE.Vector3(0.85, 0, 0);
   const defaultCamPos = new THREE.Vector3(4.5, 3.0, 5.0);
 
   activeGeoCache = new Map();
@@ -827,12 +787,25 @@ export function buildConnectionIntoRoot(params: {
     const partMatCache = new Map<THREE.Material, THREE.MeshStandardMaterial>();
     const meshes: THREE.Mesh[] = [];
     const materials: THREE.MeshStandardMaterial[] = [];
+    const boltSets: BoltMeta[] = [];
 
     g.traverse((child) => {
+      if (child.userData.boltMeta) boltSets.push(child.userData.boltMeta);
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.userData.partId = cfg.id;
         meshes.push(mesh);
+        if (cfg.deformProfile === 'beam' || cfg.deformProfile === 'column') {
+          mesh.updateMatrix();
+          mesh.geometry = mesh.geometry.clone().applyMatrix4(mesh.matrix);
+          mesh.position.set(0, 0, 0);
+          mesh.rotation.set(0, 0, 0);
+          mesh.updateMatrix();
+          mesh.geometry.computeBoundingBox();
+          const axis = cfg.deformProfile === 'column' ? 'y' : 'x';
+          const bounds = mesh.geometry.boundingBox!;
+          mesh.userData.memberLength = bounds.max[axis] - bounds.min[axis];
+        }
 
         const baseMat = mesh.material as THREE.MeshStandardMaterial;
         let clonedMat = partMatCache.get(baseMat);
@@ -871,13 +844,25 @@ export function buildConnectionIntoRoot(params: {
       startOffsetVec: new THREE.Vector3(...(cfg.startOffset ?? [0, 0, 0])),
       appearStep: cfg.appearStep ?? 0,
       assembleStep: cfg.assembleStep ?? cfg.appearStep ?? 0,
-      currentOpacity: 1,
+      sharesStep: false,
+      boltSets,
+      movingCovers: [],
       edgeLines: [],
       cadEdgesBuilt: false,
       meshes,
       materials,
       visibleUser: true,
     };
+    if (cfg.splitAxis) {
+      for (const mesh of meshes) {
+        const axis = cfg.splitAxis === 'xz' ? (mesh.position.x !== 0 ? 'x' : 'z') : cfg.splitAxis;
+        const offset = new THREE.Vector3();
+        offset[axis] = Math.sign(mesh.position[axis]) * entry.explodeVec[axis];
+        entry.movingCovers.push({ mesh, offset, rest: mesh.position.clone() });
+      }
+      if (cfg.splitAxis === 'xz') entry.explodeVec.set(0, 0, 0);
+      else entry.explodeVec[cfg.splitAxis] = 0;
+    }
     parts.push(entry);
     modelRoot.add(g);
     return entry;
@@ -886,18 +871,21 @@ export function buildConnectionIntoRoot(params: {
   function addMomentForceArrows(xBeam = 1.15) {
     forceArrowsGroup = new THREE.Group();
     forceArrowsRevGroup = new THREE.Group();
+    // Keep the entire force couple visible in front of the flanges, including under drift.
+    const z = beamW / 2 + 0.12;
+    const y = beamD / 2 + 0.14;
+    const left = xBeam - 0.51, right = xBeam + 0.64;
     forceArrowsGroup.add(
-      createForceArrow([xBeam + 0.5, beamD / 2 + 0.14, 0], [-1, 0, 0], 0.9, 0xe11d48),
-      createForceArrow([xBeam - 0.5, beamD / 2 + 0.14, 0], [-1, 0, 0], 0.6, 0xe11d48),
-      createForceArrow([xBeam - 0.4, -beamD / 2 - 0.14, 0], [1, 0, 0], 0.9, 0x2563eb),
-      createForceArrow([xBeam + 0.5, -beamD / 2 - 0.14, 0], [1, 0, 0], 0.6, 0x2563eb),
-      createForceArrow([xBeam + 0.9, 0.4, 0], [0, -1, 0], 0.8, 0xd97706),
-      createForceArrow([colFaceX + 0.15, 0.35, 0.32], [0, -1, 0], 0.7, 0xd97706)
+      createForceArrow([right, y, z], [-1, 0, 0], right - left, 0xe11d48),
+      createForceArrow([left, -y, z], [1, 0, 0], right - left, 0x2563eb),
+      createForceArrow([xBeam + 0.9, 0.4, z], [0, -1, 0], 0.8, 0xd97706),
+      createForceArrow([xBeam - 0.67, 0.35, z], [0, -1, 0], 0.7, 0xd97706)
     );
     forceArrowsRevGroup.add(
-      createForceArrow([xBeam - 0.4, beamD / 2 + 0.14, 0], [1, 0, 0], 0.9, 0x2563eb),
-      createForceArrow([xBeam + 0.5, -beamD / 2 - 0.14, 0], [-1, 0, 0], 0.9, 0xe11d48),
-      createForceArrow([xBeam + 0.9, -0.4, 0], [0, 1, 0], 0.8, 0xd97706)
+      createForceArrow([left, y, z], [1, 0, 0], right - left, 0x2563eb),
+      createForceArrow([right, -y, z], [-1, 0, 0], right - left, 0xe11d48),
+      createForceArrow([xBeam + 0.9, -0.4, z], [0, 1, 0], 0.8, 0xd97706),
+      createForceArrow([xBeam - 0.67, -0.35, z], [0, 1, 0], 0.7, 0xd97706)
     );
     forceArrowsGroup.visible = false;
     forceArrowsRevGroup.visible = false;
@@ -908,12 +896,12 @@ export function buildConnectionIntoRoot(params: {
     forceArrowsGroup = new THREE.Group();
     forceArrowsRevGroup = new THREE.Group();
     forceArrowsGroup.add(
-      createForceArrow([1.8, 0.55, 0], [0, -1, 0], 0.9, 0xd97706),
+      createForceArrow([1.8, 0.55, 0.32], [0, -1, 0], 0.9, 0xd97706),
       createForceArrow([0.55, 0.35, 0.25], [0, -1, 0], 0.75, 0xd97706),
       createForceArrow([0.0, 0.25, 0.38], [0, -1, 0], 0.85, 0xd97706)
     );
     forceArrowsRevGroup.add(
-      createForceArrow([1.8, -0.55, 0], [0, 1, 0], 0.9, 0xd97706),
+      createForceArrow([1.8, -0.55, 0.32], [0, 1, 0], 0.9, 0xd97706),
       createForceArrow([0.55, -0.35, 0.25], [0, 1, 0], 0.75, 0xd97706)
     );
     forceArrowsGroup.visible = false;
@@ -925,7 +913,9 @@ export function buildConnectionIntoRoot(params: {
   // 1 & 2. EXTENDED END PLATE (4E & 8ES)
   // =========================================================================
   if (connId === 'extended-end-plate' || connId === 'extended-end-plate-4-8') {
-    const is8ES = connId === 'extended-end-plate-4-8' && endPlateVariant === '8es';
+    const variantModel = connId === 'extended-end-plate-4-8';
+    const is8ES = variantModel && endPlateVariant === '8es';
+    const erectionStep = variantModel ? 4 : 3;
     const epT = is8ES ? 0.06 : 0.055;
     const epH = is8ES ? beamD + 0.62 : beamD + 0.38;
     const epW = is8ES ? beamW + 0.1 : beamW + 0.08;
@@ -961,7 +951,7 @@ export function buildConnectionIntoRoot(params: {
       group: beam,
       explode: [1.1, 0, 0],
       appearStep: 0,
-      assembleStep: 3,
+      assembleStep: erectionStep,
       startOffset: [0.8, 0, 0],
       deformProfile: 'beam',
     });
@@ -985,8 +975,8 @@ export function buildConnectionIntoRoot(params: {
       group: epG,
       explode: [0.45, 0, 0],
       appearStep: 1,
-      assembleStep: 3,
-      startOffset: [0.5, 0, 0],
+      assembleStep: erectionStep,
+      startOffset: [0.8, 0, 0],
       structuralRole: 'tension',
     });
 
@@ -1000,6 +990,7 @@ export function buildConnectionIntoRoot(params: {
       stiffG.add(stTop, stBot);
       registerPart({
         id: 'stiffeners',
+        splitAxis: 'y',
         category: 'stiffener',
         nameFa: 'سخت‌کننده‌های مثلثی بال',
         nameEn: 'End-Plate Triangular Stiffeners',
@@ -1011,8 +1002,8 @@ export function buildConnectionIntoRoot(params: {
         group: stiffG,
         explode: [0.75, 0.25, 0],
         appearStep: 2,
-        assembleStep: 3,
-        startOffset: [0.6, 0, 0],
+        assembleStep: erectionStep,
+        startOffset: [0.8, 0, 0],
         structuralRole: 'tension',
       });
     }
@@ -1036,9 +1027,9 @@ export function buildConnectionIntoRoot(params: {
       noteEn: 'Shop CJP flange welds undergo 100% ultrasonic testing (UT).',
       group: weldG,
       explode: [0.75, 0, 0],
-      appearStep: is8ES ? 3 : 2,
-      assembleStep: 3,
-      startOffset: [0.6, 0, 0],
+      appearStep: variantModel ? 3 : 2,
+      assembleStep: erectionStep,
+      startOffset: [0.8, 0, 0],
     });
 
     const boltYs = is8ES
@@ -1055,7 +1046,7 @@ export function buildConnectionIntoRoot(params: {
       : [beamD / 2 + 0.1, beamD / 2 - 0.13, -(beamD / 2 - 0.13), -(beamD / 2 + 0.1)];
     const bPos: [number, number, number][] = [];
     boltYs.forEach((y) => {
-      [-0.145, 0.145].forEach((z) => bPos.push([colFaceX + epT / 2 - colTf / 2, y, z]));
+      [-0.145, 0.145].forEach((z) => bPos.push([colFaceX + (epT + CLR - colTf) / 2, y, z]));
     });
 
     registerPart({
@@ -1069,7 +1060,7 @@ export function buildConnectionIntoRoot(params: {
       noteFa: 'سوراخ استاندارد ۲ میلی‌متر بزرگ‌تر از قطر اسمی پیچ است.',
       noteEn: 'Standard hole diameter is nominal bolt diameter + 2 mm (1/16 in).',
       group: createHoleMarkers(
-        bPos.map((p) => [colFaceX + CLR + epT + 0.005, p[1], p[2]] as [number, number, number]),
+        bPos.map((p) => [colFaceX + CLR + epT, p[1], p[2]] as [number, number, number]),
         [1, 0, 0],
         0.024,
         mats.hole
@@ -1088,11 +1079,10 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Transfers flange tension and vertical shear between end plate and column.',
       noteFa: 'پیچ‌های پرمقاومت با واشر سخت‌شده و مهره سنگین شش‌گوش.',
       noteEn: 'Includes hardened washers and heavy hex nuts with 720° exploded unscrewing.',
-      group: createBoltGroup(bPos, [1, 0, 0], epT + colTf + 0.05, is8ES ? 0.021 : 0.024, mats),
+      group: createBoltGroup(bPos, [1, 0, 0], epT + colTf + CLR, is8ES ? 0.021 : 0.024, mats),
       explode: [0.05, 0, 0],
       appearStep: 5,
       assembleStep: 5,
-      startOffset: [0.45, 0, 0],
       structuralRole: 'tension',
     });
     addMomentForceArrows();
@@ -1185,7 +1175,7 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Holds the RBS beam aligned in the field prior to CJP flange/web welding.',
       noteFa: 'انتقال برش نهایی توسط جوش جان تکمیل می‌شود.',
       noteEn: 'Final seismic web shear is carried by the CJP web weld.',
-      group: createBoltGroup(eBolts, [0, 0, 1], beamTw + 0.06, 0.018, mats),
+      group: createBoltGroup(eBolts, [0, 0, 1], beamTw + 0.028 + CLR, 0.018, mats),
       explode: [0.35, 0, 0.55],
       appearStep: 2,
     });
@@ -1259,6 +1249,7 @@ export function buildConnectionIntoRoot(params: {
     });
     registerPart({
       id: 'flange-plates',
+      splitAxis: 'y',
       category: 'plate',
       nameFa: 'ورق‌های بال و ورق برشی جان',
       nameEn: 'Top/Bottom Flange Plates & Shear Tab',
@@ -1268,7 +1259,7 @@ export function buildConnectionIntoRoot(params: {
       noteFa: 'حذف کامل جوشکاری کارگاهی روی تیر.',
       noteEn: 'Eliminates all field welding on the beam.',
       group: fpG,
-      explode: [0.35, 0.25, 0],
+      explode: [0, 0.25, 0],
       appearStep: 1,
       structuralRole: 'tension',
     });
@@ -1324,7 +1315,7 @@ export function buildConnectionIntoRoot(params: {
     });
     const allBolts = new THREE.Group();
     allBolts.add(
-      createBoltGroup(fBolts, [0, 1, 0], fpT + beamTf + 0.04, 0.022, mats),
+      createBoltGroup(fBolts, [0, 1, 0], fpT + beamTf + CLR, 0.022, mats),
       createBoltGroup(
         [
           [colFaceX + 0.18, 0.16, 0.014],
@@ -1332,7 +1323,7 @@ export function buildConnectionIntoRoot(params: {
           [colFaceX + 0.18, -0.16, 0.014],
         ],
         [0, 0, 1],
-        beamTw + 0.06,
+        beamTw + 0.032 + CLR,
         0.02,
         mats
       )
@@ -1429,7 +1420,7 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Pins the beam to the shear tab prior to field CJP welding.',
       noteFa: 'برای سرعت و ایمنی نصب کارگاهی الزامی است.',
       noteEn: 'Essential for safe crane release during field fit-up.',
-      group: createBoltGroup(eBolts, [0, 0, 1], beamTw + 0.06, 0.018, mats),
+      group: createBoltGroup(eBolts, [0, 0, 1], beamTw + 0.03 + CLR, 0.018, mats),
       explode: [0.35, 0, 0.55],
       appearStep: 2,
     });
@@ -1738,6 +1729,7 @@ export function buildConnectionIntoRoot(params: {
     angG.add(a1, a2);
     registerPart({
       id: 'angles',
+      splitAxis: 'z',
       category: 'plate',
       nameFa: 'جفت نبشی جان (Double Clip Angles)',
       nameEn: 'Double Clip Angles (2L)',
@@ -1747,7 +1739,7 @@ export function buildConnectionIntoRoot(params: {
       noteFa: 'نبشی نباید بیش‌ازحد ضخیم باشد.',
       noteEn: 'Keep angle thickness modest to preserve pinned ductility.',
       group: angG,
-      explode: [0.35, 0, 0.45],
+      explode: [0, 0, 0.45],
       appearStep: 1,
       structuralRole: 'shear',
     });
@@ -1767,14 +1759,14 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Carries beam reaction across two shear planes.',
       noteFa: 'ظرفیت دو برابر نسبت به برش یک‌طرفه.',
       noteEn: 'Double shear capacity vs. single-plate connections.',
-      group: createBoltGroup(wPos, [0, 0, 1], beamTw + 0.08, 0.02, mats),
+      group: createBoltGroup(wPos, [0, 0, 1], beamTw + 2 * (0.028 + CLR), 0.02, mats),
       explode: [0.45, 0, 0.55],
       appearStep: 2,
     });
 
     const cPos: [number, number, number][] = [];
     [0.16, 0, -0.16].forEach((y) => {
-      [-0.12, 0.12].forEach((z) => cPos.push([colFaceX - colTf / 2 + 0.015, y, z]));
+      [-0.12, 0.12].forEach((z) => cPos.push([colFaceX + (CLR + 0.028 - colTf) / 2, y, z]));
     });
     registerPart({
       id: 'col-bolts',
@@ -1786,7 +1778,7 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Transfers vertical shear symmetrically into the column flange.',
       noteFa: 'چیدمان متقارن.',
       noteEn: 'Symmetric bolt gauge pattern.',
-      group: createBoltGroup(cPos, [1, 0, 0], colTf + 0.06, 0.02, mats),
+      group: createBoltGroup(cPos, [1, 0, 0], colTf + 0.028 + CLR, 0.02, mats),
       explode: [0.1, 0, 0],
       appearStep: 3,
     });
@@ -1887,7 +1879,7 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Single-shear vertical bolt group.',
       noteFa: 'نصب سریع کارگاهی.',
       noteEn: 'Snug-tightened in non-seismic gravity frames.',
-      group: createBoltGroup(bPos, [0, 0, 1], beamTw + 0.06, 0.022, mats),
+      group: createBoltGroup(bPos, [0, 0, 1], beamTw + 0.032 + CLR, 0.022, mats),
       explode: [0.45, 0, 0.5],
       appearStep: 4,
     });
@@ -1932,6 +1924,8 @@ export function buildConnectionIntoRoot(params: {
       group: beam,
       explode: [1.05, 0, 0],
       appearStep: 0,
+      assembleStep: 3,
+      startOffset: [0.8, 0, 0],
       deformProfile: 'beam',
     });
 
@@ -1954,6 +1948,8 @@ export function buildConnectionIntoRoot(params: {
       group: epG,
       explode: [0.45, 0, 0],
       appearStep: 1,
+      assembleStep: 3,
+      startOffset: [0.8, 0, 0],
       structuralRole: 'shear',
     });
 
@@ -1975,11 +1971,13 @@ export function buildConnectionIntoRoot(params: {
       group: weldG,
       explode: [0.7, 0, 0],
       appearStep: 2,
+      assembleStep: 3,
+      startOffset: [0.8, 0, 0],
     });
 
     const bPos: [number, number, number][] = [];
     [0.16, 0, -0.16].forEach((y) => {
-      [-0.11, 0.11].forEach((z) => bPos.push([colFaceX + epT / 2 - colTf / 2, y, z]));
+      [-0.11, 0.11].forEach((z) => bPos.push([colFaceX + (epT + CLR - colTf) / 2, y, z]));
     });
     registerPart({
       id: 'bolts',
@@ -1991,7 +1989,7 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Two vertical rows of shear bolts to column flange.',
       noteFa: 'چیدمان دو ستونی متقارن.',
       noteEn: 'Symmetric two-column bolt pattern.',
-      group: createBoltGroup(bPos, [1, 0, 0], epT + colTf + 0.04, 0.02, mats),
+      group: createBoltGroup(bPos, [1, 0, 0], epT + colTf + CLR, 0.02, mats),
       explode: [0.05, 0, 0],
       appearStep: 3,
     });
@@ -2349,6 +2347,7 @@ export function buildConnectionIntoRoot(params: {
     });
     registerPart({
       id: 'center-plates',
+      splitAxis: 'z',
       category: 'plate',
       nameFa: 'ورق‌های وصله مرکزی (۲ عدد)',
       nameEn: 'Center Intersection Gusset Plates (2)',
@@ -2666,6 +2665,7 @@ export function buildConnectionIntoRoot(params: {
     angG.add(a1, a2);
     registerPart({
       id: 'clip-angle',
+      splitAxis: 'z',
       category: 'stiffener',
       nameFa: 'جفت نبشی اتصال پیچی گاست به ستون',
       nameEn: 'Double Bolted Gusset-to-Column Clip Angles',
@@ -2682,7 +2682,7 @@ export function buildConnectionIntoRoot(params: {
     // Fixed: Both column flange bolts (6) AND gusset-to-angle double-shear bolts (3)!
     const colBoltPos: [number, number, number][] = [];
     [0.25, 0.55, 0.85].forEach((dy) => {
-      [-0.11, 0.11].forEach((z) => colBoltPos.push([colFaceX - colTf / 2 + 0.015, -0.95 + 0.28 + dy, z]));
+      [-0.11, 0.11].forEach((z) => colBoltPos.push([colFaceX + (CLR + 0.028 - colTf) / 2, -0.95 + 0.28 + dy, z]));
     });
     const gusBoltPos: [number, number, number][] = [
       [colFaceX + 0.14, -0.95 + 0.28 + 0.25, 0],
@@ -2821,6 +2821,7 @@ export function buildConnectionIntoRoot(params: {
     });
     registerPart({
       id: 'flange-plates',
+      splitAxis: 'y',
       category: 'plate',
       nameFa: 'ورق‌های وصله بال',
       nameEn: 'Flange Splice Plates',
@@ -2847,6 +2848,7 @@ export function buildConnectionIntoRoot(params: {
     });
     registerPart({
       id: 'web-plates',
+      splitAxis: 'z',
       category: 'stiffener',
       nameFa: 'ورق‌های وصله جان (جفت)',
       nameEn: 'Double Web Splice Plates',
@@ -2873,7 +2875,7 @@ export function buildConnectionIntoRoot(params: {
       [-0.15, 0, 0.15].forEach((y) => wBolts.push([x, y, 0]));
     });
     const bAll = new THREE.Group();
-    bAll.add(createBoltGroup(fBolts, [0, 1, 0], 0.12, 0.02, mats), createBoltGroup(wBolts, [0, 0, 1], 0.11, 0.018, mats));
+    bAll.add(createBoltGroup(fBolts, [0, 1, 0], 0.12, 0.02, mats), createBoltGroup(wBolts, [0, 0, 1], beamTw + 2 * (0.028 + CLR), 0.018, mats));
     registerPart({
       id: 'bolts',
       category: 'bolt',
@@ -2926,6 +2928,7 @@ export function buildConnectionIntoRoot(params: {
       noteFa: '۱.۲ متر بالای تراز کف.',
       noteEn: 'Located away from beam-column moment zone.',
       group: cUp,
+      deformProfile: 'column',
       explode: [0, 0.6, 0],
       appearStep: 0,
       structuralRole: 'compression',
@@ -2972,6 +2975,7 @@ export function buildConnectionIntoRoot(params: {
     });
     registerPart({
       id: 'splice-plates',
+      splitAxis: 'xz',
       category: 'plate',
       nameFa: 'ورق‌های وصله بال و جان ستون',
       nameEn: 'Column Flange & Web Splice Plates',
@@ -3000,7 +3004,7 @@ export function buildConnectionIntoRoot(params: {
     const allSpliceBolts = new THREE.Group();
     allSpliceBolts.add(
       createBoltGroup(fBolts, [1, 0, 0], 0.13, 0.02, mats),
-      createBoltGroup(wBolts, [0, 0, 1], colTw + 0.08, 0.018, mats)
+      createBoltGroup(wBolts, [0, 0, 1], colTw + 2 * (0.028 + CLR), 0.018, mats)
     );
     registerPart({
       id: 'bolts',
@@ -3083,6 +3087,7 @@ export function buildConnectionIntoRoot(params: {
     });
     registerPart({
       id: 'web-plates',
+      splitAxis: 'z',
       category: 'plate',
       nameFa: 'ورق‌های وصله جان (پیچی)',
       nameEn: 'Bolted Web Splice Plates',
@@ -3111,7 +3116,7 @@ export function buildConnectionIntoRoot(params: {
       roleEn: 'Double-shear web bolts completely independent of flange welds.',
       noteFa: 'نصب سریع کارگاهی.',
       noteEn: 'Tighten fully after CJP flange weld cools.',
-      group: createBoltGroup(wBolts, [0, 0, 1], 0.11, 0.018, mats),
+      group: createBoltGroup(wBolts, [0, 0, 1], beamTw + 2 * (0.028 + CLR), 0.018, mats),
       explode: [0, 0, 0.3],
       appearStep: 2,
     });
@@ -3291,6 +3296,7 @@ export function buildConnectionIntoRoot(params: {
       noteFa: 'انتهای ستون باید کاملاً گونیا و ماشین‌کاری‌شده باشد.',
       noteEn: 'Column end milled square for full bearing on base plate.',
       group: colShaft,
+      deformProfile: 'column',
       explode: [0, 1.05, 0],
       appearStep: 4,
       structuralRole: 'compression',
@@ -3338,6 +3344,13 @@ export function buildConnectionIntoRoot(params: {
     modelRoot.add(forceArrowsGroup, forceArrowsRevGroup);
   }
 
+  // Welds already completed in the shop ride with the member during erection.
+  const isFinishing = (p: BuiltPartEntry) =>
+    p.appearStep === p.assembleStep && (p.category === 'bolt' || p.category === 'weld');
+  for (const part of parts) {
+    const stage = parts.filter(other => other.assembleStep === part.assembleStep);
+    part.sharesStep = stage.some(isFinishing) && stage.some(other => !isFinishing(other));
+  }
   if (isCadMode && edgeLineMat) {
     ensureCadEdgesBuilt(parts, edgeLineMat);
   }

@@ -1,3 +1,5 @@
+import type * as THREE from 'three';
+
 export type ConnectionCategoryId = 'moment' | 'shear' | 'bracing' | 'splice' | 'base';
 
 export type MaterialMode = 'realistic' | 'colorcoded' | 'cad';
@@ -112,4 +114,63 @@ export interface EngineSnapshot {
   hasBolts: boolean;
   isSoftwareGl: boolean;
   contextLost: boolean;
+}
+
+export interface BoltMeta {
+  positions: THREE.Vector3[];
+  normal: THREE.Vector3;
+  quat: THREE.Quaternion;
+  gripLen: number;
+  headOff: number;
+  capOff: number;
+  shankOff: number;
+  fwOff: number;
+  rwOff: number;
+  nutOff: number;
+  headInst: THREE.InstancedMesh;
+  capInst: THREE.InstancedMesh;
+  shankInst: THREE.InstancedMesh;
+  fwInst: THREE.InstancedMesh;
+  rwInst: THREE.InstancedMesh;
+  nutInst: THREE.InstancedMesh;
+  holeFInst: THREE.InstancedMesh;
+  holeRInst: THREE.InstancedMesh;
+}
+
+export interface RegisterPartConfig {
+  id: string;
+  category: PartCategory;
+  nameFa: string;
+  nameEn: string;
+  std: string;
+  roleFa: string;
+  roleEn: string;
+  noteFa: string;
+  noteEn: string;
+  group: THREE.Group;
+  explode?: [number, number, number];
+  startOffset?: [number, number, number];
+  appearStep?: number;
+  assembleStep?: number;
+  deformProfile?: 'beam' | 'brace' | 'column';
+  /** Separate paired covers in opposite directions, away from their bearing faces. */
+  splitAxis?: 'y' | 'z' | 'xz';
+  structuralRole?: StructuralRole;
+}
+
+export interface BuiltPartEntry extends RegisterPartConfig {
+  basePos: THREE.Vector3;
+  baseRot: THREE.Euler;
+  explodeVec: THREE.Vector3;
+  startOffsetVec: THREE.Vector3;
+  appearStep: number;
+  assembleStep: number;
+  sharesStep: boolean;
+  boltSets: BoltMeta[];
+  movingCovers: { mesh: THREE.Mesh; rest: THREE.Vector3; offset: THREE.Vector3 }[];
+  edgeLines: THREE.LineSegments[];
+  cadEdgesBuilt: boolean;
+  meshes: THREE.Mesh[];
+  materials: THREE.MeshStandardMaterial[];
+  visibleUser: boolean;
 }

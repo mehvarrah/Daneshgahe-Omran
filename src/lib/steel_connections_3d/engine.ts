@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { AssemblyMotion } from './motion';
+import { applyDrift, createHomeFraming, placeBolts, placePart } from './pose';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
@@ -10,19 +12,16 @@ import {
   disposeSharedPbrTextures,
   ensureCadEdgesBuilt,
   getBoltFinishPalette,
-  UP_VEC,
-  type BoltMeta,
   type BuiltPartEntry,
   type SharedPbrTextures,
 } from './builders';
 import {
   clampStepIndex,
-  computeBoltDisassembly,
   computeExplodeStages,
   computeResponsiveFov,
   computeResponsiveOrthoHalfH,
   getConnectionById,
-  getDefaultCompletedStep,
+  smoothstep,
 } from './catalog';
 import type {
   BoltFinish,
@@ -34,24 +33,12 @@ import type {
 } from './types';
 
 // Pre-allocated scratch math objects (ZERO per-frame GC allocations)
-const _targetVec = new THREE.Vector3();
-const _boltDummy = new THREE.Object3D();
-const _spinQuat = new THREE.Quaternion();
-const _posTmp = new THREE.Vector3();
-const _worldCenter = new THREE.Vector3();
 const _worldNormal = new THREE.Vector3();
 const _lineStart = new THREE.Vector3();
 const _lineEnd = new THREE.Vector3();
 const _camDir = new THREE.Vector3();
 const _prevCamPos = new THREE.Vector3();
 const _prevTarget = new THREE.Vector3();
-
-interface BoltLinePair {
-  parentGroup: THREE.Group;
-  localPos: THREE.Vector3;
-  normal: THREE.Vector3;
-  gripLen: number;
-}
 
 function detectSoftwareWebGL(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
   try {
@@ -96,28 +83,31 @@ export class SteelConnections3DEngine {
 
   private modelRoot: THREE.Group | null = null;
   private partsList: BuiltPartEntry[] = [];
-  private boltGroups: THREE.Object3D[] = [];
   private forceArrowsGroup: THREE.Group | null = null;
   private forceArrowsRevGroup: THREE.Group | null = null;
   private cadLinesGroup: THREE.Group | null = null;
-  private boltLinePairs: BoltLinePair[] = [];
   private edgeLineMat: THREE.LineBasicMaterial;
   private partsSummaryCache: PartSummary[] | null = null;
   private partAppliedOpacity = new WeakMap<BuiltPartEntry, number>();
 
   private defaultTarget = new THREE.Vector3(0.3, 0, 0);
   private defaultCamPos = new THREE.Vector3(4.5, 3.0, 5.0);
-  private camAnim: { targetPos: THREE.Vector3; targetLook: THREE.Vector3 } | null = null;
+  private camAnim: {
+    from: THREE.Spherical;
+    to: THREE.Spherical;
+    look: THREE.Vector3;
+    zoom: number;
+    time: number;
+  } | null = null;
+  private requiredHalfHeight = (_aspect: number) => 0;
 
   private connectionId: string;
   private selectedPartId: string | null = null;
-  private currentStep = 0;
-  private isPlaying = false;
-  private playTimer = 0;
-  private animSpeed = 1.0;
-  private explodeFactor = 0;
-  private autoExplode = false;
-  private autoExplodeDir = 1;
+  private motion!: AssemblyMotion;
+  private animSpeed = 1;
+  private appliedDrift = 0;
+  private poseDirty = false;
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private showCadLines = true;
   private showGrid = true;
   private materialMode: MaterialMode = 'realistic';
@@ -133,7 +123,6 @@ export class SteelConnections3DEngine {
   private isSoftwareGl = false;
   private contextLost = false;
 
-  private lastBoltS1 = -1;
   private lastAutoEmitPct = -1;
   private lastAutoEmitTime = 0;
   private rafId: number | null = null;
@@ -194,7 +183,7 @@ export class SteelConnections3DEngine {
     this.renderer.domElement.style.touchAction = 'none';
     this.isSoftwareGl = detectSoftwareWebGL(this.renderer.getContext());
 
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.setSize(initW, initH);
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.autoUpdate = false;
@@ -230,6 +219,8 @@ export class SteelConnections3DEngine {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.minDistance = 1.5;
+    this.controls.minZoom = 0.3;
+    this.controls.maxZoom = 5;
     this.controls.maxDistance = 18;
     this.controls.target.copy(this.defaultTarget);
     this.controls.addEventListener('start', () => {
@@ -252,7 +243,7 @@ export class SteelConnections3DEngine {
     this.scene.add(this.hemiLight);
 
     this.keyLight = new THREE.DirectionalLight(0xfffaf2, 1.55);
-    this.keyLight.position.set(6, 9, 7);
+    this.keyLight.position.set(4, 8, 3);
     this.keyLight.castShadow = !this.isSoftwareGl;
     this.keyLight.shadow.mapSize.set(1024, 1024);
     this.keyLight.shadow.camera.near = 1;
@@ -270,7 +261,7 @@ export class SteelConnections3DEngine {
     this.scene.add(this.fillLight);
 
     this.rimLight = new THREE.DirectionalLight(0xffffff, 0.52);
-    this.rimLight.position.set(0, -4, -6);
+    this.rimLight.position.set(-4, 2, -6);
     this.scene.add(this.rimLight);
 
     this.gridHelper = this.createThemedGrid(this.isDark);
@@ -309,6 +300,9 @@ export class SteelConnections3DEngine {
       isDark ? 0x1a334b : 0xcbd5e1
     );
     grid.position.y = -2.15;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.55;
+    grid.material.depthWrite = false;
     grid.visible = this.showGrid;
     grid.userData.ignoreRaycast = true;
     return grid;
@@ -319,14 +313,14 @@ export class SteelConnections3DEngine {
 
     this.hemiLight.color.setHex(this.isDark ? 0xdbeafe : 0xffffff);
     this.hemiLight.groundColor.setHex(this.isDark ? 0x16293d : 0xcbd5e1);
-    this.hemiLight.intensity = this.isDark ? 0.95 : 0.95;
+    this.hemiLight.intensity = 0.55;
 
     this.keyLight.color.setHex(this.isDark ? 0xfff6e8 : 0xfff9ee);
-    this.keyLight.intensity = this.isDark ? 1.75 : 1.5;
+    this.keyLight.intensity = this.isDark ? 2.45 : 2.15;
     this.fillLight.color.setHex(this.isDark ? 0x7dd3fc : 0xdbeafe);
     this.fillLight.intensity = this.isDark ? 0.85 : 0.72;
     this.rimLight.color.setHex(this.isDark ? 0xbae6fd : 0xffffff);
-    this.rimLight.intensity = this.isDark ? 0.95 : 0.48;
+    this.rimLight.intensity = this.isDark ? 1.65 : 1.25;
 
     const floorMat = this.shadowFloor.material as THREE.ShadowMaterial;
     floorMat.opacity = this.isDark ? 0.34 : 0.16;
@@ -428,19 +422,27 @@ export class SteelConnections3DEngine {
     if (w < 8 || h < 8) return;
     const asp = w / h;
 
+    this.updateProjection(asp);
+    this.renderer.setSize(w, h, false);
+    this.requestRender();
+  }
+
+  private updateProjection(asp = this.perspCamera.aspect): void {
+    // Preserve user zoom as the viewport changes and pull back for separated members.
     this.perspCamera.fov = computeResponsiveFov(40, asp);
+    const halfHeight = this.defaultCamPos.distanceTo(this.defaultTarget)
+      * Math.tan(THREE.MathUtils.degToRad(this.perspCamera.fov / 2));
+    const scale = Math.max(1, this.requiredHalfHeight(asp) / halfHeight);
+    this.perspCamera.zoom = 1 / scale;
     this.perspCamera.aspect = asp;
     this.perspCamera.updateProjectionMatrix();
 
-    const halfH = computeResponsiveOrthoHalfH(2.6, asp);
+    const halfH = computeResponsiveOrthoHalfH(2.05, asp) * scale;
     this.orthoCamera.top = halfH;
     this.orthoCamera.bottom = -halfH;
     this.orthoCamera.left = -halfH * asp;
     this.orthoCamera.right = halfH * asp;
     this.orthoCamera.updateProjectionMatrix();
-
-    this.renderer.setSize(w, h, false);
-    this.requestRender();
   }
 
   private disposeCurrentModel(): void {
@@ -477,15 +479,12 @@ export class SteelConnections3DEngine {
     this.renderer.renderLists.dispose();
     this.modelRoot = null;
     this.partsList = [];
-    this.boltGroups = [];
     this.partsSummaryCache = null;
     this.partAppliedOpacity = new WeakMap<BuiltPartEntry, number>();
     this.forceArrowsGroup = null;
     this.forceArrowsRevGroup = null;
     this.cadLinesGroup = null;
-    this.boltLinePairs = [];
     this.selectedPartId = null;
-    this.lastBoltS1 = -1;
   }
 
   public loadConnection(connId: string, preserveVisualState = false): void {
@@ -509,57 +508,32 @@ export class SteelConnections3DEngine {
     });
 
     this.partsList = built.parts;
-    this.boltGroups = [];
-    let foundFastenerMat = false;
-    for (let i = 0; i < this.partsList.length; i++) {
-      this.partsList[i].group.traverse((child) => {
-        if (child.userData.boltMeta) {
-          this.boltGroups.push(child);
-        }
-      });
-      if (!foundFastenerMat) {
-        for (let m = 0; m < this.partsList[i].materials.length; m++) {
-          const role = this.partsList[i].materials[m].userData.boltMatRole as string | undefined;
-          if (role === 'head' || role === 'shank' || role === 'washer') {
-            foundFastenerMat = true;
-            break;
-          }
-        }
-      }
-    }
-    this.hasBoltParts = this.boltGroups.length > 0 || foundFastenerMat;
+    this.hasBoltParts = this.partsList.some(part =>
+      part.boltSets.length > 0 || part.materials.some(mat => ['head','shank','washer'].includes(mat.userData.boltMatRole))
+    );
     this.partsSummaryCache = null;
     this.forceArrowsGroup = built.forceArrowsGroup;
     this.forceArrowsRevGroup = built.forceArrowsRevGroup;
     this.defaultTarget.copy(built.defaultTarget);
-    // Slightly lower camera look-target so the 3D assembly frames slightly higher above the bottom HUD dock
-    this.defaultTarget.y -= 0.34;
-    this.defaultCamPos
-      .copy(built.defaultCamPos)
-      .sub(built.defaultTarget)
-      .multiplyScalar(1.12)
-      .add(this.defaultTarget);
-
+    this.defaultCamPos.subVectors(built.defaultCamPos, built.defaultTarget)
+      .setLength(5.65).add(this.defaultTarget);
     if (!isSameConn) {
-      this.currentStep = getDefaultCompletedStep(conn);
-      this.isPlaying = false;
-      this.playTimer = 0;
-      this.explodeFactor = 0;
-      this.autoExplode = false;
+      this.motion = new AssemblyMotion(conn.steps.length - 1);
       this.lastAutoEmitPct = 0;
-      this.deformFactor = 0;
+      this.deformFactor = this.appliedDrift = 0;
+      this.showForceFlow = this.showStressZones = this.reverseLoad = false;
       this.controls.target.copy(this.defaultTarget);
       this.activeCamera.position.copy(this.defaultCamPos);
+      this.orthoCamera.zoom = 1;
       this.isControlsUpdating = true;
       this.controls.update();
       this.isControlsUpdating = false;
       this.camAnim = null;
-    } else {
-      this.currentStep = clampStepIndex(conn, this.currentStep);
     }
 
+    this.requiredHalfHeight = createHomeFraming(this.partsList, this.defaultCamPos, this.defaultTarget);
     this.buildCadGuidelines();
-    this.snapKinematicsImmediate();
+    this.applyPose();
     this.refreshMaterials();
     this.renderer.shadowMap.needsUpdate = true;
     this.emitState();
@@ -573,28 +547,14 @@ export class SteelConnections3DEngine {
     this.cadLinesGroup.visible = false;
     this.modelRoot.add(this.cadLinesGroup);
 
-    const pairs: BoltLinePair[] = [];
-    this.partsList.forEach((p) => {
-      p.group.traverse((child) => {
-        const bm = child.userData.boltMeta as BoltMeta | undefined;
-        if (bm) {
-          bm.positions.forEach((pos) => {
-            pairs.push({
-              parentGroup: p.group,
-              localPos: pos.clone(),
-              normal: bm.normal.clone(),
-              gripLen: bm.gripLen,
-            });
-          });
-        }
-      });
-    });
-    this.boltLinePairs = pairs;
-
-    const totalLines = pairs.length + this.partsList.length;
+    let totalLines = this.partsList.length;
+    for (const part of this.partsList) {
+      for (const set of part.boltSets) totalLines += set.positions.length;
+    }
     const positions = new Float32Array(Math.max(1, totalLines) * 2 * 3);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('lineDistance', new THREE.BufferAttribute(new Float32Array(positions.length / 3), 1));
     const mat = new THREE.LineDashedMaterial({
       color: this.isDark ? 0x38bdf8 : 0x2563eb,
       dashSize: 0.08,
@@ -608,83 +568,30 @@ export class SteelConnections3DEngine {
     this.cadLinesGroup.add(lines);
   }
 
-  private updateBoltSubComponents(boltGroup: THREE.Object3D, s1: number): void {
-    const bm = boltGroup.userData.boltMeta as BoltMeta | undefined;
-    if (!bm) return;
-
-    const offsets = computeBoltDisassembly(s1);
-    _spinQuat.setFromAxisAngle(UP_VEC, offsets.nutSpinRad);
-
-    for (let i = 0; i < bm.positions.length; i++) {
-      const p = bm.positions[i];
-      _boltDummy.quaternion.copy(bm.quat);
-
-      _posTmp.copy(p).addScaledVector(bm.normal, bm.headOff + offsets.bodyTravel);
-      _boltDummy.position.copy(_posTmp);
-      _boltDummy.updateMatrix();
-      bm.headInst.setMatrixAt(i, _boltDummy.matrix);
-
-      _posTmp.copy(p).addScaledVector(bm.normal, bm.capOff + offsets.bodyTravel);
-      _boltDummy.position.copy(_posTmp);
-      _boltDummy.updateMatrix();
-      bm.capInst.setMatrixAt(i, _boltDummy.matrix);
-
-      _posTmp.copy(p).addScaledVector(bm.normal, bm.shankOff + offsets.bodyTravel);
-      _boltDummy.position.copy(_posTmp);
-      _boltDummy.updateMatrix();
-      bm.shankInst.setMatrixAt(i, _boltDummy.matrix);
-
-      _posTmp.copy(p).addScaledVector(bm.normal, bm.fwOff + offsets.frontWasherTravel);
-      _boltDummy.position.copy(_posTmp);
-      _boltDummy.updateMatrix();
-      bm.fwInst.setMatrixAt(i, _boltDummy.matrix);
-
-      _posTmp.copy(p).addScaledVector(bm.normal, bm.rwOff - offsets.rearWasherTravel);
-      _boltDummy.position.copy(_posTmp);
-      _boltDummy.updateMatrix();
-      bm.rwInst.setMatrixAt(i, _boltDummy.matrix);
-
-      _boltDummy.quaternion.copy(bm.quat).multiply(_spinQuat);
-      _posTmp.copy(p).addScaledVector(bm.normal, bm.nutOff - offsets.nutTravel);
-      _boltDummy.position.copy(_posTmp);
-      _boltDummy.updateMatrix();
-      bm.nutInst.setMatrixAt(i, _boltDummy.matrix);
-    }
-
-    bm.headInst.instanceMatrix.needsUpdate = true;
-    bm.capInst.instanceMatrix.needsUpdate = true;
-    bm.shankInst.instanceMatrix.needsUpdate = true;
-    bm.fwInst.instanceMatrix.needsUpdate = true;
-    bm.rwInst.instanceMatrix.needsUpdate = true;
-    bm.nutInst.instanceMatrix.needsUpdate = true;
-  }
-
-  private updateCadGuidelines(s1: number): void {
+  private updateCadGuidelines(): void {
     if (!this.cadLinesGroup || !this.cadLinesGroup.children[0]) return;
-    const show = this.showCadLines && this.explodeFactor > 0.015;
+    const show = this.showCadLines && this.motion.explosion > 0.015;
     this.cadLinesGroup.visible = show;
     if (!show) return;
 
     const lines = this.cadLinesGroup.children[0] as THREE.LineSegments;
     const attr = lines.geometry.attributes.position as THREE.BufferAttribute;
-    const offsets = computeBoltDisassembly(s1);
     let idx = 0;
-
-    // Correctly transform localPos & normal by parentGroup.quaternion (fixes diagonal braces!)
-    for (let i = 0; i < this.boltLinePairs.length; i++) {
-      const bp = this.boltLinePairs[i];
-      if (!bp.parentGroup.visible) {
-        attr.setXYZ(idx++, 0, 0, 0);
-        attr.setXYZ(idx++, 0, 0, 0);
-        continue;
+    // Use the rendered cap and nut, including the orientation of diagonal braces.
+    for (const { group, boltSets } of this.partsList) {
+      if (!group.visible) continue;
+      for (const set of boltSets) {
+        _worldNormal.copy(set.normal).applyQuaternion(group.quaternion);
+        for (let i = 0; i < set.positions.length; i++) {
+          const translation = i * 16 + 12;
+          _lineStart.fromArray(set.capInst.instanceMatrix.array, translation)
+            .applyQuaternion(group.quaternion).add(group.position).addScaledVector(_worldNormal, 0.02);
+          _lineEnd.fromArray(set.nutInst.instanceMatrix.array, translation)
+            .applyQuaternion(group.quaternion).add(group.position).addScaledVector(_worldNormal, -0.02);
+          attr.setXYZ(idx++, _lineStart.x, _lineStart.y, _lineStart.z);
+          attr.setXYZ(idx++, _lineEnd.x, _lineEnd.y, _lineEnd.z);
+        }
       }
-      _worldCenter.copy(bp.localPos).applyQuaternion(bp.parentGroup.quaternion).add(bp.parentGroup.position);
-      _worldNormal.copy(bp.normal).applyQuaternion(bp.parentGroup.quaternion).normalize();
-
-      _lineStart.copy(_worldCenter).addScaledVector(_worldNormal, bp.gripLen / 2 + offsets.bodyTravel + 0.05);
-      _lineEnd.copy(_worldCenter).addScaledVector(_worldNormal, -(bp.gripLen / 2 + offsets.nutTravel + 0.05));
-      attr.setXYZ(idx++, _lineStart.x, _lineStart.y, _lineStart.z);
-      attr.setXYZ(idx++, _lineEnd.x, _lineEnd.y, _lineEnd.z);
     }
 
     for (let i = 0; i < this.partsList.length; i++) {
@@ -692,14 +599,19 @@ export class SteelConnections3DEngine {
       if (p.group.visible && p.group.position.distanceTo(p.basePos) > 0.04) {
         attr.setXYZ(idx++, p.basePos.x, p.basePos.y, p.basePos.z);
         attr.setXYZ(idx++, p.group.position.x, p.group.position.y, p.group.position.z);
-      } else {
-        attr.setXYZ(idx++, 0, 0, 0);
-        attr.setXYZ(idx++, 0, 0, 0);
       }
     }
 
+    lines.geometry.setDrawRange(0, idx);
     attr.needsUpdate = true;
-    lines.computeLineDistances();
+    // Reuse the distance attribute; computeLineDistances allocates a new GPU buffer per call.
+    const distances = lines.geometry.attributes.lineDistance;
+    for (let i = 0; i < idx; i += 2) {
+      _lineStart.fromBufferAttribute(attr, i);
+      _lineEnd.fromBufferAttribute(attr, i + 1);
+      distances.setX(i + 1, _lineStart.distanceTo(_lineEnd));
+    }
+    distances.needsUpdate = true;
   }
 
   private applyPartOpacity(part: BuiltPartEntry, opacity: number, isVis: boolean): void {
@@ -730,52 +642,37 @@ export class SteelConnections3DEngine {
     }
   }
 
-  private snapKinematicsImmediate(): void {
-    const stages = computeExplodeStages(this.explodeFactor);
-    const dirSign = this.reverseLoad ? 1 : -1;
-
-    for (let i = 0; i < this.partsList.length; i++) {
-      const p = this.partsList[i];
-      const shouldBeVisible = p.visibleUser && this.currentStep >= p.appearStep;
-      p.currentOpacity = shouldBeVisible ? 1 : 0;
-      const isVis = p.currentOpacity > 0.05;
-      p.group.visible = isVis;
-
-      this.applyPartOpacity(p, p.currentOpacity, isVis);
-
-      const stageT =
-        p.category === 'bolt'
-          ? stages.fasteners
-          : p.category === 'beam' || p.category === 'column' || p.category === 'concrete'
-            ? stages.members
-            : stages.plates;
-
-      _targetVec.copy(p.basePos).addScaledVector(p.explodeVec, stageT);
-      if (this.currentStep < p.assembleStep) {
-        _targetVec.add(p.startOffsetVec);
+  private applyPose(): void {
+    const stages = computeExplodeStages(this.motion.explosion);
+    const columnTravel = -(this.partsList.find(p => p.id === 'column')?.explodeVec.x ?? 0);
+    for (const part of this.partsList) {
+      const pose = placePart(part, this.motion.position, stages);
+      part.group.visible = pose.opacity > 0.01;
+      this.applyPartOpacity(part, pose.opacity, part.group.visible);
+      applyDrift(part, this.appliedDrift);
+      for (const bolts of part.boltSets) {
+        placeBolts(bolts, pose.fastener, stages, columnTravel, pose.ridesWithPlate);
       }
+    }
+    this.updateProjection();
+    this.updateCadGuidelines();
+    this.renderer.shadowMap.needsUpdate = true;
+    this.poseDirty = false;
+  }
 
-      if (p.deformProfile === 'beam') {
-        const rotDelta = this.deformFactor * 0.11 * dirSign;
-        p.group.rotation.z = p.baseRot.z + rotDelta;
-        _targetVec.y += Math.sin(rotDelta) * 0.65;
-      } else if (p.deformProfile === 'brace') {
-        p.group.scale.x = 1 + this.deformFactor * 0.07 * (this.reverseLoad ? 1 : -1);
+  private updateArrows(): void {
+    const growth = this.motion.step === this.motion.lastStep
+      ? smoothstep(this.motion.lastStep - 1, this.motion.lastStep, this.motion.position) : 1;
+    for (const arrows of [this.forceArrowsGroup, this.forceArrowsRevGroup]) {
+      if (!arrows) continue;
+      arrows.visible = this.showForceFlow && (arrows === this.forceArrowsRevGroup) === this.reverseLoad && growth > 0;
+      if (arrows.visible) {
+        for (const arrow of arrows.children) arrow.scale.y = growth;
       }
-
-      p.group.position.copy(_targetVec);
     }
-
-    for (let i = 0; i < this.boltGroups.length; i++) {
-      this.updateBoltSubComponents(this.boltGroups[i], stages.fasteners);
-    }
-
-    this.lastBoltS1 = stages.fasteners;
-    this.updateCadGuidelines(stages.fasteners);
   }
 
   private refreshMaterials(): void {
-    const conn = getConnectionById(this.connectionId);
     const isCad = this.materialMode === 'cad';
     if (isCad) {
       ensureCadEdgesBuilt(this.partsList, this.edgeLineMat);
@@ -822,6 +719,13 @@ export class SteelConnections3DEngine {
           else if (p.structuralRole === 'shear') targetHex = 0xd97706;
         }
 
+        // Keep CAD outlines from flickering against coplanar faces while orbiting.
+        // Leave the negative offset of the drilled hole markers intact.
+        if (p.edgeLines.length && !boltRole) {
+          mat.polygonOffset = isCad;
+          mat.polygonOffsetFactor = 1;
+          mat.polygonOffsetUnits = 1;
+        }
         mat.color.setHex(targetHex);
         mat.metalness = targetMetal;
         mat.roughness = targetRough;
@@ -837,10 +741,8 @@ export class SteelConnections3DEngine {
       }
     }
 
-    const isFinalLoadStep = this.currentStep === conn.steps.length - 1;
-    const arrowsActive = this.showForceFlow || isFinalLoadStep;
-    if (this.forceArrowsGroup) this.forceArrowsGroup.visible = arrowsActive && !this.reverseLoad;
-    if (this.forceArrowsRevGroup) this.forceArrowsRevGroup.visible = arrowsActive && this.reverseLoad;
+    this.updateArrows();
+    this.poseDirty = true;
     this.renderer.shadowMap.needsUpdate = true;
   }
 
@@ -945,27 +847,18 @@ export class SteelConnections3DEngine {
 
     const oldCam = this.activeCamera;
     const dist = Math.max(0.5, oldCam.position.distanceTo(this.controls.target));
-    const asp = Math.max(this.container.clientWidth, 1) / Math.max(this.container.clientHeight, 1);
-
-    if (this.isOrtho) {
-      const halfH = Math.tan(THREE.MathUtils.degToRad(this.perspCamera.fov / 2)) * dist;
-      this.orthoCamera.top = halfH;
-      this.orthoCamera.bottom = -halfH;
-      this.orthoCamera.left = -halfH * asp;
-      this.orthoCamera.right = halfH * asp;
-      this.orthoCamera.zoom = 1;
+    const tangent = Math.tan(THREE.MathUtils.degToRad(this.perspCamera.fov / 2)) / this.perspCamera.zoom;
+    if (ortho) {
+      this.orthoCamera.zoom = this.orthoCamera.top / (tangent * dist);
       this.orthoCamera.position.copy(oldCam.position);
       this.orthoCamera.quaternion.copy(oldCam.quaternion);
       this.orthoCamera.updateProjectionMatrix();
       this.activeCamera = this.orthoCamera;
     } else {
-      // Preserve apparent zoom when returning from Ortho -> Perspective!
-      const effectiveDist = dist / Math.max(this.orthoCamera.zoom, 0.15);
+      const effectiveDist = this.orthoCamera.top / (this.orthoCamera.zoom * tangent);
       _camDir.subVectors(oldCam.position, this.controls.target).normalize();
       this.perspCamera.position.copy(this.controls.target).addScaledVector(_camDir, effectiveDist);
       this.perspCamera.lookAt(this.controls.target);
-      this.perspCamera.aspect = asp;
-      this.perspCamera.updateProjectionMatrix();
       this.activeCamera = this.perspCamera;
     }
 
@@ -978,109 +871,74 @@ export class SteelConnections3DEngine {
   }
 
   public setCameraPreset(view: CameraPreset): void {
-    const target = this.defaultTarget.clone();
-    const pos = this.defaultCamPos.clone();
-
-    if (view === 'front') pos.set(target.x, target.y + 0.2, 6.2);
-    else if (view === 'side') pos.set(target.x + 6.2, target.y + 0.2, 0.01);
-    else if (view === 'top') pos.set(target.x, target.y + 6.5, 0.01);
-
-    this.camAnim = { targetPos: pos, targetLook: target };
-    if (this.isOrtho) {
-      const asp = Math.max(this.container.clientWidth, 1) / Math.max(this.container.clientHeight, 1);
-      const halfH = computeResponsiveOrthoHalfH(2.6, asp);
-      this.orthoCamera.top = halfH;
-      this.orthoCamera.bottom = -halfH;
-      this.orthoCamera.left = -halfH * asp;
-      this.orthoCamera.right = halfH * asp;
-      this.orthoCamera.zoom = 1;
-      this.orthoCamera.updateProjectionMatrix();
-    }
+    // Orbit around the joint instead of cutting through it on a preset change.
+    const from = new THREE.Spherical().setFromVector3(_camDir.subVectors(this.activeCamera.position, this.controls.target));
+    const offset = _camDir.subVectors(this.defaultCamPos, this.defaultTarget);
+    if (view === 'front') offset.set(0, 0, 5.65);
+    if (view === 'side') offset.set(5.65, 0, 0);
+    if (view === 'top') offset.set(0, 5.65, 0.001);
+    const to = new THREE.Spherical().setFromVector3(offset);
+    const delta = to.theta - from.theta;
+    to.theta = from.theta + Math.atan2(Math.sin(delta), Math.cos(delta));
+    this.camAnim = { from, to, look: this.controls.target.clone(), zoom: this.orthoCamera.zoom, time: 0 };
     this.requestRender();
   }
 
-  public setExplodePct(pct: number, fromAuto = false): void {
-    const clamped = Math.max(0, Math.min(100, pct));
-    if (!fromAuto) {
-      this.autoExplode = false;
-    }
-    if (clamped > 0) {
-      this.isPlaying = false;
-      const conn = getConnectionById(this.connectionId);
-      const completedStep = getDefaultCompletedStep(conn);
-      if (this.currentStep < completedStep) {
-        this.currentStep = completedStep;
-        this.refreshMaterials();
-      }
-    }
-    this.explodeFactor = clamped / 100;
+  private clearBehavior(): void {
+    this.showForceFlow = this.showStressZones = false;
+    this.deformFactor = this.appliedDrift = 0;
+  }
+
+  private commitMotion(): void {
+    this.refreshMaterials();
     this.emitState();
     this.requestRender();
+  }
+
+  public setExplodePct(pct: number, animate = false): void {
+    this.clearBehavior();
+    this.motion.explodeTo(THREE.MathUtils.clamp(pct / 100, 0, 1), animate && !this.reducedMotion);
+    this.commitMotion();
   }
 
   public toggleAutoExplode(): void {
-    this.autoExplode = !this.autoExplode;
-    if (this.autoExplode) {
-      this.isPlaying = false;
-      const conn = getConnectionById(this.connectionId);
-      const completedStep = getDefaultCompletedStep(conn);
-      if (this.currentStep < completedStep) {
-        this.currentStep = completedStep;
-        this.refreshMaterials();
-      }
-    }
-    this.emitState();
-    this.requestRender();
+    this.clearBehavior();
+    this.motion.toggleLoop();
+    this.commitMotion();
   }
 
   public setShowCadLines(show: boolean): void {
     this.showCadLines = show;
-    const stages = computeExplodeStages(this.explodeFactor);
-    this.updateCadGuidelines(stages.fasteners);
+    this.updateCadGuidelines();
     this.emitState();
     this.requestRender();
   }
 
   public setStep(stepIdx: number): void {
     const conn = getConnectionById(this.connectionId);
-    if (this.explodeFactor > 0) {
-      this.explodeFactor = 0;
-      this.autoExplode = false;
-    }
-    this.isPlaying = false;
-    this.currentStep = clampStepIndex(conn, stepIdx);
-    this.refreshMaterials();
-    this.emitState();
-    this.requestRender();
+    this.clearBehavior();
+    this.motion.select(clampStepIndex(conn, stepIdx), this.reducedMotion);
+    this.showForceFlow = this.motion.step === this.motion.lastStep;
+    this.commitMotion();
   }
 
   public stepNext(): void {
     const conn = getConnectionById(this.connectionId);
-    if (this.currentStep < conn.steps.length - 1) {
-      this.setStep(this.currentStep + 1);
+    if (this.motion.step < conn.steps.length - 1) {
+      this.setStep(this.motion.step + 1);
     }
   }
 
   public stepPrev(): void {
-    if (this.currentStep > 0) {
-      this.setStep(this.currentStep - 1);
+    if (this.motion.step > 0) {
+      this.setStep(this.motion.step - 1);
     }
   }
 
   public togglePlay(): void {
-    const conn = getConnectionById(this.connectionId);
-    if (this.explodeFactor > 0) {
-      this.explodeFactor = 0;
-      this.autoExplode = false;
-    }
-    if (this.currentStep >= conn.steps.length - 1) {
-      this.currentStep = 0;
-    }
-    this.isPlaying = !this.isPlaying;
-    this.playTimer = 0;
-    this.refreshMaterials();
-    this.emitState();
-    this.requestRender();
+    this.motion.togglePlay();
+    if (this.motion.playing && this.motion.step !== this.motion.lastStep) this.clearBehavior();
+    this.commitMotion();
   }
 
   public setAnimSpeed(speed: number): void {
@@ -1088,16 +946,7 @@ export class SteelConnections3DEngine {
   }
 
   private ensureBehaviorReady(): void {
-    this.isPlaying = false;
-    if (this.explodeFactor > 0) {
-      this.explodeFactor = 0;
-      this.autoExplode = false;
-    }
-    const conn = getConnectionById(this.connectionId);
-    const completedStep = getDefaultCompletedStep(conn);
-    if (this.currentStep < completedStep) {
-      this.currentStep = completedStep;
-    }
+    this.motion.assemble();
     this.refreshMaterials();
   }
 
@@ -1140,7 +989,6 @@ export class SteelConnections3DEngine {
 
   public getSnapshot(): EngineSnapshot {
     const conn = getConnectionById(this.connectionId);
-    const isFinalLoadStep = this.currentStep === conn.steps.length - 1;
     if (!this.partsSummaryCache) {
       this.partsSummaryCache = this.partsList.map((p) => ({
         id: p.id,
@@ -1161,11 +1009,11 @@ export class SteelConnections3DEngine {
       connectionId: this.connectionId,
       parts: this.partsSummaryCache,
       selectedPartId: this.selectedPartId,
-      currentStep: this.currentStep,
+      currentStep: this.motion.step,
       totalSteps: conn.steps.length,
-      isPlaying: this.isPlaying,
-      explodePct: Math.round(this.explodeFactor * 100),
-      autoExplode: this.autoExplode,
+      isPlaying: this.motion.playing,
+      explodePct: Math.round(this.motion.explosion * 100),
+      autoExplode: this.motion.looping,
       showCadLines: this.showCadLines,
       showGrid: this.showGrid,
       materialMode: this.materialMode,
@@ -1176,7 +1024,7 @@ export class SteelConnections3DEngine {
       showStressZones: this.showStressZones,
       reverseLoad: this.reverseLoad,
       deformPct: Math.round(this.deformFactor * 100),
-      arrowsActive: this.showForceFlow || isFinalLoadStep,
+      arrowsActive: this.showForceFlow,
       hasBolts: this.hasBoltParts,
       isSoftwareGl: this.isSoftwareGl,
       contextLost: this.contextLost,
@@ -1238,142 +1086,60 @@ export class SteelConnections3DEngine {
     this.inTick = true;
     this.renderRequestedInTick = false;
 
-    const dt = Math.min(Math.max((now - this.lastFrameTime) / 1000, 0.001), 0.05);
+    const dt = THREE.MathUtils.clamp((now - this.lastFrameTime) / 1000, 0, 0.12);
     this.lastFrameTime = now;
     const lerpAlpha = 1 - Math.exp(-9 * dt);
     let needsMoreFrames = false;
-    let sceneGeometryChanged = false;
 
-    if (this.autoExplode) {
-      let nextPct = this.explodeFactor * 100 + this.autoExplodeDir * dt * 34;
-      if (nextPct >= 100) {
-        nextPct = 100;
-        this.autoExplodeDir = -1;
-      } else if (nextPct <= 0) {
-        nextPct = 0;
-        this.autoExplodeDir = 1;
+    if (this.motion.moving) {
+      const step = this.motion.step;
+      const playing = this.motion.playing;
+      const position = this.motion.position;
+      const explosion = this.motion.explosion;
+      this.motion.advance(dt * this.animSpeed);
+      if (step !== this.motion.step) this.showForceFlow = this.motion.step === this.motion.lastStep;
+      if (this.motion.position !== position || this.motion.explosion !== explosion) {
+        this.poseDirty = true;
+        this.updateArrows();
       }
-      this.explodeFactor = nextPct / 100;
-      const roundedPct = Math.round(nextPct);
-      if (roundedPct !== this.lastAutoEmitPct && now - this.lastAutoEmitTime >= 66) {
-        this.lastAutoEmitPct = roundedPct;
+      const pct = Math.round(this.motion.explosion * 100);
+      if (step !== this.motion.step || playing !== this.motion.playing ||
+          (pct !== this.lastAutoEmitPct && (now - this.lastAutoEmitTime >= 60 || pct === 0 || pct === 100)) ||
+          !this.motion.moving) {
+        this.lastAutoEmitPct = pct;
         this.lastAutoEmitTime = now;
         this.emitState();
       }
-      needsMoreFrames = true;
-      sceneGeometryChanged = true;
+      needsMoreFrames = this.motion.moving;
     }
-
-    const stages = computeExplodeStages(this.explodeFactor);
 
     if (this.camAnim) {
-      this.activeCamera.position.lerp(this.camAnim.targetPos, lerpAlpha);
-      this.controls.target.lerp(this.camAnim.targetLook, lerpAlpha);
-      if (
-        this.activeCamera.position.distanceTo(this.camAnim.targetPos) < 0.015 &&
-        this.controls.target.distanceTo(this.camAnim.targetLook) < 0.015
-      ) {
-        this.activeCamera.position.copy(this.camAnim.targetPos);
-        this.controls.target.copy(this.camAnim.targetLook);
-        this.camAnim = null;
-      } else {
-        needsMoreFrames = true;
+      const camera = this.camAnim;
+      camera.time += dt;
+      const t = this.reducedMotion ? 1 : smoothstep(0, 0.68, camera.time);
+      const { from, to } = camera;
+      this.controls.target.lerpVectors(camera.look, this.defaultTarget, t);
+      this.activeCamera.position.setFromSphericalCoords(
+        THREE.MathUtils.lerp(from.radius, to.radius, t),
+        THREE.MathUtils.lerp(from.phi, to.phi, t),
+        THREE.MathUtils.lerp(from.theta, to.theta, t)
+      ).add(this.controls.target);
+      if (this.isOrtho) {
+        this.orthoCamera.zoom = THREE.MathUtils.lerp(camera.zoom, 1, t);
+        this.orthoCamera.updateProjectionMatrix();
       }
+      if (t === 1) this.camAnim = null;
+      else needsMoreFrames = true;
     }
 
-    if (this.isPlaying) {
-      const conn = getConnectionById(this.connectionId);
-      this.playTimer += dt * this.animSpeed;
-      if (this.playTimer >= 2.2) {
-        this.playTimer = 0;
-        if (this.currentStep < conn.steps.length - 1) {
-          this.currentStep++;
-          this.refreshMaterials();
-          this.emitState();
-          sceneGeometryChanged = true;
-        } else {
-          this.isPlaying = false;
-          this.emitState();
-        }
-      }
-      if (this.isPlaying) needsMoreFrames = true;
+    const drift = this.deformFactor * (this.reverseLoad ? 1 : -1);
+    if (this.appliedDrift !== drift) {
+      this.appliedDrift = this.reducedMotion || Math.abs(this.appliedDrift - drift) < 0.001
+        ? drift : THREE.MathUtils.lerp(this.appliedDrift, drift, lerpAlpha);
+      this.poseDirty = true;
+      needsMoreFrames = true;
     }
-
-    const dirSign = this.reverseLoad ? 1 : -1;
-    const boltsNeedUpdate = Math.abs(stages.fasteners - this.lastBoltS1) > 1e-4;
-
-    for (let i = 0; i < this.partsList.length; i++) {
-      const p = this.partsList[i];
-      const shouldBeVisible = p.visibleUser && this.currentStep >= p.appearStep;
-      const targetOp = shouldBeVisible ? 1 : 0;
-
-      if (Math.abs(p.currentOpacity - targetOp) > 0.004) {
-        p.currentOpacity = THREE.MathUtils.lerp(p.currentOpacity, targetOp, lerpAlpha);
-        needsMoreFrames = true;
-        sceneGeometryChanged = true;
-      } else {
-        p.currentOpacity = targetOp;
-      }
-
-      const isVis = p.currentOpacity > 0.05;
-      p.group.visible = isVis;
-      this.applyPartOpacity(p, p.currentOpacity, isVis);
-
-      const stageT =
-        p.category === 'bolt'
-          ? stages.fasteners
-          : p.category === 'beam' || p.category === 'column' || p.category === 'concrete'
-            ? stages.members
-            : stages.plates;
-
-      _targetVec.copy(p.basePos).addScaledVector(p.explodeVec, stageT);
-      if (this.currentStep < p.assembleStep) {
-        _targetVec.add(p.startOffsetVec);
-      }
-
-      if (p.deformProfile === 'beam') {
-        const targetRotZ = p.baseRot.z + this.deformFactor * 0.11 * dirSign;
-        if (Math.abs(p.group.rotation.z - targetRotZ) > 0.001) {
-          p.group.rotation.z = THREE.MathUtils.lerp(p.group.rotation.z, targetRotZ, lerpAlpha);
-          needsMoreFrames = true;
-          sceneGeometryChanged = true;
-        } else {
-          p.group.rotation.z = targetRotZ;
-        }
-        _targetVec.y += Math.sin(p.group.rotation.z - p.baseRot.z) * 0.65;
-      } else if (p.deformProfile === 'brace') {
-        const targetScaleX = 1 + this.deformFactor * 0.07 * (this.reverseLoad ? 1 : -1);
-        if (Math.abs(p.group.scale.x - targetScaleX) > 0.001) {
-          p.group.scale.x = THREE.MathUtils.lerp(p.group.scale.x, targetScaleX, lerpAlpha);
-          needsMoreFrames = true;
-          sceneGeometryChanged = true;
-        } else {
-          p.group.scale.x = targetScaleX;
-        }
-      }
-
-      if (p.group.position.distanceToSquared(_targetVec) > 1e-6) {
-        p.group.position.lerp(_targetVec, lerpAlpha);
-        needsMoreFrames = true;
-        sceneGeometryChanged = true;
-      } else {
-        p.group.position.copy(_targetVec);
-      }
-    }
-
-    if (boltsNeedUpdate) {
-      for (let i = 0; i < this.boltGroups.length; i++) {
-        this.updateBoltSubComponents(this.boltGroups[i], stages.fasteners);
-      }
-      this.lastBoltS1 = stages.fasteners;
-      sceneGeometryChanged = true;
-    }
-
-    this.updateCadGuidelines(stages.fasteners);
-
-    if (sceneGeometryChanged) {
-      this.renderer.shadowMap.needsUpdate = true;
-    }
+    if (this.poseDirty) this.applyPose();
 
     _prevCamPos.copy(this.activeCamera.position);
     _prevTarget.copy(this.controls.target);
