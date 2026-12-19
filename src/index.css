@@ -1831,6 +1831,8 @@ html[data-reader-mode="true"] main p,
 html[data-reader-mode="true"] main li,
 html[data-reader-mode="true"] main blockquote,
 html[data-reader-mode="true"] main dd,
+html[data-reader-mode="true"] main [role="radiogroup"] label,
+html[data-reader-mode="true"] main textarea,
 html[data-reader-mode="true"] main .uni-body {
   font-family: var(--reader-font-family, 'Vazirmatn', system-ui, sans-serif) !important;
   font-size: var(--reader-font-size, 18px) !important;
@@ -1884,6 +1886,26 @@ html[data-reader-mode="true"] main .uni-h3 {
 
 html[data-reader-mode="true"] main h4 {
   font-size: calc(var(--reader-font-size, 18px) * 1.04) !important;
+}
+
+/* Keep lesson metadata legible, and leave room for the first paragraph on small screens. */
+html[data-reader-mode="true"] main .faculty-study :is(div.text-xs, span.text-xs, .uni-kicker, .uni-kicker-code) {
+  font-size: clamp(0.875rem, calc(var(--reader-font-size, 18px) * 0.8), 1.125rem);
+  line-height: 1.6;
+}
+
+@media (max-width: 639px) {
+  html[data-reader-mode="true"] main :is(h1, .uni-h1) {
+    font-size: min(calc(var(--reader-font-size, 18px) * 1.55), 2.25rem) !important;
+  }
+
+  html[data-reader-mode="true"] main :is(h2, .uni-h2) {
+    font-size: min(calc(var(--reader-font-size, 18px) * 1.3), 2.125rem) !important;
+  }
+
+  html[data-reader-mode="true"] main :is(h3, .uni-h3) {
+    font-size: min(calc(var(--reader-font-size, 18px) * 1.14), 2.0625rem) !important;
+  }
 }
 
 /* Harmonize card panels, figures, table rows, badges, buttons, inputs & callouts to the active Light / Sepia / Dark / Custom palette */
@@ -1973,6 +1995,8 @@ html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-te
 }
 
 html[data-reader-mode="true"] main [class*="text-slate-"],
+html[data-reader-mode="true"] main [class~="text-[#102b42]"],
+html[data-reader-mode="true"] main [class~="text-[#103c6b]"],
 html[data-reader-mode="true"] main [class*="text-[#173B59]"],
 html[data-reader-mode="true"] main [class*="text-[#1A242D]"],
 html[data-reader-mode="true"] main [class*="text-[#0F273B]"],
@@ -1984,6 +2008,8 @@ html[data-reader-mode="true"] main [class*="text-red-"] {
 }
 
 /* Harmonize technical kicker/accent texts to WCAG-calibrated reader accent */
+html[data-reader-mode="true"] main [class~="text-[#0065cf]"],
+html[data-reader-mode="true"] main [class~="text-[#0056b8]"],
 html[data-reader-mode="true"] main [class*="text-[#007AFF]"],
 html[data-reader-mode="true"] main [class*="text-[#0066D6]"],
 html[data-reader-mode="true"] main [class*="text-[#0284C7]"],
@@ -1996,6 +2022,8 @@ html[data-reader-mode="true"] main [class*="text-cyan-"] {
 }
 
 html[data-reader-mode="true"] main [class*="text-[#647783]"],
+html[data-reader-mode="true"] main [class~="text-[#48637a]"],
+html[data-reader-mode="true"] main [class~="text-[#476177]"],
 html[data-reader-mode="true"] main [class*="text-[#4A6170]"],
 html[data-reader-mode="true"] main [class*="text-[#4B6170]"],
 html[data-reader-mode="true"] main [class*="text-[#94A8B6]"],

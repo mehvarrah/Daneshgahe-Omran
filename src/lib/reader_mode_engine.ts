@@ -337,9 +337,9 @@ export function contrastRatio(foregroundHex: string, backgroundHex: string): num
 export function evaluateContrast(foregroundHex: string, backgroundHex: string): ContrastEvaluation {
   const raw = contrastRatio(foregroundHex, backgroundHex);
   const ratio = Number(raw.toFixed(2));
-  const passesAAA = ratio >= 7.0;
-  const passesAA = ratio >= 4.5;
-  const passesLargeAA = ratio >= 3.0;
+  const passesAAA = raw >= 7.0;
+  const passesAA = raw >= 4.5;
+  const passesLargeAA = raw >= 3.0;
   const level: ContrastEvaluation['level'] = passesAAA
     ? 'AAA'
     : passesAA
@@ -369,18 +369,28 @@ function mixHex(hexA: string, hexB: string, weightB: number): string {
   return `#${blend(a.r, b.r)}${blend(a.g, b.g)}${blend(a.b, b.b)}`.toUpperCase();
 }
 
+/** Prefer the softer built-in ink, falling back to black/white for mid-tone paper. */
+export function readableReaderInk(bg: string): string {
+  const darkInk = contrastRatio('#000000', bg) >= contrastRatio('#FFFFFF', bg);
+  const ink = darkInk ? READER_PALETTES.light.ink : READER_PALETTES.dark.ink;
+  return contrastRatio(ink, bg) >= 4.5 ? ink : darkInk ? '#000000' : '#FFFFFF';
+}
+
 export function buildCustomPalette(bgHex: string, textHex: string): ReaderPalette {
   const bg = sanitizeHexColor(bgHex, READER_PALETTES.light.bg);
   const ink = sanitizeHexColor(textHex, READER_PALETTES.light.ink);
   const bgLum = relativeLuminance(bg) ?? 0.9;
-  const isDark = bgLum < 0.25;
-  const surface = isDark ? mixHex(bg, '#FFFFFF', 0.06) : mixHex(bg, '#000000', 0.045);
-  const surfaceRaised = isDark ? mixHex(bg, '#FFFFFF', 0.1) : mixHex(bg, '#FFFFFF', 0.45);
-  const muted = mixHex(ink, bg, 0.26);
+  const isDark = bgLum < (relativeLuminance(ink) ?? 0);
+  const paper = isDark ? '#000000' : '#FFFFFF';
+  const surface = mixHex(bg, paper, 0.12);
+  const surfaceRaised = mixHex(bg, paper, 0.24);
+  const subtleInk = mixHex(ink, bg, 0.26);
+  const muted = contrastRatio(subtleInk, bg) >= 4.5 ? subtleInk : ink;
   const border = mixHex(ink, bg, 0.78);
-  const accent = isDark ? '#72B8F8' : '#174B7A';
-  const accentSoft = isDark ? mixHex(bg, '#72B8F8', 0.18) : mixHex(bg, '#174B7A', 0.12);
-  const codeBg = isDark ? mixHex(bg, '#FFFFFF', 0.08) : mixHex(bg, '#000000', 0.055);
+  const preferredAccent = isDark ? '#72B8F8' : '#174B7A';
+  const accent = contrastRatio(preferredAccent, bg) >= 4.5 ? preferredAccent : readableReaderInk(bg);
+  const accentSoft = mixHex(bg, accent, isDark ? 0.18 : 0.12);
+  const codeBg = mixHex(bg, paper, 0.08);
   return {
     bg,
     surface,

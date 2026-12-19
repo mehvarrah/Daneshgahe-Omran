@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — University UI/UX phase 7 (academic reader)
+- Reorganized `AcademicReaderToolbar.tsx` and extracted `ReaderPreferences.tsx`. The first tab combines a live sample, text size, line spacing and four paper choices. More contains typefaces, custom colors and layout. Improved tap targets, keyboard tabs, focus return and long heading wrapping. Resetting text preserves paper colors.
+- `AcademicReaderContext.tsx` loads only the selected optional typeface and applies the chosen pixel size on phones. Reader-only styles in `src/index.css` constrain mobile headings and improve lesson labels and practice readability. `reader_mode_engine.ts` checks unrounded contrast and provides one-click ink correction for custom backgrounds. No changes to routes, storage format, labs or platform audit queue.
+- Lint, 410 unit tests (including 260 custom paper samples), 841 SSR checks and production build passed. Chromium covered 320–1260 px, fa/bi/en, dark and sepia paper, maximum type and spacing, persistence across reloads, custom color correction, keyboard navigation and focus return. Google Fonts was unreachable for Literata, so English used fallback fonts. Existing Chopra image URL and large chunk warnings remain.
+
 ### 2026-12-19 — Codex, Lane B — University UI/UX phase 6 (lesson practice and feedback)
 - Extracted `LessonPractice.tsx` from the standard practice and beginner readiness sections in `UniversityLessonView.tsx`. Written work and quizzes use separate question sets. Students can compare a draft with the worked solution, self-assess and revisit questions. The academic reader keeps all questions together. Drafts and attempts last only for the open lesson. No changes to lesson completion, storage, labs or routes.
 - `src/lib/lesson_practice.ts` controls checking, retry and solution visibility. Incorrect choices allow a retry before revealing the key. `RichMathText` in `TextbookMath.tsx` can render noninteractive equations in radio labels. Existing question data and dedicated studios are unchanged.

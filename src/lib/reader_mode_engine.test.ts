@@ -20,6 +20,7 @@ import {
   loadAllDocumentProgress,
   loadReaderBookmarks,
   loadReaderSettings,
+  readableReaderInk,
   resolveReaderPalette,
   resolveReaderTheme,
   sanitizeHexColor,
@@ -94,6 +95,19 @@ test('Auto theme resolves system preference and custom palette adapts dark/light
   assert.equal(darkCustom.palette.isDark, true);
   assert.equal(darkCustom.palette.bg, '#101418');
   assert.equal(darkCustom.palette.ink, '#EAE6DF');
+});
+
+test('reader contrast correction keeps body and muted text readable on custom paper and raised surfaces', () => {
+  const samples = Array.from({ length: 256 }, (_, i) => '#' + i.toString(16).padStart(2, '0').repeat(3));
+  for (const customBg of [...samples, '#394F7A', '#008388', '#9E6379', '#DDB16D']) {
+    const customText = readableReaderInk(customBg);
+    const { palette } = resolveReaderPalette({ theme: 'custom', customBg, customText }, false);
+    for (const bg of [customBg, palette.surface, palette.surfaceRaised, palette.codeBg]) {
+      assert.ok(contrastRatio(customText, bg) >= 4.5, customBg);
+      assert.ok(contrastRatio(palette.muted, bg) >= 4.5, customBg);
+      assert.ok(contrastRatio(palette.accent, bg) >= 4.5, customBg);
+    }
+  }
 });
 
 test('Academic word count and reading time estimation handle Persian, English, and progress accurately', () => {

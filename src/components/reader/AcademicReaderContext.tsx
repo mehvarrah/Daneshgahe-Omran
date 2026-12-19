@@ -9,8 +9,7 @@ import React, {
 } from 'react';
 import {
   DEFAULT_READER_SETTINGS,
-  READER_FONTS,
-  buildFluidFontSizeCss,
+  clampFontSize,
   countAcademicWords,
   createReaderBookmark,
   deleteReaderBookmark,
@@ -91,21 +90,13 @@ export interface AcademicReaderContextValue {
   refreshDocumentOutline: () => void;
 }
 
-const GOOGLE_FONTS_LINK_ID = 'omran-reader-extra-fonts';
-
-function injectOptionalReaderFontsOnce(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(GOOGLE_FONTS_LINK_ID)) return;
-  const families = READER_FONTS.map((f) => f.googleFontQuery)
-    .filter((q): q is string => Boolean(q))
-    .map((q) => `family=${q}`)
-    .join('&');
-  if (!families) return;
-
+function loadSelectedFont(font: ReturnType<typeof getFontOption>): void {
+  const id = `omran-reader-font-${font.id}`;
+  if (!font.googleFontQuery || document.getElementById(id)) return;
   const link = document.createElement('link');
-  link.id = GOOGLE_FONTS_LINK_ID;
+  link.id = id;
   link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
+  link.href = `https://fonts.googleapis.com/css2?family=${font.googleFontQuery}&display=swap`;
   document.head.appendChild(link);
 }
 
@@ -380,6 +371,7 @@ export const AcademicReaderProvider: React.FC<AcademicReaderProviderProps> = ({
     }
 
     const fontOpt = getFontOption(settings.fontFamily);
+    loadSelectedFont(fontOpt);
     const effectiveWeight = fontOpt.supportsWeight500 ? settings.fontWeight : 400;
     const effectiveDir =
       settings.direction === 'auto'
@@ -405,7 +397,7 @@ export const AcademicReaderProvider: React.FC<AcademicReaderProviderProps> = ({
     root.style.setProperty('--reader-accent-soft', palette.accentSoft);
     root.style.setProperty('--reader-code-bg', palette.codeBg);
     root.style.setProperty('--reader-font-family', fontOpt.cssStack);
-    root.style.setProperty('--reader-font-size', buildFluidFontSizeCss(settings.fontSizePx));
+    root.style.setProperty('--reader-font-size', `${clampFontSize(settings.fontSizePx)}px`);
     root.style.setProperty('--reader-font-weight', String(effectiveWeight));
     root.style.setProperty('--reader-line-height', String(settings.lineHeight));
     root.style.setProperty('--reader-para-spacing', `${settings.paragraphSpacingEm}em`);
@@ -507,7 +499,6 @@ export const AcademicReaderProvider: React.FC<AcademicReaderProviderProps> = ({
       if (triggerEl) {
         triggerElRef.current = triggerEl;
       }
-      injectOptionalReaderFontsOnce();
       lastProgressPctRef.current = -1;
       lastActiveHeadingRef.current = null;
       setActiveDoc(doc);
