@@ -2191,7 +2191,7 @@ html[data-reader-mode="true"][data-reader-theme="dark"] .ifi-surface {
 }
 
 .uni-view-enter {
-  animation: uniViewEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uniViewEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes uniDrawerBackdropIn {

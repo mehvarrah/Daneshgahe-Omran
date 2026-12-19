@@ -65,7 +65,7 @@ export function CivilIntroView({ langMode, onBackHome, onOpenFaculty, onOpenMech
         }}/>
       </div>
       <header className="day-hero">
-        <img src="/images/first_day_bridge.webp" width="1530" height="680" fetchPriority="high"
+        <img src="/images/first_day_bridge.webp" width="960" height="427" fetchPriority="high"
           alt={t('دانشجوها از روی پل عابر پیاده به سمت دانشگاه می‌روند.', 'Students cross a footbridge on their way to campus.')}/>
         <div>
           <div className="day-clock"><Clock3/>{t('۷:۵۵ صبح  ·  روز اول دانشگاه', '7:55 AM  ·  First day on campus')}</div>

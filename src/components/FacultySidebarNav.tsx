@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookOpen,
   Building2,
@@ -54,13 +55,31 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
   const isRtl = langMode !== 'en';
   const [facultyDropdownOpen, setFacultyDropdownOpen] = useState(false);
   const desktopListRef = useRef<HTMLDivElement | null>(null);
-  const switcherRef = useRef<HTMLDivElement | null>(null);
+  const mobileListRef = useRef<HTMLDivElement | null>(null);
+  const desktopSwitcherRef = useRef<HTMLDivElement | null>(null);
+  const mobileSwitcherRef = useRef<HTMLDivElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
+  const [drawerMounted, setDrawerMounted] = useState(false);
+
+  useEffect(() => {
+    setDrawerMounted(true);
+  }, []);
+
+  // Reset faculty dropdown when mobile drawer closes
+  useEffect(() => {
+    if (!mobileOpen) {
+      setFacultyDropdownOpen(false);
+    }
+  }, [mobileOpen]);
 
   // Close faculty switcher dropdown on Escape or outside click
   useEffect(() => {
     if (!facultyDropdownOpen) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (switcherRef.current && !switcherRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inDesktop = desktopSwitcherRef.current?.contains(target) ?? false;
+      const inMobile = mobileSwitcherRef.current?.contains(target) ?? false;
+      if (!inDesktop && !inMobile) {
         setFacultyDropdownOpen(false);
       }
     };
@@ -74,6 +93,56 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [facultyDropdownOpen]);
+
+  // Close mobile drawer on Escape when the faculty dropdown is closed
+  useEffect(() => {
+    if (!mobileOpen || typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !facultyDropdownOpen) {
+        onCloseMobile?.();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen, facultyDropdownOpen, onCloseMobile]);
+
+  // Lock body scroll below lg, focus drawer, and auto-scroll active item when drawer opens
+  useEffect(() => {
+    if (!mobileOpen || typeof window === 'undefined') return;
+
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const previousOverflow = document.body.style.overflow;
+    const applyLock = () => {
+      document.body.style.overflow = mq.matches ? previousOverflow : 'hidden';
+    };
+    applyLock();
+    mq.addEventListener('change', applyLock);
+
+    const rafId = window.requestAnimationFrame(() => {
+      const container = mobileListRef.current;
+      if (!container || !activeNodeKey || activeNodeKey === 'overview') return;
+      const activeEl = container.querySelector<HTMLElement>('[data-active-node="true"]');
+      if (!activeEl) return;
+      const containerRect = container.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      if (itemRect.top < containerRect.top || itemRect.bottom > containerRect.bottom) {
+        const targetTop =
+          container.scrollTop +
+          (itemRect.top - containerRect.top) -
+          container.clientHeight / 2 +
+          itemRect.height / 2;
+        container.scrollTo({ top: Math.max(0, targetTop), behavior: 'auto' });
+      }
+    });
+
+    mobileDrawerRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      mq.removeEventListener('change', applyLock);
+      document.body.style.overflow = previousOverflow;
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [mobileOpen, activeNodeKey, activeFaculty.id]);
 
   // Keep the active lesson visible inside the sidebar without hijacking window scroll
   useEffect(() => {
@@ -160,7 +229,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           )}
         </div>
 
-        <div ref={switcherRef} className="relative">
+        <div ref={isMobileDrawer ? mobileSwitcherRef : desktopSwitcherRef} className="relative">
           <button
  type="button"
  aria-expanded={facultyDropdownOpen}
@@ -180,7 +249,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           </button>
 
           {facultyDropdownOpen && (
-            <div className="absolute start-0 end-0 top-full mt-2 z-30 rounded-[22px] lg-surface-elevated max-h-72 overflow-y-auto overscroll-contain sidebar-scroll p-1.5 space-y-0.5">
+            <div className="absolute start-0 end-0 top-full mt-2 z-30 rounded-[22px] lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.98)] dark:[--lg-surface-elevated-bg:rgb(18_33_48/0.98)] max-h-[min(18rem,55dvh)] overflow-y-auto overscroll-contain sidebar-scroll p-1.5 space-y-0.5">
               {UNIVERSITY_FACULTIES.map((fac) => {
                 const isCurr = fac.id === activeFaculty.id;
                 return (
@@ -251,8 +320,8 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
 
       {/* Curriculum Tree */}
       <div
-        ref={isMobileDrawer ? undefined : desktopListRef}
-        className="flex-auto min-h-0 overflow-y-auto overscroll-contain sidebar-scroll p-3 space-y-4"
+        ref={isMobileDrawer ? mobileListRef : desktopListRef}
+        className="flex-auto min-h-0 overflow-y-auto overscroll-contain sidebar-scroll p-3 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4"
       >
         {groupedNodes.map((grp, gIdx) => (
           <div key={gIdx} className="space-y-1.5">
@@ -331,6 +400,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           <button
  type="button"
  onClick={onToggleCollapse}
+ aria-label={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
  title={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
  className="lg-btn-clear p-2.5 rounded-2xl text-[#0F273B] dark:text-[#E6EDF3] cursor-pointer flex flex-col items-center gap-1.5"
  >
@@ -346,19 +416,28 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
         </aside>
       )}
 
-      {/* Mobile / Tablet Slide-over Drawer */}
-      {mobileOpen && (
+      {/* Mobile / Tablet Slide-over Drawer (portaled to body so view transforms never trap position:fixed) */}
+      {drawerMounted && mobileOpen && createPortal(
         <div
-          className="fixed inset-0 z-50 lg:hidden bg-[#0C2133]/55 backdrop-blur-sm flex"
+          dir={isRtl ? 'rtl' : 'ltr'}
+          lang={uiLang}
+          data-reader-chrome="hide"
+          className="uni-drawer-backdrop fixed inset-0 z-[70] lg:hidden bg-[#0C2133]/55 backdrop-blur-xs flex justify-start"
           onClick={onCloseMobile}
         >
           <div
-            className="w-[310px] max-w-[88vw] h-full flex flex-col overflow-hidden lg-surface-elevated rounded-none"
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={uiLang === 'fa' ? 'فهرست دروس دانشکده' : 'Faculty course outline'}
+            tabIndex={-1}
+            className="w-[310px] max-w-[88vw] h-dvh max-h-dvh flex flex-col overflow-hidden lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.97)] dark:[--lg-surface-elevated-bg:rgb(15_29_42/0.97)] rounded-none pt-[env(safe-area-inset-top)] outline-none shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {renderBody(true)}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
