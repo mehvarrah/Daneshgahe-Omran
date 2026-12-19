@@ -53,19 +53,19 @@ export function tokenizeSearchQuery(query: string): string[] {
   return norm.split(' ').filter((tok) => tok.length > 0);
 }
 
-/**
- * Returns true if every normalized token in `queryTokens` appears in the combined
- * normalized searchable fields.
- */
+/** Normalize stable catalog fields once, then match successive keystrokes. */
+export function createSearchMatcher(fields: readonly (string | undefined | null)[]) {
+  const text = normalizeSearchText(fields.filter(Boolean).join(' '));
+  const compact = text.replace(/\s+/g, '');
+  return (tokens: readonly string[]) =>
+    tokens.length > 0 && Boolean(text) && tokens.every(tok => text.includes(tok) || compact.includes(tok));
+}
+
 export function matchesSearchTokens(
   queryTokens: readonly string[],
   fields: readonly (string | undefined | null)[]
 ): boolean {
-  if (queryTokens.length === 0) return false;
-  const haystack = normalizeSearchText(fields.filter(Boolean).join(' '));
-  if (!haystack) return false;
-  const compactHaystack = haystack.replace(/\s+/g, '');
-  return queryTokens.every((tok) => haystack.includes(tok) || compactHaystack.includes(tok));
+  return createSearchMatcher(fields)(queryTokens);
 }
 
 export function matchesSearchQuery(

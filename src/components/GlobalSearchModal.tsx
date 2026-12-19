@@ -1,13 +1,14 @@
-import React, { Suspense, lazy, memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Building2, Calculator, Film, Search, X } from 'lucide-react';
-import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
-import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
-import { FA_CHAPTERS, FA_MOVIES, translateCategory } from '../data/translations_fa';
+import React, { Suspense, lazy, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity, ArrowUpLeft, BookOpen, Boxes, Building2, Calculator, ChevronRight,
+  CircleDot, CornerDownLeft, Frame, Layers3, Ruler, Search, SearchX, X,
+} from 'lucide-react';
+import type { Chapter, LangMode, Movie } from '../contracts/app';
+import type { CalculatorId } from '../contracts/calculator_modes';
 import { getModuleSpec } from '../data/module_specs';
-import { FLUID_CHAPTERS_14 } from '../data/fluids_course/curriculum_map';
-import { matchesSearchTokens, tokenizeSearchQuery } from '../platform/search_normalize';
-import type { LangMode } from './ChapterSandbox';
-import type { Chapter, Movie } from '../contracts/app';
+import { getModuleKey } from '../lib/chapter_display';
+import { buildUniversitySearch, searchUniversity, type SearchEntry } from '../lib/university_search';
+import { normalizeSearchText } from '../platform/search_normalize';
 
 const EngineeringDiagram = lazy(() =>
   import('./EngineeringDiagram').then((m) => ({ default: m.EngineeringDiagram }))
@@ -22,627 +23,277 @@ interface GlobalSearchModalProps {
   onOpenMoviePlayer: (chId: string, movie: Movie, idx?: number) => void;
 }
 
-type SearchCategory = 'all' | 'faculties' | 'calculators' | 'modules';
-
-type FlatSearchAction =
-  | {
-      id: string;
-      kind: 'faculty';
-      facultyId: string;
-      facultyCode: string;
-      facultyFa: string;
-      facultyEn: string;
-      subtopicId?: string;
-      titleFa: string;
-      titleEn: string;
-    }
-  | {
-      id: string;
-      kind: 'calculator';
-      calcId: CalculatorId;
-      num: string;
-      fa: string;
-      en: string;
-      chapterRef: string;
-    }
-  | {
-      id: string;
-      kind: 'module';
-      chapter: Chapter;
-      movie: Movie;
-      idx: number;
-    };
-
-const QUICK_SUGGESTIONS: ReadonlyArray<{ fa: string; en: string }> = [
-  { fa: 'بتن‌آرمه', en: 'Concrete' },
-  { fa: 'دایره مور', en: 'Mohr Circle' },
-  { fa: 'قاب ۲بعدی', en: 'Frame 2D' },
-  { fa: 'مکانیک خاک', en: 'Soil Mechanics' },
-  { fa: 'طیف زلزله', en: 'Seismic' },
-  { fa: 'تیر و برش', en: 'Beam Shear' },
+const SUGGESTIONS = [
+  { fa: 'مکانیک خاک', en: 'Soil mechanics', icon: Layers3 },
+  { fa: 'بتن‌آرمه', en: 'Concrete', icon: Boxes },
+  { fa: 'دایره مور', en: 'Mohr circle', icon: CircleDot },
+  { fa: 'قاب دوبعدی', en: '2D frame', icon: Frame },
+  { fa: 'طیف زلزله', en: 'Seismic', icon: Activity },
+  { fa: 'تیر و برش', en: 'Beam shear', icon: Ruler },
 ];
 
-function getModuleKey(chId: string, file: string, idx?: number): string {
-  if (chId === 'ch12' && idx === 13) return 'ch12/m12_14_dup';
-  return `${chId}/${file}`;
+const FILTERS = [
+  { id: 'all', fa: 'همه', en: 'All' },
+  { id: 'faculty', fa: 'درس‌ها', en: 'Lessons' },
+  { id: 'calculator', fa: 'ابزارها', en: 'Solvers' },
+  { id: 'module', fa: 'ماژول‌ها', en: 'Modules' },
+] as const;
+type Filter = typeof FILTERS[number]['id'];
+const PAGE_SIZE = 12;
+
+function ResultIcon({ target, langMode }: { target: SearchEntry['target']; langMode: LangMode }) {
+  if (target.kind === 'module') {
+    const modKey = getModuleKey(target.chapterId, target.movie.file, target.idx);
+    return (
+      <span aria-hidden="true" className="w-14 sm:w-16 aspect-[380/220] rounded-lg border border-[#647783]/20 bg-white overflow-hidden shrink-0">
+        <Suspense fallback={null}>
+          <EngineeringDiagram diagram={getModuleSpec(modKey).diagram} modKey={modKey} mode="thumb" langMode={langMode} />
+        </Suspense>
+      </span>
+    );
+  }
+  const Icon = target.kind === 'calculator' ? Calculator : target.lessonId ? BookOpen : Building2;
+  return (
+    <span aria-hidden="true" className="size-10 grid place-items-center shrink-0 rounded-xl bg-[#007AFF]/10 text-[#005dbe] dark:text-[#8dcaff] dark:bg-[#3291ff]/15">
+      <Icon size={20} />
+    </span>
+  );
 }
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
-  langMode,
-  chapters,
-  onClose,
-  onSelectFaculty,
-  onSelectCalculator,
-  onOpenMoviePlayer,
+  langMode, chapters, onClose, onSelectFaculty, onSelectCalculator, onOpenMoviePlayer,
 }) => {
-  const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
-  const [globalQuery, setGlobalQuery] = useState<string>('');
-  const [category, setCategory] = useState<SearchCategory>('all');
-  const [activeIndex, setActiveIndex] = useState<number>(0);
-  const deferredQuery = useDeferredValue(globalQuery);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const fa = langMode !== 'en';
+  const lang = fa ? 'fa' : 'en';
+  const number = useMemo(() => new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format, [fa]);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [active, setActive] = useState(0);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const scrollArea = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => searchInputRef.current?.focus(), 60);
-    return () => window.clearTimeout(timer);
+  const index = useMemo(() => buildUniversitySearch(chapters), [chapters]);
+  const results = useMemo(() => searchUniversity(index, query), [index, query]);
+  const filtered = filter === 'all' ? results : results.filter(item => item.target.kind === filter);
+  const visible = filtered.slice(0, limit);
+  const searching = Boolean(normalizeSearchText(query));
+  const activeId = visible[active] ? `search-${visible[active].id}` : undefined;
+
+  useLayoutEffect(() => {
+    const modal = dialog.current!;
+    const previous = document.body.style.overflow;
+    modal.showModal();
+    input.current?.focus();
+    document.body.style.overflow = 'hidden';
+    // Some mobile browsers shrink only the visual viewport for the on-screen keyboard.
+    const viewport = window.visualViewport;
+    const resize = () => { modal.style.height = `${viewport?.height ?? window.innerHeight}px`; };
+    resize();
+    viewport?.addEventListener('resize', resize);
+    return () => {
+      viewport?.removeEventListener('resize', resize);
+      modal.close();
+      document.body.style.overflow = previous;
+    };
   }, []);
 
-  const getMovieDisplay = (chId: string, movie: Movie, idx?: number) => {
-    const isCh12Dup = chId === 'ch12' && idx === 13;
-    const safeEnTitle =
-      isCh12Dup || movie.title.trim() === ':'
-        ? 'M12.14: Stress Element Orientation Sketching'
-        : movie.title;
-    const tr = isCh12Dup
-      ? {
-          title: 'M12.14: ترسیم المان تبدیل تنش',
-          comment: 'ترسیم طرحواره‌های مناسب برای جهت‌گیری تنش‌های اصلی و بیشینه برش.',
-        }
-      : FA_MOVIES[`${chId}/${movie.file}`];
-
-    const faTitle = tr ? tr.title : safeEnTitle;
-    const faComment = tr ? tr.comment : movie.comment;
-    const faCategory = translateCategory(movie.category);
-
-    return {
-      faTitle,
-      enTitle: safeEnTitle,
-      faComment,
-      enComment: movie.comment,
-      primaryTitle: langMode === 'en' ? safeEnTitle : faTitle,
-      secondaryTitle: langMode === 'bi' ? safeEnTitle : '',
-      primaryCategory:
-        langMode === 'bi'
-          ? `${faCategory} · ${movie.category}`
-          : langMode === 'en'
-          ? movie.category
-          : faCategory,
-    };
-  };
-
-  const queryTokens = useMemo(() => tokenizeSearchQuery(deferredQuery), [deferredQuery]);
-
-  const globalFacultyResults = useMemo(() => {
-    if (queryTokens.length === 0) return [];
-    const hits: {
-      facultyId: string;
-      facultyCode: string;
-      facultyFa: string;
-      facultyEn: string;
-      subtopicId?: string;
-      titleFa: string;
-      titleEn: string;
-      hasLesson?: boolean;
-    }[] = [];
-
-    UNIVERSITY_FACULTIES.forEach((fac) => {
-      const facHit = matchesSearchTokens(queryTokens, [
-        fac.titleFa,
-        fac.titleEn,
-        fac.code,
-        fac.summaryFa,
-        fac.summaryEn,
-        fac.id,
-      ]);
-      if (facHit) {
-        hits.push({
-          facultyId: fac.id,
-          facultyCode: fac.code,
-          facultyFa: fac.titleFa,
-          facultyEn: fac.titleEn,
-          titleFa: fac.titleFa,
-          titleEn: fac.titleEn,
-        });
-      }
-      fac.subtopics.forEach((st) => {
-        if (
-          matchesSearchTokens(queryTokens, [
-            st.titleFa,
-            st.titleEn,
-            fac.code,
-            fac.titleFa,
-            fac.titleEn,
-            st.id,
-          ])
-        ) {
-          hits.push({
-            facultyId: fac.id,
-            facultyCode: fac.code,
-            facultyFa: fac.titleFa,
-            facultyEn: fac.titleEn,
-            subtopicId: st.hasLesson ? (st.lessonId || st.id) : undefined,
-            titleFa: st.titleFa,
-            titleEn: st.titleEn,
-            hasLesson: st.hasLesson,
-          });
-        }
-      });
-    });
-
-    FLUID_CHAPTERS_14.forEach((ch) => {
-      const chHit = matchesSearchTokens(queryTokens, [
-        ch.code,
-        ch.titleFa,
-        ch.titleEn,
-        `فصل ${ch.number}`,
-        `ch ${ch.number}`,
-        ...ch.searchKeywords,
-      ]);
-      if (chHit) {
-        hits.push({
-          facultyId: 'fac08',
-          facultyCode: ch.code,
-          facultyFa: 'مکانیک سیالات (CE-801)',
-          facultyEn: 'Fluid Mechanics (CE-801)',
-          subtopicId: ch.linkedLessonId,
-          titleFa: `فصل ${ch.number}: ${ch.titleFa}`,
-          titleEn: `Ch. ${ch.number}: ${ch.titleEn}`,
-          hasLesson: true,
-        });
-      }
-    });
-
-    return hits;
-  }, [queryTokens]);
-
-  const globalCalcResults = useMemo(() => {
-    if (queryTokens.length === 0) return [];
-    return CALCULATORS.filter((c) =>
-      matchesSearchTokens(queryTokens, [c.fa, c.en, c.chapterRef, c.num, c.id])
-    );
-  }, [queryTokens]);
-
-  const globalResults = useMemo(() => {
-    if (queryTokens.length === 0) return [];
-    const results: { chapter: Chapter; movie: Movie; idx: number }[] = [];
-    chapters.forEach((ch) => {
-      const chFa = FA_CHAPTERS[ch.id] || '';
-      ch.movies.forEach((m, idx) => {
-        const disp = getMovieDisplay(ch.id, m, idx);
-        const hit = matchesSearchTokens(queryTokens, [
-          disp.enTitle,
-          disp.enComment,
-          m.category,
-          ch.title,
-          chFa,
-          ch.id,
-          disp.faTitle,
-          disp.faComment,
-        ]);
-        if (hit) {
-          results.push({ chapter: ch, movie: m, idx });
-        }
-      });
-    });
-    return results;
-  }, [queryTokens, chapters, langMode]);
-
-  const visibleFaculties = useMemo(
-    () =>
-      category === 'all' || category === 'faculties'
-        ? globalFacultyResults.slice(0, category === 'faculties' ? 16 : 8)
-        : [],
-    [category, globalFacultyResults]
-  );
-
-  const visibleCalcs = useMemo(
-    () =>
-      category === 'all' || category === 'calculators'
-        ? globalCalcResults.slice(0, category === 'calculators' ? 16 : 6)
-        : [],
-    [category, globalCalcResults]
-  );
-
-  const visibleModules = useMemo(
-    () =>
-      category === 'all' || category === 'modules'
-        ? globalResults.slice(0, category === 'modules' ? 20 : 12)
-        : [],
-    [category, globalResults]
-  );
-
-  const flatActions = useMemo<FlatSearchAction[]>(() => {
-    const list: FlatSearchAction[] = [];
-    visibleFaculties.forEach((hit, idx) => {
-      list.push({
-        id: `fac-${hit.facultyId}-${hit.subtopicId || 'root'}-${idx}`,
-        kind: 'faculty',
-        facultyId: hit.facultyId,
-        facultyCode: hit.facultyCode,
-        facultyFa: hit.facultyFa,
-        facultyEn: hit.facultyEn,
-        subtopicId: hit.subtopicId,
-        titleFa: hit.titleFa,
-        titleEn: hit.titleEn,
-      });
-    });
-    visibleCalcs.forEach((calc) => {
-      list.push({
-        id: `calc-${calc.id}`,
-        kind: 'calculator',
-        calcId: calc.id,
-        num: calc.num,
-        fa: calc.fa,
-        en: calc.en,
-        chapterRef: calc.chapterRef,
-      });
-    });
-    visibleModules.forEach(({ chapter, movie, idx }) => {
-      list.push({
-        id: `mod-${chapter.id}-${movie.file}-${idx}`,
-        kind: 'module',
-        chapter,
-        movie,
-        idx,
-      });
-    });
-    return list;
-  }, [visibleFaculties, visibleCalcs, visibleModules]);
-
   useEffect(() => {
-    setActiveIndex(0);
-  }, [deferredQuery, category]);
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [activeId]);
 
-  useEffect(() => {
-    const el = itemRefs.current[activeIndex];
-    if (el) {
-      el.scrollIntoView({ block: 'nearest' });
-    }
-  }, [activeIndex]);
+  function resetList() {
+    setActive(0);
+    setLimit(PAGE_SIZE);
+    scrollArea.current?.scrollTo(0, 0);
+  }
 
-  const executeAction = (action: FlatSearchAction) => {
-    if (action.kind === 'faculty') {
-      onClose();
-      onSelectFaculty(action.facultyId, action.subtopicId || null);
-    } else if (action.kind === 'calculator') {
-      onClose();
-      onSelectCalculator(action.calcId);
-    } else {
-      onClose();
-      onOpenMoviePlayer(action.chapter.id, action.movie, action.idx);
-    }
-  };
+  function changeQuery(value: string) {
+    setQuery(value);
+    if (!normalizeSearchText(value)) setFilter('all');
+    resetList();
+    input.current?.focus();
+  }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
+  function changeFilter(value: Filter) {
+    setFilter(value);
+    resetList();
+    input.current?.focus();
+  }
+
+  function openResult({ target }: SearchEntry) {
+    onClose();
+    if (target.kind === 'faculty') onSelectFaculty(target.facultyId, target.lessonId);
+    else if (target.kind === 'calculator') onSelectCalculator(target.calcId);
+    else onOpenMoviePlayer(target.chapterId, target.movie, target.idx);
+  }
+
+  function handleInputKey(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing || !visible.length) return;
+    if (e.key === 'Enter') {
       e.preventDefault();
-      onClose();
-      return;
-    }
-    if (flatActions.length === 0) return;
-    if (e.key === 'ArrowDown') {
+      openResult(visible[active]);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % flatActions.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActiveIndex((prev) => (prev - 1 + flatActions.length) % flatActions.length);
-    } else if (e.key === 'Enter') {
-      const target = flatActions[activeIndex];
-      if (target) {
-        e.preventDefault();
-        executeAction(target);
-      }
+      const next = (active + (e.key === 'ArrowDown' ? 1 : -1) + filtered.length) % filtered.length;
+      if (next >= limit) setLimit(Math.ceil((next + 1) / PAGE_SIZE) * PAGE_SIZE);
+      setActive(next);
     }
-  };
-
-  const totalHits = globalFacultyResults.length + globalCalcResults.length + globalResults.length;
-  const facOffset = 0;
-  const calcOffset = visibleFaculties.length;
-  const modOffset = visibleFaculties.length + visibleCalcs.length;
-  const activeOptionId = flatActions[activeIndex]?.id;
+  }
 
   return (
-    <div
-      className="uni-drawer-backdrop fixed inset-0 z-50 bg-[#0C2133]/58 backdrop-blur-sm flex items-start justify-center pt-4 sm:pt-14 px-3 sm:px-4"
-      onClick={onClose}
-      onKeyDown={handleKeyDown}
+    <dialog
+      ref={dialog}
+      aria-label={fa ? 'جست‌وجو در دانشگاه عمران' : 'Global university search'}
+      onCancel={onClose}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-0 m-0 max-h-none h-dvh w-full max-w-none open:flex items-start justify-center bg-transparent p-2 sm:p-4 sm:pt-[min(8dvh,4rem)] backdrop:bg-[#0C2133]/55 backdrop:backdrop-blur-sm"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={uiLang === 'fa' ? 'جستجوی سراسری دانشگاه عمران' : 'Global university search'}
-        className="uni-view-enter w-full max-w-2xl lg-surface-elevated rounded-[24px] sm:rounded-[28px] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Search Input Bar */}
-        <div className="px-4 py-3 border-b border-[#647783]/20 dark:border-[#243B4E] flex items-center gap-2.5">
-          <Search className="w-4 h-4 text-[#007AFF] shrink-0" aria-hidden="true" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            role="combobox"
-            aria-expanded={flatActions.length > 0}
-            aria-controls="global-search-results"
-            aria-activedescendant={activeOptionId}
-            aria-label={uiLang === 'fa' ? 'عبارت جستجو' : 'Search query'}
-            value={globalQuery}
-            onChange={(e) => setGlobalQuery(e.target.value)}
-            placeholder={
-              uiLang === 'fa'
-                ? 'جستجو در دانشکده‌ها، درسنامه‌ها، آزمایشگاه‌ها و ماژول‌ها...'
-                : 'Search faculties, lessons, solvers & modules (e.g. seismic, Mohr)...'
-            }
-            className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-[#1A242D] dark:text-white focus:outline-none placeholder:text-[#647783] min-h-[44px]"
-          />
-          {globalQuery && (
-            <button
-              type="button"
-              onClick={() => {
-                setGlobalQuery('');
-                searchInputRef.current?.focus();
-              }}
-              aria-label={uiLang === 'fa' ? 'پاک کردن عبارت جستجو' : 'Clear search query'}
-              className="min-h-[36px] px-2.5 rounded-lg text-xs font-medium text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white hover:bg-[#173B59]/8 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-            >
-              {uiLang === 'fa' ? 'پاک' : 'Clear'}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={uiLang === 'fa' ? 'بستن پنجره جستجو' : 'Close search'}
-            className="lg-btn-clear min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
+      <div className="uni-view-enter lg-surface-elevated flex flex-col w-full max-w-2xl max-h-full rounded-[26px] overflow-hidden text-[#102b42] dark:text-[#eff7ff]">
+        <div className="flex items-center gap-2 p-3 sm:p-4 shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1 rounded-2xl bg-white/80 dark:bg-[#0b1722]/70 border border-[#647783]/25 focus-within:border-[#007aff]/65 focus-within:ring-3 focus-within:ring-[#007aff]/10 ps-3">
+            <Search size={19} className="shrink-0 text-[#0066ce] dark:text-[#83c4ff]" aria-hidden="true" />
+            <input
+              ref={input}
+              type="text"
+              dir={query ? 'auto' : fa ? 'rtl' : 'ltr'}
+              role="combobox"
+              enterKeyHint="go"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={visible.length > 0}
+              aria-controls={visible.length ? 'global-search-results' : undefined}
+              aria-activedescendant={activeId}
+              aria-label={fa ? 'عبارت جستجو' : 'Search query'}
+              value={query}
+              onChange={e => changeQuery(e.target.value)}
+              onKeyDown={handleInputKey}
+              placeholder={fa ? 'مثلاً خمش تیر یا M1.1' : 'Try beam or M1.1'}
+              className="flex-1 min-w-0 min-h-11 text-base placeholder:text-[#566e82] dark:placeholder:text-[#adc3d6] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label={fa ? 'پاک کردن عبارت جستجو' : 'Clear search query'}
+                onClick={() => changeQuery('')}
+                className="min-h-11 min-w-11 px-2 text-xs font-bold text-[#005dbe] dark:text-[#8dcaff] cursor-pointer rounded-2xl hover:bg-[#007aff]/10"
+              >
+                {fa ? 'پاک' : 'Clear'}
+              </button>
+            )}
+          </div>
+          <button type="button" onClick={onClose} aria-label={fa ? 'بستن پنجره جستجو' : 'Close search'}
+            className="lg-btn-clear shrink-0 size-11 rounded-full grid place-items-center cursor-pointer">
+            <X size={19} />
           </button>
         </div>
 
-        {/* Interactive Category Filter Tabs when query is active */}
-        {queryTokens.length > 0 && (
-          <div className="px-3.5 py-2 border-b border-[#647783]/15 dark:border-[#243B4E] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-            <div role="tablist" aria-label={uiLang === 'fa' ? 'فیلتر نتایج جستجو' : 'Search filters'} className="flex items-center gap-1 shrink-0">
-              {(
-                [
-                  { id: 'all', fa: `همه (${totalHits})`, en: `All (${totalHits})` },
-                  { id: 'faculties', fa: `دروس (${globalFacultyResults.length})`, en: `Lessons (${globalFacultyResults.length})` },
-                  { id: 'calculators', fa: `آزمایشگاه (${globalCalcResults.length})`, en: `Solvers (${globalCalcResults.length})` },
-                  { id: 'modules', fa: `ماژول (${globalResults.length})`, en: `Modules (${globalResults.length})` },
-                ] as const
-              ).map((tab) => {
-                const active = category === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setCategory(tab.id)}
-                    className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#173B59] text-white dark:bg-[#0A84FF] dark:text-white'
-                        : 'text-[#4B6170] dark:text-[#A8BDCC] hover:bg-[#173B59]/8 dark:hover:bg-white/10'
-                    }`}
-                  >
-                    {uiLang === 'fa' ? tab.fa : tab.en}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="hidden sm:inline text-[11px] text-[#647783] dark:text-[#94A8B6] shrink-0">
-              {uiLang === 'fa' ? '↑↓ انتخاب · Enter ورود · Esc بستن' : '↑↓ Move · Enter Open · Esc Close'}
-            </span>
+        {searching && (
+          <div role="group" aria-label={fa ? 'فیلتر نتایج جستجو' : 'Search filters'}
+            className="grid grid-cols-4 gap-1 px-2.5 sm:px-4 pb-2.5 shrink-0 border-b border-[#173B59]/10 dark:border-white/10">
+            {FILTERS.map(tab => {
+              const count = tab.id === 'all' ? results.length : results.filter(r => r.target.kind === tab.id).length;
+              return (
+                <button key={tab.id} type="button" aria-pressed={filter === tab.id} onClick={() => changeFilter(tab.id)}
+                  className="min-h-11 flex flex-col sm:flex-row items-center justify-center sm:gap-2 py-1 rounded-2xl text-xs font-semibold transition-colors cursor-pointer text-[#445e73] dark:text-[#bfd3e4] hover:bg-[#007aff]/6 aria-pressed:bg-[#007aff]/12 dark:aria-pressed:bg-[#3291ff]/20 aria-pressed:text-[#004eab] dark:aria-pressed:text-[#91d1ff] aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-[#007aff]/40">
+                  {tab[lang]}
+                  <span className="text-[11px] tabular-nums sm:bg-[#647783]/10 sm:px-2 sm:rounded-full">{number(count)}</span>
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {/* Results / Starter Panel */}
-        <div
-          id="global-search-results"
-          role="listbox"
-          className="max-h-[68vh] sm:max-h-[420px] overflow-y-auto p-2.5 space-y-2"
-        >
-          {queryTokens.length === 0 ? (
-            <div className="p-5 sm:p-6 space-y-4">
-              <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
-                {uiLang === 'fa'
-                  ? 'نام دانشکده، سرفصل درسی، آزمایشگاه محاسباتی (۰۱ تا ۲۸) یا کد ماژول (M1.1) را با فارسی یا انگلیسی تایپ کنید — نیم‌فاصله و اعداد فارسی به‌طور خودکار تطبیق داده می‌شوند.'
-                  : 'Type any faculty, lesson, SI engineering solver (01–28), or module code (e.g. M1.1). Multi-word bilingual search is supported.'}
+        <span role="status" className="sr-only">
+          {searching && (fa ? `${number(filtered.length)} نتیجه` : `${number(filtered.length)} ${filtered.length === 1 ? 'result' : 'results'}`)}
+        </span>
+        <div ref={scrollArea} className="overflow-y-auto overscroll-contain max-h-[30rem]">
+          {!searching ? (
+            <div className="px-4 pb-5 sm:px-5">
+              <h2 className="font-bold text-base">{fa ? 'از کجا شروع کنیم؟' : 'What would you like to explore?'}</h2>
+              <p className="text-sm leading-6 mt-1 text-[#476177] dark:text-[#b4ccdf]">
+                {fa ? 'نام درس، دانشکده یا ابزار را به فارسی یا انگلیسی بنویس.' : 'Search for a lesson, faculty or solver in English or Persian.'}
               </p>
-              <div className="space-y-2">
-                <div className="text-[11px] font-bold text-[#173B59] dark:text-[#7CC4FF]">
-                  {uiLang === 'fa' ? 'جستجوهای پیشنهادی برای شروع' : 'Popular Quick Searches'}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {QUICK_SUGGESTIONS.map((s) => {
-                    const label = uiLang === 'fa' ? s.fa : s.en;
-                    return (
-                      <button
-                        key={s.en}
-                        type="button"
-                        onClick={() => {
-                          setGlobalQuery(label);
-                          searchInputRef.current?.focus();
-                        }}
-                        className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-xs font-medium text-[#173B59] dark:text-[#D9E8F5] hover:border-[#007AFF] hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors cursor-pointer"
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
+                {SUGGESTIONS.map(({ icon: Icon, ...term }) => (
+                  <button type="button" key={term.en} onClick={() => changeQuery(term[lang])}
+                    className="flex items-center gap-2 rounded-2xl border border-[#173B59]/10 dark:border-white/10 bg-white/65 dark:bg-white/5 px-2 sm:px-3 min-h-14 text-xs sm:text-sm font-semibold text-start cursor-pointer hover:border-[#007aff]/40 hover:bg-[#007aff]/8 transition-colors">
+                    <Icon aria-hidden="true" size={18} className="shrink-0 text-[#0066ce] dark:text-[#83c4ff]" />
+                    {term[lang]}
+                    <ArrowUpLeft aria-hidden="true" size={15} className="hidden sm:block ms-auto shrink-0 opacity-60 ltr:rotate-90" />
+                  </button>
+                ))}
               </div>
             </div>
-          ) : flatActions.length === 0 ? (
-            <div className="p-8 text-center space-y-2">
-              <p className="text-xs font-semibold text-[#1A242D] dark:text-white">
-                {uiLang === 'fa' ? 'نتیجه‌ای با این عبارت یافت نشد.' : 'No matching items found.'}
+          ) : !visible.length ? (
+            <div className="px-4 py-6 text-center">
+              <SearchX size={26} className="mx-auto text-[#0066ce] dark:text-[#83c4ff]" aria-hidden="true" />
+              <p className="font-bold text-sm mt-2">
+                {results.length
+                  ? (fa ? 'در این دسته نتیجه‌ای نیست.' : 'No matches in this category.')
+                  : (fa ? 'نتیجه‌ای پیدا نشد.' : 'No results found.')}
               </p>
-              <p className="text-[11px] text-[#647783] dark:text-[#94A8B6]">
-                {uiLang === 'fa'
-                  ? 'کلمه کوتاه‌تری امتحان کنید یا تب «همه» را انتخاب کنید.'
-                  : 'Try a shorter keyword or switch back to the All tab.'}
-              </p>
+              {!results.length && (
+                <p className="text-sm mt-1 text-[#476177] dark:text-[#b4ccdf]">
+                  {fa ? 'یک واژهٔ کوتاه‌تر یا نام انگلیسی را امتحان کن.' : 'Try a shorter keyword or the Persian name.'}
+                </p>
+              )}
+              <button type="button" onClick={() => results.length ? changeFilter('all') : changeQuery('')}
+                className="mt-3 min-h-11 px-4 rounded-full text-sm font-bold text-[#005dbe] dark:text-[#8dcaff] bg-[#007aff]/10 cursor-pointer">
+                {results.length
+                  ? (fa ? `نمایش همهٔ نتایج (${number(results.length)})` : `Show all results (${results.length})`)
+                  : (fa ? 'بازگشت به پیشنهادها' : 'Back to suggestions')}
+              </button>
             </div>
           ) : (
             <>
-              {visibleFaculties.length > 0 && (
-                <div className="space-y-1">
-                  <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
-                    {uiLang === 'fa' ? 'دانشکده‌ها و درسنامه‌های تخصصی' : 'Faculties & Academic Lessons'}
-                  </div>
-                  {visibleFaculties.map((hit, idx) => {
-                    const flatIdx = facOffset + idx;
-                    const isActive = flatIdx === activeIndex;
-                    const action = flatActions[flatIdx];
-                    return (
-                      <button
-                        key={action.id}
-                        id={action.id}
-                        ref={(el) => {
-                          itemRefs.current[flatIdx] = el;
-                        }}
-                        role="option"
-                        aria-selected={isActive}
-                        type="button"
-                        onMouseEnter={() => setActiveIndex(flatIdx)}
-                        onClick={() => executeAction(action)}
-                        className={`w-full min-h-[48px] text-start p-2.5 rounded-xl transition-colors flex items-center gap-3 cursor-pointer ${
-                          isActive
-                            ? 'bg-[#007AFF]/10 dark:bg-[#0A84FF]/20 ring-1 ring-[#007AFF]/35'
-                            : 'hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
-                        }`}
-                      >
-                        <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0">
-                          <Building2 className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF]" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold text-[#1A242D] dark:text-white truncate">
-                            {langMode === 'en' ? hit.titleEn : hit.titleFa}
-                          </div>
-                          <div className="text-[11px] text-[#647783] dark:text-[#94A8B6] truncate">
-                            {hit.facultyCode} · {langMode === 'en' ? hit.facultyEn : hit.facultyFa}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {visibleCalcs.length > 0 && (
-                <div className="space-y-1">
-                  <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
-                    {uiLang === 'fa' ? 'آزمایشگاه‌ها و ماشین‌حساب‌های مهندسی (۲۸)' : 'Engineering Solvers & Labs (28)'}
-                  </div>
-                  {visibleCalcs.map((calc, idx) => {
-                    const flatIdx = calcOffset + idx;
-                    const isActive = flatIdx === activeIndex;
-                    const action = flatActions[flatIdx];
-                    return (
-                      <button
-                        key={action.id}
-                        id={action.id}
-                        ref={(el) => {
-                          itemRefs.current[flatIdx] = el;
-                        }}
-                        role="option"
-                        aria-selected={isActive}
-                        type="button"
-                        onMouseEnter={() => setActiveIndex(flatIdx)}
-                        onClick={() => executeAction(action)}
-                        className={`w-full min-h-[48px] text-start p-2.5 rounded-xl transition-colors flex items-center gap-3 cursor-pointer ${
-                          isActive
-                            ? 'bg-[#007AFF]/10 dark:bg-[#0A84FF]/20 ring-1 ring-[#007AFF]/35'
-                            : 'hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
-                        }`}
-                      >
-                        <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0 font-mono-tabular text-xs font-bold text-[#007AFF]">
-                          {calc.num}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold text-[#1A242D] dark:text-white truncate flex items-center gap-1.5">
-                            <Calculator className="w-3.5 h-3.5 text-[#007AFF] shrink-0" aria-hidden="true" />
-                            <span className="truncate">{langMode === 'en' ? calc.en : calc.fa}</span>
-                          </div>
-                          <div className="text-[11px] text-[#647783] dark:text-[#94A8B6] truncate font-mono-tabular">
-                            {calc.chapterRef}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {visibleModules.length > 0 && (
-                <div className="space-y-1">
-                  <div className="px-2.5 pt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {uiLang === 'fa' ? 'ماژول‌های تعاملی مقاومت مصالح (۱۶۴)' : 'Core Mechanics Modules (164)'}
-                  </div>
-                  {visibleModules.map(({ chapter, movie, idx }, mIdx) => {
-                    const flatIdx = modOffset + mIdx;
-                    const isActive = flatIdx === activeIndex;
-                    const action = flatActions[flatIdx];
-                    const disp = getMovieDisplay(chapter.id, movie, idx);
-                    const chFa = FA_CHAPTERS[chapter.id] || chapter.title;
-                    const modKey = getModuleKey(chapter.id, movie.file, idx);
-                    return (
-                      <button
-                        key={action.id}
-                        id={action.id}
-                        ref={(el) => {
-                          itemRefs.current[flatIdx] = el;
-                        }}
-                        role="option"
-                        aria-selected={isActive}
-                        type="button"
-                        onMouseEnter={() => setActiveIndex(flatIdx)}
-                        onClick={() => executeAction(action)}
-                        className={`w-full min-h-[52px] text-start p-2.5 rounded-xl transition-colors flex items-center gap-3 cursor-pointer ${
-                          isActive
-                            ? 'bg-[#007AFF]/10 dark:bg-[#0A84FF]/20 ring-1 ring-[#007AFF]/35'
-                            : 'hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}
-                      >
-                        <div className="w-16 aspect-[380/220] rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
-                          <Suspense fallback={<div className="w-full h-full bg-slate-100/70 dark:bg-slate-800/40" />}>
-                            <EngineeringDiagram diagram={getModuleSpec(modKey).diagram} modKey={modKey} mode="thumb" langMode={langMode} />
-                          </Suspense>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
-                            <Film className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-                            <span className="truncate">{disp.primaryTitle}</span>
-                          </div>
-                          {disp.secondaryTitle && (
-                            <div className="text-[11px] text-teal-700 dark:text-teal-400 truncate" dir="ltr">
-                              {disp.secondaryTitle}
-                            </div>
-                          )}
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            {langMode === 'en' ? chapter.title : chFa} · {disp.primaryCategory}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div id="global-search-results" role="listbox" aria-label={fa ? 'نتایج جستجو' : 'Search results'} className="p-2 space-y-1">
+                {visible.map((item, i) => (
+                  <button
+                    key={item.id} id={`search-${item.id}`} type="button" tabIndex={-1}
+                    role="option" aria-selected={i === active} aria-posinset={i + 1} aria-setsize={filtered.length}
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => openResult(item)}
+                    className="w-full flex items-center gap-2.5 text-start p-2.5 rounded-2xl cursor-pointer transition-colors hover:bg-[#007aff]/6 aria-selected:bg-[#007aff]/10 dark:aria-selected:bg-[#3291ff]/18 aria-selected:ring-1 aria-selected:ring-inset aria-selected:ring-[#007aff]/35"
+                  >
+                    <ResultIcon target={item.target} langMode={langMode} />
+                    <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+                      <span className="block text-sm leading-6 font-bold">{item[lang]}</span>
+                      {langMode === 'bi' && item.fa !== item.en && (
+                        <span dir="ltr" className="block text-right text-xs leading-5 text-[#005dbe] dark:text-[#8dcaff]">{item.en}</span>
+                      )}
+                      <span className="block text-xs leading-5 text-[#476177] dark:text-[#b4ccdf]">
+                        {fa ? item.detailFa : item.detailEn}
+                        {item.target.kind !== 'module' && <> · <bdi dir="ltr">{item.code}</bdi></>}
+                      </span>
+                    </span>
+                    <ChevronRight size={16} aria-hidden="true" className="shrink-0 opacity-60 rtl:rotate-180" />
+                  </button>
+                ))}
+              </div>
+              {visible.length < filtered.length && (
+                <button type="button" className="block mx-auto mb-3 min-h-11 rounded-full px-4 bg-[#007aff]/10 font-bold text-sm text-[#005dbe] dark:text-[#8dcaff] cursor-pointer"
+                  onClick={() => {
+                    setActive(visible.length);
+                    setLimit(limit + PAGE_SIZE);
+                    input.current?.focus({ preventScroll: true });
+                  }}>
+                  {fa ? `نتایج بیشتر (${number(visible.length)} از ${number(filtered.length)})` : `More results (${visible.length} of ${filtered.length})`}
+                </button>
               )}
             </>
           )}
         </div>
+        <div aria-hidden="true" className="hidden sm:flex [@media(max-height:500px)]:hidden items-center gap-5 border-t border-[#173B59]/10 dark:border-white/10 px-5 py-3 text-xs text-[#476177] dark:text-[#b4ccdf]">
+          {visible.length > 0 && <>
+            <span>↑ ↓ &nbsp;{fa ? 'انتخاب' : 'Move'}</span>
+            <span className="flex items-center gap-2"><CornerDownLeft size={14} />{fa ? 'باز کردن' : 'Open'}</span>
+          </>}
+          <span className="ms-auto"><kbd>Esc</kbd> &nbsp;{fa ? 'بستن' : 'Close'}</span>
+        </div>
       </div>
-    </div>
+    </dialog>
   );
 });
 GlobalSearchModal.displayName = 'GlobalSearchModal';

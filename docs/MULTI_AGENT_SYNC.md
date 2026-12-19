@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — University UI/UX phase 2 (global search)
+- Reworked `GlobalSearchModal.tsx` as a keyboard-accessible glass dialog with six searchable suggestions, four responsive filters, bilingual labels, recoverable empty states and more results in batches of 12. Enter acts on the focused control, and closing restores focus. No changes to routes, saved data or 3D labs.
+- Added `src/lib/university_search.ts` with precomputed bilingual matches and exact module lookups. Shared the existing chapter labels through `src/lib/chapter_display.ts` with an app re-export. Reused the matching rules in `src/platform/search_normalize.ts`. Added three regression tests in `src/lib/university_search.test.ts`.
+- Verified lint, 401 unit tests and production build. Existing Chopra URL and large chunk warnings remain. Local Chromium covered fa/bi/en, light and dark, widths 320–1200 px, keyboard and pointer dismissal, all 66 results for تیر, filter recovery, and navigation to fac03, frame_2d and M12.10. The platform audit queue is unchanged.
+
 ### 2026-12-19 — Codex, Lane B — University UI/UX phase 1 (shared navigation)
 - Aligned desktop Resources and mobile More in `AppHeader.tsx` and `MobileNavDock.tsx` using `src/app/resourceItems.tsx` and the shared list in `UniversityGlassDropdown.tsx`. Both menus mark the current page and show study progress. The 3D Studio keeps its own desktop tab.
 - Added a mobile dialog with safe-area spacing, keyboard focus handling and bounded scrolling. Both menus support Escape and outside dismissal. The search shortcut in `src/App.tsx` closes the mobile sheet. Routes, lab content and global styles are unchanged.
