@@ -1,5 +1,5 @@
 import { SoilLabLauncher } from './soil-lab/SoilLabLauncher';
-import React, { Suspense, lazy, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,41 +25,42 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
-const UniversityLessonView = lazy(() =>
+import { lazyWithRetry } from '../platform/lazy_import';
+const UniversityLessonView = lazyWithRetry(() =>
   import('./UniversityLessonView').then((m) => ({ default: m.UniversityLessonView }))
 );
-const StaticsMechanicsCoreHub = lazy(() =>
+const StaticsMechanicsCoreHub = lazyWithRetry(() =>
   import('./StaticsMechanicsCoreHub').then((m) => ({ default: m.StaticsMechanicsCoreHub }))
 );
-const HighwayCoreHub = lazy(() =>
+const HighwayCoreHub = lazyWithRetry(() =>
   import('./HighwayCoreHub').then((m) => ({ default: m.HighwayCoreHub }))
 );
-const GeotechCoreHub = lazy(() =>
+const GeotechCoreHub = lazyWithRetry(() =>
   import('./GeotechCoreHub').then((m) => ({ default: m.GeotechCoreHub }))
 );
-const StructuralCoreHub = lazy(() =>
+const StructuralCoreHub = lazyWithRetry(() =>
   import('./StructuralCoreHub').then((m) => ({ default: m.StructuralCoreHub }))
 );
-const ConcreteCoreHub = lazy(() =>
+const ConcreteCoreHub = lazyWithRetry(() =>
   import('./ConcreteCoreHub').then((m) => ({ default: m.ConcreteCoreHub }))
 );
-const SteelCoreHub = lazy(() =>
+const SteelCoreHub = lazyWithRetry(() =>
   import('./SteelCoreHub').then((m) => ({ default: m.SteelCoreHub }))
 );
-const SeismicCoreHub = lazy(() =>
+const SeismicCoreHub = lazyWithRetry(() =>
   import('./SeismicCoreHub').then((m) => ({ default: m.SeismicCoreHub }))
 );
-const WaterCoreHub = lazy(() =>
+const WaterCoreHub = lazyWithRetry(() =>
   import('./WaterCoreHub').then((m) => ({ default: m.WaterCoreHub }))
 );
-const MathCoreHub = lazy(() =>
+const MathCoreHub = lazyWithRetry(() =>
   import('./MathCoreHub').then((m) => ({ default: m.MathCoreHub }))
 );
-const ConstructionCoreHub = lazy(() =>
+const ConstructionCoreHub = lazyWithRetry(() =>
   import('./ConstructionCoreHub').then((m) => ({ default: m.ConstructionCoreHub }))
 );
 import type { EnglishExternalNavRequest, EnglishHubTab } from './EnglishCoreHub';
-const EnglishCoreHub = lazy(() =>
+const EnglishCoreHub = lazyWithRetry(() =>
   import('./EnglishCoreHub').then((m) => ({ default: m.EnglishCoreHub }))
 );
 import { FacultySidebarNav } from './FacultySidebarNav';

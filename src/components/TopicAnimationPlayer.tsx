@@ -145,7 +145,11 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
   };
 
   const [progress, setProgress] = useState<number>(0.36);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : true
+  );
   const [speed, setSpeed] = useState<number>(1.0);
   const [dockOpen, setDockOpen] = useState<boolean>(true);
   const [webglError, setWebglError] = useState<boolean>(false);
@@ -156,6 +160,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const resetCamTick = useRef<number>(0);
   const lastEmittedProgressRef = useRef<number>(Number.NaN);
+  const requestRenderRef = useRef<(() => void) | null>(null);
   const sceneThemeRef = useRef<{
     scene: THREE.Scene | null;
     grid: THREE.GridHelper | null;
@@ -195,6 +200,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
         }
       }
     }
+    requestRenderRef.current?.();
   }, [isDark]);
 
   useEffect(() => {
@@ -209,6 +215,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     }
     stateRef.current.isPlaying = isPlaying;
     stateRef.current.speed = speed;
+    requestRenderRef.current?.();
   }, [topicId, progress, isPlaying, speed]);
 
   // -------------------------------------------------------------------------
@@ -240,6 +247,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
     renderer.domElement.style.cursor = 'grab';
+    renderer.domElement.style.touchAction = 'none';
 
     const scene = new THREE.Scene();
     const initialBg = document.documentElement.classList.contains('dark') ? 0x091117 : 0xf1f5f9;
@@ -925,18 +933,27 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
           lastEmittedProgressRef.current = np;
           setProgress(np);
         }
-      } else {
-        elapsed += dt * 0.35;
       }
 
       updater(stateRef.current.progress, elapsed);
-      controls.update();
+      const controlsChanged = controls.update();
       renderer.render(scene, camera);
 
-      if (!disposed && !contextLost && visibility.isVisible()) {
+      const shouldContinue = stateRef.current.isPlaying || camAuto || controlsChanged;
+      if (!disposed && !contextLost && visibility.isVisible() && shouldContinue) {
         scheduler.schedule(tick);
+      } else if (!disposed && !contextLost && visibility.isVisible()) {
+        container.dataset.webglActive = 'idle';
       }
     };
+
+    const wakeRender = () => {
+      if (disposed || contextLost || !visibility.isVisible()) return;
+      lastTime = performance.now();
+      scheduler.schedule(tick);
+    };
+    requestRenderRef.current = wakeRender;
+    controls.addEventListener('change', wakeRender);
 
     const visibility = createViewportVisibilityController(container, (visible) => {
       if (disposed || contextLost) return;
@@ -987,13 +1004,19 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
+      wakeRender();
     };
     window.addEventListener('resize', onResize);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    ro?.observe(container);
 
     return () => {
       disposed = true;
+      requestRenderRef.current = null;
       sceneThemeRef.current = { scene: null, grid: null };
       window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+      controls.removeEventListener('change', wakeRender);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       visibility.dispose();
@@ -1007,7 +1030,9 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       redMat.dispose();
       violetMat.dispose();
       studioEnv.dispose();
+      renderer.renderLists.dispose();
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, []);
 
@@ -1103,6 +1128,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
             onClick={() => {
               resetCamTick.current += 1;
               stateRef.current.resetTick = resetCamTick.current;
+              requestRenderRef.current?.();
             }}
             className="px-2.5 py-1 rounded-lg bg-[#E9F0F7] hover:bg-[#DCE7F2] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#173B59] dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap"
           >

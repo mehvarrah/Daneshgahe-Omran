@@ -44,6 +44,25 @@ export default defineConfig(({ command }) => {
         '@': path.resolve(import.meta.dirname, 'src'),
       },
     },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'lucide-react',
+        'katex',
+        'three',
+        'three/addons/controls/OrbitControls.js',
+        'three/addons/environments/RoomEnvironment.js',
+        'three/addons/geometries/RoundedBoxGeometry.js',
+        '@ui-sdk/react/button',
+        '@ui-sdk/react/field',
+        '@ui-sdk/react/menu',
+        '@ui-sdk/react/segmented-control',
+        '@ui-sdk/react/slider',
+        '@ui-sdk/react/toast',
+      ],
+    },
     build: {
       chunkSizeWarningLimit: 650,
       rolldownOptions: {

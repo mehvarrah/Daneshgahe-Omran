@@ -65,13 +65,17 @@ export function notifyGlassToast(
   if (typeof window === 'undefined') return;
   if (!detectLiquidGlassWebGLEligibility()) return;
   toastWakeListeners.forEach((cb) => cb());
-  void import('../liquid-glass/glass-toast').then(({ toast }) => {
-    if (opts?.variant === 'success') {
-      toast.success(message, opts.description ? { description: opts.description } : undefined);
-    } else if (opts?.variant === 'error') {
-      toast.error(message, opts.description ? { description: opts.description } : undefined);
-    } else {
-      toast(message, opts?.description ? { description: opts.description } : undefined);
-    }
-  });
+  void import('../liquid-glass/glass-toast')
+    .then(({ toast }) => {
+      if (opts?.variant === 'success') {
+        toast.success(message, opts.description ? { description: opts.description } : undefined);
+      } else if (opts?.variant === 'error') {
+        toast.error(message, opts.description ? { description: opts.description } : undefined);
+      } else {
+        toast(message, opts?.description ? { description: opts.description } : undefined);
+      }
+    })
+    .catch(() => {
+      // Non-blocking decorative toast — fail silently on transient chunk fetch errors
+    });
 }

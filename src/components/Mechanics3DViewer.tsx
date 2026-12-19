@@ -406,7 +406,11 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState<boolean>(false);
-  const [isAnimating, setIsAnimating] = useState<boolean>(true);
+  const [isAnimating, setIsAnimating] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : true
+  );
   const [showStressColors, setShowStressColors] = useState<boolean>(true);
   const [showWireframe, setShowWireframe] = useState<boolean>(false);
   const [explode, setExplode] = useState<number>(0);
@@ -476,6 +480,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     stateRef.current.externalPhase = externalPhase;
     stateRef.current.pinnedId = inspectedPart?.id || '';
     stateRef.current.hoveredId = hoveredPart?.id || '';
+    requestRenderRef.current?.();
   }, [
     activeMode,
     activeVariant,
@@ -493,9 +498,11 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
   useEffect(() => {
     stateRef.current.cameraPreset = cameraPreset;
     stateRef.current.presetDirty = true;
+    requestRenderRef.current?.();
   }, [cameraPreset]);
 
   const rebuildFnRef = useRef<((m: Mode3D, v: DiagramSubVariant) => void) | null>(null);
+  const requestRenderRef = useRef<(() => void) | null>(null);
   const builtKeyRef = useRef<string>('');
 
   // Rebuild active 3D assembly cleanly whenever module/variant changes without tearing down WebGL
@@ -505,6 +512,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       setInspectedPart(null);
       setHoveredPart(null);
       rebuildFnRef.current(activeMode, activeVariant);
+      requestRenderRef.current?.();
     }
   }, [sceneSpecKey, activeMode, activeVariant]);
 
@@ -539,6 +547,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
     renderer.domElement.style.cursor = 'grab';
+    renderer.domElement.style.touchAction = 'none';
 
     const scene = new THREE.Scene();
     let appliedThemeDark = stateRef.current.isDarkTheme;
@@ -3992,6 +4001,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
+      requestRenderRef.current?.();
     };
     const ro = new ResizeObserver(handleResize);
     ro.observe(container);
@@ -4094,13 +4104,24 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
         });
       }
 
-      controls.update();
+      const controlsChanged = controls.update();
       renderer.render(scene, camera);
 
-      if (!disposed && !contextLost && visibility.isVisible()) {
+      const shouldContinue = st.isAnimating || st.presetDirty || controlsChanged;
+      if (!disposed && !contextLost && visibility.isVisible() && shouldContinue) {
         scheduler.schedule(tick);
+      } else if (!disposed && !contextLost && visibility.isVisible()) {
+        container.dataset.webglActive = 'idle';
       }
     };
+
+    const wakeRender = () => {
+      if (disposed || contextLost || !visibility.isVisible()) return;
+      lastTime = performance.now();
+      scheduler.schedule(tick);
+    };
+    requestRenderRef.current = wakeRender;
+    controls.addEventListener('change', wakeRender);
 
     const visibility = createViewportVisibilityController(container, (visible) => {
       if (disposed || contextLost) return;
@@ -4141,9 +4162,11 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     return () => {
       disposed = true;
       rebuildFnRef.current = null;
+      requestRenderRef.current = null;
       visibility.dispose();
       scheduler.cancel();
       ro.disconnect();
+      controls.removeEventListener('change', wakeRender);
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
@@ -4154,7 +4177,9 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       activeAssembly?.disposeFns.forEach((fn) => fn());
       disposeObjectTree(scene, true);
       studioEnv.dispose();
+      renderer.renderLists.dispose();
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, []);
 

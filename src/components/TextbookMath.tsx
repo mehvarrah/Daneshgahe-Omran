@@ -26,7 +26,9 @@ let katexCssRequested = false;
 function ensureKatexCss(): void {
   if (!katexCssRequested && typeof window !== 'undefined') {
     katexCssRequested = true;
-    void import('katex/dist/katex.min.css');
+    void import('katex/dist/katex.min.css').catch(() => {
+      katexCssRequested = false;
+    });
   }
 }
 

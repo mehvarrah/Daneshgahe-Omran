@@ -1,9 +1,10 @@
 import type { LabProps } from './lessons';
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Box } from 'lucide-react';
 import { UniversityGlassButton } from '../university-glass';
+import { lazyWithRetry } from '../../platform/lazy_import';
 
-const SoilLab = lazy(() => import('./SoilLab'));
+const SoilLab = lazyWithRetry(() => import('./SoilLab'));
 
 export function SoilLabLauncher({ secondary, ...props }: LabProps & { secondary?: boolean }) {
   const [open, setOpen] = useState(false);

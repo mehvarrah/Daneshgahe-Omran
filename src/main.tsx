@@ -1,6 +1,14 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { triggerStaleChunkReload } from './platform/lazy_import';
 import './index.css';
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    triggerStaleChunkReload();
+  });
+}
 
 function waitForMainStylesheet(): Promise<void> {
   if (typeof document === 'undefined') return Promise.resolve();

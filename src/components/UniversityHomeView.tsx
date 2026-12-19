@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -46,8 +46,12 @@ import {
   UniversityGlassPlate,
   UniversityGlassTabs,
 } from './university-glass';
+import { lazyWithRetry, retryDynamicImport } from '../platform/lazy_import';
+import { prefetchOnce } from '../lib/route_prefetch';
 
-const LazyLiveEngineeringObservatory = lazy(() =>
+const preloadFacultiesPortalView = () => import('./FacultiesPortalView');
+
+const LazyLiveEngineeringObservatory = lazyWithRetry(() =>
   import('./home/LiveEngineeringObservatory').then((m) => ({
     default: m.LiveEngineeringObservatory,
   }))
@@ -410,11 +414,11 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   }
                   resetAfter={2200}
                   onMouseEnter={() => {
-                    void import('./FacultiesPortalView');
+                    prefetchOnce('view:faculties', preloadFacultiesPortalView);
                   }}
                   onAction={() =>
                     Promise.all([
-                      import('./FacultiesPortalView'),
+                      retryDynamicImport(preloadFacultiesPortalView).catch(() => undefined),
                       new Promise<void>((resolve) => window.setTimeout(resolve, 420)),
                     ])
                   }
