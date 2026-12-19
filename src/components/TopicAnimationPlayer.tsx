@@ -149,10 +149,17 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
   const [speed, setSpeed] = useState<number>(1.0);
   const [dockOpen, setDockOpen] = useState<boolean>(true);
   const [webglError, setWebglError] = useState<boolean>(false);
+  const [isDark, setIsDark] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const resetCamTick = useRef<number>(0);
   const lastEmittedProgressRef = useRef<number>(Number.NaN);
+  const sceneThemeRef = useRef<{
+    scene: THREE.Scene | null;
+    grid: THREE.GridHelper | null;
+  }>({ scene: null, grid: null });
 
   const stateRef = useRef({
     topicId,
@@ -161,6 +168,34 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     speed,
     resetTick: 0,
   });
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+    const syncTheme = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    syncTheme();
+    const obs = new MutationObserver(syncTheme);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const { scene, grid } = sceneThemeRef.current;
+    if (!scene) return;
+    const bgHex = isDark ? 0x091117 : 0xf1f5f9;
+    scene.background = new THREE.Color(bgHex);
+    scene.fog = new THREE.Fog(bgHex, 11, 28);
+    if (grid) {
+      const mats = Array.isArray(grid.material) ? grid.material : [grid.material];
+      for (const m of mats) {
+        if ('opacity' in m) {
+          m.transparent = true;
+          m.opacity = isDark ? 0.55 : 0.35;
+        }
+      }
+    }
+  }, [isDark]);
 
   useEffect(() => {
     lastEmittedProgressRef.current = Number.NaN;
@@ -207,8 +242,9 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     renderer.domElement.style.cursor = 'grab';
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x091117);
-    scene.fog = new THREE.Fog(0x091117, 11, 28);
+    const initialBg = document.documentElement.classList.contains('dark') ? 0x091117 : 0xf1f5f9;
+    scene.background = new THREE.Color(initialBg);
+    scene.fog = new THREE.Fog(initialBg, 11, 28);
 
     const studioEnv = createStudioEnvironment(renderer, 0.04);
     scene.environment = studioEnv.texture;
@@ -229,7 +265,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       camAuto = false;
     });
 
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.9));
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x334155, 1.05));
     const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.65);
     keyLight.position.set(5, 7, 5);
     keyLight.castShadow = !isSoftwareGl;
@@ -238,9 +274,15 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     rim.position.set(-5, 3, -4);
     scene.add(rim);
 
-    const gridHelper = new THREE.GridHelper(16, 24, 0x1e3a4c, 0x11212c);
+    const gridHelper = new THREE.GridHelper(16, 24, 0x64748b, 0x94a3b8);
     gridHelper.position.y = -1.35;
+    const gMats = Array.isArray(gridHelper.material) ? gridHelper.material : [gridHelper.material];
+    for (const gm of gMats) {
+      gm.transparent = true;
+      gm.opacity = document.documentElement.classList.contains('dark') ? 0.55 : 0.35;
+    }
     scene.add(gridHelper);
+    sceneThemeRef.current = { scene, grid: gridHelper };
 
     const stage = new THREE.Group();
     scene.add(stage);
@@ -950,6 +992,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
 
     return () => {
       disposed = true;
+      sceneThemeRef.current = { scene: null, grid: null };
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
@@ -971,6 +1014,16 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
   // Synchronized Blueprint SVG Companion Plot tailored to each topic!
   const blueprintPlot = useMemo(() => {
     const p = Math.max(0.05, Math.min(1, progress));
+    const axisStroke = isDark ? '#475569' : '#94a3b8';
+    const trackFill = isDark ? '#0f1b24' : '#e2e8f0';
+    const trackStroke = isDark ? '#334155' : '#cbd5e1';
+    const accentText = isDark ? '#38bdf8' : '#0369a1';
+    const secondaryText = isDark ? '#64B5FF' : '#0066D6';
+    const intensityLabel =
+      langMode === 'en'
+        ? `Load / Phase Intensity: ${Math.round(p * 100)}%`
+        : `شدت بارگذاری / فاز انیمیشن: ${Math.round(p * 100)}٪`;
+
     if (topicId === 'ch03') {
       const sx = 24 + p * 145;
       const sy = p < 0.25 ? 88 - (p / 0.25) * 56 : p < 0.7 ? 32 - ((p - 0.25) / 0.45) * 14 : 18 + ((p - 0.7) / 0.3) * 16;
@@ -978,14 +1031,14 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       const cy = p < 0.72 ? 88 - Math.pow(p / 0.72, 0.7) * 44 : 44 + ((p - 0.72) / 0.28) * 18;
       return (
         <svg viewBox="0 0 230 98" className="w-full h-24" direction="ltr">
-          <line x1="24" y1="10" x2="24" y2="88" stroke="#475569" strokeWidth="1.2" />
-          <line x1="24" y1="88" x2="210" y2="88" stroke="#475569" strokeWidth="1.2" />
-          <path d="M 24 88 L 60 32 L 74 32 Q 112 18 140 18 Q 160 20 176 38" fill="none" stroke="#06b6d4" strokeWidth="2.4" />
+          <line x1="24" y1="10" x2="24" y2="88" stroke={axisStroke} strokeWidth="1.2" />
+          <line x1="24" y1="88" x2="210" y2="88" stroke={axisStroke} strokeWidth="1.2" />
+          <path d="M 24 88 L 60 32 L 74 32 Q 112 18 140 18 Q 160 20 176 38" fill="none" stroke="#0284c7" strokeWidth="2.4" />
           <path d="M 24 88 Q 48 48 70 44 L 78 62" fill="none" stroke="#007AFF" strokeWidth="2.4" />
-          <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="4" fill="#06b6d4" stroke="#fff" strokeWidth="1.2" />
+          <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="4" fill="#0284c7" stroke="#fff" strokeWidth="1.2" />
           <circle cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="4" fill="#007AFF" stroke="#fff" strokeWidth="1.2" />
-          <text x="112" y="14" fontSize="8.5" fill="#22d3ee" fontWeight="700">Steel 520 kN (Ductile)</text>
-          <text x="82" y="58" fontSize="8.5" fill="#64B5FF" fontWeight="700">Concrete 300 kN (45° Crush)</text>
+          <text x="112" y="14" fontSize="8.5" fill={accentText} fontWeight="700">Steel 520 kN (Ductile)</text>
+          <text x="82" y="58" fontSize="8.5" fill={secondaryText} fontWeight="700">Concrete 300 kN (45° Crush)</text>
         </svg>
       );
     }
@@ -995,101 +1048,110 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       const py = 49 - 36 * Math.sin(ang);
       return (
         <svg viewBox="0 0 230 98" className="w-full h-24" direction="ltr">
-          <line x1="20" y1="49" x2="210" y2="49" stroke="#475569" strokeWidth="1.1" />
-          <line x1="115" y1="8" x2="115" y2="90" stroke="#475569" strokeWidth="1.1" />
-          <circle cx="115" cy="49" r="36" fill="rgba(6,182,212,0.12)" stroke="#06b6d4" strokeWidth="2" />
+          <line x1="20" y1="49" x2="210" y2="49" stroke={axisStroke} strokeWidth="1.1" />
+          <line x1="115" y1="8" x2="115" y2="90" stroke={axisStroke} strokeWidth="1.1" />
+          <circle cx="115" cy="49" r="36" fill="rgba(2,132,199,0.12)" stroke="#0284c7" strokeWidth="2" />
           <line x1="115" y1="49" x2={px.toFixed(1)} y2={py.toFixed(1)} stroke="#007AFF" strokeWidth="2" />
           <circle cx={px.toFixed(1)} cy={py.toFixed(1)} r="4.2" fill="#007AFF" stroke="#fff" strokeWidth="1.2" />
-          <text x="158" y="44" fontSize="8.5" fill="#22d3ee" fontWeight="700">σ₁ = σ_avg + R</text>
-          <text x="158" y="60" fontSize="8.5" fill="#64B5FF" fontWeight="700">2θ = {((ang * 180) / Math.PI).toFixed(0)}°</text>
+          <text x="158" y="44" fontSize="8.5" fill={accentText} fontWeight="700">σ₁ = σ_avg + R</text>
+          <text x="158" y="60" fontSize="8.5" fill={secondaryText} fontWeight="700">2θ = {((ang * 180) / Math.PI).toFixed(0)}°</text>
         </svg>
       );
     }
     // Universal Animated Load-Response Curve for Topic
     const barW = 24 + p * 170;
     return (
-      <svg viewBox="0 0 230 68" className="w-full h-16" direction="ltr">
-        <rect x="20" y="22" width="190" height="14" rx="4" fill="#0f1b24" stroke="#334155" strokeWidth="1" />
-        <rect x="20" y="22" width={barW.toFixed(1)} height="14" rx="4" fill={p > 0.72 ? '#007AFF' : '#06b6d4'} />
-        <text x="20" y="15" fontSize="9.5" fill="#94a3b8" fontWeight="700">{meta.eq}</text>
-        <text x="20" y="54" fontSize="9.5" fill="#38bdf8" fontWeight="700">
-          Load / Phase Intensity: {Math.round(p * 100)}%
-        </text>
-      </svg>
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span dir="ltr" className="font-mono-tabular font-bold text-[#173B59] dark:text-[#CBD6DF]">
+            {meta.eq}
+          </span>
+          <span className="font-semibold text-[#0369A1] dark:text-[#38BDF8] font-mono-tabular">
+            {intensityLabel}
+          </span>
+        </div>
+        <svg viewBox="0 0 230 22" className="w-full h-5" direction="ltr" aria-hidden="true">
+          <rect x="2" y="4" width="226" height="14" rx="5" fill={trackFill} stroke={trackStroke} strokeWidth="1" />
+          <rect x="2" y="4" width={(barW + 30).toFixed(1)} height="14" rx="5" fill={p > 0.72 ? '#007AFF' : '#0284C7'} />
+        </svg>
+      </div>
     );
-  }, [topicId, progress, meta.eq]);
+  }, [topicId, progress, meta.eq, isDark, langMode]);
 
   return (
-    <div className="rounded-2xl overflow-hidden border border-slate-700/80 bg-[#091117] text-slate-100 shadow-lg">
-      <div className="px-4 py-2.5 border-b border-slate-800 bg-[#0D1720] flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div className="rounded-2xl overflow-hidden border border-[#173B59]/15 dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#091117] text-[#0F273B] dark:text-slate-100 shadow-sm">
+      <div className="px-4 py-2.5 border-b border-[#173B59]/12 dark:border-slate-800 bg-white/90 dark:bg-[#0D1720] flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-1.5 font-bold text-cyan-300">
-            <Cpu className="w-4 h-4 text-cyan-400" />
+          <div className="flex items-center gap-1.5 font-bold text-[#173B59] dark:text-cyan-300">
+            <Cpu className="w-4 h-4 text-[#007AFF] dark:text-cyan-400" />
             <span>{t(meta.fa, meta.en)}</span>
           </div>
-          <div className="text-[11px] text-slate-400">{langMode === 'en' ? meta.subEn : meta.subFa}</div>
+          <div className="text-[11px] text-[#546778] dark:text-slate-400">{langMode === 'en' ? meta.subEn : meta.subFa}</div>
         </div>
 
         <div className="flex items-center gap-2">
           <button
- type="button"
- onClick={() => setIsPlaying((v) => !v)}
- className="px-3 py-1 rounded-lg font-semibold bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-1 cursor-pointer"
- >
+            type="button"
+            onClick={() => setIsPlaying((v) => !v)}
+            className="px-3 py-1 rounded-lg font-semibold bg-[#007AFF] hover:bg-[#0066D6] text-white flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{isPlaying ? t('توقف', 'Pause') : t('پخش', 'Play')}</span>
           </button>
           <button
- type="button"
- onClick={() => {
- resetCamTick.current += 1;
- stateRef.current.resetTick = resetCamTick.current;
- }}
- className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1 cursor-pointer"
- >
+            type="button"
+            onClick={() => {
+              resetCamTick.current += 1;
+              stateRef.current.resetTick = resetCamTick.current;
+            }}
+            className="px-2.5 py-1 rounded-lg bg-[#E9F0F7] hover:bg-[#DCE7F2] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#173B59] dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t('دوربین', 'Reset')}</span>
           </button>
         </div>
       </div>
 
-      <div className="relative">
+      <div className="relative bg-[#F1F5F9] dark:bg-[#091117]">
         <div
           ref={mountRef}
           className={`w-full ${compact ? 'h-[235px] sm:h-[275px]' : 'h-[290px] sm:h-[340px]'}`}
         />
         {webglError && (
-          <div className="p-4 text-center text-xs text-slate-300">
-            WebGL unavailable — blueprint plots active below.
+          <div className="p-4 text-center text-xs text-[#455A6B] dark:text-slate-300">
+            {t(
+              'نمایشگر WebGL در دسترس نیست — نمودارهای تحلیلی زیر فعال هستند.',
+              'WebGL unavailable — analytical plots active below.'
+            )}
           </div>
         )}
       </div>
 
       {/* Synchronized Blueprint Analytics + Collapsible Bottom Dock */}
-      <div className="px-4 py-2.5 border-t border-slate-800 bg-[#081016]">
+      <div className="px-4 py-2.5 border-t border-[#173B59]/12 dark:border-slate-800 bg-white/85 dark:bg-[#081016]">
         {blueprintPlot}
       </div>
 
-      <div className="border-t border-slate-800 bg-[#0D1720] px-3.5 py-2">
+      <div className="border-t border-[#173B59]/12 dark:border-slate-800 bg-[#F4F8FC] dark:bg-[#0D1720] px-3.5 py-2">
         <div className="flex items-center justify-between gap-2 text-xs">
           <button
- type="button"
- onClick={() => setDockOpen((v) => !v)}
- className="font-semibold text-slate-300 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer"
- >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-400" />
+            type="button"
+            onClick={() => setDockOpen((v) => !v)}
+            className="font-semibold text-[#173B59] hover:text-[#007AFF] dark:text-slate-300 dark:hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#007AFF] dark:text-cyan-400" />
             <span>{dockOpen ? t('بستن پنل کنترل', 'Hide Controls') : t('باز کردن پنل کنترل', 'Show Controls')}</span>
             {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
           </button>
-          <span className="text-[11px] text-slate-400">{t('چرخش با موس · اسکرول زوم', 'Drag Orbit · Scroll Zoom')}</span>
+          <span className="text-[11px] text-[#546778] dark:text-slate-400">{t('چرخش با موس · اسکرول زوم', 'Drag Orbit · Scroll Zoom')}</span>
         </div>
 
         {dockOpen && (
-          <div className="pt-2 mt-1.5 border-t border-slate-800/80 flex flex-wrap items-center gap-4 text-xs">
+          <div className="pt-2 mt-1.5 border-t border-[#173B59]/10 dark:border-slate-800/80 flex flex-wrap items-center gap-4 text-xs">
             <label className="flex-1 min-w-[180px] space-y-1">
-              <div className="flex justify-between font-semibold text-slate-300">
+              <div className="flex justify-between font-semibold text-[#223546] dark:text-slate-300">
                 <span>{t('پیشروی بار / تایم‌لاین انیمیشن', 'Animation Scrub')}</span>
-                <span className="font-mono-tabular text-cyan-300" dir="ltr">{Math.round(progress * 100)}%</span>
+                <span className="font-mono-tabular text-[#007AFF] dark:text-cyan-300" dir="ltr">{Math.round(progress * 100)}%</span>
               </div>
               <input
                 type="range"
@@ -1101,20 +1163,22 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
                   setIsPlaying(false);
                   setProgress(parseFloat(e.target.value));
                 }}
-                className="w-full accent-cyan-500 cursor-pointer"
+                className="w-full accent-[#007AFF] cursor-pointer"
               />
             </label>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400">{t('سرعت:', 'Speed:')}</span>
+              <span className="text-[#546778] dark:text-slate-400">{t('سرعت:', 'Speed:')}</span>
               {[0.5, 1, 1.6].map((sp) => (
                 <button
- key={sp}
- type="button"
- onClick={() => setSpeed(sp)}
- className={`px-2 py-1 rounded font-mono-tabular font-semibold cursor-pointer ${
- speed === sp ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-300'
- }`}
- >
+                  key={sp}
+                  type="button"
+                  onClick={() => setSpeed(sp)}
+                  className={`px-2 py-1 rounded font-mono-tabular font-semibold cursor-pointer ${
+                    speed === sp
+                      ? 'bg-[#007AFF] text-white'
+                      : 'bg-[#E9F0F7] dark:bg-slate-800 text-[#173B59] dark:text-slate-300'
+                  }`}
+                >
                   {sp}×
                 </button>
               ))}

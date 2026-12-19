@@ -1,4 +1,5 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
+import { FAC01_STATICS_LESSONS_PART2 } from './fac01_statics_lessons_part2';
 
 export const FAC01_STATICS_LESSONS: Record<string, StandardUniversityLesson> = {
   f1_statics_basics: {
@@ -254,11 +255,11 @@ export const FAC01_STATICS_LESSONS: Record<string, StandardUniversityLesson> = {
   f1_equilibrium: {
     subtopicId: 'f1_equilibrium',
     facultyId: 'fac01',
-    code: 'ST-103',
+    code: 'ST-104',
     titleFa: 'تعادل ذرات، اجسام صلب و نمودار جسم آزاد (FBD)',
     titleEn: 'Particle & Rigid-Body Equilibrium and Free-Body Diagrams (FBD)',
-    prerequisitesFa: ['بردارها و تجزیه نیروها (ST-102)', 'گشتاور نیرو (ST-104)'],
-    prerequisitesEn: ['Force Vectors (ST-102)', 'Moments (ST-104)'],
+    prerequisitesFa: ['بردارها و تجزیه نیروها (ST-102)', 'گشتاور نیرو و زوج نیرو (ST-103)'],
+    prerequisitesEn: ['Force Vectors (ST-102)', 'Moments & Force Couples (ST-103)'],
     learningObjectivesFa: [
       'ترسیم کامل نمودار جسم آزاد (FBD) برای ذره و جسم صلب دوبعدی',
       'شناخت درجات آزادی مقیدشده توسط غلتک (۱)، مفصل (۲) و گیردار (۳)',
@@ -388,7 +389,7 @@ export const FAC01_STATICS_LESSONS: Record<string, StandardUniversityLesson> = {
   f1_moments: {
     subtopicId: 'f1_moments',
     facultyId: 'fac01',
-    code: 'ST-104',
+    code: 'ST-103',
     titleFa: 'گشتاور نیرو، اصل وارینیون و زوج نیرو',
     titleEn: "Moment of a Force, Varignon's Theorem & Force Couples",
     prerequisitesFa: ['بردارها و تجزیه نیروها (ST-102)'],
@@ -873,4 +874,5 @@ export const FAC01_STATICS_LESSONS: Record<string, StandardUniversityLesson> = {
     recommendedCalcId: 'statics_lab',
     recommendedStaticsMode: 'friction',
   },
+  ...FAC01_STATICS_LESSONS_PART2,
 };

@@ -28,6 +28,9 @@ import { RichMathText, TextbookMath } from './TextbookMath';
 const UniversityLessonView = lazy(() =>
   import('./UniversityLessonView').then((m) => ({ default: m.UniversityLessonView }))
 );
+const StaticsMechanicsCoreHub = lazy(() =>
+  import('./StaticsMechanicsCoreHub').then((m) => ({ default: m.StaticsMechanicsCoreHub }))
+);
 const HighwayCoreHub = lazy(() =>
   import('./HighwayCoreHub').then((m) => ({ default: m.HighwayCoreHub }))
 );
@@ -1066,6 +1069,31 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
               }}
+            />
+          </Suspense>
+        )}
+
+        {activeFaculty.id === 'fac01' && (
+          <Suspense
+            fallback={
+              <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                {langMode === 'en'
+                  ? 'Loading Statics & Mechanics of Materials Core Hub...'
+                  : 'در حال بارگذاری مرکز علمی استاتیک و مقاومت مصالح...'}
+              </div>
+            }
+          >
+            <StaticsMechanicsCoreHub
+              langMode={langMode}
+              completedLessonIds={completedLessonIds}
+              onOpenLesson={(lessonId) => {
+                onSelectFaculty('fac01', lessonId);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              onNavigateAsset={onNavigateAsset}
+              onOpenMechanicsIntro={onOpenMechanicsIntro}
             />
           </Suspense>
         )}

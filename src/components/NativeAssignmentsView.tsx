@@ -310,7 +310,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
 
   const tabs: { id: AssignmentTab; fa: string; en: string; icon: React.ReactNode }[] = [
     { id: 'calendar', fa: 'برنامه ۱۵ هفته‌ای ترم', en: 'Semester Calendar', icon: <Calendar className="w-3.5 h-3.5" /> },
-    { id: 'exercises', fa: 'فهرست تمرین‌ها و Try One', en: 'Exercises Matrix', icon: <ClipboardCheck className="w-3.5 h-3.5" /> },
+    { id: 'exercises', fa: 'فهرست تمرین‌های تعاملی', en: 'Exercises Matrix', icon: <ClipboardCheck className="w-3.5 h-3.5" /> },
     { id: 'solved', fa: 'بانک ۳۴ مسئله حل‌شده', en: '34 Solved Problems', icon: <BookOpenCheck className="w-3.5 h-3.5" /> },
     { id: 'checkpoints', fa: 'چک‌پوینت‌ها و بازی‌ها', en: 'Checkpoints & Games', icon: <Gamepad2 className="w-3.5 h-3.5" /> },
     { id: 'finalexam', fa: 'آزمون‌های درجه‌بندی‌شده', en: 'Graded Tiered Exams', icon: <GraduationCap className="w-3.5 h-3.5" /> },

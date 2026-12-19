@@ -371,6 +371,29 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           mu_s: num('mu_s'),
           mu_k: num('mu_k'),
           P_pull_kN: num('P_pull_kN'),
+          rx_m: num('rx_m'),
+          ry_m: num('ry_m'),
+          rz_m: num('rz_m'),
+          Fx3_kN: num('Fx3_kN'),
+          Fy3_kN: num('Fy3_kN'),
+          Fz3_kN: num('Fz3_kN'),
+          ax_u: num('ax_u'),
+          ay_u: num('ay_u'),
+          az_u: num('az_u'),
+          webW_mm: num('webW_mm'),
+          webH_mm: num('webH_mm'),
+          flangeW_mm: num('flangeW_mm'),
+          flangeT_mm: num('flangeT_mm'),
+          trussM: num('trussM'),
+          trussR: num('trussR'),
+          trussJ: num('trussJ'),
+          T1_kN: num('T1_kN'),
+          muBelt: num('muBelt'),
+          beta_deg: num('beta_deg'),
+          W_vw_kN: num('W_vw_kN'),
+          L_vw_m: num('L_vw_m'),
+          theta_vw_deg: num('theta_vw_deg'),
+          k_rot_kNm: num('k_rot_kNm'),
         });
       case 'structural_lab': {
         const sMode = (str('structuralMode') as StructuralLabModeId) || 'slope_deflection';
@@ -1451,6 +1474,11 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="moment_couple">{uiLang === 'fa' ? '۲. گشتاور نیرو (وارینیون) و زوج نیرو' : '2. Varignon Moment & Force Couple'}</option>
                       <option value="rigid_eq">{uiLang === 'fa' ? '۳. تعادل جسم صلب (تیر مفصل–غلتک با بار مایل)' : '3. Rigid-Body Equilibrium (Pin + Roller)'}</option>
                       <option value="friction">{uiLang === 'fa' ? '۴. اصطکاک خشک کولمب روی سطح شیب‌دار' : '4. Coulomb Dry Friction on Incline'}</option>
+                      <option value="moment_3d">{uiLang === 'fa' ? '۵. گشتاور سه‌بعدی (r × F) و گشتاور حول محور دلخواه' : '5. 3D Cross-Product Moment (r × F) & Axis Projection'}</option>
+                      <option value="composite_inertia">{uiLang === 'fa' ? '۶. مرکز سطح و ممان اینرسی مقطع مرکب T (قضیه اشتاینر)' : '6. Composite T-Section Centroid & Moment of Inertia'}</option>
+                      <option value="truss_determinacy">{uiLang === 'fa' ? '۷. کنترل معینی و پایداری خرپای صفحه‌ای (m + r در برابر 2j)' : '7. Planar Truss Determinacy Check (m + r vs 2j)'}</option>
+                      <option value="belt_friction">{uiLang === 'fa' ? '۸. اصطکاک تسمه و طناب (فرمول اویلر–ایتلواین)' : '8. Capstan / Belt Friction (T₂ = T₁ e^{μβ})'}</option>
+                      <option value="virtual_work">{uiLang === 'fa' ? '۹. اصل کار مجازی و پایداری انرژی پتانسیل (d²V/dθ²)' : '9. Virtual Work & Potential Energy Stability'}</option>
                     </select>
                   </label>
                   {(str('staticsMode') || 'resultant') === 'resultant' && (
@@ -1489,6 +1517,49 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="mu_s" fa="ضریب اصطکاک ایستایی μ_s" en="Static Friction μ_s" unit="" step={0.05} />
                       <NumberField k="mu_k" fa="ضریب اصطکاک جنبشی μ_k" en="Kinetic Friction μ_k" unit="" step={0.05} />
                       <NumberField k="P_pull_kN" fa="نیروی کشش موازی سطح (+رو به بالا) P" en="Uphill Pull P" unit="kN" step={0.05} />
+                    </>
+                  )}
+                  {str('staticsMode') === 'moment_3d' && (
+                    <>
+                      <NumberField k="rx_m" fa="مؤلفه مکان r_x" en="Position r_x" unit="m" step={0.5} />
+                      <NumberField k="ry_m" fa="مؤلفه مکان r_y" en="Position r_y" unit="m" step={0.5} />
+                      <NumberField k="rz_m" fa="مؤلفه مکان r_z" en="Position r_z" unit="m" step={0.5} />
+                      <NumberField k="Fx3_kN" fa="مؤلفه نیرو F_x" en="Force F_x" unit="kN" />
+                      <NumberField k="Fy3_kN" fa="مؤلفه نیرو F_y" en="Force F_y" unit="kN" />
+                      <NumberField k="Fz3_kN" fa="مؤلفه نیرو F_z" en="Force F_z" unit="kN" />
+                      <NumberField k="ax_u" fa="جهت محور u_x" en="Axis Dir u_x" unit="" step={0.5} />
+                      <NumberField k="ay_u" fa="جهت محور u_y" en="Axis Dir u_y" unit="" step={0.5} />
+                      <NumberField k="az_u" fa="جهت محور u_z" en="Axis Dir u_z" unit="" step={0.5} />
+                    </>
+                  )}
+                  {str('staticsMode') === 'composite_inertia' && (
+                    <>
+                      <NumberField k="webW_mm" fa="ضخامت جان b_w" en="Web Width b_w" unit="mm" step={5} />
+                      <NumberField k="webH_mm" fa="ارتفاع جان h_w" en="Web Height h_w" unit="mm" step={10} />
+                      <NumberField k="flangeW_mm" fa="عرض بال بالایی b_f" en="Top Flange Width b_f" unit="mm" step={10} />
+                      <NumberField k="flangeT_mm" fa="ضخامت بال بالایی t_f" en="Top Flange Thick t_f" unit="mm" step={5} />
+                    </>
+                  )}
+                  {str('staticsMode') === 'truss_determinacy' && (
+                    <>
+                      <NumberField k="trussM" fa="تعداد اعضای خرپا (m)" en="Members (m)" unit="" step={1} />
+                      <NumberField k="trussR" fa="تعداد واکنش‌های تکیه‌گاهی (r)" en="Reactions (r)" unit="" step={1} />
+                      <NumberField k="trussJ" fa="تعداد گره‌های مفصلی (j)" en="Joints (j)" unit="" step={1} />
+                    </>
+                  )}
+                  {str('staticsMode') === 'belt_friction' && (
+                    <>
+                      <NumberField k="T1_kN" fa="کشش سمت شل T₁" en="Slack-Side Tension T₁" unit="kN" step={1} />
+                      <NumberField k="muBelt" fa="ضریب اصطکاک تسمه μ_s" en="Belt Friction μ_s" unit="" step={0.05} />
+                      <NumberField k="beta_deg" fa="زاویه تماس β" en="Wrap Angle β" unit="°" step={15} />
+                    </>
+                  )}
+                  {str('staticsMode') === 'virtual_work' && (
+                    <>
+                      <NumberField k="W_vw_kN" fa="وزن میله همگن W" en="Uniform Bar Weight W" unit="kN" step={2} />
+                      <NumberField k="L_vw_m" fa="طول میله L" en="Bar Length L" unit="m" step={0.5} />
+                      <NumberField k="theta_vw_deg" fa="زاویه میله با افق θ" en="Inclination Angle θ" unit="°" step={5} />
+                      <NumberField k="k_rot_kNm" fa="سختی فنر پیچشی k_θ (پایداری)" en="Rotational Spring k_θ" unit="kN·m/rad" step={5} />
                     </>
                   )}
                 </>
@@ -2569,12 +2640,18 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     {activeId === 'statics_lab' ? (
                       <StaticsLessonDiagram
                         type={
-                          str('staticsMode') === 'moment_couple'
+                          str('staticsMode') === 'moment_couple' || str('staticsMode') === 'moment_3d'
                             ? 'moment_varignon_couple'
                             : str('staticsMode') === 'rigid_eq'
                             ? 'equilibrium_beam_fbd'
-                            : str('staticsMode') === 'friction'
+                            : str('staticsMode') === 'friction' || str('staticsMode') === 'belt_friction'
                             ? 'friction_incline_wedge'
+                            : str('staticsMode') === 'composite_inertia'
+                            ? 'statics_moment_inertia'
+                            : str('staticsMode') === 'truss_determinacy'
+                            ? 'truss_joint_section'
+                            : str('staticsMode') === 'virtual_work'
+                            ? 'statics_virtual_work'
                             : 'vector_parallelogram'
                         }
                         params={{
@@ -2589,6 +2666,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                           L_m: safeDiagramNum('L_m', 6),
                           a_m: safeDiagramNum('a_m', 2),
                           theta_slope_deg: safeDiagramNum('theta_slope_deg', 25),
+                          theta_vw_deg: safeDiagramNum('theta_vw_deg', 45),
+                          flangeW_mm: safeDiagramNum('flangeW_mm', 120),
+                          webH_mm: safeDiagramNum('webH_mm', 100),
                         }}
                         lang={uiLang}
                       />

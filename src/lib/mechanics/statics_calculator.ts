@@ -239,6 +239,180 @@ export function calcStaticsLab(
     };
   }
 
+  if (mode === 'moment_3d') {
+    const r = { x: params.rx_m ?? 2, y: params.ry_m ?? 3, z: params.rz_m ?? 1 };
+    const F = { x: params.Fx3_kN ?? 10, y: params.Fy3_kN ?? -20, z: params.Fz3_kN ?? 15 };
+    const ax = { x: params.ax_u ?? 0, y: params.ay_u ?? 0, z: params.az_u ?? 1 };
+    const out = solve3DMomentAndAxis(r, F, ax);
+    if (!out.ok) return fail(out.errorFa, out.errorEn);
+    steps.push({
+      labelFa: 'گام ۱: محاسبه ضرب خارجی برداری M_O = r × F',
+      labelEn: 'Step 1: Compute 3D Cross Product M_O = r × F',
+      eqLatex: `\\mathbf{M}_O = (${out.momentVec.x.toFixed(2)})\\hat{\\mathbf{i}} + (${out.momentVec.y.toFixed(2)})\\hat{\\mathbf{j}} + (${out.momentVec.z.toFixed(2)})\\hat{\\mathbf{k}}\\text{ kN}\\cdot\\text{m}`,
+    });
+    steps.push({
+      labelFa: 'گام ۲: تصویر گشتاور روی محور دلخواه u_a (ضرب مختلط سه‌گانه)',
+      labelEn: 'Step 2: Scalar Moment About Axis M_a = u_a · (r × F)',
+      eqLatex: `M_a = \\hat{\\mathbf{u}}_a \\cdot \\mathbf{M}_O = ${out.axisProjection.toFixed(3)}\\text{ kN}\\cdot\\text{m}`,
+    });
+    warningsFa.push('قرارداد علامت: دستگاه مختصات سه‌بعدی راست‌دست (قانون دست راست).');
+    warningsEn.push('Sign convention: Right-handed 3D Cartesian coordinate system.');
+    return {
+      ok: true,
+      results: [
+        { id: 'Mx', labelFa: 'مؤلفه M_x', labelEn: 'Component M_x', value: out.momentVec.x, unit: 'kN·m', decimals: 2 },
+        { id: 'My', labelFa: 'مؤلفه M_y', labelEn: 'Component M_y', value: out.momentVec.y, unit: 'kN·m', decimals: 2 },
+        { id: 'Mz', labelFa: 'مؤلفه M_z', labelEn: 'Component M_z', value: out.momentVec.z, unit: 'kN·m', decimals: 2 },
+        { id: 'Mmag', labelFa: 'اندازه کل گشتاور |M_O|', labelEn: 'Resultant |M_O|', value: out.momentMag, unit: 'kN·m', decimals: 2, highlight: true },
+        { id: 'Ma', labelFa: 'گشتاور حول محور M_a', labelEn: 'Moment About Axis M_a', value: out.axisProjection, unit: 'kN·m', decimals: 2, highlight: true },
+      ],
+      steps,
+      warningsFa,
+      warningsEn,
+    };
+  }
+
+  if (mode === 'composite_inertia') {
+    const bw = params.webW_mm ?? 20;
+    const hw = params.webH_mm ?? 100;
+    const bf = params.flangeW_mm ?? 120;
+    const tf = params.flangeT_mm ?? 20;
+    if (!allFinite(bw, hw, bf, tf) || bw <= 0 || hw <= 0 || bf <= 0 || tf <= 0) {
+      return fail('تمام ابعاد جان و بال مقطع T باید مثبت و معتبر باشند.', 'All web and flange dimensions must be positive numbers.');
+    }
+    const out = solveCompositeSectionCentroidInertia([
+      { width: bw, height: hw, cx: 0, cy: hw / 2 },
+      { width: bf, height: tf, cx: 0, cy: hw + tf / 2 },
+    ]);
+    if (!out.ok) return fail(out.errorFa, out.errorEn);
+    const totalH = hw + tf;
+    const yTop = totalH - out.yBar;
+    steps.push({
+      labelFa: 'گام ۱: مرکز سطح عمودی ȳ از لبه پایینی جان (ST-108)',
+      labelEn: 'Step 1: Composite Vertical Centroid ȳ from Web Bottom (ST-108)',
+      eqLatex: `A = ${out.totalArea.toFixed(0)}\\text{ mm}^2, \\qquad \\bar{y} = \\frac{\\sum \\tilde{y}_i A_i}{\\sum A_i} = ${out.yBar.toFixed(2)}\\text{ mm}`,
+    });
+    steps.push({
+      labelFa: 'گام ۲: ممان اینرسی مرکزسطحی با قضیه محورهای موازی اشتاینر (ST-109)',
+      labelEn: 'Step 2: Centroidal Moment of Inertia via Parallel-Axis Theorem (ST-109)',
+      eqLatex: `I_x = \\sum(\\bar{I}_{x,i} + A_i d_{y,i}^2) = ${(out.Ix / 1e6).toFixed(3)} \\times 10^6\\text{ mm}^4, \\quad r_x = \\sqrt{\\frac{I_x}{A}} = ${out.rx.toFixed(2)}\\text{ mm}`,
+    });
+    warningsFa.push('مقطع T متقارن نسبت به محور y فرض شده است (I_xy = 0)؛ نتایج مستقیماً ورودی فصل ۸ خمش و فصل ۹ برش هستند.');
+    warningsEn.push('Symmetric T-section about y-axis (I_xy = 0); outputs feed directly into Ch. 8 Bending and Ch. 9 Shear.');
+    return {
+      ok: true,
+      results: [
+        { id: 'area', labelFa: 'مساحت کل A', labelEn: 'Total Area A', value: out.totalArea, unit: 'mm²', decimals: 0 },
+        { id: 'yBar', labelFa: 'مرکز سطح از پایین ȳ', labelEn: 'Centroid from Bottom ȳ', value: out.yBar, unit: 'mm', decimals: 2, highlight: true },
+        { id: 'yTop', labelFa: 'فاصله تار خنثی تا بالای بال', labelEn: 'Distance NA to Top', value: yTop, unit: 'mm', decimals: 2 },
+        { id: 'Ix', labelFa: 'ممان اینرسی قوی I_x', labelEn: 'Strong-Axis I_x', value: out.Ix / 1e6, unit: '×10⁶ mm⁴', decimals: 3, highlight: true },
+        { id: 'Iy', labelFa: 'ممان اینرسی ضعیف I_y', labelEn: 'Weak-Axis I_y', value: out.Iy / 1e6, unit: '×10⁶ mm⁴', decimals: 3 },
+        { id: 'rx', labelFa: 'شعاع ژیراسیون r_x', labelEn: 'Radius of Gyration r_x', value: out.rx, unit: 'mm', decimals: 2 },
+      ],
+      steps,
+      warningsFa,
+      warningsEn,
+    };
+  }
+
+  if (mode === 'truss_determinacy') {
+    const m = Math.round(params.trussM ?? 11);
+    const r = Math.round(params.trussR ?? 3);
+    const j = Math.round(params.trussJ ?? 7);
+    const out = solveTrussDeterminacy(m, r, j);
+    if (!out.ok) return fail(out.errorFa, out.errorEn);
+    const lhs = out.m + out.r;
+    const rhs = 2 * out.j;
+    steps.push({
+      labelFa: 'گام ۱: مقایسه مجموع مجهولات (m + r) با معادلات تعادل گره‌ها (2j)',
+      labelEn: 'Step 1: Compare Unknowns (m + r) Against Joint Equilibrium Equations (2j)',
+      eqLatex: `m + r = ${out.m} + ${out.r} = ${lhs}, \\qquad 2j = 2(${out.j}) = ${rhs}, \\qquad \\text{DSI} = ${out.degree}`,
+    });
+    warningsFa.push(out.labelFa);
+    warningsEn.push(out.labelEn);
+    return {
+      ok: true,
+      results: [
+        { id: 'lhs', labelFa: 'کل مجهولات (m + r)', labelEn: 'Total Unknowns (m + r)', value: lhs, unit: '', decimals: 0 },
+        { id: 'rhs', labelFa: 'معادلات تعادل (2j)', labelEn: 'Equilibrium Equations (2j)', value: rhs, unit: '', decimals: 0 },
+        { id: 'dsi', labelFa: 'درجه نامعینی (m + r − 2j)', labelEn: 'Degree of Indeterminacy', value: out.degree, unit: '', decimals: 0, highlight: true },
+      ],
+      steps,
+      warningsFa,
+      warningsEn,
+    };
+  }
+
+  if (mode === 'belt_friction') {
+    const T1 = params.T1_kN ?? 10;
+    const mu = params.muBelt ?? 0.3;
+    const betaDeg = params.beta_deg ?? 180;
+    const out = solveBeltFriction(T1, mu, betaDeg);
+    if (!out.ok) return fail(out.errorFa, out.errorEn);
+    steps.push({
+      labelFa: 'گام ۱: تبدیل زاویه تماس β به رادیان و اعمال فرمول اویلر–ایتلواین',
+      labelEn: 'Step 1: Convert Contact Angle β to Radians and Apply Capstan Formula',
+      eqLatex: `\\beta = ${out.betaRad.toFixed(3)}\\text{ rad}, \\qquad T_2 = T_1 e^{\\mu_s \\beta} = ${T1.toFixed(2)} \\cdot e^{${mu.toFixed(2)} \\times ${out.betaRad.toFixed(3)}} = ${out.T2Max.toFixed(3)}\\text{ kN}`,
+    });
+    warningsFa.push('فرضیات: تسمه تخت انعطاف‌پذیر، بدون وزن و در آستانه لغزش (ST-107).');
+    warningsEn.push('Assumptions: Flat flexible belt, negligible belt weight, impending slip (ST-107).');
+    return {
+      ok: true,
+      results: [
+        { id: 'T2', labelFa: 'کشش سمت سفت T₂ (آستانه لغزش)', labelEn: 'Tight-Side Tension T₂', value: out.T2Max, unit: 'kN', decimals: 3, highlight: true },
+        { id: 'ratio', labelFa: 'ضریب تقویت اصطکاکی e^(μβ)', labelEn: 'Amplification Factor e^(μβ)', value: out.maxTensionRatio, unit: '×', decimals: 3, highlight: true },
+        { id: 'betaRad', labelFa: 'زاویه تماس β', labelEn: 'Contact Angle β', value: out.betaRad, unit: 'rad', decimals: 3 },
+      ],
+      steps,
+      warningsFa,
+      warningsEn,
+    };
+  }
+
+  if (mode === 'virtual_work') {
+    const W = params.W_vw_kN ?? 20;
+    const L = params.L_vw_m ?? 4;
+    const thetaDeg = params.theta_vw_deg ?? 45;
+    const kRot = params.k_rot_kNm ?? 50;
+    const out = solveVirtualWorkMechanism(W, thetaDeg, kRot, L);
+    if (!out.ok) return fail(out.errorFa, out.errorEn);
+    steps.push({
+      labelFa: 'گام ۱: اعمال اصل کار مجازی δU = 0 روی میله همگن (ST-110)',
+      labelEn: 'Step 1: Principle of Virtual Work δU = 0 for Leaning Uniform Bar (ST-110)',
+      eqLatex: `P = \\frac{W}{2}\\cot\\theta = \\frac{${W.toFixed(1)}}{2}\\cot(${thetaDeg.toFixed(1)}^\\circ) = ${out.requiredHorizontalForce_kN.toFixed(3)}\\text{ kN}`,
+    });
+    steps.push({
+      labelFa: 'گام ۲: کنترل پایداری تعادل با مشتق دوم انرژی پتانسیل d²V/dθ²',
+      labelEn: 'Step 2: Stability Criterion via Second Derivative of Potential Energy',
+      eqLatex: `\\frac{d^2 V}{d\\theta^2} = k_\\theta - \\frac{W L}{2} = ${kRot.toFixed(1)} - ${((W * L) / 2).toFixed(1)} = ${out.potentialEnergySecondDeriv.toFixed(2)}\\text{ kN}\\cdot\\text{m}`,
+    });
+    warningsFa.push(
+      out.stability === 'stable'
+        ? 'وضعیت تعادل: پایدار (d²V/dθ² > 0) — سختی فنر از لنگر واژگون‌کننده وزن بیشتر است.'
+        : out.stability === 'neutral'
+        ? 'وضعیت تعادل: خنثی (آستانه بحرانی کمانش صلب؛ d²V/dθ² ≈ 0).'
+        : 'وضعیت تعادل: ناپایدار (d²V/dθ² < 0) — با کوچک‌ترین اغتشاش سازه واژگون/کمانش می‌کند!'
+    );
+    warningsEn.push(
+      out.stability === 'stable'
+        ? 'Equilibrium: STABLE (d²V/dθ² > 0) — rotational spring stiffness exceeds gravity destabilization.'
+        : out.stability === 'neutral'
+        ? 'Equilibrium: NEUTRAL (critical buckling threshold; d²V/dθ² ≈ 0).'
+        : 'Equilibrium: UNSTABLE (d²V/dθ² < 0) — system diverges under infinitesimal disturbance!'
+    );
+    return {
+      ok: true,
+      results: [
+        { id: 'P_vw', labelFa: 'نیروی افقی تعادل P (کار مجازی)', labelEn: 'Equilibrium Force P', value: out.requiredHorizontalForce_kN, unit: 'kN', decimals: 3, highlight: true },
+        { id: 'd2V', labelFa: 'معیار پایداری d²V/dθ²', labelEn: 'Stability d²V/dθ²', value: out.potentialEnergySecondDeriv, unit: 'kN·m', decimals: 2, highlight: true },
+        { id: 'kCrit', labelFa: 'سختی بحرانی فنر k_cr = WL/2', labelEn: 'Critical Stiffness WL/2', value: (W * L) / 2, unit: 'kN·m/rad', decimals: 2 },
+      ],
+      steps,
+      warningsFa,
+      warningsEn,
+    };
+  }
+
   // mode === 'friction'
   const mass = params.mass_kg ?? 50;
   const thetaDeg = params.theta_slope_deg ?? 25;
@@ -320,3 +494,338 @@ export function calcStaticsLab(
     warningsEn,
   };
 }
+
+/* ========================================================================= */
+/* Phase 4 Pure Statics Engines (3D Moments, Composite Inertia, Truss, VW)   */
+/* ========================================================================= */
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface Moment3DResult {
+  ok: true;
+  momentVec: Vec3;
+  momentMag: number;
+  axisProjection: number;
+  unitAxis: Vec3;
+}
+
+export interface PureCalcError {
+  ok: false;
+  errorFa: string;
+  errorEn: string;
+}
+
+/**
+ * Computes 3D moment M_O = r × F and scalar moment about an arbitrary axis u_a: M_a = u_a · (r × F).
+ */
+export function solve3DMomentAndAxis(
+  r: Vec3,
+  F: Vec3,
+  axisDir: Vec3 = { x: 0, y: 0, z: 1 }
+): Moment3DResult | PureCalcError {
+  if (!allFinite(r.x, r.y, r.z, F.x, F.y, F.z, axisDir.x, axisDir.y, axisDir.z)) {
+    return {
+      ok: false,
+      errorFa: 'تمام مؤلفه‌های بردارهای سه‌بعدی باید اعداد متناهی باشند.',
+      errorEn: 'All 3D vector components must be finite numbers.',
+    };
+  }
+  const axisNorm = Math.hypot(axisDir.x, axisDir.y, axisDir.z);
+  if (axisNorm <= 1e-12) {
+    return {
+      ok: false,
+      errorFa: 'بردار جهت محور نمی‌تواند صفر باشد.',
+      errorEn: 'Axis direction vector cannot be zero.',
+    };
+  }
+  const unitAxis: Vec3 = {
+    x: axisDir.x / axisNorm,
+    y: axisDir.y / axisNorm,
+    z: axisDir.z / axisNorm,
+  };
+  const momentVec: Vec3 = {
+    x: r.y * F.z - r.z * F.y,
+    y: r.z * F.x - r.x * F.z,
+    z: r.x * F.y - r.y * F.x,
+  };
+  const momentMag = Math.hypot(momentVec.x, momentVec.y, momentVec.z);
+  const axisProjection =
+    unitAxis.x * momentVec.x + unitAxis.y * momentVec.y + unitAxis.z * momentVec.z;
+
+  return {
+    ok: true,
+    momentVec,
+    momentMag,
+    axisProjection,
+    unitAxis,
+  };
+}
+
+export interface CompositeRectPart {
+  /** Width along x (mm) */
+  width: number;
+  /** Height along y (mm) */
+  height: number;
+  /** Local centroid x coordinate (mm) */
+  cx: number;
+  /** Local centroid y coordinate (mm) */
+  cy: number;
+  /** Set true for cutouts/holes (negative area & inertia contribution) */
+  isHole?: boolean;
+}
+
+export interface CompositeSectionResult {
+  ok: true;
+  totalArea: number;
+  xBar: number;
+  yBar: number;
+  Ix: number;
+  Iy: number;
+  Ixy: number;
+  rx: number;
+  ry: number;
+}
+
+/**
+ * Computes composite cross-section area, centroid (xBar, yBar), centroidal moments of inertia
+ * (Ix, Iy, Ixy) via the Parallel-Axis Theorem, and radii of gyration (rx, ry).
+ */
+export function solveCompositeSectionCentroidInertia(
+  parts: readonly CompositeRectPart[]
+): CompositeSectionResult | PureCalcError {
+  if (!parts.length) {
+    return {
+      ok: false,
+      errorFa: 'حداقل یک زیرسطح مستطیلی برای محاسبه مقطع مرکب لازم است.',
+      errorEn: 'At least one rectangular sub-area is required.',
+    };
+  }
+  let totalArea = 0;
+  let sumAx = 0;
+  let sumAy = 0;
+
+  for (const p of parts) {
+    if (!allFinite(p.width, p.height, p.cx, p.cy) || p.width <= 0 || p.height <= 0) {
+      return {
+        ok: false,
+        errorFa: 'ابعاد هر زیرسطح باید مثبت و متناهی باشد.',
+        errorEn: 'Every sub-area must have positive finite dimensions.',
+      };
+    }
+    const sign = p.isHole ? -1 : 1;
+    const area = sign * p.width * p.height;
+    totalArea += area;
+    sumAx += area * p.cx;
+    sumAy += area * p.cy;
+  }
+
+  if (totalArea <= 1e-9) {
+    return {
+      ok: false,
+      errorFa: 'مساحت خالص مقطع پس از کسر حفره‌ها باید بزرگ‌تر از صفر باشد.',
+      errorEn: 'Net section area after subtracting holes must be positive.',
+    };
+  }
+
+  const xBar = sumAx / totalArea;
+  const yBar = sumAy / totalArea;
+
+  let Ix = 0;
+  let Iy = 0;
+  let Ixy = 0;
+
+  for (const p of parts) {
+    const sign = p.isHole ? -1 : 1;
+    const area = sign * p.width * p.height;
+    const IxLocal = sign * ((p.width * Math.pow(p.height, 3)) / 12);
+    const IyLocal = sign * ((p.height * Math.pow(p.width, 3)) / 12);
+    const dx = p.cx - xBar;
+    const dy = p.cy - yBar;
+    Ix += IxLocal + area * dy * dy;
+    Iy += IyLocal + area * dx * dx;
+    Ixy += area * dx * dy;
+  }
+
+  if (Ix <= 0 || Iy <= 0) {
+    return {
+      ok: false,
+      errorFa: 'ممان اینرسی خالص مقطع معتبر نیست (حفره از مرز مقطع بزرگ‌تر است).',
+      errorEn: 'Net moment of inertia is non-positive (cutout exceeds solid section).',
+    };
+  }
+
+  return {
+    ok: true,
+    totalArea,
+    xBar,
+    yBar,
+    Ix,
+    Iy,
+    Ixy,
+    rx: Math.sqrt(Ix / totalArea),
+    ry: Math.sqrt(Iy / totalArea),
+  };
+}
+
+export interface TrussDeterminacyResult {
+  ok: true;
+  m: number;
+  r: number;
+  j: number;
+  degree: number;
+  classification: 'unstable' | 'determinate' | 'indeterminate';
+  labelFa: string;
+  labelEn: string;
+}
+
+/**
+ * Checks 2D planar truss static determinacy using m + r vs. 2j.
+ */
+export function solveTrussDeterminacy(
+  members: number,
+  reactions: number,
+  joints: number
+): TrussDeterminacyResult | PureCalcError {
+  if (
+    !allFinite(members, reactions, joints) ||
+    !Number.isInteger(members) ||
+    !Number.isInteger(reactions) ||
+    !Number.isInteger(joints) ||
+    members < 1 ||
+    reactions < 1 ||
+    joints < 2
+  ) {
+    return {
+      ok: false,
+      errorFa: 'تعداد اعضا (m)، واکنش‌ها (r) و گره‌ها (j) باید اعداد صحیح مثبت معتبر باشند.',
+      errorEn: 'Members (m), reactions (r), and joints (j) must be valid positive integers.',
+    };
+  }
+  const degree = members + reactions - 2 * joints;
+  if (degree < 0) {
+    return {
+      ok: true,
+      m: members,
+      r: reactions,
+      j: joints,
+      degree,
+      classification: 'unstable',
+      labelFa: `ناپایدار استاتیکی (کمبود ${Math.abs(degree)} عضو یا قید)`,
+      labelEn: `Statically unstable (deficient by ${Math.abs(degree)} member/constraint)`,
+    };
+  }
+  if (degree === 0) {
+    return {
+      ok: true,
+      m: members,
+      r: reactions,
+      j: joints,
+      degree: 0,
+      classification: 'determinate',
+      labelFa: 'معین استاتیکی (مشروط به پایداری هندسی گره‌ها و تکیه‌گاه‌ها)',
+      labelEn: 'Statically determinate (subject to geometric stability check)',
+    };
+  }
+  return {
+    ok: true,
+    m: members,
+    r: reactions,
+    j: joints,
+    degree,
+    classification: 'indeterminate',
+    labelFa: `نامعین استاتیکی از درجه ${degree}`,
+    labelEn: `Statically indeterminate to degree ${degree}`,
+  };
+}
+
+export interface BeltFrictionResult {
+  ok: true;
+  betaRad: number;
+  maxTensionRatio: number;
+  T2Max: number;
+  T1Min: number;
+}
+
+/**
+ * Evaluates flat-belt / capstan impending slip friction: T2 = T1 * exp(mu_s * beta).
+ */
+export function solveBeltFriction(
+  T1_kN: number,
+  mu_s: number,
+  contactAngleDeg: number
+): BeltFrictionResult | PureCalcError {
+  if (!allFinite(T1_kN, mu_s, contactAngleDeg) || T1_kN <= 0 || mu_s < 0 || contactAngleDeg <= 0) {
+    return {
+      ok: false,
+      errorFa: 'کشش پایه T1 و زاویه تماس باید مثبت و ضریب اصطکاک نامنفی باشد.',
+      errorEn: 'Slack-side tension T1 and wrap angle must be positive, with non-negative μ_s.',
+    };
+  }
+  const betaRad = contactAngleDeg * DEG2RAD;
+  const maxTensionRatio = Math.exp(mu_s * betaRad);
+  return {
+    ok: true,
+    betaRad,
+    maxTensionRatio,
+    T2Max: T1_kN * maxTensionRatio,
+    T1Min: T1_kN / maxTensionRatio,
+  };
+}
+
+export interface VirtualWorkLeverResult {
+  ok: true;
+  requiredHorizontalForce_kN: number;
+  potentialEnergySecondDeriv: number;
+  stability: 'stable' | 'neutral' | 'unstable';
+}
+
+/**
+ * Virtual work equilibrium for a pinned-slider link mechanism of length L supporting vertical load W
+ * at midpoint (or tip) at angle theta from horizontal, plus inverted pendulum spring stability check.
+ * For a uniform bar of length L, weight W at midpoint, held by horizontal force P at the roller end:
+ *   y_G = (L/2) sin(theta), x_B = L cos(theta)
+ *   delta U = -W * (L/2) cos(theta) dtheta - P * (-L sin(theta) dtheta) = 0
+ *   => P = (W / 2) * cot(theta)
+ */
+export function solveVirtualWorkMechanism(
+  weight_kN: number,
+  angleDeg: number,
+  springStiffness_kNm?: number,
+  length_m?: number
+): VirtualWorkLeverResult | PureCalcError {
+  if (!allFinite(weight_kN, angleDeg) || weight_kN <= 0 || angleDeg <= 1 || angleDeg >= 89) {
+    return {
+      ok: false,
+      errorFa: 'وزن باید مثبت و زاویه مکانیزم بین ۱ تا ۸۹ درجه باشد.',
+      errorEn: 'Weight must be positive and mechanism angle must lie between 1° and 89°.',
+    };
+  }
+  const rad = angleDeg * DEG2RAD;
+  const requiredHorizontalForce_kN = (weight_kN / 2) / Math.tan(rad);
+
+  // Inverted rod stability with rotational spring k_theta: d2V/dtheta2 = k_theta - W * (L / 2)
+  let d2V = 0;
+  let stability: 'stable' | 'neutral' | 'unstable' = 'neutral';
+  if (
+    springStiffness_kNm !== undefined &&
+    length_m !== undefined &&
+    allFinite(springStiffness_kNm, length_m) &&
+    length_m > 0
+  ) {
+    d2V = springStiffness_kNm - weight_kN * (length_m / 2);
+    if (d2V > 1e-9) stability = 'stable';
+    else if (d2V < -1e-9) stability = 'unstable';
+  }
+
+  return {
+    ok: true,
+    requiredHorizontalForce_kN,
+    potentialEnergySecondDeriv: d2V,
+    stability,
+  };
+}
+

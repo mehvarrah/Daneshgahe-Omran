@@ -45,6 +45,7 @@ import { UniversityGlassButton } from './university-glass';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 import { ViewportSection } from './ViewportSection';
 import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
+import { FAC01_BIBLIOGRAPHY } from '../data/faculties/fac01/fac01_core_curriculum';
 import { FAC02_BIBLIOGRAPHY } from '../data/faculties/fac02/fac02_core_curriculum';
 import { FAC03_BIBLIOGRAPHY } from '../data/faculties/fac03/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../data/faculties/fac04/fac04_core_curriculum';
@@ -434,6 +435,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
   const ext = lesson.academicExt;
   const allBibliographies = [
+    ...FAC01_BIBLIOGRAPHY,
     ...FAC02_BIBLIOGRAPHY,
     ...FAC03_BIBLIOGRAPHY,
     ...FAC04_BIBLIOGRAPHY,

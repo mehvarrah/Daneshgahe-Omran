@@ -566,11 +566,11 @@ export function buildFacultyCurriculum(
       seenLessonIds.add(lid);
       let groupFa =
         facultyId === 'fac01'
-          ? 'الف · دروس استاتیک (۷ درس جامع)'
+          ? 'الف · دروس استاتیک (۱۱ درس جامع)'
           : 'درسنامه‌های تخصصی';
       let groupEn =
         facultyId === 'fac01'
-          ? 'Part A · Statics (7 Comprehensive Lessons)'
+          ? 'Part A · Statics (11 Comprehensive Lessons)'
           : 'Core University Curriculum';
 
       if (facultyId === 'fac05') {

@@ -37,8 +37,8 @@ export const HOME_STUDY_PROGRESS_EVENT = 'daneshkade-study-progress-updated';
 
 export const HOME_STATS = {
   totalFaculties: 13,
-  totalSubtopics: 339,
-  activeSubtopics: 323,
+  totalSubtopics: 341,
+  activeSubtopics: 325,
   sharedToolSubtopics: 16,
   upcomingSubtopics: 0,
 } as const;
@@ -58,8 +58,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'پایه علمی تحلیل تنش، کرنش، پیچش، خمش، برش، تغییرشکل تیرها، دایره مور و معیارهای شکست (شامل تمام ۱۶ فصل و ۱۶۴ ماژول تعاملی پایه).',
     summaryEn:
       'Core foundation covering equilibrium, stress, strain, torsion, bending, shear, beam deflections, Mohr’s circle, and failure criteria (all 16 foundation chapters & 164 interactive modules).',
-    totalLessons: 19,
-    activeLessons: 19,
+    totalLessons: 21,
+    activeLessons: 21,
     canonicalAssetsCount: 30,
   },
   {

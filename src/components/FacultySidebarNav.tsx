@@ -292,9 +292,13 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
                       </span>
                       <div className="min-w-0 space-y-0.5">
                         <div className="leading-snug line-clamp-2">
-                          <span className={`font-mono-tabular text-[10px] me-1 ${isActive ? 'text-white/90' : 'text-[#647783]'}`}>
+                          <span
+                            dir="ltr"
+                            className={`inline-block font-mono-tabular text-[10px] font-semibold me-2 opacity-80 ${isActive ? 'text-white/90' : 'text-[#647783]'}`}
+                          >
                             {String(nIdx + 1).padStart(2, '0')}
                           </span>
+                          {' '}
                           <RichMathText text={langMode === 'en' ? node.titleEn : node.titleFa} />
                         </div>
                         {node.moduleCount !== undefined && (

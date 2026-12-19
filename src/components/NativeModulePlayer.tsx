@@ -359,7 +359,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
   const scenes = [
     { id: 0, fa: '۱. آموزش انیمیشنی گام‌به‌گام', en: '1. Animated Lesson' },
     { id: 1, fa: '۲. مثال حل‌شده', en: '2. Worked Example' },
-    { id: 2, fa: '۳. حل تمرین و آزمون', en: '3. Try One / Quiz' },
+    { id: 2, fa: '۳. حل تمرین و آزمون', en: '3. Practice & Quiz' },
     { id: 3, fa: '۴. فرمول‌ها و مبانی', en: '4. Theory & Formulas' },
   ];
 
@@ -980,7 +980,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
  onClick={() => setSceneIdx(2)}
  className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer"
  >
-                  {t('خودتان امتحان کنید (Try One)', 'Launch Try One')}
+                  {t('شروع تمرین تعاملی مرحله‌ای', 'Start Guided Practice')}
                 </button>
               </div>
 
@@ -1053,7 +1053,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
  }`}
  >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>{t('تمرین تصادفی ۳ مرحله‌ای (Try One)', 'Try One (3 Attempts)')}</span>
+                <span>{t('تمرین عددی ۳ مرحله‌ای', '3-Step Guided Practice')}</span>
               </button>
               <button
  type="button"

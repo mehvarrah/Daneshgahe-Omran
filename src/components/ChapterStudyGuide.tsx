@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { ChapterRichMeta } from '../data/chapters_rich';
 import { CHAPTER_FULL_LESSONS } from '../data/chapter_lessons_full';
+import { FAC01_MOM_VALIDITY } from '../data/faculties/fac01/fac01_mom_validity';
 import { MECHANICS_CHAPTER_VISUALS } from '../data/mechanics_chapter_visuals';
 import type { LangMode } from './ChapterSandbox';
 import { MechanicsChapterDiagram } from './MechanicsChapterDiagram';
@@ -42,6 +43,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const fullLesson = CHAPTER_FULL_LESSONS[chapterMeta.id];
   const visualPack = MECHANICS_CHAPTER_VISUALS[chapterMeta.id];
+  const validitySpec = FAC01_MOM_VALIDITY[chapterMeta.id];
 
   useEffect(() => {
     setLightboxOpen(false);
@@ -83,8 +85,8 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
     },
     {
       id: 'conventions',
-      fa: '۴. قرارداد علامت و کاربردها',
-      en: '4. Conventions & Apps',
+      fa: '۴. قرارداد علامت، فرضیات و حدود اعتبار',
+      en: '4. Conventions, Limits & Apps',
       icon: <Compass className="w-3.5 h-3.5 shrink-0" />,
     },
   ];
@@ -743,54 +745,97 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
         )}
 
         {activeTab === 'conventions' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-400">
-                <Compass className="w-4 h-4 shrink-0" />
-                <span>{t('قرارداد علامت، یکاها و محدودیت فرمول‌ها', 'Sign Conventions, Units & Validity Limits')}</span>
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-400">
+                  <Compass className="w-4 h-4 shrink-0" />
+                  <span>{t('قرارداد علامت، یکاها و محدودیت فرمول‌ها', 'Sign Conventions, Units & Validity Limits')}</span>
+                </div>
+                {langMode !== 'en' && (
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                    <RichMathText text={chapterMeta.conventionsFa} />
+                  </p>
+                )}
+                {langMode !== 'fa' && (
+                  <p
+                    className={
+                      langMode === 'bi'
+                        ? 'text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800'
+                        : 'text-xs sm:text-sm text-slate-700 dark:text-slate-200'
+                    }
+                    dir="ltr"
+                  >
+                    <RichMathText text={chapterMeta.conventionsEn} />
+                  </p>
+                )}
               </div>
-              {langMode !== 'en' && (
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  <RichMathText text={chapterMeta.conventionsFa} />
-                </p>
-              )}
-              {langMode !== 'fa' && (
-                <p
-                  className={
-                    langMode === 'bi'
-                      ? 'text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800'
-                      : 'text-xs sm:text-sm text-slate-700 dark:text-slate-200'
-                  }
-                  dir="ltr"
-                >
-                  <RichMathText text={chapterMeta.conventionsEn} />
-                </p>
-              )}
+
+              <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400">
+                  <Wrench className="w-4 h-4 shrink-0" />
+                  <span>{t('کاربردهای واقعی در مهندسی سازه و مکانیک', 'Real-World Engineering Applications')}</span>
+                </div>
+                {langMode !== 'en' && (
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                    <RichMathText text={chapterMeta.applicationsFa} />
+                  </p>
+                )}
+                {langMode !== 'fa' && (
+                  <p
+                    className={
+                      langMode === 'bi'
+                        ? 'text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800'
+                        : 'text-xs sm:text-sm text-slate-700 dark:text-slate-200'
+                    }
+                    dir="ltr"
+                  >
+                    <RichMathText text={chapterMeta.applicationsEn} />
+                  </p>
+                )}
+              </div>
             </div>
 
-            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400">
-                <Wrench className="w-4 h-4 shrink-0" />
-                <span>{t('کاربردهای واقعی در مهندسی سازه و مکانیک', 'Real-World Engineering Applications')}</span>
+            {validitySpec && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-[#007AFF]" />
+                    <span>{t('فرضیات علمی حاکم بر روابط این فصل', 'Governing Engineering Assumptions')}</span>
+                  </div>
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 list-disc ps-5 leading-relaxed">
+                    {(langMode === 'en' ? validitySpec.coreAssumptionsEn : validitySpec.coreAssumptionsFa).map(
+                      (item, idx) => (
+                        <li key={idx}>
+                          <RichMathText text={item} />
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="rounded-xl border border-amber-200/90 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-4 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{t('حدود اعتبار: چه زمانی این فرمول‌ها دیگر کافی نیستند؟', 'Validity Boundary: When Simplified Formulas Break Down')}</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 leading-relaxed">
+                      <RichMathText text={langMode === 'en' ? validitySpec.whenItBreaksEn : validitySpec.whenItBreaksFa} />
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#007AFF]/20 bg-[#007AFF]/[0.04] dark:bg-[#0A84FF]/[0.08] p-3.5 space-y-1">
+                    <div className="text-xs font-bold text-[#173B59] dark:text-[#7CC4FF]">
+                      {t('پیوند با گام بعدی مسیر یادگیری', 'Continuity Bridge in the Curriculum')}
+                    </div>
+                    <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <RichMathText text={langMode === 'en' ? validitySpec.nextBridgeEn : validitySpec.nextBridgeFa} />
+                    </p>
+                  </div>
+                </div>
               </div>
-              {langMode !== 'en' && (
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  <RichMathText text={chapterMeta.applicationsFa} />
-                </p>
-              )}
-              {langMode !== 'fa' && (
-                <p
-                  className={
-                    langMode === 'bi'
-                      ? 'text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800'
-                      : 'text-xs sm:text-sm text-slate-700 dark:text-slate-200'
-                  }
-                  dir="ltr"
-                >
-                  <RichMathText text={chapterMeta.applicationsEn} />
-                </p>
-              )}
-            </div>
+            )}
           </div>
         )}
       </div>

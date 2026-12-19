@@ -15,6 +15,10 @@ import {
 import type { Chapter, LangMode, Movie } from '../../contracts/app';
 import type { UniversityFaculty } from '../../data/university_faculties';
 import { CHAPTERS_RICH } from '../../data/chapters_rich';
+import {
+  FAC01_MOM_TRACK,
+  FAC01_STATICS_TRACK,
+} from '../../data/faculties/fac01/fac01_core_curriculum';
 import { TOPIC_ANIM_META, type TopicAnimId } from '../../data/topic_anim_meta';
 import { getModuleSpec } from '../../data/module_specs';
 import type { FacultyCurriculumNode } from '../../lib/study_progress';
@@ -115,6 +119,15 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
 
   const t = (fa: string, en: string) => formatBilingual(langMode, fa, en);
   const currentDisp = getChapterDisplay(currentChapter, langMode);
+
+  const chapterStaticsPrereqs = useMemo(() => {
+    if (ownerFaculty.id !== 'fac01') return [];
+    const momEntry = FAC01_MOM_TRACK.find((m) => m.chapterId === currentChapter.id);
+    if (!momEntry) return [];
+    return momEntry.staticsPrereqCodes
+      .map((code) => FAC01_STATICS_TRACK.find((s) => s.code === code))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item && item.subtopicId));
+  }, [ownerFaculty.id, currentChapter.id]);
 
   const categoryCounts = useMemo(() => {
     const counts = {
@@ -352,6 +365,35 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
                 {getChapterProgress(currentChapter).done}{' '}
                 {uiLang === 'fa' ? 'تکمیل شده' : 'completed'}
               </p>
+
+              {chapterStaticsPrereqs.length > 0 && (
+                <div className="pt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
+                  <span className="font-bold text-[#173B59] dark:text-[#7CC4FF]">
+                    {uiLang === 'fa' ? 'پیش‌نیاز استاتیک:' : 'Statics Prerequisites:'}
+                  </span>
+                  {chapterStaticsPrereqs.map((prereq) => (
+                    <button
+                      key={prereq.code}
+                      type="button"
+                      onClick={() => onOpenFaculties('fac01', prereq.subtopicId!)}
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-[#173B59]/15 dark:border-white/15 bg-slate-50 dark:bg-slate-800/70 hover:border-[#007AFF] text-[#0F273B] dark:text-[#E6EDF3] hover:text-[#007AFF] dark:hover:text-[#64B5FF] transition-colors cursor-pointer"
+                    >
+                      <span dir="ltr" className="font-mono-tabular font-bold text-[#007AFF] dark:text-[#64B5FF]">
+                        {prereq.code}
+                      </span>
+                      <span>{langMode === 'en' ? prereq.titleEn.split(',')[0] : prereq.titleFa.split('،')[0]}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {currentChapter.id === 'ch16' && (
+                <div className="mt-2 rounded-lg border border-[#007AFF]/20 bg-[#007AFF]/[0.04] dark:bg-[#0A84FF]/[0.08] px-3 py-2 text-xs text-[#223546] dark:text-[#CBD6DF] leading-relaxed">
+                  {uiLang === 'fa'
+                    ? 'مرجع رسمی درسنامه ۱۶بخشی این مبحث در دروس استاتیک ST-108 (مرکز سطح) و ST-109 (ممان اینرسی سطح) قرار دارد؛ این فصل مجموعه تمرین‌های تعاملی و جداول پیوست مقاطع است.'
+                    : 'Canonical 16-section textbook lessons live in Statics ST-108 (Centroids) and ST-109 (Moments of Inertia); this chapter provides interactive drills and reference section appendices.'}
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col sm:items-end gap-2 shrink-0">
@@ -408,8 +450,8 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
                     { id: 'example', fa: 'مثال‌ها', en: 'Examples', count: categoryCounts.example },
                     {
                       id: 'tryone',
-                      fa: 'حل تمرین (Try One)',
-                      en: 'Try One',
+                      fa: 'تمرین تعاملی',
+                      en: 'Interactive Practice',
                       count: categoryCounts.tryone,
                     },
                     {
@@ -660,8 +702,8 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
                         <span>
                           {categoryFilter === 'tryone'
                             ? uiLang === 'fa'
-                              ? 'شروع حل تمرین (Try One)'
-                              : 'Launch Try One'
+                              ? 'شروع تمرین تعاملی'
+                              : 'Start Practice'
                             : categoryFilter === 'checkpoint'
                               ? uiLang === 'fa'
                                 ? 'شروع چک‌پوینت'

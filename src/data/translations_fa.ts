@@ -24,7 +24,7 @@ export const FA_CHAPTERS: Record<string, string> = {
 
 export const FA_ASSIGNMENTS: Record<string, { title: string; tooltip: string }> = {
   'calendar.html': {
-    title: 'برنامه ترمی IDE110 فیلپات',
+    title: 'برنامه ۱۵ هفته‌ای ترم مقاومت مصالح',
     tooltip: 'مشاهده تکالیف درسی: تقویم ترمی',
   },
   'exercises.html': {
@@ -32,8 +32,8 @@ export const FA_ASSIGNMENTS: Record<string, { title: string; tooltip: string }> 
     tooltip: 'مشاهده فهرست کامل تمرین‌ها',
   },
   'checkpoints.html': {
-    title: 'آزمون‌های مفهومی و تمرینی (Checkpoints & Try Ones)',
-    tooltip: 'مشاهده فهرست کامل چک‌پوینت‌ها',
+    title: 'آزمون‌های مفهومی و تمرین‌های تعاملی',
+    tooltip: 'مشاهده فهرست کامل چک‌پوینت‌ها و تمرین‌های تعاملی',
   },
   'finalexam.html': {
     title: 'آمادگی آزمون پایان‌ترم',
@@ -46,8 +46,8 @@ export function translateCategory(cat: string): string {
   const map: Record<string, string> = {
     'Example': 'مثال',
     'Two examples': 'دو مثال',
-    'Try one': 'حل تمرین تعاملی (Try One)',
-    'Try One': 'حل تمرین تعاملی (Try One)',
+    'Try one': 'تمرین تعاملی مرحله‌ای',
+    'Try One': 'تمرین تعاملی مرحله‌ای',
     'Concept Checkpoint': 'چک‌پوینت مفهومی',
     'Concept Checkpoints': 'چک‌پوینت‌های مفهومی',
     'Concept checkpoints': 'چک‌پوینت‌های مفهومی',

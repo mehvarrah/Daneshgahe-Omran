@@ -11,6 +11,10 @@ export type LessonDiagramType =
   | 'truss_joint_section'
   | 'frame_two_force_member'
   | 'friction_incline_wedge'
+  | 'statics_centroid_distributed'
+  | 'statics_moment_inertia'
+  | 'statics_virtual_work'
+  | 'statics_load_path'
   | 'struct_determinacy'
   | 'struct_load_path'
   | 'struct_supports_dof'
@@ -203,6 +207,7 @@ import type {
   HighwayModeId,
   SeismicModeId,
   SpecialStructuresModeId,
+  StaticsModeId,
   SteelModeId,
   SurveyingModeId,
   WaterEnvModeId,
@@ -762,7 +767,7 @@ export interface StandardUniversityLesson {
   references: string[];
   // اتصال اختیاری به ماشین‌حساب کانونیکال
   recommendedCalcId?: 'statics_lab' | 'structural_lab' | 'geotech_lab' | 'highway_lab' | 'concrete_lab' | 'steel_lab' | 'seismic_lab' | 'water_env_lab' | 'surveying_lab' | 'construction_lab' | 'special_structures_lab' | 'frame_2d' | 'stress_transform' | 'bending_stress';
-  recommendedStaticsMode?: 'resultant' | 'moment_couple' | 'rigid_eq' | 'friction';
+  recommendedStaticsMode?: StaticsModeId;
   recommendedStructuralMode?: 'slope_deflection' | 'moment_dist' | 'influence_line';
   recommendedGeotechMode?: 'phase_uscs' | 'effective_stress' | 'consolidation' | 'lateral_earth' | 'bearing_capacity';
   recommendedHighwayMode?: HighwayModeId;

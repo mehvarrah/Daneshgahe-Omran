@@ -37,7 +37,16 @@ export type AnimationSceneId = 'tension_comp' | 'cantilever' | 'cross_section' |
 
 export type AssignmentTab = 'calendar' | 'exercises' | 'checkpoints' | 'finalexam' | 'solved';
 
-export type StaticsModeId = 'resultant' | 'moment_couple' | 'rigid_eq' | 'friction';
+export type StaticsModeId =
+  | 'resultant'
+  | 'moment_couple'
+  | 'rigid_eq'
+  | 'friction'
+  | 'moment_3d'
+  | 'composite_inertia'
+  | 'truss_determinacy'
+  | 'belt_friction'
+  | 'virtual_work';
 
 export type StructuralLabModeId = 'slope_deflection' | 'moment_dist' | 'influence_line';
 

@@ -182,8 +182,8 @@ export const CALCULATORS: CalcMeta[] = [
   {
     id: 'statics_lab',
     num: '18',
-    fa: 'آزمایشگاه جامع استاتیک (بردار، گشتاور، تعادل، اصطکاک)',
-    en: 'Statics Lab (Resultants, Moments, Equilibrium, Friction)',
+    fa: 'آزمایشگاه جامع استاتیک (۹ ماژول: بردار، گشتاور ۳بعدی، تعادل، اینرسی مرکب، کار مجازی)',
+    en: 'Statics Lab (9 Modes: 2D/3D Moments, Equilibrium, Composite Inertia, Virtual Work)',
     chapterRef: 'CE-100',
     defaults: {
       staticsMode: 'resultant',
@@ -209,6 +209,34 @@ export const CALCULATORS: CalcMeta[] = [
       mu_s: 0.45,
       mu_k: 0.35,
       P_pull_kN: 0.2,
+      // 3D Moment r × F & axis
+      rx_m: 2,
+      ry_m: 3,
+      rz_m: 1,
+      Fx3_kN: 10,
+      Fy3_kN: -20,
+      Fz3_kN: 15,
+      ax_u: 0,
+      ay_u: 0,
+      az_u: 1,
+      // Composite T-section Centroid & Inertia
+      webW_mm: 20,
+      webH_mm: 100,
+      flangeW_mm: 120,
+      flangeT_mm: 20,
+      // Truss determinacy
+      trussM: 11,
+      trussR: 3,
+      trussJ: 7,
+      // Belt friction
+      T1_kN: 10,
+      muBelt: 0.3,
+      beta_deg: 180,
+      // Virtual work & stability
+      W_vw_kN: 20,
+      L_vw_m: 4,
+      theta_vw_deg: 45,
+      k_rot_kNm: 50,
     },
   },
   {
