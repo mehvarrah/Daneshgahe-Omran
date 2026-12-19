@@ -79,8 +79,22 @@ test('SEO & AI Crawler Guard: public/robots.txt, public/sitemap.xml, and public/
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.match(robots, /User-agent:\s*\*/);
   assert.match(robots, /Allow:\s*\//);
-  assert.match(robots, /Agentmap:\s*\/\.well-known\/ard\.json/);
   assert.match(robots, /Sitemap:\s*https:\/\/daneshkade-omran\.org\/sitemap\.xml/);
+  for (const rawLine of robots.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    assert.match(
+      line,
+      /^(User-agent|Allow|Disallow|Sitemap):/i,
+      `public/robots.txt must contain only standard RFC 9309 directives for Lighthouse compatibility, found: "${line}"`
+    );
+  }
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(
+    html,
+    /<link\s+rel="ard"\s+href="\/\.well-known\/ard\.json"/,
+    'ARD manifest must remain linked from index.html'
+  );
   assert.match(sitemap, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.match(sitemap, /<loc>https:\/\/daneshkade-omran\.org\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/daneshkade-omran\.org\/llms\.txt<\/loc>/);

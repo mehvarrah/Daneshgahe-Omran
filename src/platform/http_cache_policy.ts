@@ -6,8 +6,8 @@ import crypto from 'node:crypto';
  * - HTML entrypoints: `max-age=0, must-revalidate` (enables 304 ETag revalidation
  *   while guaranteeing immediate updates on deploy).
  * - Content-hashed Vite assets (`/assets/*`): 1-year `immutable` cache.
- * - Self-hosted fonts (`/fonts/*`): 30-day cache + 24h stale-while-revalidate.
- * - Static images (`/images/*`): 7-day cache + 24h stale-while-revalidate.
+ * - Self-hosted fonts (`/fonts/*`): 1-year `immutable` cache.
+ * - Static images (`/images/*`): 1-year cache + 24h stale-while-revalidate.
  */
 export function getStaticCacheControl(filePath: string): string {
   const norm = filePath.replace(/\\/g, '/').toLowerCase();
@@ -18,10 +18,10 @@ export function getStaticCacheControl(filePath: string): string {
     return 'public, max-age=31536000, immutable';
   }
   if (norm.includes('/fonts/') || norm.endsWith('.woff2')) {
-    return 'public, max-age=2592000, stale-while-revalidate=86400';
+    return 'public, max-age=31536000, immutable';
   }
   if (norm.includes('/images/') || norm.endsWith('.webp') || norm.endsWith('.ico')) {
-    return 'public, max-age=604800, stale-while-revalidate=86400';
+    return 'public, max-age=31536000, stale-while-revalidate=86400';
   }
   return 'public, max-age=3600, stale-while-revalidate=600';
 }

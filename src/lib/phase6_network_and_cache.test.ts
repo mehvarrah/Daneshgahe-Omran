@@ -21,11 +21,11 @@ test('getStaticCacheControl assigns tiered cache lifetimes by asset type', () =>
   );
   assert.equal(
     getStaticCacheControl('/dist/fonts/Vazirmatn-Variable.woff2'),
-    'public, max-age=2592000, stale-while-revalidate=86400'
+    'public, max-age=31536000, immutable'
   );
   assert.equal(
     getStaticCacheControl('/dist/images/lessons/steel_frame_erection.webp'),
-    'public, max-age=604800, stale-while-revalidate=86400'
+    'public, max-age=31536000, stale-while-revalidate=86400'
   );
 });
 

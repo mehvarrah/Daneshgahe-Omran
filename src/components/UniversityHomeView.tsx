@@ -352,7 +352,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             )}
           </div>
           <div className="campus-workshop">
-            <img src="/images/bridge_workshop.webp" width={1774} height={887}
+            <img src="/images/bridge_workshop.webp" width={1200} height={600}
               loading="eager" fetchPriority="high" decoding="async"
               alt={text('دانشجویان عمران در حال بررسی اتصال‌های یک ماکت پل خرپایی در کارگاه',
                 'Civil engineering students inspecting the joints of a model truss bridge in the workshop')}/>
