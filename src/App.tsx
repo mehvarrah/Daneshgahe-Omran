@@ -63,6 +63,7 @@ import {
   setSafe,
   validateProgressBackup,
 } from './platform/safe_storage';
+import { formatBilingualInline, getLangModeMeta } from './platform/bilingual';
 import {
   AdvancedTopicsView,
   AppendicesReference,
@@ -99,12 +100,6 @@ import { AppHeader } from './app/AppHeader';
 import { MobileNavDock } from './app/MobileNavDock';
 
 export type { AssignmentItem, Chapter, Movie };
-
-function formatBilingual(langMode: LangMode, fa: string, en: string): string {
-  if (langMode === 'fa') return fa;
-  if (langMode === 'en') return en;
-  return `${fa} · ${en}`;
-}
 
 function getModuleKey(chId: string, file: string, idx?: number): string {
   if (chId === 'ch12' && idx === 13) return 'ch12/m12_14_dup';
@@ -282,9 +277,10 @@ export default function App() {
     }
   }, [initialRoute.activeView, initialRoute.selectedFacultyId]);
 
-  const isRtl = langMode !== 'en';
-  const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
-  const t = (fa: string, en: string) => formatBilingual(langMode, fa, en);
+  const langMeta = getLangModeMeta(langMode);
+  const isRtl = langMeta.isRtl;
+  const uiLang = langMeta.uiLang;
+  const t = (fa: string, en: string) => formatBilingualInline(langMode, fa, en);
 
   const chaptersList = fullCatalog?.chapters ?? [];
 
@@ -350,8 +346,9 @@ export default function App() {
 
   // Sync HTML lang, dir, cookie, and safe storage
   useEffect(() => {
-    document.documentElement.lang = langMode === 'en' ? 'en' : 'fa';
-    document.documentElement.dir = langMode === 'en' ? 'ltr' : 'rtl';
+    const meta = getLangModeMeta(langMode);
+    document.documentElement.lang = meta.htmlLang;
+    document.documentElement.dir = meta.dir;
     setSafe(STORAGE_LANG, langMode);
     try {
       document.cookie = `mec_lang=${langMode}; path=/; max-age=31536000; SameSite=Lax`;

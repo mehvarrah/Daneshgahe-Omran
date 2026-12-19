@@ -10,6 +10,7 @@ import {
   TableProperties,
 } from 'lucide-react';
 import type { LangMode } from '../contracts/app';
+import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../platform/bilingual';
 import type { AnimationSceneId, AssignmentTab } from '../contracts/calculator_modes';
 import type { ActiveView } from '../lib/hash_route';
 import { prefetchOnce } from '../lib/route_prefetch';
@@ -245,9 +246,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               value={langMode}
               onValueChange={onLangModeChange}
               options={[
-                { value: 'fa', label: 'فارسی' },
-                { value: 'bi', label: 'دوزبانه' },
-                { value: 'en', label: 'EN' },
+                {
+                  value: 'fa',
+                  label: 'فارسی',
+                  title: uiLang === 'fa' ? LANG_MODE_META.fa.descriptionFa : LANG_MODE_META.fa.descriptionEn,
+                },
+                {
+                  value: 'bi',
+                  label: 'دوزبانه',
+                  title: uiLang === 'fa' ? LANG_MODE_META.bi.descriptionFa : LANG_MODE_META.bi.descriptionEn,
+                },
+                {
+                  value: 'en',
+                  label: 'EN',
+                  title: uiLang === 'fa' ? LANG_MODE_META.en.descriptionFa : LANG_MODE_META.en.descriptionEn,
+                },
               ]}
             />
           </div>
@@ -256,13 +269,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             size="md"
             material="clear"
             cssOnly
-            onClick={() =>
-              onLangModeChange(langMode === 'fa' ? 'bi' : langMode === 'bi' ? 'en' : 'fa')
-            }
+            onClick={() => onLangModeChange(nextLangMode(langMode))}
             aria-label={uiLang === 'fa' ? 'تغییر زبان نمایش' : 'Cycle display language'}
+            title={
+              uiLang === 'fa'
+                ? getLangModeMeta(langMode).descriptionFa
+                : getLangModeMeta(langMode).descriptionEn
+            }
             className="hidden md:inline-flex xl:hidden px-3"
           >
-            {langMode === 'fa' ? 'FA' : langMode === 'bi' ? 'FA·EN' : 'EN'}
+            {getLangModeMeta(langMode).shortCode}
           </UniversityGlassButton>
 
           <UniversityGlassButton

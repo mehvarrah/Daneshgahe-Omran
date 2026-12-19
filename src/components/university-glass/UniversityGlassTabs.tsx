@@ -16,6 +16,7 @@ export interface UniversityGlassTabItem<T extends string> {
   value: T;
   label: ReactNode;
   icon?: ReactNode;
+  title?: string;
   'aria-label'?: string;
   onPrefetch?: () => void;
 }
@@ -102,6 +103,7 @@ export function UniversityGlassTabs<T extends string>({
  role="radio"
  aria-checked={selected}
  aria-label={opt['aria-label']}
+ title={opt.title}
  onPointerEnter={opt.onPrefetch}
  onFocus={opt.onPrefetch}
  onClick={() => onValueChange(opt.value)}

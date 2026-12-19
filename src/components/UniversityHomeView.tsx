@@ -13,7 +13,9 @@ import {
   Sigma,
   TableProperties,
 } from 'lucide-react';
-import type { LangMode } from './ChapterSandbox';
+import type { LangMode } from '../contracts/app';
+import { pickLangText } from '../platform/bilingual';
+import { BilingualSubtitle } from './BilingualSubtitle';
 import {
   FacultyCardHoverChrome,
   FacultyEmblemBadge,
@@ -29,6 +31,7 @@ import {
   getHomeFacultyLiteById,
   readLastStudiedLessonLite,
 } from '../data/home_catalog_lite';
+import { START_HERE_EXPERIENCES, type StartHereTarget } from '../data/home_start_here';
 import type { AnimationSceneId } from './StructuralAnimationStudio';
 import type { AssignmentTab } from './NativeAssignmentsView';
 import type { SpecialStructuresModeId } from '../lib/civil_calculators/special_structures_calculator';
@@ -234,6 +237,23 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
     scrollToSection('faculties-directory');
   };
 
+  const handleOpenStartHere = (target: StartHereTarget) => {
+    switch (target.kind) {
+      case 'civil_intro':
+        onOpenCivilIntro();
+        break;
+      case 'calculator':
+        onOpenCalculators(target.calcId);
+        break;
+      case 'faculty':
+        onOpenFaculties(target.facultyId);
+        break;
+      case 'animations':
+        onOpenAnimations(target.sceneId);
+        break;
+    }
+  };
+
   const heroAvifSrc = isDarkTheme ? heroBridgeNightAvif : '/images/hero_bridge_day.avif';
   const heroWebpSrc = isDarkTheme ? heroBridgeNightWebp : '/images/civil_campus_panorama.webp';
   const heroDeliveryAttrs = getImageDeliveryAttrs('hero', 'panorama_16_9');
@@ -377,11 +397,12 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     : 'دانشگاه جامع و تعاملی مهندسی عمران'}
                 </h1>
 
-                {langMode === 'bi' && (
-                  <p className="text-sm font-medium text-[#3D586D] dark:text-[#B8CAD8]" dir="ltr">
-                    Civil Engineering Digital University · Architecture of Computation & Structure
-                  </p>
-                )}
+                <BilingualSubtitle
+                  langMode={langMode}
+                  fa="دانشگاه جامع و تعاملی مهندسی عمران"
+                  en="Civil Engineering Digital University · Interactive Computation & Design"
+                  className="text-sm font-medium text-[#3D586D] dark:text-[#B8CAD8]"
+                />
 
                 <p className="text-[14.5px] sm:text-[15.5px] text-[#284052] dark:text-[#DCE6EE] leading-[1.85] max-w-xl">
                   {langMode === 'en'
@@ -440,27 +461,15 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   material="clear"
                   tint={0.5}
                   onClick={onOpenCivilIntro}
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto whitespace-nowrap"
                   icon={<GraduationCap className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />}
                   iconPosition="start"
                 >
-                  {t('شروع از صفر (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}
-                </UniversityGlassButton>
-
-                <UniversityGlassButton
-                  size="lg"
-                  material="clear"
-                  tint={0.35}
-                  onClick={handleOpenObservatory}
-                  className="w-full sm:w-auto"
-                  icon={<ArrowDown className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF] shrink-0" />}
-                  iconPosition="end"
-                >
-                  {t('تجربه آزمایشگاه زنده', 'Try Live Observatory')}
+                  {pickLangText(langMode, 'شروع از صفر (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}
                 </UniversityGlassButton>
               </div>
 
-              {/* Clean Compact Continue / Foundation Shortcut Bar (Never Obstructs Landmark Photo) */}
+              {/* Clean Compact Continue / Foundation Shortcut Bar (Subtle secondary contrast so Hero keeps one focal CTA) */}
               {lastStudied && lastStudiedFaculty ? (
                 <div className="pt-3 border-t border-[#007AFF]/14 dark:border-white/14 flex flex-wrap items-center justify-between gap-2.5 text-xs">
                   <div className="min-w-0 flex-1 text-[#3B5468] dark:text-[#C6D5E1]">
@@ -482,10 +491,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   </div>
                   <UniversityGlassButton
                     size="sm"
-                    material="tinted"
+                    material="clear"
                     cssOnly
                     onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
-                    className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shadow-xs"
+                    className="font-semibold text-[#0066D6] dark:text-[#7CC4FF] whitespace-nowrap"
                     icon={<Play className="w-3 h-3" />}
                     iconPosition="start"
                   >
@@ -506,10 +515,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   </div>
                   <UniversityGlassButton
                     size="sm"
-                    material="tinted"
+                    material="clear"
                     cssOnly
                     onClick={() => onOpenFaculties('fac12')}
-                    className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shadow-xs"
+                    className="font-semibold text-[#0066D6] dark:text-[#7CC4FF] whitespace-nowrap"
                     icon={<Sigma className="w-3.5 h-3.5 shrink-0" />}
                     iconPosition="start"
                   >
@@ -580,7 +589,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     {stats.totalFaculties}
                   </div>
                   <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
-                    {t('دانشکده تخصصی عمران', 'Specialized Faculties')}
+                    {pickLangText(langMode, 'دانشکده تخصصی عمران', 'Specialized Faculties')}
                   </div>
                 </button>
 
@@ -593,7 +602,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     {stats.totalSubtopics}
                   </div>
                   <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
-                    {t('سرفصل و درسنامه تخصصی', 'University Curriculum Topics')}
+                    {pickLangText(langMode, 'سرفصل و درسنامه تخصصی', 'University Curriculum Topics')}
                   </div>
                 </button>
 
@@ -606,7 +615,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     {HOME_CALCULATORS_COUNT}
                   </div>
                   <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
-                    {t(
+                    {pickLangText(
+                      langMode,
                       `حل‌گر محاسباتی SI (+${activeMathLabsCount} آزمایشگاه ریاضی و ۳بعدی)`,
                       `SI Solvers (+${activeMathLabsCount} Math & 3D Labs)`
                     )}
@@ -622,7 +632,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     {totalModulesCount}
                   </div>
                   <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
-                    {t(
+                    {pickLangText(
+                      langMode,
                       `ماژول مقاومت مصالح (${completedModulesCount} تکمیل‌شده)`,
                       `Mechanics Modules (${completedModulesCount} completed)`
                     )}
@@ -631,6 +642,108 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               </div>
             </UniversityGlassPlate>
           </div>
+        </div>
+      </section>
+
+      {/* =================================================================== */}
+      {/* 1.5. START HERE — 4 INSTANT EXPERIENCES FOR NEWCOMERS (RM-04)       */}
+      {/* =================================================================== */}
+      <section
+        id="start-here"
+        aria-labelledby="start-here-heading"
+        className="scroll-mt-24 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2
+              id="start-here-heading"
+              className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white"
+            >
+              {pickLangText(langMode, 'از اینجا شروع کنید — ۴ تجربهٔ فوری', 'Start Here — 4 Instant Experiences')}
+            </h2>
+            <BilingualSubtitle
+              langMode={langMode}
+              fa="از اینجا شروع کنید — ۴ تجربهٔ فوری"
+              en="Start Here — 4 Instant Experiences"
+              className="text-xs font-medium text-[#52697A] dark:text-[#9AB1C2]"
+            />
+            <p className="text-xs sm:text-sm text-[#556B7A] dark:text-[#9AB1C2]">
+              {pickLangText(
+                langMode,
+                'اگر اولین بار است وارد دانشگاه عمران می‌شوید، یکی از این چهار مسیر مستقیم را انتخاب کنید.',
+                'First time on campus? Pick one of four direct entry points to learn, solve, or simulate right away.'
+              )}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleOpenObservatory}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto min-h-[40px] px-2 text-xs sm:text-sm font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>{pickLangText(langMode, 'میز شبیه‌سازی زنده', 'Jump to Live Bench')}</span>
+            <ArrowDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {START_HERE_EXPERIENCES.map((item) => {
+            const title = langMode === 'en' ? item.titleEn : item.titleFa;
+            const summary = langMode === 'en' ? item.summaryEn : item.summaryFa;
+            const audience = langMode === 'en' ? item.audienceEn : item.audienceFa;
+            const stepNum = langMode === 'en' ? item.stepNumEn : item.stepNumFa;
+            const cta = langMode === 'en' ? item.ctaEn : item.ctaFa;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onMouseEnter={() => {
+                  if (item.target.kind === 'faculty') {
+                    prefetchOnce('view:faculties', preloadFacultiesPortalView);
+                    onPrefetchFaculty?.(item.target.facultyId);
+                  }
+                }}
+                onClick={() => handleOpenStartHere(item.target)}
+                className="group text-start lg-card hover:border-[#007AFF]/70 dark:hover:border-[#64B5FF]/70 rounded-[22px] p-5 flex flex-col justify-between gap-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F6F8] dark:focus-visible:ring-offset-[#0B1722] cursor-pointer"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-[11.5px] font-medium text-[#52697A] dark:text-[#98B2C5]">
+                    <span className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#7CC4FF]">
+                      {stepNum}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="truncate">{audience}</span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-[15px] sm:text-base font-bold text-[#102B42] dark:text-white group-hover:text-[#0066D6] dark:group-hover:text-[#7CC4FF] leading-snug transition-colors">
+                      {title}
+                    </h3>
+                    <BilingualSubtitle
+                      langMode={langMode}
+                      fa={item.titleFa}
+                      en={item.titleEn}
+                      className="text-[11.5px] font-medium text-[#52697A] dark:text-[#9AB1C2]"
+                    />
+                  </div>
+
+                  <p className="text-xs sm:text-[13px] text-[#455F72] dark:text-[#C4D4E0] leading-relaxed">
+                    {summary}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-[#173B59]/10 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold text-[#0066D6] dark:text-[#7CC4FF]">
+                  <span className="whitespace-nowrap">{cta}</span>
+                  {isRtl ? (
+                    <ArrowLeft className="w-4 h-4 shrink-0 ios-arrow-glide-rtl" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="w-4 h-4 shrink-0 ios-arrow-glide-ltr" aria-hidden="true" />
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -698,10 +811,17 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           />
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
-              {t('نقشه راه تحصیل در دانشگاه عمران', 'Your 4-Stage Engineering Curriculum')}
+              {pickLangText(langMode, 'نقشه راه تحصیل در دانشگاه عمران', 'Your 4-Stage Engineering Curriculum')}
             </h2>
+            <BilingualSubtitle
+              langMode={langMode}
+              fa="نقشه راه تحصیل در دانشگاه عمران"
+              en="Your 4-Stage Engineering Curriculum"
+              className="text-xs font-medium text-[#52697A] dark:text-[#9AB1C2]"
+            />
             <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
-              {t(
+              {pickLangText(
+                langMode,
                 'روی هر مرحله کلیک کنید تا دانشکده‌های متناظر آن فیلتر شوند.',
                 'Select any academic stage to filter its corresponding faculties below.'
               )}
@@ -788,10 +908,17 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
-              {t('دانشکده‌های دانشگاه عمران', `The ${stats.totalFaculties} Specialized Faculties`)}
+              {pickLangText(langMode, 'دانشکده‌های دانشگاه عمران', `The ${stats.totalFaculties} Specialized Faculties`)}
             </h2>
+            <BilingualSubtitle
+              langMode={langMode}
+              fa="دانشکده‌های دانشگاه عمران"
+              en={`The ${stats.totalFaculties} Specialized Faculties`}
+              className="text-xs font-medium text-[#52697A] dark:text-[#9AB1C2]"
+            />
             <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
-              {t(
+              {pickLangText(
+                langMode,
                 'هر دانشکده شامل درسنامه‌های جامع دانشگاهی، نمودارهای فنی و آزمایشگاه تعاملی است.',
                 'Each faculty includes comprehensive university lessons, technical diagrams, and interactive labs.'
               )}
@@ -854,11 +981,13 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     <h3 className="text-base font-bold text-[#0F273B] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#64B5FF] transition-colors duration-200 leading-snug">
                       {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </h3>
-                    {langMode === 'bi' && (
-                      <div className="text-xs text-[#556C7D] dark:text-[#94A8B6] truncate" dir="ltr">
-                        {fac.titleEn}
-                      </div>
-                    )}
+                    <BilingualSubtitle
+                      langMode={langMode}
+                      fa={fac.titleFa}
+                      en={fac.titleEn}
+                      as="div"
+                      className="text-xs text-[#556C7D] dark:text-[#94A8B6] truncate"
+                    />
                     <p className="text-[13px] sm:text-sm text-[#1F3445]/85 dark:text-[#CBD6DF] leading-[1.8] line-clamp-2 pt-0.5">
                       {langMode === 'en' ? fac.summaryEn : fac.summaryFa}
                     </p>
@@ -921,10 +1050,17 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       <section className="space-y-5">
         <div className="space-y-1">
           <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
-            {t('آزمایشگاه‌ها، استودیو سه‌بعدی و منابع مرجع', 'Engineering Studios, Solvers & Reference Vault')}
+            {pickLangText(langMode, 'آزمایشگاه‌ها، استودیو سه‌بعدی و منابع مرجع', 'Engineering Studios, Solvers & Reference Vault')}
           </h2>
+          <BilingualSubtitle
+            langMode={langMode}
+            fa="آزمایشگاه‌ها، استودیو سه‌بعدی و منابع مرجع"
+            en="Engineering Studios, Solvers & Reference Vault"
+            className="text-xs font-medium text-[#52697A] dark:text-[#9AB1C2]"
+          />
           <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
-            {t(
+            {pickLangText(
+              langMode,
               'محیط‌های محاسباتی واقعی برای تحلیل قاب، شبیه‌سازی سه‌بعدی شکست، آزمون‌ها و جداول مهندسی.',
               'Computational workbenches for frame analysis, 3D fracture simulation, graded exams, and steel tables.'
             )}

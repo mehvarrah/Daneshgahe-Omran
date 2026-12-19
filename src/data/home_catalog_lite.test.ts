@@ -99,3 +99,26 @@ test('index.html, public/llms.txt, and public/openapi.json stay aligned with can
   assert.match(openApi, new RegExp(`${HOME_TOTAL_MODULES_COUNT} interactive modules`));
   assert.match(openApi, new RegExp(`${HOME_CALCULATORS_COUNT} engineering solvers`));
 });
+
+test('START_HERE_EXPERIENCES contains 4 valid, concise, bilingual newcomer entry points', async () => {
+  const { START_HERE_EXPERIENCES } = await import('./home_start_here');
+  assert.equal(START_HERE_EXPERIENCES.length, 4);
+
+  const ids = new Set<string>();
+  for (const item of START_HERE_EXPERIENCES) {
+    assert.ok(!ids.has(item.id), `Duplicate Start Here id: ${item.id}`);
+    ids.add(item.id);
+    assert.ok(item.titleFa.length >= 10 && item.titleFa.length <= 60);
+    assert.ok(item.titleEn.length >= 10 && item.titleEn.length <= 60);
+    assert.ok(item.summaryFa.length >= 20 && item.summaryFa.length <= 140);
+    assert.ok(item.summaryEn.length >= 20 && item.summaryEn.length <= 140);
+    assert.ok(item.ctaFa.length >= 4 && item.ctaEn.length >= 4);
+
+    if (item.target.kind === 'calculator') {
+      assert.ok(VALID_CALC_IDS.has(item.target.calcId), `Invalid calculator target: ${item.target.calcId}`);
+    } else if (item.target.kind === 'faculty') {
+      assert.ok(VALID_FACULTY_IDS.has(item.target.facultyId), `Invalid faculty target: ${item.target.facultyId}`);
+    }
+  }
+});
+

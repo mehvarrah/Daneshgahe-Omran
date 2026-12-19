@@ -9,7 +9,8 @@ import {
   Search,
   Sun,
 } from 'lucide-react';
-import type { LangMode } from './ChapterSandbox';
+import type { LangMode } from '../contracts/app';
+import { LANG_MODE_META } from '../platform/bilingual';
 import type { FacultyId } from '../data/university_faculties';
 import {
   HOME_FACULTIES_LITE,
@@ -238,9 +239,21 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
               value={langMode}
               onValueChange={onLangModeChange}
               options={[
-                { value: 'fa', label: 'فارسی' },
-                { value: 'bi', label: 'دوزبانه' },
-                { value: 'en', label: 'EN' },
+                {
+                  value: 'fa',
+                  label: 'فارسی',
+                  title: isFa ? LANG_MODE_META.fa.descriptionFa : LANG_MODE_META.fa.descriptionEn,
+                },
+                {
+                  value: 'bi',
+                  label: 'دوزبانه',
+                  title: isFa ? LANG_MODE_META.bi.descriptionFa : LANG_MODE_META.bi.descriptionEn,
+                },
+                {
+                  value: 'en',
+                  label: 'EN',
+                  title: isFa ? LANG_MODE_META.en.descriptionFa : LANG_MODE_META.en.descriptionEn,
+                },
               ]}
             />
 
