@@ -70,10 +70,10 @@ export class Kit {
   gold = this.metal(0xffcc74, 0.42);
   glass = new T.MeshPhongMaterial({ color: 0xbde9f0, opacity: 0.22, transparent: true, depthWrite: false, shininess: 90 });
   water = new T.MeshPhongMaterial({ color: 0x4ab7d7, opacity: 0.42, transparent: true, depthWrite: false });
-  ink = 0x183644;
-  enamel = 0x117d79;
-  shell = 0xe7e9e3;
-  rubber = 0x263336;
+  ink = 0x173b59;
+  enamel = 0x1178e2;
+  shell = 0xe5edfa;
+  rubber = 0x252e3b;
   sand = this.grit(0xc3955e, 22);
   loam = this.grit(0x93603c, 37);
   clay = this.grit(0xbf7850, 45);
@@ -169,7 +169,7 @@ export class Kit {
     return m;
   }
   print(parent: T.Object3D, text: string, w: number, h: number, x: number, y: number, z: number,
-    bg = '#173844', fg = '#fafffa') {
+    bg = '#173b59', fg = '#f8fbff') {
     const map = this.texture(512, 128, c => {
       c.fillStyle = bg;
       c.fillRect(0, 0, 512, 128);
@@ -189,9 +189,9 @@ export class Kit {
     return (value: string) => {
       if (last === value) return;
       last = value;
-      c.fillStyle = '#10282d';
+      c.fillStyle = '#081e38';
       c.fillRect(0, 0, 512, 128);
-      c.fillStyle = '#95ffdf';
+      c.fillStyle = '#8cdaff';
       c.font = 'bold 92px monospace';
       c.textAlign = 'center';
       c.textBaseline = 'middle';

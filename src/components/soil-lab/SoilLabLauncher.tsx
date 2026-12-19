@@ -11,7 +11,7 @@ export function SoilLabLauncher({ secondary, ...props }: LabProps & { secondary?
   const fa = props.uiLang === 'fa';
   return <>
     <UniversityGlassButton size="md" material="tinted" onClick={() => setOpen(true)}
-      className="bg-[#08746c] hover:bg-[#095b57] text-white font-bold">
+      className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] font-bold">
       <Box size={17} />
       <span>{secondary
         ? (fa ? 'ورود به آزمایشگاه سه‌بعدی خاک' : 'Enter the 3D soil lab')

@@ -48,7 +48,7 @@ export function atterbergRig(k: Kit, root: T.Group): Rig {
   k.box(cutter, 0xf79528, 0.073, 0.304, 0.08, 0, 0.292, 0, 0.024);
   k.box(cutter, k.ink, 0.087, 0.027, 0.09, 0, 0.161, 0, 0.008);
   k.shadow(plate, 1.28, 1.19, 0.593, 0.27);
-  k.box(plate, 0xb9e5e3, 0.919, 0.054, 0.778, 0.565, 0.04, 0.274, 0.02);
+  k.box(plate, 0xc4e2ff, 0.919, 0.054, 0.778, 0.565, 0.04, 0.274, 0.02);
   k.box(plate, k.steel, 0.819, 0.011, 0.074, 0.564, 0.073, 0.583);
   for (let i = 0; i <= 30; i++) k.box(plate, k.ink, 0.004, 0.004, i % 5 ? 0.023 : 0.044, 0.18 + i * 0.0255, 0.08, 0.564);
   const thread = Array.from({ length: 7 }, () => k.cyl(plate, k.clay, 1, 1, 0, 0, 0));

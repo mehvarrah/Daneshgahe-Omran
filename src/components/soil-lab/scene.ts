@@ -11,7 +11,7 @@ import { atterbergRig, permeabilityRig } from './indexRigs';
 import { ovenRig } from './oven';
 
 export type View = { station: Station | null; tool: number | null };
-type Shot = { eye: T.Vector3; target: T.Vector3 };
+type Shot = { eye: T.Vector3; target: T.Vector3; fov: number };
 const fov = 40;
 
 export class Laboratory {
@@ -35,6 +35,7 @@ export class Laboratory {
   private point = new T.Vector3();
   private width = 0;
   private height = 0;
+  private fitDistance = 0;
   private software: boolean;
   onPick: (index: number) => void = () => {};
   onLoss: () => void = () => {};
@@ -88,12 +89,11 @@ export class Laboratory {
     if (w < 2 || h < 2 || (this.width === w && this.height === h)) return;
     this.width = w; this.height = h;
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
-    this.aim(false);
+    this.aim(false, !this.flight && this.fitDistance > 0);
   };
 
-  private aim(animate: boolean) {
+  private aim(animate: boolean, keepOrbit = false) {
     const { station, tool } = this.view;
     const rig = station ? this.rigs[station] : null;
     const tall = station === 'proctor' || station === 'triaxial' || station === 'permeability';
@@ -102,7 +102,7 @@ export class Laboratory {
     let angle = station ? 0.405 : 0.248;
     let yaw = station ? 0.115 : -0.045;
     let span = station ? Math.max(tall ? 2.64 : 2.28, 2.68 / this.camera.aspect)
-      : Math.max(4.55, 10.36 / this.camera.aspect);
+      : Math.max(4.55, 10.6 / this.camera.aspect);
     if (station === 'atterberg') {
       angle = 0.82;
       span = Math.max(1.82, 2.64 / this.camera.aspect);
@@ -132,9 +132,21 @@ export class Laboratory {
       if (station === 'oedometer' && tool === 3) { target.x -= 0.207; angle = 0.051; yaw = 0; span *= 0.84; }
       if (station === 'proctor' && tool === 0 || station === 'oven' && tool === 2) angle = 0.75;
     }
-    const distance = span / (2 * Math.tan(T.MathUtils.degToRad(fov / 2)));
-    const eye = new T.Vector3().setFromSphericalCoords(distance, Math.PI / 2 - angle, yaw).add(target);
-    const from = { eye: this.camera.position.clone(), target: this.controls.target.clone() };
+    // Leave room for the floating camera controls below the lowest tool markers.
+    if (station && tool === null && this.height < 460 && this.camera.aspect > 0.9) {
+      target.y -= 0.12;
+      span *= 1.1;
+    }
+    // On tall screens widen the lens instead of backing through the ceiling or the walls.
+    const distance = Math.min(span / (2 * Math.tan(T.MathUtils.degToRad(fov / 2))),
+      12, (4.5 - target.y) / Math.sin(angle));
+    const lens = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * distance)));
+    const from = { eye: this.camera.position.clone(), target: this.controls.target.clone(), fov: this.camera.fov };
+    // Expanding the workspace or reopening the panel should preserve the user's orbit and relative zoom.
+    const eye = keepOrbit
+      ? from.eye.clone().sub(from.target).multiplyScalar(distance / this.fitDistance).add(target)
+      : new T.Vector3().setFromSphericalCoords(distance, Math.PI / 2 - angle, yaw).add(target);
+    this.fitDistance = distance;
     this.controls.minDistance = station ? 0.74 : 3.75;
     this.controls.maxDistance = Math.max(distance + 0.62, station ? 4.65 : distance);
     this.controls.minAzimuthAngle = station ? -1.02 : -0.38;
@@ -147,11 +159,13 @@ export class Laboratory {
     if (animate && from.eye.distanceTo(eye) > 0.001 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.flight = {
         from,
-        to: { eye, target }, start: performance.now(), lift: Math.min(1.45, Math.abs(from.eye.x - eye.x) * 0.26),
+        to: { eye, target, fov: lens }, start: performance.now(), lift: Math.min(1.45, Math.abs(from.eye.x - eye.x) * 0.26),
       };
     } else {
       this.controls.target.copy(target);
       this.camera.position.copy(eye);
+      this.camera.fov = lens;
+      this.camera.updateProjectionMatrix();
       this.controls.update();
     }
     this.request();
@@ -237,6 +251,8 @@ export class Laboratory {
       const { from, to, start, lift } = this.flight;
       const u = ease(now - start, 0, 790);
       this.camera.position.lerpVectors(from.eye, to.eye, u);
+      this.camera.fov = T.MathUtils.lerp(from.fov, to.fov, u);
+      this.camera.updateProjectionMatrix();
       this.camera.position.z += Math.sin(Math.PI * u) * lift;
       this.controls.target.lerpVectors(from.target, to.target, u);
       this.camera.lookAt(this.controls.target);

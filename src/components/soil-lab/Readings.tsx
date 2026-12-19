@@ -47,7 +47,7 @@ function reading({ id, run: r, t }: Data, p: number): [string, string][] {
 }
 
 export function Meter({ progress, ...data }: Data & { progress: number }) {
-  return <div className="sl-meter"><Gauge size={17} aria-hidden />
+  return <div className="sl-meter uni-kpi"><Gauge size={17} aria-hidden />
     {reading(data, progress).map(([label, value]) => <div key={label}>
       <small>{label}</small><strong dir="ltr">{value}</strong>
     </div>)}
@@ -58,29 +58,29 @@ export function Chart({ caption, points, xs, ys, log, fit, mark }: Plot) {
   const scale = (n: number) => log ? Math.log10(n) : n;
   const x = (n: number) => 35 + 232 * (scale(n) - scale(xs[0])) / (scale(xs.at(-1)!) - scale(xs[0]));
   const y = (n: number) => 112 - 97 * (n - ys[0]) / (ys.at(-1)! - ys[0]);
-  return <figure className="sl-plot">
+  return <figure className="sl-plot lg-observatory-stage">
     <figcaption>{caption}</figcaption>
     <svg viewBox="0 0 292 138" direction="ltr" role="img" aria-label={caption}>
       {ys.map(n => <g key={n}>
-        <line x1="35" y1={y(n)} x2="267" y2={y(n)} stroke="#dce6e4" />
+        <line x1="35" y1={y(n)} x2="267" y2={y(n)} stroke="var(--obs-grid)" />
         <text x="29" y={y(n) + 3} textAnchor="end">{n}</text>
       </g>)}
       {xs.map(n => <g key={n}>
-        <line x1={x(n)} y1="15" x2={x(n)} y2="112" stroke="#dce6e4" />
+        <line x1={x(n)} y1="15" x2={x(n)} y2="112" stroke="var(--obs-grid)" />
         <text x={x(n)} y="129" textAnchor="middle">{n}</text>
       </g>)}
-      <polyline stroke="#04766a" strokeWidth="2" fill="none" points={(fit ?? points).map(([a, b]) => [x(a), y(b)].join(',')).join(' ')} />
+      <polyline stroke="var(--sl-blue)" strokeWidth="2" fill="none" points={(fit ?? points).map(([a, b]) => [x(a), y(b)].join(',')).join(' ')} />
       {mark && <g>
-        <path d={`M35 ${y(mark[1])} H${x(mark[0])} V112`} stroke="#b74024" strokeDasharray="3 2" fill="none" />
-        <circle cx={x(mark[0])} cy={y(mark[1])} r="3.4" fill="#b74024" />
+        <path d={`M35 ${y(mark[1])} H${x(mark[0])} V112`} stroke="var(--sl-mark)" strokeDasharray="3 2" fill="none" />
+        <circle cx={x(mark[0])} cy={y(mark[1])} r="3.4" fill="var(--sl-mark)" />
       </g>}
-      {points.map(([a, b]) => <circle key={a} cx={x(a)} cy={y(b)} r="3.7" fill="#e69929" stroke="#744709" />)}
+      {points.map(([a, b]) => <circle key={a} cx={x(a)} cy={y(b)} r="3.7" fill="var(--obs-bg)" stroke="var(--sl-blue)" strokeWidth="2" />)}
     </svg>
   </figure>;
 }
 
 function Table({ rows }: { rows: Row[] }) {
-  return <div className="sl-data"><table>
+  return <div className="sl-data uni-table-wrap"><table>
     <thead><tr>{rows[0].map((c, i) => <th scope="col" key={i}>{c}</th>)}</tr></thead>
     <tbody>{rows.slice(1).map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j}><bdi>{v}</bdi></td>)}</tr>)}</tbody>
   </table></div>;
@@ -109,7 +109,7 @@ export function Notebook({ id, run: r, lesson, t }: Data & { lesson: Lesson }) {
     rows.push(...report.rows);
     details.push(...report.details);
     ({ graph, formula, description, trace } = report);
-    if (trace) detailSelector = <label>{t('نمونه در تنش', 'Specimen at stress')} <select dir="ltr"
+    if (trace) detailSelector = <label>{t('نمونه در تنش', 'Specimen at stress')} <select className="uni-select" dir="ltr"
       value={stage ?? r.trials.at(-1)} onChange={e => setStage(+e.target.value)}>
       {r.trials.map(i => <option key={i} value={i}>{stressLevels[i]} kPa</option>)}
     </select></label>;
@@ -139,7 +139,7 @@ export function Notebook({ id, run: r, lesson, t }: Data & { lesson: Lesson }) {
     description = t('مدل تحکیم اولیهٔ یک‌بعدی ترزاقی با مسیر زهکشی ثابت. زمان در هر پله از صفر شروع می‌شود و نشست تجمعی است.', 'Terzaghi primary consolidation with constant drainage length. Time restarts at each load, settlement is cumulative.');
     if (data.length > 1) {
       const load = stage ?? data.length - 1;
-      detailSelector = <label>{t('قرائت ساعت در تنش', 'Gauge at stress')} <select dir="ltr" value={load} onChange={e => setStage(+e.target.value)}>
+      detailSelector = <label>{t('قرائت ساعت در تنش', 'Gauge at stress')} <select className="uni-select" dir="ltr" value={load} onChange={e => setStage(+e.target.value)}>
         {data.slice(1).map((a, i) => <option key={i} value={i + 1}>{a.pressure} kPa</option>)}
       </select></label>;
       details.push(['kPa', 'min', t('نشست (mm)', 'Settlement (mm)'), 'U (%)']);
@@ -165,12 +165,12 @@ export function Notebook({ id, run: r, lesson, t }: Data & { lesson: Lesson }) {
     <Meter id={id} run={r} t={t} progress={0} />
     {graph && graph.points.length > 0 && <Chart {...graph} />}
     {rows.length > 1 ? <Table rows={rows} /> : <p>{t('پس از اولین اندازه‌گیری، نتیجه اینجا ثبت می‌شود.', 'Finish a measurement to record results here.')}</p>}
-    <div className="sl-equation" dir="ltr">{formula}</div>
+    <div className="sl-equation uni-inset" dir="ltr">{formula}</div>
     <p>{description}</p>
     {detailSelector}
     {trace && <Chart {...trace} />}
     {details.length > 0 && <Table rows={details} />}
-    <button className="sl-outline" disabled={!hasData} onClick={() => save(id, [[disclaimer(t)], [lesson.title, sample], ...summary, [], ...rows, [], ...(trace ? [[stressLevels[stage ?? r.trials.at(-1)!] + ' kPa']] : []), ...details])}>
+    <button className="sl-outline lg-btn-clear" disabled={!hasData} onClick={() => save(id, [[disclaimer(t)], [lesson.title, sample], ...summary, [], ...rows, [], ...(trace ? [[stressLevels[stage ?? r.trials.at(-1)!] + ' kPa']] : []), ...details])}>
       <Download size={16} />{t('دریافت جدول CSV', 'Download CSV')}
     </button>
   </div>;
