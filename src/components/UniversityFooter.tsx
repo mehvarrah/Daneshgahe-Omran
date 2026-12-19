@@ -188,7 +188,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
               className="group inline-flex items-center gap-3 text-start cursor-pointer min-h-[38px]"
             >
               <img
-                src="/images/university_crest.webp"
+                src="/images/university_crest.webp?v=2"
                 alt=""
                 width={36}
                 height={36}

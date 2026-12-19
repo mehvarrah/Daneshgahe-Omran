@@ -47,10 +47,23 @@ test('Phase 8 Brand Assets: custom Civil Engineering University favicon and WebP
 
   assert.equal(fs.existsSync(icoPublic), true, 'public/favicon.ico must exist');
   assert.equal(fs.existsSync(crestWebp), true, 'public/images/university_crest.webp must exist');
-  assert.ok(fs.statSync(icoPublic).size > 1000, 'favicon.ico should be a valid non-empty icon');
+  const ico = fs.readFileSync(icoPublic);
+  assert.equal(ico.readUInt32LE(0), 0x00010000, 'Expected an ICO file header');
+  const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => {
+    const entry = 6 + 16 * i;
+    assert.equal(ico[entry], ico[entry + 1], 'Icon must be square');
+    assert.ok(ico.readUInt32LE(entry + 12) + ico.readUInt32LE(entry + 8) <= ico.length);
+    return ico[entry] || 256;
+  });
+  for (const size of [16, 24, 32, 48, 64]) assert.ok(sizes.includes(size));
+  const apple = fs.readFileSync(path.join(ROOT, 'public/apple-touch-icon.png'));
+  assert.equal(apple.readUInt32BE(0), 0x89504e47);
+  assert.equal(apple.readUInt32BE(16), 180);
+  assert.equal(apple.readUInt32BE(20), 180);
   assert.ok(fs.statSync(crestWebp).size > 1000, 'university_crest.webp should be a valid non-empty WebP');
-  assert.match(html, /href="\/favicon\.ico"/);
-  assert.match(html, /href="\/images\/university_crest\.webp"/);
+  assert.match(html, /href="\/favicon\.ico(?:\?v=\d+)?"/);
+  assert.match(html, /href="\/images\/university_crest\.webp(?:\?v=\d+)?"/);
+  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"/);
 });
 
 test('Phase 8 Liquid Glass System: verbatim upstream bilalgursen/liquid-glass kit & readability-first CSS classes exist cleanly', () => {

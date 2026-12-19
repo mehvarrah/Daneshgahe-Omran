@@ -267,7 +267,7 @@ export default function SoilLab({ uiLang, onOpenLesson, onClose }: LabProps & { 
       else onClose();
     }}>
     <header className="lg-header">
-      <img className="sl-crest" src="/images/university_crest.webp" alt="" width={30} height={30} />
+      <img className="sl-crest" src="/images/university_crest.webp?v=2" alt="" width={30} height={30} />
       <span className="sl-brand">{t('دانشگاه عمران', 'Civil Eng. University')}</span>
       <h1 id="sl-title">{t('آزمایشگاه مکانیک خاک', 'Soil mechanics lab')}</h1>
       {id && <UniversityGlassButton cssOnly className="sl-home" onClick={() => visit(null)}>

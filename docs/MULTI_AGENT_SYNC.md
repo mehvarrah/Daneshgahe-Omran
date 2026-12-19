@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, university crest and favicon
+- Replaced the crest with an AI-generated blue bridge and open book in `public/images/university_crest.webp` (512 px). Replaced the JPEG previously named `public/favicon.ico` with a real ICO (16/24/32/48/64 px) and added `public/apple-touch-icon.png` (180 px).
+- Updated `index.html`, `AppHeader.tsx`, `UniversityFooter.tsx` and `soil-lab/SoilLab.tsx` to refresh cached artwork using `?v=2`. The lab change only updates its logo URL. Routing, 3D behavior and the audit queue are unchanged.
+- Extended `src/platform/phase8_liquid_glass.test.ts` to check icon headers and dimensions. Lint, 398 unit tests, production build and 3,560 schema/link checks passed. Local Chromium confirmed the mobile header and HTTP 200 with correct MIME types for all three assets.
+
 ### 2026-12-19 — Lane B (Future Step 3: Audit Stage 4 — Learning UX, Bilingual Search, Unified Saved/Backup Hub & Mobile Formula/Table Readability)
 - **Completed:**
   - **Bilingual Global Search Upgrade:** Added `src/platform/search_normalize.ts` (Persian/Arabic Yeh/Kaf/Alef/He normalization, diacritic stripping, ZWNJ folding, Persian/Arabic-Indic digit conversion, multi-token matching) and upgraded `src/components/GlobalSearchModal.tsx` with ARIA dialog semantics, category filter tabs (`همه / دروس / آزمایشگاه / ماژول`), quick starter queries, clear button, and full `ArrowDown`/`ArrowUp`/`Enter`/`Escape` keyboard navigation.

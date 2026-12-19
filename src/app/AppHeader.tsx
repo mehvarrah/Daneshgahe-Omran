@@ -93,7 +93,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
         >
           <img
-            src="/images/university_crest.webp"
+            src="/images/university_crest.webp?v=2"
             alt=""
             width={30}
             height={30}
