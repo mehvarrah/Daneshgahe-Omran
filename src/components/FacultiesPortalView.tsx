@@ -1,5 +1,5 @@
 import { SoilLabLauncher } from './soil-lab/SoilLabLauncher';
-import React, { Suspense, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Compass,
   Cpu,
   ExternalLink,
   GraduationCap,
@@ -19,7 +18,6 @@ import {
   Link2,
   Menu,
   Play,
-  Search,
   Sparkles,
   TableProperties,
 } from 'lucide-react';
@@ -66,14 +64,10 @@ const EnglishCoreHub = lazyWithRetry(() =>
 import { FacultySidebarNav } from './FacultySidebarNav';
 import { UniversityGlassButton, UniversityGlassTabs } from './university-glass';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
-import {
-  FacultyCardHoverChrome,
-  FacultyEmblemBadge,
-  handleIosCardPointerMove,
-} from './FacultyEmblem';
+import { FacultyEmblemBadge } from './FacultyEmblem';
+import { FacultyDirectory } from './FacultyDirectory';
 import {
   getBalancedMd2Lg3Span,
-  getBalancedMd2Xl3Span,
   getBalancedSm2Lg3Span,
 } from './UniversityUiPrimitives';
 import {
@@ -98,7 +92,6 @@ import {
   getFacultyStats,
   type FacultyAssetLink,
   type FacultyAssetTarget,
-  type FacultyReadiness,
 } from '../data/university_faculties';
 import {
   FACULTY_CURRICULUM_GRAPH,
@@ -273,9 +266,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
-  const [query, setQuery] = useState<string>('');
-  const deferredQuery = useDeferredValue(query);
-  const [readinessFilter, setReadinessFilter] = useState<'all' | FacultyReadiness>('all');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileOutlineOpen, setMobileOutlineOpen] = useState<boolean>(false);
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => readCompletedLessonIds());
@@ -356,25 +346,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   };
 
   const stats = useMemo(() => getFacultyStats(), []);
-
-  const filteredFaculties = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
-    return UNIVERSITY_FACULTIES.filter((fac) => {
-      if (readinessFilter !== 'all' && fac.readiness !== readinessFilter) return false;
-      if (!q) return true;
-      if (
-        fac.titleFa.toLowerCase().includes(q) ||
-        fac.titleEn.toLowerCase().includes(q) ||
-        fac.code.toLowerCase().includes(q) ||
-        fac.summaryFa.toLowerCase().includes(q)
-      ) {
-        return true;
-      }
-      return fac.subtopics.some(
-        (st) => st.titleFa.toLowerCase().includes(q) || st.titleEn.toLowerCase().includes(q)
-      );
-    });
-  }, [deferredQuery, readinessFilter]);
 
   const activeFaculty = useMemo(
     () => (selectedFacultyId ? getFacultyById(selectedFacultyId) : null),
@@ -1675,229 +1646,15 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
     );
   }
 
-  // =========================================================================
-  // OVERVIEW PORTAL VIEW FOR ALL 11 FACULTIES (#faculties)
-  // =========================================================================
   return (
-    <div className="space-y-6">
-      {/* Liquid Glass University Faculties Header */}
-      <section className="lg-card rounded-[28px] p-5 sm:p-6 lg:p-7 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <h1 className="uni-h1">
-              {t(`${stats.totalFaculties} دانشکده تخصصی دانشگاه عمران`, `${stats.totalFaculties} Civil Engineering Faculties`)}
-            </h1>
-            <p className="uni-lead">
-              {t(
-                `تمامی درسنامه‌های جامع دانشگاهی، ۱۶۴ ماژول تعاملی و آزمایشگاه‌های محاسباتی در ${stats.totalFaculties} دانشکده منظم سازمان‌دهی شده‌اند.`,
-                `All comprehensive university lessons, 164 interactive modules, and engineering solvers organized across ${stats.totalFaculties} faculties.`
-              )}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#647783] dark:text-[#94A8B6] font-mono-tabular shrink-0">
-            <span><strong className="text-[#173B59] dark:text-white">{stats.totalFaculties}</strong> {uiLang === 'fa' ? 'دانشکده' : 'Faculties'}</span>
-            <span><strong className="text-[#173B59] dark:text-white">{stats.totalSubtopics}</strong> {uiLang === 'fa' ? 'سرفصل' : 'Topics'}</span>
-            <span><strong className="text-[#007AFF]">164</strong> {uiLang === 'fa' ? 'ماژول' : 'Modules'}</span>
-          </div>
-        </div>
-
-        {/* Resume Last Studied Lesson Strip */}
-        {lastStudied && (() => {
-          const rFac = getFacultyById(lastStudied.facultyId);
-          if (!rFac) return null;
-          const rLesson = allCachedLessons[lastStudied.lessonId];
-          const rSub = rFac.subtopics.find(
-            (s) => s.lessonId === lastStudied.lessonId || s.id === lastStudied.lessonId
-          );
-          const resumeTitleFa = rLesson?.titleFa || rSub?.titleFa || rFac.titleFa;
-          const resumeTitleEn = rLesson?.titleEn || rSub?.titleEn || rFac.titleEn;
-          const resumeTargetId = rLesson?.subtopicId || rSub?.lessonId || lastStudied.lessonId;
-          return (
-            <div className="lg-surface rounded-[20px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5 min-w-0">
-                <div className="text-xs font-semibold text-[#173B59] dark:text-[#64B5FF]">
-                  {t('ادامه آخرین مطالعه', 'Continue Reading')} · <span className="font-mono-tabular">{rFac.code}</span>
-                </div>
-                <div className="text-sm font-bold text-[#1A242D] dark:text-white truncate">
-                  {langMode === 'en' ? resumeTitleEn : resumeTitleFa}
-                </div>
-              </div>
-              <UniversityGlassButton
-                material="tinted"
-                size="md"
-                icon={<Play className="w-3.5 h-3.5" />}
-                iconPosition="start"
-                onClick={() => onSelectFaculty(rFac.id, resumeTargetId)}
-                className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shrink-0"
-              >
-                {uiLang === 'fa' ? 'ادامه درس' : 'Resume'}
-              </UniversityGlassButton>
-            </div>
-          );
-        })()}
-
-        {/* Search & Official Liquid Glass Filter Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-4 border-t border-[#647783]/15 dark:border-[#243B4E]">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                uiLang === 'fa'
-                  ? 'جستجو در دانشکده‌ها و دروس (بتن، خاک، پل...)'
-                  : 'Search faculties or topics (concrete, soil, bridge...)'
-              }
-              className="uni-input !ps-10 !pe-3.5 !rounded-full"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 max-w-full">
-            <div className="overflow-x-auto no-scrollbar max-w-full">
-              <UniversityGlassTabs<'all' | FacultyReadiness>
-                aria-label={uiLang === 'fa' ? 'فیلتر وضعیت دانشکده‌ها' : 'Filter faculty status'}
-                size="md"
-                value={readinessFilter}
-                onValueChange={setReadinessFilter}
-                options={[
-                  { value: 'all', label: uiLang === 'fa' ? `همه (${stats.totalFaculties})` : `All (${stats.totalFaculties})` },
-                  { value: 'active', label: uiLang === 'fa' ? 'هسته فعال' : 'Core Active' },
-                  { value: 'partial', label: uiLang === 'fa' ? 'ابزار مشترک' : 'Shared Tools' },
-                  { value: 'roadmap', label: uiLang === 'fa' ? 'فازهای بعدی' : 'Upcoming' },
-                ]}
-              />
-            </div>
-
-            <UniversityGlassButton
-              material="clear"
-              size="md"
-              icon={<Compass className="w-4 h-4 text-[#173B59] dark:text-[#7CC4FF]" />}
-              iconPosition="start"
-              onClick={onOpenAllChapters}
-              className="text-[#0F273B] dark:text-[#E6EDF3]"
-            >
-              {uiLang === 'fa' ? '۱۶ فصل مقاومت' : '16 Chapters'}
-            </UniversityGlassButton>
-          </div>
-        </div>
-      </section>
-
-      {/* Architectural Liquid Glass 13-Faculty Entry Grid */}
-      {filteredFaculties.length === 0 ? (
-        <div className="lg-card rounded-[26px] p-10 text-center text-sm text-[#647783] dark:text-[#94A8B6]">
-          {uiLang === 'fa' ? 'دانشکده یا سرفصلی مطابق جستجو یافت نشد.' : 'No matching faculty or subtopic found.'}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 sm:gap-5">
-          {filteredFaculties.map((fac, idx) => {
-            const connectedCount = fac.subtopics.filter((s) => s.status !== 'upcoming').length;
-            const totalLessons = fac.subtopics.length;
-            const coveragePct = totalLessons > 0 ? Math.round((connectedCount / totalLessons) * 100) : 0;
-            const enterDelayMs = Math.min(idx * 24, 192);
-
-            return (
-              <button
- key={`${readinessFilter}-${fac.id}`}
- type="button"
- onClick={() => onSelectFaculty(fac.id)}
- onPointerMove={handleIosCardPointerMove}
- style={{ '--ios-enter-delay': `${enterDelayMs}ms` } as React.CSSProperties}
- className={`${getBalancedMd2Xl3Span(idx, filteredFaculties.length)} lg-faculty-card ios-card-enter group text-start rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer`}
- >
-                <FacultyCardHoverChrome isRtl={isRtl} />
-
-                <div className="relative z-10 space-y-3.5">
-                  {/* Top Row: Bespoke Emblem Medallion + Code & Lesson Coverage */}
-                  <div className="flex items-start gap-3">
-                    <FacultyEmblemBadge facultyId={fac.id} size="md" />
-                    <div className="min-w-0 flex-1 space-y-0.5 pt-0.5">
-                      <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular">
-                        <span className="font-bold text-[#173B59] dark:text-[#64B5FF]">
-                          {String(fac.num).padStart(2, '0')} · {fac.code}
-                        </span>
-                        <span className="text-[#566C7B] dark:text-[#94A8B6]">
-                          {connectedCount}/{totalLessons} {uiLang === 'fa' ? 'درس' : 'lessons'}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-[#566C7B] dark:text-[#94A8B6] truncate">
-                        {fac.readiness === 'active'
-                          ? uiLang === 'fa' ? 'هسته فعال دانشگاهی' : 'Core Active Faculty'
-                          : fac.readiness === 'partial'
-                          ? uiLang === 'fa' ? 'درسنامه و ابزار فعال' : 'Active Lessons & Tools'
-                          : uiLang === 'fa' ? `برنامه فاز ${fac.targetPhase}` : `Phase ${fac.targetPhase} Track`}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Title, Subtitle & Description */}
-                  <div className="space-y-1">
-                    <h2 className="text-base font-bold text-[#0F273B] dark:text-white group-hover:text-[#173B59] dark:group-hover:text-[#7CC4FF] transition-colors duration-200 leading-snug">
-                      {langMode === 'en' ? fac.titleEn : fac.titleFa}
-                    </h2>
-                    {langMode === 'bi' && (
-                      <div className="text-xs font-medium text-[#566C7B] dark:text-[#94A8B6] truncate" dir="ltr">
-                        {fac.titleEn}
-                      </div>
-                    )}
-                    <p className="text-[13px] sm:text-sm text-[#1A242D]/85 dark:text-[#D5E1EC] leading-[1.8] line-clamp-2 pt-0.5">
-                      {langMode === 'en' ? fac.summaryEn : fac.summaryFa}
-                    </p>
-                  </div>
-
-                  <p className="text-xs text-[#566C7B] dark:text-[#94A8B6] leading-relaxed line-clamp-1">
-                    {fac.subtopics
-                      .slice(0, 3)
-                      .map((st) => (langMode === 'en' ? st.titleEn : st.titleFa))
-                      .join(' · ')}
-                  </p>
-                </div>
-
-                {/* Bottom Action & Coverage Bar */}
-                <div className="relative z-10 space-y-3 pt-2 border-t border-[#0F273B]/8 dark:border-white/10">
-                  <svg
-                    viewBox="0 0 100 2.5"
-                    preserveAspectRatio="none"
-                    className="w-full h-[2.5px] rounded-full overflow-hidden block"
-                    aria-hidden="true"
-                  >
-                    <rect
-                      x="0"
-                      y="0"
-                      width="100"
-                      height="2.5"
-                      className="fill-[#0F273B]/10 dark:fill-white/12"
-                    />
-                    <rect
-                      x={isRtl ? 100 - Math.max(coveragePct, 12) : 0}
-                      y="0"
-                      width={Math.max(coveragePct, 12)}
-                      height="2.5"
-                      className="fill-[#007AFF] dark:fill-[#64B5FF] opacity-80 group-hover:opacity-100 transition-opacity duration-300"
-                    />
-                  </svg>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs text-[#566C7B] dark:text-[#94A8B6] font-mono-tabular">
-                      {fac.canonicalAssets.length} {uiLang === 'fa' ? 'آزمایشگاه و منبع' : 'labs & assets'}
-                    </span>
-                    <span className="lg-btn-tinted min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-[#007AFF] group-hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:group-hover:bg-[#3291FF] dark:text-white transition-colors duration-250 whitespace-nowrap">
-                      <span>{uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}</span>
-                      {isRtl ? (
-                        <ArrowLeft className="w-3.5 h-3.5 text-current ios-arrow-glide-rtl" />
-                      ) : (
-                        <ArrowRight className="w-3.5 h-3.5 text-current ios-arrow-glide-ltr" />
-                      )}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <FacultyDirectory
+      langMode={langMode}
+      completedLessonIds={completedLessonIds}
+      lastStudied={lastStudied}
+      onSelectFaculty={onSelectFaculty}
+      onOpenAllChapters={onOpenAllChapters}
+      onOpenCivilIntro={onOpenCivilIntro}
+    />
   );
 });
 FacultiesPortalView.displayName = 'FacultiesPortalView';

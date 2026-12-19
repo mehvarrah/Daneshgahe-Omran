@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — University UI/UX phase 3 (faculty directory)
+- Extracted the directory branch of `FacultiesPortalView.tsx` into `FacultyDirectory.tsx`. Replaced readiness filters with four subject groups. Cards introduce a practical question and show the suggested term from the curriculum graph. Kept the Start from Zero, mechanics chapters, last lesson and faculty overview links.
+- `src/lib/faculty_directory.ts` matches bilingual topics and codes, collapses lesson aliases for progress, and suggests a matching lesson or the first unfinished lesson. English keeps its dedicated studio. No changes to routes, persistence, faculty hubs or lab code.
+- Checked all 12 lesson catalogs against the registered lesson IDs. Lint, 404 unit tests including three new directory tests, and build passed. Existing Chopra URL and large chunk warnings remain. Local Chromium covered fa/bi/en, light and dark, 320–1330 px, filter counts, empty search recovery, first lesson, consolidation, next lesson and resume. The platform audit queue is unchanged.
+
 ### 2026-12-19 — Codex, Lane B — University UI/UX phase 2 (global search)
 - Reworked `GlobalSearchModal.tsx` as a keyboard-accessible glass dialog with six searchable suggestions, four responsive filters, bilingual labels, recoverable empty states and more results in batches of 12. Enter acts on the focused control, and closing restores focus. No changes to routes, saved data or 3D labs.
 - Added `src/lib/university_search.ts` with precomputed bilingual matches and exact module lookups. Shared the existing chapter labels through `src/lib/chapter_display.ts` with an app re-export. Reused the matching rules in `src/platform/search_normalize.ts`. Added three regression tests in `src/lib/university_search.test.ts`.
