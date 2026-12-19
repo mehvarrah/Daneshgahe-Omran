@@ -1,6 +1,9 @@
 import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowUp,
+  ZoomIn,
+  ZoomOut,
   Award,
   BookOpen,
   Bookmark,
@@ -43,6 +46,8 @@ import {
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
+import { LessonNavigation } from './LessonNavigation';
+import { LessonEquation } from './LessonEquation';
 import { ViewportSection } from './ViewportSection';
 import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
 import { FAC01_BIBLIOGRAPHY } from '../data/faculties/fac01/fac01_core_curriculum';
@@ -352,6 +357,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const [revealedExercises, setRevealedExercises] = useState<Record<string, boolean>>({});
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
+  const [enlarged, setEnlarged] = useState(false);
   const [noteOpen, setNoteOpen] = useState<boolean>(false);
   const [noteDraft, setNoteDraft] = useState<string>('');
   const [noteSavedToast, setNoteSavedToast] = useState<boolean>(false);
@@ -433,6 +439,47 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     }
   };
 
+  const standardSections = lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04';
+  const jumpTarget = 'scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff]';
+  const navigation = { fa: isRtl, prevNode, nextNode, onNavigateNode, onBackToFaculty };
+  const jumps = [
+    { id: 'lesson-formulas', icon: Sigma, label: isRtl ? 'فرمول‌ها' : 'Formulas' },
+    { id: 'lesson-example', icon: ListChecks, label: isRtl ? 'مثال حل‌شده' : 'Example' },
+    { id: 'lesson-exercises', icon: HelpCircle, label: isRtl ? 'تمرین‌ها' : 'Practice' },
+  ];
+
+  const stopJump = React.useRef<(() => void) | null>(null);
+  useEffect(() => () => stopJump.current?.(), [lesson.subtopicId]);
+
+  function jumpTo(id: string) {
+    stopJump.current?.();
+    const section = document.getElementById(id);
+    if (!section) return;
+    section.focus({ preventScroll: true });
+    // Avoid mounting all intervening lazy labs during a long animated scroll.
+    const align = () => section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    align();
+    if (id === 'lesson-top' || !section.parentElement || typeof ResizeObserver === 'undefined') return;
+
+    // Lazy sections above the target may grow. Keep it in view until the reader takes over.
+    const controller = new AbortController();
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
+    const observer = new ResizeObserver(() => {
+      if (Math.abs(section.getBoundingClientRect().top - margin) > 1) align();
+    });
+    observer.observe(section.parentElement);
+    const release = () => {
+      observer.disconnect();
+      controller.abort();
+      stopJump.current = null;
+    };
+    stopJump.current = release;
+    section.addEventListener('blur', release, { signal: controller.signal });
+    for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+      window.addEventListener(event, release, { signal: controller.signal, passive: true });
+    }
+  }
+
   const ext = lesson.academicExt;
   const allBibliographies = [
     ...FAC01_BIBLIOGRAPHY,
@@ -459,188 +506,61 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
   return (
     <div className="space-y-5">
-      {/* Unified Breadcrumb + Lesson Quick Controls */}
-      <div
-        data-reader-chrome="hide"
-        className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl px-4 py-3 space-y-2.5 shadow-xs"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <button
- type="button"
- onClick={onBackToFaculty}
- className="font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer truncate max-w-[260px]"
- >
-              {langMode === 'en'
-                ? facultyTitleEn || 'Faculty Syllabus'
-                : facultyTitleFa || 'سرفصل‌های دانشکده'}
+      <section id="lesson-top" tabIndex={-1} data-reader-chrome="hide"
+        aria-label={isRtl ? 'ابزار و ناوبری درس' : 'Lesson tools and navigation'}
+        className={`lg-card ${jumpTarget} rounded-[24px] p-3 sm:p-4 space-y-3 text-[#102b42] dark:text-[#eff7ff]`}>
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" onClick={onBackToFaculty}
+            className="flex items-center gap-1 min-w-0 text-start text-sm font-bold min-h-10 cursor-pointer hover:underline text-[#0056b8] dark:text-[#8dcaff]">
+            {isRtl ? <ChevronRight className="size-4 shrink-0" /> : <ChevronLeft className="size-4 shrink-0" />}
+            <span>{isRtl ? facultyTitleFa || 'سرفصل‌های دانشکده' : facultyTitleEn || 'Faculty syllabus'}</span>
+          </button>
+          <div className="flex gap-2 items-center shrink-0">
+            {onOpenMobileOutline && (
+              <button type="button" onClick={onOpenMobileOutline}
+                aria-label={isRtl ? 'فهرست دروس' : 'Lesson outline'}
+                className="lg:hidden lg-btn-clear rounded-full inline-flex items-center gap-1.5 min-h-10 px-3 text-xs font-bold cursor-pointer">
+                <Menu size={16} aria-hidden="true" />
+                <span className="hidden min-[370px]:inline">{isRtl ? 'فهرست' : 'Outline'}</span>
+              </button>
+            )}
+            <ReaderModeToggleButton compact className="min-h-10!" doc={{
+              id: `lesson:${lesson.subtopicId}`,
+              titleFa: lesson.titleFa, titleEn: lesson.titleEn,
+              subtitleFa: facultyTitleFa, subtitleEn: facultyTitleEn, langMode,
+            }} />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1 sm:gap-2 items-center justify-between pt-3 border-t uni-divider">
+          <div className="flex items-center min-[370px]:gap-0.5 sm:gap-1.5 text-xs font-semibold">
+            <button type="button" onClick={handleToggleCompleted} aria-pressed={isCompleted}
+              className="flex gap-1 items-center px-1 min-[370px]:px-2 sm:px-3 min-h-11 rounded-full bg-[#007aff]/10 text-[#0056b8] dark:text-[#8dcaff] aria-pressed:bg-emerald-700 aria-pressed:text-white dark:aria-pressed:text-white cursor-pointer">
+              <CheckCircle2 size={16} aria-hidden="true" />
+              {isCompleted ? (isRtl ? 'تکمیل شد' : 'Done') : (isRtl ? 'تکمیل درس' : 'Complete')}
             </button>
-            <span aria-hidden="true">/</span>
-            <span className="font-mono-tabular font-semibold text-[#173B59] dark:text-slate-200">
-              {lesson.code}
-            </span>
-            {curriculumPositionLabel && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular text-[11px] text-[#647783] dark:text-[#94A8B6]">
-                  {curriculumPositionLabel}
-                </span>
-              </>
-            )}
+            <button type="button" onClick={handleToggleBookmark} aria-pressed={isBookmarked}
+              aria-label={isRtl ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
+              className="min-h-11 min-w-11 rounded-full flex items-center justify-center gap-1.5 sm:px-3 hover:bg-[#007aff]/8 aria-pressed:bg-[#007aff]/12 aria-pressed:text-[#0056b8] dark:aria-pressed:text-[#8dcaff] cursor-pointer">
+              <Bookmark size={17} fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+              <span className="hidden sm:inline">{isRtl ? 'نشانک' : 'Bookmark'}</span>
+            </button>
+            <button type="button" onClick={() => setNoteOpen(prev => !prev)}
+              aria-label={isRtl ? 'یادداشت شخصی' : 'Personal note'} aria-expanded={noteOpen}
+              aria-controls={noteOpen ? 'lesson-note' : undefined}
+              className="relative min-h-11 min-w-11 rounded-full flex items-center justify-center gap-1.5 sm:px-3 hover:bg-[#007aff]/8 aria-expanded:bg-[#007aff]/12 cursor-pointer">
+              <FileText size={17} aria-hidden="true" />
+              <span className="hidden sm:inline">{isRtl ? 'یادداشت' : 'Note'}</span>
+              {noteDraft.trim() && <span className="absolute top-2 end-2 size-1.5 rounded-full bg-[#007aff]" />}
+            </button>
           </div>
-
-          {onOpenMobileOutline && (
-            <UniversityGlassButton
- size="sm"
- material="clear"
- cssOnly
- tint={0.35}
- onClick={onOpenMobileOutline}
- className="lg:hidden"
- >
-              <Menu className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF]" />
-              <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
-            </UniversityGlassButton>
-          )}
+          <LessonNavigation {...navigation} compact />
         </div>
+      </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#647783]/15 dark:border-[#243B4E]">
-          <div className="flex flex-wrap items-center gap-2">
-            <UniversityGlassButton
- size="sm"
- material="clear"
- cssOnly
- tint={0.35}
- onClick={onBackToFaculty}
- >
-              {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-              <span>{uiLang === 'fa' ? 'دانشکده' : 'Faculty'}</span>
-            </UniversityGlassButton>
-
-            <UniversityGlassButton
- size="sm"
- material={isCompleted ? 'tinted' : 'clear'}
- cssOnly
- tint={isCompleted ? undefined : 0.35}
- onClick={handleToggleCompleted}
- className={isCompleted ? 'bg-emerald-600 text-white' : ''}
- >
-              <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
-              <span>
-                {isCompleted
-                  ? uiLang === 'fa' ? 'تکمیل شد' : 'Done'
-                  : uiLang === 'fa' ? 'تکمیل درس' : 'Complete'}
-              </span>
-            </UniversityGlassButton>
-
-            <UniversityGlassButton
- size="sm"
- material={isBookmarked ? 'tinted' : 'clear'}
- cssOnly
- tint={isBookmarked ? undefined : 0.35}
- onClick={handleToggleBookmark}
- aria-label={uiLang === 'fa' ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
- className={isBookmarked ? 'bg-[#0EA5E9] hover:bg-[#0284C7] text-white font-bold' : ''}
- >
-              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'text-white' : 'text-[#173B59] dark:text-[#64B5FF]'}`} />
-              <span className="hidden sm:inline">
-                {isBookmarked
-                  ? uiLang === 'fa' ? 'نشان‌شده' : 'Saved'
-                  : uiLang === 'fa' ? 'نشانک' : 'Save'}
-              </span>
-            </UniversityGlassButton>
-
-            <UniversityGlassButton
- size="sm"
- material={noteOpen || noteDraft.trim().length > 0 ? 'tinted' : 'clear'}
- cssOnly
- tint={noteOpen || noteDraft.trim().length > 0 ? undefined : 0.35}
- onClick={() => setNoteOpen((prev) => !prev)}
- aria-label={uiLang === 'fa' ? 'یادداشت شخصی' : 'Personal note'}
- className={
- noteOpen || noteDraft.trim().length > 0
- ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0EA5E9] dark:text-[#04182B]'
- : ''
- }
- >
-              <FileText className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{uiLang === 'fa' ? 'یادداشت' : 'Note'}</span>
-            </UniversityGlassButton>
-
-            <ReaderModeToggleButton
-              doc={{
-                id: `lesson:${lesson.subtopicId}`,
-                titleFa: lesson.titleFa,
-                titleEn: lesson.titleEn,
-                subtitleFa: facultyTitleFa,
-                subtitleEn: facultyTitleEn,
-                langMode,
-              }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {lesson.recommendedCalcId && onOpenCalculator && (
-              <UniversityGlassButton
- size="sm"
- material="tinted"
- cssOnly
- onClick={() =>
- onOpenCalculator(
- lesson.recommendedCalcId!,
- lesson.recommendedStaticsMode,
- lesson.recommendedStructuralMode,
- lesson.recommendedGeotechMode,
- lesson.recommendedHighwayMode,
- lesson.recommendedConcreteMode,
- lesson.recommendedSteelMode,
- lesson.recommendedSeismicMode,
- lesson.recommendedWaterMode,
- lesson.recommendedSurveyingMode,
- lesson.recommendedConstructionMode,
- lesson.recommendedSpecialMode
- )
- }
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0EA5E9] dark:hover:bg-[#38BDF8] dark:text-[#04182B] font-bold"
- >
-                <Calculator className="w-3.5 h-3.5 shrink-0" />
-                <span>{uiLang === 'fa' ? 'آزمایشگاه مرتبط' : 'Related Lab'}</span>
-              </UniversityGlassButton>
-            )}
-
-            {onNavigateNode && (prevNode || nextNode) && (
-              <div className="flex items-center gap-2">
-                <UniversityGlassButton
- size="sm"
- material="clear"
- cssOnly
- tint={0.35}
- disabled={!prevNode}
- onClick={() => prevNode && onNavigateNode(prevNode)}
- >
-                  {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-                  <span>{uiLang === 'fa' ? 'قبلی' : 'Prev'}</span>
-                </UniversityGlassButton>
-                <UniversityGlassButton
- size="sm"
- material="tinted"
- cssOnly
- disabled={!nextNode}
- onClick={() => nextNode && onNavigateNode(nextNode)}
- className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF]"
- >
-                  <span>{uiLang === 'fa' ? 'بعدی' : 'Next'}</span>
-                  {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-white" /> : <ChevronRight className="w-3.5 h-3.5 text-white" />}
-                </UniversityGlassButton>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Personal Lesson Note Drawer (All 11 Faculties) */}
+      {/* Personal lesson note */}
       {noteOpen && (
-        <section className="bg-white dark:bg-[#122333] border border-[#173B59]/30 dark:border-[#243B4E] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+        <section id="lesson-note" className="bg-white dark:bg-[#122333] border border-[#173B59]/30 dark:border-[#243B4E] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#173B59] dark:text-slate-100 flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-[#007AFF]" />
@@ -654,6 +574,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
           <textarea
             rows={3}
+            aria-label={isRtl ? 'متن یادداشت شخصی' : 'Personal note text'}
             value={noteDraft}
             onChange={(e) => setNoteDraft(e.target.value)}
             placeholder={
@@ -683,7 +604,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               {lesson.code}
             </span>
             <span aria-hidden="true" className="opacity-50">·</span>
-            <span>{t('درسنامه دانشگاهی', 'University Lesson')}</span>
+            <span>{curriculumPositionLabel ?? t('درسنامه دانشگاهی', 'University Lesson')}</span>
             {ext && (
               <>
                 <span aria-hidden="true" className="opacity-50">·</span>
@@ -714,6 +635,30 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <div className="text-sm font-medium text-[#647783] dark:text-[#94A8B6]" dir="ltr">
               <RichMathText text={lesson.titleEn} />
             </div>
+          )}
+          {(standardSections || (lesson.recommendedCalcId && onOpenCalculator)) && (
+            <nav aria-label={isRtl ? 'دسترسی سریع در این درس' : 'Lesson shortcuts'}
+              data-reader-chrome="hide" className="flex items-stretch gap-1.5 pt-1">
+              {standardSections && jumps.map(({ id, icon: Icon, label }) => (
+                <button key={id} type="button" aria-controls={id} onClick={() => jumpTo(id)}
+                  className="flex-1 lg-btn-clear min-w-0 min-h-11 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-semibold">
+                  <Icon size={17} className="text-[#0065cf] dark:text-[#8dcaff]" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+              {lesson.recommendedCalcId && onOpenCalculator && (
+                <button type="button" onClick={() => onOpenCalculator(
+                  lesson.recommendedCalcId!, lesson.recommendedStaticsMode, lesson.recommendedStructuralMode,
+                  lesson.recommendedGeotechMode, lesson.recommendedHighwayMode, lesson.recommendedConcreteMode,
+                  lesson.recommendedSteelMode, lesson.recommendedSeismicMode, lesson.recommendedWaterMode,
+                  lesson.recommendedSurveyingMode, lesson.recommendedConstructionMode, lesson.recommendedSpecialMode
+                )}
+                  className="flex-1 min-w-0 min-h-11 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-bold bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff]">
+                  <Calculator size={17} aria-hidden="true" />
+                  {isRtl ? 'آزمایشگاه' : 'Lab'}
+                </button>
+              )}
+            </nav>
           )}
           {ext && (
             <p className="uni-muted pt-1">
@@ -917,7 +862,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
 
       {/* Legacy lesson sections 0, 4–14 are superseded on f7_ch03 & f7_ch04 by their dedicated TextbookStudios */}
-      {lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (
+      {standardSections && (
         <>
       {/* قبل از شروع این فصل چه چیزهایی باید بدانم؟ (تشخیص و آموزش جبرانی بدون سرزنش) */}
       {ext?.beforeYouStartPrereqs && ext.beforeYouStartPrereqs.length > 0 && (
@@ -1196,28 +1141,41 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
 
       {/* 7. فرمول‌ها و تعریف نمادها + 8. واحدهای اندازه‌گیری */}
-      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
+      <section id="lesson-formulas" tabIndex={-1} className={`${jumpTarget} lg-card rounded-[24px] p-3 sm:p-5 space-y-5`}>
         <div className="space-y-3">
-          <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-            <Sigma className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-            <span>{t('۷. فرمول‌ها و تعریف نمادها', '7. Governing Formulas & Symbol Definitions')}</span>
-          </h2>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+              <Sigma className="size-5 shrink-0 text-[#0065cf] dark:text-[#8dcaff]" />
+              <span>{t('۷. فرمول‌ها و تعریف نمادها', '7. Formulas & symbols')}</span>
+            </h2>
+            {lesson.formulas.length > 0 && (
+              <button type="button" aria-pressed={enlarged} onClick={() => setEnlarged(v => !v)}
+                aria-label={isRtl ? 'بزرگ‌نمایی فرمول‌ها' : 'Enlarge equations'}
+                className="lg-btn-clear min-h-10 min-w-10 px-2.5 rounded-full flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer aria-pressed:ring-2 aria-pressed:ring-[#007aff]">
+                {enlarged ? <ZoomOut size={18} /> : <ZoomIn size={18} />}
+                <span className="hidden sm:inline">{enlarged ? (isRtl ? 'اندازهٔ اصلی' : 'Reset size') : (isRtl ? 'بزرگ‌نمایی' : 'Enlarge')}</span>
+              </button>
+            )}
+          </div>
+          {lesson.formulas.length > 0 && (
+            <p className="text-sm leading-6 text-[#476177] dark:text-[#b4ccdf]">
+              {isRtl ? 'برای بررسی نمادها، روی فرمول بزن.' : 'Select a formula to explore its symbols.'}
+            </p>
+          )}
+          <div className={`grid grid-cols-1 gap-3 ${enlarged ? '' : 'lg:grid-cols-2'}`}>
             {lesson.formulas.map((f, i) => {
               const deep = ext?.formulaDetails?.find((fd) => fd.formulaIndex === i);
               return (
-                <div key={i} className={`rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-2.5 ${getBalancedLgTwoColSpan(i, lesson.formulas.length)}`}>
-                  <div className="text-xs font-bold text-[#173B59] dark:text-white">
+                <div key={i} className={`min-w-0 rounded-2xl border border-[#173b59]/10 dark:border-white/10 bg-[#007aff]/[0.045] dark:bg-[#3291ff]/8 p-3 sm:p-4 space-y-3 ${enlarged ? '' : getBalancedLgTwoColSpan(i, lesson.formulas.length)}`}>
+                  <div className="text-sm leading-6 font-bold text-[#173B59] dark:text-white">
                     <RichMathText text={langMode === 'en' ? f.nameEn : f.nameFa} />
                   </div>
-                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300">
-                    <TextbookMath expr={f.latex} displayMode size="sm" defer />
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                  <LessonEquation expr={f.latex} fa={isRtl} enlarged={enlarged} />
+                  <p className="text-sm leading-7 text-[#39536a] dark:text-[#c0d3e2] [overflow-wrap:anywhere]">
                     <RichMathText text={langMode === 'en' ? f.symbolsEn : f.symbolsFa} />
                   </p>
                   {deep && (
-                    <div className="pt-2 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="pt-2 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-1.5 text-xs leading-6 text-slate-600 dark:text-slate-300">
                       <div>
                         <strong className="text-teal-800 dark:text-teal-300">
                           {uiLang === 'fa' ? 'منطق و استخراج: ' : 'Derivation: '}
@@ -1279,9 +1237,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       </section>
 
       {/* 9. مثال حل‌شده مرحله‌به‌مرحله + 10. شکل و نمودار آموزشی */}
-      <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9`} minHeight={360}>
-      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-7 space-y-3">
+      <ViewportSection id="lesson-example" className={jumpTarget} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9`} minHeight={360}>
+      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-7 min-w-0 space-y-3">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>{t('۹. مثال حل‌شده مرحله‌به‌مرحله', '9. Step-by-Step Worked Example')}</span>
@@ -1295,14 +1253,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           <div className="space-y-2.5">
             {lesson.workedExample.steps.map((st, idx) => (
               <div key={idx} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-3 space-y-1.5">
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <div className="text-sm leading-6 font-medium text-slate-800 dark:text-slate-200">
                   <RichMathText text={langMode === 'en' ? st.en : st.fa} />
                 </div>
-                {st.latex && (
-                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300">
-                    <TextbookMath expr={st.latex} displayMode size="sm" defer />
-                  </div>
-                )}
+                {st.latex && <LessonEquation expr={st.latex} fa={isRtl} />}
               </div>
             ))}
           </div>
@@ -2290,7 +2244,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
 
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
-      <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
+      <ViewportSection id="lesson-exercises" className={jumpTarget} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
       <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-teal-600" />
@@ -2553,7 +2507,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {/* 15. خلاصه درس + 16. منابع معتبر */}
       <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s15`} minHeight={280} className="space-y-5">
-      {lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (
+      {standardSections && (
       <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">
@@ -2819,117 +2773,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
       </ViewportSection>
 
-      {/* Bottom Lesson Progression & Prev/Next Bar */}
-      <nav
-        aria-label={uiLang === 'fa' ? 'ناوبری پایان درس' : 'End of lesson navigation'}
-        className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 space-y-4"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#647783]/18 dark:border-[#243B4E]">
-          <div className="space-y-0.5">
-            <div className="text-xs font-bold text-[#173B59] dark:text-white">
-              {uiLang === 'fa' ? 'مطالعه این درس به پایان رسید' : 'End of Lesson'}
-            </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              {uiLang === 'fa'
-                ? 'وضعیت تکمیل را ثبت کنید و به درس بعدی یا قبلی دانشکده بروید.'
-                : 'Mark this lesson complete and continue to the next or previous topic.'}
-            </div>
-          </div>
-
-          <UniversityGlassButton
- size="md"
- material="tinted"
- cssOnly
- onClick={handleToggleCompleted}
- className={
- isCompleted
- ? 'bg-emerald-600 text-white'
- : 'bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF]'
- }
- >
-            <CheckCircle2 className="w-4 h-4 text-white" />
-            <span>
-              {isCompleted
-                ? uiLang === 'fa' ? 'این درس تکمیل شد ✓' : 'Lesson Completed ✓'
-                : uiLang === 'fa' ? 'ثبت تکمیل این درس' : 'Mark Lesson Completed'}
-            </span>
-          </UniversityGlassButton>
+      <nav aria-label={isRtl ? 'ناوبری پایان درس' : 'End of lesson navigation'}
+        className="lg-card rounded-[24px] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b uni-divider">
+          <button type="button" onClick={() => jumpTo('lesson-top')} data-reader-chrome="hide"
+            className="min-h-11 flex items-center gap-1.5 font-semibold text-sm text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
+            <ArrowUp size={16} aria-hidden="true" />{isRtl ? 'ابتدای درس' : 'Back to top'}
+          </button>
+          <button type="button" onClick={handleToggleCompleted} aria-pressed={isCompleted}
+            className="lg-btn-clear inline-flex items-center gap-2 rounded-full px-4 min-h-11 text-sm font-bold cursor-pointer">
+            <CheckCircle2 size={18} className="text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+            {isCompleted ? (isRtl ? 'تکمیل شد' : 'Completed') : (isRtl ? 'تکمیل درس' : 'Mark complete')}
+          </button>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {prevNode && onNavigateNode ? (
-            <button
- type="button"
- onClick={() => onNavigateNode(prevNode)}
- className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center justify-between gap-3 cursor-pointer"
- >
-              <div className="flex items-center gap-3 min-w-0">
-                {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
-                <div className="min-w-0 space-y-0.5">
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {uiLang === 'fa' ? 'درس قبلی' : 'Previous Lesson'} · <span className="font-mono-tabular">{prevNode.code}</span>
-                  </div>
-                  <div className="text-sm font-bold text-[#173B59] dark:text-white truncate">
-                    <RichMathText text={langMode === 'en' ? prevNode.titleEn : prevNode.titleFa} />
-                  </div>
-                </div>
-              </div>
-            </button>
-          ) : (
-            <button
- type="button"
- onClick={onBackToFaculty}
- className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
- >
-              {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
-              <div className="min-w-0 space-y-0.5">
-                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  {uiLang === 'fa' ? 'آغاز سرفصل' : 'Start of Faculty'}
-                </div>
-                <div className="text-sm font-bold text-[#173B59] dark:text-white truncate">
-                  {uiLang === 'fa' ? 'بازگشت به نمای کلی دانشکده' : 'Back to Faculty Overview'}
-                </div>
-              </div>
-            </button>
-          )}
-
-          {nextNode && onNavigateNode ? (
-            <button
- type="button"
- onClick={() => onNavigateNode(nextNode)}
- className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
- >
-              <div className="min-w-0 space-y-0.5">
-                <div className="text-[11px] font-semibold text-teal-100">
-                  {nextNode.kind === 'chapter'
-                    ? uiLang === 'fa' ? 'ادامه مسیر: فصل بعدی مقاومت مصالح' : 'Next: Mechanics Chapter'
-                    : uiLang === 'fa' ? 'درس بعدی' : 'Next Lesson'}{' '}
-                  · <span className="font-mono-tabular">{nextNode.code}</span>
-                </div>
-                <div className="text-sm font-bold text-white truncate">
-                  <RichMathText text={langMode === 'en' ? nextNode.titleEn : nextNode.titleFa} />
-                </div>
-              </div>
-              {isRtl ? <ChevronLeft className="w-5 h-5 text-white shrink-0" /> : <ChevronRight className="w-5 h-5 text-white shrink-0" />}
-            </button>
-          ) : (
-            <button
- type="button"
- onClick={onBackToFaculty}
- className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
- >
-              <div className="min-w-0 space-y-0.5">
-                <div className="text-[11px] font-semibold text-teal-100">
-                  {uiLang === 'fa' ? 'پایان سرفصل فعلی دانشکده' : 'End of Faculty Sequence'}
-                </div>
-                <div className="text-sm font-bold text-white truncate">
-                  {uiLang === 'fa' ? 'بازگشت به سرفصل‌های دانشکده' : 'Return to Faculty Syllabus'}
-                </div>
-              </div>
-              {isRtl ? <ChevronLeft className="w-5 h-5 text-white shrink-0" /> : <ChevronRight className="w-5 h-5 text-white shrink-0" />}
-            </button>
-          )}
-        </div>
+        <LessonNavigation {...navigation} />
       </nav>
 
       {lightboxFigure && (

@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — University UI/UX phase 5 (reading a lesson)
+- Reorganized the tools and shortcuts in `UniversityLessonView.tsx`. Focusable targets in `ViewportSection.tsx` keep example and practice jumps aligned as earlier content mounts, until the reader interacts. Chopra chapters 3 and 4 retain their dedicated textbooks without links to unavailable sections.
+- Added `LessonEquation.tsx` for responsive equations, symbol exploration and conditional scrolling hints. The formula section supports enlargement. `LessonNavigation.tsx` shares compact controls and full destination titles at the end of the lesson. No changes to routes, persistence, the faculty drawer or lab code.
+- Lint, 406 unit tests, 841 SSR checks and production build passed. Chromium covered fa/bi/en, light and dark, 320–1250 px, keyboard jumps, manual scrolling, equation zoom and explorer, note/bookmark/completion persistence, reader mode and lesson navigation. The test environment blocked external reader fonts and some Chopra media. Existing Chopra URL and large chunk warnings remain. The platform audit queue is unchanged.
+
 ### 2026-12-19 — Codex, Lane B — University UI/UX phase 4 (inside a faculty)
 - Extracted `FacultyOverviewHeader.tsx` from the overview branch of `FacultiesPortalView.tsx`. Use the saved unfinished lesson in this faculty, then the first incomplete lesson or a review from the beginning. `src/lib/faculty_study_step.ts` counts lessons only, including English lesson nodes. No changes to saved data or routing.
 - Added keyboard-focusable jumps to the textbook, syllabus and tools, plus direct access to the existing soil launcher and steel connections tab. `SteelCoreHub.tsx` accepts a request to show the existing panel. The 3D scenes are unchanged. Prerequisites and related faculties are in the expandable introduction. Long English studio action labels now wrap in `EnglishCoreHub.tsx`.

@@ -11,6 +11,8 @@ interface ViewportSectionProps {
   rootMargin?: string;
   /** Force immediate mount (e.g. when user jumps directly to section) */
   forceVisible?: boolean;
+  /** Optional, stable focus target even before the contents load. */
+  id?: string;
   className?: string;
 }
 
@@ -26,6 +28,7 @@ export const ViewportSection: React.FC<ViewportSectionProps> = ({
   minHeight = 220,
   rootMargin = '500px 0px',
   forceVisible = false,
+  id,
   className = '',
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -54,6 +57,8 @@ export const ViewportSection: React.FC<ViewportSectionProps> = ({
   return (
     <div
       ref={hostRef}
+      id={id}
+      tabIndex={id ? -1 : undefined}
       data-viewport-section={mounted ? 'mounted' : 'deferred'}
       className={`${mounted ? 'uni-deferred-section' : ''} ${className}`.trim()}
       style={!mounted ? { minHeight: `${minHeight}px` } : undefined}
