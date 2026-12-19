@@ -518,7 +518,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
             {/* Responsive Uncropped Architectural Landmark Viewport (100% Full Bridge, Milad Tower & Alborz on Every Screen) */}
             <div className="lg:col-span-6 order-1 lg:order-2 flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-[540px] lg:max-w-[580px] aspect-[828/700] rounded-[24px] overflow-hidden border border-white/85 dark:border-white/20 bg-[#DCE8F5] dark:bg-[#071529] shadow-[0_22px_50px_-18px_rgba(12,33,51,0.24)] dark:shadow-[0_26px_60px_-18px_rgba(0,0,0,0.75)] ring-1 ring-[#007AFF]/12 dark:ring-[#64B5FF]/15">
+              <div className="relative w-full max-w-[540px] lg:max-w-[580px] aspect-[828/700] rounded-[24px] border border-white/85 dark:border-white/20 bg-[#DCE8F5] dark:bg-[#071529] shadow-[0_22px_50px_-18px_rgba(12,33,51,0.24)] dark:shadow-[0_26px_60px_-18px_rgba(0,0,0,0.75)] ring-1 ring-[#007AFF]/12 dark:ring-[#64B5FF]/15">
                 {!heroImgFailed ? (
                   <picture key={isDarkTheme ? 'hero-night' : 'hero-day'}>
                     <source srcSet={heroAvifSrc} type="image/avif" />
@@ -535,16 +535,24 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                       width={828}
                       height={700}
                       onError={() => setHeroImgFailed(true)}
-                      className="w-full h-full object-cover object-center block"
+                      className="w-full h-full object-cover object-center block rounded-[24px]"
                     />
                   </picture>
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-[#DCEAF7] via-[#C3DBEE] to-[#A6CBE5] dark:from-[#173B59] dark:via-[#102B42] dark:to-[#071529]" />
+                  <div className="w-full h-full rounded-[inherit] bg-gradient-to-br from-[#DCEAF7] via-[#C3DBEE] to-[#A6CBE5] dark:from-[#173B59] dark:via-[#102B42] dark:to-[#071529]" />
                 )}
                 {/* Crisp Specular Liquid Glass Frame Bezel Highlight (zero white bottom haze) */}
                 <div
                   className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/45 dark:ring-white/16"
                   aria-hidden="true"
+                />
+                <img
+                  className="omran-c-hero"
+                  src="/images/omran-c/hero.webp"
+                  alt={uiLang === 'fa' ? 'عمران‌سی، راهنمای دانشگاه عمران' : 'Omran-C, your campus guide'}
+                  width={486}
+                  height={648}
+                  decoding="async"
                 />
               </div>
             </div>
@@ -672,7 +680,16 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       {/* 3. GUIDED 4-STAGE ACADEMIC ROADMAP (WHERE TO START)                 */}
       {/* =================================================================== */}
       <section className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <img
+            src="/images/omran-c/avatar.webp"
+            alt=""
+            width={192}
+            height={192}
+            loading="lazy"
+            decoding="async"
+            className="size-14 sm:size-16 shrink-0 rounded-full bg-[#E5F2FF] dark:bg-[#173B59] ring-1 ring-[#007AFF]/20"
+          />
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
               {t('نقشه راه تحصیل در دانشگاه عمران', 'Your 4-Stage Engineering Curriculum')}

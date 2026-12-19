@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
-  BookOpenCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -330,22 +329,30 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
     <section className="bg-white dark:bg-[#122333] border border-teal-200 dark:border-teal-900/60 rounded-2xl p-5 sm:p-6 space-y-5">
       {/* Header + Solve-First vs Walkthrough Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div className="space-y-1">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <BookOpenCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-            <span>
+        <div className="flex flex-1 basis-96 items-center gap-3">
+          <img
+            src="/images/omran-c/tutor.webp"
+            alt=""
+            width={252}
+            height={336}
+            loading="lazy"
+            decoding="async"
+            className="w-14 sm:w-20 h-auto shrink-0 rtl:-scale-x-100"
+          />
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {t(
                 'تمرین تعاملی گام‌به‌گام با مربی هوشمند تشخیص خطا',
                 'Interactive Step-by-Step Guided Problem Tutor'
               )}
-            </span>
-          </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            {t(
-              'ابتدا روش مطالعه دلخواه خود را انتخاب کنید؛ در حالت حل تعاملی پاسخ نهایی پیش از درخواست شما لو نمی‌رود.',
-              'Choose Solve Yourself First or Direct Walkthrough; answers stay hidden until requested.'
-            )}
-          </p>
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              {t(
+                'ابتدا روش مطالعه دلخواه خود را انتخاب کنید؛ در حالت حل تعاملی پاسخ نهایی پیش از درخواست شما لو نمی‌رود.',
+                'Choose Solve Yourself First or Direct Walkthrough; answers stay hidden until requested.'
+              )}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">

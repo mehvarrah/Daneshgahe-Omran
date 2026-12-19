@@ -2451,7 +2451,15 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                  <img
+                    src="/images/omran-c/review.webp"
+                    alt=""
+                    width={320}
+                    height={240}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-20 sm:w-28 h-auto shrink-0"
+                  />
                   <h2 className="text-base font-bold text-[#173B59] dark:text-white">
                     {t('فلش‌کارت‌های مرور فعال', 'Active-Recall Flashcards')}
                   </h2>
