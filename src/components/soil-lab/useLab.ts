@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { advance, duration, freshRun, nextStroke, stations, strokeDuration, validRun, type Run, type Station } from '../../lib/soil_lab/experiments';
+import { cupProgress } from '../../lib/soil_lab/advanced';
 import { Laboratory } from './scene';
 
 type Progress = Record<Station, Run>;
@@ -16,6 +17,7 @@ export function useLab() {
   const markers = useRef<HTMLDivElement>(null);
   const scene = useRef<Laboratory | null>(null);
   const [runs, setRuns] = useState(initial);
+  const [section, setSection] = useState(0);
   const [id, setId] = useState<Station | null>(null);
   const [tool, setTool] = useState<number | null>(null);
   const [page, setPage] = useState<Page>('run');
@@ -63,8 +65,13 @@ export function useLab() {
     if (id && run) scene.current?.setRun(id, run, at);
     setMotion('paused');
   }
+  function strikeEnd(start: number) {
+    if (id !== 'atterberg' || !run) return nextStroke(start);
+    const { blows, n } = cupProgress(run.step, start);
+    return Math.min(1, (blows + 1) / n);
+  }
   function strike() {
-    const end = nextStroke(elapsed.current);
+    const end = strikeEnd(elapsed.current);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (end === 1) finish();
       else hold(end);
@@ -72,6 +79,11 @@ export function useLab() {
       singleBlow.current = true;
       setMotion('moving');
     }
+  }
+  function scrub(value: number) {
+    if (motion === 'moving') return;
+    if (value >= 1) finish();
+    else hold(value);
   }
   function toggle() {
     singleBlow.current = false;
@@ -114,8 +126,11 @@ export function useLab() {
     }
   }, [runs, ready, id]);
   useLayoutEffect(() => {
+    if (ready === 'ready') scene.current?.setSection(section);
+  }, [ready, section]);
+  useLayoutEffect(() => {
     if (ready === 'ready') scene.current?.focus({ station: id, tool });
-  }, [id, tool, ready]);
+  }, [id, tool, ready, section]);
   useLayoutEffect(() => {
     if (scene.current) scene.current.onPick = index => {
       if (!id) visit(stations[index]);
@@ -128,8 +143,10 @@ export function useLab() {
     let frame: number;
     let last = performance.now(), paint = 0;
     const start = elapsed.current;
-    const end = singleBlow.current ? nextStroke(start) : 1;
-    const total = singleBlow.current ? strokeDuration(start) / (end - start) : duration(id, run.step) * 1000;
+    const end = singleBlow.current ? strikeEnd(start) : 1;
+    const total = !singleBlow.current ? duration(id, run.step) * 1000
+      : id === 'atterberg' ? 500 * cupProgress(run.step, start).n
+      : strokeDuration(start) / (end - start);
     const tick = (now: number) => {
       elapsed.current = Math.min(end, elapsed.current + Math.max(0, now - last) / total);
       last = now;
@@ -151,6 +168,6 @@ export function useLab() {
 
   return {
     id, run, runs, tool, page, mount, markers, scene, ready, saved, pins, p, motion, busy,
-    visit, show, update, finish, toggle, strike, setPins, retry: () => retry(n => n + 1),
+    section, setSection, visit, show, update, finish, toggle, strike, scrub, setPins, retry: () => retry(n => n + 1),
   };
 }

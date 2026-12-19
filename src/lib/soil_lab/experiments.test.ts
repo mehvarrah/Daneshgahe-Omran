@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   advance, compactionPeak, complete, degreeOfConsolidation, duration, elapsedMinutes, freshRun,
-  gradation, grainDrop, hammer, loadReading, maxStep, minutes, moistureLevels, nextStroke, oedometer, oven, strokeDuration,
+  gradation, grainDrop, hammer, loadReading, maxStep, minutes, trialCount, nextStroke, oedometer, oven, strokeDuration,
   proctor, sampleMass, stations, validRun,
 } from './experiments';
 
@@ -71,7 +71,7 @@ test('Oven results exclude the tin from solids mass', () => {
 test('All complete sequences persist only valid states and stop on the last specimen', () => {
   for (const id of stations) {
     let r = freshRun(id);
-    const count = maxStep(id) * (id === 'proctor' ? moistureLevels.length : 1);
+    const count = maxStep(id) * trialCount(id);
     for (let i = 0; i < count; i++) {
       assert.ok(validRun(id, JSON.parse(JSON.stringify(r))));
       assert.ok(!complete(id, r));

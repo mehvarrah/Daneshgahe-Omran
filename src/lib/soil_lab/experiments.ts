@@ -1,5 +1,9 @@
+import { advanced, durations, isAdvanced, stressLevels } from './advanced';
+
 /** Synthetic teaching specimens. Masses in grams, dimensions in mm unless noted. */
-export const stations = ['sieve', 'proctor', 'oedometer', 'oven'] as const;
+const basic = ['sieve', 'proctor', 'oedometer', 'oven'] as const;
+export const sections = [basic, advanced] as const;
+export const stations = [...basic, ...advanced] as const;
 export type Station = typeof stations[number];
 export const sieves = [
   { no: '#4', mm: 4.75 },
@@ -92,17 +96,23 @@ export function maxStep(id: Station) {
     case 'proctor': return 2 + mold.layers;
     case 'oedometer': return 2 + pressures.length - 1;
     case 'oven': return 4;
+    default: return durations[id].length;
   }
 }
+export function trialCount(id: Station) {
+  if (id === 'proctor') return moistureLevels.length;
+  if (id === 'shear' || id === 'triaxial') return stressLevels.length;
+  return 1;
+}
 export function complete(id: Station, r: Run) {
-  return id === 'proctor' ? r.trials.length === moistureLevels.length : r.step === maxStep(id);
+  return r.step === maxStep(id);
 }
 export function advance(id: Station, r: Run): Run {
   if (complete(id, r)) return r;
   const step = r.step + 1;
-  if (id === 'proctor' && step === maxStep(id)) {
+  if (trialCount(id) > 1 && step === maxStep(id)) {
     const trials = [...r.trials, r.option];
-    const option = moistureLevels.findIndex((_, i) => !trials.includes(i));
+    const option = Array.from({ length: trialCount(id) }, (_, i) => i).findIndex(i => !trials.includes(i));
     if (option !== -1) return { step: 0, option, trials };
     return { ...r, step, trials };
   }
@@ -112,13 +122,15 @@ export function advance(id: Station, r: Run): Run {
 export function validRun(id: Station, r: Run) {
   if (!r || !Number.isInteger(r.step) || r.step < 0 || r.step > maxStep(id)
     || !Number.isInteger(r.option) || r.option < 0 || !Array.isArray(r.trials)) return false;
-  if (id !== 'proctor') return r.option < 2 && !r.trials.length;
-  return r.option < moistureLevels.length && r.trials.every(i => Number.isInteger(i) && i >= 0 && i < moistureLevels.length)
+  const count = trialCount(id);
+  if (count === 1) return r.option < 2 && !r.trials.length;
+  return r.option < count && r.trials.every(i => Number.isInteger(i) && i >= 0 && i < count)
     && new Set(r.trials).size === r.trials.length && (complete(id, r)
-      ? r.step === maxStep(id) : !r.trials.includes(r.option) && r.step < maxStep(id));
+      ? r.trials.length === count && r.trials.at(-1) === r.option : !r.trials.includes(r.option));
 }
 
 export function duration(id: Station, step: number) {
+  if (isAdvanced(id)) return durations[id][step];
   switch (id) {
     case 'sieve': return [0.85, 2.1, 3.8][step] ?? 0.85;
     case 'proctor': return [1.35, 4.4, 4.4, 4.4, 1.25][step];

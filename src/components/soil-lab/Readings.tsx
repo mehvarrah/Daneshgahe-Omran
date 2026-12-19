@@ -1,3 +1,5 @@
+import { isAdvanced, stressLevels } from '../../lib/soil_lab/advanced';
+import { advancedReading, advancedReport, type Row, type Plot } from './advancedReadings';
 import { useState } from 'react';
 import { Download, Gauge } from 'lucide-react';
 import {
@@ -11,6 +13,7 @@ const fmt = (n: number) => n.toFixed(3);
 export const disclaimer = (t: Translate) => t('داده آموزشی فرضی', 'Synthetic Educational Data');
 
 function reading({ id, run: r, t }: Data, p: number): [string, string][] {
+  if (isAdvanced(id)) return advancedReading(id, r, p, t);
   const s = r.step;
   if (id === 'sieve') {
     const rows = gradation(r.option);
@@ -51,15 +54,7 @@ export function Meter({ progress, ...data }: Data & { progress: number }) {
   </div>;
 }
 
-interface Plot {
-  caption: string;
-  points: number[][];
-  xs: number[];
-  ys: number[];
-  log?: boolean;
-}
-
-function Chart({ caption, points, xs, ys, log }: Plot) {
+export function Chart({ caption, points, xs, ys, log, fit, mark }: Plot) {
   const scale = (n: number) => log ? Math.log10(n) : n;
   const x = (n: number) => 35 + 232 * (scale(n) - scale(xs[0])) / (scale(xs.at(-1)!) - scale(xs[0]));
   const y = (n: number) => 112 - 97 * (n - ys[0]) / (ys.at(-1)! - ys[0]);
@@ -74,13 +69,16 @@ function Chart({ caption, points, xs, ys, log }: Plot) {
         <line x1={x(n)} y1="15" x2={x(n)} y2="112" stroke="#dce6e4" />
         <text x={x(n)} y="129" textAnchor="middle">{n}</text>
       </g>)}
-      <polyline stroke="#04766a" strokeWidth="2" fill="none" points={points.map(([a, b]) => [x(a), y(b)].join(',')).join(' ')} />
+      <polyline stroke="#04766a" strokeWidth="2" fill="none" points={(fit ?? points).map(([a, b]) => [x(a), y(b)].join(',')).join(' ')} />
+      {mark && <g>
+        <path d={`M35 ${y(mark[1])} H${x(mark[0])} V112`} stroke="#b74024" strokeDasharray="3 2" fill="none" />
+        <circle cx={x(mark[0])} cy={y(mark[1])} r="3.4" fill="#b74024" />
+      </g>}
       {points.map(([a, b]) => <circle key={a} cx={x(a)} cy={y(b)} r="3.7" fill="#e69929" stroke="#744709" />)}
     </svg>
   </figure>;
 }
 
-type Row = (number | string)[];
 function Table({ rows }: { rows: Row[] }) {
   return <div className="sl-data"><table>
     <thead><tr>{rows[0].map((c, i) => <th scope="col" key={i}>{c}</th>)}</tr></thead>
@@ -102,11 +100,20 @@ export function Notebook({ id, run: r, lesson, t }: Data & { lesson: Lesson }) {
   const [stage, setStage] = useState<number | null>(null);
   const rows: Row[] = [];
   const details: Row[] = [];
-  let graph: Plot | undefined;
+  let graph: Plot | undefined, trace: Plot | undefined;
   let formula = '', description = '';
   let detailSelector;
   const s = r.step;
-  if (id === 'sieve') {
+  if (isAdvanced(id)) {
+    const report = advancedReport(id, r, t, stage);
+    rows.push(...report.rows);
+    details.push(...report.details);
+    ({ graph, formula, description, trace } = report);
+    if (trace) detailSelector = <label>{t('نمونه در تنش', 'Specimen at stress')} <select dir="ltr"
+      value={stage ?? r.trials.at(-1)} onChange={e => setStage(+e.target.value)}>
+      {r.trials.map(i => <option key={i} value={i}>{stressLevels[i]} kPa</option>)}
+    </select></label>;
+  } else if (id === 'sieve') {
     const data = gradation(r.option).slice(0, Math.max(0, s - 3));
     rows.push([t('الک', 'Sieve'), 'mm', t('مانده (g)', 'Mass (g)'), t('مانده ٪', 'Held %'), t('عبوری ٪', 'Passing %')]);
     data.forEach(a => rows.push(a.mm ? [a.no, a.mm, a.mass, a.retained, a.passing] : [t('زیرالکی', 'Pan'), '—', a.mass, a.retained, '—']));
@@ -150,19 +157,20 @@ export function Notebook({ id, run: r, lesson, t }: Data & { lesson: Lesson }) {
     formula = s === 4 ? 'w = 100 × ' + a.water.toFixed(1) + ' / ' + a.solids.toFixed(1) + ' = ' + a.w.toFixed(1) + '%' : 'w = 100 × (Mwet − Mdry) / (Mdry − Mtin)';
     description = t('اختلاف دو توزین آخر جرم آب است. برای به دست آوردن جرم خاک خشک، جرم ظرف را کم کن.', 'Water mass is the difference between the last two readings. Subtract the tin to find dry soil mass.');
   }
-  const sample = lesson.options[r.option] ?? lesson.ref;
+  const sample = id === 'shear' || id === 'triaxial' ? lesson.ref : lesson.options[r.option] ?? lesson.ref;
   const summary = reading({ id, run: r, t }, 0);
   const hasData = rows.length > 1 || (id === 'sieve' && s > 0);
   return <div className="sl-stack">
     <strong>{sample}</strong>
     <Meter id={id} run={r} t={t} progress={0} />
     {graph && graph.points.length > 0 && <Chart {...graph} />}
-    {rows.length > 1 ? <Table rows={rows} /> : <p>{t('با تکمیل هر توزین یا بارگذاری، نتیجه اینجا ثبت می‌شود.', 'Finish a weighing or load stage to record results here.')}</p>}
+    {rows.length > 1 ? <Table rows={rows} /> : <p>{t('پس از اولین اندازه‌گیری، نتیجه اینجا ثبت می‌شود.', 'Finish a measurement to record results here.')}</p>}
     <div className="sl-equation" dir="ltr">{formula}</div>
     <p>{description}</p>
     {detailSelector}
+    {trace && <Chart {...trace} />}
     {details.length > 0 && <Table rows={details} />}
-    <button className="sl-outline" disabled={!hasData} onClick={() => save(id, [[disclaimer(t)], [lesson.title, sample], ...summary, [], ...rows, [], ...details])}>
+    <button className="sl-outline" disabled={!hasData} onClick={() => save(id, [[disclaimer(t)], [lesson.title, sample], ...summary, [], ...rows, [], ...(trace ? [[stressLevels[stage ?? r.trials.at(-1)!] + ' kPa']] : []), ...details])}>
       <Download size={16} />{t('دریافت جدول CSV', 'Download CSV')}
     </button>
   </div>;

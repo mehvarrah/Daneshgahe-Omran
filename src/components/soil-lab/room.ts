@@ -126,7 +126,7 @@ export function buildRoom(k: Kit, scene: T.Scene) {
   k.plate(table, new T.MeshLambertMaterial({map: top}), 9.56, 2.1, 0, 0, 0).rotation.x = -Math.PI / 2;
   k.box(table, 0x16323a, 9.27, 1.29, 1.87, 0, -0.81, -0.02);
   k.box(table, 0x778686, 9.45, 0.17, 0.07, 0, 0.083, -1);
-  centers.forEach((x, i) => {
+  const tags = centers.map((x, i) => {
     const g = assembly(table, x, 0, 0);
     for (const dx of [-0.57, 0.57]) {
       for (const [y, height] of [[-0.39, 0.39], [-0.986, 0.74]]) {
@@ -134,11 +134,12 @@ export function buildRoom(k: Kit, scene: T.Scene) {
         k.box(g, k.steel, 0.43, 0.035, 0.06, dx, y + height / 2 - 0.1, 1.01, 0.009);
       }
     }
-    k.print(g, '0' + (i + 1), 0.24, 0.13, -0.89, -0.412, 0.978, '#103744', '#ffd17c');
+    const number = k.display(g, 0.24, -0.89, -0.412, 0.978);
     k.box(g, 0xf6f2e4, 0.17, 0.13, 0.025, 0.94, 0.09, -0.95);
     for (const off of [-0.03, 0.03]) k.cyl(g, k.ink, 0.012, 0.02, 0.94 + off, 0.09, -0.93).rotation.x = Math.PI / 2;
     if (i < 3) k.box(g, 0xafb6ad, 0.009, 0.002, 2.08, 1.15, 0.001, 0);
     k.shadow(g, 3.2, 2.3, 0, 0.48, -1.452);
+    return number;
   });
   const hemi = new T.HemisphereLight(0xfffcf4, 0xc3cdd6, 1.64);
   const sun = new T.DirectionalLight(0xfff2d9, 2.03);
@@ -151,4 +152,5 @@ export function buildRoom(k: Kit, scene: T.Scene) {
   rim.position.set(1, 4, -5);
   scene.add(hemi, sun, rim);
   wall.traverse(m => { m.castShadow = false; });
+  return (section: number) => tags.forEach((draw, i) => draw('0' + (section * centers.length + i + 1)));
 }

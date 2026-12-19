@@ -3,16 +3,18 @@ import { createPortal } from 'react-dom';
 import {
   BookOpen, Box, Check, ChevronLeft, CircleCheck, CircleDot, Crosshair, DoorOpen, Grid3X3,
   Hammer, Minus, MousePointer2, NotebookPen, Pause, Play, Plus, RotateCcw, ScanEye, SkipForward,
-  ThermometerSun, Weight, X,
+  ThermometerSun, Weight, X, MoveHorizontal, Cylinder, Droplets, RotateCw, Scale,
 } from 'lucide-react';
-import { complete, freshRun, maxStep, moistureLevels, proctor, stations, type Station } from '../../lib/soil_lab/experiments';
+import { complete, freshRun, maxStep, moistureLevels, proctor, sections, stations, trialCount, type Station } from '../../lib/soil_lab/experiments';
+import { failure, limits } from '../../lib/soil_lab/advanced';
 import { instruction, lessons, type LabProps, type Lesson, type Translate } from './lessons';
-import { disclaimer, Meter, Notebook } from './Readings';
+import { loadingCurve } from './advancedReadings';
+import { Chart, disclaimer, Meter, Notebook } from './Readings';
 import { Quiz, Tools } from './Tools';
 import { useLab } from './useLab';
 import './soilLab.css';
 
-const icons = [Grid3X3, Hammer, Weight, ThermometerSun];
+const icons = [Grid3X3, Hammer, Weight, ThermometerSun, MoveHorizontal, Cylinder, Scale, Droplets];
 const serial = (i: number) => String(i + 1).padStart(2, '0');
 type Lab = ReturnType<typeof useLab>;
 
@@ -25,6 +27,9 @@ function Procedure({ lab, lesson, t }: { lab: Lab; lesson: Lesson; t: Translate 
   const options = id === 'proctor' ? moistureLevels.map(w => w + '%') : lesson.options;
   const count = maxStep(id);
   const compact = id === 'proctor';
+  const strength = id === 'shear' || id === 'triaxial';
+  const cup = id === 'atterberg' && r.step >= 2 && r.step <= 4;
+  const repeated = trialCount(id) > 1;
   const last = compact && r.trials.length ? proctor(r.trials.at(-1)!) : null;
   const n = done ? count : r.step + 1;
   return <div className="sl-stack">
@@ -37,21 +42,28 @@ function Procedure({ lab, lesson, t }: { lab: Lab; lesson: Lesson; t: Translate 
       <div className="sl-progress">
         <div>
           <strong>{t('مرحلهٔ ', 'Step ')}{n}{t(' از ', ' of ')}{count}</strong>
-          <span>{compact ? t('نمونهٔ ', 'Trial ') + (r.trials.length + 1) + t(' از ', ' of ') + moistureLevels.length
+          <span>{repeated ? t('نمونهٔ ', 'Trial ') + (r.trials.length + 1) + t(' از ', ' of ') + trialCount(id)
             : r.step > 0 && options[r.option]}</span>
         </div>
         <div dir="ltr">{Array.from({ length: count }, (_, i) =>
           <span key={i} className={i < r.step ? 'passed' : i === r.step ? 'here' : ''} />)}</div>
       </div>
-      {r.step === 0 && <div className="sl-choice" dir={compact ? 'ltr' : undefined}>
+      {r.step === 0 && <div className="sl-choice" dir={repeated ? 'ltr' : undefined}>
         {options.map((x, i) => <button key={i} onClick={() => update({ ...r, option: i })}
           disabled={busy || r.trials.includes(i)} aria-pressed={i === r.option}>
           {r.trials.includes(i) && <Check size={12}/>} {x}
         </button>)}
       </div>}
       <p>{detail}</p>
+      {strength && r.step === 3 && <label className="sl-scrub">
+        {id === 'shear' ? t('جابه‌جایی افقی (میلی‌متر)', 'Horizontal travel (mm)') : t('کرنش محوری (٪)', 'Axial strain (%)')}
+        <input type="range" dir="ltr" min={0} max={id === 'shear' ? 6 : 15} step={0.01}
+          data-testid="soil-travel" value={(id === 'shear' ? 6 : 15) * p} disabled={motion === 'moving'}
+          onChange={event => lab.scrub(event.target.valueAsNumber / Number(event.target.max))} />
+        <span dir="ltr"><b>0</b><b>{id === 'shear' ? '6 mm' : '15%'}</b></span>
+      </label>}
       {busy ? <>
-        <progress value={p} max={1} aria-label={action} />
+        {!(strength && r.step === 3) && <progress value={p} max={1} aria-label={action} />}
         <div className="sl-playback">
           <button className="sl-primary" onClick={toggle}>
             {motion === 'moving' ? <><Pause size={17}/>{t('مکث', 'Pause')}</> : <><Play size={17}/>{t('ادامهٔ خودکار', 'Resume')}</>}
@@ -59,16 +71,25 @@ function Procedure({ lab, lesson, t }: { lab: Lab; lesson: Lesson; t: Translate 
           <button className="sl-outline" onClick={finish}><SkipForward size={15}/>{t('پایان مرحله', 'Finish step')}</button>
         </div>
       </> : <button className="sl-primary" data-testid="soil-action" onClick={toggle}><Play size={16} fill="currentColor"/><bdi>{action}</bdi></button>}
-      {compact && r.step >= 1 && r.step <= 3 && motion !== 'moving' &&
+      {(cup || (compact && r.step >= 1 && r.step <= 3)) && motion !== 'moving' &&
         <button className="sl-outline" onClick={lab.strike} data-testid="soil-strike">
-          <Hammer size={17}/>{t('یک ضربه با چکش', 'Strike once')}
+          {cup ? <><RotateCw size={17}/>{t('یک دور دسته', 'One revolution')}</>
+            : <><Hammer size={17}/>{t('یک ضربه با چکش', 'Strike once')}</>}
         </button>}
       <Meter id={id} run={r} t={t} progress={p} />
+      {strength && (r.step === 3 || r.step === 4) &&
+        <Chart {...loadingCurve(id, r.option, r.step === 4 ? 1 : p, t)} />}
+      {strength && r.trials.length > 0 && !r.step && <p role="status">
+        {t('آخرین نقطهٔ گسیختگی', 'Last failure point')} · <bdi dir="ltr">{failure(id, r.trials.at(-1)!).map(n => n.toFixed(1)).join(' → ')} kPa</bdi>
+      </p>}
+      {id === 'atterberg' && r.step >= 3 && <button className="sl-help" disabled={busy} onClick={() => show('book')}>
+        <NotebookPen size={16}/>{t('آخرین قرائت', 'Last reading')} · <bdi dir="ltr">{limits(r.option).points[Math.min(2, r.step - 3)].map(n => n.toFixed(0)).join(' → ')}%</bdi>
+      </button>}
       {last && !r.step && <p role="status">{t('آخرین توزین', 'Last weighing')} · <bdi dir="ltr">w = {last.w}% · {last.gross} g · ρd = {last.dry.toFixed(3)} g/cm³</bdi></p>}
       {id === 'sieve' && r.step === 0 && !busy && <button className="sl-help" onClick={() => show('tools', 0)}>
         <ScanEye size={18}/>{t('چشمهٔ الک چیست؟', 'What is a sieve opening?')}</button>}
-      {compact && r.trials.length > 0 && <button className="sl-help" disabled={busy} onClick={() => show('book')}>
-        <NotebookPen size={16}/>{t('منحنی تراکم', 'Compaction curve')} · <bdi>{r.trials.map(i => proctor(i).w + '%').join(' / ')}</bdi>
+      {repeated && r.trials.length > 0 && <button className="sl-help" disabled={busy} onClick={() => show('book')}>
+        <NotebookPen size={16}/>{compact ? t('منحنی تراکم', 'Compaction curve') : t('نقاط گسیختگی', 'Failure points')} · <bdi dir="ltr">{r.trials.map(i => options[i]).join(' / ')}</bdi>
       </button>}
     </>}
     {!busy && (r.trials.length > 0 || r.step > 0) && (reset ? <div className="sl-confirm">
@@ -106,8 +127,16 @@ function Room({ lab, courses, t }: { lab: Lab; courses: Record<Station, Lesson>;
   return <>
     <div className="sl-caption"><span>{t('انتخاب آزمایش', 'Choose an experiment')}</span><span><bdi dir="ltr">{total} / {stations.length}</bdi> {t('تکمیل شده', 'complete')}</span></div>
     <h2>{t('از کدام میز شروع می‌کنی؟', 'Where will you start?')}</h2>
-    <p>{t('یک میز را انتخاب کن. روی ابزارها بزن، عملکردشان را ببین و آزمایش را مرحله‌به‌مرحله انجام بده.', 'Choose a bench, inspect the equipment, then run each step of the experiment.')}</p>
-    <div className="sl-benches">{stations.map((s, i) => {
+    <div className="sl-sections">
+      {[t('بخش اول', 'Section 1'), t('بخش دوم', 'Section 2')].map((name, i) =>
+        <button key={i} aria-pressed={lab.section === i} data-testid={'section-' + i}
+          onClick={() => { lab.setSection(i); lab.setPins(true); }}>
+          {name}<small>{i === 0 ? t('میزهای ۱ تا ۴', 'Benches 1–4') : t('میزهای ۵ تا ۸', 'Benches 5–8')}</small>
+        </button>)}
+    </div>
+    <p>{t('میز را انتخاب کن و روی ابزار یا شماره‌اش بزن تا کاربردش را ببینی.', 'Choose a bench and tap a tool or its number to inspect it.')}</p>
+    <div className="sl-benches">{sections[lab.section].map(s => {
+      const i = stations.indexOf(s);
       const Icon = icons[i], r = lab.runs[s];
       return <button key={s} onClick={() => lab.visit(s)} data-testid={'bench-' + s}>
         <span className="sl-icon"><Icon size={24}/></span>
@@ -117,18 +146,23 @@ function Room({ lab, courses, t }: { lab: Lab; courses: Record<Station, Lesson>;
         {complete(s, r) ? <CircleCheck size={21} color="#097763" /> : <b>{serial(i)}</b>}
       </button>;
     })}</div>
+    <button className="sl-other" onClick={() => { lab.setSection(1 - lab.section); lab.setPins(true); }}>
+      <span>{lab.section ? t('بخش اول', 'Section 1') : t('بخش دوم', 'Section 2')}</span>
+      <small>{sections[1 - lab.section].map(s => courses[s].title).join(' · ')}</small>
+    </button>
   </>;
 }
 
 function Viewport({ lab, courses, t }: { lab: Lab; courses: Record<Station, Lesson>; t: Translate }) {
   const { id, tool, scene, ready, busy, pins, setPins, show, visit } = lab;
-  const labels = id ? courses[id].tools.map(([name]) => name) : stations.map(s => courses[s].title);
+  const benches = sections[lab.section];
+  const labels = id ? courses[id].tools.map(([name]) => name) : benches.map(s => courses[s].title);
   return <section className="sl-view" aria-label={t('محیط سه‌بعدی', '3D workspace')}>
     <div className="sl-canvas" ref={lab.mount}/>
     <div className="sl-markers" ref={lab.markers} hidden={ready !== 'ready' || !pins || busy || tool !== null}>
       {labels.map((label, i) => <button className={id ? 'sl-pin' : 'sl-sign'} key={(id ?? 'room') + i}
-        aria-label={label} title={label} onClick={() => id ? show('tools', i) : visit(stations[i])}>
-        <b>{id ? i + 1 : serial(i)}</b>{!id && <span>{label}</span>}
+        aria-label={label} title={label} onClick={() => id ? show('tools', i) : visit(benches[i])}>
+        <b>{id ? i + 1 : serial(stations.indexOf(benches[i]))}</b>{!id && <span>{label}</span>}
       </button>)}
     </div>
     {ready === 'ready' ? <>
@@ -171,7 +205,7 @@ export default function SoilLab({ uiLang, onOpenLesson, onClose }: LabProps & { 
       document.documentElement.style.scrollbarGutter = gutter;
     };
   }, []);
-  useLayoutEffect(() => { panel.current?.scrollTo(0, 0); }, [id, page, tool]);
+  useLayoutEffect(() => { panel.current?.scrollTo(0, 0); }, [id, page, tool, lab.section]);
   return createPortal(<dialog className="soil-lab" data-testid="soil-lab" ref={dialog} lang={uiLang}
     aria-labelledby="sl-title" dir={uiLang === 'fa' ? 'rtl' : 'ltr'} onCancel={e => {
       e.preventDefault();

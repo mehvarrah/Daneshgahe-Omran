@@ -1,11 +1,13 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ease, stations, type Run, type Station } from '../../lib/soil_lab/experiments';
+import { ease, sections, stations, type Run, type Station } from '../../lib/soil_lab/experiments';
 import { assembly, Kit, type Rig } from './kit';
 import { buildRoom, centers } from './room';
 import { meshDemo, sieveRig } from './sieve';
 import { proctorRig } from './proctor';
 import { oedometerRig } from './oedometer';
+import { shearRig, triaxialRig } from './strengthRigs';
+import { atterbergRig, permeabilityRig } from './indexRigs';
 import { ovenRig } from './oven';
 
 export type View = { station: Station | null; tool: number | null };
@@ -18,6 +20,8 @@ export class Laboratory {
   private controls: OrbitControls;
   private renderer: T.WebGLRenderer;
   private roomPins: T.Object3D[] = [];
+  private section = 0;
+  private labels: (section: number) => void;
   private rigs: Record<Station, Rig>;
   private kit = new Kit();
   private ray = new T.Raycaster();
@@ -46,15 +50,19 @@ export class Laboratory {
     const canvas = renderer.domElement;
     canvas.setAttribute('aria-hidden', 'true');
     mount.appendChild(canvas);
-    buildRoom(this.kit, this.scene);
-    const models = [sieveRig, proctorRig, oedometerRig, ovenRig];
+    this.labels = buildRoom(this.kit, this.scene);
+    const models = {
+      sieve: sieveRig, proctor: proctorRig, oedometer: oedometerRig, oven: ovenRig,
+      shear: shearRig, triaxial: triaxialRig, atterberg: atterbergRig, permeability: permeabilityRig,
+    };
     this.rigs = {} as Record<Station, Rig>;
     stations.forEach((name, i) => {
-      const root = assembly(this.scene, centers[i]);
+      const root = assembly(this.scene, centers[i % centers.length]);
       root.userData.station = i;
-      this.rigs[name] = models[i](this.kit, root);
-      this.roomPins.push(assembly(root, 0, -0.28, 1.05));
+      this.rigs[name] = models[name](this.kit, root);
+      if (i < centers.length) this.roomPins.push(assembly(root, 0, -0.28, 1.05));
     });
+    this.setSection(0);
     this.demo = meshDemo(this.kit, this.rigs.sieve.root);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enablePan = false;
@@ -88,11 +96,17 @@ export class Laboratory {
   private aim(animate: boolean) {
     const { station, tool } = this.view;
     const rig = station ? this.rigs[station] : null;
-    const target = new T.Vector3(rig?.root.position.x ?? 0, station ? (station === 'proctor' ? 0.93 : 0.74) : 0.51, 0);
+    const tall = station === 'proctor' || station === 'triaxial' || station === 'permeability';
+    const target = new T.Vector3(rig?.root.position.x ?? 0, station ? (tall ? 0.93 : 0.74) : 0.51, 0);
+    if (station === 'atterberg') target.y = 0.31;
     let angle = station ? 0.405 : 0.248;
     let yaw = station ? 0.115 : -0.045;
-    let span = station ? Math.max(station === 'proctor' ? 2.64 : 2.28, 2.68 / this.camera.aspect)
+    let span = station ? Math.max(tall ? 2.64 : 2.28, 2.68 / this.camera.aspect)
       : Math.max(4.55, 10.36 / this.camera.aspect);
+    if (station === 'atterberg') {
+      angle = 0.82;
+      span = Math.max(1.82, 2.64 / this.camera.aspect);
+    }
     if (rig && tool !== null) {
       rig.pins[tool].getWorldPosition(target);
       span = Math.max(1.13, 1.32 / this.camera.aspect);
@@ -109,6 +123,12 @@ export class Laboratory {
           yaw = 0;
         }
       }
+      if (station === 'atterberg') {
+        angle = tool === 3 ? 1.24 : 0.69;
+        if (tool === 3) span *= 0.8;
+      }
+      if (station === 'shear' && tool === 4) { angle = 0.12; yaw = 0; span *= 0.68; }
+      if (station === 'permeability' && tool === 1) { target.y = 1.12; span *= 1.6; }
       if (station === 'oedometer' && tool === 3) { target.x -= 0.207; angle = 0.051; yaw = 0; span *= 0.84; }
       if (station === 'proctor' && tool === 0 || station === 'oven' && tool === 2) angle = 0.75;
     }
@@ -159,6 +179,12 @@ export class Laboratory {
     this.controls.update();
     this.request();
   }
+  setSection(section: number) {
+    this.section = section;
+    this.labels(section);
+    stations.forEach((s, i) => { this.rigs[s].root.visible = Math.floor(i / centers.length) === section; });
+    this.request();
+  }
   setRun(id: Station, r: Run, p: number) {
     this.rigs[id].pose(r, p);
     this.request();
@@ -177,7 +203,7 @@ export class Laboratory {
     const point = new T.Vector2((e.clientX - rect.x) * 2 / rect.width - 1, 1 - (e.clientY - rect.y) * 2 / rect.height);
     this.ray.setFromCamera(point, this.camera);
     const { station } = this.view;
-    const hits = this.ray.intersectObjects(station ? [this.rigs[station].root] : stations.map(s => this.rigs[s].root));
+    const hits = this.ray.intersectObjects(station ? [this.rigs[station].root] : sections[this.section].map(s => this.rigs[s].root));
     for (const hit of hits) {
       let obj: T.Object3D | null = hit.object;
       let id: number | undefined;

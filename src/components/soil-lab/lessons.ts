@@ -1,26 +1,13 @@
 import { sieves, pressures, type Run, type Station } from '../../lib/soil_lab/experiments';
 
-export interface LabProps {
-  uiLang: 'fa' | 'en';
-  onOpenLesson: (lesson: string) => void;
-}
-
-export type Translate = (fa: string, en: string) => string;
-export interface Lesson {
-  title: string;
-  summary: string;
-  ref: string;
-  lessonId: string;
-  tools: [string, string][];
-  options: string[];
-  prompt: string;
-  answers: string[];
-  correct: number;
-  why: string;
-}
+import { isAdvanced } from '../../lib/soil_lab/advanced';
+import { advancedLessons, advancedInstruction } from './advancedLessons';
+import type { Lesson, Translate } from './lessonTypes';
+export type { LabProps, Lesson, Translate } from './lessonTypes';
 
 export function lessons(t: Translate): Record<Station, Lesson> {
   return {
+    ...advancedLessons(t),
     sieve: {
       title: t('دانه‌بندی با الک', 'Sieve analysis'),
       summary: t('اندازهٔ دانه‌ها و درصد عبوری', 'Particle size and percent passing'),
@@ -91,6 +78,7 @@ export function lessons(t: Translate): Record<Station, Lesson> {
 }
 
 export function instruction(id: Station, r: Run, t: Translate): [string, string] {
+  if (isAdvanced(id)) return advancedInstruction(id, r, t);
   const s = r.step;
   if (id === 'sieve') {
     if (s === 0) return [t('توزین نمونه', 'Weigh specimen'), t('ظرف خالی قبلاً صفر شده است. نمونهٔ خشک را انتخاب کن و جرم اولیه را بخوان. از بخش شناخت ابزار، چشمهٔ الک را از نزدیک ببین.', 'The empty bowl has been tared. Choose dry soil and read its starting mass. Inspect the mesh under Tools.')];
