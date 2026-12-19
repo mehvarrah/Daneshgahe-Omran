@@ -529,6 +529,21 @@ export default function App() {
     } else if (activeView === 'player' && playerTitle) {
       document.title = `${playerTitle} · دانشگاه عمران`;
     }
+
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+      const canonicalLink = document.querySelector('link[rel="canonical"]');
+      if (canonicalLink) {
+        canonicalLink.setAttribute('href', canonicalUrl);
+      }
+      let ogUrlMeta = document.querySelector('meta[property="og:url"]');
+      if (!ogUrlMeta) {
+        ogUrlMeta = document.createElement('meta');
+        ogUrlMeta.setAttribute('property', 'og:url');
+        document.head.appendChild(ogUrlMeta);
+      }
+      ogUrlMeta.setAttribute('content', canonicalUrl);
+    }
   }, [langMode, activeView, currentChapter, playerTitle, selectedFacultyId, selectedChapterId, fullCatalog]);
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
@@ -1054,6 +1069,20 @@ export default function App() {
           data-reader-shell="true"
           className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200"
         >
+            <a
+              href="#main-content"
+              onClick={(e) => {
+                e.preventDefault();
+                const mainEl = document.getElementById('main-content');
+                if (mainEl) {
+                  mainEl.focus({ preventScroll: false });
+                  mainEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+                }
+              }}
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-full focus:bg-[#0066D6] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0066D6]"
+            >
+              {uiLang === 'fa' ? 'پرش به محتوای اصلی' : 'Skip to main content'}
+            </a>
             <AppHeader
               activeView={activeView}
               langMode={langMode}
@@ -1088,7 +1117,7 @@ export default function App() {
                     : 'max-w-[1320px]'
               } w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-10`}
             >
-              <main className="flex-1 min-w-0">
+              <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-24 focus:outline-none">
                 {!storageAvailable && (
                   <div className="mb-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />

@@ -15,11 +15,13 @@ import {
   syntheticGroundAccelG,
 } from '../lib/chopra/chopra_sim_engine';
 import {
+  configureInteractiveWebGLCanvas,
   createStudioEnvironment,
   createViewportVisibilityController,
   createWebGLFrameScheduler,
   detectSoftwareWebGL,
   disposeThreeTree,
+  disposeWebGLRenderer,
   getAdaptivePixelRatio,
 } from '../platform/webgl_lifecycle';
 
@@ -100,6 +102,7 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
+    configureInteractiveWebGLCanvas(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(isDark ? 0x0f172a : 0xf1f5f9);
@@ -872,7 +875,7 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
       controls.dispose();
       disposeThreeTree(scene, { includeShared: true });
       studioEnv.dispose();
-      renderer.dispose();
+      disposeWebGLRenderer(renderer);
     };
   }, [scenarioId, simTimeRef]);
 

@@ -4,12 +4,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Box, Pause, Play, RotateCcw } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import {
+  attachViewportResizeObserver,
+  configureInteractiveWebGLCanvas,
   createViewportVisibilityController,
   createWebGLFrameScheduler,
   detectSoftwareWebGL,
   disposeThreeTree,
+  disposeWebGLRenderer,
   getAdaptivePixelRatio,
 } from '../platform/webgl_lifecycle';
+import { prefersReducedMotion } from '../platform/motion_preferences';
 
 import { evaluateBucklingModeShape } from '../lib/mechanics/advanced_mechanics_math';
 export { evaluateBucklingModeShape };
@@ -54,11 +58,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const [isPlaying, setIsPlaying] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia
-      ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : true
-  );
+  const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion());
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   // Live parameter ref prevents destructive WebGL context recreation on slider drags
@@ -99,7 +99,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
     renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     host.innerHTML = '';
     host.appendChild(renderer.domElement);
-    renderer.domElement.style.cursor = 'grab';
+    configureInteractiveWebGLCanvas(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
@@ -468,20 +468,21 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
       host.dataset.webglActive = 'paused';
     }
 
-    const onResize = () => {
-      if (!host || !renderer || disposed) return;
-      const w = Math.max(260, host.clientWidth || 380);
-      const h = Math.max(210, host.clientHeight || 240);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', onResize);
+    const disposeResize = attachViewportResizeObserver(
+      host,
+      (w, h) => {
+        if (!renderer || disposed) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
+        renderer.setSize(w, h);
+      },
+      { minWidth: 260, minHeight: 210, fallbackWidth: 380, fallbackHeight: 240 }
+    );
 
     return () => {
       disposed = true;
-      window.removeEventListener('resize', onResize);
+      disposeResize();
       renderer?.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer?.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       visibility.dispose();
@@ -491,7 +492,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
       baseMat.dispose();
       steelMat.dispose();
       warnMat.dispose();
-      renderer?.dispose();
+      disposeWebGLRenderer(renderer);
     };
   }, [mode, theme]);
 

@@ -18,6 +18,13 @@ test('SEO & AI Crawler Guard: index.html ships rich semantic content with zero l
   assert.match(html, /<main\b/);
   assert.match(html, /<h1\b[^>]*>[\s\S]*دانشگاه عمران[\s\S]*<\/h1>/);
   assert.match(html, /<meta\s+name="robots"\s+content="[^"]*index,\s*follow/i);
+  assert.match(html, /<link\s+rel="canonical"\s+href="[^"]+"/);
+  assert.match(html, /<link\s+rel="sitemap"[^>]*href="\/sitemap\.xml"/);
+  assert.equal(
+    html.includes('fonts.googleapis.com'),
+    false,
+    'index.html must not depend on external Google Fonts on initial load (self-hosted Vazirmatn + local stacks)'
+  );
   assert.match(html, /property="og:title"/);
   assert.match(html, /property="og:description"/);
   assert.match(html, /property="og:image"/);
@@ -59,17 +66,24 @@ test('SEO & AI Crawler Guard: index.html embeds valid Schema.org JSON-LD structu
   assert.ok(itemList && itemList.numberOfItems === 13, 'JSON-LD ItemList must enumerate all 13 faculties');
 });
 
-test('SEO & AI Crawler Guard: public/robots.txt and public/llms.txt exist and allow indexing', () => {
+test('SEO & AI Crawler Guard: public/robots.txt, public/sitemap.xml, and public/llms.txt exist and allow indexing', () => {
   const robotsPath = path.join(ROOT, 'public/robots.txt');
+  const sitemapPath = path.join(ROOT, 'public/sitemap.xml');
   const llmsPath = path.join(ROOT, 'public/llms.txt');
   assert.equal(fs.existsSync(robotsPath), true, 'public/robots.txt must exist');
+  assert.equal(fs.existsSync(sitemapPath), true, 'public/sitemap.xml must exist');
   assert.equal(fs.existsSync(llmsPath), true, 'public/llms.txt must exist');
 
   const robots = fs.readFileSync(robotsPath, 'utf8');
+  const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.match(robots, /User-agent:\s*\*/);
   assert.match(robots, /Allow:\s*\//);
   assert.match(robots, /Agentmap:\s*\/\.well-known\/ard\.json/);
+  assert.match(robots, /Sitemap:\s*https:\/\/daneshkade-omran\.org\/sitemap\.xml/);
+  assert.match(sitemap, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(sitemap, /<loc>https:\/\/daneshkade-omran\.org\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/daneshkade-omran\.org\/llms\.txt<\/loc>/);
   assert.match(llms, /^#\s+.+/m, 'public/llms.txt must start with an H1 heading');
   assert.match(llms, /^>\s+.+/m, 'public/llms.txt must contain a blockquote summary');
   assert.match(llms, /\[[^\]]+\]\([^)]+\)/, 'public/llms.txt must include valid Markdown links');

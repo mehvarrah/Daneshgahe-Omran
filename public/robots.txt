@@ -28,3 +28,5 @@ Allow: /
 # AI-readable structured catalog of all 13 Civil Engineering faculties
 # See https://llmstxt.org/ and https://agenticresourcediscovery.org/
 Agentmap: /.well-known/ard.json
+Sitemap: https://daneshkade-omran.org/sitemap.xml
+

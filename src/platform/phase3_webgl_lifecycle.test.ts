@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   computeVisibilityState,
+  configureInteractiveWebGLCanvas,
   createUiProgressThrottler,
   disposeThreeTree,
+  disposeWebGLRenderer,
   getAdaptivePixelRatio,
   markSharedMaterials,
 } from './webgl_lifecycle';
@@ -101,3 +105,61 @@ test('disposeThreeTree disposes unique geometries, materials, and texture maps w
   assert.equal(matSharedDisposed, 1);
   assert.equal(excludedTexDisposed, 1);
 });
+
+test('configureInteractiveWebGLCanvas and disposeWebGLRenderer enforce touch-action and ordered GPU teardown', () => {
+  const canvas = { style: { cursor: '', touchAction: '' } };
+  configureInteractiveWebGLCanvas(canvas);
+  assert.equal(canvas.style.cursor, 'grab');
+  assert.equal(canvas.style.touchAction, 'none');
+
+  const callOrder: string[] = [];
+  disposeWebGLRenderer({
+    renderLists: { dispose: () => callOrder.push('renderLists') },
+    dispose: () => callOrder.push('renderer'),
+    domElement: { remove: () => callOrder.push('dom') },
+  });
+  assert.deepEqual(callOrder, ['renderLists', 'renderer', 'dom']);
+
+  // Safely handles null/undefined
+  disposeWebGLRenderer(null);
+  disposeWebGLRenderer(undefined);
+});
+
+test('all WebGLRenderer modules enforce touchAction, ResizeObserver, and renderLists disposal', () => {
+  const root = path.resolve(process.cwd(), 'src');
+  const rendererFiles: string[] = [];
+
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.test.ts')) {
+        const content = fs.readFileSync(full, 'utf8');
+        if (/new\s+(?:THREE\.|T\.)?WebGLRenderer\s*\(/.test(content)) {
+          rendererFiles.push(full);
+        }
+      }
+    }
+  };
+  walk(root);
+
+  assert.ok(rendererFiles.length >= 7, `Expected at least 7 WebGLRenderer modules, found ${rendererFiles.length}`);
+  for (const file of rendererFiles) {
+    const rel = path.relative(process.cwd(), file);
+    const src = fs.readFileSync(file, 'utf8');
+    assert.ok(
+      src.includes('touchAction') || src.includes('configureInteractiveWebGLCanvas'),
+      `${rel} must configure touchAction='none' (or call configureInteractiveWebGLCanvas)`
+    );
+    assert.ok(
+      src.includes('ResizeObserver') || src.includes('attachViewportResizeObserver'),
+      `${rel} must observe container resizes via ResizeObserver (or attachViewportResizeObserver)`
+    );
+    assert.ok(
+      src.includes('renderLists.dispose') || src.includes('disposeWebGLRenderer'),
+      `${rel} must dispose renderer.renderLists on cleanup (or call disposeWebGLRenderer)`
+    );
+  }
+});
+

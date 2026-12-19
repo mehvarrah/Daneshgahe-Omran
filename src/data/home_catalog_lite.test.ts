@@ -1,16 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import mecmoviesRaw from './mecmovies.json';
 import { UNIVERSITY_FACULTIES, getFacultyStats } from './university_faculties';
 import { CALCULATORS } from './calculators_catalog';
 import { FA_CHAPTERS } from './translations_fa';
 import { FAC12_ACTIVE_VIRTUAL_LABS_COUNT } from '../lib/faculty_lessons_loader';
+import { stations as SOIL_LAB_STATIONS } from '../lib/soil_lab/experiments';
+import { STEEL_CONNECTIONS_CATALOG as STEEL_CONNECTIONS } from '../lib/steel_connections_3d/catalog';
 import {
   HOME_CALCULATORS_COUNT,
   HOME_CHAPTERS_LITE,
   HOME_FAC12_ACTIVE_VIRTUAL_LABS_COUNT,
   HOME_FACULTIES_LITE,
+  HOME_SOIL_3D_STATIONS_COUNT,
   HOME_STATS,
+  HOME_STEEL_3D_CONNECTIONS_COUNT,
   HOME_TOTAL_MODULES_COUNT,
   VALID_CALC_IDS,
   VALID_FACULTY_IDS,
@@ -21,6 +27,8 @@ test('home_catalog_lite matches canonical UNIVERSITY_FACULTIES, stats, and labs 
   assert.deepEqual(HOME_STATS, getFacultyStats());
   assert.equal(HOME_FAC12_ACTIVE_VIRTUAL_LABS_COUNT, FAC12_ACTIVE_VIRTUAL_LABS_COUNT);
   assert.equal(HOME_CALCULATORS_COUNT, CALCULATORS.length);
+  assert.equal(HOME_SOIL_3D_STATIONS_COUNT, SOIL_LAB_STATIONS.length);
+  assert.equal(HOME_STEEL_3D_CONNECTIONS_COUNT, STEEL_CONNECTIONS.length);
   assert.deepEqual(Array.from(VALID_CALC_IDS).sort(), CALCULATORS.map((c) => c.id).sort());
   assert.deepEqual(
     Array.from(VALID_FACULTY_IDS).sort(),
@@ -68,4 +76,26 @@ test('home_catalog_lite chapters match mecmovies.json and FA_CHAPTERS with 100% 
     );
     assert.deepEqual(Array.from(lite.movieKeys), expectedKeys);
   }
+});
+
+test('index.html, public/llms.txt, and public/openapi.json stay aligned with canonical platform counts', () => {
+  const root = process.cwd();
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf-8');
+  const llmsTxt = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf-8');
+  const openApi = fs.readFileSync(path.join(root, 'public/openapi.json'), 'utf-8');
+
+  assert.match(indexHtml, new RegExp(`${HOME_STATS.totalFaculties} specialized faculties`));
+  assert.match(indexHtml, new RegExp(`${HOME_TOTAL_MODULES_COUNT} Mechanics of Materials modules`));
+  assert.match(indexHtml, new RegExp(`${HOME_CALCULATORS_COUNT} engineering SI solvers`));
+  assert.match(indexHtml, new RegExp(`${HOME_SOIL_3D_STATIONS_COUNT}-station 3D Soil Mechanics Lab`));
+
+  assert.match(llmsTxt, new RegExp(`${HOME_STATS.totalFaculties} specialized academic faculties`));
+  assert.match(llmsTxt, new RegExp(`${HOME_TOTAL_MODULES_COUNT} interactive Mechanics of Materials modules`));
+  assert.match(llmsTxt, new RegExp(`${HOME_CALCULATORS_COUNT} engineering SI solvers`));
+  assert.match(llmsTxt, new RegExp(`${HOME_SOIL_3D_STATIONS_COUNT}-station Three\\.js 3D Soil Mechanics Lab`));
+  assert.match(llmsTxt, new RegExp(`${HOME_STEEL_3D_CONNECTIONS_COUNT} Three\\.js 3D steel connection models`));
+
+  assert.match(openApi, new RegExp(`${HOME_STATS.totalFaculties} faculties`));
+  assert.match(openApi, new RegExp(`${HOME_TOTAL_MODULES_COUNT} interactive modules`));
+  assert.match(openApi, new RegExp(`${HOME_CALCULATORS_COUNT} engineering solvers`));
 });

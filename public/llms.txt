@@ -1,6 +1,6 @@
 # دانشگاه عمران · Daneshkade Omran (Civil Engineering Digital University)
 
-> Daneshkade Omran is a free, trilingual (Persian RTL, Bilingual FA+EN, English LTR) browser-native digital university and computational laboratory for Civil Engineering, featuring 13 specialized academic faculties, 164 interactive Mechanics of Materials modules, 28 engineering solvers & virtual labs, Three.js 3D steel connection models, Chopra 4e Structural Dynamics studios with Persian audio lectures, and the CE-801 Civil Engineering Fluid Mechanics course.
+> Daneshkade Omran is a free, trilingual (Persian RTL, Bilingual FA+EN, English LTR) browser-native digital university and computational laboratory for Civil Engineering, featuring 13 specialized academic faculties, 164 interactive Mechanics of Materials modules, 28 engineering SI solvers, 15 Engineering Math virtual labs, an 8-station Three.js 3D Soil Mechanics Lab, 19 Three.js 3D steel connection models, Chopra 4e Structural Dynamics studios with Persian audio lectures, and the CE-801 Civil Engineering Fluid Mechanics course.
 
 ## Core Navigation & Machine-Readable Endpoints
 

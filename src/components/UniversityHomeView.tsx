@@ -172,7 +172,6 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
   const stats = HOME_STATS;
   const activeMathLabsCount = HOME_FAC12_ACTIVE_VIRTUAL_LABS_COUNT;
-  const totalInteractiveLabs = HOME_CALCULATORS_COUNT + activeMathLabsCount;
 
   const completedModulesCount = useMemo(
     () => chapters.reduce((sum, ch) => sum + ch.done, 0),
@@ -599,15 +598,18 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 </button>
 
                 <button
- type="button"
- onClick={() => onOpenCalculators()}
- className="text-start group cursor-pointer lg:px-5"
- >
+                  type="button"
+                  onClick={() => onOpenCalculators()}
+                  className="text-start group cursor-pointer lg:px-5"
+                >
                   <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-[#0066D6] dark:text-[#7CC4FF] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors">
-                    {totalInteractiveLabs}
+                    {HOME_CALCULATORS_COUNT}
                   </div>
                   <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
-                    {t('آزمایشگاه محاسباتی، ریاضی و FEM', 'Interactive Solvers, Math & FEM Labs')}
+                    {t(
+                      `حل‌گر محاسباتی SI (+${activeMathLabsCount} آزمایشگاه ریاضی و ۳بعدی)`,
+                      `SI Solvers (+${activeMathLabsCount} Math & 3D Labs)`
+                    )}
                   </div>
                 </button>
 

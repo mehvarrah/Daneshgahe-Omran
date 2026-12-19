@@ -20,15 +20,19 @@ import { UniversityGlassButton } from './university-glass';
 import { CantileverVideoReplica } from './CantileverVideoReplica';
 import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from './TopicAnimationPlayer';
 import {
+  attachViewportResizeObserver,
+  configureInteractiveWebGLCanvas,
   createStudioEnvironment,
   createUiProgressThrottler,
   createViewportVisibilityController,
   createWebGLFrameScheduler,
   detectSoftwareWebGL,
   disposeThreeTree,
+  disposeWebGLRenderer,
   getAdaptivePixelRatio,
   markSharedMaterials,
 } from '../platform/webgl_lifecycle';
+import { prefersReducedMotion } from '../platform/motion_preferences';
 
 import type { AnimationSceneId } from '../contracts/calculator_modes';
 export type { AnimationSceneId };
@@ -318,7 +322,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
 
   const [activeScene, setActiveScene] = useState<AnimationSceneId>(initialScene);
   const [labSubMode, setLabSubMode] = useState<LabSubMode>('dual_utm');
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotion());
   const [progress, setProgress] = useState<number>(0.42); // 0..1 timeline scrub
   const [speed, setSpeed] = useState<number>(1.0);
   const [loadPosition, setLoadPosition] = useState<number>(0.85); // Cantilever a/L (0.25..1.0)
@@ -448,7 +452,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     renderer.setSize(initW, initH);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
-    renderer.domElement.style.cursor = 'grab';
+    configureInteractiveWebGLCanvas(renderer.domElement);
 
     const scene = new THREE.Scene();
     const applyBackground = (dark: boolean) => {
@@ -1441,21 +1445,22 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
       container.dataset.webglActive = 'paused';
     }
 
-    const onResize = () => {
-      if (!container || disposed) return;
-      const w = Math.max(320, container.clientWidth || 720);
-      const h = Math.max(260, container.clientHeight || 390);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', onResize);
+    const disposeResize = attachViewportResizeObserver(
+      container,
+      (w, h) => {
+        if (disposed) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
+        renderer.setSize(w, h);
+      },
+      { minWidth: 320, minHeight: 260, fallbackWidth: 720, fallbackHeight: 390 }
+    );
 
     return () => {
       disposed = true;
       syncExternalLoopRef.current = null;
-      window.removeEventListener('resize', onResize);
+      disposeResize();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       visibility.dispose();
@@ -1475,7 +1480,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
       concreteTex.dispose();
       gridTex.dispose();
       studioEnv.dispose();
-      renderer.dispose();
+      disposeWebGLRenderer(renderer);
     };
   }, []);
 

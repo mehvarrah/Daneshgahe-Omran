@@ -50,6 +50,7 @@ export class Laboratory {
     renderer.shadowMap.type = T.PCFShadowMap;
     const canvas = renderer.domElement;
     canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.touchAction = 'none';
     mount.appendChild(canvas);
     this.labels = buildRoom(this.kit, this.scene);
     const models = {
@@ -281,6 +282,7 @@ export class Laboratory {
     canvas.removeEventListener('pointercancel', this.clear);
     canvas.removeEventListener('webglcontextlost', this.lost);
     this.kit.dispose(this.scene);
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     canvas.remove();
   }

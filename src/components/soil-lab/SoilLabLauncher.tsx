@@ -1,6 +1,7 @@
 import type { LabProps } from './lessons';
 import { Suspense, useState } from 'react';
 import { Box } from 'lucide-react';
+import { ErrorBoundary } from '../ErrorBoundary';
 import { UniversityGlassButton } from '../university-glass';
 import { lazyWithRetry } from '../../platform/lazy_import';
 
@@ -17,8 +18,17 @@ export function SoilLabLauncher({ secondary, ...props }: LabProps & { secondary?
         ? (fa ? 'ورود به آزمایشگاه سه‌بعدی خاک' : 'Enter the 3D soil lab')
         : (fa ? 'آزمایشگاه سه‌بعدی مکانیک خاک' : '3D Soil Mechanics Lab')}</span>
     </UniversityGlassButton>
-    {open && <Suspense fallback={<span role="status">{fa ? 'در حال آماده‌سازی…' : 'Preparing lab…'}</span>}>
-      <SoilLab {...props} onClose={() => setOpen(false)} />
-    </Suspense>}
+    {open && (
+      <ErrorBoundary
+        langMode={props.uiLang}
+        fallbackTitleFa="در اجرای آزمایشگاه سه‌بعدی خاک خطا رخ داد"
+        fallbackTitleEn="3D Soil Mechanics Lab encountered an error"
+        onReset={() => setOpen(false)}
+      >
+        <Suspense fallback={<span role="status">{fa ? 'در حال آماده‌سازی…' : 'Preparing lab…'}</span>}>
+          <SoilLab {...props} onClose={() => setOpen(false)} />
+        </Suspense>
+      </ErrorBoundary>
+    )}
   </>;
 }

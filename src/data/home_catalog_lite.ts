@@ -46,6 +46,8 @@ export const HOME_STATS = {
 export const HOME_FAC12_ACTIVE_VIRTUAL_LABS_COUNT = 15;
 export const HOME_CALCULATORS_COUNT = 28;
 export const HOME_TOTAL_MODULES_COUNT = 164;
+export const HOME_SOIL_3D_STATIONS_COUNT = 8;
+export const HOME_STEEL_3D_CONNECTIONS_COUNT = 19;
 
 export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
   {

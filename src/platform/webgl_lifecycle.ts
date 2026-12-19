@@ -392,3 +392,98 @@ export function createUiProgressThrottler(
     },
   };
 }
+
+export interface CanvasStyleLike {
+  style: {
+    cursor: string;
+    touchAction: string;
+  };
+}
+
+/**
+ * Configure an interactive Three.js canvas so touch orbit/pan gestures never
+ * hijack page scrolling and desktop users get a clear grab cursor.
+ */
+export function configureInteractiveWebGLCanvas(
+  canvas: CanvasStyleLike,
+  cursor = 'grab'
+): void {
+  canvas.style.cursor = cursor;
+  canvas.style.touchAction = 'none';
+}
+
+export interface ResizeObserverViewportOptions {
+  minWidth?: number;
+  minHeight?: number;
+  fallbackWidth?: number;
+  fallbackHeight?: number;
+}
+
+/**
+ * Observe container resizes via ResizeObserver + window resize fallback so
+ * WebGL viewports stay crisp inside collapsible sidebars, split panes, and
+ * tabs without layout thrashing.
+ */
+export function attachViewportResizeObserver(
+  element: Element,
+  onResize: (width: number, height: number) => void,
+  options: ResizeObserverViewportOptions = {}
+): () => void {
+  const minWidth = options.minWidth ?? 260;
+  const minHeight = options.minHeight ?? 200;
+  const fallbackWidth = options.fallbackWidth ?? minWidth;
+  const fallbackHeight = options.fallbackHeight ?? minHeight;
+
+  let lastW = -1;
+  let lastH = -1;
+
+  const handleResize = () => {
+    const rawW = (element as HTMLElement).clientWidth || 0;
+    const rawH = (element as HTMLElement).clientHeight || 0;
+    const w = Math.max(minWidth, rawW || fallbackWidth);
+    const h = Math.max(minHeight, rawH || fallbackHeight);
+    if (w === lastW && h === lastH) return;
+    lastW = w;
+    lastH = h;
+    onResize(w, h);
+  };
+
+  let observer: ResizeObserver | null = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(handleResize);
+    observer.observe(element);
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', handleResize);
+  }
+
+  return () => {
+    observer?.disconnect();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', handleResize);
+    }
+  };
+}
+
+export interface DisposableRendererLike {
+  renderLists?: { dispose: () => void };
+  dispose: () => void;
+  domElement?: { remove?: () => void };
+}
+
+/**
+ * Fully tear down a Three.js WebGLRenderer: release cached renderLists,
+ * dispose GPU state, and detach the canvas element from the DOM.
+ */
+export function disposeWebGLRenderer(
+  renderer: DisposableRendererLike | null | undefined,
+  removeElement = true
+): void {
+  if (!renderer) return;
+  renderer.renderLists?.dispose();
+  renderer.dispose();
+  if (removeElement) {
+    renderer.domElement?.remove?.();
+  }
+}
+

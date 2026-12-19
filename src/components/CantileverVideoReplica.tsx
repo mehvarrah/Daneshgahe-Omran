@@ -13,14 +13,18 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import {
+  attachViewportResizeObserver,
+  configureInteractiveWebGLCanvas,
   createStudioEnvironment,
   createUiProgressThrottler,
   createViewportVisibilityController,
   createWebGLFrameScheduler,
   detectSoftwareWebGL,
   disposeThreeTree,
+  disposeWebGLRenderer,
   getAdaptivePixelRatio,
 } from '../platform/webgl_lifecycle';
+import { prefersReducedMotion } from '../platform/motion_preferences';
 
 interface CantileverVideoReplicaProps {
   langMode: LangMode;
@@ -146,7 +150,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
   };
 
   const [progress, setProgress] = useState<number>(0.36);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotion());
   const [speed, setSpeed] = useState<number>(1.0);
   const [dockOpen, setDockOpen] = useState<boolean>(true);
   const [webglError, setWebglError] = useState<boolean>(false);
@@ -210,7 +214,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
     renderer.setSize(initW, initH);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
-    renderer.domElement.style.cursor = 'grab';
+    configureInteractiveWebGLCanvas(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x091117);
@@ -651,20 +655,21 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
       container.dataset.webglActive = 'paused';
     }
 
-    const onResize = () => {
-      if (!container || disposed) return;
-      const w = Math.max(320, container.clientWidth || 720);
-      const h = Math.max(200, container.clientHeight || 260);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', onResize);
+    const disposeResize = attachViewportResizeObserver(
+      container,
+      (w, h) => {
+        if (disposed) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
+        renderer.setSize(w, h);
+      },
+      { minWidth: 320, minHeight: 200, fallbackWidth: 720, fallbackHeight: 260 }
+    );
 
     return () => {
       disposed = true;
-      window.removeEventListener('resize', onResize);
+      disposeResize();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       visibility.dispose();
@@ -673,7 +678,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
       disposeThreeTree(scene, { includeShared: true, excludeTextures: new Set([steelTex]) });
       steelTex.dispose();
       studioEnv.dispose();
-      renderer.dispose();
+      disposeWebGLRenderer(renderer);
     };
   }, []);
 
