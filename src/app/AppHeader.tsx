@@ -100,7 +100,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             decoding="async"
             className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
           />
-          <span className="sm:inline md:hidden lg:inline">
+          <span className="max-[360px]:hidden sm:inline md:hidden lg:inline">
             {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
           </span>
         </button>

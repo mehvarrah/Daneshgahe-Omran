@@ -1,0 +1,439 @@
+.campus-home {
+  container: campus / inline-size;
+  --campus-ink: var(--obs-ink);
+  --campus-blue: #0066d6;
+  --campus-paper: #f1f7ff;
+  --campus-grid: #1874c60c;
+  --campus-wash: #007aff12;
+}
+.dark .campus-home {
+  --campus-blue: #76bdff;
+  --campus-paper: #0c2036;
+  --campus-grid: #76bdff0d;
+  --campus-wash: #3291ff21;
+}
+.campus-home :is(button,input):focus-visible {
+  outline: 3px solid var(--brand-gold);
+  outline-offset: 3px;
+}
+.campus-hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40cqi;
+  color: var(--campus-ink);
+  background-color: var(--campus-paper);
+  background-image: linear-gradient(var(--campus-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--campus-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  overflow: hidden;
+  border-radius: 32px;
+  box-shadow: var(--lg-surface-shadow);
+}
+.campus-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--obs-border), inset 0 2px 0 var(--lg-surface-specular);
+}
+.campus-workshop {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 84%;
+}
+.campus-workshop > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  mask-image: linear-gradient(90deg, black 52%, #000e 59%, #0005 68%, transparent 77%);
+}
+.campus-workshop:dir(ltr) > img { transform: scaleX(-1); }
+.dark .campus-workshop > img { filter: brightness(.79) saturate(.94); }
+.campus-copy {
+  position: relative;
+  z-index: 1;
+  width: 43%;
+  padding-block: 3.2cqi calc(3.2cqi + 36px);
+  padding-inline: 4cqi 0;
+}
+.campus-eyebrow, .campus-resume, .campus-actions, .campus-question, .campus-start-heading,
+.campus-start-heading button, .campus-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.campus-eyebrow { color: var(--campus-blue); font-weight: 650; font-size: clamp(13px,1.15cqi,15px); }
+.campus-copy h1 {
+  font-size: clamp(42px,4.55cqi,58px);
+  line-height: 1.24;
+  font-weight: 900;
+  margin-block: 18px 10px;
+}
+.campus-copy h1 span { display: block; color: var(--campus-blue); }
+.campus-copy:dir(ltr) h1 { font-size: 4cqi; letter-spacing: -.04em; line-height: 1.12; }
+.campus-lead {
+  font-size: clamp(15px,1.4cqi,18px);
+  max-width: 26em;
+  color: var(--obs-ink-muted);
+  line-height: 1.9;
+  text-wrap: pretty;
+  margin-block: 14px 24px;
+}
+.campus-copy:dir(ltr) .campus-lead { line-height: 1.55; }
+.campus-actions { gap: 12px; }
+.campus-actions > button { padding-inline: clamp(14px,1.9cqi,25px); }
+.campus-resume {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  min-height: 34px;
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 10px;
+  color: var(--obs-ink-muted);
+  cursor: pointer;
+}
+.campus-resume span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.campus-resume svg { flex-shrink: 0; color: var(--campus-blue); }
+.campus-resume span + span { padding-inline-start: 10px; border-inline-start: 1px solid var(--obs-border); }
+.campus-resume:hover, .campus-resume b { color: var(--campus-blue); }
+.campus-question {
+  position: absolute;
+  inset-inline-end: 3.1cqi;
+  bottom: 76px;
+  min-height: 46px;
+  border-radius: 999px;
+  padding: 6px;
+  padding-inline-start: 16px;
+  color: var(--campus-ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+.campus-question > svg { color: var(--campus-blue); }
+.campus-question span {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(#168aff,#0065d6);
+  box-shadow: inset 0 1px 2px #ffffff80, 0 2px 6px #0066d639;
+}
+.campus-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: -44px 3.1cqi 0;
+  padding: 20px 0;
+}
+.campus-stats button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  font-weight: 550;
+  font-size: 14px;
+  text-align: start;
+  color: var(--obs-ink-muted);
+  cursor: pointer;
+}
+.campus-stats button + button { border-inline-start: 1px solid var(--obs-border); }
+.campus-stats strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 850;
+  line-height: 1.2;
+  color: var(--campus-ink);
+}
+.campus-stats button:hover strong { color: var(--campus-blue); }
+.campus-symbol {
+  width: 50px;
+  aspect-ratio: 1;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  color: var(--campus-blue);
+  background: linear-gradient(145deg, var(--campus-wash),transparent), var(--campus-wash);
+  border: 1px solid var(--obs-border);
+  box-shadow: inset 0 1px 1px var(--lg-surface-specular);
+}
+
+/* Hands-on bridge question. */
+.campus-demo {
+  margin: auto;
+  width: min(94vw, 520px);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  color: var(--campus-ink);
+  border-radius: 26px;
+  padding: 0;
+}
+.campus-demo::backdrop { background: #04183173; backdrop-filter: blur(7px); }
+.campus-demo > div { padding: clamp(18px,4vw,28px); }
+.campus-demo header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.campus-demo h2 { font-size: 20px; font-weight: 800; }
+.campus-demo header button { cursor: pointer; border-radius: 50%; padding: 9px; }
+.campus-demo p { font-size: 15px; line-height: 1.9; margin-block: 14px; }
+.campus-test {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  border-radius: 18px;
+  padding: 12px 0;
+  background-image: radial-gradient(var(--obs-border) .85px, transparent .85px);
+  background-size: 12px 12px;
+}
+.campus-test figure { text-align: center; font-size: 14px; font-weight: 650; }
+.campus-test svg { width: 100%; }
+.campus-test input { grid-column: 1 / -1; width: 83%; margin: 24px auto 10px; }
+
+/* Four entry points to the existing courses, solver, lab and studio. */
+.campus-start-heading { margin-bottom: 20px; gap: 14px; color: var(--campus-ink); }
+.campus-start-heading img {
+  border-radius: 50%;
+  width: 52px;
+  background: var(--campus-wash);
+  border: 1px solid var(--obs-border);
+}
+.campus-start-heading h2 { font-weight: 800; font-size: clamp(21px,2.1cqi,27px); }
+.campus-start-heading button {
+  cursor: pointer;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  padding: 10px 17px;
+  color: var(--campus-blue);
+  font-size: 13px;
+  font-weight: 650;
+}
+.campus-paths { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+.campus-path {
+  display: flex;
+  flex-direction: column;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 23px;
+  padding: 0 18px 18px;
+  gap: 7px;
+  color: var(--campus-ink);
+}
+.campus-cover {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  margin: 0 -18px 8px;
+  aspect-ratio: 1.88;
+  overflow: hidden;
+}
+.campus-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 380ms ease; }
+.campus-cover span {
+  position: absolute;
+  top: 13px;
+  inset-inline-start: 13px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 999px;
+  padding: 5px 13px;
+}
+.campus-path-title { font-weight: 800; font-size: 18px; }
+.campus-summary { color: var(--obs-ink-muted); font-size: 14px; line-height: 1.85; margin-bottom: 8px; }
+.campus-open { margin-top: auto; font-size: 14px; font-weight: 700; color: var(--campus-blue); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .campus-path:hover img { transform: scale(1.055); }
+  .campus-question:hover { transform: translateY(-3px); }
+}
+
+@container campus (900px <= width < 1080px) {
+  .campus-workshop > img { object-position: 18% center; }
+}
+@container campus (width < 1040px) {
+  .campus-actions > button { padding-inline: 13px; font-size: 14px; }
+  .campus-stats button { font-size: 13px; gap: 10px; }
+  .campus-symbol { width: 42px; border-radius: 14px; }
+  .campus-paths { gap: 12px; }
+  .campus-path-title { font-size: 16px; }
+}
+@container campus (width < 900px) {
+  .campus-hero { flex-direction: column-reverse; border-radius: 24px; }
+  .campus-workshop { position: relative; width: 100%; height: clamp(216px,55cqi,365px); }
+  .campus-workshop > img {
+    mask-image: linear-gradient(black 80%,transparent);
+    object-position: left 44%;
+  }
+  .campus-question { bottom: 9%; font-size: 13px; min-height: 42px; gap: 7px; }
+  .campus-question span { width: 28px; height: 28px; }
+  .campus-copy {
+    width: 100%;
+    padding: 12px 5cqi 50px;
+    text-align: center;
+  }
+  .campus-copy h1, .campus-copy:dir(ltr) h1 { font-size: clamp(28px,5.9cqi,41px); margin-block: 10px; }
+  .campus-copy h1 span { display: inline; }
+  .campus-lead { margin: 10px auto 15px; max-width: 36em; font-size: 15px; }
+  .campus-eyebrow, .campus-actions { justify-content: center; }
+  .campus-resume { margin: 10px auto 0; }
+  .campus-stats { padding: 15px 0; margin-top: -30px; }
+  .campus-stats strong { font-size: 23px; }
+  .campus-paths { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+}
+@container campus (width < 725px) {
+  .campus-stats { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 18px; }
+  .campus-stats button:nth-child(3) { border: none; }
+  .campus-stats button { justify-content: start; padding-inline-start: 4cqi; }
+  .campus-copy h1 span { display: block; }
+}
+@container campus (width < 540px) {
+  .campus-workshop > img { width: 100%; object-position: left center; }
+  .campus-start-heading { gap: 7px; margin-bottom: 14px; }
+  .campus-start-heading img { width: 40px; }
+  .campus-start-heading h2 { font-size: 18px; }
+  .campus-start-heading button { padding: 9px 10px; font-size: 12px; gap: 5px; }
+  .campus-start-heading button svg:last-child { display: none; }
+  .campus-actions { gap: 8px; }
+  .campus-actions > button { font-size: 13px; padding-inline: 14px; height: 44px; gap: 6px; }
+  .campus-eyebrow { font-size: 12px; }
+  .campus-resume { font-size: 12px; gap: 6px; }
+  .campus-resume span + span { padding-inline-start: 6px; }
+  .campus-stats { margin-inline: 2cqi; border-radius: 20px; }
+  .campus-stats button { font-size: 11px; gap: 8px; padding-inline-start: 3cqi; }
+  .campus-symbol { width: 35px; border-radius: 12px; }
+  .campus-symbol svg { width: 20px; }
+  .campus-paths { grid-template-columns: minmax(0,1fr); }
+  .campus-cover { aspect-ratio: 2.3; }
+}
+@container campus (width < 340px) {
+  #faculties-directory .campus-start-heading { flex-wrap: wrap; }
+  .campus-start-heading img, .campus-resume span + span { display: none; }
+  .campus-actions > button { font-size: 12px; padding-inline: 9px; }
+}
+
+/* Study paths and faculty directory */
+.campus-directory, .campus-units {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  color: var(--campus-ink);
+}
+.campus-directory { grid-template-columns: minmax(256px,26%) minmax(0,1fr); align-items: start; gap: 22px; }
+.campus-roadmap {
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  background: linear-gradient(160deg, var(--campus-wash),transparent 40%),var(--lg-surface-bg);
+}
+@media (min-height: 740px) {
+  .campus-directory .campus-roadmap { position: sticky; top: 88px; }
+}
+.campus-guide {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.8;
+  font-weight: 650;
+  gap: 12px;
+}
+.campus-guide:dir(rtl) img { transform: scaleX(-1); }
+.campus-roadmap button {
+  display: flex;
+  align-items: baseline;
+  padding: 13px;
+  gap: 10px;
+  text-align: start;
+  border: 1px solid var(--lg-surface-border);
+  border-radius: 17px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.campus-roadmap button:first-of-type { align-items: center; }
+.campus-roadmap button:first-of-type span { margin-inline-start: auto; }
+.campus-roadmap small {
+  display: block;
+  line-height: 1.8;
+  margin-top: 5px;
+  font-weight: 450;
+  color: var(--obs-ink-muted);
+}
+.campus-roadmap button > span:first-child {
+  min-width: 24px;
+  text-align: center;
+  border-radius: 50%;
+  color: var(--campus-blue);
+  background: var(--campus-wash);
+  font-size: 13px;
+  line-height: 24px;
+}
+.campus-roadmap button:hover { border-color: var(--campus-blue); }
+.campus-roadmap button[aria-pressed=true] {
+  color: var(--campus-blue);
+  background: var(--campus-wash);
+  border-color: var(--brand-gold);
+  box-shadow: inset 0 1px 1px var(--lg-surface-specular);
+}
+.campus-units { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.campus-units.is-filtered { grid-template-columns: minmax(0,1fr); }
+.campus-unit {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  padding: 18px;
+  gap: 10px 14px;
+  border-radius: 21px;
+}
+.campus-unit > svg { color: var(--campus-blue); }
+.campus-unit h3 { font-weight: 750; line-height: 1.6; }
+.campus-unit:hover h3 { color: var(--campus-blue); }
+.campus-code {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--obs-ink-muted);
+}
+.campus-code bdi { color: var(--campus-blue); font-weight: 700; margin-inline: 4px; }
+.campus-unit p {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--obs-ink-muted);
+}
+.campus-quick button { max-width: 100%; height: auto; min-height: 36px; white-space: normal; }
+@container campus (width < 1080px) {
+  .campus-directory { grid-template-columns: minmax(0,1fr); }
+  .campus-directory .campus-roadmap {
+    position: static;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    align-items: stretch;
+  }
+  .campus-guide { grid-column: span 3; }
+  .campus-guide img { width: 43px; }
+  .campus-roadmap button { font-size: 14px; padding: 10px; align-items: center; }
+  .campus-roadmap small { display: none; }
+  .campus-units.is-filtered { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container campus (width < 900px) {
+  .campus-copy > p[lang="en"] { text-align: center; }
+  .campus-directory .campus-roadmap { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .campus-guide { grid-column: 1 / -1; }
+  .campus-roadmap button:first-of-type { grid-column: 1 / -1; }
+}
+@container campus (width < 725px) {
+  .campus-units, .campus-units.is-filtered { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .campus-unit { padding: 14px; gap: 9px; }
+  .campus-units:not(.is-filtered) .campus-unit p { display: none; }
+  .campus-roadmap button { font-size: 13px; gap: 6px; padding: 9px 7px; }
+  .campus-roadmap button > span:first-child { min-width: 20px; line-height: 20px; }
+  .campus-guide { font-size: 13px; }
+  .campus-code { font-size: 11px; }
+  .campus-unit h3 { font-size: 15px; }
+}

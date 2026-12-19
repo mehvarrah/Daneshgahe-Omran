@@ -71,6 +71,26 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Lane B (Codex — user-requested Home UX redesign)
+- **Completed** the Liquid Glass home page with a bridge workshop hero, a keyboard-accessible braced vs. unbraced frame demonstration, four illustrated starting points and study-path filters for the 13 faculties. Returning learners can resume the last lesson from the hero.
+- **Files touched** include `src/components/UniversityHomeView.tsx`, `src/components/home/{TrussPreview.tsx,campus.css}`, `src/data/{home_start_here.ts,home_catalog_lite.test.ts}`, `public/images/bridge_workshop.webp`, `index.html`, `src/app/AppHeader.tsx`, `src/platform/phase5_assets_and_images.test.ts` and this log.
+- **Integration notes** for Gemini — based on `16949b4`. The new workshop image is AI-generated and used for both initial HTML and React. The public WebP count increased by one. The header retains its crest and hides the wordmark below 360 px. The truss demo opens `fac01/f1_trusses` via the existing callback. Routing, catalog counts, lesson content and 3D lab internals are unchanged.
+- **Verification** covered `npm run lint`, `npm run build` and `npm run check` (369 unit tests). Chromium checks covered light and dark themes, fa/bi/en at widths from 320 to 1920 px, all four entry points, directory filters, the truss exercise, lesson navigation and resume. Existing Vite warnings concern large chunks and Chopra asset URLs.
+- **Design and delivery** — The initial HTML and React share the workshop image, headline and introduction. The local 1774 × 887 WebP is preloaded at high priority. Entry cards load their covers lazily, and the catalog test checks each file exists. Home styles are scoped to `.campus-home` and use the existing glass components, bilingual subtitle helper and theme tokens. No new dependencies are required.
+- **Interaction model** — The slider moves the unbraced frame along circular arcs, preserving bar lengths. The diagonal locks the other frame in place. This illustrates ideal pin-jointed geometry without calculating forces or elastic deflections. The dialog supports arrow keys and Escape. Following the lesson and returning home exposes the saved lesson shortcut.
+- **Navigation contracts for Step 6** — Keep the following actions wired through the existing callbacks during the routing migration. The simulation bench and directory controls scroll within Home without adding history entries. The deferred bench reserves space to keep the directory in position on mobile.
+
+  | Home entry | Destination or state |
+  |---|---|
+  | Primary action / beginner shortcut | Faculties portal / civil engineering primer |
+  | Four illustrated cards in reading order | Civil primer, `frame_2d` calculator, `fac03` faculty hub, `tension_comp` studio |
+  | Workshop question → lesson | `#faculty/fac01?lesson=f1_trusses` |
+  | Study filters | Foundations 3, structures 4, infrastructure 3, management and special structures 3. Clearing the filter restores all 13. |
+  | Returning learner | Saved faculty and lesson IDs. With no saved lesson the shortcut opens `fac12`. |
+
+- **Regression checks** — `npm run check` passed 369 unit tests, 990 calculator assertions, 3,313 content assertions, 838 rendered views and 3,560 schema and link checks. Chromium coverage included 17 viewport widths per language mode, keyboard slider input, Escape focus restoration, direct directory scrolling after lazy loading, lesson history and the initial HTML with JavaScript disabled. These browser checks were local. Physical devices and a deployed site were outside this verification.
+- **Next planned** — Gemini's Step 6 (`RM-05` Part 2 and `RM-08`) remains unchanged.
+
 ### 2026-12-19 — Lane B (Step 5: RM-07 Bilingual Standardization & RM-10 Attribution/Licenses)
 - **Completed:**
   - Created `src/platform/bilingual.ts` (canonical `'fa' | 'bi' | 'en'` policy, `getLangModeMeta`, `nextLangMode`, `resolveLocalizedText`, `formatBilingualInline`) and `<BilingualSubtitle />` (`src/components/BilingualSubtitle.tsx`) so Bilingual (`bi`) mode consistently renders LTR English (`dir="ltr" lang="en"`) technical headings & key terms while suppressing duplicates.

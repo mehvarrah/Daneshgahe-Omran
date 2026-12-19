@@ -36,7 +36,7 @@
     <link rel="canonical" href="https://daneshkade-omran.org/" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="ard" href="/.well-known/ard.json" type="application/json" />
-    <link rel="preload" as="image" href="/images/hero_bridge_day.avif" type="image/avif" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/bridge_workshop.webp" type="image/webp" fetchpriority="high" />
     <link rel="preload" href="/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json">
       {
@@ -114,6 +114,9 @@
         align-items: center;
         gap: 14px;
         margin-bottom: 12px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #0066d6;
       }
       #ssr-shell .ssr-hero-brand img {
         width: 52px;
@@ -125,35 +128,27 @@
       #ssr-shell .ssr-hero-media {
         position: relative;
         border-radius: 20px;
-        aspect-ratio: 828 / 700;
+        aspect-ratio: 3 / 2;
         background: #dce8f5;
         border: 1px solid rgba(255, 255, 255, 0.85);
         box-shadow: 0 18px 40px -18px rgba(12, 33, 51, 0.24);
       }
-      #ssr-shell .ssr-hero-media picture img {
+      #ssr-shell .ssr-hero-media img {
+        object-position: left;
         border-radius: 20px;
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
       }
-      /* Keep Omran-C on the left of the bridge in both the shell and the live home page. */
-      .omran-c-hero {
-        position: absolute;
-        left: 1.5%;
-        bottom: -3%;
-        width: 34%;
-        height: auto;
-        pointer-events: none;
-        background: radial-gradient(ellipse 42% 3% at 52% 97%, rgb(7 21 41 / 55%), transparent);
-        filter: drop-shadow(0 1px 1px rgb(255 255 255 / 65%)) drop-shadow(0 5px 8px rgb(7 21 41 / 32%));
-      }
       #ssr-shell h1 {
         margin: 0 0 8px;
-        font-size: 1.6rem;
+        font-size: clamp(1.6rem, 3.5vw, 3rem);
         line-height: 1.35;
+        font-weight: 900;
         color: #0f273b;
       }
+      #ssr-shell h1 .ssr-accent { display: block; color: #0066d6; }
       #ssr-shell .ssr-sub {
         margin: 0;
         color: #284052;
@@ -254,7 +249,7 @@
           padding: 18px 14px 40px;
         }
         #ssr-shell h1 {
-          font-size: 1.24rem;
+          font-size: 1.75rem;
           line-height: 1.42;
         }
         #ssr-shell .ssr-sub {
@@ -275,35 +270,20 @@
           </div>
           <header class="ssr-hero">
             <div>
-              <div class="ssr-hero-brand">
-                <img
-                  src="/images/university_crest.webp"
-                  alt="نشان دانشگاه عمران — Daneshkade Omran Civil Engineering Digital University Crest"
-                  width="52"
-                  height="52"
-                />
-                <div style="font-size:0.82rem;font-weight:700;color:#0066d6;">
-                  دانشگاه دیجیتال مهندسی عمران · ۱۳ دانشکده تخصصی
-                </div>
-              </div>
-              <h1>دانشگاه عمران · Daneshkade Omran — دانشگاه دیجیتال مهندسی عمران</h1>
+              <h1>
+                <span class="ssr-hero-brand">
+                  <img src="/images/university_crest.webp" alt="" width="52" height="52" />
+                  دانشگاه عمران · Daneshkade Omran
+                </span>
+                مهندسی عمران، <span class="ssr-accent">از کلاس تا کارگاه</span>
+              </h1>
               <p class="ssr-sub">
-                پلتفرم جامع و سه‌زبانه (فارسی، دوزبانه و انگلیسی) آموزش مهندسی عمران شامل ۱۳ دانشکده تخصصی، ۱۶۴ ماژول تعاملی مقاومت مصالح، ۲۸ حل‌کننده و آزمایشگاه محاسباتی، استودیو سه‌بعدی Three.js و هوش فرمولی تعاملی.
+                از تحلیل اولین خرپا تا طراحی پل، با درس‌های تعاملی، شبیه‌سازی و آزمایشگاه‌های سه‌بعدی یاد بگیرید.
               </p>
             </div>
             <div class="ssr-hero-media">
-              <picture>
-                <source srcset="/images/hero_bridge_day.avif" type="image/avif" />
-                <img
-                  src="/images/civil_campus_panorama.webp"
-                  alt="نمای پانورامای پل کابلی و برج میلاد در کنار رشته‌کوه البرز — پردیس دیجیتال مهندسی عمران"
-                  width="828"
-                  height="700"
-                  fetchpriority="high"
-                  decoding="sync"
-                />
-              </picture>
-              <img class="omran-c-hero" src="/images/omran-c/hero.webp" alt="عمران‌سی، راهنمای دانشگاه عمران" width="486" height="648" decoding="async" />
+              <img src="/images/bridge_workshop.webp" width="1774" height="887" fetchpriority="high"
+                   alt="دانشجویان در حال بررسی ماکت پل خرپایی در کارگاه مهندسی عمران" />
             </div>
           </header>
 

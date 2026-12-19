@@ -108,6 +108,7 @@ test('START_HERE_EXPERIENCES contains 4 valid, concise, bilingual newcomer entry
   for (const item of START_HERE_EXPERIENCES) {
     assert.ok(!ids.has(item.id), `Duplicate Start Here id: ${item.id}`);
     ids.add(item.id);
+    assert.ok(fs.existsSync(path.join(process.cwd(), 'public', item.image)), `Missing Start Here image: ${item.image}`);
     assert.ok(item.titleFa.length >= 10 && item.titleFa.length <= 60);
     assert.ok(item.titleEn.length >= 10 && item.titleEn.length <= 60);
     assert.ok(item.summaryFa.length >= 20 && item.summaryFa.length <= 140);
