@@ -1091,7 +1091,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.44),
     inset 0 -1px 0 rgba(2, 69, 143, 0.28),
     0 10px 24px -12px rgba(0, 122, 255, 0.45);
-  transition: filter 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .dark .uni-btn-primary {
@@ -1100,7 +1100,7 @@
 }
 
 .uni-btn-primary:hover {
-  filter: brightness(1.08);
+  opacity: 0.92;
 }
 
 .uni-btn-primary:active {
@@ -1127,11 +1127,11 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.44),
     inset 0 -1px 0 rgba(2, 69, 143, 0.28),
     0 10px 24px -12px rgba(0, 122, 255, 0.48);
-  transition: filter 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .uni-btn-gold:hover {
-  filter: brightness(1.06);
+  opacity: 0.92;
 }
 
 .uni-btn-gold:active {
@@ -2222,5 +2222,16 @@ html[data-reader-mode="true"][data-reader-theme="dark"] .ifi-surface {
   animation: uniDrawerSheetIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-
-
+/* Lighten multi-layer frosted blur radius on small viewports to cut mobile GPU/main-thread paint time */
+@media (max-width: 767px) {
+  .lg-card,
+  .lg-surface,
+  .lg-glass-card-fallback,
+  .lg-faculty-card,
+  .lg-tabs-fallback,
+  .lg-btn-clear,
+  .uni-btn-secondary {
+    -webkit-backdrop-filter: blur(6px) saturate(135%);
+    backdrop-filter: blur(6px) saturate(135%);
+  }
+}

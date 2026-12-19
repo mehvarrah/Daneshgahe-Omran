@@ -147,7 +147,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           observer.disconnect();
         }
       },
-      { rootMargin: '250px 0px' }
+      { rootMargin: '80px 0px' }
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -352,8 +352,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             )}
           </div>
           <div className="campus-workshop">
-            <img src="/images/bridge_workshop.webp" width={1200} height={600}
-              loading="eager" fetchPriority="high" decoding="async"
+            <img src="/images/bridge_workshop.webp" width={960} height={480}
+              loading="eager" fetchPriority="high" decoding="sync"
               alt={text('دانشجویان عمران در حال بررسی اتصال‌های یک ماکت پل خرپایی در کارگاه',
                 'Civil engineering students inspecting the joints of a model truss bridge in the workshop')}/>
             <TrussPreview langMode={langMode} onLesson={() => onOpenFaculties('fac01', 'f1_trusses')}/>
@@ -395,7 +395,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               }}
               onClick={() => handleOpenStartHere(item.target)}>
               <span className="campus-cover">
-                <img src={item.image} alt="" loading="lazy" decoding="async" fetchPriority="low"/>
+                <img src={item.image} width={600} height={448} alt="" loading="lazy" decoding="async" fetchPriority="low"/>
                 <span className="lg-mobile-dock">{text(item.audienceFa, item.audienceEn)}</span>
               </span>
               <span className="campus-path-title">{text(item.titleFa, item.titleEn)}</span>

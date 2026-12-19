@@ -262,7 +262,7 @@
 }
 @container campus (width < 900px) {
   .campus-hero { flex-direction: column-reverse; border-radius: 24px; }
-  .campus-workshop { position: relative; width: 100%; height: clamp(216px,55cqi,365px); }
+  .campus-workshop { position: relative; width: 100%; aspect-ratio: 2 / 1; }
   .campus-workshop > img {
     mask-image: linear-gradient(black 80%,transparent);
     object-position: left 44%;
