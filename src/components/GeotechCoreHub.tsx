@@ -1,3 +1,4 @@
+import { SoilLabLauncher } from './soil-lab/SoilLabLauncher';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -303,6 +304,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               </UniversityGlassButton>
             ) : null}
 
+            <SoilLabLauncher uiLang={uiLang} onOpenLesson={onOpenLesson} />
             <UniversityGlassButton
  size="md"
  material="tinted"
@@ -310,7 +312,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
  className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
  >
               <Calculator className="w-3.5 h-3.5 text-white" />
-              <span>{uiLang === 'fa' ? 'آزمایشگاه مکانیک خاک' : 'Geotech Engineering Lab'}</span>
+              <span>{uiLang === 'fa' ? 'محاسبات مکانیک خاک' : 'Geotech calculations'}</span>
             </UniversityGlassButton>
           </>
         }

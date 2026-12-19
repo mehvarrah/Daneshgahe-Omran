@@ -1,0 +1,228 @@
+dialog.soil-lab {
+  --ink: #122f3a;
+  --jade: #086c62;
+  --muted: #526975;
+  --line: #d7e2e2;
+  --brass: #f5ca7a;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  color-scheme: light;
+  background: #f6f9f8;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: start;
+  overscroll-behavior: contain;
+}
+.soil-lab[open] { display: flex; flex-direction: column; }
+.soil-lab button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 650;
+  border-radius: 11px;
+  line-height: 1.6;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.soil-lab button:focus-visible { outline: 3px solid #e29520; outline-offset: 2px; }
+.soil-lab button:disabled { cursor: default; opacity: .6; }
+.soil-lab svg { flex-shrink: 0; }
+.soil-lab header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 24px;
+  background: #102d38;
+  color: white;
+  border-bottom: 1px solid #375663;
+}
+.soil-lab h1 { margin-inline-end: auto; font-size: 18px; font-weight: 850; }
+.sl-logo { color: var(--brass); }
+.soil-lab .sl-close, .soil-lab .sl-home { height: 39px; padding: 0 12px; background: #234651; font-size: 13px; }
+.soil-lab .sl-close { width: 39px; }
+.soil-lab header button:hover { background: #38606a; }
+.sl-body { flex: 1; min-height: 0; display: flex; flex-direction: row-reverse; }
+.sl-view { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #b6c8c8; isolation: isolate; }
+.sl-canvas, .sl-markers { position: absolute; inset: 0; }
+.sl-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.sl-canvas canvas:active { cursor: grabbing; }
+.sl-markers { pointer-events: none; }
+.sl-markers button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: auto;
+  box-shadow: 0 3px 13px #001c2e45;
+  background: #102d38f5;
+  border: 1px solid #ffffff99;
+  color: white;
+  font-size: 13px;
+}
+.soil-lab .sl-pin {
+  width: 30px;
+  height: 30px;
+  color: #0e383e;
+  background: var(--brass);
+  border: 2px solid white;
+  box-shadow: 0 0 0 4px #162c3466, 0 3px 9px #0f182633;
+  border-radius: 50%;
+}
+.soil-lab .sl-sign { padding: 6px 12px; }
+.soil-lab .sl-sign b { color: var(--brass); }
+.sl-markers button:hover, .soil-lab .sl-return:hover { background: #096f67; color: white; z-index: 1; }
+.sl-controls, .sl-hint, .soil-lab .sl-return {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 14px;
+  background: #102d38ea;
+  border: 1px solid #ffffff36;
+  box-shadow: 0 4px 20px #1424251a;
+  color: white;
+  font-size: 12px;
+}
+.sl-controls { bottom: 20px; left: 20px; gap: 3px; }
+.sl-controls button { width: 39px; height: 39px; }
+.sl-controls button svg { width: 19px; }
+.sl-controls button:hover { background: #ffffff21; }
+.sl-controls button[aria-pressed=true] { color: var(--brass); background: #ffffff12; }
+.sl-hint { bottom: 20px; right: 20px; padding: 8px 14px; gap: 6px; pointer-events: none; }
+.soil-lab .sl-return { top: 16px; inset-inline-start: 16px; padding: 8px 12px; }
+.soil-lab[dir=rtl] .sl-return svg { transform: scaleX(-1); }
+.sl-loading {
+  height: 100%; background: #dce8e7; display: grid; justify-items: center; gap: 14px;
+  place-content: center; padding: 18px; text-align: center;
+}
+.soil-lab aside {
+  display: flex;
+  flex-direction: column;
+  width: clamp(338px, 28vw, 410px);
+  padding: clamp(18px, 1.8vw, 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 0 30px #102d381a;
+  z-index: 1;
+  scrollbar-width: thin;
+}
+.soil-lab aside > * { flex-shrink: 0; }
+.soil-lab h2 { font-size: clamp(20px, 1.55vw, 25px); font-weight: 850; margin: 7px 0 9px; line-height: 1.6; }
+.soil-lab h3 { font-size: 16px; display: flex; gap: 9px; align-items: center; font-weight: 800; }
+.soil-lab p { font-size: 14px; color: #354e58; line-height: 1.95; }
+.sl-caption, .sl-progress > div, .sl-playback {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.sl-caption, .sl-progress { font-size: 12px; color: var(--muted); font-weight: 550; }
+.sl-caption span, .sl-success, .sl-progress strong { font-weight: 800; color: var(--jade); }
+.sl-benches { display: grid; gap: 12px; margin: 24px 0; }
+.sl-benches button {
+  padding: 16px 13px;
+  text-align: start;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 6px #19323706;
+  border-radius: 16px;
+  gap: 13px;
+}
+.sl-benches button:hover, .soil-lab .sl-outline:hover, .sl-parts button:hover { background: #e8f4ef; border-color: #69a79c; }
+.sl-icon { color: var(--jade); background: #e1f1ec; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px; }
+.sl-benches button:nth-child(2n) .sl-icon { color: #87571d; background: #faefd9; }
+.sl-benches button > :last-child { margin-inline-start: auto; }
+.sl-benches b { color: #8ca2ac; font-size: 16px; font-weight: 500; }
+.sl-benches strong { font-size: 15px; font-weight: 800; }
+.sl-benches small, .sl-benches em, .sl-mesh figcaption { display: block; font-size: 12px; font-weight: 450; color: var(--muted); margin-top: 3px; }
+.sl-benches em { color: var(--jade); font-style: normal; font-weight: bold; }
+.soil-lab footer {
+  display: grid; gap: 2px; margin-top: auto; padding-top: 22px;
+  color: var(--muted); font-size: 11px; line-height: 1.85;
+}
+.soil-lab footer .sl-link { justify-self: start; color: var(--jade); margin-bottom: 8px; }
+.soil-lab nav { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.soil-lab nav button { flex: 1; font-size: 12px; color: var(--muted); border-bottom: 2px solid transparent; border-radius: 0; padding: 11px 1px; }
+.soil-lab nav button[aria-pressed=true] { border-color: var(--jade); color: var(--jade); font-weight: 850; }
+.sl-stack { display: grid; gap: 15px; grid-template-columns: minmax(0, 1fr); }
+.sl-progress > div:last-child { gap: 5px; margin-top: 7px; }
+.sl-progress > div:last-child span { flex: 1; height: 5px; border-radius: 5px; background: #dce5e4; }
+.sl-progress > div:last-child span.passed { background: var(--jade); }
+.sl-progress > div:last-child span.here { background: #dca549; }
+.sl-choice { display: flex; gap: 5px; }
+.sl-choice button, .sl-quiz button, .sl-parts button, .soil-lab .sl-outline {
+  background: white; border: 1px solid var(--line); min-height: 40px; padding: 7px 10px; font-size: 13px;
+}
+.sl-choice button { padding: 6px 1px; flex: 1; gap: 1px; }
+.sl-stack button[aria-pressed=true] { color: #00584e; border-color: #168473; background: #e2f4ec; }
+.sl-stack button[aria-pressed=false]:hover:enabled { border-color: var(--jade); }
+.sl-playback button { flex: 1; }
+.soil-lab .sl-primary {
+  background: var(--jade); color: white; padding: 12px; min-height: 46px; font-size: 14px;
+  box-shadow: 0 3px 7px #004c3a19;
+}
+.soil-lab .sl-primary:hover { background: #044f49; }
+.soil-lab progress { width: 100%; height: 6px; accent-color: var(--jade); }
+.sl-meter { background: #153742; border-radius: 13px; display: flex; align-items: center; gap: 8px; padding: 12px 14px; color: #d5e6e8; }
+.sl-meter > div { flex: 1; text-align: center; }
+.sl-meter small { font-size: 11px; }
+.sl-meter strong { display: block; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: #9ff4ce; white-space: nowrap; }
+.soil-lab .sl-link, .soil-lab .sl-help { color: var(--muted); font-size: 13px; min-height: 34px; }
+.soil-lab .sl-help { color: #87540d; background: #f9edd4; padding: 9px; }
+.soil-lab .sl-link:hover, .soil-lab .sl-help:hover { text-decoration: underline; }
+.sl-mesh, .sl-plot { border-radius: 14px; border: 1px solid var(--line); background: white; padding: 10px; text-align: center; }
+.sl-mesh svg { width: 100%; max-height: 114px; background: #12363e; border-radius: 8px; margin-bottom: 8px; }
+.sl-practice { border-top: 1px solid var(--line); margin-top: 9px; padding-top: 9px; font-size: 13px; }
+.sl-practice .sl-choice { margin: 7px 0; }
+.sl-practice p { font-size: 13px; color: var(--jade); }
+.sl-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sl-parts button { justify-content: start; text-align: start; font-size: 12px; padding: 7px; }
+.sl-parts b { font-size: 12px; border-radius: 50%; min-width: 22px; background: #f8d491; color: #153742; text-align: center; }
+.sl-plot figcaption { font-size: 12px; font-weight: bold; }
+.sl-plot text { font-size: 11px; fill: var(--muted); }
+.sl-data { overflow-x: auto; }
+.sl-data table { width: 100%; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.sl-data th { background: #e2ece9; color: var(--ink); }
+.sl-data th, .sl-data td { border: 1px solid var(--line); padding: 5px 3px; }
+.sl-equation { font-size: 13px; font-weight: bold; text-align: center; color: var(--jade); }
+.sl-quiz, .sl-confirm { display: grid; gap: 8px; }
+.sl-stack select { padding: 5px; border: 1px solid var(--line); background: white; border-radius: 6px; }
+@media (max-width: 1000px) {
+  .sl-hint, .sl-sign span { display: none; }
+  .soil-lab .sl-sign { padding: 6px 9px; }
+}
+@media (max-width: 790px) and (orientation: portrait), (max-width: 620px) {
+  .soil-lab header { padding: 8px 12px; gap: 8px; }
+  .soil-lab h1 { font-size: 14px; }
+  .soil-lab .sl-close, .soil-lab .sl-home { padding: 0 8px; font-size: 11px; height: 36px; }
+  .sl-logo { width: 21px; }
+  .sl-body { flex-direction: column; }
+  .sl-view { flex: none; height: 42dvh; }
+  .soil-lab aside { width: 100%; flex: 1; min-height: 0; padding: 14px 18px max(16px, env(safe-area-inset-bottom)); }
+  .sl-controls { left: 10px; bottom: 9px; padding: 2px; }
+  .sl-controls button { width: 34px; height: 33px; }
+  .soil-lab .sl-return { top: 8px; inset-inline-start: 8px; font-size: 11px; }
+  .soil-lab h2 { font-size: 18px; margin: 2px 0 4px; }
+  .soil-lab p { font-size: 13px; line-height: 1.8; }
+  .sl-benches { gap: 8px; margin: 14px 0; }
+  .sl-benches button { padding: 10px; }
+  .soil-lab nav { margin-bottom: 10px; }
+  .soil-lab nav button { padding: 8px 0; }
+  .sl-stack { gap: 10px; }
+  .sl-meter { padding: 8px; }
+  .soil-lab .sl-pin { width: 26px; height: 26px; }
+}
+@media (max-height: 550px) and (min-width: 621px) {
+  .soil-lab header { padding: 4px 12px; }
+  .soil-lab aside { width: 305px; padding: 12px; }
+  .sl-stack { gap: 8px; }
+  .sl-controls { left: 10px; bottom: 8px; }
+}

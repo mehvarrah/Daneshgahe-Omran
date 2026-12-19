@@ -1,0 +1,98 @@
+import * as T from 'three';
+import { ease, hammer, mold, proctor } from '../../lib/soil_lab/experiments';
+import { assembly, component, Kit, type Rig } from './kit';
+
+export function proctorRig(k: Kit, root: T.Group): Rig {
+  const pins: T.Object3D[] = [];
+  const rig = assembly(root, -0.31, 0, 0);
+  const barrel = component(rig, pins, -0.236, 0.41, 0.2);
+  const collar = component(rig, pins, 0.24, 0.83, 0.225);
+  const rammer = component(rig, pins, 0, 0.235, 0.11);
+  const support = component(rig, pins, 0.05, 0.085, 0.478);
+  const bowl = component(root, pins, 0.655, 0.183, 0.47);
+  const jug = component(root, pins, 0, 0.31, 0.169);
+  k.shadow(rig, 1.65, 1.55);
+  k.box(support, k.ink, 1.08, 0.126, 0.99, 0, 0.07, 0, 0.028);
+  k.box(support, k.enamel, 1.06, 0.06, 0.973, 0, 0.148, 0, 0.014);
+  k.cyl(support, k.darkSteel, 0.402, 0.05, 0, 0.204, 0);
+  k.print(support, 'PROCTOR   /   A', 0.42, 0.087, 0, 0.069, 0.498);
+  const cut = 1.43;
+  k.ring(barrel, k.steel, 0.315, 0.55, 0, 0.504, 0, 0.031, cut);
+  for (const y of [0.254, 0.75]) k.ring(barrel, k.darkSteel, 0.34, 0.043, 0, y, 0, 0.057, cut);
+  for (const x of [-0.39, 0.39]) {
+    k.cyl(barrel, k.steel, 0.019, 0.882, x, 0.59, 0);
+    k.box(barrel, k.darkSteel, 0.142, 0.062, 0.122, x * 0.914, 0.746, 0);
+    k.cyl(barrel, k.brass, 0.054, 0.065, x, 0.814, 0, 1, 6);
+    k.cyl(support, k.steel, 0.041, 0.025, x, 0.191, 0.34, 1, 6);
+  }
+  k.ring(collar, k.enamel, 0.334, 0.18, 0, 0.868, 0, 0.053, cut);
+  k.ring(collar, k.steel, 0.346, 0.028, 0, 0.956, 0, 0.064, cut);
+  // Sectioned mold reveals the height of each newly compacted lift.
+  const lifts = [k.loam, k.clay, k.loam].map(m => k.cyl(rig, m, 0.283, 1, 0, 0, 0));
+  const top = k.soil(rig, k.loam, 0.272, 0);
+  k.cyl(rammer, k.steel, 0.136, 0.22, 0, 0.11, 0);
+  k.cyl(rammer, k.darkSteel, 0.139, 0.026, 0, 0.014, 0);
+  k.cyl(rammer, 0xf6a338, 0.115, 0.16, 0, 0.292, 0);
+  k.cyl(rammer, k.steel, 0.046, 0.49, 0, 0.598, 0);
+  k.cyl(rammer, k.rubber, 0.066, 0.204, 0, 0.846, 0);
+  k.cyl(rammer, 0xf7a338, 0.069, 0.023, 0, 0.94, 0);
+  k.print(rammer, '2.5 kg', 0.17, 0.063, 0, 0.29, 0.117, '#ffb454', '#20313a');
+  k.shadow(bowl, 1.12, 0.98, 0.655, 0.28);
+  k.cyl(bowl, k.steel, 0.235, 0.18, 0.655, 0.091, 0.28, 1.6);
+  k.ring(bowl, k.steel, 0.384, 0.054, 0.655, 0.184, 0.28);
+  const mixture = assembly(bowl, 0.655, 0.186, 0.28);
+  const mixMat = k.loam.clone();
+  k.soil(mixture, mixMat, 0.345, 0);
+  k.box(bowl, k.darkSteel, 0.09, 0.033, 0.34, 0.78, 0.27, 0.135, 0.012).rotation.x = 0.6;
+  k.box(bowl, 0xe9aa58, 0.058, 0.051, 0.28, 0.78, 0.446, -0.09, 0.016).rotation.x = 0.6;
+  k.cyl(jug, k.glass, 0.164, 0.57, 0, 0.29, 0);
+  const fluid = k.cyl(jug, k.water, 0.158, 0.45, 0, 0.23, 0);
+  k.ring(jug, k.steel, 0.17, 0.018, 0, 0.574, 0, 0.016);
+  for (let i = 0; i < 10; i++) k.box(jug, k.ink, i % 2 ? 0.094 : 0.051, 0.008, 0.005, 0, 0.06 + i * 0.05, 0.163);
+  const pour = k.cyl(root, k.water, 0.016, 1, 0.62, 0.6, 0.22);
+  const straightedge = k.box(rig, k.steel, 0.884, 0.06, 0.04, 0, 0.81, -0.43);
+  const screen = k.display(support, 0.355, 0.299, 0.074, 0.501);
+  return { root, pins, pose(r, p) {
+    const { step, option } = r;
+    const trial = proctor(option);
+    const mixing = step === 0;
+    const pouring = mixing ? ease(p, 0, 0.38) - ease(p, 0.66, 1) : 0;
+    const wet = mixing ? ease(p, 0.32, 0.73) : 1;
+    jug.position.set(0.64, 0.012 + pouring * 0.874, -0.522 + 0.20 * pouring);
+    jug.rotation.x = pouring * 1.59;
+    fluid.scale.y = 0.45 - (0.13 + option * 0.058) * wet;
+    fluid.position.y = fluid.scale.y / 2 + 0.012;
+    mixMat.color.set(0xbf945d).lerp(new T.Color(0x75452e), trial.w / 18 * wet);
+    pour.visible = mixing && p > 0.345 && p < 0.695;
+    pour.scale.y = 0.563 * (ease(p, 0.345, 0.425) - ease(p, 0.62, 0.695));
+    const active = step >= 1 && step <= mold.layers;
+    const hit = hammer(p);
+    const compacted = (step - 1) * mold.blows + hit.blows;
+    let surface = 0.228;
+    lifts.forEach((layer, i) => {
+      const current = i === step - 1;
+      const filling = current ? ease(p, 0, 0.14) : i < step - 1 ? 1 : 0;
+      const settled = current ? hit.blows / mold.blows : 1;
+      const surplus = i === 2 ? 0.046 * (1 - (step === 4 ? ease(p, 0.45, 0.86) : step === 5 ? 1 : 0)) : 0;
+      const height = filling * (0.183 + 0.087 * (1 - settled) + surplus);
+      layer.visible = height > 0;
+      layer.scale.y = height;
+      layer.position.y = surface + height / 2;
+      surface += height;
+    });
+    const moved = Math.min(3, Math.max(0, step - 1 + (active ? ease(p, 0, 0.14) : 0)));
+    mixture.scale.setScalar(1 - moved * 0.17);
+    top.visible = active && p > 0 && hit.blows < mold.blows;
+    top.position.y = surface;
+    top.scale.y = 0.284 * (1 - hit.blows / mold.blows);
+    const work = active ? ease(p, 0, 0.15) - ease(p, 0.974, 1) : 0;
+    const angle = hit.blows * 2.4;
+    rammer.position.set(0.083 * Math.sin(angle), 1.006 + work * (surface + 0.524 * hit.height - 1.006), 0.083 * Math.cos(angle));
+    const trim = step === 4 ? p : step > 4 ? 1 : 0;
+    collar.position.set(0.98 * ease(trim, 0.2, 0.55), 0.34 * ease(trim, 0, 0.2) - 0.99 * ease(trim, 0.4, 0.7), -0.55 * ease(trim, 0.15, 0.5));
+    collar.visible = trim < 0.55;
+    straightedge.visible = trim > 0.45 && trim < 0.95;
+    straightedge.position.z = -0.46 + 0.92 * ease(trim, 0.45, 0.92);
+    screen(trim > 0.91 ? trial.gross + ' g' : (active ? Math.min(75, compacted) + ' / 75' : trial.w + ' %'));
+  }};
+}

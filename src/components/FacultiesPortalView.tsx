@@ -1,3 +1,4 @@
+import { SoilLabLauncher } from './soil-lab/SoilLabLauncher';
 import React, { Suspense, lazy, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -1502,6 +1503,11 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                 : 'Single canonical instance per tool — shared cleanly across faculties'}
             </span>
           </div>
+
+          {activeFaculty.id === 'fac03' && (
+            <SoilLabLauncher secondary uiLang={uiLang}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)} />
+          )}
 
           {activeFaculty.canonicalAssets.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#647783]/35 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] p-5 text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-3">

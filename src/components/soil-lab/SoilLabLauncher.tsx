@@ -1,0 +1,23 @@
+import type { LabProps } from './lessons';
+import { lazy, Suspense, useState } from 'react';
+import { Box } from 'lucide-react';
+import { UniversityGlassButton } from '../university-glass';
+
+const SoilLab = lazy(() => import('./SoilLab'));
+
+export function SoilLabLauncher({ secondary, ...props }: LabProps & { secondary?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const fa = props.uiLang === 'fa';
+  return <>
+    <UniversityGlassButton size="md" material="tinted" onClick={() => setOpen(true)}
+      className="bg-[#08746c] hover:bg-[#095b57] text-white font-bold">
+      <Box size={17} />
+      <span>{secondary
+        ? (fa ? 'ورود به آزمایشگاه سه‌بعدی خاک' : 'Enter the 3D soil lab')
+        : (fa ? 'آزمایشگاه سه‌بعدی مکانیک خاک' : '3D Soil Mechanics Lab')}</span>
+    </UniversityGlassButton>
+    {open && <Suspense fallback={<span role="status">{fa ? 'در حال آماده‌سازی…' : 'Preparing lab…'}</span>}>
+      <SoilLab {...props} onClose={() => setOpen(false)} />
+    </Suspense>}
+  </>;
+}
