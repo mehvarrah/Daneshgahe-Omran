@@ -56,12 +56,12 @@ export function FacultyOverviewHeader({
   ];
 
   return (
-    <section className="lg-card rounded-[26px] p-4 sm:p-5 space-y-4 text-[#102b42] dark:text-[#eff7ff]">
+    <section className="lg-card rounded-[26px] p-3 sm:p-5 space-y-3 lg:space-y-4 text-[#102b42] dark:text-[#eff7ff]">
       <div className="flex items-center justify-between gap-2 flex-wrap border-b uni-divider pb-3">
         <nav aria-label={fa ? 'مسیر دانشکده' : 'Faculty navigation'} className="flex gap-2 items-center text-xs font-semibold">
           {onOpenHome && (
             <button type="button" onClick={onOpenHome} aria-label={fa ? 'خانه' : 'Home'}
-              className="lg-btn-clear size-10 rounded-full grid place-items-center cursor-pointer">
+              className="lg-btn-clear size-10 rounded-full hidden lg:grid place-items-center cursor-pointer">
               <Home size={17} aria-hidden="true" />
             </button>
           )}
@@ -84,7 +84,7 @@ export function FacultyOverviewHeader({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 justify-between items-center">
+      <div className="flex flex-wrap gap-2 lg:gap-3 justify-between items-center">
         <div className="flex gap-3 items-center min-w-0 flex-auto sm:flex-1">
           <FacultyEmblemBadge facultyId={faculty.id} size="md" interactive={false} />
           <div className="min-w-0">
@@ -108,13 +108,13 @@ export function FacultyOverviewHeader({
       </div>
 
       {step ? (
-        <div className="rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+        <div className="rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
           <div className="flex-1 min-w-0">
             <p className="text-xs text-[#365672] dark:text-[#b9d8f2]">
               {fa ? `${number(step.completed)} از ${number(step.total)} درس تکمیل شده`
                 : `${step.completed} of ${step.total} lessons completed`}
             </p>
-            <div className="my-2 rounded-full bg-[#173b59]/10 dark:bg-white/15 h-1.5 overflow-hidden" aria-hidden="true">
+            <div className="my-1.5 lg:my-2 rounded-full bg-[#173b59]/10 dark:bg-white/15 h-1.5 overflow-hidden" aria-hidden="true">
               <div className="bg-[#007aff] dark:bg-[#64b5ff] h-full rounded-full" style={{ width: `${step.completed / step.total * 100}%` }} />
             </div>
             <div className="font-bold text-sm leading-6 [overflow-wrap:anywhere]">
@@ -128,7 +128,7 @@ export function FacultyOverviewHeader({
         </div>
       ) : loading && <p role="status">{fa ? 'در حال آماده‌سازی درس‌ها…' : 'Loading lessons…'}</p>}
 
-      <nav aria-label={fa ? 'دسترسی سریع دانشکده' : 'Faculty shortcuts'} className="grid grid-cols-3 gap-2">
+      <nav aria-label={fa ? 'دسترسی سریع دانشکده' : 'Faculty shortcuts'} className="hidden lg:grid grid-cols-3 gap-2">
         {shortcuts.map(({ icon: Icon, id, ...label }) => (
           <button key={id} type="button" onClick={() => onJump(id)} aria-controls={id}
             className="lg-btn-clear min-h-12 rounded-2xl flex flex-col sm:flex-row gap-1 sm:gap-2 justify-center items-center p-2 text-xs sm:text-sm font-semibold cursor-pointer">
@@ -140,7 +140,7 @@ export function FacultyOverviewHeader({
 
       <details className="group border-t uni-divider pt-2 text-sm">
         <summary className="flex items-center justify-between gap-2 cursor-pointer min-h-10 list-none font-semibold text-[#395b78] dark:text-[#bdd7ec] [&::-webkit-details-marker]:hidden">
-          {fa ? 'معرفی دانشکده و مسیر یادگیری' : 'About this faculty & learning path'}
+          {fa ? 'معرفی و مسیر یادگیری' : 'About this faculty & learning path'}
           <ChevronDown size={17} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
         </summary>
         <div className="pt-1 space-y-3">

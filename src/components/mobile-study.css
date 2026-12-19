@@ -1,0 +1,40 @@
+/* Only the faculty workspace changes on narrow screens. Reader mode and print
+   keep the full continuous document, including the original detailed syllabus. */
+@media screen and (width < 64rem) {
+  html:not([data-reader-mode="true"]) .faculty-study {
+    --study-offset: 8.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  html:not([data-reader-mode="true"]) .faculty-study [data-study-inactive="true"] {
+    display: none;
+  }
+
+  .faculty-study :is(.study-pane, #fac06-connections-3d-panel) {
+    scroll-margin-top: var(--study-offset, 5rem);
+  }
+
+  .faculty-study .study-pane:focus-visible {
+    outline: 2px solid #007aff;
+    outline-offset: 2px;
+  }
+
+  /* Keep the same hierarchy for short labels across all faculty hubs. */
+  html:not([data-reader-mode="true"]) .faculty-study :is(
+    .text-xs, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\], .uni-kicker, .uni-muted
+  ):not(:where(svg *, .katex *, .faculty-study [role="dialog"] *)) {
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  html:not([data-reader-mode="true"]) .faculty-study :is(
+    .uni-body, .uni-lead, .text-\[13\.5px\], .text-sm, .text-\[15px\], p, li
+  ):not(:where(button, nav *, svg *, .katex *, .faculty-study [role="dialog"] *)) {
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+
+  .faculty-study .uni-h1 { font-size: 1.375rem; line-height: 1.55; }
+  .faculty-study :is(h2, .uni-h2) { font-size: 1.125rem; line-height: 1.6; }
+  .faculty-study :is(input[type="text"], input[type="search"], textarea) { font-size: 1rem; }
+}

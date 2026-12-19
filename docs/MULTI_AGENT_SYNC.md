@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — Mobile faculty readability before UI/UX phase 6
+- Added a compact mobile directory with a card view option. The faculty overview opens on six searchable curriculum items per page with access to the full syllabus. `MobileSyllabus.tsx` uses existing lesson, chapter, advanced topic and English studio targets. The studio control is present only for faculties with a hub. Steel and English shortcuts reveal the appropriate hub.
+- `MobileStudyNav.tsx` and `mobile-study.css` provide sticky section buttons, expandable reference material and larger type below 64rem. The course drawer wraps long titles. Lesson panes preserve local input while switching. Desktop and reader mode keep continuous content. No changes to routes, persistence, quizzes or 3D scenes. Phase 6 and the platform audit queue remain pending.
+- At 390 px the soil syllabus began at 619 px instead of 10,901 px. Its initial main content measured 1,439 px, down from 15,047 px. All 13 faculty landing pages fit 320 px in Chromium. Checked fa/bi/en, light/dark, 320–1240 px, search, pagination, full syllabus, drawer, steel/English shortcuts, section alignment, zoom retention, lesson reset and reader mode. Lint, 406 unit tests, 841 SSR checks and production build passed. External reader fonts were blocked in the test environment. Existing Chopra image URL and large chunk warnings remain.
+
 ### 2026-12-19 — Codex, Lane B — University UI/UX phase 5 (reading a lesson)
 - Reorganized the tools and shortcuts in `UniversityLessonView.tsx`. Focusable targets in `ViewportSection.tsx` keep example and practice jumps aligned as earlier content mounts, until the reader interacts. Chopra chapters 3 and 4 retain their dedicated textbooks without links to unavailable sections.
 - Added `LessonEquation.tsx` for responsive equations, symbol exploration and conditional scrolling hints. The formula section supports enlargement. `LessonNavigation.tsx` shares compact controls and full destination titles at the end of the lesson. No changes to routes, persistence, the faculty drawer or lab code.

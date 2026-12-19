@@ -62,7 +62,8 @@ const EnglishCoreHub = lazyWithRetry(() =>
 import { FacultySidebarNav } from './FacultySidebarNav';
 import { UniversityGlassButton } from './university-glass';
 import { FacultyOverviewHeader } from './FacultyOverviewHeader';
-import { prefersReducedMotion } from '../platform/motion_preferences';
+import { MobileStudyDetails, MobileStudyNav, useStudySection } from './MobileStudyNav';
+import { MobileSyllabus } from './MobileSyllabus';
 import { FacultyDirectory } from './FacultyDirectory';
 import {
   getBalancedMd2Lg3Span,
@@ -269,6 +270,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   );
   const [englishNavRequest, setEnglishNavRequest] = useState<EnglishExternalNavRequest | null>(null);
   const [fac13ActiveNodeKey, setFac13ActiveNodeKey] = useState<string>('overview');
+  const { active: facultyPane, select: scrollToSection } = useStudySection(selectedFacultyId ?? '', 'faculty-syllabus-section');
   const [steelLabRequest, setSteelLabRequest] = useState(0);
 
   const openFac13Tab = useCallback((tab: EnglishHubTab, lessonId?: string) => {
@@ -284,15 +286,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
         tab === 'esp_civil' ? lessonId ?? null : null
       )
     );
-    if (typeof window !== 'undefined') {
-      const targetEl = document.getElementById('english-core-hub-workspace');
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-  }, []);
+    scrollToSection('faculty-studio-section');
+  }, [scrollToSection]);
 
   const handleEnglishNavChange = useCallback(
     (nav: { tab: EnglishHubTab; generalLessonId: string | null; espLessonId: string | null }) => {
@@ -537,11 +532,13 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
     );
     const foundation = FACULTY_FOUNDATIONS[activeFaculty.id];
     const integratedChapters = curriculumNodes.filter((n) => n.kind === 'chapter');
-    const scrollToSection = (sectionId: string) => {
-      const section = document.getElementById(sectionId);
-      section?.focus({ preventScroll: true });
-      section?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
-    };
+    const hasStudio = activeFaculty.id !== 'fac09' && activeFaculty.id !== 'fac11';
+    const sections = [
+      { id: 'faculty-syllabus-section', label: isRtl ? 'درس‌ها' : 'Courses' },
+      { id: 'faculty-textbook-section', label: isRtl ? 'مبانی' : 'Basics' },
+      ...(hasStudio ? [{ id: 'faculty-studio-section', label: isRtl ? 'استودیو' : 'Studio' }] : []),
+      { id: 'faculty-tools-section', label: isRtl ? 'ابزارها' : 'Tools' },
+    ];
 
     return (
       <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -567,7 +564,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
           onCloseMobile={() => setMobileOutlineOpen(false)}
         />
 
-        <div className="flex-1 min-w-0 w-full space-y-6">
+        <div className="faculty-study flex-1 min-w-0 w-full space-y-3 lg:space-y-6">
           <FacultyOverviewHeader
             faculty={activeFaculty}
             langMode={langMode}
@@ -579,11 +576,20 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             onStudy={handleSelectCurriculumNode}
             onJump={scrollToSection}
             onOutline={handleOpenMobileOutline}
-            onSteelLab={() => setSteelLabRequest(request => request + 1)}
+            onSteelLab={() => {
+              scrollToSection('faculty-studio-section', false);
+              setSteelLabRequest(request => request + 1);
+            }}
             onOpenHome={onOpenHome}
             onOpenCivilIntro={onOpenCivilIntro}
           />
 
+          <MobileStudyNav label={isRtl ? 'بخش‌های دانشکده' : 'Faculty sections'} items={sections}
+            active={facultyPane} select={scrollToSection} />
+
+        {hasStudio && (
+        <div id="faculty-studio-section" className="study-pane" tabIndex={-1}
+          data-study-inactive={facultyPane !== 'faculty-studio-section'}>
         {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 2 (fac02)                 */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac02' && (
@@ -897,12 +903,15 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
         )}
 
         {/* ================================================================= */}
+        </div>
+        )}
         {/* SECTION 1 (FIRST): PLAIN-LANGUAGE DESCRIPTIVE TEXTBOOK & THEORY   */}
         {/* ================================================================= */}
         <section
           id="faculty-textbook-section"
+          data-study-inactive={facultyPane !== 'faculty-textbook-section'}
           tabIndex={-1}
-          className="scroll-mt-20 uni-panel p-4 sm:p-6 lg:p-7 space-y-6"
+          className="study-pane scroll-mt-20 uni-panel p-4 sm:p-6 lg:p-7 space-y-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-3 border-b uni-divider pb-4">
             <div className="space-y-1">
@@ -979,10 +988,12 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
           <div className="divide-y divide-[#647783]/15 dark:divide-[#243B4E]">
             {foundation.theorySections.map((sec) => (
               <article
-                key={sec.num}
-                className="py-6 first:pt-2 last:pb-0 space-y-4"
+                key={`${activeFaculty.id}:${sec.num}`}
+                className="py-3 lg:py-6 first:pt-2 last:pb-0"
               >
-                <div className="space-y-1">
+                <MobileStudyDetails id={`faculty-unit-${sec.num}`}
+                  label={isRtl ? `درس ${sec.num} · ${sec.titleFa}` : `Unit ${sec.num} · ${sec.titleEn}`}>
+                <div data-study-inactive={langMode !== 'bi'} className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="uni-kicker-code text-xs">
                       {uiLang === 'fa' ? `درس ${sec.num}` : `Unit ${sec.num}`}
@@ -1057,6 +1068,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                     </div>
                   </div>
                 </div>
+                </MobileStudyDetails>
               </article>
             ))}
           </div>
@@ -1064,8 +1076,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
           <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t uni-divider">
             <span className="uni-muted">
               {t(
-                'پس از تسلط بر مبانی تئوری بالا، سرفصل‌های تخصصی و سپس آزمایشگاه‌های محاسباتی در پایین آماده است.',
-                'Now that the physical theory is clear, explore the specialized syllabus and live calculators below.'
+                'برای ادامه، یک درس تخصصی یا آزمایشگاه محاسباتی را انتخاب کن.',
+                'Continue with a lesson or try a calculator.'
               )}
             </span>
             <UniversityGlassButton
@@ -1074,7 +1086,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
  onClick={() => scrollToSection('faculty-syllabus-section')}
  className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0EA5E9] dark:hover:bg-[#38BDF8] dark:text-[#04182B]"
  >
-              {uiLang === 'fa' ? 'رفتن به سرفصل‌های درسی ↓' : 'Continue to Faculty Syllabus ↓'}
+              {uiLang === 'fa' ? 'رفتن به درس‌ها' : 'Go to courses'}
             </UniversityGlassButton>
           </div>
         </section>
@@ -1084,9 +1096,13 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
         {/* ================================================================= */}
         <section
           id="faculty-syllabus-section"
+          data-study-inactive={facultyPane !== 'faculty-syllabus-section'}
           tabIndex={-1}
-          className="scroll-mt-20 uni-panel p-4 sm:p-6 lg:p-7 space-y-5"
+          className="study-pane scroll-mt-20 uni-panel p-4 sm:p-6 lg:p-7 space-y-5"
         >
+          <MobileSyllabus key={activeFaculty.id} langMode={langMode} nodes={curriculumNodes}
+            completed={activeFaculty.id === 'fac13' ? fac13CompletedIds : completedLessonIds}
+            loading={lessonsLoading} onStudy={handleSelectCurriculumNode}>
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b uni-divider">
             <h2 className="uni-h2 flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#007AFF] shrink-0" />
@@ -1298,6 +1314,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               </div>
             </div>
           )}
+          </MobileSyllabus>
         </section>
 
         {/* ================================================================= */}
@@ -1305,8 +1322,9 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
         {/* ================================================================= */}
         <section
           id="faculty-tools-section"
+          data-study-inactive={facultyPane !== 'faculty-tools-section'}
           tabIndex={-1}
-          className="scroll-mt-20 uni-panel p-4 sm:p-6 lg:p-7 space-y-5"
+          className="study-pane scroll-mt-20 uni-panel p-4 sm:p-6 lg:p-7 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b uni-divider">
             <h2 className="uni-h2 flex items-center gap-2">

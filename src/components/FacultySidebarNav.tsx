@@ -222,7 +222,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  type="button"
  onClick={onCloseMobile}
  aria-label={uiLang === 'fa' ? 'بستن فهرست' : 'Close menu'}
- className="lg-btn-clear min-h-[40px] min-w-[40px] -me-1 flex items-center justify-center rounded-full text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
+ className="lg-btn-clear min-h-11 min-w-11 -me-1 flex items-center justify-center rounded-full text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
  >
               <X className="w-5 h-5" />
             </button>
@@ -241,7 +241,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
               <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                 {activeFaculty.code} · {uiLang === 'fa' ? `دانشکده ${activeFaculty.num}` : `Faculty ${activeFaculty.num}`}
               </div>
-              <div className="text-xs font-bold text-[#1A242D] dark:text-white truncate">
+              <div className="text-xs font-bold text-[#1A242D] dark:text-white lg:truncate">
                 {langMode === 'en' ? activeFaculty.titleEn : activeFaculty.titleFa}
               </div>
             </div>
@@ -267,7 +267,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-[#007AFF]/[0.06] dark:hover:bg-white/[0.07]'
  }`}
  >
-                    <span className="truncate">
+                    <span className="lg:truncate">
                       {fac.num}. {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </span>
                     <span className={`font-mono-tabular text-[11px] shrink-0 ${isCurr ? 'text-white/90' : 'text-[#647783]'}`}>
@@ -312,7 +312,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  }`}
  >
           <Building2 className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF] shrink-0" />
-          <span className="truncate">
+          <span className="lg:truncate">
             {uiLang === 'fa' ? 'نمای کلی و درسنامه دانشکده' : 'Faculty Overview & Theory'}
           </span>
         </button>
@@ -360,7 +360,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
                         )}
                       </span>
                       <div className="min-w-0 space-y-0.5">
-                        <div className="leading-snug line-clamp-2">
+                        <div className="text-base leading-7 lg:text-[13px] lg:leading-snug lg:line-clamp-2">
                           <span
                             dir="ltr"
                             className={`inline-block font-mono-tabular text-[10px] font-semibold me-2 opacity-80 ${isActive ? 'text-white/90' : 'text-[#647783]'}`}
@@ -431,7 +431,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
             aria-modal="true"
             aria-label={uiLang === 'fa' ? 'فهرست دروس دانشکده' : 'Faculty course outline'}
             tabIndex={-1}
-            className="w-[310px] max-w-[88vw] h-dvh max-h-dvh flex flex-col overflow-hidden lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.97)] dark:[--lg-surface-elevated-bg:rgb(15_29_42/0.97)] rounded-none pt-[env(safe-area-inset-top)] outline-none shadow-2xl"
+            className="faculty-study w-[390px] max-w-[92vw] h-dvh max-h-dvh flex flex-col overflow-hidden lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.97)] dark:[--lg-surface-elevated-bg:rgb(15_29_42/0.97)] rounded-none pt-[env(safe-area-inset-top)] outline-none shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {renderBody(true)}

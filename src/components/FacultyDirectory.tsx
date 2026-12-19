@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Compass, GraduationCap, Play, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Compass, GraduationCap, LayoutGrid, List, Play, Search, X } from 'lucide-react';
 import type { LangMode } from '../contracts/app';
 import { FACULTY_CURRICULUM_GRAPH } from '../data/curriculum_graph';
 import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
@@ -23,6 +23,7 @@ export function FacultyDirectory({
   const lang = fa ? 'fa' : 'en';
   const format = new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format;
   const Arrow = fa ? ArrowLeft : ArrowRight;
+  const [cards, setCards] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FacultyFilter>('all');
   const input = useRef<HTMLInputElement>(null);
@@ -37,8 +38,8 @@ export function FacultyDirectory({
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5 text-[#102b42] dark:text-[#eff7ff]">
-      <section className="lg-card rounded-[26px] p-4 sm:p-6 space-y-4">
+    <div className="faculty-study space-y-3 sm:space-y-5 text-[#102b42] dark:text-[#eff7ff]">
+      <section className="lg-card rounded-[26px] p-3 sm:p-6 space-y-3 lg:space-y-4">
         <div className="flex flex-wrap gap-3 justify-between items-center">
           <div>
             <h1 className="uni-h1">{fa ? 'دانشکده‌های عمران' : 'Civil engineering faculties'}</h1>
@@ -46,16 +47,16 @@ export function FacultyDirectory({
               {fa ? 'یک موضوع انتخاب کن یا نام درس را بنویس.' : 'Pick a subject or search for a lesson.'}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             {onOpenCivilIntro && (
               <button type="button" onClick={onOpenCivilIntro}
-                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
+                className="inline-flex items-center gap-1.5 min-h-11 px-2 lg:px-3 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
                 <GraduationCap size={18} aria-hidden="true" />
                 {fa ? 'شروع از صفر' : 'Start from zero'}
               </button>
             )}
             <button type="button" onClick={onOpenAllChapters}
-              className="lg-btn-clear inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full cursor-pointer">
+              className="lg-btn-clear inline-flex items-center gap-1.5 min-h-11 px-2 lg:px-3 rounded-full cursor-pointer">
               <BookOpen size={16} aria-hidden="true" />
               {fa ? '۱۶ فصل مقاومت مصالح' : '16 mechanics chapters'}
             </button>
@@ -94,7 +95,7 @@ export function FacultyDirectory({
           <div role="group" aria-label={fa ? 'انتخاب موضوع' : 'Filter by subject'} className="flex flex-wrap gap-1.5">
             {FACULTY_FILTERS.map(item => (
               <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}
-                className="flex-auto min-h-10 rounded-full px-2.5 sm:px-4 text-xs sm:text-sm font-semibold bg-[#173b59]/5 dark:bg-white/6 text-[#40596e] dark:text-[#c2d6e7] hover:bg-[#007aff]/8 aria-pressed:bg-[#007aff]/12 dark:aria-pressed:bg-[#3291ff]/20 aria-pressed:text-[#004eab] dark:aria-pressed:text-[#91d1ff] aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-[#007aff]/40 cursor-pointer transition-colors">
+                className="flex-auto min-h-11 rounded-full px-1.5 sm:px-4 text-xs sm:text-sm font-semibold bg-[#173b59]/5 dark:bg-white/6 text-[#40596e] dark:text-[#c2d6e7] hover:bg-[#007aff]/8 aria-pressed:bg-[#007aff]/12 dark:aria-pressed:bg-[#3291ff]/20 aria-pressed:text-[#004eab] dark:aria-pressed:text-[#91d1ff] aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-[#007aff]/40 cursor-pointer transition-colors">
                 {item[lang]}
               </button>
             ))}
@@ -106,6 +107,13 @@ export function FacultyDirectory({
         <h2 aria-live="polite" className="text-sm font-bold">
           {fa ? `${format(results.length)} دانشکده` : `${results.length} ${results.length === 1 ? 'faculty' : 'faculties'}`}
         </h2>
+        {!query && filter === 'all' && (
+          <button type="button" className="lg:hidden flex items-center gap-2 text-sm font-bold text-[#0056b8] dark:text-[#94ceff] min-h-11 px-2 cursor-pointer"
+            onClick={() => setCards(!cards)}>
+            {cards ? <List size={18} aria-hidden="true" /> : <LayoutGrid size={18} aria-hidden="true" />}
+            {cards ? (fa ? 'فهرست کوتاه' : 'List view') : (fa ? 'نمای کارت‌ها' : 'Card view')}
+          </button>
+        )}
         {(query || filter !== 'all') && (
           <button type="button" onClick={() => { setFilter('all'); clearSearch(); }}
             className="inline-flex gap-1 items-center px-2 py-2 -my-2 rounded-xl text-sm text-[#0056b8] dark:text-[#8dcaff] cursor-pointer hover:bg-[#007aff]/8">
@@ -124,10 +132,11 @@ export function FacultyDirectory({
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2.5 lg:gap-5">
         {results.map(({ fac, prompt, match, matchedLesson, lessonId, completedCount, total }, idx) => {
           const term = FACULTY_CURRICULUM_GRAPH[fac.id];
           const title = fa ? fac.titleFa : fac.titleEn;
+          const compact = !cards && !query.trim() && filter === 'all';
           const action = matchedLesson ? (fa ? 'باز کردن درس' : 'Open lesson')
             : !completedCount ? (fa ? 'شروع درس اول' : 'Start lesson 1')
             : completedCount === total ? (fa ? 'مرور از ابتدا' : 'Review from start')
@@ -135,39 +144,40 @@ export function FacultyDirectory({
           return (
             <article key={fac.id} onPointerMove={handleIosCardPointerMove}
               style={{ '--ios-enter-delay': `${Math.min(idx * 24, 192)}ms` } as React.CSSProperties}
-              className={`${getBalancedMd2Xl3Span(idx, results.length)} relative lg-faculty-card ios-card-enter group rounded-[26px] p-4 sm:p-5 flex flex-col gap-3`}>
+              className={`${getBalancedMd2Xl3Span(idx, results.length)} relative lg-faculty-card ios-card-enter group rounded-[26px] flex gap-3 ${compact ? 'p-3 items-center lg:items-stretch lg:flex-col lg:p-5' : 'p-4 sm:p-5 flex-col'}`}>
               <FacultyCardHoverChrome isRtl={fa} />
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0 flex-auto lg:flex-initial">
                 <FacultyEmblemBadge facultyId={fac.id} size="md" />
                 <div className="min-w-0">
                   <div className="text-xs leading-5 text-[#476177] dark:text-[#b4ccdf]">
                     <bdi dir="ltr" className="font-bold text-[#0056b8] dark:text-[#8dcaff]">{fac.code}</bdi>
                     {' · '}{fa ? term.recommendedTermFa : term.recommendedTermEn}
                   </div>
-                  <h3 className="text-base font-bold leading-7">{title}</h3>
+                  <h3 className="text-[17px] lg:text-base font-bold leading-7">{title}</h3>
                   {langMode === 'bi' && <p dir="ltr" className="text-xs text-right text-[#476177] dark:text-[#b4ccdf]">{fac.titleEn}</p>}
                 </div>
               </div>
-              <p className="text-sm leading-6 flex-1 text-[#344e64] dark:text-[#c3d6e5]">
+              <p data-study-inactive={compact} className="text-sm leading-6 flex-1 text-[#344e64] dark:text-[#c3d6e5]">
                 {match ? <><strong>{fa ? 'سرفصل مرتبط' : 'Matching topic'}</strong> · {fa ? match.titleFa : match.titleEn}</> : prompt[lang]}
               </p>
-              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#476177] dark:text-[#b4ccdf]">
+              <div data-study-inactive={compact} className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#476177] dark:text-[#b4ccdf]">
                 {total > 0 && <span>{format(total)} {fa ? 'درس' : 'lessons'}</span>}
                 <span>{format(fac.canonicalAssets.length)} {fa ? 'ابزار و منبع' : 'tools & resources'}</span>
                 {completedCount > 0 && <span className="font-bold text-[#0056b8] dark:text-[#8dcaff]">
                   {format(completedCount)} {fa ? 'درس تکمیل‌شده' : 'completed'}
                 </span>}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-1 pt-3 border-t border-[#173B59]/10 dark:border-white/10">
+              <div className={`flex flex-wrap items-center justify-between gap-1 border-[#173B59]/10 dark:border-white/10 ${compact ? 'shrink-0 lg:pt-3 lg:border-t' : 'pt-3 border-t'}`}>
                 <button type="button" aria-label={fa ? `ورود به دانشکده · ${title}` : `Open faculty · ${title}`}
                   onClick={() => onSelectFaculty(fac.id)}
                   className="cursor-pointer rounded-full after:absolute after:inset-0 after:rounded-[26px]">
-                  <span className="lg-btn-tinted inline-flex items-center justify-center min-h-11 gap-1.5 px-3.5 rounded-full bg-[#0065cf] text-white text-xs font-bold">
+                  {compact && <Arrow size={22} aria-hidden="true" className="lg:hidden text-[#0065cf] dark:text-[#8dcaff]" />}
+                  <span data-study-inactive={compact} className="lg-btn-tinted inline-flex items-center justify-center min-h-11 gap-1.5 px-3.5 rounded-full bg-[#0065cf] text-white text-xs font-bold">
                     {fa ? 'ورود به دانشکده' : 'Open faculty'} <Arrow size={15} aria-hidden="true" />
                   </span>
                 </button>
                 {lessonId && (
-                  <button type="button" aria-label={`${action} · ${title}`} onClick={() => onSelectFaculty(fac.id, lessonId)}
+                  <button type="button" data-study-inactive={compact} aria-label={`${action} · ${title}`} onClick={() => onSelectFaculty(fac.id, lessonId)}
                     className="relative inline-flex items-center justify-center min-h-11 gap-1.5 px-2 rounded-full hover:bg-[#007aff]/8 text-xs font-bold text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
                     <Play size={14} aria-hidden="true" />{action}
                   </button>

@@ -46,6 +46,7 @@ import {
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
+import { MobileStudyDetails, MobileStudyNav, useStudySection } from './MobileStudyNav';
 import { LessonNavigation } from './LessonNavigation';
 import { LessonEquation } from './LessonEquation';
 import { ViewportSection } from './ViewportSection';
@@ -448,6 +449,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     { id: 'lesson-exercises', icon: HelpCircle, label: isRtl ? 'تمرین‌ها' : 'Practice' },
   ];
 
+  const { active: lessonPane, select: selectPane } = useStudySection(lesson.subtopicId, 'lesson-reading');
+  const sections = [
+    { id: 'lesson-reading', label: isRtl ? 'درس' : 'Read' },
+    { id: 'lesson-formulas', label: isRtl ? 'فرمول' : 'Formula' },
+    { id: 'lesson-example', label: isRtl ? 'مثال' : 'Example' },
+    { id: 'lesson-exercises', label: isRtl ? 'تمرین' : 'Quiz' },
+    { id: 'lesson-review', label: isRtl ? 'مرور' : 'Review' },
+  ];
+  const nextSection = sections[sections.findIndex(section => section.id === lessonPane) + 1];
+
   const stopJump = React.useRef<(() => void) | null>(null);
   useEffect(() => () => stopJump.current?.(), [lesson.subtopicId]);
 
@@ -467,7 +478,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     const observer = new ResizeObserver(() => {
       if (Math.abs(section.getBoundingClientRect().top - margin) > 1) align();
     });
-    observer.observe(section.parentElement);
+    observer.observe(section.closest('.faculty-study') ?? section.parentElement);
     const release = () => {
       observer.disconnect();
       controller.abort();
@@ -505,10 +516,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     : null;
 
   return (
-    <div className="space-y-5">
+    <div className="faculty-study space-y-3 lg:space-y-5">
       <section id="lesson-top" tabIndex={-1} data-reader-chrome="hide"
         aria-label={isRtl ? 'ابزار و ناوبری درس' : 'Lesson tools and navigation'}
-        className={`lg-card ${jumpTarget} rounded-[24px] p-3 sm:p-4 space-y-3 text-[#102b42] dark:text-[#eff7ff]`}>
+        className={`lg-card ${jumpTarget} rounded-[24px] p-3 max-[350px]:px-2 sm:p-4 space-y-3 text-[#102b42] dark:text-[#eff7ff]`}>
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={onBackToFaculty}
             className="flex items-center gap-1 min-w-0 text-start text-sm font-bold min-h-10 cursor-pointer hover:underline text-[#0056b8] dark:text-[#8dcaff]">
@@ -638,10 +649,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           )}
           {(standardSections || (lesson.recommendedCalcId && onOpenCalculator)) && (
             <nav aria-label={isRtl ? 'دسترسی سریع در این درس' : 'Lesson shortcuts'}
-              data-reader-chrome="hide" className="flex items-stretch gap-1.5 pt-1">
+              data-reader-chrome="hide" className={`items-stretch gap-1.5 pt-1 ${lesson.recommendedCalcId && onOpenCalculator ? 'flex' : 'hidden lg:flex'}`}>
               {standardSections && jumps.map(({ id, icon: Icon, label }) => (
                 <button key={id} type="button" aria-controls={id} onClick={() => jumpTo(id)}
-                  className="flex-1 lg-btn-clear min-w-0 min-h-11 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-semibold">
+                  className="flex-1 lg-btn-clear min-w-0 min-h-11 hidden lg:flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-semibold">
                   <Icon size={17} className="text-[#0065cf] dark:text-[#8dcaff]" aria-hidden="true" />
                   {label}
                 </button>
@@ -653,21 +664,31 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                   lesson.recommendedSteelMode, lesson.recommendedSeismicMode, lesson.recommendedWaterMode,
                   lesson.recommendedSurveyingMode, lesson.recommendedConstructionMode, lesson.recommendedSpecialMode
                 )}
-                  className="flex-1 min-w-0 min-h-11 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-bold bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff]">
+                  className="flex-1 min-w-0 min-h-11 flex flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-bold bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff]">
                   <Calculator size={17} aria-hidden="true" />
-                  {isRtl ? 'آزمایشگاه' : 'Lab'}
+                  {isRtl ? 'آزمایشگاه مرتبط' : 'Related lab'}
                 </button>
               )}
             </nav>
           )}
+        </div>
+      </section>
+
+      {standardSections && (
+        <MobileStudyNav label={isRtl ? 'بخش‌های درس' : 'Lesson sections'}
+          items={sections} active={lessonPane} select={selectPane} />
+      )}
+      <div id="lesson-reading" tabIndex={-1} className="study-pane space-y-4 lg:space-y-5"
+        data-study-inactive={standardSections && lessonPane !== 'lesson-reading'}>
+        <MobileStudyDetails key={lesson.subtopicId} id="lesson-preparation"
+          label={isRtl ? 'پیش‌نیازها و اهداف درس' : 'Prerequisites and goals'}>
+        <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-4">
           {ext && (
             <p className="uni-muted pt-1">
               <RichMathText text={langMode === 'en' ? ext.standardDisclaimerEn : ext.standardDisclaimerFa} />
             </p>
           )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-[#647783]/15 dark:border-[#243B4E]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-2.5">
             <div className="text-xs font-bold text-[#173B59] dark:text-slate-200 flex items-center gap-1.5">
               <Compass className="w-4 h-4 text-[#007AFF] shrink-0" />
@@ -693,6 +714,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
         </div>
       </section>
+
+        </MobileStudyDetails>
 
       {/* Dedicated Liquid Glass Audio Podcast + New Independent University Monograph + Preserved Flagship El Centro Lab for Chopra Chapter 1 */}
       {lesson.subtopicId === 'f7_ch01' && (
@@ -864,6 +887,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {/* Legacy lesson sections 0, 4–14 are superseded on f7_ch03 & f7_ch04 by their dedicated TextbookStudios */}
       {standardSections && (
         <>
+      {(!!ext?.beforeYouStartPrereqs?.length || ext?.beginnerOrientation) && (
+      <MobileStudyDetails key={lesson.subtopicId} id="lesson-beginner"
+        label={isRtl ? 'راهنمای شروع از صفر' : 'Beginner’s guide'}>
       {/* قبل از شروع این فصل چه چیزهایی باید بدانم؟ (تشخیص و آموزش جبرانی بدون سرزنش) */}
       {ext?.beforeYouStartPrereqs && ext.beforeYouStartPrereqs.length > 0 && (
         <BeforeYouStartDiagnostics items={ext.beforeYouStartPrereqs} langMode={langMode} />
@@ -993,6 +1019,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </section>
       )}
 
+      </MobileStudyDetails>
+      )}
+
       {/* 4. مقدمه و کاربرد مهندسی + 5. آموزش مفهومی + 6. تعاریف */}
       <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7">
         {lesson.visualFigures && lesson.visualFigures.length > 0 ? (
@@ -1114,8 +1143,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           )}
         </div>
 
-        <div className="space-y-3.5 pt-5 border-t border-[#647783]/18 dark:border-[#243B4E]/80">
-          <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">
+        <MobileStudyDetails key={lesson.subtopicId} id="lesson-definitions"
+          label={isRtl ? 'تعاریف و اصطلاحات کلیدی' : 'Key definitions'}>
+          <h2 data-study-inactive="true" className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">
             {t('۶. تعاریف و اصطلاحات کلیدی', '6. Key Definitions & Terminology')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1130,7 +1160,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               </div>
             ))}
           </div>
-        </div>
+        </MobileStudyDetails>
       </section>
 
       {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 5..23 & appendices) */}
@@ -1140,8 +1170,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </Suspense>
       )}
 
+        </>
+      )}
+      </div>
+
+      {standardSections && (
+        <>
       {/* 7. فرمول‌ها و تعریف نمادها + 8. واحدهای اندازه‌گیری */}
-      <section id="lesson-formulas" tabIndex={-1} className={`${jumpTarget} lg-card rounded-[24px] p-3 sm:p-5 space-y-5`}>
+      <section id="lesson-formulas" tabIndex={-1} data-study-inactive={lessonPane !== 'lesson-formulas'} className={`study-pane ${jumpTarget} lg-card rounded-[24px] p-3 sm:p-5 space-y-5`}>
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
@@ -1175,7 +1211,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                     <RichMathText text={langMode === 'en' ? f.symbolsEn : f.symbolsFa} />
                   </p>
                   {deep && (
-                    <div className="pt-2 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-1.5 text-xs leading-6 text-slate-600 dark:text-slate-300">
+                    <MobileStudyDetails key={lesson.subtopicId} id={`lesson-derivation-${i}`}
+                      label={isRtl ? 'استخراج، فرضیات و محدودیت‌ها' : 'Derivation, assumptions & limits'}>
+                    <div className="pt-2 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-1.5 text-base lg:text-xs leading-7 lg:leading-6 text-slate-600 dark:text-slate-300">
                       <div>
                         <strong className="text-teal-800 dark:text-teal-300">
                           {uiLang === 'fa' ? 'منطق و استخراج: ' : 'Derivation: '}
@@ -1198,6 +1236,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                         <RichMathText text={deep.standardBasis} />
                       </div>
                     </div>
+                    </MobileStudyDetails>
                   )}
                 </div>
               );
@@ -1236,8 +1275,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </div>
       </section>
 
+      <div data-study-inactive={lessonPane !== 'lesson-example'} className="space-y-5">
       {/* 9. مثال حل‌شده مرحله‌به‌مرحله + 10. شکل و نمودار آموزشی */}
-      <ViewportSection id="lesson-example" className={jumpTarget} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9`} minHeight={360}>
+      <ViewportSection id="lesson-example" className={`study-pane ${jumpTarget}`} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9`} minHeight={360}>
       <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-7 min-w-0 space-y-3">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
@@ -2243,8 +2283,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </ViewportSection>
       )}
 
+      </div>
+      <div data-study-inactive={lessonPane !== 'lesson-exercises'}>
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
-      <ViewportSection id="lesson-exercises" className={jumpTarget} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
+      <ViewportSection id="lesson-exercises" className={`study-pane ${jumpTarget}`} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
       <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-teal-600" />
@@ -2384,9 +2426,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         )}
       </section>
       </ViewportSection>
+      </div>
         </>
       )}
 
+      <div id="lesson-review" tabIndex={-1} className="study-pane space-y-5"
+        data-study-inactive={standardSections && lessonPane !== 'lesson-review'}>
       {/* Interactive Quick-Review Flashcard Deck (when lesson defines ext.flashcards) */}
       {ext?.flashcards && ext.flashcards.length > 0 && (() => {
         const cards = ext.flashcards!;
@@ -2772,6 +2817,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </Suspense>
       )}
       </ViewportSection>
+
+      </div>
+
+      {standardSections && nextSection && (
+        <button type="button" data-reader-chrome="hide" onClick={() => selectPane(nextSection.id)}
+          className="lg:hidden print:hidden min-h-12 rounded-2xl flex items-center justify-center gap-2 w-full bg-[#0062cb] text-white text-base font-bold cursor-pointer">
+          {isRtl ? 'ادامه به بخش ' : 'Continue to '}{nextSection.label}
+          {isRtl ? <ChevronLeft size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
+        </button>
+      )}
 
       <nav aria-label={isRtl ? 'ناوبری پایان درس' : 'End of lesson navigation'}
         className="lg-card rounded-[24px] p-4 sm:p-5 space-y-4">
