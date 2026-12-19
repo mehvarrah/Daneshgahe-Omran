@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — University UI/UX phase 4 (inside a faculty)
+- Extracted `FacultyOverviewHeader.tsx` from the overview branch of `FacultiesPortalView.tsx`. Use the saved unfinished lesson in this faculty, then the first incomplete lesson or a review from the beginning. `src/lib/faculty_study_step.ts` counts lessons only, including English lesson nodes. No changes to saved data or routing.
+- Added keyboard-focusable jumps to the textbook, syllabus and tools, plus direct access to the existing soil launcher and steel connections tab. `SteelCoreHub.tsx` accepts a request to show the existing panel. The 3D scenes are unchanged. Prerequisites and related faculties are in the expandable introduction. Long English studio action labels now wrap in `EnglishCoreHub.tsx`.
+- Verified the first and next lesson for all 13 catalogs, lint, 406 unit tests and production build. Chromium covered fa/bi/en, widths 320–1310 px, keyboard jumps, resuming consolidation, opening and closing the soil dialog, opening the steel panel, and English overflow at 320 px. Existing Chopra URL and large chunk warnings remain. The platform audit queue is unchanged.
+
 ### 2026-12-19 — Codex, Lane B — University UI/UX phase 3 (faculty directory)
 - Extracted the directory branch of `FacultiesPortalView.tsx` into `FacultyDirectory.tsx`. Replaced readiness filters with four subject groups. Cards introduce a practical question and show the suggested term from the curriculum graph. Kept the Start from Zero, mechanics chapters, last lesson and faculty overview links.
 - `src/lib/faculty_directory.ts` matches bilingual topics and codes, collapses lesson aliases for progress, and suggests a matching lesson or the first unfinished lesson. English keeps its dedicated studio. No changes to routes, persistence, faculty hubs or lab code.

@@ -624,7 +624,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto [&_button]:min-h-12 [&_button]:py-2">
                 {learner.placementResult &&
                 recommendedNode?.status === 'active' &&
                 recommendedNode.lessonIds[0] ? (

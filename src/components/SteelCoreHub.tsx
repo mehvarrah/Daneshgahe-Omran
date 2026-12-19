@@ -63,6 +63,8 @@ import {
   toggleLessonCompleted,
 } from '../lib/study_progress';
 
+import { prefersReducedMotion } from '../platform/motion_preferences';
+
 const SteelConnections3DLab = lazy(() => import('./SteelConnections3DLab'));
 
 type SteelHubTabId =
@@ -83,6 +85,7 @@ const LAB_TO_3D_CONNECTION: Record<string, string> = {
 };
 
 interface SteelCoreHubProps {
+  connectionsRequest?: number;
   langMode: LangMode;
   lessonsMap: Record<string, StandardUniversityLesson>;
   onOpenLesson: (lessonId: string) => void;
@@ -111,6 +114,7 @@ const GLOSSARY_CATEGORIES: { id: 'all' | Fac06GlossaryTerm['category']; fa: stri
 ];
 
 export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
+  connectionsRequest,
   langMode,
   lessonsMap,
   onOpenLesson,
@@ -131,12 +135,22 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
   const open3DConnectionsLab = (connId?: string) => {
     if (connId) setSelected3DConnId(connId);
     setActiveTab('connections_3d');
-    if (typeof document !== 'undefined') {
-      window.setTimeout(() => {
-        document.getElementById('fac06-connections-3d-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    }
+    if (activeTab === 'connections_3d') focusConnections();
   };
+
+  function focusConnections() {
+    const panel = document.getElementById('fac06-connections-3d-panel');
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
+  }
+
+  useEffect(() => {
+    if (connectionsRequest) open3DConnectionsLab();
+  }, [connectionsRequest]);
+
+  useEffect(() => {
+    if (activeTab === 'connections_3d') focusConnections();
+  }, [activeTab]);
 
   // Interactive readiness quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
@@ -1012,7 +1026,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
       {/* TAB 2.5: INTERACTIVE 3D STEEL CONNECTIONS STUDIO (19 AISC MODELS)   */}
       {/* =================================================================== */}
       {activeTab === 'connections_3d' && (
-        <div id="fac06-connections-3d-panel" className="scroll-mt-20 space-y-4">
+        <div id="fac06-connections-3d-panel" tabIndex={-1} className="scroll-mt-20 space-y-4">
           <Suspense
             fallback={
               <div className="h-[440px] sm:h-[580px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] flex flex-col items-center justify-center gap-3 text-slate-600 dark:text-slate-300">
