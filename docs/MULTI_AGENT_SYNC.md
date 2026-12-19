@@ -76,6 +76,14 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-19 — Codex, Lane B — Start from Zero, phase 1
+- Rewrote `/civil-intro` around a fictional first day on campus. Students compare two crossings, consider wheelchair access, move a person across a simply supported span, meet three engineering roles and try a folded-paper bridge at home. Study and career questions, the guide to all 13 faculties, the building exercise and school maths are optional.
+- `src/components/CivilIntroView.tsx` now composes the activities in `src/components/civil-intro/`. The introductory card in `src/data/home_start_here.ts` and the story share the new AI-generated `public/images/first_day_bridge.webp`. Updated the WebP count in `src/platform/phase5_assets_and_images.test.ts` and added three SSR cases in `scripts/verify_ui_render.tsx`.
+- The story's times and distances are illustrative. Support shares exclude the bridge's own weight. The paper comparison is qualitative. The optional footing estimate uses assumed loads and pressure limits and makes no pile or seismic design recommendations.
+- Preserved the existing route, reader document ID, Home entry points and faculty/mechanics callbacks. No router, saved-progress, 3D lab or global stylesheet changes. The guide uses the lightweight faculty catalog, and the formula renderer loads on demand.
+- Verified against `49ccae4` with lint, production build and `npm run check` (398 unit tests, 990 calculator checks, 3,313 content assertions, 841 SSR views and 3,560 schema/link assertions). Local Chromium covered fa/bi/en, widths 320–1920 px, keyboard input, both home links, branch navigation, exercises and reader mode. The optional external reader font request failed in this environment. Local typography remained usable. Existing large-chunk and Chopra URL build warnings remain.
+- Phase 1 ends at the paper experiment and exploration links. A possible next phase is following a second real-world project outside structures. Leave the existing platform audit queue unchanged.
+
 ### 2026-12-19 — Codex, university crest and favicon
 - Replaced the crest with an AI-generated blue bridge and open book in `public/images/university_crest.webp` (512 px). Replaced the JPEG previously named `public/favicon.ico` with a real ICO (16/24/32/48/64 px) and added `public/apple-touch-icon.png` (180 px).
 - Updated `index.html`, `AppHeader.tsx`, `UniversityFooter.tsx` and `soil-lab/SoilLab.tsx` to refresh cached artwork using `?v=2`. The lab change only updates its logo URL. Routing, 3D behavior and the audit queue are unchanged.

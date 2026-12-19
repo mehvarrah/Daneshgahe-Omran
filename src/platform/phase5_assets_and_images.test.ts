@@ -65,7 +65,7 @@ test('all active public/images and src/assets/images raster files are valid WebP
   const srcWebpCount = checkWebpTree(path.resolve(process.cwd(), 'src/assets/images'));
   const omranC = ['avatar.webp', 'hero.webp', 'review.webp', 'tutor.webp'];
   assert.deepEqual(fs.readdirSync(path.join(publicImages, 'omran-c')).sort(), omranC);
-  assert.equal(pubWebpCount, 37 + omranC.length, 'Expected workshop, campus, lesson and Omran-C WebP images');
+  assert.equal(pubWebpCount, 38 + omranC.length, 'Expected first-day bridge, workshop, campus, lesson and Omran-C WebP images');
   assert.equal(srcWebpCount, 14, 'Expected 14 active optimized WebP files in src/assets/images (including ch02_building_sdof_concept.webp)');
 
   const fontFiles = fs.readdirSync(path.resolve(process.cwd(), 'public/fonts'));

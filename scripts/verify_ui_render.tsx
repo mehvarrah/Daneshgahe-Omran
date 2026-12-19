@@ -51,6 +51,7 @@ import { FemSoftwareLab } from '../src/components/FemSoftwareLab';
 import { CapstoneProjectsLab } from '../src/components/CapstoneProjectsLab';
 import { FacultySidebarNav } from '../src/components/FacultySidebarNav';
 import { UniversityLessonView } from '../src/components/UniversityLessonView';
+import { CivilIntroView } from '../src/components/CivilIntroView';
 import { UniversityHomeView } from '../src/components/UniversityHomeView';
 import { UniversityFooter } from '../src/components/UniversityFooter';
 import { FAC01_STATICS_LESSONS } from '../src/data/faculties/fac01/fac01_statics_lessons';
@@ -926,6 +927,10 @@ checkRender(
 );
 
 for (const lm of ['bi', 'fa', 'en'] as const) {
+  checkRender(
+    `CivilIntroView (${lm})`,
+    <CivilIntroView langMode={lm} onBackHome={noop} onOpenFaculty={noop} onOpenMechanicsIntro={noop} />
+  );
   checkRender(
     `UniversityHomeView (${lm})`,
     <UniversityHomeView
