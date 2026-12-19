@@ -1210,7 +1210,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                   <div className="text-xs font-bold text-[#173B59] dark:text-white">
                     <RichMathText text={langMode === 'en' ? f.nameEn : f.nameFa} />
                   </div>
-                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300">
                     <TextbookMath expr={f.latex} displayMode size="sm" defer />
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1251,12 +1251,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">
             {t('۸. واحدهای اندازه‌گیری (SI)', '8. Consistent Engineering Units (SI)')}
           </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
+          <div className="table-scroll-box">
+            <table className="w-full min-w-[420px] sm:min-w-0 text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#647783]/22 dark:border-[#243B4E] text-slate-500 dark:text-slate-400">
                   <th className="text-start py-2 pe-3">{uiLang === 'fa' ? 'کمیت' : 'Quantity'}</th>
-                  <th className="text-start py-2 px-3">{uiLang === 'fa' ? 'واحد SI' : 'SI Unit'}</th>
+                  <th className="text-start py-2 px-3 whitespace-nowrap">{uiLang === 'fa' ? 'واحد SI' : 'SI Unit'}</th>
                   <th className="text-start py-2 ps-3">{uiLang === 'fa' ? 'توضیح تبدیل' : 'Notes'}</th>
                 </tr>
               </thead>
@@ -1266,7 +1266,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                     <td className="py-2 pe-3 font-semibold text-slate-800 dark:text-slate-200">
                       <RichMathText text={langMode === 'en' ? u.quantityEn : u.quantityFa} />
                     </td>
-                    <td dir="ltr" className="py-2 px-3 font-mono-tabular text-teal-700 dark:text-teal-400 font-bold">{u.siUnit}</td>
+                    <td dir="ltr" className="py-2 px-3 font-mono-tabular whitespace-nowrap text-teal-700 dark:text-teal-400 font-bold">{u.siUnit}</td>
                     <td className="py-2 ps-3 text-slate-600 dark:text-slate-300">
                       <RichMathText text={langMode === 'en' ? u.noteEn : u.noteFa} />
                     </td>
@@ -1299,7 +1299,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                   <RichMathText text={langMode === 'en' ? st.en : st.fa} />
                 </div>
                 {st.latex && (
-                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300">
                     <TextbookMath expr={st.latex} displayMode size="sm" defer />
                   </div>
                 )}
@@ -2222,7 +2222,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                             <RichMathText text={langMode === 'en' ? st.en : st.fa} />
                           </div>
                           {st.latex && (
-                            <div dir="ltr" className="overflow-x-auto flex justify-center text-teal-800 dark:text-teal-300">
+                            <div dir="ltr" className="formula-scroll-box text-teal-800 dark:text-teal-300">
                               <TextbookMath expr={st.latex} displayMode size="sm" defer />
                             </div>
                           )}
@@ -2324,7 +2324,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                       <RichMathText text={langMode === 'en' ? ex.solutionEn : ex.solutionFa} />
                     </p>
                     {ex.solutionLatex && (
-                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-emerald-800 dark:text-emerald-300">
+                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg px-3 py-2 formula-scroll-box text-emerald-800 dark:text-emerald-300">
                         <TextbookMath expr={ex.solutionLatex} displayMode size="sm" />
                       </div>
                     )}
@@ -2416,7 +2416,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                           <RichMathText text={langMode === 'en' ? tex.solutionEn : tex.solutionFa} />
                         </p>
                         {tex.solutionLatex && (
-                          <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-emerald-800 dark:text-emerald-300">
+                          <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg px-3 py-2 formula-scroll-box text-emerald-800 dark:text-emerald-300">
                             <TextbookMath expr={tex.solutionLatex} displayMode size="sm" />
                           </div>
                         )}
@@ -2511,7 +2511,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 {flashcardFlipped && card.latex && (
                   <div
                     dir="ltr"
-                    className="bg-white dark:bg-[#122333] border border-teal-200/80 dark:border-teal-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-[#173B59] dark:text-teal-200"
+                    className="bg-white dark:bg-[#122333] border border-teal-200/80 dark:border-teal-900/60 rounded-lg px-3 py-2 formula-scroll-box text-[#173B59] dark:text-teal-200"
                   >
                     <TextbookMath expr={card.latex} displayMode size="sm" />
                   </div>

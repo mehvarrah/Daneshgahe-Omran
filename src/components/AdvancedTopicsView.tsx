@@ -736,7 +736,7 @@ export const AdvancedTopicsView: React.FC<{
                   <div
                     key={idx}
                     dir="ltr"
-                    className="uni-inset px-4 py-3 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#64B5FF]"
+                    className="uni-inset px-4 py-3 formula-scroll-box text-[#173B59] dark:text-[#64B5FF]"
                   >
                     <TextbookMath expr={eq} displayMode size="sm" />
                   </div>
@@ -879,7 +879,7 @@ export const AdvancedTopicsView: React.FC<{
                           {sec.formula && (
                             <div
                               dir="ltr"
-                              className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
+                              className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300"
                             >
                               <TextbookMath expr={sec.formula} displayMode size="sm" defer />
                             </div>
@@ -929,7 +929,7 @@ export const AdvancedTopicsView: React.FC<{
                             <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                               <RichMathText text={langMode === 'en' ? exStep.labelEn : exStep.labelFa} />
                             </div>
-                            <div dir="ltr" className="overflow-x-auto flex justify-center text-teal-800 dark:text-teal-300">
+                            <div dir="ltr" className="formula-scroll-box text-teal-800 dark:text-teal-300">
                               <TextbookMath expr={exStep.latex} displayMode size="sm" defer />
                             </div>
                           </div>

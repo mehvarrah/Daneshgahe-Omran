@@ -1,5 +1,5 @@
 /**
- * Civil Engineering Digital University — 11-Faculty Structural Registry (Phase 1)
+ * Civil Engineering Digital University — 13-Faculty Structural Registry
  *
  * Pure architectural catalog separating faculty/subtopic hierarchy from UI components.
  * Links existing MecMovies 4.1 modules, calculators, 3D labs, and appendices canonically
@@ -735,7 +735,7 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
     summaryEn:
       'Central mathematics hub for civil engineering from zero prerequisites to graduate modeling: Calculus I & II, Linear Algebra, ODEs, Engineering Math (Fourier/Laplace/PDE), Numerical Methods, Probability & Statistics, Optimization, Scientific Computing, and Continuum/FEM Foundations.',
     accentColor: 'indigo',
-    readiness: 'partial',
+    readiness: 'active',
     targetPhase: 2,
     subtopics: [
       { id: 'f12_a1', titleFa: 'A1 · جبر پایه، توان، رادیکال و لگاریتم', titleEn: 'A1 · Algebra, Exponents & Logarithms', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_a' },

@@ -100,6 +100,10 @@ import {
   type FacultyAssetTarget,
   type FacultyReadiness,
 } from '../data/university_faculties';
+import {
+  FACULTY_CURRICULUM_GRAPH,
+  getNextFaculties,
+} from '../data/curriculum_graph';
 
 interface FacultiesPortalViewProps {
   langMode: LangMode;
@@ -743,6 +747,69 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               </div>
             </div>
           </div>
+
+          {/* Inter-Faculty Curriculum Pathway: Recommended Term, Prerequisites & Next Steps */}
+          {(() => {
+            const graphNode = FACULTY_CURRICULUM_GRAPH[activeFaculty.id];
+            const prereqIds = graphNode?.prerequisiteFaculties ?? [];
+            const nextIds = getNextFaculties(activeFaculty.id);
+            if (!graphNode) return null;
+            return (
+              <div
+                aria-label={uiLang === 'fa' ? 'پیش‌نیازها و مسیر ادامه دانشکده' : 'Faculty prerequisites and progression'}
+                className="pt-3.5 border-t uni-divider flex flex-wrap items-center gap-x-4 gap-y-2 text-xs"
+              >
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#CBD7E1]">
+                  <Clock className="w-3.5 h-3.5 text-[#007AFF] shrink-0" aria-hidden="true" />
+                  <span>{uiLang === 'fa' ? graphNode.recommendedTermFa : graphNode.recommendedTermEn}</span>
+                </span>
+
+                {prereqIds.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[#647783] dark:text-[#94A8B6] font-medium">
+                      {uiLang === 'fa' ? 'پیش‌نیاز:' : 'Prerequisites:'}
+                    </span>
+                    {prereqIds.map((pid) => {
+                      const pFac = getFacultyById(pid);
+                      return (
+                        <button
+                          key={pid}
+                          type="button"
+                          onClick={() => onSelectFaculty(pid, null)}
+                          className="inline-flex items-center gap-1 rounded-md border border-[#D4DDE4] dark:border-white/15 bg-white/75 dark:bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-[#173B59] dark:text-[#E2EAF0] hover:border-[#007AFF]/60 hover:text-[#007AFF] dark:hover:text-[#64B5FF] transition-colors cursor-pointer"
+                        >
+                          <span className="font-mono-tabular opacity-75">{pFac.code}</span>
+                          <span>{langMode === 'en' ? pFac.titleEn : pFac.titleFa}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {nextIds.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[#647783] dark:text-[#94A8B6] font-medium">
+                      {uiLang === 'fa' ? 'مسیر بعدی:' : 'Unlocks:'}
+                    </span>
+                    {nextIds.slice(0, 4).map((nid) => {
+                      const nFac = getFacultyById(nid);
+                      return (
+                        <button
+                          key={nid}
+                          type="button"
+                          onClick={() => onSelectFaculty(nid, null)}
+                          className="inline-flex items-center gap-1 rounded-md border border-[#007AFF]/25 dark:border-[#64B5FF]/25 bg-[#007AFF]/[0.06] dark:bg-[#0A84FF]/[0.12] px-2 py-0.5 text-[11px] font-medium text-[#005CC5] dark:text-[#7CC4FF] hover:bg-[#007AFF]/15 transition-colors cursor-pointer"
+                        >
+                          <span className="font-mono-tabular opacity-80">{nFac.code}</span>
+                          <span>{langMode === 'en' ? nFac.titleEn : nFac.titleFa}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Reading Order Bar: Liquid Glass Sliding Lens Strip */}
           <div className="pt-4 border-t uni-divider flex flex-col sm:flex-row sm:items-center justify-between gap-3">

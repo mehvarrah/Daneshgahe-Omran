@@ -28,7 +28,7 @@ import {
   speakSymbolPronunciation,
 } from '../../lib/formula_intelligence/context_and_explanation';
 import { analyzeFormulaDimensions } from '../../lib/formula_intelligence/dimensional_analysis';
-import { resolveQuickCalculator } from '../../lib/formula_intelligence/quick_calculator';
+import type { resolveQuickCalculator as ResolveQuickCalculatorFn } from '../../lib/formula_intelligence/quick_calculator';
 import {
   renderSafeStaticKatex,
   segmentProseMath,
@@ -38,6 +38,25 @@ import type {
   ParsedFormulaToken,
   ResolvedSymbolExplanation,
 } from '../../lib/formula_intelligence/types';
+
+let cachedQuickCalcResolver: typeof ResolveQuickCalculatorFn | null = null;
+let quickCalcModulePromise: Promise<typeof ResolveQuickCalculatorFn> | null = null;
+
+function loadQuickCalcResolver(): Promise<typeof ResolveQuickCalculatorFn> {
+  if (cachedQuickCalcResolver) return Promise.resolve(cachedQuickCalcResolver);
+  if (!quickCalcModulePromise) {
+    quickCalcModulePromise = import('../../lib/formula_intelligence/quick_calculator')
+      .then((m) => {
+        cachedQuickCalcResolver = m.resolveQuickCalculator;
+        return m.resolveQuickCalculator;
+      })
+      .catch((err) => {
+        quickCalcModulePromise = null;
+        throw err;
+      });
+  }
+  return quickCalcModulePromise;
+}
 
 // -----------------------------------------------------------------------------
 // Static KaTeX renderer for inside the Explorer (non-interactive so it never nests)
@@ -304,9 +323,36 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
     () => analyzeFormulaDimensions(parsed, session.contextInput),
     [parsed, session.contextInput]
   );
+  const [quickCalcResolver, setQuickCalcResolver] = useState<typeof ResolveQuickCalculatorFn | null>(
+    () => cachedQuickCalcResolver
+  );
+  const [quickCalcLoading, setQuickCalcLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (activeTab !== 'calc' || quickCalcResolver) return;
+    let cancelled = false;
+    setQuickCalcLoading(true);
+    loadQuickCalcResolver()
+      .then((fn) => {
+        if (!cancelled) {
+          setQuickCalcResolver(() => fn);
+          setQuickCalcLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setQuickCalcLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, quickCalcResolver]);
+
   const quickCalc = useMemo(
-    () => resolveQuickCalculator(parsed, detectedDomain, session.contextInput),
-    [parsed, detectedDomain, session.contextInput]
+    () =>
+      activeTab === 'calc' && quickCalcResolver
+        ? quickCalcResolver(parsed, detectedDomain, session.contextInput)
+        : null,
+    [activeTab, quickCalcResolver, parsed, detectedDomain, session.contextInput]
   );
 
   const [calcInputs, setCalcInputs] = useState<Record<string, string>>({});
@@ -1219,7 +1265,11 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
         {/* TAB 4: Quick Value Plug-in Calculator */}
         {activeTab === 'calc' && (
           <div className={`space-y-3 ${bodySizeClass}`} data-testid="ifi-calc-panel">
-            {quickCalc && calcResult ? (
+            {quickCalcLoading ? (
+              <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/40 px-3.5 py-4 text-xs text-slate-600 dark:text-slate-300">
+                {isEn ? 'Loading interactive formula calculator…' : 'در حال بارگذاری ماشین‌حساب سریع فرمول…'}
+              </div>
+            ) : quickCalc && calcResult ? (
               <>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-sky-300 min-w-0">

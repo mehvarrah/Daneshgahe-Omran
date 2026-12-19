@@ -210,7 +210,7 @@ export const BeforeYouStartDiagnostics: React.FC<BeforeYouStartDiagnosticsProps>
                     <RichMathText text={langMode === 'en' ? item.remedialBodyEn : item.remedialBodyFa} />
                   </p>
                   {item.remedialLatex && (
-                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-amber-200 dark:border-amber-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-amber-200 dark:border-amber-900/60 rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300">
                       <TextbookMath expr={item.remedialLatex} displayMode size="sm" />
                     </div>
                   )}
@@ -455,7 +455,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   <RichMathText text={langMode === 'en' ? st.solutionEn : st.solutionFa} />
                 </p>
                 {st.solutionLatex && (
-                  <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300">
                     <TextbookMath expr={st.solutionLatex} displayMode size="sm" />
                   </div>
                 )}
@@ -686,7 +686,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                     <RichMathText text={langMode === 'en' ? currentStep.solutionEn : currentStep.solutionFa} />
                   </div>
                   {currentStep.solutionLatex && (
-                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200 dark:border-emerald-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200 dark:border-emerald-800 rounded-lg px-3 py-2 formula-scroll-box text-teal-800 dark:text-teal-300">
                       <TextbookMath expr={currentStep.solutionLatex} displayMode size="sm" />
                     </div>
                   )}

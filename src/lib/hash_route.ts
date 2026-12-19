@@ -48,11 +48,49 @@ export interface ParsedHashRoute {
   calcInitialId?: CalculatorId;
 }
 
-export function parseHashRoute(
-  rawHashWithPrefix: string,
-  chapters: RouteChapter[] = []
-): ParsedHashRoute {
-  const base: ParsedHashRoute = {
+export interface ResolvedAppRoute extends ParsedHashRoute {
+  /** Canonical History API path (plus meaningful query params such as ?lesson= or ?idx=). */
+  canonicalPath: string;
+  /** True when the route came from a legacy `#...` URL that should be canonicalized via replaceState. */
+  isLegacyHash: boolean;
+}
+
+export interface AppLocationLike {
+  pathname?: string;
+  search?: string;
+  hash?: string;
+}
+
+export type CleanRouteTarget =
+  | { view: 'home' }
+  | { view: 'faculties'; facultyId?: string | null; lessonId?: string | null }
+  | { view: 'civil_intro' }
+  | { view: 'intro' }
+  | { view: 'chapters' }
+  | { view: 'chapter'; chapterId: string }
+  | { view: 'appendices' }
+  | { view: 'assignments'; tab?: AssignmentTab }
+  | { view: 'calculators'; calcId?: CalculatorId }
+  | { view: 'advanced' }
+  | { view: 'animations' }
+  | { view: 'saved' }
+  | { view: 'player'; chapterId: string; file: string; idx?: number };
+
+/**
+ * In-page DOM anchors (such as the WCAG skip-link `#main-content` or Home section anchors)
+ * must never be treated as legacy SPA routes.
+ */
+const IN_PAGE_ANCHOR_HASHES = new Set([
+  'main-content',
+  'start-here',
+  'live-observatory',
+  'faculties-directory',
+  'campus-faculties',
+  'fac03-core-hub',
+]);
+
+function createBaseRoute(): ParsedHashRoute {
+  return {
     activeView: 'home',
     selectedChapterId: 'ch01',
     selectedFacultyId: null,
@@ -61,16 +99,32 @@ export function parseHashRoute(
     activeMovieIdx: undefined,
     activeAssignmentTab: 'calendar',
   };
+}
 
-  const rawHash = (rawHashWithPrefix || '').replace(/^#/, '');
-  const [hashPath, queryPart] = rawHash.split('?');
+function normalizeRouteSegment(rawPath: string): string {
+  return (rawPath || '')
+    .trim()
+    .replace(/^#/, '')
+    .replace(/^\/+/, '')
+    .replace(/\/+$/, '');
+}
 
-  if (!hashPath || hashPath === 'home') {
-    return base;
+/**
+ * Core pure route parser shared by both legacy `#hash` routes and clean History API paths.
+ */
+function parseNormalizedRoute(
+  normalizedPath: string,
+  queryPart: string,
+  chapters: RouteChapter[] = []
+): { route: ParsedHashRoute; recognized: boolean; playerFile?: string; playerIdx?: number } {
+  const base = createBaseRoute();
+
+  if (!normalizedPath || normalizedPath === 'home' || normalizedPath === 'index.html') {
+    return { route: base, recognized: true };
   }
 
-  if (hashPath.startsWith('player/')) {
-    const parts = hashPath.split('/');
+  if (normalizedPath.startsWith('player/')) {
+    const parts = normalizedPath.split('/');
     const chId = parts[1];
     const rawFile = parts.slice(2).join('/');
     let decodedFile = rawFile;
@@ -79,23 +133,29 @@ export function parseHashRoute(
     } catch {
       decodedFile = rawFile;
     }
+    const params = new URLSearchParams(queryPart || '');
+    const idxStr = params.get('idx');
+    const parsedIdx = idxStr !== null && /^\d+$/.test(idxStr) ? Number(idxStr) : undefined;
+
     if (chapters.length === 0) {
       if (chId && rawFile && VALID_CHAPTER_IDS.has(chId)) {
         return {
-          ...base,
-          activeView: 'player',
-          selectedChapterId: chId,
-          activeMovie: null,
-          activeMovieIdx: undefined,
+          route: {
+            ...base,
+            activeView: 'player',
+            selectedChapterId: chId,
+            activeMovie: null,
+            activeMovieIdx: undefined,
+          },
+          recognized: true,
+          playerFile: decodedFile,
+          playerIdx: parsedIdx,
         };
       }
-      return base;
+      return { route: base, recognized: false };
     }
     const matchedChapter = chapters.find((c) => c.id === chId);
     if (matchedChapter) {
-      const params = new URLSearchParams(queryPart || '');
-      const idxStr = params.get('idx');
-      const parsedIdx = idxStr !== null && /^\d+$/.test(idxStr) ? Number(idxStr) : undefined;
       let movieIdx = -1;
       if (
         parsedIdx !== undefined &&
@@ -110,93 +170,298 @@ export function parseHashRoute(
 
       if (movieIdx >= 0) {
         return {
-          ...base,
-          activeView: 'player',
-          selectedChapterId: matchedChapter.id,
-          activeMovie: matchedChapter.movies[movieIdx],
-          activeMovieIdx: movieIdx,
+          route: {
+            ...base,
+            activeView: 'player',
+            selectedChapterId: matchedChapter.id,
+            activeMovie: matchedChapter.movies[movieIdx],
+            activeMovieIdx: movieIdx,
+          },
+          recognized: true,
+          playerFile: matchedChapter.movies[movieIdx].file,
+          playerIdx: movieIdx,
         };
       }
     }
-    return base;
+    return { route: base, recognized: false };
   }
 
-  if (hashPath === 'faculties') {
-    return { ...base, activeView: 'faculties' };
+  if (normalizedPath === 'faculties') {
+    return { route: { ...base, activeView: 'faculties' }, recognized: true };
   }
 
-  if (hashPath.startsWith('faculty/')) {
-    const rest = hashPath.slice('faculty/'.length);
+  if (normalizedPath.startsWith('faculty/')) {
+    const rest = normalizedPath.slice('faculty/'.length);
     const slashIdx = rest.indexOf('/');
     const facId = slashIdx >= 0 ? rest.slice(0, slashIdx) : rest;
-    const pathLessonId = slashIdx >= 0 ? rest.slice(slashIdx + 1) : '';
+    const rawPathLessonId = slashIdx >= 0 ? rest.slice(slashIdx + 1) : '';
+    let pathLessonId = rawPathLessonId;
+    try {
+      pathLessonId = decodeURIComponent(rawPathLessonId);
+    } catch {
+      pathLessonId = rawPathLessonId;
+    }
     const isValidFac = VALID_FACULTY_IDS.has(facId);
     const params = new URLSearchParams(queryPart || '');
     const lessonParam = params.get('lesson') || pathLessonId || null;
     return {
-      ...base,
-      activeView: 'faculties',
-      selectedFacultyId: isValidFac ? facId : null,
-      selectedLessonId: isValidFac && lessonParam ? lessonParam : null,
+      route: {
+        ...base,
+        activeView: 'faculties',
+        selectedFacultyId: isValidFac ? facId : null,
+        selectedLessonId: isValidFac && lessonParam ? lessonParam : null,
+      },
+      recognized: true,
     };
   }
 
-  if (hashPath === 'civil-intro' || hashPath === 'prechapter') {
-    return { ...base, activeView: 'civil_intro' };
+  if (normalizedPath === 'civil-intro' || normalizedPath === 'prechapter') {
+    return { route: { ...base, activeView: 'civil_intro' }, recognized: true };
   }
 
-  if (hashPath === 'intro') {
-    return { ...base, activeView: 'intro' };
+  if (normalizedPath === 'intro') {
+    return { route: { ...base, activeView: 'intro' }, recognized: true };
   }
 
-  if (hashPath === 'chapters') {
-    return { ...base, activeView: 'chapters' };
+  if (normalizedPath === 'chapters') {
+    return { route: { ...base, activeView: 'chapters' }, recognized: true };
   }
 
-  if (hashPath === 'appendices') {
-    return { ...base, activeView: 'appendices' };
+  if (normalizedPath === 'appendices') {
+    return { route: { ...base, activeView: 'appendices' }, recognized: true };
   }
 
-  if (hashPath === 'calculators' || hashPath.startsWith('calculators/')) {
-    const maybeCalcId = hashPath.startsWith('calculators/')
-      ? hashPath.slice('calculators/'.length)
+  if (normalizedPath === 'calculators' || normalizedPath.startsWith('calculators/')) {
+    const maybeCalcId = normalizedPath.startsWith('calculators/')
+      ? normalizedPath.slice('calculators/'.length)
       : '';
     return {
-      ...base,
-      activeView: 'calculators',
-      calcInitialId: VALID_CALC_IDS.has(maybeCalcId as CalculatorId)
-        ? (maybeCalcId as CalculatorId)
-        : undefined,
+      route: {
+        ...base,
+        activeView: 'calculators',
+        calcInitialId: VALID_CALC_IDS.has(maybeCalcId as CalculatorId)
+          ? (maybeCalcId as CalculatorId)
+          : undefined,
+      },
+      recognized: true,
     };
   }
 
-  if (hashPath === 'advanced') {
-    return { ...base, activeView: 'advanced' };
+  if (normalizedPath === 'advanced') {
+    return { route: { ...base, activeView: 'advanced' }, recognized: true };
   }
 
-  if (hashPath === 'animations') {
-    return { ...base, activeView: 'animations' };
+  if (normalizedPath === 'animations') {
+    return { route: { ...base, activeView: 'animations' }, recognized: true };
   }
 
-  if (hashPath === 'assignments') {
-    return { ...base, activeView: 'assignments', activeAssignmentTab: 'calendar' };
-  }
-
-  if (hashPath === 'solved') {
-    return { ...base, activeView: 'assignments', activeAssignmentTab: 'solved' };
-  }
-
-  if (hashPath === 'saved') {
-    return { ...base, activeView: 'saved' };
-  }
-
-  if (chapters.some((c) => c.id === hashPath) || VALID_CHAPTER_IDS.has(hashPath)) {
+  if (normalizedPath === 'assignments') {
     return {
-      ...base,
-      activeView: 'chapter',
-      selectedChapterId: hashPath,
+      route: { ...base, activeView: 'assignments', activeAssignmentTab: 'calendar' },
+      recognized: true,
     };
   }
 
-  return base;
+  if (normalizedPath === 'solved') {
+    return {
+      route: { ...base, activeView: 'assignments', activeAssignmentTab: 'solved' },
+      recognized: true,
+    };
+  }
+
+  if (normalizedPath === 'saved') {
+    return { route: { ...base, activeView: 'saved' }, recognized: true };
+  }
+
+  if (chapters.some((c) => c.id === normalizedPath) || VALID_CHAPTER_IDS.has(normalizedPath)) {
+    return {
+      route: {
+        ...base,
+        activeView: 'chapter',
+        selectedChapterId: normalizedPath,
+      },
+      recognized: true,
+    };
+  }
+
+  return { route: base, recognized: false };
+}
+
+/**
+ * Builds a canonical History API clean URL path for any application route target.
+ */
+export function buildCleanPath(target: CleanRouteTarget): string {
+  switch (target.view) {
+    case 'home':
+      return '/';
+    case 'faculties': {
+      if (!target.facultyId || !VALID_FACULTY_IDS.has(target.facultyId)) {
+        return '/faculties';
+      }
+      return target.lessonId
+        ? `/faculty/${target.facultyId}?lesson=${encodeURIComponent(target.lessonId)}`
+        : `/faculty/${target.facultyId}`;
+    }
+    case 'civil_intro':
+      return '/civil-intro';
+    case 'intro':
+      return '/intro';
+    case 'chapters':
+      return '/chapters';
+    case 'chapter':
+      return `/${target.chapterId}`;
+    case 'appendices':
+      return '/appendices';
+    case 'assignments':
+      return target.tab === 'solved' ? '/solved' : '/assignments';
+    case 'calculators':
+      return target.calcId && VALID_CALC_IDS.has(target.calcId)
+        ? `/calculators/${target.calcId}`
+        : '/calculators';
+    case 'advanced':
+      return '/advanced';
+    case 'animations':
+      return '/animations';
+    case 'saved':
+      return '/saved';
+    case 'player':
+      return `/player/${target.chapterId}/${encodeURIComponent(target.file)}${
+        typeof target.idx === 'number' ? `?idx=${target.idx}` : ''
+      }`;
+  }
+}
+
+function buildCanonicalPathFromParsed(
+  route: ParsedHashRoute,
+  playerFile?: string,
+  playerIdx?: number
+): string {
+  switch (route.activeView) {
+    case 'home':
+      return buildCleanPath({ view: 'home' });
+    case 'faculties':
+      return buildCleanPath({
+        view: 'faculties',
+        facultyId: route.selectedFacultyId,
+        lessonId: route.selectedLessonId,
+      });
+    case 'civil_intro':
+      return buildCleanPath({ view: 'civil_intro' });
+    case 'intro':
+      return buildCleanPath({ view: 'intro' });
+    case 'chapters':
+      return buildCleanPath({ view: 'chapters' });
+    case 'chapter':
+      return buildCleanPath({ view: 'chapter', chapterId: route.selectedChapterId });
+    case 'appendices':
+      return buildCleanPath({ view: 'appendices' });
+    case 'assignments':
+      return buildCleanPath({ view: 'assignments', tab: route.activeAssignmentTab });
+    case 'calculators':
+      return buildCleanPath({ view: 'calculators', calcId: route.calcInitialId });
+    case 'advanced':
+      return buildCleanPath({ view: 'advanced' });
+    case 'animations':
+      return buildCleanPath({ view: 'animations' });
+    case 'saved':
+      return buildCleanPath({ view: 'saved' });
+    case 'player': {
+      const file = route.activeMovie?.file ?? playerFile;
+      const idx = route.activeMovieIdx ?? playerIdx;
+      return file
+        ? buildCleanPath({
+            view: 'player',
+            chapterId: route.selectedChapterId,
+            file,
+            idx,
+          })
+        : buildCleanPath({ view: 'home' });
+    }
+  }
+}
+
+/**
+ * Parses a legacy `#...` hash URL into route state (preserved for full backward compatibility).
+ */
+export function parseHashRoute(
+  rawHashWithPrefix: string,
+  chapters: RouteChapter[] = []
+): ParsedHashRoute {
+  const rawHash = (rawHashWithPrefix || '').replace(/^#/, '');
+  const [hashPath, queryPart] = rawHash.split('?');
+  return parseNormalizedRoute(normalizeRouteSegment(hashPath || ''), queryPart || '', chapters).route;
+}
+
+/**
+ * Parses a clean History API URL (`pathname` + `search`) into route state.
+ */
+export function parseCleanPathRoute(
+  pathname: string,
+  search = '',
+  chapters: RouteChapter[] = []
+): ParsedHashRoute {
+  const cleanSearch = (search || '').replace(/^\?/, '');
+  return parseNormalizedRoute(normalizeRouteSegment(pathname), cleanSearch, chapters).route;
+}
+
+/**
+ * Resolves the active route from a browser `Location` (clean History API paths first,
+ * with automatic backward-compatible resolution & canonicalization of legacy `#hash` URLs).
+ * In-page DOM anchors like `#main-content` are ignored so keyboard skip-links never alter routing.
+ */
+export function parseAppLocation(
+  location: AppLocationLike,
+  chapters: RouteChapter[] = []
+): ResolvedAppRoute {
+  const rawHash = (location.hash || '').replace(/^#/, '');
+  if (rawHash && !IN_PAGE_ANCHOR_HASHES.has(rawHash)) {
+    const [hashPath, hashQuery] = rawHash.split('?');
+    const normalizedHash = normalizeRouteSegment(hashPath || '');
+    const hashParsed = parseNormalizedRoute(normalizedHash, hashQuery || '', chapters);
+    if (hashParsed.recognized) {
+      return {
+        ...hashParsed.route,
+        canonicalPath: buildCanonicalPathFromParsed(
+          hashParsed.route,
+          hashParsed.playerFile,
+          hashParsed.playerIdx
+        ),
+        isLegacyHash: true,
+      };
+    }
+  }
+
+  const normalizedPath = normalizeRouteSegment(location.pathname || '/');
+  const cleanSearch = (location.search || '').replace(/^\?/, '');
+  const pathParsed = parseNormalizedRoute(normalizedPath, cleanSearch, chapters);
+  return {
+    ...pathParsed.route,
+    canonicalPath: buildCanonicalPathFromParsed(
+      pathParsed.route,
+      pathParsed.playerFile,
+      pathParsed.playerIdx
+    ),
+    isLegacyHash: false,
+  };
+}
+
+/**
+ * Formats an absolute canonical URL for `<link rel="canonical">` and `og:url`.
+ */
+export function canonicalizeRouteUrl(
+  origin: string,
+  pathname: string,
+  search = ''
+): string {
+  const cleanOrigin = (origin || '').replace(/\/+$/, '');
+  const normalizedPath = normalizeRouteSegment(pathname);
+  const pathPart = normalizedPath ? `/${normalizedPath}` : '/';
+  const params = new URLSearchParams((search || '').replace(/^\?/, ''));
+  const kept = new URLSearchParams();
+  for (const key of ['lesson', 'idx']) {
+    const val = params.get(key);
+    if (val) kept.set(key, val);
+  }
+  const qs = kept.toString();
+  return `${cleanOrigin}${pathPart}${qs ? `?${qs}` : ''}`;
 }

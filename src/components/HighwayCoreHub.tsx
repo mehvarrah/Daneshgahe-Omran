@@ -660,7 +660,7 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                   <div className="space-y-2 pt-2 border-t border-[#647783]/22 dark:border-[#243B4E]">
                     <div
                       dir="ltr"
-                      className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-2.5 py-2 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#64B5FF]"
+                      className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-2.5 py-2 formula-scroll-box text-[#173B59] dark:text-[#64B5FF]"
                     >
                       <TextbookMath expr={mod.keyFormulaLatex} displayMode size="sm" />
                     </div>

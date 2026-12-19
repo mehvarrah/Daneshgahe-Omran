@@ -21,7 +21,38 @@ export interface ProgressBackupPayload {
   savedIds: string[];
   solvedProblems: string[];
   examHistory: ExamHistoryEntry[];
+  completedLessonIds?: string[];
+  lessonBookmarks?: string[];
+  lessonNotes?: Record<string, string>;
+  lastLesson?: { facultyId: string; lessonId: string } | null;
+  mathMastery?: Record<string, unknown>;
+  readerBookmarks?: unknown[];
   englishState?: unknown;
+}
+
+const FORBIDDEN_RECORD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeStringRecord(raw: unknown, maxEntries = 500, maxValLen = 4000): Record<string, string> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, string> = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (
+      FORBIDDEN_RECORD_KEYS.has(k) ||
+      k.trim().length === 0 ||
+      k.length > 160 ||
+      typeof v !== 'string'
+    ) {
+      continue;
+    }
+    const trimmed = v.slice(0, maxValLen);
+    if (trimmed.trim().length > 0) {
+      out[k] = trimmed;
+      count += 1;
+      if (count >= maxEntries) break;
+    }
+  }
+  return out;
 }
 
 function getStorageSafe(): Storage | null {
@@ -147,7 +178,7 @@ export function loadValidatedExamHistory(key: string, maxEntries = 20): ExamHist
 export function validateProgressBackup(rawJson: string): ProgressBackupPayload | null {
   try {
     const parsed = JSON.parse(rawJson);
-    if (!parsed || typeof parsed !== 'object') return null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
     const o = parsed as Record<string, unknown>;
     if (o.schemaVersion !== 1) return null;
 
@@ -169,6 +200,40 @@ export function validateProgressBackup(rawJson: string): ProgressBackupPayload |
       ? o.examHistory.filter(isValidExamHistoryEntry).slice(0, 20)
       : [];
 
+    const completedLessonIds = Array.isArray(o.completedLessonIds)
+      ? cleanStrings(o.completedLessonIds)
+      : undefined;
+    const lessonBookmarks = Array.isArray(o.lessonBookmarks)
+      ? cleanStrings(o.lessonBookmarks)
+      : undefined;
+    const lessonNotes = sanitizeStringRecord(o.lessonNotes);
+
+    let lastLesson: { facultyId: string; lessonId: string } | null | undefined;
+    if (o.lastLesson === null) {
+      lastLesson = null;
+    } else if (o.lastLesson && typeof o.lastLesson === 'object' && !Array.isArray(o.lastLesson)) {
+      const ll = o.lastLesson as Record<string, unknown>;
+      if (
+        typeof ll.facultyId === 'string' &&
+        ll.facultyId.trim().length > 0 &&
+        ll.facultyId.length <= 64 &&
+        typeof ll.lessonId === 'string' &&
+        ll.lessonId.trim().length > 0 &&
+        ll.lessonId.length <= 160
+      ) {
+        lastLesson = { facultyId: ll.facultyId, lessonId: ll.lessonId };
+      }
+    }
+
+    const mathMastery =
+      o.mathMastery && typeof o.mathMastery === 'object' && !Array.isArray(o.mathMastery)
+        ? (o.mathMastery as Record<string, unknown>)
+        : undefined;
+
+    const readerBookmarks = Array.isArray(o.readerBookmarks)
+      ? o.readerBookmarks.slice(0, 120)
+      : undefined;
+
     return {
       schemaVersion: 1,
       exportedAt: typeof o.exportedAt === 'string' ? o.exportedAt : new Date().toISOString(),
@@ -176,7 +241,15 @@ export function validateProgressBackup(rawJson: string): ProgressBackupPayload |
       savedIds: cleanStrings(o.savedIds),
       solvedProblems: cleanStrings(o.solvedProblems),
       examHistory,
-      ...(o.englishState && typeof o.englishState === 'object' ? { englishState: o.englishState } : {}),
+      ...(completedLessonIds !== undefined ? { completedLessonIds } : {}),
+      ...(lessonBookmarks !== undefined ? { lessonBookmarks } : {}),
+      ...(lessonNotes !== undefined ? { lessonNotes } : {}),
+      ...(lastLesson !== undefined ? { lastLesson } : {}),
+      ...(mathMastery !== undefined ? { mathMastery } : {}),
+      ...(readerBookmarks !== undefined ? { readerBookmarks } : {}),
+      ...(o.englishState && typeof o.englishState === 'object' && !Array.isArray(o.englishState)
+        ? { englishState: o.englishState }
+        : {}),
     };
   } catch {
     return null;

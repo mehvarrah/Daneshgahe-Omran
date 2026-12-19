@@ -1,7 +1,7 @@
 /**
  * Civil Engineering Digital University — Faculty Pre-Chapters & Descriptive Textbooks
  *
- * Placed FIRST inside every faculty view (#faculty/fac01 .. fac11) so students learn
+ * Placed FIRST inside every faculty view (/faculty/fac01 .. /faculty/fac13) so students learn
  * the plain-language intuition, high-school bridge, and complete descriptive theory
  * BEFORE jumping into 16-section specialized lessons or numerical calculators.
  *

@@ -4,7 +4,14 @@ import mecmoviesRaw from '../data/mecmovies.json';
 import { FAC12_VIRTUAL_LABS } from '../data/faculties/fac12/fac12_core_curriculum';
 import { FAC04_HIGHWAY_LESSONS } from '../data/faculties/fac04/fac04_highway_lessons';
 import { FAC10_CONSTRUCTION_LESSONS } from '../data/faculties/fac10/fac10_construction_lessons';
-import { parseHashRoute, type RouteChapter } from './hash_route';
+import {
+  buildCleanPath,
+  canonicalizeRouteUrl,
+  parseAppLocation,
+  parseCleanPathRoute,
+  parseHashRoute,
+  type RouteChapter,
+} from './hash_route';
 import {
   FAC12_ACTIVE_VIRTUAL_LABS_COUNT,
   getCachedFacultyLessons,
@@ -48,6 +55,109 @@ test('parseHashRoute resolves deep links directly without home fallback', () => 
   assert.equal(solved.activeView, 'assignments');
   assert.equal(solved.activeAssignmentTab, 'solved');
 });
+
+test('parseCleanPathRoute & parseAppLocation resolve clean History API URLs directly', () => {
+  const root = parseAppLocation({ pathname: '/', search: '', hash: '' }, chapters);
+  assert.equal(root.activeView, 'home');
+  assert.equal(root.canonicalPath, '/');
+  assert.equal(root.isLegacyHash, false);
+
+  const facLesson = parseAppLocation(
+    { pathname: '/faculty/fac01', search: '?lesson=f1_trusses', hash: '' },
+    chapters
+  );
+  assert.equal(facLesson.activeView, 'faculties');
+  assert.equal(facLesson.selectedFacultyId, 'fac01');
+  assert.equal(facLesson.selectedLessonId, 'f1_trusses');
+  assert.equal(facLesson.canonicalPath, '/faculty/fac01?lesson=f1_trusses');
+  assert.equal(facLesson.isLegacyHash, false);
+
+  const calc = parseCleanPathRoute('/calculators/frame_2d', '', chapters);
+  assert.equal(calc.activeView, 'calculators');
+  assert.equal(calc.calcInitialId, 'frame_2d');
+
+  const invalidCalc = parseAppLocation({ pathname: '/calculators/nonexistent', search: '' }, chapters);
+  assert.equal(invalidCalc.activeView, 'calculators');
+  assert.equal(invalidCalc.calcInitialId, undefined);
+  assert.equal(invalidCalc.canonicalPath, '/calculators');
+
+  const invalidFac = parseAppLocation({ pathname: '/faculty/fac99', search: '?lesson=foo' }, chapters);
+  assert.equal(invalidFac.activeView, 'faculties');
+  assert.equal(invalidFac.selectedFacultyId, null);
+  assert.equal(invalidFac.selectedLessonId, null);
+  assert.equal(invalidFac.canonicalPath, '/faculties');
+
+  const firstMovie = chapters[0].movies[0];
+  const player = parseAppLocation(
+    {
+      pathname: `/player/${chapters[0].id}/${encodeURIComponent(firstMovie.file)}`,
+      search: '?idx=0',
+    },
+    chapters
+  );
+  assert.equal(player.activeView, 'player');
+  assert.equal(player.selectedChapterId, chapters[0].id);
+  assert.equal(player.activeMovie?.file, firstMovie.file);
+  assert.equal(player.activeMovieIdx, 0);
+  assert.equal(player.isLegacyHash, false);
+});
+
+test('parseAppLocation upgrades legacy #hash routes while ignoring in-page DOM anchors', () => {
+  const legacyFac = parseAppLocation(
+    { pathname: '/', search: '', hash: '#faculty/fac06?lesson=f6_bolts' },
+    chapters
+  );
+  assert.equal(legacyFac.activeView, 'faculties');
+  assert.equal(legacyFac.selectedFacultyId, 'fac06');
+  assert.equal(legacyFac.selectedLessonId, 'f6_bolts');
+  assert.equal(legacyFac.isLegacyHash, true);
+  assert.equal(legacyFac.canonicalPath, '/faculty/fac06?lesson=f6_bolts');
+
+  const legacySlash = parseAppLocation(
+    { pathname: '/', search: '', hash: '#faculty/fac04/hw_01' },
+    chapters
+  );
+  assert.equal(legacySlash.isLegacyHash, true);
+  assert.equal(legacySlash.canonicalPath, '/faculty/fac04?lesson=hw_01');
+
+  const legacySolved = parseAppLocation({ pathname: '/', hash: '#solved' }, chapters);
+  assert.equal(legacySolved.activeView, 'assignments');
+  assert.equal(legacySolved.activeAssignmentTab, 'solved');
+  assert.equal(legacySolved.isLegacyHash, true);
+  assert.equal(legacySolved.canonicalPath, '/solved');
+
+  // In-page anchors (skip-link and home sections) must NOT trigger hash route hijacking
+  for (const anchor of ['#main-content', '#start-here', '#live-observatory', '#faculties-directory']) {
+    const anchored = parseAppLocation({ pathname: '/faculty/fac03', search: '', hash: anchor }, chapters);
+    assert.equal(anchored.activeView, 'faculties');
+    assert.equal(anchored.selectedFacultyId, 'fac03');
+    assert.equal(anchored.isLegacyHash, false);
+    assert.equal(anchored.canonicalPath, '/faculty/fac03');
+  }
+});
+
+test('buildCleanPath and canonicalizeRouteUrl generate deterministic canonical URLs', () => {
+  assert.equal(buildCleanPath({ view: 'home' }), '/');
+  assert.equal(buildCleanPath({ view: 'faculties' }), '/faculties');
+  assert.equal(
+    buildCleanPath({ view: 'faculties', facultyId: 'fac01', lessonId: 'f1_trusses' }),
+    '/faculty/fac01?lesson=f1_trusses'
+  );
+  assert.equal(buildCleanPath({ view: 'calculators', calcId: 'frame_2d' }), '/calculators/frame_2d');
+  assert.equal(buildCleanPath({ view: 'assignments', tab: 'solved' }), '/solved');
+  assert.equal(buildCleanPath({ view: 'assignments', tab: 'calendar' }), '/assignments');
+  assert.equal(buildCleanPath({ view: 'chapter', chapterId: 'ch08' }), '/ch08');
+
+  assert.equal(
+    canonicalizeRouteUrl('https://daneshkade-omran.org/', '/faculty/fac01/', '?lesson=f1_trusses&utm_source=test'),
+    'https://daneshkade-omran.org/faculty/fac01?lesson=f1_trusses'
+  );
+  assert.equal(
+    canonicalizeRouteUrl('https://daneshkade-omran.org', '/', '?ref=share'),
+    'https://daneshkade-omran.org/'
+  );
+});
+
 
 test('FAC12_ACTIVE_VIRTUAL_LABS_COUNT matches FAC12_VIRTUAL_LABS active length', () => {
   const realActiveCount = FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length;

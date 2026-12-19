@@ -3,7 +3,7 @@ import type { CalculatorId } from '../contracts/calculator_modes';
 
 /**
  * Lightweight, zero-dependency Home & Shell catalog metadata.
- * Allows the initial Home route (`#home`), Footer, and Hash Router to render
+ * Allows the initial Home route (`/`), Footer, and Clean/Hash Router to render
  * with 100% parity while deferring the 270+ KB full catalog bundles
  * (`university_faculties.ts`, `mecmovies.json`, `translations_fa.ts`,
  * `calculators_catalog.ts`, `study_progress.ts`, `faculty_lessons_loader.ts`)
@@ -244,6 +244,15 @@ export function getHomeFacultyLiteById(id: string): HomeFacultySummary | undefin
 
 export const VALID_FACULTY_IDS = new Set<string>(HOME_FACULTIES_LITE.map((f) => f.id));
 
+export type FacultyCluster = 'all' | 'foundations' | 'structures' | 'infra' | 'mgmt_special';
+
+export const HOME_FACULTY_CLUSTERS: Record<Exclude<FacultyCluster, 'all'>, readonly FacultyId[]> = {
+  foundations: ['fac12', 'fac13', 'fac01'],
+  structures: ['fac02', 'fac05', 'fac06', 'fac07'],
+  infra: ['fac03', 'fac04', 'fac08'],
+  mgmt_special: ['fac09', 'fac10', 'fac11'],
+};
+
 export const VALID_CALC_IDS = new Set<CalculatorId>([
   'axial_stress',
   'strain',
@@ -319,6 +328,49 @@ export function readCompletedLessonIdsLite(): string[] {
   } catch {
     return [];
   }
+}
+
+export function readLessonBookmarksLite(): string[] {
+  if (typeof window === 'undefined') return [];
+  const readList = (key: string): string[] => {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  };
+  const unified = readList('daneshkade_study_bookmarks_v1');
+  const leg04 = readList('daneshkade_fac04_bookmarks');
+  const leg03 = readList('daneshkade_fac03_bookmarks');
+  if (leg04.length === 0 && leg03.length === 0) return unified;
+  return Array.from(new Set([...unified, ...leg04, ...leg03]));
+}
+
+export function readLessonNotesLite(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  const readMap = (key: string): Record<string, string> => {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === 'string' && v.trim().length > 0) out[k] = v;
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  };
+  return {
+    ...readMap('daneshkade_fac04_notes'),
+    ...readMap('daneshkade_fac03_notes'),
+    ...readMap('daneshkade_study_notes_v1'),
+  };
 }
 
 export function readLastStudiedLessonLite(): { facultyId: string; lessonId: string } | null {

@@ -705,7 +705,9 @@ export function calcBeamReactions(
     const b = L_m - a_m;
     RA = (P_kN * b) / L_m + (w_kNm * L_m) / 2;
     RB = (P_kN * a_m) / L_m + (w_kNm * L_m) / 2;
-    Vmax = Math.max(Math.abs(RA), Math.abs(RB));
+    const vLeftA = RA - w_kNm * a_m;
+    const vRightA = vLeftA - P_kN;
+    Vmax = Math.max(Math.abs(RA), Math.abs(RB), Math.abs(vLeftA), Math.abs(vRightA));
     const xZeroLeft = Math.abs(w_kNm) > 1e-9 ? Math.min(a_m, Math.max(0, RA / w_kNm)) : a_m;
     const M1 = RA * xZeroLeft - 0.5 * w_kNm * xZeroLeft ** 2;
     const M_at_a = RA * a_m - 0.5 * w_kNm * a_m ** 2;
@@ -717,8 +719,13 @@ export function calcBeamReactions(
   } else if (beamType === 'cantilever_point_udl') {
     RA = P_kN + w_kNm * L_m;
     MA = -(P_kN * a_m + (w_kNm * L_m ** 2) / 2);
-    Vmax = Math.abs(RA);
-    Mmax = Math.abs(MA);
+    const vLeftA = RA - w_kNm * a_m;
+    const vRightA = w_kNm * (L_m - a_m);
+    Vmax = Math.max(Math.abs(RA), Math.abs(vLeftA), Math.abs(vRightA));
+    const xZeroCant = Math.abs(w_kNm) > 1e-9 ? Math.max(0, Math.min(a_m, RA / w_kNm)) : 0;
+    const M_zero = MA + RA * xZeroCant - 0.5 * w_kNm * xZeroCant ** 2;
+    const M_at_a = MA + RA * a_m - 0.5 * w_kNm * a_m ** 2;
+    Mmax = Math.max(Math.abs(MA), Math.abs(M_zero), Math.abs(M_at_a));
     eq1 = `R_A = P + wL = ${fmt(RA, 2)}\\text{ kN} \\;,\\quad M_A = -\\left(Pa + \\frac{wL^2}{2}\\right) = ${fmt(MA, 2)}\\text{ kN}\\!\\cdot\\!\\text{m}`;
     eq2 = `V_{\\max} = ${fmt(Vmax, 2)}\\text{ kN} \\;,\\quad |M_{\\max}| = ${fmt(Mmax, 2)}\\text{ kN}\\!\\cdot\\!\\text{m}`;
   } else {
@@ -728,8 +735,15 @@ export function calcBeamReactions(
     const M_over_B = -(P_kN * a_m + 0.5 * w_kNm * a_m ** 2);
     const xPos = Math.abs(w_kNm) > 1e-9 ? Math.max(0, Math.min(L_m, RA / w_kNm)) : 0;
     const M_span_cand = RA * xPos - 0.5 * w_kNm * xPos ** 2;
-    Vmax = Math.max(Math.abs(RA), Math.abs(RA - w_kNm * L_m), Math.abs(P_kN + w_kNm * a_m));
-    Mmax = Math.max(Math.abs(M_over_B), Math.abs(M_span_cand));
+    const sOver = Math.abs(w_kNm) > 1e-9 ? Math.max(0, Math.min(a_m, -P_kN / w_kNm)) : 0;
+    const M_over_cand = -(P_kN * sOver + 0.5 * w_kNm * sOver ** 2);
+    Vmax = Math.max(
+      Math.abs(RA),
+      Math.abs(RA - w_kNm * L_m),
+      Math.abs(P_kN + w_kNm * a_m),
+      Math.abs(P_kN)
+    );
+    Mmax = Math.max(Math.abs(M_over_B), Math.abs(M_span_cand), Math.abs(M_over_cand));
     eq1 = `\\Sigma M_A = 0 \\Rightarrow R_B = ${fmt(RB, 2)}\\text{ kN} \\;,\\quad R_A = ${fmt(RA, 2)}\\text{ kN}`;
     eq2 = `M_B = ${fmt(M_over_B, 2)}\\text{ kN}\\!\\cdot\\!\\text{m} \\;,\\quad |M|_{\\max} = ${fmt(Mmax, 2)}\\text{ kN}\\!\\cdot\\!\\text{m}`;
   }

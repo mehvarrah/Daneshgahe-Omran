@@ -6085,7 +6085,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       )}
 
       {inspectorTab !== 'equations' && (
-        <div dir="ltr" className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+        <div dir="ltr" className="pt-2 border-t border-slate-100 dark:border-slate-800 formula-scroll-box text-teal-800 dark:text-teal-300">
           <TextbookMath
             expr={`[K]_{ff}\\,\\{d_f\\} = \\{F_f\\} + \\{F_{\\text{eq},f}\\} \\;\\;\\longrightarrow\\;\\; \\sigma_{\\max} = \\dfrac{|N|}{A} + \\dfrac{|M|\\,c}{I}`}
             size="sm"

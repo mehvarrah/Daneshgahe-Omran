@@ -106,6 +106,30 @@ export default defineConfig(({ command }) => {
             ) {
               return 'data-fac13-english-core';
             }
+            // Break up the 1.6 MB Formula Intelligence knowledge base into balanced parallel chunks
+            // (leaf KB modules first so Rolldown splits them cleanly while quick_calculator.ts stays
+            // a standalone async chunk via dynamic import() in FormulaExplorerOverlay.tsx).
+            if (
+              /[\\/]src[\\/]lib[\\/]formula_intelligence[\\/](kb_geotech_concrete|kb_steel_civil_infra|kb_civil_chemistry|kb_advanced_civil)\.ts$/.test(
+                id
+              )
+            ) {
+              return 'data-formula-kb-civil';
+            }
+            if (
+              /[\\/]src[\\/]lib[\\/]formula_intelligence[\\/](kb_shared_faculty_contexts|kb_university_complete)\.ts$/.test(
+                id
+              )
+            ) {
+              return 'data-formula-kb-university';
+            }
+            if (
+              /[\\/]src[\\/]lib[\\/]formula_intelligence[\\/](kb_greek_and_operators|kb_engineering_variables)\.ts$/.test(
+                id
+              )
+            ) {
+              return 'data-formula-kb-core';
+            }
             return undefined;
           },
         },

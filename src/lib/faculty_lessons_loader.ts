@@ -141,6 +141,34 @@ const FAC08_LESSON_TO_CHUNK: Record<string, keyof typeof FAC08_CHUNK_LOADERS> = 
   f8_software_capstone: 'group_g',
 };
 
+const FAC12_CHUNK_LOADERS: Record<string, ChunkLoader> = {
+  track_a: () => import('../data/faculties/fac12/fac12_track_a_lessons').then((m) => m.FAC12_TRACK_A_LESSONS),
+  track_b: () => import('../data/faculties/fac12/fac12_track_b_lessons').then((m) => m.FAC12_TRACK_B_LESSONS),
+  track_c: () => import('../data/faculties/fac12/fac12_track_c_lessons').then((m) => m.FAC12_TRACK_C_LESSONS),
+  track_d: () => import('../data/faculties/fac12/fac12_track_d_lessons').then((m) => m.FAC12_TRACK_D_LESSONS),
+  track_e: () => import('../data/faculties/fac12/fac12_track_e_lessons').then((m) => m.FAC12_TRACK_E_LESSONS),
+  track_f: () => import('../data/faculties/fac12/fac12_track_f_lessons').then((m) => m.FAC12_TRACK_F_LESSONS),
+  track_g: () => import('../data/faculties/fac12/fac12_track_g_lessons').then((m) => m.FAC12_TRACK_G_LESSONS),
+  track_h: () => import('../data/faculties/fac12/fac12_track_h_lessons').then((m) => m.FAC12_TRACK_H_LESSONS),
+  track_i: () => import('../data/faculties/fac12/fac12_track_i_lessons').then((m) => m.FAC12_TRACK_I_LESSONS),
+  track_j: () => import('../data/faculties/fac12/fac12_track_j_lessons').then((m) => m.FAC12_TRACK_J_LESSONS),
+  track_k: () => import('../data/faculties/fac12/fac12_track_k_lessons').then((m) => m.FAC12_TRACK_K_LESSONS),
+};
+
+const FAC12_LESSON_TO_CHUNK: Record<string, keyof typeof FAC12_CHUNK_LOADERS> = {
+  f12_a1: 'track_a', f12_a2: 'track_a', f12_a3: 'track_a', f12_a4: 'track_a',
+  f12_b1: 'track_b', f12_b2: 'track_b', f12_b3: 'track_b', f12_b4: 'track_b', f12_b5: 'track_b',
+  f12_c1: 'track_c', f12_c2: 'track_c', f12_c3: 'track_c', f12_c4: 'track_c', f12_c5: 'track_c',
+  f12_d1: 'track_d', f12_d2: 'track_d', f12_d3: 'track_d', f12_d4: 'track_d', f12_d5: 'track_d', f12_d6: 'track_d',
+  f12_e1: 'track_e', f12_e2: 'track_e', f12_e3: 'track_e', f12_e4: 'track_e', f12_e5: 'track_e', f12_e6: 'track_e',
+  f12_f1: 'track_f', f12_f2: 'track_f', f12_f3: 'track_f', f12_f4: 'track_f', f12_f5: 'track_f', f12_f6: 'track_f',
+  f12_g1: 'track_g', f12_g2: 'track_g', f12_g3: 'track_g', f12_g4: 'track_g', f12_g5: 'track_g', f12_g6: 'track_g',
+  f12_h1: 'track_h', f12_h2: 'track_h', f12_h3: 'track_h', f12_h4: 'track_h', f12_h5: 'track_h', f12_h6: 'track_h',
+  f12_i1: 'track_i', f12_i2: 'track_i', f12_i3: 'track_i', f12_i4: 'track_i', f12_i5: 'track_i',
+  f12_j1: 'track_j', f12_j2: 'track_j', f12_j3: 'track_j', f12_j4: 'track_j',
+  f12_k1: 'track_k', f12_k2: 'track_k', f12_k3: 'track_k', f12_k4: 'track_k', f12_k5: 'track_k',
+};
+
 const CHUNKED_FACULTIES: Record<
   string,
   {
@@ -151,6 +179,7 @@ const CHUNKED_FACULTIES: Record<
   fac04: { chunks: FAC04_CHUNK_LOADERS, lessonToChunk: FAC04_LESSON_TO_CHUNK },
   fac08: { chunks: FAC08_CHUNK_LOADERS, lessonToChunk: FAC08_LESSON_TO_CHUNK },
   fac10: { chunks: FAC10_CHUNK_LOADERS, lessonToChunk: FAC10_LESSON_TO_CHUNK },
+  fac12: { chunks: FAC12_CHUNK_LOADERS, lessonToChunk: FAC12_LESSON_TO_CHUNK },
 };
 
 const chunkCache = new Map<string, FacultyLessonsMap>();
@@ -208,7 +237,7 @@ const FACULTY_LESSON_LOADERS: Record<string, () => Promise<FacultyLessonsMap>> =
   fac09: () => import('../data/faculties/fac09/fac09_surveying_lessons').then((m) => m.FAC09_SURVEYING_LESSONS),
   fac10: () => loadChunkedFacultyParallel('fac10'),
   fac11: () => import('../data/faculties/fac11/fac11_special_lessons').then((m) => m.FAC11_SPECIAL_LESSONS),
-  fac12: () => import('../data/faculties/fac12/fac12_math_lessons').then((m) => m.FAC12_MATH_LESSONS),
+  fac12: () => loadChunkedFacultyParallel('fac12'),
 };
 
 const EMPTY_LESSONS: FacultyLessonsMap = {};

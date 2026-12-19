@@ -915,7 +915,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                     <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       <RichMathText text={langMode === 'bi' ? `${eqItem.nameFa} · ${eqItem.nameEn}` : langMode === 'fa' ? eqItem.nameFa : eqItem.nameEn} />
                     </div>
-                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 formula-scroll-box text-teal-800 dark:text-teal-300">
                       <TextbookMath expr={eqItem.latex} displayMode size="sm" />
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">

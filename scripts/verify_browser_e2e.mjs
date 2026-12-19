@@ -310,8 +310,8 @@ async function main() {
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('M12.10'))?.click()`);
     const inPlayer = await waitForText(cdp, 'M12.10', 8000);
     const hasPlayerNextBtn = await waitForText(cdp, 'ماژول بعدی', 4000) || (await waitForText(cdp, 'Next Module', 1000));
-    const playerHash = await cdp.evalExpr(`window.location.hash`);
-    assert('Opening module updates URL hash to shareable #player/... with Next Module footer', inPlayer && hasPlayerNextBtn && playerHash.startsWith('#player/ch12/'));
+    const playerUrl = await cdp.evalExpr(`window.location.pathname + window.location.search`);
+    assert('Opening module updates URL to shareable /player/... with Next Module footer', inPlayer && hasPlayerNextBtn && playerUrl.startsWith('/player/ch12/'));
 
     console.log('=== 3B. Testing Unified Faculty Curriculum, Sidebar & Lesson Prev/Next Progression ===');
     await cdp.send('Page.navigate', { url: `${BASE_URL}/#faculty/fac01?lesson=f1_vectors` });
@@ -319,8 +319,8 @@ async function main() {
     assert('Faculty 1 lesson renders sidebar & bottom Next Lesson progression button', lessonLoaded);
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('درس بعدی') || b.textContent.includes('Next Lesson'))?.click()`);
     await new Promise((r) => setTimeout(r, 350));
-    const nextLessonHash = await cdp.evalExpr(`window.location.hash`);
-    assert('Clicking Next Lesson advances seamlessly to the next curriculum lesson', nextLessonHash.includes('lesson=') && !nextLessonHash.includes('lesson=f1_vectors'), nextLessonHash);
+    const nextLessonUrl = await cdp.evalExpr(`window.location.pathname + window.location.search`);
+    assert('Clicking Next Lesson advances seamlessly to the next curriculum lesson', nextLessonUrl.includes('lesson=') && !nextLessonUrl.includes('lesson=f1_vectors'), nextLessonUrl);
 
     console.log('=== 3C. Testing Faculty 3 (fac03) Stage 1 GeotechCoreHub Tabs, Quiz & Glossary ===');
     await cdp.send('Page.navigate', { url: `${BASE_URL}/#faculty/fac03` });
@@ -417,21 +417,21 @@ async function main() {
     await cdp.send('Page.reload', { ignoreCache: false });
     await new Promise((r) => setTimeout(r, 300));
     const afterReloadLoaded = await waitForText(cdp, 'M1.1', 12000);
-    const reloadedHash = await cdp.evalExpr(`window.location.hash`);
+    const reloadedUrl = await cdp.evalExpr(`window.location.pathname + window.location.search`);
     const reloadDiag =
-      deepPlayerLoaded && afterReloadLoaded && reloadedHash.includes('m01_01_s000.html')
+      deepPlayerLoaded && afterReloadLoaded && reloadedUrl.includes('m01_01_s000.html')
         ? ''
-        : await cdp.evalExpr(`JSON.stringify({ ready: document.readyState, hash: location.hash, body: (document.body?.innerText || '').slice(0, 180) })`);
+        : await cdp.evalExpr(`JSON.stringify({ ready: document.readyState, path: location.pathname, search: location.search, hash: location.hash, body: (document.body?.innerText || '').slice(0, 180) })`);
     assert(
-      'Shareable #player deep link survives full browser reload',
-      deepPlayerLoaded && afterReloadLoaded && reloadedHash.includes('m01_01_s000.html'),
+      'Shareable player deep link survives full browser reload with canonical clean URL',
+      deepPlayerLoaded && afterReloadLoaded && reloadedUrl.includes('m01_01_s000.html'),
       `deep=${deepPlayerLoaded}, after=${afterReloadLoaded}, ${reloadDiag}`
     );
 
     await cdp.evalExpr(`window.history.back()`);
     await new Promise((r) => setTimeout(r, 500));
-    const backHash = await cdp.evalExpr(`window.location.hash`);
-    assert('Browser Back navigates cleanly away from player', backHash === '#ch01');
+    const backPath = await cdp.evalExpr(`window.location.pathname`);
+    assert('Browser Back navigates cleanly away from player', backPath === '/ch01', backPath);
 
     console.log('=== 5. Testing Corrupt localStorage Recovery ===');
     await cdp.evalExpr(`(() => {

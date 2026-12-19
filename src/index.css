@@ -314,12 +314,56 @@
   margin: 0.2rem 0;
   overflow-x: auto;
   overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   padding-bottom: 2px;
 }
 
 .katex-textbook .katex {
   font-size: 1.05em;
   line-height: 1.45;
+}
+
+@media (max-width: 639px) {
+  .katex-textbook .katex {
+    font-size: 0.94em;
+    line-height: 1.42;
+  }
+}
+
+/* Safe horizontal scrolling for wide LaTeX equations on mobile:
+   centers short formulas via auto inline margins while starting wide equations
+   at the left edge (scrollLeft = 0) so the start of a formula is never clipped. */
+.formula-scroll-box {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+}
+
+.formula-scroll-box > * {
+  flex-shrink: 0;
+  margin-inline: auto;
+}
+
+.formula-scroll-box > .katex-textbook {
+  max-width: none;
+  width: max-content;
+}
+
+.formula-scroll-box .katex-display {
+  overflow-x: visible;
+}
+
+.table-scroll-box {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
 }
 
 .katex .katex-fa-text {

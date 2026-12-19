@@ -299,6 +299,23 @@ app.get('/robots.txt', (req: Request, res: Response) => {
   );
 });
 
+app.get('/sitemap.xml', (req: Request, res: Response) => {
+  const raw = readPublicOrDistFile('sitemap.xml');
+  if (!raw) {
+    res.status(404).type('text/plain; charset=utf-8').send('sitemap.xml not found');
+    return;
+  }
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  sendCompressedBuffer(
+    req,
+    res,
+    'static:sitemap.xml',
+    raw,
+    'application/xml; charset=utf-8',
+    'public, max-age=300, must-revalidate'
+  );
+});
+
 app.get('/healthz', (_req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({ ok: true, service: 'mecmovies', timestamp: new Date().toISOString() });

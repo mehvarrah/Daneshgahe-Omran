@@ -33,9 +33,11 @@ import {
   HOME_CALCULATORS_COUNT,
   HOME_FAC12_ACTIVE_VIRTUAL_LABS_COUNT,
   HOME_FACULTIES_LITE,
+  HOME_FACULTY_CLUSTERS,
   HOME_STATS,
   getHomeFacultyLiteById,
   readLastStudiedLessonLite,
+  type FacultyCluster,
 } from '../data/home_catalog_lite';
 import { START_HERE_EXPERIENCES, type StartHereTarget } from '../data/home_start_here';
 import type { AnimationSceneId } from './StructuralAnimationStudio';
@@ -101,15 +103,6 @@ interface UniversityHomeViewProps {
   onOpenAssignments: (tab?: AssignmentTab) => void;
   onOpenAdvanced: () => void;
 }
-
-type FacultyCluster = 'all' | 'foundations' | 'structures' | 'infra' | 'mgmt_special';
-
-const CLUSTER_IDS: Record<Exclude<FacultyCluster, 'all'>, FacultyId[]> = {
-  foundations: ['fac12', 'fac13', 'fac01'],
-  structures: ['fac02', 'fac05', 'fac06', 'fac07'],
-  infra: ['fac03', 'fac04', 'fac08'],
-  mgmt_special: ['fac09', 'fac10', 'fac11'],
-};
 
 export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   langMode,
@@ -204,7 +197,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
   const visibleFaculties = useMemo(() => {
     if (facultyCluster === 'all') return HOME_FACULTIES_LITE;
-    const allowed = new Set<string>(CLUSTER_IDS[facultyCluster]);
+    const allowed = new Set<string>(HOME_FACULTY_CLUSTERS[facultyCluster]);
     return HOME_FACULTIES_LITE.filter((f) => allowed.has(f.id));
   }, [facultyCluster]);
 

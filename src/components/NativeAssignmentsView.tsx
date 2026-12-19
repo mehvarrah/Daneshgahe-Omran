@@ -799,7 +799,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                     {examSubmitted && (
                       <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2.5">
                         {q.formulaTex && (
-                          <div dir="ltr" className="text-teal-800 dark:text-teal-300 flex justify-center overflow-x-auto py-1">
+                          <div dir="ltr" className="text-teal-800 dark:text-teal-300 formula-scroll-box py-1">
                             <TextbookMath expr={q.formulaTex} displayMode size="sm" />
                           </div>
                         )}

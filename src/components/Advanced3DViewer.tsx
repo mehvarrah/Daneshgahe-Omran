@@ -6,6 +6,7 @@ import type { LangMode } from './ChapterSandbox';
 import {
   attachViewportResizeObserver,
   configureInteractiveWebGLCanvas,
+  createStudioEnvironment,
   createViewportVisibilityController,
   createWebGLFrameScheduler,
   detectSoftwareWebGL,
@@ -58,6 +59,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const requestRenderRef = useRef<(() => void) | null>(null);
   const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion());
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
@@ -74,6 +76,11 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
   paramsRef.current.eccRatio = eccRatio;
   paramsRef.current.crackRatio = crackRatio;
   paramsRef.current.ltbSlenderness = ltbSlenderness;
+
+  // Wake the paused/on-demand renderer whenever playback resumes or a parameter changes
+  useEffect(() => {
+    requestRenderRef.current?.();
+  }, [isPlaying, colK, eccRatio, crackRatio, ltbSlenderness]);
 
   useEffect(() => {
     const host = mountRef.current;
@@ -95,6 +102,10 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
 
     const width = Math.max(260, host.clientWidth || 380);
     const height = Math.max(210, host.clientHeight || 240);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.setSize(width, height);
     renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     host.innerHTML = '';
@@ -102,6 +113,10 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
     configureInteractiveWebGLCanvas(renderer.domElement);
 
     const scene = new THREE.Scene();
+    // Studio IBL environment so metallic steel members get physical specular reflections
+    const studioEnv = createStudioEnvironment(renderer, 0.04);
+    scene.environment = studioEnv.texture;
+
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
     if (mode === 'ltb') {
       camera.position.set(2.9, 1.85, 4.3);
@@ -117,11 +132,12 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
     controls.maxDistance = 10.0;
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    // Warm/cool 3-point studio lighting paired with HemisphereLight fill
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.72));
+    const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
     dirLight.position.set(4, 6, 5);
     scene.add(dirLight);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.6);
     rimLight.position.set(-4, 2, -4);
     scene.add(rimLight);
 
@@ -427,14 +443,27 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
       renderer.render(scene, camera);
 
       if (!disposed && !contextLost && visibility.isVisible()) {
-        scheduler.schedule(tick);
+        if (p.isPlaying) {
+          host.dataset.webglActive = 'true';
+          scheduler.schedule(tick);
+        } else {
+          // True on-demand idle mode when paused: 0% CPU/GPU usage until user interacts
+          host.dataset.webglActive = 'idle';
+        }
       }
     };
+
+    const requestRender = () => {
+      if (disposed || contextLost || !visibility.isVisible()) return;
+      last = performance.now();
+      scheduler.schedule(tick);
+    };
+    requestRenderRef.current = requestRender;
+    controls.addEventListener('change', requestRender);
 
     const visibility = createViewportVisibilityController(host, (visible) => {
       if (disposed || contextLost) return;
       if (visible) {
-        host.dataset.webglActive = 'true';
         last = performance.now();
         scheduler.schedule(tick);
       } else {
@@ -476,18 +505,23 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
         renderer.setSize(w, h);
+        requestRender();
       },
       { minWidth: 260, minHeight: 210, fallbackWidth: 380, fallbackHeight: 240 }
     );
 
     return () => {
       disposed = true;
+      requestRenderRef.current = null;
+      controls.removeEventListener('change', requestRender);
       disposeResize();
       renderer?.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer?.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       visibility.dispose();
       scheduler.cancel();
       controls.dispose();
+      scene.environment = null;
+      studioEnv.dispose();
       disposeThreeTree(scene, { includeShared: true });
       baseMat.dispose();
       steelMat.dispose();
@@ -505,6 +539,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
       }
       controlsRef.current.target.set(0, 0, 0);
       controlsRef.current.update();
+      requestRenderRef.current?.();
     }
   };
 

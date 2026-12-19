@@ -45,6 +45,9 @@ import {
   getHomeFacultyLiteById,
   getOwnerFacultyForChapterLite,
   readCompletedLessonIdsLite,
+  readLastStudiedLessonLite,
+  readLessonBookmarksLite,
+  readLessonNotesLite,
 } from './data/home_catalog_lite';
 import {
   getCachedFullCatalog,
@@ -52,9 +55,15 @@ import {
   prefetchFullCatalog,
   type FullCatalogBundle,
 } from './app/full_catalog_loader';
-import { parseHashRoute, type ActiveView } from './lib/hash_route';
+import {
+  buildCleanPath,
+  canonicalizeRouteUrl,
+  parseAppLocation,
+  type ActiveView,
+} from './lib/hash_route';
 import { prefetchFacultyRoute } from './lib/route_prefetch';
 import {
+  getSafe,
   isStorageAvailable,
   loadValidatedEnum,
   loadValidatedExamHistory,
@@ -147,8 +156,8 @@ export default function App() {
   );
   const initialRoute = useMemo(
     () =>
-      parseHashRoute(
-        typeof window !== 'undefined' ? window.location.hash : '',
+      parseAppLocation(
+        typeof window !== 'undefined' ? window.location : {},
         getCachedFullCatalog()?.chapters ?? []
       ),
     []
@@ -172,6 +181,12 @@ export default function App() {
 
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() =>
     readCompletedLessonIdsLite()
+  );
+  const [lessonBookmarks, setLessonBookmarks] = useState<string[]>(() =>
+    readLessonBookmarksLite()
+  );
+  const [lessonNotes, setLessonNotes] = useState<Record<string, string>>(() =>
+    readLessonNotesLite()
   );
   const [completedIds, setCompletedIds] = useState<string[]>(() =>
     loadValidatedStringArray(STORAGE_COMPLETED)
@@ -257,10 +272,16 @@ export default function App() {
     };
   }, [activeView, isSearchOpen, fullCatalog]);
 
-  // Hydrate deep-linked #player/<chId>/<file> once full catalog resolves
+  // Upgrade legacy `#...` deep links on mount to canonical History API clean URLs
+  useEffect(() => {
+    if (typeof window === 'undefined' || !initialRoute.isLegacyHash) return;
+    window.history.replaceState(null, '', initialRoute.canonicalPath);
+  }, [initialRoute]);
+
+  // Hydrate deep-linked /player/<chId>/<file> (or legacy #player/...) once full catalog resolves
   useEffect(() => {
     if (!fullCatalog || activeView !== 'player' || activeMovie) return;
-    const parsed = parseHashRoute(window.location.hash, fullCatalog.chapters);
+    const parsed = parseAppLocation(window.location, fullCatalog.chapters);
     if (parsed.activeView === 'player' && parsed.activeMovie) {
       setSelectedChapterId(parsed.selectedChapterId);
       setActiveMovie(parsed.activeMovie);
@@ -339,7 +360,11 @@ export default function App() {
   );
 
   useEffect(() => {
-    const syncLessons = () => setCompletedLessonIds(readCompletedLessonIdsLite());
+    const syncLessons = () => {
+      setCompletedLessonIds(readCompletedLessonIdsLite());
+      setLessonBookmarks(readLessonBookmarksLite());
+      setLessonNotes(readLessonNotesLite());
+    };
     window.addEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
     return () => window.removeEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
   }, []);
@@ -405,10 +430,14 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Sync URL hash + Back/Forward popstate
+  // Sync History API paths, Back/Forward popstate, and backward-compatible legacy #hash URLs
   useEffect(() => {
-    const syncFromHash = () => {
-      const parsed = parseHashRoute(window.location.hash, chaptersList);
+    const syncFromLocation = () => {
+      const parsed = parseAppLocation(window.location, chaptersList);
+      if (parsed.isLegacyHash) {
+        window.history.replaceState(null, '', parsed.canonicalPath);
+      }
+
       if (parsed.activeView === 'player') {
         setSelectedChapterId(parsed.selectedChapterId);
         setActiveMovie(parsed.activeMovie);
@@ -436,11 +465,11 @@ export default function App() {
 
       setActiveView(parsed.activeView);
     };
-    window.addEventListener('hashchange', syncFromHash);
-    window.addEventListener('popstate', syncFromHash);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
     return () => {
-      window.removeEventListener('hashchange', syncFromHash);
-      window.removeEventListener('popstate', syncFromHash);
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
     };
   }, [chaptersList]);
 
@@ -528,7 +557,11 @@ export default function App() {
     }
 
     if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-      const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+      const canonicalUrl = canonicalizeRouteUrl(
+        window.location.origin,
+        window.location.pathname,
+        window.location.search
+      );
       const canonicalLink = document.querySelector('link[rel="canonical"]');
       if (canonicalLink) {
         canonicalLink.setAttribute('href', canonicalUrl);
@@ -541,7 +574,18 @@ export default function App() {
       }
       ogUrlMeta.setAttribute('content', canonicalUrl);
     }
-  }, [langMode, activeView, currentChapter, playerTitle, selectedFacultyId, selectedChapterId, fullCatalog]);
+  }, [
+    langMode,
+    activeView,
+    currentChapter,
+    playerTitle,
+    selectedFacultyId,
+    selectedLessonId,
+    selectedChapterId,
+    calcInitialId,
+    activeAssignmentTab,
+    fullCatalog,
+  ]);
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
   const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
@@ -609,40 +653,43 @@ export default function App() {
     setLangMode(newMode);
   }, []);
 
-  const resetPlayerAndScroll = useCallback((hash: string) => {
+  const resetPlayerAndScroll = useCallback((nextPath: string) => {
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
     setPlayerInitialScene(undefined);
     setIsMobileNavOpen(false);
-    window.history.pushState(null, '', hash);
+    const currentPath = `${window.location.pathname}${window.location.search}`;
+    if (currentPath !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const openHome = useCallback(() => {
     setActiveView('home');
-    resetPlayerAndScroll('#home');
+    resetPlayerAndScroll(buildCleanPath({ view: 'home' }));
   }, [resetPlayerAndScroll]);
 
   const openCivilIntro = useCallback(() => {
     setActiveView('civil_intro');
-    resetPlayerAndScroll('#civil-intro');
+    resetPlayerAndScroll(buildCleanPath({ view: 'civil_intro' }));
   }, [resetPlayerAndScroll]);
 
   const openIntro = useCallback(() => {
     setActiveView('intro');
-    resetPlayerAndScroll('#intro');
+    resetPlayerAndScroll(buildCleanPath({ view: 'intro' }));
   }, [resetPlayerAndScroll]);
 
   const openChaptersOverview = useCallback(() => {
     setActiveView('chapters');
-    resetPlayerAndScroll('#chapters');
+    resetPlayerAndScroll(buildCleanPath({ view: 'chapters' }));
   }, [resetPlayerAndScroll]);
 
   const openChapter = useCallback(
     (chId: string) => {
       setSelectedChapterId(chId);
       setActiveView('chapter');
-      resetPlayerAndScroll(`#${chId}`);
+      resetPlayerAndScroll(buildCleanPath({ view: 'chapter', chapterId: chId }));
     },
     [resetPlayerAndScroll]
   );
@@ -653,12 +700,9 @@ export default function App() {
       setSelectedFacultyId(facId);
       setSelectedLessonId(facId ? lessonId : null);
       setActiveView('faculties');
-      const nextHash = facId
-        ? lessonId
-          ? `#faculty/${facId}?lesson=${encodeURIComponent(lessonId)}`
-          : `#faculty/${facId}`
-        : '#faculties';
-      resetPlayerAndScroll(nextHash);
+      resetPlayerAndScroll(
+        buildCleanPath({ view: 'faculties', facultyId: facId, lessonId })
+      );
     },
     [resetPlayerAndScroll]
   );
@@ -672,7 +716,7 @@ export default function App() {
     (tab?: AppendixTabId) => {
       if (tab) setAppendixInitialTab(tab);
       setActiveView('appendices');
-      resetPlayerAndScroll('#appendices');
+      resetPlayerAndScroll(buildCleanPath({ view: 'appendices' }));
     },
     [resetPlayerAndScroll]
   );
@@ -682,14 +726,14 @@ export default function App() {
     (tab?: AssignmentTab) => {
       if (tab) setActiveAssignmentTab(tab);
       setActiveView('assignments');
-      resetPlayerAndScroll(tab === 'solved' ? '#solved' : '#assignments');
+      resetPlayerAndScroll(buildCleanPath({ view: 'assignments', tab }));
     },
     [resetPlayerAndScroll]
   );
 
   const openSaved = useCallback(() => {
     setActiveView('saved');
-    resetPlayerAndScroll('#saved');
+    resetPlayerAndScroll(buildCleanPath({ view: 'saved' }));
   }, [resetPlayerAndScroll]);
 
   const openCalculatorsTo = useCallback(
@@ -720,7 +764,7 @@ export default function App() {
       setConstructionInitialMode(constructionMode);
       setSpecialInitialMode(specialMode);
       setActiveView('calculators');
-      resetPlayerAndScroll('#calculators');
+      resetPlayerAndScroll(buildCleanPath({ view: 'calculators', calcId }));
     },
     [resetPlayerAndScroll]
   );
@@ -756,7 +800,7 @@ export default function App() {
     (topicId?: string) => {
       if (topicId) setAdvancedInitialTopicId(topicId);
       setActiveView('advanced');
-      resetPlayerAndScroll('#advanced');
+      resetPlayerAndScroll(buildCleanPath({ view: 'advanced' }));
     },
     [resetPlayerAndScroll]
   );
@@ -766,7 +810,7 @@ export default function App() {
     (scene: AnimationSceneId = 'tension_comp') => {
       setAnimInitialScene(scene);
       setActiveView('animations');
-      resetPlayerAndScroll('#animations');
+      resetPlayerAndScroll(buildCleanPath({ view: 'animations' }));
     },
     [resetPlayerAndScroll]
   );
@@ -845,16 +889,59 @@ export default function App() {
       setPlayerInitialPracticeTab(initialPracticeTab);
       setActiveView('player');
       setIsSearchOpen(false);
-      const nextHash = `#player/${chId}/${encodeURIComponent(movie.file)}${typeof idx === 'number' ? `?idx=${idx}` : ''}`;
-      if (window.location.hash !== nextHash) {
-        window.history.pushState(null, '', nextHash);
+      const nextPath = buildCleanPath({
+        view: 'player',
+        chapterId: chId,
+        file: movie.file,
+        idx,
+      });
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      if (currentPath !== nextPath || window.location.hash) {
+        window.history.pushState(null, '', nextPath);
       }
       window.scrollTo({ top: 0 });
     },
     [langMode]
   );
 
+  const handleRemoveLessonBookmark = useCallback((lessonId: string) => {
+    const next = readLessonBookmarksLite().filter((id) => id !== lessonId);
+    saveValidatedJson('daneshkade_study_bookmarks_v1', next);
+    saveValidatedJson(
+      'daneshkade_fac04_bookmarks',
+      next.filter((x) => x.startsWith('f4_'))
+    );
+    saveValidatedJson(
+      'daneshkade_fac03_bookmarks',
+      next.filter((x) => x.startsWith('f3_'))
+    );
+    setLessonBookmarks(next);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(HOME_STUDY_PROGRESS_EVENT));
+      window.dispatchEvent(new Event('fac04-study-updated'));
+      window.dispatchEvent(new Event('fac03-study-updated'));
+    }
+  }, []);
+
   const handleExportProgress = useCallback(() => {
+    const parseOptionalJson = <T,>(key: string): T | undefined => {
+      const raw = getSafe(key);
+      if (!raw) return undefined;
+      try {
+        return JSON.parse(raw) as T;
+      } catch {
+        return undefined;
+      }
+    };
+
+    const currentCompletedLessons = readCompletedLessonIdsLite();
+    const currentLessonBookmarks = readLessonBookmarksLite();
+    const currentLessonNotes = readLessonNotesLite();
+    const currentLastLesson = readLastStudiedLessonLite();
+    const mathMastery = parseOptionalJson<Record<string, unknown>>('daneshkade_math_mastery_v1');
+    const readerBookmarks = parseOptionalJson<unknown[]>('omran_reader_bookmarks_v1');
+    const englishState = parseOptionalJson<unknown>('daneshkade_english_state_v1');
+
     const payload = {
       schemaVersion: 1 as const,
       exportedAt: new Date().toISOString(),
@@ -862,6 +949,13 @@ export default function App() {
       savedIds,
       solvedProblems: loadValidatedStringArray('mecmovies_solved_problems_v1'),
       examHistory: loadValidatedExamHistory('mecmovies_exam_history_v1'),
+      completedLessonIds: currentCompletedLessons,
+      lessonBookmarks: currentLessonBookmarks,
+      lessonNotes: currentLessonNotes,
+      lastLesson: currentLastLesson,
+      ...(mathMastery ? { mathMastery } : {}),
+      ...(Array.isArray(readerBookmarks) && readerBookmarks.length > 0 ? { readerBookmarks } : {}),
+      ...(englishState ? { englishState } : {}),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -874,11 +968,11 @@ export default function App() {
     URL.revokeObjectURL(url);
     setImportFeedback({
       ok: true,
-      fa: 'فایل پشتیبان پیشرفت (JSON) دانلود شد.',
-      en: 'Progress backup JSON exported.',
+      fa: `پشتیبان کامل (JSON) دانلود شد: ${currentCompletedLessons.length} درس، ${completedIds.length} ماژول، ${currentLessonBookmarks.length + savedIds.length} نشانک و ${Object.keys(currentLessonNotes).length} یادداشت.`,
+      en: `Full progress backup exported: ${currentCompletedLessons.length} lessons, ${completedIds.length} modules, ${currentLessonBookmarks.length + savedIds.length} bookmarks, and ${Object.keys(currentLessonNotes).length} notes.`,
     });
     notifyGlassToast(
-      uiLang === 'fa' ? 'پشتیبان پیشرفت ذخیره شد' : 'Progress backup exported',
+      uiLang === 'fa' ? 'پشتیبان کامل پیشرفت ذخیره شد' : 'Full progress backup exported',
       { variant: 'success' }
     );
   }, [completedIds, savedIds, uiLang]);
@@ -907,10 +1001,64 @@ export default function App() {
         setSavedIds(parsed.savedIds);
         saveValidatedJson('mecmovies_solved_problems_v1', parsed.solvedProblems);
         saveValidatedJson('mecmovies_exam_history_v1', parsed.examHistory);
+
+        if (parsed.completedLessonIds !== undefined) {
+          saveValidatedJson('daneshkade_completed_lessons_v1', parsed.completedLessonIds);
+          setCompletedLessonIds(parsed.completedLessonIds);
+        }
+        if (parsed.lessonBookmarks !== undefined) {
+          saveValidatedJson('daneshkade_study_bookmarks_v1', parsed.lessonBookmarks);
+          saveValidatedJson(
+            'daneshkade_fac04_bookmarks',
+            parsed.lessonBookmarks.filter((x) => x.startsWith('f4_'))
+          );
+          saveValidatedJson(
+            'daneshkade_fac03_bookmarks',
+            parsed.lessonBookmarks.filter((x) => x.startsWith('f3_'))
+          );
+          setLessonBookmarks(parsed.lessonBookmarks);
+        }
+        if (parsed.lessonNotes !== undefined) {
+          saveValidatedJson('daneshkade_study_notes_v1', parsed.lessonNotes);
+          const fac04Only: Record<string, string> = {};
+          const fac03Only: Record<string, string> = {};
+          for (const [k, v] of Object.entries(parsed.lessonNotes)) {
+            if (k.startsWith('f4_')) fac04Only[k] = v;
+            if (k.startsWith('f3_')) fac03Only[k] = v;
+          }
+          saveValidatedJson('daneshkade_fac04_notes', fac04Only);
+          saveValidatedJson('daneshkade_fac03_notes', fac03Only);
+          setLessonNotes(parsed.lessonNotes);
+        }
+        if (parsed.lastLesson) {
+          saveValidatedJson('daneshkade_last_lesson_v1', parsed.lastLesson);
+        }
+        if (parsed.mathMastery) {
+          saveValidatedJson('daneshkade_math_mastery_v1', parsed.mathMastery);
+        }
+        if (parsed.readerBookmarks) {
+          saveValidatedJson('omran_reader_bookmarks_v1', parsed.readerBookmarks);
+        }
+        if (parsed.englishState) {
+          saveValidatedJson('daneshkade_english_state_v1', parsed.englishState);
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event(HOME_STUDY_PROGRESS_EVENT));
+          window.dispatchEvent(new Event('fac04-study-updated'));
+          window.dispatchEvent(new Event('fac03-study-updated'));
+        }
+
+        const restoredLessonsCount = parsed.completedLessonIds?.length ?? completedLessonIds.length;
+        const restoredBookmarksCount =
+          parsed.savedIds.length + (parsed.lessonBookmarks?.length ?? lessonBookmarks.length);
+        const restoredNotesCount = parsed.lessonNotes
+          ? Object.keys(parsed.lessonNotes).length
+          : Object.keys(lessonNotes).length;
+
         setImportFeedback({
           ok: true,
-          fa: `بازیابی انجام شد: ${parsed.completedIds.length} تکمیل‌شده، ${parsed.savedIds.length} نشان‌شده و ${parsed.examHistory.length} سابقه آزمون.`,
-          en: `Restored ${parsed.completedIds.length} completed, ${parsed.savedIds.length} saved, and ${parsed.examHistory.length} exam records.`,
+          fa: `بازیابی انجام شد: ${restoredLessonsCount} درس، ${parsed.completedIds.length} ماژول، ${restoredBookmarksCount} نشانک، ${restoredNotesCount} یادداشت و ${parsed.examHistory.length} سابقه آزمون.`,
+          en: `Restored ${restoredLessonsCount} lessons, ${parsed.completedIds.length} modules, ${restoredBookmarksCount} bookmarks, ${restoredNotesCount} notes, and ${parsed.examHistory.length} exam records.`,
         });
         notifyGlassToast(
           uiLang === 'fa' ? 'پیشرفت مطالعه بازیابی شد' : 'Study progress restored',
@@ -928,7 +1076,7 @@ export default function App() {
         );
       }
     },
-    [uiLang]
+    [completedLessonIds.length, lessonBookmarks.length, lessonNotes, uiLang]
   );
 
   const viewLoadingFallback = (
@@ -1086,7 +1234,7 @@ export default function App() {
               uiLang={uiLang}
               theme={theme}
               completedTotal={completedIds.length + completedLessonIds.length}
-              savedCount={savedIds.length}
+              savedCount={savedIds.length + lessonBookmarks.length}
               onLangModeChange={handleLangModeChange}
               onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
               onOpenSearch={() => {
@@ -1351,13 +1499,19 @@ export default function App() {
                           langMode={langMode}
                           uiLang={uiLang}
                           savedModules={savedModules}
+                          lessonBookmarks={lessonBookmarks}
+                          lessonNotes={lessonNotes}
+                          completedLessonsCount={completedLessonIds.length}
+                          completedModulesCount={completedIds.length}
                           importFeedback={importFeedback}
                           onOpenHome={openHome}
+                          onOpenFaculties={openFaculties}
                           onOpenChaptersOverview={openChaptersOverview}
                           onExportProgress={handleExportProgress}
                           onImportProgressFile={handleImportProgressFile}
                           onOpenMoviePlayer={openMoviePlayer}
                           onRemoveSaved={(key) => toggleSaved(key)}
+                          onRemoveLessonBookmark={handleRemoveLessonBookmark}
                         />
                       ) : (
                         viewLoadingFallback
@@ -1373,7 +1527,7 @@ export default function App() {
                 theme={theme}
                 activeView={activeView}
                 completedCount={completedIds.length + completedLessonIds.length}
-                savedCount={savedIds.length}
+                savedCount={savedIds.length + lessonBookmarks.length}
                 onLangModeChange={handleLangModeChange}
                 onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
                 onOpenSearch={() => {
@@ -1404,7 +1558,7 @@ export default function App() {
               isOpen={isMobileNavOpen}
               completedLessonsCount={completedLessonIds.length}
               completedModulesCount={completedIds.length}
-              savedCount={savedIds.length}
+              savedCount={savedIds.length + lessonBookmarks.length}
               onToggleOpen={() => setIsMobileNavOpen((prev) => !prev)}
               onClose={() => setIsMobileNavOpen(false)}
               onLangModeChange={handleLangModeChange}

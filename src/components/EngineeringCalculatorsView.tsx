@@ -3092,7 +3092,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <div className="text-xs font-semibold text-[#46555F] dark:text-[#CBD6DF]">
                         <RichMathText text={langMode === 'bi' ? `${st.labelFa} · ${st.labelEn}` : langMode === 'fa' ? st.labelFa : st.labelEn} />
                       </div>
-                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#64B5FF]">
+                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-lg px-3 py-2.5 formula-scroll-box text-[#173B59] dark:text-[#64B5FF]">
                         <TextbookMath expr={st.eqLatex} displayMode size="sm" />
                       </div>
                     </div>

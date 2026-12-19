@@ -406,8 +406,8 @@ export function solveHardyCrossTwoLoop(params: {
   });
 
   const maxVelocityMps = Math.max(...pipes.map((p) => p.V_mps));
-  const totalPathHeadLossM =
-    Math.abs(pipes[0].hf_m) + Math.abs(pipes[4].hf_m) + Math.abs(pipes[5].hf_m);
+  // Path-independent piezometric head drop H_A - H_F along A -> B -> E -> F (signed by flow direction)
+  const totalPathHeadLossM = Math.abs(hfSigned(0, 1) + hfSigned(4, 1) + hfSigned(5, 1));
 
   const L_surge = Lbase * 2.1;
   const tCritS = (2 * L_surge) / cWave;
@@ -475,7 +475,7 @@ export function calcWaterEnvLab(mode: WaterEnvModeId, raw: WaterEnvLabInputs): C
     let regimeFa = 'آشفته انتقالی/زبر';
     let regimeEn = 'Turbulent';
     if (Re < 2100) {
-      f = 64 / Math.max(1, Re);
+      f = 64 / Re;
       regimeFa = 'جریان آرام (لایه ای)';
       regimeEn = 'Laminar (Re < 2100)';
     } else {
