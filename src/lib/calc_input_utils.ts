@@ -1,5 +1,6 @@
 import type { CalcMeta, CalculatorId } from '../data/calculators_catalog';
 import type { CalcOutput } from './mechanics/mechanics_calculators';
+import { matchesSearchTokens, tokenizeSearchQuery } from '../platform/search_normalize';
 
 export type LabCategoryId = 'all' | 'mechanics' | 'structures' | 'geo_infra' | 'mgmt_special';
 
@@ -170,14 +171,12 @@ export function filterCalculators(
   category: LabCategoryId,
   query: string
 ): CalcMeta[] {
-  const q = normalizeNumericDigits(query).trim().toLowerCase();
+  const tokens = tokenizeSearchQuery(query);
   return calculators.filter((c) => {
     if (category !== 'all' && getLabCategory(c.id) !== category) {
       return false;
     }
-    if (!q) return true;
-    const haystack = `${c.num} ${c.fa} ${c.en} ${c.chapterRef} ${c.id}`.toLowerCase();
-    return haystack.includes(q);
+    return !tokens.length || matchesSearchTokens(tokens, [c.num, c.fa, c.en, c.chapterRef, c.id]);
   });
 }
 

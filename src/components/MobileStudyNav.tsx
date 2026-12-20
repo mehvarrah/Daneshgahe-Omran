@@ -23,7 +23,7 @@ export function useStudySection(owner: string, first: string) {
 
 interface Props {
   label: string;
-  items: { id: string; label: string }[];
+  items: { id: string; label: string; disabled?: boolean }[];
   active: string;
   select: (id: string) => void;
 }
@@ -33,7 +33,8 @@ export function MobileStudyNav({ label, items, active, select }: Props) {
     <nav aria-label={label} data-reader-chrome="hide"
       className="sticky top-16 md:top-[72px] z-20 flex lg:hidden print:hidden gap-0.5 p-1 rounded-[20px] border border-[#173b59]/10 dark:border-white/15 bg-white/95 dark:bg-[#11263a]/95 shadow-sm backdrop-blur-xl">
       {items.map(item => (
-        <button key={item.id} type="button" aria-pressed={active === item.id} aria-controls={item.id}
+        <button key={item.id} type="button" disabled={item.disabled} aria-pressed={active === item.id}
+          aria-controls={item.disabled ? undefined : item.id}
           onClick={() => select(item.id)}
           className="flex-1 min-w-0 min-h-11 rounded-2xl text-sm font-bold text-[#264b69] dark:text-[#d4e9ff] aria-pressed:bg-[#0062cb] aria-pressed:text-white dark:aria-pressed:text-white cursor-pointer [overflow-wrap:anywhere]">
           {item.label}

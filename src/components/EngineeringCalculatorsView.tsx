@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   Calculator,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   PanelRight,
   RotateCcw,
@@ -11,7 +13,12 @@ import {
   X,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import { TextbookMath, RichMathText } from './TextbookMath';
+import { RichMathText } from './TextbookMath';
+import { LessonEquation } from './LessonEquation';
+import { LabDiagramPanel, LabModeSelect } from './LabControls';
+import { MobileLabPicker } from './MobileLabPicker';
+import { MobileStudyNav, useStudySection } from './MobileStudyNav';
+import './mobile-labs.css';
 import { UniversityFilterStrip } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
 import {
@@ -132,7 +139,7 @@ const NumberField: React.FC<{ k: string; fa: string; en: string; unit: string; s
     };
 
     return (
-      <label className="block space-y-1.5">
+      <label className="lab-number block space-y-1.5">
         <div className="flex items-center justify-between text-xs gap-2">
           <span className="font-semibold text-[#173B59] dark:text-[#E6EDF3]">
             {uiLang === 'fa' ? fa : en}
@@ -146,6 +153,7 @@ const NumberField: React.FC<{ k: string; fa: string; en: string; unit: string; s
         <input
           type="text"
           inputMode="decimal"
+          aria-invalid={!Number.isFinite(parseCalcNumber(rawVal))}
           autoComplete="off"
           spellCheck={false}
           value={displayVal}
@@ -243,6 +251,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
   });
 
   const handleSelectCalc = useCallback((id: CalculatorId) => {
+    if (id === activeId) return;
     const meta = CALCULATORS.find((c) => c.id === id) || CALCULATORS[0];
     setActiveId(id);
     setInputs({ ...meta.defaults });
@@ -250,7 +259,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     if (id === 'frame_2d' || id === 'chopra_dynamics') {
       setShowCalcRail(false);
     }
-  }, []);
+  }, [activeId]);
 
   const handleReset = () => {
     setInputs((prev) => resetPreservingSubMode(prev, activeMeta.defaults));
@@ -882,6 +891,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     }
   }, [activeId, inputs]);
 
+  const fa = uiLang === 'fa';
+  const { active: pane, select: selectPane } = useStudySection(activeId + ':' + output.ok, 'lab-inputs');
+  const primaryResult = output.results.find(r => r.highlight) ?? output.results[0];
+  const Next = fa ? ChevronLeft : ChevronRight;
+  const warnings = fa ? output.warningsFa : output.warningsEn;
+  const error = fa ? output.errorFa : output.errorEn;
+  const copyLabel = copiedReport ? (fa ? 'کپی شد' : 'Copied') : (fa ? 'کپی خلاصه' : 'Copy report');
   const handleCopyReport = async () => {
     const text = formatCalcReport(activeMeta, output, uiLang);
     let copied = false;
@@ -916,9 +932,10 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 lg:space-y-5">
+      <MobileLabPicker active={activeMeta} langMode={langMode} onSelect={handleSelectCalc} />
       {/* Unified Header & Tool Switcher Bar */}
-      <section className="uni-panel p-4 sm:p-6 space-y-4">
+      <section className="hidden lg:block print:block uni-panel p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
             <div className="uni-kicker flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -1004,7 +1021,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       {/* Main Split: Collapsible Compact Selector Rail + Full-Breathing Stage */}
       <div className={showCalcRail ? 'grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5 items-start' : 'space-y-4'}>
         {showCalcRail && (
-          <aside className="uni-panel p-3 space-y-2.5 lg:sticky lg:top-20">
+          <aside className="hidden lg:block uni-panel p-3 space-y-2.5 lg:sticky lg:top-20">
             <div className="relative">
               <Search className="w-4 h-4 text-[#647783] dark:text-[#94A8B6] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
               <input
@@ -1041,7 +1058,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
  }}
  className="mx-auto"
  >
-                    {uiLang === 'fa' ? 'نمایش همه ۲۸ ابزار' : 'Show all 28 tools'}
+                    {uiLang === 'fa' ? 'نمایش همهٔ ابزارها' : 'Show all tools'}
                   </UniversityGlassButton>
                 </div>
               ) : (
@@ -1111,8 +1128,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               <ChopraDynamicsStudio langMode={langMode} />
             </Suspense>
           ) : (
-          <div className="uni-panel p-4 sm:p-6 space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b uni-divider pb-4">
+          <div className="lab-workspace uni-panel p-3 sm:p-6 space-y-3 lg:space-y-6">
+            <div className="hidden lg:flex print:flex flex-wrap items-start justify-between gap-3 border-b uni-divider pb-4">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <Calculator className="w-4 h-4 text-[#007AFF] shrink-0" />
@@ -1137,15 +1154,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   ) : (
                     <Copy className="w-3.5 h-3.5 text-[#173B59] dark:text-[#173B59] dark:text-[#64B5FF]" />
                   )}
-                  <span>
-                    {copiedReport
-                      ? uiLang === 'fa'
-                        ? 'کپی شد'
-                        : 'Copied'
-                      : uiLang === 'fa'
-                      ? 'کپی خلاصه'
-                      : 'Copy Report'}
-                  </span>
+                  <span>{copyLabel}</span>
                 </UniversityGlassButton>
                 <UniversityGlassButton
  size="sm"
@@ -1159,9 +1168,42 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               </div>
             </div>
 
+            <MobileStudyNav label={fa ? 'بخش‌های آزمایشگاه' : 'Lab sections'} active={pane} select={selectPane}
+              items={[
+                { id: 'lab-inputs', label: fa ? 'ورودی‌ها' : 'Inputs' },
+                { id: 'lab-results', label: fa ? 'نتایج' : 'Results', disabled: !output.ok },
+                { id: 'lab-diagram', label: fa ? 'شکل' : 'Diagram', disabled: !output.ok },
+                { id: 'lab-steps', label: fa ? 'مراحل حل' : 'Steps', disabled: !output.ok || !output.steps.length },
+              ]} />
+
+            <div id="lab-inputs" className="lab-pane space-y-3" data-inactive={pane !== 'lab-inputs'} tabIndex={-1}>
+            <div className="lg:hidden print:hidden" aria-live="polite" aria-atomic="true">
+              {!output.ok ? (
+                <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/60 p-3 flex items-start gap-2 text-sm leading-6 text-rose-800 dark:text-rose-200">
+                  <AlertTriangle size={18} aria-hidden="true" className="shrink-0 mt-0.5" />
+                  {error}
+                </div>
+              ) : primaryResult && (
+                <button type="button" onClick={() => selectPane('lab-results')} aria-controls="lab-results"
+                  className="w-full flex items-center gap-2 rounded-2xl px-3 py-2 text-start bg-[#e6f2ff] dark:bg-[#123555] text-[#114878] dark:text-[#d4ebff] cursor-pointer">
+                  <span className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <span className="text-sm font-semibold">
+                      <RichMathText text={fa ? primaryResult.labelFa : primaryResult.labelEn} disableInteractive />
+                    </span>
+                    <bdi dir="ltr" className="font-mono-tabular text-lg font-bold">
+                      {Number.isFinite(primaryResult.value) ? primaryResult.value.toFixed(primaryResult.decimals ?? 2) : '—'} {primaryResult.unit}
+                    </bdi>
+                    {!!warnings.length && <span className="w-full flex items-center gap-1.5 text-sm font-medium">
+                      <AlertTriangle size={15} aria-hidden="true" />{fa ? 'نکات مهم در نتایج' : 'See notes in results'}
+                    </span>}
+                  </span>
+                  <Next size={20} aria-hidden="true" className="shrink-0" />
+                </button>
+              )}
+            </div>
             {/* Dynamic Inputs per Calculator */}
             <CalcFieldContext.Provider value={fieldCtx}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="lab-fields grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 lg:gap-4">
               {activeId === 'axial_stress' && (
                 <>
                   <NumberField k="P_kN" fa="نیروی محوری P" en="Axial Load P" unit="kN" />
@@ -1187,14 +1229,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'شرط مرزی عضو' : 'Boundary Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('mode_axial') || 'free'}
                       onChange={(e) => setVal('mode_axial', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="free">{uiLang === 'fa' ? 'یک‌سر آزاد (انبساط و تغییرطول آزاد)' : 'Free End (Unrestrained)'}</option>
                       <option value="restrained">{uiLang === 'fa' ? 'دوسرگیردار (سازگاری و نیروی واکنش R)' : 'Fixed-Fixed (Restrained Thermal/Axial)'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   <NumberField k="N1_kN" fa="نیروی قطعه ۱ (N₁)" en="Force N₁" unit="kN" />
                   <NumberField k="L1_m" fa="طول قطعه ۱ (L₁)" en="Length L₁" unit="m" step={0.1} />
@@ -1225,14 +1266,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <>
                   <label className="block space-y-1">
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">{uiLang === 'fa' ? 'ورودی گشتاور یا توان' : 'Input Mode'}</span>
-                    <select
+                    <LabModeSelect
                       value={str('mode')}
                       onChange={(e) => setVal('mode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="torque">{uiLang === 'fa' ? 'گشتاور مستقیم T (N·m)' : 'Direct Torque T'}</option>
                       <option value="power">{uiLang === 'fa' ? 'توان و دور (kW + rpm)' : 'Power & Speed (kW + rpm)'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   {str('mode') === 'power' ? (
                     <>
@@ -1252,7 +1292,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <>
                   <label className="block space-y-1">
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">{uiLang === 'fa' ? 'هندسه مقطع' : 'Cross Section'}</span>
-                    <select
+                    <LabModeSelect
                       value={str('shape')}
                       onChange={(e) => {
                         const nextShape = e.target.value;
@@ -1272,7 +1312,6 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                           return next;
                         });
                       }}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="rect">{uiLang === 'fa' ? 'مستطیل (b × h)' : 'Rectangle'}</option>
                       <option value="hollow_rect">{uiLang === 'fa' ? 'قوطی توخالی' : 'Hollow Box'}</option>
@@ -1281,7 +1320,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="triangle">{uiLang === 'fa' ? 'مثلث متساوی‌الساقین (قاعده b، ارتفاع h)' : 'Isosceles Triangle (b, h)'}</option>
                       <option value="tee">{uiLang === 'fa' ? 'مقطع سپری (T-Section)' : 'T-Section'}</option>
                       <option value="ibeam">{uiLang === 'fa' ? 'تیرآهن متقارن (I-Beam)' : 'I-Beam'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   <NumberField k="b_mm" fa={str('shape').includes('circle') ? 'قطر خارجی d_o' : 'عرض b / b_f'} en="Width / Outer Dia" unit="mm" />
                   {str('shape') !== 'circle' && (
@@ -1309,15 +1348,14 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <>
                   <label className="block space-y-1">
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">{uiLang === 'fa' ? 'نحوه تعیین Q, I, t' : 'Geometry Mode'}</span>
-                    <select
+                    <LabModeSelect
                       value={str('shearGeom') || 'manual'}
                       onChange={(e) => setVal('shearGeom', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="manual">{uiLang === 'fa' ? 'ورودی مستقیم دستی Q, I, t' : 'Manual Q, I, t Inputs'}</option>
                       <option value="rect">{uiLang === 'fa' ? 'محاسبه خودکار مقطع مستطیلی' : 'Auto Rectangular Cross Section'}</option>
                       <option value="circle">{uiLang === 'fa' ? 'محاسبه خودکار مقطع دایره‌ای توپر' : 'Auto Solid Circular Section'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   <NumberField k="V_kN" fa="نیروی برشی V" en="Shear Force V" unit="kN" />
                   {(str('shearGeom') || 'manual') === 'manual' ? (
@@ -1345,15 +1383,14 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <>
                   <label className="block space-y-1">
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">{uiLang === 'fa' ? 'نوع تیر و بارگذاری' : 'Beam Configuration'}</span>
-                    <select
+                    <LabModeSelect
                       value={str('beamType')}
                       onChange={(e) => setVal('beamType', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="ss_point_udl">{uiLang === 'fa' ? 'دوسر ساده (بار متمرکز + گسترده)' : 'Simply Supported (P + w)'}</option>
                       <option value="cantilever_point_udl">{uiLang === 'fa' ? 'طره یک‌سرگیردار (P در a + گسترده)' : 'Cantilever (P at a + w)'}</option>
                       <option value="overhang_end_load">{uiLang === 'fa' ? 'تیر با کنسول انتهایی a (P در نوک + w)' : 'Overhanging Beam (a + P + w)'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   <NumberField k="L_m" fa="طول دهانه اصلی L" en="Main Span L" unit="m" step={0.5} />
                   <NumberField k="a_m" fa={str('beamType') === 'overhang_end_load' ? 'طول کنسول آزاد a' : 'فاصله بار متمرکز a'} en="Distance a" unit="m" step={0.25} />
@@ -1366,17 +1403,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <>
                   <label className="block space-y-1">
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">{uiLang === 'fa' ? 'مدل تکیه‌گاهی تیر' : 'Support & Load Case'}</span>
-                    <select
+                    <LabModeSelect
                       value={str('caseId')}
                       onChange={(e) => setVal('caseId', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="ss_udl">{uiLang === 'fa' ? 'دوسر ساده · بار گسترده w' : 'SS · UDL (5wL⁴/384EI)'}</option>
                       <option value="ss_center_P">{uiLang === 'fa' ? 'دوسر ساده · بار وسط P' : 'SS · Center P (PL³/48EI)'}</option>
                       <option value="cant_end_P">{uiLang === 'fa' ? 'طره‌ای · بار انتهایی P' : 'Cantilever · Tip P (PL³/3EI)'}</option>
                       <option value="cant_udl">{uiLang === 'fa' ? 'طره‌ای · بار گسترده w' : 'Cantilever · UDL (wL⁴/8EI)'}</option>
                       <option value="fixed_udl">{uiLang === 'fa' ? 'دوسر گیردار · بار گسترده w' : 'Fixed-Fixed · UDL (wL⁴/384EI)'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   <NumberField k="loadVal" fa={str('caseId').includes('_P') ? 'بار متمرکز P' : 'بار گسترده w'} en={str('caseId').includes('_P') ? 'Point Load P' : 'Distributed w'} unit={str('caseId').includes('_P') ? 'kN' : 'kN/m'} />
                   <NumberField k="L_m" fa="طول دهانه L" en="Span L" unit="m" step={0.5} />
@@ -1398,15 +1434,14 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <>
                   <label className="block space-y-1">
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">{uiLang === 'fa' ? 'هندسه مخزن' : 'Vessel Geometry'}</span>
-                    <select
+                    <LabModeSelect
                       value={str('vesselType')}
                       onChange={(e) => setVal('vesselType', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="cylinder">{uiLang === 'fa' ? 'مخزن استوانه‌ای دوسربسته' : 'Closed-End Cylinder'}</option>
                       <option value="cylinder_open">{uiLang === 'fa' ? 'لوله / استوانه سر باز (σ_axial = 0)' : 'Open-Ended Cylinder (σ_axial = 0)'}</option>
                       <option value="sphere">{uiLang === 'fa' ? 'مخزن کروی' : 'Spherical Vessel'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   <NumberField k="p_MPa" fa="فشار داخلی پیمانه‌ای p" en="Internal Pressure p" unit="MPa" step={0.2} />
                   <NumberField k="rIn_mm" fa="شعاع داخلی r" en="Inner Radius r" unit="mm" />
@@ -1444,16 +1479,15 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   <NumberField k="L_m" fa="طول واقعی ستون L" en="Column Length L" unit="m" step={0.25} />
                   <label className="block space-y-1">
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">{uiLang === 'fa' ? 'شرایط تکیه‌گاهی (ضریب K)' : 'End Conditions (Factor K)'}</span>
-                    <select
+                    <LabModeSelect
                       value={String(inputs.K ?? 1.0)}
                       onChange={(e) => setVal('K', parseFloat(e.target.value))}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="1">K = 1.0 ({uiLang === 'fa' ? 'دوسر مفصلی Pinned-Pinned' : 'Pinned-Pinned'})</option>
                       <option value="0.5">K = 0.5 ({uiLang === 'fa' ? 'دوسر گیردار Fixed-Fixed' : 'Fixed-Fixed'})</option>
                       <option value="0.7">K = 0.7 ({uiLang === 'fa' ? 'یک‌سر گیردار-مفصل Fixed-Pinned' : 'Fixed-Pinned'})</option>
                       <option value="2">K = 2.0 ({uiLang === 'fa' ? 'ستون طره‌ای آزاد Fixed-Free' : 'Fixed-Free'})</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   <NumberField k="sigmaY_MPa" fa="تنش تسلیم ماده σ_Y" en="Yield Strength σ_Y" unit="MPa" />
                 </>
@@ -1465,10 +1499,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول محاسباتی استاتیک' : 'Statics Analysis Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('staticsMode') || 'resultant'}
                       onChange={(e) => setVal('staticsMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="resultant">{uiLang === 'fa' ? '۱. بردارها و برآیند نیروهای صفحه‌ای' : '1. 2D Force Resultant & Equilibrant'}</option>
                       <option value="moment_couple">{uiLang === 'fa' ? '۲. گشتاور نیرو (وارینیون) و زوج نیرو' : '2. Varignon Moment & Force Couple'}</option>
@@ -1479,7 +1512,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="truss_determinacy">{uiLang === 'fa' ? '۷. کنترل معینی و پایداری خرپای صفحه‌ای (m + r در برابر 2j)' : '7. Planar Truss Determinacy Check (m + r vs 2j)'}</option>
                       <option value="belt_friction">{uiLang === 'fa' ? '۸. اصطکاک تسمه و طناب (فرمول اویلر–ایتلواین)' : '8. Capstan / Belt Friction (T₂ = T₁ e^{μβ})'}</option>
                       <option value="virtual_work">{uiLang === 'fa' ? '۹. اصل کار مجازی و پایداری انرژی پتانسیل (d²V/dθ²)' : '9. Virtual Work & Potential Energy Stability'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
                   {(str('staticsMode') || 'resultant') === 'resultant' && (
                     <>
@@ -1571,15 +1604,14 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول تحلیل سازه کلاسیک' : 'Classical Structural Method'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('structuralMode') || 'slope_deflection'}
                       onChange={(e) => setVal('structuralMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="slope_deflection">{uiLang === 'fa' ? '۱. روش شیب و افت (با نشست Δ_B)' : '1. Slope-Deflection Method (with Δ_B)'}</option>
                       <option value="moment_dist">{uiLang === 'fa' ? '۲. روش توزیع لنگر هاردی کراس' : '2. Moment Distribution (Hardy Cross)'}</option>
                       <option value="influence_line">{uiLang === 'fa' ? '۳. خطوط تأثیر و پوش بار زنده' : '3. Influence Lines & Live Load Envelope'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('structuralMode') === 'slope_deflection' || !str('structuralMode')) && (
@@ -1595,14 +1627,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                           {uiLang === 'fa' ? 'شرط مرزی انتهای C' : 'Far-End C Support'}
                         </span>
-                        <select
+                        <LabModeSelect
                           value={str('supportC') || 'fixed'}
                           onChange={(e) => setVal('supportC', e.target.value)}
-                          className="uni-select cursor-pointer"
                         >
                           <option value="fixed">{uiLang === 'fa' ? 'گیردار کامل (Fixed C)' : 'Fixed Support at C'}</option>
                           <option value="pinned">{uiLang === 'fa' ? 'مفصلی / غلتکی (M_CB = 0)' : 'Pinned / Roller at C'}</option>
-                        </select>
+                        </LabModeSelect>
                       </label>
                     </>
                   )}
@@ -1619,14 +1650,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                           {uiLang === 'fa' ? 'شرط مرزی انتهای C' : 'Far-End C Support'}
                         </span>
-                        <select
+                        <LabModeSelect
                           value={str('supportC') || 'fixed'}
                           onChange={(e) => setVal('supportC', e.target.value)}
-                          className="uni-select cursor-pointer"
                         >
                           <option value="fixed">{uiLang === 'fa' ? 'گیردار کامل (k = I₂/L₂)' : 'Fixed C (k = I₂/L₂)'}</option>
                           <option value="pinned">{uiLang === 'fa' ? 'مفصلی/غلتکی (سختی 3/4)' : 'Pinned C (3/4 Modified k)'}</option>
-                        </select>
+                        </LabModeSelect>
                       </label>
                     </>
                   )}
@@ -1648,17 +1678,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول مکانیک خاک و پی' : 'Geotechnical Solver Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('geotechMode') || 'phase_uscs'}
                       onChange={(e) => setVal('geotechMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="phase_uscs">{uiLang === 'fa' ? '۱. روابط فازی خاک و اتربرگ (USCS)' : '1. Phase Relations & Atterberg'}</option>
                       <option value="effective_stress">{uiLang === 'fa' ? '۲. تنش کل، منفذی و مؤثر + گرادیان بحرانی' : '2. Effective Stress & Critical Gradient'}</option>
                       <option value="consolidation">{uiLang === 'fa' ? '۳. تحکیم یک‌بعدی و زمان نشست' : '3. 1D Consolidation Settlement & Rate'}</option>
                       <option value="lateral_earth">{uiLang === 'fa' ? '۴. فشار جانبی رانکین دیوار حائل' : '4. Rankine Lateral Earth Pressure'}</option>
                       <option value="bearing_capacity">{uiLang === 'fa' ? '۵. ظرفیت باربری پی سطحی' : '5. Shallow Footing Bearing Capacity'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('geotechMode') === 'phase_uscs' || !str('geotechMode')) && (
@@ -1690,14 +1719,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                           {uiLang === 'fa' ? 'شرایط زهکشی' : 'Drainage Condition'}
                         </span>
-                        <select
+                        <LabModeSelect
                           value={str('drainage') || 'double'}
                           onChange={(e) => setVal('drainage', e.target.value)}
-                          className="uni-select cursor-pointer"
                         >
                           <option value="double">{uiLang === 'fa' ? 'دوطرفه (H_dr = H/2)' : 'Double Drainage (H/2)'}</option>
                           <option value="single">{uiLang === 'fa' ? 'یک‌طرفه (H_dr = H)' : 'Single Drainage (H)'}</option>
-                        </select>
+                        </LabModeSelect>
                       </label>
                       <NumberField k="e0" fa="نسبت پوکی اولیه e₀" en="Initial Void Ratio e₀" unit="" step={0.02} />
                       <NumberField k="Cc" fa="شاخص فشردگی بکر C_c" en="Compression Index C_c" unit="" step={0.02} />
@@ -1727,15 +1755,14 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                           {uiLang === 'fa' ? 'شکل هندسی پی سطحی' : 'Footing Shape'}
                         </span>
-                        <select
+                        <LabModeSelect
                           value={str('shape') || 'square'}
                           onChange={(e) => setVal('shape', e.target.value)}
-                          className="uni-select cursor-pointer"
                         >
                           <option value="strip">{uiLang === 'fa' ? 'پی نواری (Strip)' : 'Strip Footing'}</option>
                           <option value="square">{uiLang === 'fa' ? 'پی مربعی (Square B×B)' : 'Square Footing'}</option>
                           <option value="circle">{uiLang === 'fa' ? 'پی دایره‌ای (Diameter B)' : 'Circular Footing'}</option>
-                        </select>
+                        </LabModeSelect>
                       </label>
                       <NumberField k="B_m" fa="عرض یا قطر پی B" en="Footing Width / Dia B" unit="m" step={0.2} />
                       <NumberField k="Df_m" fa="عمق استقرار پی D_f" en="Embedment Depth D_f" unit="m" step={0.2} />
@@ -1754,10 +1781,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول راهسازی و مهندسی ترافیک' : 'Highway & Transportation Solver Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('highwayMode') || 'horizontal_curve'}
                       onChange={(e) => setVal('highwayMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="horizontal_curve">{uiLang === 'fa' ? '۱. قوس افقی دایره‌ای و دوربرگرد' : '1. Horizontal Circular Curve & Superelevation'}</option>
                       <option value="vertical_sight">{uiLang === 'fa' ? '۲. مسافت دید توقف (SSD) و قوس قائم' : '2. Stopping Sight Distance & Vertical Curve'}</option>
@@ -1771,7 +1797,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="construction_maintenance">{uiLang === 'fa' ? '۱۰. ساخت و نگهداری راه: دیاگرام جرم، ناوگان خاکی، PCI و LCCA' : '10. Construction & Asset Management: Mass Haul, Fleet, PCI & LCCA'}</option>
                       <option value="transit_rail_its">{uiLang === 'fa' ? '۱۱. حمل‌ونقل عمومی (BRT/مترو)، مهندسی راه‌آهن و سامانه هوشمند ITS/V2X' : '11. Public Transit (BRT/Rail), Track Cant & Smart Mobility (ITS/V2X)'}</option>
                       <option value="econ_env_resilience">{uiLang === 'fa' ? '۱۲. اقتصاد حمل‌ونقل (CBA/B/C)، صدا و کربن، راه سبز و تاب‌آوری اقلیمی' : '12. Transport Economics (NPV/B-C), Noise/CO₂, Green RAP & Resilience'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('highwayMode') === 'horizontal_curve' || !str('highwayMode')) && (
@@ -1978,17 +2004,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول تکنولوژی بتن و بتن‌آرمه' : 'Concrete & RC Solver Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('concreteMode') || 'rc_beam_flexure'}
                       onChange={(e) => setVal('concreteMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="mix_design">{uiLang === 'fa' ? '۱. طرح اختلاط حجم مطلق ACI 211' : '1. ACI 211 Absolute-Volume Mix Design'}</option>
                       <option value="rc_beam_flexure">{uiLang === 'fa' ? '۲. تحلیل و طراحی خمشی تیر (ویتنی)' : '2. RC Beam Flexure (Whitney Block)'}</option>
                       <option value="rc_beam_shear">{uiLang === 'fa' ? '۳. طراحی برشی خاموت تیر (ACI 318)' : '3. RC Beam Shear Stirrup Design'}</option>
                       <option value="rc_column_pm">{uiLang === 'fa' ? '۴. ستون بتن‌آرمه و نقطه اندرکنش P-M' : '4. RC Column P-M Interaction Point'}</option>
                       <option value="rc_anchorage_service">{uiLang === 'fa' ? '۵. طول مهاری، خیز بلندمدت و پیش‌تنیده' : '5. Anchorage, Creep Deflection & Prestress'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {str('concreteMode') === 'mix_design' && (
@@ -2065,17 +2090,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول مهندسی سازه‌های فولادی' : 'Structural Steel Solver Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('steelMode') || 'tension_member'}
                       onChange={(e) => setVal('steelMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="tension_member">{uiLang === 'fa' ? '۱. عضو کششی، مقطع خالص و برش بلوکی' : '1. Tension Member & Block Shear'}</option>
                       <option value="compression_member">{uiLang === 'fa' ? '۲. عضو فشاری و منحنی کمانش ستون AISC' : '2. Compression Column Buckling (AISC)'}</option>
                       <option value="beam_ltb">{uiLang === 'fa' ? '۳. کمانش جانبی–پیچشی تیر (LTB) و برش جان' : '3. Beam Lateral-Torsional Buckling (LTB)'}</option>
                       <option value="bolted_weld">{uiLang === 'fa' ? '۴. اتصالات پیچی (برش/لهیدگی) و جوش گوشه' : '4. Bolted & Fillet-Welded Connections'}</option>
                       <option value="composite_plate">{uiLang === 'fa' ? '۵. تیرورق سخت‌کننده‌دار و ستون مرکب' : '5. Plate Girder Web & Composite Column'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   <NumberField k="Fy_MPa" fa="تنش تسلیم فولاد F_y" en="Steel Yield Stress F_y" unit="MPa" step={10} />
@@ -2162,17 +2186,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول مهندسی زلزله و دینامیک سازه' : 'Earthquake & Structural Dynamics Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('seismicMode') || 'sdof_vibration'}
                       onChange={(e) => setVal('seismicMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="sdof_vibration">{uiLang === 'fa' ? '۱. سیستم یک درجه آزادی (SDOF) و تشدید DAF' : '1. SDOF Free/Forced Vibration & Resonance'}</option>
                       <option value="mdof_modal">{uiLang === 'fa' ? '۲. تحلیل مودال ۲طبقه MDOF و ترکیب SRSS' : '2. 2-Story MDOF Modal Eigenvalues & SRSS'}</option>
                       <option value="equiv_static">{uiLang === 'fa' ? '۳. طیف طرح و برش پایه استاتیکی معادل (ELF)' : '3. Design Spectrum & Equivalent Static ELF'}</option>
                       <option value="ductility_torsion">{uiLang === 'fa' ? '۴. شکل‌پذیری، ضریب رفتار Rμ و پیچش اتفاقی' : '4. Ductility μ, Rμ & Story Plan Torsion'}</option>
                       <option value="base_isolation_damping">{uiLang === 'fa' ? '۵. جداساز پایه لرزه‌ای (LRB) و میرایی معادل' : '5. Base Isolation LRB & Equivalent Damping'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('seismicMode') === 'sdof_vibration' || !str('seismicMode')) && (
@@ -2244,10 +2267,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول مهندسی آب و محیط زیست' : 'Water & Environmental Solver Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('waterMode') || 'pipe_hydraulics'}
                       onChange={(e) => setVal('waterMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="pipe_hydraulics">{uiLang === 'fa' ? '۱. جریان تحت فشار لوله (دارسی–ویسباخ و هیزن–ویلیامز)' : '1. Pipe Hydraulics (Darcy-Weisbach & Hazen-Williams)'}</option>
                       <option value="open_channel">{uiLang === 'fa' ? '۲. جریان در کانال باز ذوزنقه‌ای (مانینگ و فرود)' : '2. Open-Channel Flow (Manning & Froude)'}</option>
@@ -2256,7 +2278,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="wastewater_bod">{uiLang === 'fa' ? '۵. فاضلاب و محیط زیست: BOD و منحنی DO استریتر–فلپس' : '5. Wastewater BOD & Streeter-Phelps DO Sag'}</option>
                       <option value="gvf_specific_energy">{uiLang === 'fa' ? '۶. هیدرولیک پیشرفته: انرژی مخصوص E(y)، عمق بحرانی و پروفیل GVF' : '6. Hydraulics: Specific Energy E(y), y_c / y_n & GVF Profiles'}</option>
                       <option value="hardy_cross_network">{uiLang === 'fa' ? '۷. هیدرولیک شبکه: هاردی‌کراس ۲حلقه‌ای و ضربه قوچ ژوکوفسکی' : '7. Pipe Network: 2-Loop Hardy-Cross & Joukowsky Water Hammer'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('waterMode') === 'pipe_hydraulics' || !str('waterMode')) && (
@@ -2349,17 +2371,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول نقشه‌برداری و ژئوماتیک' : 'Surveying & Geomatics Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('surveyingMode') || 'diff_leveling'}
                       onChange={(e) => setVal('surveyingMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="diff_leveling">{uiLang === 'fa' ? '۱. ترازیابی تفاضلی، کنترل خطای بست و تعدیل' : '1. Differential Leveling & Closure Check'}</option>
                       <option value="traverse_coords">{uiLang === 'fa' ? '۲. پیمایش بسته، مختصات و دقت نسبی باودیچ' : '2. Closed Traverse & Linear Misclosure'}</option>
                       <option value="route_curves">{uiLang === 'fa' ? '۳. پیاده‌سازی قوس دایره‌ای مسیر و زوایای انحراف' : '3. Circular Curve Elements & Stakeout'}</option>
                       <option value="earthwork_volume">{uiLang === 'fa' ? '۴. حجم عملیات خاکی منشوری و تبدیل BCM/LCM/CCM' : '4. Prismoidal Earthwork & Swell/Shrink'}</option>
                       <option value="gnss_photogram">{uiLang === 'fa' ? '۵. فتوگرامتری پهپادی (GSD) و دقت خط مبنای GNSS' : '5. UAV Photogrammetry GSD & GNSS RMSE'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('surveyingMode') === 'diff_leveling' || !str('surveyingMode')) && (
@@ -2427,17 +2448,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول مدیریت ساخت، زمان‌بندی و متره' : 'Construction Management Mode'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('constructionMode') || 'cpm_pert'}
                       onChange={(e) => setVal('constructionMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="cpm_pert">{uiLang === 'fa' ? '۱. زمان‌بندی شبکه‌ای CPM/PERT و احتمال تکمیل' : '1. CPM Float & PERT Completion Probability'}</option>
                       <option value="earned_value">{uiLang === 'fa' ? '۲. کنترل پروژه ارزش کسب‌شده (CPI، SPI و EAC)' : '2. Earned Value Management (EVM)'}</option>
                       <option value="takeoff_concrete">{uiLang === 'fa' ? '۳. متره دقیق بتن، قالب‌بندی و میلگرد اسکلت' : '3. Concrete, Formwork & Rebar Take-Off'}</option>
                       <option value="equipment_prod">{uiLang === 'fa' ? '۴. بهره‌وری ماشین‌آلات خاکی و بالانس ناوگان' : '4. Equipment Fleet Productivity & Cycle'}</option>
                       <option value="safety_qc">{uiLang === 'fa' ? '۵. ایمنی کارگاه HSE (TRIR/LTIFR) و QC بتن ACI 214' : '5. HSE Safety Rates & ACI 214 Concrete QC'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('constructionMode') === 'cpm_pert' || !str('constructionMode')) && (
@@ -2507,17 +2527,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
                       {uiLang === 'fa' ? 'ماژول سازه‌های خاص (پل، تونل، برج، دریا و پوسته)' : 'Special Structures Module'}
                     </span>
-                    <select
+                    <LabModeSelect
                       value={str('specialMode') || 'bridge_girder'}
                       onChange={(e) => setVal('specialMode', e.target.value)}
-                      className="uni-select cursor-pointer"
                     >
                       <option value="bridge_girder">{uiLang === 'fa' ? '۱. پل‌سازی: بار متحرک HL-93، توزیع عرضی و Strength I' : '1. Bridge Girder: HL-93 Truck + Impact & Distribution'}</option>
                       <option value="tunnel_rock_support">{uiLang === 'fa' ? '۲. تونل: شاخص سنگ Q بارتون و فشار آستر حلقوی' : '2. Tunnel: Barton Q-System & Liner Hoop Stress'}</option>
                       <option value="tall_building_wind">{uiLang === 'fa' ? '۳. برج بلند: خیز خمشی–برشی باد و پایداری P-Delta' : '3. Tall Building: Wind Drift & P-Delta Stability'}</option>
                       <option value="offshore_coastal">{uiLang === 'fa' ? '۴. دریا و سواحل: موج خطی اری و نیروی موریسون شمع' : '4. Offshore & Coastal: Airy Wave & Morison Force'}</option>
                       <option value="shell_cable_spatial">{uiLang === 'fa' ? '۵. پوسته کروی، گنبد و کابل سهموی دهانه‌بلند' : '5. Thin Shell Dome Buckling & Parabolic Cable'}</option>
-                    </select>
+                    </LabModeSelect>
                   </label>
 
                   {(str('specialMode') === 'bridge_girder' || !str('specialMode')) && (
@@ -2588,16 +2607,34 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               )}
             </div>
             </CalcFieldContext.Provider>
+            <div className="flex gap-2 lg:hidden print:hidden">
+              <button type="button" onClick={handleReset} className="flex items-center justify-center gap-1.5 min-h-12 px-3 rounded-2xl lg-btn-clear text-sm font-semibold cursor-pointer">
+                <RotateCcw size={16} aria-hidden="true" />{fa ? 'بازنشانی' : 'Reset'}
+              </button>
+              <button type="button" onClick={() => selectPane(output.ok ? 'lab-results' : 'lab-inputs')}
+                className="flex-1 flex items-center justify-center gap-1 min-h-12 rounded-2xl bg-[#0062cb] text-white text-base font-bold cursor-pointer">
+                {output.ok ? (fa ? 'دیدن نتایج' : 'View results') : (fa ? 'بررسی خطا' : 'Review error')}
+                <Next size={18} aria-hidden="true" />
+              </button>
+            </div>
+            </div>
 
             {/* Validation Error Banner OR Warnings & Results */}
             {!output.ok ? (
-              <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 rounded-xl p-4 flex items-start gap-2.5 text-xs sm:text-sm text-rose-800 dark:text-rose-200">
+              <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 rounded-xl p-4 hidden lg:flex print:flex items-start gap-2.5 text-xs sm:text-sm text-rose-800 dark:text-rose-200">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-                <span>{uiLang === 'fa' ? output.errorFa : output.errorEn}</span>
+                <span>{error}</span>
               </div>
             ) : (
-              <div className="space-y-4">
-                {(uiLang === 'fa' ? output.warningsFa : output.warningsEn).map((w, i) => (
+              <div className="lg:space-y-4">
+                <div id="lab-results" className="lab-pane space-y-4" data-inactive={pane !== 'lab-results'} tabIndex={-1}>
+                <div className="flex items-center justify-between gap-2 lg:hidden print:hidden">
+                  <h2 className="text-base font-bold">{fa ? 'نتایج محاسبه' : 'Results'}</h2>
+                  <button type="button" onClick={handleCopyReport} aria-live="polite" className="min-h-11 px-3 flex items-center gap-1.5 rounded-2xl lg-btn-clear text-sm font-semibold cursor-pointer">
+                    <Copy size={16} aria-hidden="true" />{copyLabel}
+                  </button>
+                </div>
+                {warnings.map((w, i) => (
                   <div key={i} className="uni-callout-gold flex items-start gap-2 text-xs text-[#0066D6] dark:text-[#7CC4FF]">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#007AFF]" />
                     <span><RichMathText text={w} /></span>
@@ -2605,7 +2642,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 ))}
 
                 {/* Numerical Results Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="lab-values grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {output.results.map((r) => (
                     <div
                       key={r.id}
@@ -2616,7 +2653,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       }`}
                     >
                       <div className="text-[11px] font-medium text-[#647783] dark:text-[#94A8B6]">
-                        <RichMathText text={langMode === 'bi' ? `${r.labelFa}` : langMode === 'fa' ? r.labelFa : r.labelEn} />
+                        <RichMathText text={fa ? r.labelFa : r.labelEn} />
                       </div>
                       {langMode === 'bi' && (
                         <div className="text-[10px] text-[#647783]/80 dark:text-[#94A8B6]/80" dir="ltr">
@@ -2630,12 +2667,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   ))}
                 </div>
 
+                </div>
                 {/* Live Engineering Schematic Matched to Active Calculator */}
-                <div className="uni-inset p-3.5">
-                  <div className="text-[11px] font-semibold text-[#173B59] dark:text-[#64B5FF] mb-1.5">
-                    {uiLang === 'fa' ? 'نمای شماتیک هم‌زمان با ورودی‌ها' : 'Live Parameterized Schematic'}
-                  </div>
-                  <div className="max-w-md mx-auto">
+                <LabDiagramPanel key={activeId} fa={fa} inactive={pane !== 'lab-diagram'}>
                     <Suspense fallback={<div className="h-44 rounded-lg bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
                     {activeId === 'statics_lab' ? (
                       <StaticsLessonDiagram
@@ -3078,23 +3112,20 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       );
                     })()}
                     </Suspense>
-                  </div>
-                </div>
+                </LabDiagramPanel>
 
                 {/* Step-by-Step KaTeX Substitution */}
-                <div className="space-y-2.5 pt-3 border-t uni-divider">
+                <div id="lab-steps" className="lab-pane space-y-2.5 lg:pt-3 lg:border-t uni-divider" data-inactive={pane !== 'lab-steps'} tabIndex={-1}>
                   <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E6EDF3]">
                     <Sigma className="w-3.5 h-3.5 text-[#007AFF]" />
                     <span>{uiLang === 'fa' ? 'حل تشریحی و جایگذاری عددی فرمول‌ها' : 'Step-by-Step Analytical Derivation'}</span>
                   </div>
                   {output.steps.map((st, idx) => (
-                    <div key={idx} className="uni-inset p-3.5 space-y-2">
+                    <div key={idx} className="uni-inset p-2.5 sm:p-3.5 space-y-2">
                       <div className="text-xs font-semibold text-[#46555F] dark:text-[#CBD6DF]">
                         <RichMathText text={langMode === 'bi' ? `${st.labelFa} · ${st.labelEn}` : langMode === 'fa' ? st.labelFa : st.labelEn} />
                       </div>
-                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-lg px-3 py-2.5 formula-scroll-box text-[#173B59] dark:text-[#64B5FF]">
-                        <TextbookMath expr={st.eqLatex} displayMode size="sm" />
-                      </div>
+                      <LessonEquation expr={st.eqLatex} fa={fa} />
                     </div>
                   ))}
                 </div>

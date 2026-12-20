@@ -1,0 +1,57 @@
+/* Keep every section in the document on desktop and in print. */
+@media screen and (width < 64rem) {
+  .lab-workspace {
+    overflow-wrap: anywhere;
+    --lab-top: 8.5rem;
+  }
+
+  .lab-workspace .lab-pane[data-inactive="true"] { display: none; }
+  .lab-workspace .lab-pane { scroll-margin-top: var(--lab-top); }
+  .lab-workspace .lab-pane:focus-visible { outline: 2px solid #007aff; outline-offset: 3px; }
+  .lab-workspace nav button:disabled { opacity: 0.55; cursor: default; }
+  .lab-workspace .lab-pane :is(.text-xs, .text-\[11px\], .text-\[10px\]):not(:where(svg *, .katex *)) {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .lab-fields label { min-width: 0; align-self: end; }
+  .lab-fields :is(input, select) {
+    font-size: 1rem;
+    scroll-margin-block: var(--lab-top) 6.5rem;
+  }
+  .lab-fields input[aria-invalid="true"] { border-color: #db3956; }
+  .lab-fields .lab-number {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(6.75rem, 38%, 11rem);
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .lab-number > div {
+    margin: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 0.5rem;
+  }
+  .lab-number > div [dir="ltr"] { color: #42627c; }
+  .dark .lab-number > div [dir="ltr"] { color: #bbd7eb; }
+  .lab-number input { padding-inline: 0.6rem; }
+  .lab-values > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+  .lab-values > div > :last-child { margin-block-start: 0; }
+  .lab-values > div > :not(:last-child) { color: #34516a; }
+  .dark .lab-values > div > :not(:last-child) { color: #c1d9ee; }
+}
+
+/* Leave space for the on-screen keyboard and for enlarged text. */
+@media screen and (width < 22rem) {
+  .lab-fields .lab-number { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+}
+
+@media screen and (width < 64rem) and (height < 26rem) {
+  .lab-workspace nav { position: static; }
+}

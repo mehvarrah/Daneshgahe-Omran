@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-20 — Codex, Lane B — University UI/UX phase 8 (mobile computational labs)
+- Added `MobileLabPicker.tsx` for all 28 calculators. Search in `calc_input_utils.ts` now uses the university's shared Persian/English normalization. The picker restores focus, closes across the desktop breakpoint and preserves inputs when reselecting the same tool.
+- In `EngineeringCalculatorsView.tsx`, 26 standard labs share mobile inputs, results, schematic and derivation sections. Reused `MobileStudyNav.tsx` and `LessonEquation.tsx`. Added live result previews, validation feedback, wrapping mode labels, diagram zoom and scoped styles in `LabControls.tsx` and `mobile-labs.css`. Desktop and print retain all sections. No changes to solver math, routes, storage, 3D labs, Frame 2D or Chopra studio internals.
+- In Chromium at 390 × 820, the first geotech numeric field moved from y=724 to y=416. The input page height including the footer dropped from 3,366 to 1,550 px. Opened all 28 tools at 320 px with no page overflow. Checked fa/bi/en, dark mode, mode-preserving reset, Persian digits, invalid input, zoom, report copy, keyboard focus, short viewports, print and resizing to 1280 px. Lint, 411 unit tests, 990 calculator assertions, 841 SSR checks and production build passed. Existing Chopra image URL and large chunk warnings remain. Platform audit queue unchanged.
+
 ### 2026-12-19 — Codex, Lane B — University UI/UX phase 7 (academic reader)
 - Reorganized `AcademicReaderToolbar.tsx` and extracted `ReaderPreferences.tsx`. The first tab combines a live sample, text size, line spacing and four paper choices. More contains typefaces, custom colors and layout. Improved tap targets, keyboard tabs, focus return and long heading wrapping. Resetting text preserves paper colors.
 - `AcademicReaderContext.tsx` loads only the selected optional typeface and applies the chosen pixel size on phones. Reader-only styles in `src/index.css` constrain mobile headings and improve lesson labels and practice readability. `reader_mode_engine.ts` checks unrounded contrast and provides one-click ink correction for custom backgrounds. No changes to routes, storage format, labs or platform audit queue.

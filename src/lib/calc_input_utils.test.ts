@@ -57,6 +57,15 @@ test('resetPreservingSubMode resets numeric parameters while keeping active facu
   assert.equal(reset.uf_kmh, 100);
 });
 
+test('lab search handles mixed scripts, Arabic letters and compound terms within the selected discipline', () => {
+  const ids = (q: string) => filterCalculators(CALCULATORS, 'all', q).map(c => c.id);
+  assert.deepEqual(ids('خاك مكانيك ۲۰'), ['geotech_lab']);
+  assert.deepEqual(ids('Foundation پی'), ['geotech_lab']);
+  assert.deepEqual(ids('frame_2d'), ['frame_2d']);
+  assert.deepEqual(ids('خرپای دو بعدی'), ['frame_2d']);
+  assert.deepEqual(filterCalculators(CALCULATORS, 'structures', 'خاک'), []);
+});
+
 test('filterCalculators supports category filtering, Persian/English text, and Persian digits', () => {
   const all = filterCalculators(CALCULATORS, 'all', '');
   assert.equal(all.length, 28);
