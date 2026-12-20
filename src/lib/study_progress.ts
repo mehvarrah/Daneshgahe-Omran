@@ -1,5 +1,6 @@
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
+import { FAC11_SUBTOPIC_PATH_MAP } from '../data/faculties/fac11/fac11_learning_paths';
 import { FA_CHAPTERS } from '../data/translations_fa';
 import mecmoviesRaw from '../data/mecmovies.json';
 
@@ -648,6 +649,12 @@ export function buildFacultyCurriculum(
           groupFa = 'گروه چ · نرم‌افزارهای تخصصی و پروژه جامع';
           groupEn = 'Group G · Water Software Stack & Capstones';
         }
+      } else if (facultyId === 'fac11') {
+        const matchedPath = FAC11_SUBTOPIC_PATH_MAP[lid] || FAC11_SUBTOPIC_PATH_MAP[sub.id];
+        if (matchedPath) {
+          groupFa = matchedPath.groupLabelFa;
+          groupEn = matchedPath.groupLabelEn;
+        }
       }
 
       nodes.push({
@@ -661,6 +668,14 @@ export function buildFacultyCurriculum(
         groupEn,
       });
     }
+  }
+
+  if (facultyId === 'fac11') {
+    nodes.sort((a, b) => {
+      const orderA = FAC11_SUBTOPIC_PATH_MAP[a.targetId]?.order ?? 99;
+      const orderB = FAC11_SUBTOPIC_PATH_MAP[b.targetId]?.order ?? 99;
+      return orderA - orderB;
+    });
   }
 
   if (facultyId === 'fac01') {

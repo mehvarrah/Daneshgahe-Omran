@@ -55,6 +55,9 @@ const MathCoreHub = lazyWithRetry(() =>
 const ConstructionCoreHub = lazyWithRetry(() =>
   import('./ConstructionCoreHub').then((m) => ({ default: m.ConstructionCoreHub }))
 );
+const SpecialStructuresCoreHub = lazyWithRetry(() =>
+  import('./fac11/SpecialStructuresCoreHub').then((m) => ({ default: m.SpecialStructuresCoreHub }))
+);
 import type { EnglishExternalNavRequest, EnglishHubTab } from './EnglishCoreHub';
 const EnglishCoreHub = lazyWithRetry(() =>
   import('./EnglishCoreHub').then((m) => ({ default: m.EnglishCoreHub }))
@@ -270,7 +273,10 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   );
   const [englishNavRequest, setEnglishNavRequest] = useState<EnglishExternalNavRequest | null>(null);
   const [fac13ActiveNodeKey, setFac13ActiveNodeKey] = useState<string>('overview');
-  const { active: facultyPane, select: scrollToSection } = useStudySection(selectedFacultyId ?? '', 'faculty-syllabus-section');
+  const { active: facultyPane, select: scrollToSection } = useStudySection(
+    selectedFacultyId ?? '',
+    selectedFacultyId === 'fac11' ? 'faculty-studio-section' : 'faculty-syllabus-section'
+  );
   const [steelLabRequest, setSteelLabRequest] = useState(0);
 
   const openFac13Tab = useCallback((tab: EnglishHubTab, lessonId?: string) => {
@@ -532,13 +538,20 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
     );
     const foundation = FACULTY_FOUNDATIONS[activeFaculty.id];
     const integratedChapters = curriculumNodes.filter((n) => n.kind === 'chapter');
-    const hasStudio = activeFaculty.id !== 'fac09' && activeFaculty.id !== 'fac11';
-    const sections = [
-      { id: 'faculty-syllabus-section', label: isRtl ? 'درس‌ها' : 'Courses' },
-      { id: 'faculty-textbook-section', label: isRtl ? 'مبانی' : 'Basics' },
-      ...(hasStudio ? [{ id: 'faculty-studio-section', label: isRtl ? 'استودیو' : 'Studio' }] : []),
-      { id: 'faculty-tools-section', label: isRtl ? 'ابزارها' : 'Tools' },
-    ];
+    const hasStudio = activeFaculty.id !== 'fac09';
+    const sections = activeFaculty.id === 'fac11'
+      ? [
+          { id: 'faculty-studio-section', label: isRtl ? 'شروع و مسیرها' : 'Start & Paths' },
+          { id: 'faculty-syllabus-section', label: isRtl ? 'درس‌ها' : 'Courses' },
+          { id: 'faculty-textbook-section', label: isRtl ? 'مبانی' : 'Basics' },
+          { id: 'faculty-tools-section', label: isRtl ? 'ابزارها' : 'Tools' },
+        ]
+      : [
+          { id: 'faculty-syllabus-section', label: isRtl ? 'درس‌ها' : 'Courses' },
+          { id: 'faculty-textbook-section', label: isRtl ? 'مبانی' : 'Basics' },
+          ...(hasStudio ? [{ id: 'faculty-studio-section', label: isRtl ? 'استودیو' : 'Studio' }] : []),
+          { id: 'faculty-tools-section', label: isRtl ? 'ابزارها' : 'Tools' },
+        ];
 
     return (
       <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -821,6 +834,36 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
               }}
+            />
+          </Suspense>
+        )}
+
+        {/* ================================================================= */}
+        {/* SPECIAL STRUCTURES ENTRY HUB — FACULTY 11 (fac11)                 */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac11' && (
+          <Suspense
+            fallback={
+              <div className="min-h-[380px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en'
+                  ? 'Loading Special Structures Hub...'
+                  : 'در حال بارگذاری استودیوی دانشکده سازه‌های خاص...'}
+              </div>
+            }
+          >
+            <SpecialStructuresCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              completedLessonIds={completedLessonIds}
+              lastLessonId={lastStudied?.facultyId === 'fac11' ? lastStudied.lessonId : undefined}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCalculatorMode={(specialMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId: 'special_structures_lab',
+                  specialMode,
+                })
+              }
             />
           </Suspense>
         )}

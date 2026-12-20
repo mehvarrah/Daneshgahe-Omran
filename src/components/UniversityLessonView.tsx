@@ -91,6 +91,36 @@ const MatrixStiffnessLab = lazy(() =>
 const MovingLoadSpecialLab = lazy(() =>
   import('./MovingLoadSpecialLab').then((m) => ({ default: m.MovingLoadSpecialLab }))
 );
+const BridgeSystemsInteractiveLab = lazy(() =>
+  import('./fac11/BridgeSystemsInteractiveLab').then((m) => ({
+    default: m.BridgeSystemsInteractiveLab,
+  }))
+);
+const BridgeGirderDesignLab = lazy(() =>
+  import('./fac11/BridgeGirderDesignLab').then((m) => ({
+    default: m.BridgeGirderDesignLab,
+  }))
+);
+const TunnelRockSupportLab = lazy(() =>
+  import('./fac11/TunnelRockSupportLab').then((m) => ({
+    default: m.TunnelRockSupportLab,
+  }))
+);
+const UndergroundStationExcavationLab = lazy(() =>
+  import('./fac11/UndergroundStationExcavationLab').then((m) => ({
+    default: m.UndergroundStationExcavationLab,
+  }))
+);
+const TallBuildingWindLab = lazy(() =>
+  import('./fac11/TallBuildingWindLab').then((m) => ({
+    default: m.TallBuildingWindLab,
+  }))
+);
+const CraneRunwayGirderLab = lazy(() =>
+  import('./fac11/CraneRunwayGirderLab').then((m) => ({
+    default: m.CraneRunwayGirderLab,
+  }))
+);
 const StabilityNonlinearLab = lazy(() =>
   import('./StabilityNonlinearLab').then((m) => ({ default: m.StabilityNonlinearLab }))
 );
@@ -1776,6 +1806,116 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             ext.interactiveSandboxDefaultTab === 'consolidation_modeling'
               ? ext.interactiveSandboxDefaultTab
               : 'beam_modeling'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'special_bridge_lab' && (
+        <BridgeSystemsInteractiveLab
+          langMode={langMode}
+          onOpenSpecialStructuresLab={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'special_structures_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'bridge_girder'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'special_bridge_design_lab' && (
+        <BridgeGirderDesignLab
+          langMode={langMode}
+          onOpenSpecialStructuresLab={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'special_structures_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'bridge_girder'
+                  )
+              : undefined
+          }
+          onOpenFrame2D={
+            onOpenCalculator ? () => onOpenCalculator('frame_2d') : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'special_tunnel_q_lab' && (
+        <TunnelRockSupportLab
+          langMode={langMode}
+          onOpenTunnelCalculator={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'special_structures_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'tunnel_rock_support'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'special_underground_station_lab' && (
+        <UndergroundStationExcavationLab langMode={langMode} />
+      )}
+      {ext?.interactiveSandboxType === 'special_tall_wind_lab' && (
+        <TallBuildingWindLab
+          langMode={langMode}
+          onOpenTallCalculator={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'special_structures_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'tall_building_wind'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'special_crane_runway_lab' && (
+        <CraneRunwayGirderLab
+          langMode={langMode}
+          onOpenFrame2D={
+            onOpenCalculator ? () => onOpenCalculator('frame_2d') : undefined
           }
         />
       )}

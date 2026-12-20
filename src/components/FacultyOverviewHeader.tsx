@@ -123,7 +123,10 @@ export function FacultyOverviewHeader({
           </div>
           <button type="button" onClick={() => onStudy(step.target)}
             className="lg-btn-tinted shrink-0 rounded-full bg-[#0065cf] hover:bg-[#0054b5] text-white text-sm font-bold min-h-11 px-4 inline-flex gap-2 items-center justify-center cursor-pointer">
-            <Play size={16} aria-hidden="true" />{actions[step.action][lang]}
+            <Play size={16} aria-hidden="true" />
+            {faculty.id === 'fac11' && step.action === 'start'
+              ? (fa ? 'شروع با پل' : 'Start with bridges')
+              : actions[step.action][lang]}
           </button>
         </div>
       ) : loading && <p role="status">{fa ? 'در حال آماده‌سازی درس‌ها…' : 'Loading lessons…'}</p>}

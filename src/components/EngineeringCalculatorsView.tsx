@@ -2552,6 +2552,23 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="P_axle_heavy_kN" fa="بار محور سنگین کامیون HL-93" en="Heavy Truck Axle Load" unit="kN" step={5} />
                       <NumberField k="IM_pct" fa="ضریب ضربه دینامیکی کامیون IM" en="Dynamic Load Allowance IM" unit="%" step={1} />
                       <NumberField k="df_moment" fa="ضریب توزیع عرضی لنگر DF" en="Girder Moment Distribution DF" unit="" step={0.02} />
+                      <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-[#0065CF]/20 bg-[#F2F8FF]/80 dark:bg-[#122436] px-3 py-2 text-[11px] leading-relaxed text-[#2D4A63] dark:text-[#C8D9E8] space-y-1">
+                        <div className="font-bold text-[#102B42] dark:text-white">
+                          {uiLang === 'fa'
+                            ? 'نقشهٔ ورودی ← خروجی و فرض‌های حالت bridge_girder:'
+                            : 'Input → Output Map & Scope Notes (bridge_girder):'}
+                        </div>
+                        <p>
+                          {uiLang === 'fa'
+                            ? '• L همهٔ ۵ خروجی را تغییر می‌دهد · w_DC فقط M_DC، M_u و V_DC را تغییر می‌دهد · w_lane، IM (فقط روی کامیون) و DF روی M_LL+IM و M_u اثر می‌گذارند · P_heavy لنگر کامیون ۳محوره (فاصله ثابت ۴.۳+۴.۳ m) را مقیاس می‌کند · S فقط برای هشدار عرض دال (S > 4.2 m) است و DF یا w_DC را خودکار تغییر نمی‌دهد.'
+                            : '• L drives all 5 outputs · w_DC drives M_DC, M_u, V_DC · w_lane, IM (truck only), and DF drive M_LL+IM & M_u · P_heavy scales the 3-axle truck (fixed 4.3+4.3 m spacing) · S checks the S > 4.2 m warning only and does NOT auto-recompute DF or w_DC.'}
+                        </p>
+                        <p className="text-[#476177] dark:text-[#9CB2C2]">
+                          {uiLang === 'fa'
+                            ? 'توجه: M_u جمع کران بالای بیشینه‌های جداگانه (1.25DC + 1.75LL، بدون فیلد جداگانه DW و بدون تاندم در دهانه‌های کوتاه‌تر از ۱۱.۷ m) برای دهانه ساده است؛ برای دهانه پیوسته از قاب دوبعدی (frame_2d) استفاده کنید.'
+                            : 'Scope: M_u is the conservative separate-peak envelope upper bound (1.25DC + 1.75LL, no separate DW or Tandem check for L < 11.7 m) on a simple span; compare continuous spans in Frame 2D.'}
+                        </p>
+                      </div>
                     </>
                   )}
 
@@ -2567,6 +2584,23 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="ESR" fa="نسبت کاربری نگهداری ESR" en="Excavation Support Ratio ESR" unit="" step={0.1} />
                       <NumberField k="t_liner_mm" fa="ضخامت آستر شاتکریت/بتن t" en="Concrete Liner Thickness t" unit="mm" step={20} />
                       <NumberField k="fc_liner_MPa" fa="مقاومت فشاری بتن آستر f′c" en="Liner Concrete f′c" unit="MPa" step={2} />
+                      <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-amber-500/25 bg-amber-50/75 dark:bg-amber-950/25 px-3 py-2 text-[11px] leading-relaxed text-[#3F2E14] dark:text-amber-100/90 space-y-1">
+                        <div className="font-bold text-[#2D1F0B] dark:text-amber-200">
+                          {uiLang === 'fa'
+                            ? 'مرز کاربرد و محدودیت‌های تجربی حالت tunnel_rock_support (سامانهٔ Q بارتون):'
+                            : 'Empirical Scope & Limitations (tunnel_rock_support — Barton Q-System):'}
+                        </div>
+                        <p>
+                          {uiLang === 'fa'
+                            ? '• فقط برای توده‌سنگ‌های درزه‌دار (Rock Mass) معتبر است؛ برای گودبرداری و ایستگاه‌های زیرزمینی در خاک آبرفتی به درس CE-998 (سازه‌های زیرزمینی) مراجعه کنید · در رابطهٔ P_roof، دو پارامتر Jn (توان +5/6) و Jr (توان -4/3) علاوه بر Q به‌طور مستقیم نیز اثر می‌گذارند.'
+                            : '• Valid for jointed rock masses ONLY — do NOT apply Q-System to soil cut-and-cover stations (see standalone lesson CE-998) · In P_roof, Jn (+5/6 power) and Jr (-4/3 power) enter both inside Q and directly outside.'}
+                        </p>
+                        <p className="text-[#5C4522] dark:text-amber-200/80">
+                          {uiLang === 'fa'
+                            ? 'توجه: ضریب اطمینان FS فقط برای فشار محوری حلقوی یکنواخت (T = P·B/2) محاسبه می‌شود و لنگر خمشی ناشی از گوهٔ نامتقارن، برش یا کمانش موضعی پوستهٔ شاتکریت را کنترل نمی‌کند.'
+                            : 'Scope: Liner FS checks uniform circular hoop compression (T = P·B/2) only; it does NOT verify bending from asymmetric rock wedges, shear, or thin-shell buckling.'}
+                        </p>
+                      </div>
                     </>
                   )}
 
@@ -2579,6 +2613,23 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="EI_eff_GNm2" fa="سختی خمشی مؤثر کل سازه EI" en="Global Flexural Stiffness EI" unit="GN·m²" step={500} />
                       <NumberField k="GA_shear_GN" fa="سختی برشی قاب پیرامونی GA" en="Global Shear Stiffness GA" unit="GN" step={0.5} />
                       <NumberField k="W_gravity_MN" fa="مجموع وزن ثقلی کل ساختمان W" en="Total Gravity Weight W" unit="MN" step={20} />
+                      <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-amber-500/25 bg-amber-50/75 dark:bg-amber-950/25 px-3 py-2 text-[11px] leading-relaxed text-[#3F2E14] dark:text-amber-100/90 space-y-1">
+                        <div className="font-bold text-[#2D1F0B] dark:text-amber-200">
+                          {uiLang === 'fa'
+                            ? 'مرز کاربرد و نقش ورودی‌ها در حالت tall_building_wind (مدل پیوستهٔ بام):'
+                            : 'Scope & Input→Output Notes (tall_building_wind — Continuum Roof Model):'}
+                        </div>
+                        <p>
+                          {uiLang === 'fa'
+                            ? '• بعد پلان در راستای باد (B) تنها نسبت لاغری H/B را در گام ۱ گزارش می‌کند و بر Δ_top یا θ اثر نمی‌گذارد · در مدل خطی، فشار باد w_wind از صورت و مخرج θ ساده می‌شود؛ بنابراین θ و B2 مستقل از شدت باد و صرفاً تابع وزن W و سختی‌ها (EI و GA) هستند.'
+                            : '• Plan depth parallel to wind (B) only computes aspect ratio H/B in Step 1 and does NOT modify Δ_top or θ · In linear analysis, wind pressure w_wind cancels out of θ, so θ and B2 depend purely on gravity weight W and stiffnesses (EI, GA).'}
+                        </p>
+                        <p className="text-[#5C4522] dark:text-amber-200/80">
+                          {uiLang === 'fa'
+                            ? 'توجه: این مدل پیوسته خیز کل بام (Δ_flex + Δ_shear) را برآورد می‌کند و دریفت طبقه به طبقه (که می‌تواند سخت‌گیرانه‌تر از H/500 باشد)، ترک‌خوردگی هسته یا گردابه‌های عمود بر باد را مدل نمی‌کند (پروفیل ۴۰ طبقه را در درس CE-994 ببینید).'
+                            : 'Scope: Estimates overall roof drift (Δ_flex + Δ_shear) only — it does NOT compute story-by-story drift (which can exceed H/500), cracked core modifiers, or cross-wind vortex shedding (inspect the 40-story profile in lesson CE-994).'}
+                        </p>
+                      </div>
                     </>
                   )}
 

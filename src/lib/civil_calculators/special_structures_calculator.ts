@@ -144,6 +144,10 @@ export function calcSpecialStructuresLab(
       warningsFa.push('فاصله شاه‌تیرها بیش از ۴.۲ متر است؛ برای عرشه بتنی پیش‌تنیدگی عرضی یا دیافراگم میانی بررسی شود.');
       warningsEn.push('Girder spacing exceeds 4.2 m; verify deck overhang/transverse slab capacity.');
     }
+    if (L < 11.74) {
+      warningsFa.push('در دهانه‌های کوتاه‌تر از ~۱۱.۷ متر، بار تاندم ۲محوره (۱۱۰+۱۱۰ kN با فاصله ۱.۲ متر) از کامیون ۳محوره بحرانی‌تر است؛ این حالت تنها کامیون ۳محوره را محاسبه می‌کند.');
+      warningsEn.push('For simple spans under ~11.7 m, the 2-axle Design Tandem (110+110 kN @ 1.2 m) governs over the 3-axle truck; this mode evaluates the 3-axle truck only.');
+    }
 
     return {
       ok: true,
