@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-20 — Codex, Lane B — Browser checks for Frame 2D
+- Updated `scripts/verify_browser_e2e.mjs` to open the calculator picker, pin first-order results, compare all four peaks against P-Δ, inspect convergence and ΣMz, and locate the report in Project.
+- Refreshed header selectors and mobile calculator readiness checks. The browser now visits deferred examples and references and waits for lazy figures in the live document before checking them. No changes to the site header, lesson content or image assets. All 79 browser checks passed on a fresh production build in Chromium.
+
 ### 2026-12-20 — Codex, Lane B — Frame 2D result comparison and troubleshooting
 - Updated `Frame2DAnalyzer.tsx`, `frame-workspace.css` and `frame2d/`. Students can pin a reference in Results, adjust loads (including ×2), sections, supports or analysis mode, and compare displacement and |M|, |V|, |N| peaks. Changes are signed, with percentages omitted for zero references. Restoring is one undoable edit. References stay in memory and clear when resetting, switching or closing a project.
 - Added guidance for isolated nodes, disconnected parts, insufficient restraints, parallel reactions and free rotation. The checks run after a failed solve and do not certify internal stability. In fullscreen the first point of a new member no longer resizes the grid. `frame2d_checks.ts` and `frame2d_report.ts` distinguish first-order residual checks from P-Δ convergence and show both force residuals and moment with units. No changes to solver math, routes or storage format. Platform audit queue unchanged.

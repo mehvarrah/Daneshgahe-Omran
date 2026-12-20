@@ -255,7 +255,7 @@ async function main() {
     assert('RTL mode loads Vazirmatn typography', typeof fontRtl === 'string' && fontRtl.includes('Vazirmatn'), fontRtl);
 
     // Language switch EN -> FA -> BI
-    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'English')?.click()`);
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'EN' && b.getClientRects().length)?.click()`);
     await new Promise((r) => setTimeout(r, 200));
     const dirEn = await cdp.evalExpr(`document.documentElement.dir`);
     const fontLtr = await cdp.evalExpr(`getComputedStyle(document.body).fontFamily`);
@@ -267,18 +267,18 @@ async function main() {
     const dirFa = await cdp.evalExpr(`document.documentElement.dir`);
     assert('Switching to Persian sets dir="rtl"', dirFa === 'rtl');
 
-    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().includes('FA+EN'))?.click()`);
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'دوزبانه')?.click()`);
 
     // Theme toggle Dark -> Light
-    await cdp.evalExpr(`document.querySelector('button[aria-label="Toggle theme"]')?.click()`);
+    await cdp.evalExpr(`document.querySelector('header button[aria-label^="حالت شب"], header button[aria-label="Dark mode"]')?.click()`);
     await new Promise((r) => setTimeout(r, 150));
     const isDark = await cdp.evalExpr(`document.documentElement.classList.contains('dark')`);
     assert('Theme toggle enables dark mode class', isDark === true);
-    await cdp.evalExpr(`document.querySelector('button[aria-label="Toggle theme"]')?.click()`);
+    await cdp.evalExpr(`document.querySelector('header button[aria-label="حالت روز"], header button[aria-label="Light mode"]')?.click()`);
     await new Promise((r) => setTimeout(r, 150));
 
     // Global Search modal -> Escape closes -> reopen -> open module -> shareable hash
-    const openSearchScript = `Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('جستجوی جامع') || b.textContent.trim() === 'Search')?.click()`;
+    const openSearchScript = `Array.from(document.querySelectorAll('header button')).find(b => b.getAttribute('aria-label') === 'جستجو' || b.textContent.trim() === 'Search')?.click()`;
     await cdp.evalExpr(openSearchScript);
     const searchOpened = await waitForSelector(cdp, 'input[placeholder*="M1.1"], input[placeholder*="M6.5"]', 4000);
     assert('Global search modal opens from header search button', searchOpened);
@@ -350,6 +350,46 @@ async function main() {
     const fac03KatexErrors = await cdp.evalExpr(`document.querySelectorAll('#fac03-core-hub .katex-error').length`);
     assert('GeotechCoreHub has zero KaTeX parse errors', fac03KatexErrors === 0, `katexErrors=${fac03KatexErrors}`);
 
+    const auditFigures = () => cdp.evalExpr(`(async () => {
+      // Lazy figures can be remounted as the route settles. Inspect the live image,
+      // not a detached element from the first paint.
+      const currentImages = () => Array.from(document.querySelectorAll('main img'));
+      let imgs = currentImages();
+      for (let i = 0; i < 50; i++) {
+        const pending = imgs.find(img => !img.complete);
+        if (imgs.length && !pending) break;
+        pending?.scrollIntoView({block:'center', behavior:'instant'});
+        await new Promise(resolve => setTimeout(resolve, 100));
+        imgs = currentImages();
+      }
+      const loaded = imgs.filter(img => img.complete && img.naturalWidth > 0).length;
+      const tables = document.querySelectorAll('main table').length;
+      const katexErr = document.querySelectorAll('.katex-error').length;
+      return { count: imgs.length, loaded, tables, katexErr };
+    })()`);
+
+    // Worked examples and references load on scroll. Check each while it is visible,
+    // as content-visibility:auto can remove offscreen text from innerText.
+    const visitLessonBlock = async (container, text, alternate = '') => {
+      const selector = container + ' > [data-viewport-section]';
+      if (!(await waitForSelector(cdp, selector))) return false;
+      await cdp.evalExpr(`(async () => {
+        for (const section of document.querySelectorAll(${JSON.stringify(selector)})) {
+          section.scrollIntoView({block:'start', behavior:'instant'});
+          for (let i = 0; i < 20 && section.dataset.viewportSection !== 'mounted'; i++) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+          }
+          const match = Array.from(section.querySelectorAll('h2, li, span, code')).find(
+            el => el.textContent.includes(${JSON.stringify(text)}));
+          if (match) {
+            match.scrollIntoView({block:'center', behavior:'instant'});
+            break;
+          }
+        }
+      })()`);
+      return await waitForText(cdp, text, 4000) || (alternate && await waitForText(cdp, alternate, 1000));
+    };
+
     // Stages 2–12: Verify upgraded lessons GT-301..GT-315 render 7-block sections, bibliography, visual figures & zero KaTeX errors
     for (const [lid, code, isbnCheck] of [
       ['f3_phase', 'GT-301', '978-0357420478'],
@@ -370,33 +410,22 @@ async function main() {
     ]) {
       await cdp.send('Page.navigate', { url: `${BASE_URL}/#faculty/fac03?lesson=${lid}` });
       const lessonTextOk = await waitForText(cdp, code, 8000);
-      const examplesOk = await waitForText(cdp, 'مثال‌های حل‌شده سه‌سطحی', 4000) || (await waitForText(cdp, 'Tiered Worked Examples', 1000));
-      const bibOk = await waitForText(cdp, isbnCheck, 4000);
-      const katexErrCount = await cdp.evalExpr(`document.querySelectorAll('.katex-error').length`);
-      const imgAudit = await cdp.evalExpr(`(() => {
-        const imgs = Array.from(document.querySelectorAll('main img'));
-        if (imgs.length === 0) return { count: 0, loaded: 0 };
-        const loaded = imgs.filter(img => img.complete && img.naturalWidth > 0).length;
-        return { count: imgs.length, loaded };
-      })()`);
+      const examplesOk = await visitLessonBlock('div:has(> #lesson-example)', 'مثال‌های حل‌شده سه‌سطحی', '3-Level Solved Examples');
+      const bibOk = await visitLessonBlock('#lesson-review', isbnCheck);
+      const imgAudit = await auditFigures();
       assert(
         `Upgraded ${code} renders 7-block academic sections, visual figures, bibliography & zero KaTeX errors`,
-        lessonTextOk && examplesOk && bibOk && katexErrCount === 0 && imgAudit.count >= 1 && imgAudit.loaded === imgAudit.count,
-        `katexErr=${katexErrCount}, imgs=${imgAudit?.loaded}/${imgAudit?.count}`
+        lessonTextOk && examplesOk && bibOk && imgAudit.katexErr === 0 && imgAudit.count >= 1 && imgAudit.loaded === imgAudit.count,
+        `lesson=${lessonTextOk}, examples=${examplesOk}, bibliography=${bibOk}, katexErr=${imgAudit.katexErr}, imgs=${imgAudit?.loaded}/${imgAudit?.count}`
       );
     }
 
     console.log('=== 3D. Testing Strength of Materials (ch01..ch16 + intro) Visual Photos, Diagrams & Tables ===');
     for (const chId of ['ch01', 'ch03', 'ch06', 'ch08', 'ch12', 'ch14', 'ch16']) {
       await cdp.send('Page.navigate', { url: `${BASE_URL}/#${chId}` });
+      await waitForSelector(cdp, 'main img[src*="/images/mechanics/"]');
       const guideReady = await waitForText(cdp, 'بخش ۰ (بصری و شهودی)', 8000) || (await waitForText(cdp, 'Visual Atlas', 1000));
-      const visualAudit = await cdp.evalExpr(`(() => {
-        const imgs = Array.from(document.querySelectorAll('main img'));
-        const loaded = imgs.filter(img => img.complete && img.naturalWidth > 0).length;
-        const tables = document.querySelectorAll('main table').length;
-        const katexErr = document.querySelectorAll('.katex-error').length;
-        return { count: imgs.length, loaded, tables, katexErr };
-      })()`);
+      const visualAudit = await auditFigures();
       assert(
         `Mechanics ${chId} renders visual lab photo, SVG diagram, reference table & zero KaTeX errors`,
         guideReady && visualAudit.count >= 1 && visualAudit.loaded === visualAudit.count && visualAudit.tables >= 1 && visualAudit.katexErr === 0,
@@ -470,27 +499,48 @@ async function main() {
     const nanLeakMatch = await cdp.evalExpr(`(document.body?.innerText || '').match(/.{0,25}\\bNaN\\b.{0,25}/)?.[0] || ''`);
     assert('Cleared numeric input produces zero NaN leaks in DOM', nanLeakMatch === '', nanLeakMatch);
 
-    // Open 2D Frame Analyzer inside calculators
-    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('قاب و خرپای دوبعدی') || b.textContent.includes('2D Frame'))?.click()`);
-    const frameLoaded = await waitForText(cdp, 'P-Δ', 8000);
+    // Use the calculator picker even when the sidebar is collapsed.
+    await cdp.evalExpr(`(() => {
+      const picker = document.querySelector('main select:has(option[value="frame_2d"])');
+      if (!picker) return;
+      picker.value = 'frame_2d';
+      picker.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    const frameLoaded = await waitForSelector(cdp, '[data-frame-canvas] > svg');
     assert('2D Frame Analyzer loads cleanly', frameLoaded);
-    await new Promise((r) => setTimeout(r, 250));
+    const frameClick = async (selector) => {
+      if (!(await waitForSelector(cdp, selector, 2500))) return false;
+      return cdp.evalExpr(`(() => {
+        const el = document.querySelector(${JSON.stringify(selector)});
+        if (!el?.getClientRects().length || el.disabled) return false;
+        el.click();
+        return true;
+      })()`);
+    };
+    await frameClick('.frame-status');
+    await frameClick('.frame-inspector > button.frame-action');
+    assert('Frame2D results accept a first-order reference', await waitForSelector(cdp, '.frame-comparison'));
     const hasUnsafeOkOver = await cdp.evalExpr(`(() => {
       const cells = Array.from(document.querySelectorAll('table td, svg text')).map(el => el.textContent.trim());
       return cells.some(t => t === 'OK' || t === 'OVER');
     })()`);
     assert('2D Frame Analyzer has zero misleading "OK" / "OVER" compliance badges', hasUnsafeOkOver === false);
 
-    // Test Phase-Next P-Delta toggle & Calculation Report button
-    const pDeltaClicked = await cdp.evalExpr(`(() => {
-      const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'P-Δ');
-      if (!btn) return false;
-      btn.click();
-      return true;
-    })()`);
-    const pDeltaFooterShown = await waitForText(cdp, 'مرتبه دوم P-Δ', 4000) || (await waitForText(cdp, 'Second-Order P-Δ', 1000));
-    const hasReportBtn = await cdp.evalExpr(`Boolean(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('گزارش') || b.textContent.includes('Report') || (b.getAttribute('title') || '').includes('گزارش محاسباتی') || (b.getAttribute('title') || '').includes('Calculation Report')))`);
-    assert('Frame2D P-Δ toggle activates second-order solver cleanly', pDeltaClicked && pDeltaFooterShown);
+    // Compare the second-order solution to the pinned model through the actual workspace panels.
+    await frameClick('.frame-nav button:first-child');
+    await frameClick('[data-frame-workspace][data-page="design"] .frame-display button');
+    const pDeltaClicked = await frameClick('.frame-layers [role="group"] button:last-child');
+    await frameClick('.frame-status');
+    await frameClick('.frame-checks summary');
+    const pDeltaShown = await cdp.evalExpr(`document.querySelector('.frame-checks[open]')?.innerText || ''`);
+    assert('Frame2D P-Δ result shows convergence and moment residual',
+      pDeltaClicked && /P-Δ.*(همگرا شد|converged in)/.test(pDeltaShown) && pDeltaShown.includes('ΣMz'));
+    const compared = await cdp.evalExpr(`document.querySelectorAll('.frame-comparison tbody tr').length`);
+    assert('Frame2D compares all four peaks across analysis modes', compared === 4);
+    await frameClick('.frame-nav button:nth-child(4)');
+    await waitForSelector(cdp, '.frame-files');
+    const hasReportBtn = await cdp.evalExpr(`Array.from(document.querySelectorAll('.frame-files button')).some(
+      b => b.getClientRects().length && !b.disabled && /گزارش|Report/.test(b.textContent))`);
     assert('Frame2D Calc Report export button is rendered and accessible', hasReportBtn);
 
     // Verify all visible header/nav buttons have accessible name (text, aria-label, or title)
@@ -562,7 +612,7 @@ async function main() {
       assert(`Home ${vp.width}x${vp.height} zero horizontal overflow`, homeOk && homeOverflow <= 1, `overflow=${homeOverflow}px`);
 
       await cdp.send('Page.navigate', { url: `${BASE_URL}/#calculators` });
-      const calcOk = await waitForText(cdp, 'تحلیل آموزشی', 8000);
+      const calcOk = await waitForSelector(cdp, 'main .lab-workspace', 8000);
       await new Promise((r) => setTimeout(r, 150));
       const calcOverflow = await cdp.evalExpr(`document.documentElement.scrollWidth - window.innerWidth`);
       assert(`Calculators ${vp.width}x${vp.height} zero horizontal overflow`, calcOk && calcOverflow <= 1, `overflow=${calcOverflow}px`);
