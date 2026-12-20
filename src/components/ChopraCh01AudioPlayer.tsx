@@ -45,6 +45,7 @@ export interface ChopraCh01AudioPlayerProps {
 
 export interface ChopraChapterAudioPlayerProps {
   episode: ChopraAudioEpisode;
+  compact?: boolean;
   isDark?: boolean;
   isFa: boolean;
 }
@@ -66,6 +67,7 @@ function useDocumentDarkMode(explicit?: boolean): boolean {
 
 export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> = memo(({
   episode,
+  compact = false,
   isDark: explicitDark,
   isFa,
 }) => {
@@ -87,19 +89,20 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   const [chaptersOpen, setChaptersOpen] = useState<boolean>(true);
   const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [hoverPercent, setHoverPercent] = useState<number>(0);
-  const [useFallbackSource, setUseFallbackSource] = useState<boolean>(false);
+  const [expanded, setExpanded] = useState(!compact);
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const sources = [episode.audioUrl, episode.fallbackAudioUrl, episode.localAudioUrl].filter(Boolean);
+  const previousEpisode = useRef(episode.id);
+  const activeAudioSrc = sources[sourceIndex] ?? episode.audioUrl;
 
-  const activeAudioSrc =
-    useFallbackSource && episode.fallbackAudioUrl
-      ? episode.fallbackAudioUrl
-      : episode.audioUrl;
-
-  // Reset playback state if the mounted episode changes
+  // An early media error can fire before effects run. Keep that fallback on first mount.
   useEffect(() => {
+    if (previousEpisode.current === episode.id) return;
+    previousEpisode.current = episode.id;
     setIsPlaying(false);
     setIsBuffering(false);
     setHasError(false);
-    setUseFallbackSource(false);
+    setSourceIndex(0);
     setCurrentTime(0);
     setDuration(episode.defaultDurationSec);
     setBufferedRatio(0);
@@ -158,7 +161,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   // Direct DOM equalizer bar animation while playing (zero React 60Hz re-renders)
   useEffect(() => {
     const bars = eqBarsRef.current;
-    if (!isPlaying || reducedMotion) {
+    if (!isPlaying || reducedMotion || !expanded) {
       const rest = [0.34, 0.58, 0.44, 0.72, 0.38];
       for (let i = 0; i < EQUALIZER_BAR_COUNT; i++) {
         const bar = bars[i];
@@ -184,7 +187,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     };
     rafId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, reducedMotion]);
+  }, [isPlaying, reducedMotion, expanded]);
 
   const seekTo = useCallback(
     (targetSec: number) => {
@@ -395,8 +398,8 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         onWaiting={() => setIsBuffering(true)}
         onCanPlay={() => setIsBuffering(false)}
         onError={() => {
-          if (!useFallbackSource && episode.fallbackAudioUrl) {
-            setUseFallbackSource(true);
+          if (sourceIndex + 1 < sources.length) {
+            setSourceIndex(sourceIndex + 1);
             setIsBuffering(true);
             return;
           }
@@ -406,6 +409,35 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         }}
       />
 
+      {compact && (
+        <div className="relative z-10 flex items-center gap-2 p-2 text-[#173b59] dark:text-sky-50">
+          <button type="button" onClick={togglePlay}
+            aria-label={isPlaying ? (isFa ? 'توقف پادکست' : 'Pause podcast') : (isFa ? 'پخش پادکست' : 'Play podcast')}
+            className="grid place-items-center size-11 shrink-0 rounded-full bg-[#0062cb] text-white cursor-pointer">
+            {isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between flex-wrap gap-1 text-sm">
+              <strong>{isFa ? 'پادکست فصل' : 'Podcast'}</strong>
+              <span dir="ltr" className="tabular-nums">{formatAudioTime(currentTime)} / {formatAudioTime(duration)}</span>
+            </div>
+            {hasError ? (
+              <span role="alert" className="text-sm">{isFa ? 'خطا در دریافت صدا' : 'Audio unavailable'}</span>
+            ) : (
+              <div dir="ltr" className="bg-[#007aff]/15 rounded-full h-1 mt-1.5 overflow-hidden">
+                <div className="h-full bg-[#007aff]" style={{ width: `${100 * progressRatio}%` }} />
+              </div>
+            )}
+          </div>
+          <button type="button" aria-expanded={expanded}
+            aria-label={isFa ? 'کنترل پخش و فهرست پادکست' : 'Podcast controls and chapters'}
+            onClick={() => setExpanded(!expanded)}
+            className="grid place-items-center size-11 shrink-0 rounded-full bg-[#007aff]/10 cursor-pointer">
+            {expanded ? <ChevronUp size={19} /> : <ListMusic size={19} />}
+          </button>
+        </div>
+      )}
+      {expanded && <>
       {/* Ambient Apple Liquid Glass specular refraction wash (System Blue only) */}
       <div
         aria-hidden="true"
@@ -928,6 +960,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
           </div>
         )}
       </div>
+      </>}
     </div>
   );
 });
@@ -950,7 +983,7 @@ export const ChopraCh04AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ is
 );
 
 export const ChopraCh05AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
-  <ChopraChapterAudioPlayer episode={CHOPRA_CH05_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+  <ChopraChapterAudioPlayer compact episode={CHOPRA_CH05_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );
 
 export const ChopraCh06AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (

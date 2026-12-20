@@ -367,25 +367,27 @@ export interface ChopraChapterFilterOptions {
   query: string;
 }
 
+function normalizedTopic(text: string) {
+  return text.toLowerCase()
+    .replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15))
+    .replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+    .replace(/[\s\u200c-]+/g, '');
+}
+
 export function filterChopraChapters(
   chapters: readonly ChopraChapterRegistryItem[],
   opts: ChopraChapterFilterOptions
 ): ChopraChapterRegistryItem[] {
-  const q = opts.query.trim().toLowerCase();
+  const q = normalizedTopic(opts.query);
+  const number = /^(?:فصل|ch(?:apter)?\.?)?(\d{1,2})$/.exec(q);
   return chapters.filter((ch) => {
     if (opts.partFilter !== 'all' && ch.partId !== opts.partFilter) return false;
     if (opts.audioOnly && !CHOPRA_AUDIO_EPISODES_BY_LESSON_ID[ch.lessonId]) return false;
     if (!q) return true;
+    if (number) return ch.chapterNumber === Number(number[1]);
     const visual = CHOPRA_CHAPTER_VISUAL_META[ch.lessonId];
-    return (
-      ch.code.toLowerCase().includes(q) ||
-      ch.titleFa.toLowerCase().includes(q) ||
-      ch.titleEn.toLowerCase().includes(q) ||
-      String(ch.chapterNumber).toLowerCase().includes(q) ||
-      (ch.chapterAppendix?.toLowerCase().includes(q) ?? false) ||
-      (visual?.hookFa.toLowerCase().includes(q) ?? false) ||
-      (visual?.hookEn.toLowerCase().includes(q) ?? false)
-    );
+    return [ch.code, ch.titleFa, ch.titleEn, String(ch.chapterNumber), ch.chapterAppendix,
+      visual?.hookFa, visual?.hookEn].some(field => field && normalizedTopic(field).includes(q));
   });
 }
 

@@ -280,7 +280,7 @@ export const CHOPRA_STUDY_PACK_CH01_07: Record<string, ChopraChapterStudyPack> =
       { formulaLatex: '\\hat{k} = k + \\frac{\\gamma}{\\beta\\Delta t}c + \\frac{1}{\\beta(\\Delta t)^2}m', meaningFa: 'سختی مؤثر افزایشی نیومارک', unitsFa: 'kN/m' },
     ],
     examTrapsFa: [
-      'پایداری مطلق به معنای دقت نیست؛ برای مهار خطای کشیدگی دوره باید $\\Delta t \\le T_n/10$ گرفت.',
+      'برای سنجش دقت، گام زمانی را نصف کنید و تغییر کمیت هدف را بسنجید. پایداری به‌تنهایی دقت را تضمین نمی‌کند.',
       'در تفاضل مرکزی، مقدار شروع $u_{-1}$ را پیش از گام اول محاسبه کنید.',
       'در سیستم غیرخطی بدون تکرار نیوتن–رافسون، خطای نیروی نامتعادل انباشته می‌شود.',
     ],
@@ -297,12 +297,12 @@ export const CHOPRA_STUDY_PACK_CH01_07: Record<string, ChopraChapterStudyPack> =
         titleFa: 'بخش ۲: تفاضل مرکزی صریح در برابر نیومارک ضمنی',
         durationEstMin: 2.0,
         narrationFa:
-          'تفاضل مرکزی سریع است اما اگر گام زمانی از سی و یک صدم دوره تناوب بگذرد واگرا می‌شود. نیومارک شتاب متوسط با بتای یک‌چهارم پایدار مطلق است، اما برای دقت مهندسی بهتر است گام زمانی از یک‌دهم دوره تناوب بیشتر نشود.',
+          'تفاضل مرکزی سریع است اما اگر گام زمانی از دورهٔ تناوب تقسیم بر عدد پی بگذرد واگرا می‌شود. نیومارک شتاب متوسط با بتای یک‌چهارم پایدار مطلق است، اما برای دقت مهندسی بهتر است گام زمانی از یک‌دهم دوره تناوب بیشتر نشود.',
       },
     ],
     flashcards: [
       { id: 'fc_05_1', category: 'comparison', frontFa: 'حد پایداری تفاضل مرکزی، شتاب خطی و شتاب متوسط؟', frontEn: 'Stability limits of CD, Linear Acc, Avg Acc?', hintFa: '$0.318$، $0.551$ و $\\infty$.', backFa: 'تفاضل مرکزی: $0.318$ | شتاب خطی: $0.551$ | شتاب متوسط: پایدار مطلق.', backEn: 'CD: 0.318; Linear Acc: 0.551; Avg Acc: unconditional.' },
-      { id: 'fc_05_2', category: 'definition', frontFa: 'کشیدگی دوره تناوب (Period Elongation) چیست؟', frontEn: 'What is numerical period elongation?', hintFa: 'طویل‌شدن مصنوعی دوره محاسباتی.', backFa: 'خطای فازی گسسته‌سازی که باعث می‌شود $\\bar{T} > T_n$؛ با $\\Delta t \\le T_n/10$ زیر ۳٪ می‌ماند.', backEn: 'Artificial lengthening of computed period; <3% for Δt ≤ T_n/10.' },
+      { id: 'fc_05_2', category: 'definition', frontFa: 'کشیدگی دوره تناوب (Period Elongation) چیست؟', frontEn: 'What is numerical period elongation?', hintFa: 'طویل‌شدن مصنوعی دوره محاسباتی.', backFa: 'در ارتعاش آزاد بدون میرایی، دورهٔ محاسباتی نیومارک شتاب متوسط با ۱۰ گام در هر دوره حدود ۳٫۲۱ درصد بلندتر از دورهٔ واقعی است.', backEn: 'In undamped free vibration, Newmark average acceleration with ten steps per period elongates the period by about 3.21%.' },
       { id: 'fc_05_3', category: 'formula', frontFa: 'فرمول $u_{-1}$ در تفاضل مرکزی؟', frontEn: 'Starting u_{-1} formula in Central Difference?', hintFa: 'بسط تیلور در $t=0$.', backFa: '$u_{-1} = u_0 - \\Delta t\\dot{u}_0 + \\frac{\\Delta t^2}{2}\\ddot{u}_0$.', backEn: 'u_{-1} = u_0 - Δt·u̇_0 + ½Δt²·ü_0.' },
       { id: 'fc_05_4', category: 'conceptual', frontFa: 'کارکرد نیوتن–رافسون در نیومارک غیرخطی چیست؟', frontEn: 'Role of Newton–Raphson in nonlinear Newmark?', hintFa: 'حذف نیروی نامتعادل $\\Delta R$.', backFa: 'تکرار با سختی مماسی تا صفر شدن نیروی نامتعادل $\\Delta R$ در انتهای هر گام.', backEn: 'Iteratively eliminates residual unbalanced force ΔR.' },
     ],

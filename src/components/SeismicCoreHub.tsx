@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
+  SlidersHorizontal,
+  X,
   BookOpen,
   Calculator,
   Compass,
@@ -15,24 +15,17 @@ import {
   Table2,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import {
-  getBalancedTwoColSpan,
-  UniversityFilterStrip,
-  UniversityHubHeader,
-  UniversityHubShell,
-  UniversityTabBar,
-} from './UniversityUiPrimitives';
+import { getBalancedTwoColSpan, UniversityFilterStrip } from './UniversityUiPrimitives';
+import { ChopraCover } from './chopra/ChopraCover';
 import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
 import type { SeismicModeId } from '../lib/chopra/seismic_calculator';
 import {
   CHOPRA_CHAPTER_REGISTRY,
-  CHOPRA_COURSE_ARCHITECTURE,
   CHOPRA_CROSS_FACULTY_LINKS,
   CHOPRA_TRACKING_MATRIX,
   FAC07_EXISTING_LESSON_RECONCILIATION,
-  getChopraMatrixSummary,
   type ChopraPartId,
 } from '../data/faculties/fac07/chopra_tracking_matrix';
 import {
@@ -45,14 +38,10 @@ import {
   CHOPRA_AUDIO_EPISODES_BY_LESSON_ID,
   filterChopraChapters,
   groupChaptersByPart,
+  getFacultyShortLabel,
   toPersianDigits,
 } from '../lib/chopra/chopra_chapter_cards';
-import {
-  ChopraChapterCard,
-  ChopraChapterCompactRow,
-  ChopraPartHeader,
-  ChopraResumeStrip,
-} from './ChopraChapterCard';
+import { ChopraChapterCard, ChopraChapterCompactRow, ChopraPartHeader } from './ChopraChapterCard';
 
 type SeismicHubTabId = 'roadmap' | 'links' | 'matrix' | 'applied';
 type RoadmapViewMode = 'cards' | 'compact';
@@ -62,7 +51,10 @@ interface SeismicCoreHubProps {
   lessonsMap: Record<string, StandardUniversityLesson>;
   onOpenLesson: (lessonId: string) => void;
   onOpenCrossFacultyLesson: (facultyId: string, lessonId: string) => void;
-  onOpenCalculatorMode: (calcId: 'seismic_lab' | 'frame_2d' | 'chopra_dynamics', seismicMode?: SeismicModeId) => void;
+  onOpenCalculatorMode: (
+    calcId: 'seismic_lab' | 'frame_2d' | 'chopra_dynamics',
+    seismicMode?: SeismicModeId
+  ) => void;
   onNavigateAsset?: (target: FacultyAssetTarget) => void;
 }
 
@@ -99,7 +91,8 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
   const [activeTab, setActiveTab] = useState<SeismicHubTabId>('roadmap');
   const [partFilter, setPartFilter] = useState<'all' | ChopraPartId>('all');
   const [audioOnly, setAudioOnly] = useState<boolean>(false);
-  const [viewMode, setViewMode] = useState<RoadmapViewMode>('cards');
+  const [viewMode, setViewMode] = useState<RoadmapViewMode>('compact');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState<string>('');
   const [matrixPartFilter, setMatrixPartFilter] = useState<'all' | ChopraPartId>('part1_sdof');
   const [matrixQuery, setMatrixQuery] = useState<string>('');
@@ -122,7 +115,6 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
   const courseProgress = useMemo(() => computeChopraCourseProgress(completedIds), [completedIds]);
-  const matrixSummary = useMemo(() => getChopraMatrixSummary(), []);
   const totalAudioCount = Object.keys(CHOPRA_AUDIO_EPISODES_BY_LESSON_ID).length;
 
   const filteredChapters = useMemo(
@@ -135,13 +127,17 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
     [filteredChapters, completedSet]
   );
 
-  const resumeChapter = useMemo(() => {
-    if (lastLessonId) {
-      const found = CHOPRA_CHAPTER_REGISTRY.find((c) => c.lessonId === lastLessonId);
-      if (found) return { chapter: found, isResuming: true };
-    }
-    return { chapter: CHOPRA_CHAPTER_REGISTRY[0], isResuming: false };
-  }, [lastLessonId]);
+  const chapterLabel = (id: string) => {
+    const number = CHOPRA_CHAPTER_REGISTRY.find((ch) => ch.lessonId === id)?.chapterNumber;
+    if (typeof number !== 'number') return number ?? id;
+    return isRtl ? 'فصل ' + toPersianDigits(number) : 'Ch. ' + number;
+  };
+  const lastIndex = CHOPRA_CHAPTER_REGISTRY.findIndex((ch) => ch.lessonId === lastLessonId);
+  const unread = (ch: (typeof CHOPRA_CHAPTER_REGISTRY)[number]) => !completedSet.has(ch.lessonId);
+  const resumeChapter =
+    CHOPRA_CHAPTER_REGISTRY.slice(Math.max(0, lastIndex)).find(unread) ??
+    CHOPRA_CHAPTER_REGISTRY.find(unread) ??
+    CHOPRA_CHAPTER_REGISTRY[0];
 
   const filteredMatrixRows = useMemo(() => {
     const q = matrixQuery.trim().toLowerCase();
@@ -167,177 +163,132 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
   }, []);
 
   return (
-    <UniversityHubShell id="chopra-course">
-      {/* Course Identity Header (Integrated inside fac07 — Unified University Design System) */}
-      <UniversityHubHeader
-        code={CHOPRA_COURSE_ARCHITECTURE.ownerFacultyCode}
-        kickerLabel={t(
-          `${CHOPRA_COURSE_ARCHITECTURE.departmentFa} · ۲۳ فصل و ضمائم چوپرا`,
-          `${CHOPRA_COURSE_ARCHITECTURE.departmentEn} · 23 Chopra Chapters & Appendices`
-        )}
-        title={
-          langMode === 'en'
-            ? CHOPRA_COURSE_ARCHITECTURE.courseTitleEn
-            : CHOPRA_COURSE_ARCHITECTURE.courseTitleFa
-        }
-        description={t(
-          'مسیر آموزشی پیوسته و رسمی کتاب چوپرا (ویرایش چهارم) شامل تمام ۲۳ فصل، ۵ ضمیمه فصلی و ضمائم A، B، C در ساختار دانشکده زلزله؛ با پیوند دوطرفه به دانشکده تحلیل سازه (و بخش اجزای محدود)، مکانیک خاک، بتن، فولاد و سازه‌های خاص و حفظ کامل داده‌ها و دروس موجود.',
-          'Integrated 23-chapter + appendices course based on Chopra 4th Edition inside Faculty 7, with bidirectional cross-faculty links to Structural Analysis & FEM, Geotech, Concrete, Steel, and Special Structures.'
-        )}
-        sideSlot={
-          <div className="w-full lg:w-76 uni-inset p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-[#173B59] dark:text-white">
-              <span>{t('پیشرفت درس جامع چوپرا', 'Chopra Course Progress')}</span>
-              <span className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">
-                {courseProgress.completedTotal} / {courseProgress.totalCanonicalNodes} ({courseProgress.overallPercent}%)
-              </span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-[#E8EEF2] dark:bg-[#1E3549] overflow-hidden">
-              <div
-                className="h-full bg-[#007AFF] transition-[width] duration-300"
-                style={{ width: `${courseProgress.overallPercent}%` }}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-1.5 text-[11px] text-[#647783] dark:text-[#94A8B6]">
-              <span>{t('۲۳ فصل + ۵ ضمیمه فصلی', '23 Ch. + 5 Ch. App.')}</span>
-              <span>{t(`${matrixSummary.totalTrackedSubsections} زیربخش ثبت‌شده`, `${matrixSummary.totalTrackedSubsections} Subsections`)}</span>
-            </div>
-            <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={() => onOpenCalculatorMode('chopra_dynamics')}
- className="w-full justify-between bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
- >
-              <span className="truncate">
-                {t('استودیوی تعاملی دینامیک چوپرا (فصل ۱–۲۳)', 'Chopra Dynamics Studio (Ch. 1–23)')}
-              </span>
-              {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#64B5FF] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-[#64B5FF] shrink-0" />}
-            </UniversityGlassButton>
-          </div>
-        }
+    <section id="chopra-course" className="min-w-0 scroll-mt-20 space-y-3">
+      <ChopraCover
+        fa={isRtl}
+        chapter={resumeChapter}
+        resuming={resumeChapter.lessonId === lastLessonId && !completedSet.has(lastLessonId)}
+        progress={courseProgress}
+        onRead={() => onOpenLesson(resumeChapter.lessonId)}
+        onLab={() => onOpenCalculatorMode('chopra_dynamics')}
       />
+      <nav
+        aria-label={isRtl ? 'بخش‌های کتاب چوپرا' : 'Chopra resources'}
+        className="flex border-b uni-divider gap-1"
+      >
+        {(
+          [
+            ['roadmap', BookOpen, 'فصل‌ها', 'Book'],
+            ['applied', FlaskConical, 'کاربردها', 'Applied'],
+            ['links', Link2, 'پیوندها', 'Links'],
+            ['matrix', Table2, 'ریزفهرست', 'Topics'],
+          ] as const
+        ).map(([id, Icon, fa, en]) => (
+          <button
+            type="button"
+            key={id}
+            aria-pressed={id === activeTab}
+            onClick={() => setActiveTab(id)}
+            className="flex flex-1 items-center justify-center gap-2 min-h-11 cursor-pointer text-sm font-bold text-[#425c74] dark:text-slate-300 border-b-2 border-transparent aria-pressed:border-[#007aff] aria-pressed:text-[#005abb] dark:aria-pressed:text-[#85caff] hover:bg-[#007aff]/5"
+          >
+            <Icon className="hidden sm:block" size={17} aria-hidden="true" />
+            {isRtl ? fa : en}
+          </button>
+        ))}
+      </nav>
 
-      {/* Unified Single-Row Scrollable Hub Navigation Tabs */}
-      <UniversityTabBar
-        idPrefix="fac07-tab"
-        ariaLabel={t('بخش‌های دانشکده زلزله و دینامیک سازه', 'Seismic & Dynamics Hub Sections')}
-        isRtl={isRtl}
-        activeId={activeTab}
-        onChange={setActiveTab}
-        tabs={[
-          { id: 'roadmap', icon: <BookOpen className="w-4 h-4 shrink-0" />, label: t('مسیر ۲۳ فصل و ضمائم', '23-Chapter Roadmap') },
-          { id: 'links', icon: <Link2 className="w-4 h-4 shrink-0" />, label: t('پیوندهای بین‌دانشکده‌ای (۹ محور)', 'Cross-Faculty Links (9)') },
-          { id: 'matrix', icon: <Table2 className="w-4 h-4 shrink-0" />, label: t(`ماتریس ردیابی مرکزی (${matrixSummary.totalTrackedSubsections})`, `Tracking Matrix (${matrixSummary.totalTrackedSubsections})`) },
-          { id: 'applied', icon: <FlaskConical className="w-4 h-4 shrink-0" />, label: t('دروس پایه زلزله و آزمایشگاه‌ها', 'Applied Lessons & Labs') },
-        ]}
-      />
-
-      {/* TAB 1: 23 CHAPTERS + 3 APPENDICES ROADMAP (EDITORIAL BOOK-FOLIO REDESIGN) */}
       {activeTab === 'roadmap' && (
-        <div className="space-y-6">
-          {/* Unclipped Book-Part Filter Bar + Search + Audio Filter + View Switcher */}
-          <div className="space-y-3">
-            <UniversityFilterStrip
-              ariaLabel={t('فیلتر بخش‌های کتاب چوپرا', 'Filter Chopra book parts')}
-              activeId={partFilter}
-              onChange={setPartFilter}
-              options={PART_FILTER_OPTIONS.map((opt) => ({
-                id: opt.id,
-                label: langMode === 'en' ? opt.en : opt.fa,
-              }))}
-            />
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              {/* Search input */}
-              <div className="relative flex-1 max-w-md">
-                <Search
-                  className={`w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 pointer-events-none ${
-                    isRtl ? 'right-3.5' : 'left-3.5'
-                  }`}
-                />
-                <input
-                  type="search"
-                  data-testid="chopra-chapter-search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={
-                    uiLang === 'fa'
-                      ? 'جست‌وجوی فصل یا مبحث (هیسترزیس، نیومارک، مودال)...'
-                      : 'Search chapter or method (hysteresis, Newmark, modal)...'
-                  }
-                  className={`w-full min-h-[40px] rounded-xl border border-[#173B59]/16 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] text-xs text-[#0F273B] dark:text-[#E6EDF3] placeholder:text-[#647783] focus:outline-none focus:border-[#007AFF] transition-colors duration-150 ${
-                    isRtl ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
-                  }`}
-                />
-              </div>
-
-              {/* Functional Controls: Audio-Only Filter + Editorial Cards / Compact Index Toggle */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  data-testid="chopra-audio-only-toggle"
-                  aria-pressed={audioOnly}
-                  onClick={() => setAudioOnly((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 ${
-                    audioOnly
-                      ? 'bg-[#007AFF] border-[#007AFF] text-white dark:bg-[#0A84FF] dark:border-[#0A84FF]'
-                      : 'bg-white dark:bg-[#112232] border-[#173B59]/16 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50'
-                  }`}
-                >
-                  <Headphones className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {uiLang === 'fa'
-                      ? `پادکست صوتی (${toPersianDigits(totalAudioCount)})`
-                      : `With Audio (${totalAudioCount})`}
-                  </span>
-                </button>
-
-                <div
-                  role="group"
-                  aria-label={uiLang === 'fa' ? 'نحوه نمایش فصل‌ها' : 'Chapter display layout'}
-                  className="inline-flex items-center p-1 rounded-xl border border-[#173B59]/14 dark:border-[#243B4E] bg-[#F4F7FA] dark:bg-[#0B1722]"
-                >
+        <div className="space-y-4">
+          <div className="flex gap-2 items-center text-[#173b59] dark:text-sky-50">
+            <label className="flex-1 min-w-0 relative">
+              <Search
+                size={18}
+                aria-hidden="true"
+                className="absolute start-3 top-1/2 -translate-y-1/2 text-[#52718c] dark:text-slate-300"
+              />
+              <input
+                type="search"
+                data-testid="chopra-chapter-search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={isRtl ? 'جست‌وجو در فصل‌های چوپرا' : 'Search Chopra chapters'}
+                placeholder={isRtl ? 'فصل یا مبحث' : 'Find a topic'}
+                className="w-full ps-10 pe-2 min-h-11 rounded-2xl bg-white/80 dark:bg-[#102539] border uni-divider placeholder:text-[#536d82] dark:placeholder:text-slate-300"
+              />
+            </label>
+            <button
+              type="button"
+              data-testid="chopra-audio-only-toggle"
+              aria-pressed={audioOnly}
+              onClick={() => setAudioOnly(!audioOnly)}
+              className="lg-btn-clear min-h-11 rounded-2xl px-3 flex items-center gap-1.5 cursor-pointer aria-pressed:bg-[#0062cb]! aria-pressed:text-white! font-bold text-sm"
+            >
+              <Headphones size={17} aria-hidden="true" />
+              <span>{isRtl ? 'پادکست' : 'Audio'}</span>
+              <span className="hidden min-[380px]:inline">
+                {isRtl ? toPersianDigits(totalAudioCount) : totalAudioCount}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="chopra-options"
+              aria-label={isRtl ? 'انتخاب بخش و نحوهٔ نمایش' : 'Filter by part and change layout'}
+              onClick={() => setFiltersOpen(!filtersOpen)}
+              className="relative lg-btn-clear size-11 rounded-2xl grid place-items-center cursor-pointer"
+            >
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              {partFilter !== 'all' && (
+                <span className="absolute size-2 top-1 end-1 rounded-full bg-[#007aff]" />
+              )}
+            </button>
+          </div>
+          <div id="chopra-options" hidden={!filtersOpen}>
+            <div className="flex flex-wrap gap-2 items-center justify-between">
+              <select
+                aria-label={isRtl ? 'بخش کتاب' : 'Book part'}
+                value={partFilter}
+                onChange={(event) => setPartFilter(event.target.value as typeof partFilter)}
+                className="min-h-11 text-base rounded-xl border uni-divider px-2 bg-white text-[#173b59] dark:bg-[#102539] dark:text-slate-100 max-w-full"
+              >
+                {PART_FILTER_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt[uiLang]}
+                  </option>
+                ))}
+              </select>
+              <div className="flex gap-1" role="group" aria-label={isRtl ? 'نحوهٔ نمایش' : 'Chapter layout'}>
+                {(
+                  [
+                    ['compact', List, 'فهرست', 'Index'],
+                    ['cards', LayoutGrid, 'کارت‌ها', 'Cards'],
+                  ] as const
+                ).map(([mode, Icon, fa, en]) => (
                   <button
                     type="button"
-                    data-testid="chopra-view-cards"
-                    aria-pressed={viewMode === 'cards'}
-                    onClick={() => setViewMode('cards')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 ${
-                      viewMode === 'cards'
-                        ? 'bg-white dark:bg-[#162C41] text-[#0F273B] dark:text-white shadow-xs'
-                        : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#0F273B] dark:hover:text-white'
-                    }`}
+                    key={mode}
+                    data-testid={`chopra-view-${mode}`}
+                    aria-pressed={viewMode === mode}
+                    onClick={() => setViewMode(mode)}
+                    className="flex items-center gap-2 min-h-11 px-3 rounded-xl cursor-pointer text-sm text-[#173b59] dark:text-white aria-pressed:bg-[#0062cb] aria-pressed:text-white"
                   >
-                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-                    <span>{uiLang === 'fa' ? 'کارت‌ها' : 'Cards'}</span>
+                    <Icon size={16} aria-hidden="true" />
+                    {isRtl ? fa : en}
                   </button>
-                  <button
-                    type="button"
-                    data-testid="chopra-view-compact"
-                    aria-pressed={viewMode === 'compact'}
-                    onClick={() => setViewMode('compact')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 ${
-                      viewMode === 'compact'
-                        ? 'bg-white dark:bg-[#162C41] text-[#0F273B] dark:text-white shadow-xs'
-                        : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#0F273B] dark:hover:text-white'
-                    }`}
-                  >
-                    <List className="w-3.5 h-3.5 shrink-0" />
-                    <span>{uiLang === 'fa' ? 'فهرست' : 'Index'}</span>
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           </div>
-
-          {/* Contextual "Jump Back In" / Recommended Starting Point Strip */}
-          {!query.trim() && !audioOnly && partFilter === 'all' && resumeChapter && (
-            <ChopraResumeStrip
-              chapter={resumeChapter.chapter}
-              isResuming={resumeChapter.isResuming}
-              langMode={langMode}
-              onOpenLesson={onOpenLesson}
-            />
+          {partFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setPartFilter('all')}
+              className="flex items-center min-h-11 px-3 rounded-xl cursor-pointer text-sm gap-2 bg-[#007aff]/10 text-[#005abb] dark:text-sky-200"
+            >
+              {PART_FILTER_OPTIONS.find((p) => p.id === partFilter)?.[uiLang]}{' '}
+              <X size={16} aria-hidden="true" />
+              <span className="sr-only">{isRtl ? 'پاک کردن فیلتر' : 'Clear filter'}</span>
+            </button>
           )}
 
           {/* Empty State when search/filter yields zero chapters */}
@@ -366,15 +317,21 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                 <section
                   key={group.meta.id}
                   aria-label={langMode === 'en' ? group.meta.titleEn : group.meta.titleFa}
-                  className="space-y-4"
+                  className="space-y-2"
                 >
-                  <ChopraPartHeader
-                    meta={group.meta}
-                    chapterCount={group.chapters.length}
-                    completedCount={group.completedCount}
-                    audioCount={group.audioCount}
-                    langMode={langMode}
-                  />
+                  {viewMode === 'compact' ? (
+                    <h3 className="font-bold text-base text-[#163652] dark:text-sky-100">
+                      {isRtl ? group.meta.titleFa : group.meta.titleEn}
+                    </h3>
+                  ) : (
+                    <ChopraPartHeader
+                      meta={group.meta}
+                      chapterCount={group.chapters.length}
+                      completedCount={group.completedCount}
+                      audioCount={group.audioCount}
+                      langMode={langMode}
+                    />
+                  )}
 
                   {viewMode === 'cards' ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -432,10 +389,9 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
       {activeTab === 'links' && (
         <div className="space-y-4">
           <div className="rounded-xl bg-[#F2F6FA] dark:bg-[#16293B] border border-[#173B59]/18 dark:border-[#243B4E] p-4 uni-muted text-[#173B59] dark:text-[#CBD6DF]">
-            {t(
-              'قانون مالکیت یکتا در «دانشگاه عمران»: هیچ درسی بین دانشکده‌ها کپی نمی‌شود. مباحث دینامیک سازه در دانشکده زلزله (CE-700) مستقر هستند و از طریق پیوندهای دوطرفه زیر با دانشکده تحلیل سازه (و بخش روش اجزای محدود)، مکانیک خاک، بتن، فولاد و سازه‌های خاص در ارتباط رفت‌وبرگشت قرار دارند.',
-              'Single-Ownership Rule: lessons are never duplicated across faculties. All 23 Chopra chapters live canonically in CE-700 and link bidirectionally to Structural Analysis & FEM, Geotech, Concrete, Steel, and Special Structures.'
-            )}
+            {isRtl
+              ? 'هر موضوع را از دو زاویه بخوان. از فصل چوپرا شروع کن و بعد کاربردش را در درس مرتبط ببین.'
+              : 'Explore each topic through a Chopra chapter and a related engineering lesson.'}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -444,37 +400,26 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                 key={grp.id}
                 className={`uni-inset p-4 space-y-2.5 ${getBalancedTwoColSpan(idx, CHOPRA_CROSS_FACULTY_LINKS.length)}`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="uni-kicker-code text-xs">
-                    CE-700 ↔ {grp.targetFacultyId.toUpperCase()}
-                  </span>
-                  <button
- type="button"
- onClick={() => onOpenCrossFacultyLesson(grp.targetFacultyId, grp.targetLessonId)}
- className="text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline inline-flex items-center gap-1 cursor-pointer"
- >
-                    <Compass className="w-3.5 h-3.5 text-[#007AFF]" />
-                    <span>{grp.targetLessonId}</span>
-                  </button>
-                </div>
-
+                <button
+                  type="button"
+                  onClick={() => onOpenCrossFacultyLesson(grp.targetFacultyId, grp.targetLessonId)}
+                  className="min-h-11 text-sm font-bold text-[#005abb] dark:text-sky-300 hover:underline inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Compass size={17} aria-hidden="true" />
+                  {getFacultyShortLabel(grp.targetFacultyId, uiLang)}
+                </button>
                 <h3 className="uni-h3">{grp.topicTitleFa}</h3>
-                <p className="uni-muted">
-                  {grp.scientificRationaleFa}
-                </p>
-                <div className="text-[11px] font-medium text-[#647783] dark:text-[#94A8B6]">
-                  {grp.ownershipRuleFa}
-                </div>
+                <p className="uni-muted">{grp.scientificRationaleFa}</p>
 
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {grp.sourceLessonIds.map((chId) => (
                     <button
- key={`${grp.id}-${chId}`}
- type="button"
- onClick={() => onOpenLesson(chId)}
- className="text-[11px] font-mono-tabular px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#64B5FF] hover:bg-[#173B59] hover:text-white cursor-pointer transition-colors"
- >
-                      {chId.replace('f7_', '').toUpperCase()}
+                      key={`${grp.id}-${chId}`}
+                      type="button"
+                      onClick={() => onOpenLesson(chId)}
+                      className="min-h-11 text-sm font-mono-tabular px-3 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#64B5FF] hover:bg-[#173B59] hover:text-white cursor-pointer transition-colors"
+                    >
+                      {chapterLabel(chId)}
                     </button>
                   ))}
                 </div>
@@ -523,7 +468,9 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                       {r.subsectionNumber}
                     </td>
                     <td className="p-2.5">
-                      <div className="font-semibold text-[#173B59] dark:text-white">{r.subsectionTitleFa}</div>
+                      <div className="font-semibold text-[#173B59] dark:text-white">
+                        {r.subsectionTitleFa}
+                      </div>
                       <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]" dir="ltr">
                         {r.subsectionTitleEn}
                       </div>
@@ -533,10 +480,10 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     </td>
                     <td className="p-2.5 whitespace-nowrap">
                       <button
- type="button"
- onClick={() => onOpenLesson(r.targetLessonId)}
- className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer"
- >
+                        type="button"
+                        onClick={() => onOpenLesson(r.targetLessonId)}
+                        className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer"
+                      >
                         {r.targetLessonId}
                       </button>
                     </td>
@@ -559,12 +506,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
           <div className="space-y-2.5">
             <h3 className="uni-h3 flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#007AFF]" />
-              <span>
-                {t(
-                  'دروس کاربردی دانشکده زلزله (۱۱ درس با پیوند مستقیم به فصل‌های چوپرا)',
-                  'Applied Seismic Engineering Lessons (11 Lessons Bridged to Canonical Chopra Chapters)'
-                )}
-              </span>
+              <span>{t('کاربردهای مهندسی زلزله', 'Applied earthquake engineering')}</span>
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {FAC07_EXISTING_LESSON_RECONCILIATION.map((rec, idx) => {
@@ -575,13 +517,15 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     className={`uni-inset p-3.5 space-y-2 ${getBalancedTwoColSpan(idx, FAC07_EXISTING_LESSON_RECONCILIATION.length)}`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="uni-kicker-code text-xs">
-                        {rec.code}
-                      </span>
+                      <span className="uni-kicker-code text-xs">{rec.code}</span>
                       <span className="text-[11px] font-semibold text-[#647783] dark:text-[#94A8B6]">
                         {rec.roleAfterIntegration === 'kept_applied_track'
-                          ? uiLang === 'fa' ? 'مسیر کاربردی زلزله' : 'Applied Track'
-                          : uiLang === 'fa' ? 'مرور فشرده → چوپرا' : 'Bridge → Chopra'}
+                          ? uiLang === 'fa'
+                            ? 'مسیر کاربردی زلزله'
+                            : 'Applied Track'
+                          : uiLang === 'fa'
+                            ? 'مرور فشرده → چوپرا'
+                            : 'Bridge → Chopra'}
                       </span>
                     </div>
                     <div className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
@@ -592,22 +536,22 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       <UniversityGlassButton
- size="sm"
- material="tinted"
- cssOnly
- onClick={() => onOpenLesson(rec.existingLessonId)}
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1] text-xs"
- >
+                        size="sm"
+                        material="tinted"
+                        cssOnly
+                        onClick={() => onOpenLesson(rec.existingLessonId)}
+                        className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1] text-xs"
+                      >
                         {uiLang === 'fa' ? 'باز کردن درس پایه' : 'Open Base Lesson'}
                       </UniversityGlassButton>
                       {rec.canonicalChopraTargets.map((cid) => (
                         <button
- key={`${rec.existingLessonId}-${cid}`}
- type="button"
- onClick={() => onOpenLesson(cid)}
- className="text-[11px] font-mono-tabular px-2 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer"
- >
-                          → {cid.replace('f7_', '').toUpperCase()}
+                          key={`${rec.existingLessonId}-${cid}`}
+                          type="button"
+                          onClick={() => onOpenLesson(cid)}
+                          className="min-h-11 text-sm font-mono-tabular px-3 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer"
+                        >
+                          {chapterLabel(cid)}
                         </button>
                       ))}
                     </div>
@@ -620,56 +564,52 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
           <div className="space-y-2.5">
             <h3 className="uni-h3 flex items-center gap-2">
               <Calculator className="w-4 h-4 text-[#007AFF]" />
-              <span>{t('ابزارهای محاسباتی و آزمایشگاه‌های مشترک (بدون نسخه تکراری)', 'Shared Computational Tools & Virtual Labs')}</span>
+              <span>{t('آزمایشگاه‌های مشترک', 'Shared labs')}</span>
             </h3>
-            <div className="flex flex-wrap gap-2">
-              <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={() => onOpenCalculatorMode('chopra_dynamics')}
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
- >
-                {t('استودیوی جامع دینامیک چوپرا (SDOF/MDOF/RHA/CQC/Pushover/SSI)', 'Chopra Structural Dynamics Studio (Full Ch. 1–23)')}
-              </UniversityGlassButton>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                className="min-h-12 rounded-2xl bg-[#0062cb] px-3 py-2 font-semibold text-white cursor-pointer hover:bg-[#0054b5]"
+                onClick={() => onOpenCalculatorMode('chopra_dynamics')}
+              >
+                {isRtl ? 'استودیوی دینامیک چوپرا' : 'Chopra dynamics studio'}
+              </button>
               {(
                 [
-                  { mode: 'sdof_vibration', fa: 'آزمایشگاه ارتعاش SDOF و تشدید' },
-                  { mode: 'mdof_modal', fa: 'آزمایشگاه تحلیل مودال ۲طبقه و SRSS' },
-                  { mode: 'equiv_static', fa: 'آزمایشگاه طیف طرح و استاتیکی معادل' },
-                  { mode: 'ductility_torsion', fa: 'آزمایشگاه شکل‌پذیری و پیچش پلان' },
-                  { mode: 'base_isolation_damping', fa: 'آزمایشگاه جداسازی پایه LRB' },
-                ] as { mode: SeismicModeId; fa: string }[]
-              ).map((item) => (
-                <UniversityGlassButton
- key={item.mode}
- size="md"
- material="clear"
- tint={0.35}
- onClick={() => onOpenCalculatorMode('seismic_lab', item.mode)}
- >
-                  {item.fa}
-                </UniversityGlassButton>
+                  ['sdof_vibration', 'ارتعاش و تشدید', 'Vibration and resonance'],
+                  ['mdof_modal', 'تحلیل مودال و ترکیب مودها', 'Modal analysis and SRSS'],
+                  ['equiv_static', 'طیف طرح و استاتیکی معادل', 'Design spectrum and static loads'],
+                  ['ductility_torsion', 'شکل‌پذیری و پیچش پلان', 'Ductility and torsion'],
+                  ['base_isolation_damping', 'جداسازی پایه', 'Base isolation'],
+                ] as const
+              ).map(([mode, fa, en]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className="lg-btn-clear min-h-12 rounded-2xl px-3 py-2 cursor-pointer"
+                  onClick={() => onOpenCalculatorMode('seismic_lab', mode)}
+                >
+                  {isRtl ? fa : en}
+                </button>
               ))}
-              <UniversityGlassButton
- size="md"
- material="clear"
- tint={0.35}
- onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_structural_dynamics')}
- >
-                {uiLang === 'fa' ? '↔ آزمایشگاه مشترک SDOF/MDOF/نیومارک (تحلیل سازه)' : '↔ Shared Dynamics & Newmark Lab (Structural)'}
-              </UniversityGlassButton>
-              <UniversityGlassButton
- size="md"
- material="clear"
- tint={0.35}
- onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_fem_basics')}
- >
-                {uiLang === 'fa' ? '↔ آزمایشگاه مشترک اجزای محدود FEM (تحلیل سازه)' : '↔ Shared FEM Lab (Structural)'}
-              </UniversityGlassButton>
+              <button
+                type="button"
+                className="lg-btn-clear min-h-12 rounded-2xl px-3 py-2 cursor-pointer"
+                onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_structural_dynamics')}
+              >
+                {isRtl ? 'تحلیل سازه · دینامیک و نیومارک' : 'Structural dynamics and Newmark'}
+              </button>
+              <button
+                type="button"
+                className="lg-btn-clear min-h-12 rounded-2xl px-3 py-2 cursor-pointer"
+                onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_fem_basics')}
+              >
+                {isRtl ? 'تحلیل سازه · اجزای محدود' : 'Finite element analysis'}
+              </button>
             </div>
           </div>
         </div>
       )}
-    </UniversityHubShell>
+    </section>
   );
 };

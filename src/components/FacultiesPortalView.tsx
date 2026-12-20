@@ -275,7 +275,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   const [fac13ActiveNodeKey, setFac13ActiveNodeKey] = useState<string>('overview');
   const { active: facultyPane, select: scrollToSection } = useStudySection(
     selectedFacultyId ?? '',
-    selectedFacultyId === 'fac11' ? 'faculty-studio-section' : 'faculty-syllabus-section'
+    selectedFacultyId === 'fac11' || selectedFacultyId === 'fac07' ? 'faculty-studio-section' : 'faculty-syllabus-section'
   );
   const [steelLabRequest, setSteelLabRequest] = useState(0);
 
@@ -539,9 +539,10 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
     const foundation = FACULTY_FOUNDATIONS[activeFaculty.id];
     const integratedChapters = curriculumNodes.filter((n) => n.kind === 'chapter');
     const hasStudio = activeFaculty.id !== 'fac09';
-    const sections = activeFaculty.id === 'fac11'
+    const sections = activeFaculty.id === 'fac11' || activeFaculty.id === 'fac07'
       ? [
-          { id: 'faculty-studio-section', label: isRtl ? 'شروع و مسیرها' : 'Start & Paths' },
+          { id: 'faculty-studio-section', label: activeFaculty.id === 'fac07'
+            ? (isRtl ? 'چوپرا' : 'Chopra') : (isRtl ? 'شروع و مسیرها' : 'Start & Paths') },
           { id: 'faculty-syllabus-section', label: isRtl ? 'درس‌ها' : 'Courses' },
           { id: 'faculty-textbook-section', label: isRtl ? 'مبانی' : 'Basics' },
           { id: 'faculty-tools-section', label: isRtl ? 'ابزارها' : 'Tools' },

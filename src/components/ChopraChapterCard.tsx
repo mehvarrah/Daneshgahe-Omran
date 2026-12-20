@@ -739,44 +739,44 @@ export const ChopraChapterCompactRow: React.FC<ChopraChapterCompactRowProps> = m
         type="button"
         data-testid={`chopra-chapter-row-${chapter.lessonId}`}
         onClick={() => onOpenLesson(chapter.lessonId)}
-        className={`group w-full text-start px-3.5 py-3 flex items-center gap-3.5 transition-colors duration-150 cursor-pointer hover:bg-[#F2F7FC] dark:hover:bg-[#162B40]/75 ${
+        className={`group w-full text-start px-3 py-3 flex items-center gap-2 sm:gap-4 transition-colors duration-150 cursor-pointer hover:bg-[#F2F7FC] dark:hover:bg-[#162B40]/75 ${
           isCurrent ? 'bg-[#F2F8FF]/90 dark:bg-[#13293F]/80' : ''
         }`}
       >
         <span
-          className={`shrink-0 w-9 text-center font-mono-tabular text-sm font-black ${
+          className={`shrink-0 size-9 rounded-xl grid place-items-center bg-[#007aff]/8 text-base font-bold ${
             isDone
               ? 'text-emerald-600 dark:text-emerald-400'
               : isCurrent
                 ? 'text-[#007AFF] dark:text-[#64B5FF]'
-                : 'text-[#647783] dark:text-[#7E94A3] group-hover:text-[#007AFF] dark:group-hover:text-[#64B5FF]'
+                : 'text-[#005abb] dark:text-[#93ccff] group-hover:text-[#007AFF] dark:group-hover:text-[#64B5FF]'
           }`}
         >
           {folio}
         </span>
 
         <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="text-sm font-bold text-[#0F273B] dark:text-white group-hover:text-[#0066D6] dark:group-hover:text-[#7CC4FF] truncate transition-colors duration-150">
+          <div className="text-base leading-7 font-semibold text-[#0F273B] dark:text-white group-hover:text-[#0066D6] dark:group-hover:text-[#7CC4FF] transition-colors duration-150">
             {cleanTitle}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#647783] dark:text-[#94A8B6]">
-            <span dir="ltr" className="font-mono-tabular">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-[#476177] dark:text-[#b4ccdf]">
+            <span dir="ltr" className="hidden sm:inline font-mono-tabular">
               {chapter.code}
             </span>
-            <span aria-hidden="true" className="opacity-45">·</span>
+            <span aria-hidden="true" className="hidden sm:inline opacity-45">·</span>
             <span className="font-mono-tabular">
               {uiLang === 'fa' ? `ص ${toPersianDigits(chapter.pages)}` : `pp. ${chapter.pages}`}
             </span>
-            <span aria-hidden="true" className="opacity-45">·</span>
-            <span className="font-mono-tabular">
+            <span aria-hidden="true" className="hidden sm:inline opacity-45">·</span>
+            <span className="hidden sm:inline font-mono-tabular">
               {uiLang === 'fa' ? `${toPersianDigits(subCount)} زیربخش` : `${subCount} sec.`}
             </span>
             {audioInfo && (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-[#0066D6] dark:text-[#7CC4FF] font-mono-tabular">
-                  <Headphones className="w-3 h-3 shrink-0" />
-                  <span>{audioInfo.durationText}</span>
+                  <Headphones className="w-4 h-4 shrink-0" />
+                  <span className="sr-only">{isRtl ? 'پادکست' : 'Podcast'}</span><span dir="ltr">{audioInfo.durationText}</span>
                 </span>
               </>
             )}

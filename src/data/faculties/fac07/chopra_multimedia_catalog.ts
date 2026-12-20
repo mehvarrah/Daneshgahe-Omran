@@ -11,16 +11,16 @@ import { DEFAULT_SIM_PARAMS, type ChopraScenarioId, type SimParams } from '../..
 
 // Vite-safe bundled asset URLs for all 6 museum-grade generated images
 export const CHOPRA_ARTWORK = {
-  sdofShaketable: new URL('../assets/images/chopra_sdof_shaketable_1796377533124.webp', import.meta.url).href,
-  responseSpectra: new URL('../assets/images/chopra_response_spectra_1796377535017.webp', import.meta.url).href,
-  mdofModes3d: new URL('../assets/images/chopra_mdof_modes_3d_1796377535968.webp', import.meta.url).href,
-  dampersIsolation: new URL('../assets/images/chopra_dampers_isolation_1796377536834.webp', import.meta.url).href,
-  femContinuousTower: new URL('../assets/images/chopra_fem_continuous_tower_1796377540124.webp', import.meta.url).href,
-  pushoverFftStudio: new URL('../assets/images/chopra_pushover_fft_studio_1796377537765.webp', import.meta.url).href,
-  ch01Idealization: new URL('../assets/images/ch01_sdof_idealization_1796384733338.webp', import.meta.url).href,
-  ch01Dalembert: new URL('../assets/images/ch01_dalembert_equilibrium_1796384734317.webp', import.meta.url).href,
-  ch01EarthquakePeff: new URL('../assets/images/ch01_earthquake_effective_force_1796384735676.webp', import.meta.url).href,
-  ch01FlexuralApp1: new URL('../assets/images/ch01_flexural_stiffness_app1_1796384739344.webp', import.meta.url).href,
+  sdofShaketable: new URL('../../../assets/images/chopra_sdof_shaketable_1796377533124.webp', import.meta.url).href,
+  responseSpectra: new URL('../../../assets/images/chopra_response_spectra_1796377535017.webp', import.meta.url).href,
+  mdofModes3d: new URL('../../../assets/images/chopra_mdof_modes_3d_1796377535968.webp', import.meta.url).href,
+  dampersIsolation: new URL('../../../assets/images/chopra_dampers_isolation_1796377536834.webp', import.meta.url).href,
+  femContinuousTower: new URL('../../../assets/images/chopra_fem_continuous_tower_1796377540124.webp', import.meta.url).href,
+  pushoverFftStudio: new URL('../../../assets/images/chopra_pushover_fft_studio_1796377537765.webp', import.meta.url).href,
+  ch01Idealization: new URL('../../../assets/images/ch01_sdof_idealization_1796384733338.webp', import.meta.url).href,
+  ch01Dalembert: new URL('../../../assets/images/ch01_dalembert_equilibrium_1796384734317.webp', import.meta.url).href,
+  ch01EarthquakePeff: new URL('../../../assets/images/ch01_earthquake_effective_force_1796384735676.webp', import.meta.url).href,
+  ch01FlexuralApp1: new URL('../../../assets/images/ch01_flexural_stiffness_app1_1796384739344.webp', import.meta.url).href,
 } as const;
 
 export interface SimPreset {

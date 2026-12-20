@@ -158,6 +158,23 @@ const ChopraCh03TextbookStudio = lazy(() =>
 const ChopraCh04TextbookStudio = lazy(() =>
   import('./ChopraCh04TextbookStudio').then((m) => ({ default: m.ChopraCh04TextbookStudio }))
 );
+const PeriodComparison = lazy(() =>
+  import('./chopra/TimeStepLab').then(m => ({ default: m.PeriodComparison }))
+);
+const ChopraCh05TextbookStudio = lazy(() => import('./chopra/ChopraCh05TextbookStudio'));
+
+function LessonSupplement({ label, children }: { label?: string; children: React.ReactNode }) {
+  if (!label) return <>{children}</>;
+  return (
+    <details className="space-y-3">
+      <summary className="lg-btn-clear rounded-2xl cursor-pointer min-h-12 px-4 py-3 text-base font-semibold">
+        {label}
+      </summary>
+      <ViewportSection className="space-y-4">{children}</ViewportSection>
+    </details>
+  );
+}
+
 const ChopraCh01AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh01AudioPlayer }))
 );
@@ -464,6 +481,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     }
   };
 
+  const timeStepping = lesson.subtopicId === 'f7_ch05';
+  const relatedLab = lesson.recommendedCalcId && onOpenCalculator && (
+    <button type="button" onClick={() => onOpenCalculator(
+      lesson.recommendedCalcId!, lesson.recommendedStaticsMode, lesson.recommendedStructuralMode,
+      lesson.recommendedGeotechMode, lesson.recommendedHighwayMode, lesson.recommendedConcreteMode,
+      lesson.recommendedSteelMode, lesson.recommendedSeismicMode, lesson.recommendedWaterMode,
+      lesson.recommendedSurveyingMode, lesson.recommendedConstructionMode, lesson.recommendedSpecialMode
+    )}
+      className="flex-1 min-w-0 min-h-11 flex flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-bold bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff]">
+      <Calculator size={17} aria-hidden="true" />
+      {isRtl ? 'آزمایشگاه مرتبط' : 'Related lab'}
+    </button>
+  );
   const standardSections = lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04';
   const jumpTarget = 'scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff]';
   const navigation = { fa: isRtl, prevNode, nextNode, onNavigateNode, onBackToFaculty };
@@ -634,6 +664,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {/* 1. عنوان درس + 2. پیش‌نیازها + 3. اهداف یادگیری (آرام و بدون جعبه‌های تودرتو) */}
       <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-6">
         <div className="space-y-2.5 max-w-3xl">
+          {timeStepping ? (
+            <div className="space-y-1">
+              <div className="text-sm font-bold text-[#005abb] dark:text-sky-300">
+                {isRtl ? 'چوپرا · فصل ۵' : 'Chopra · Chapter 5'}
+                <span className="mx-2 opacity-60">/</span>
+                {isRtl ? 'صفحات ۱۶۵ تا ۱۹۶' : 'pp. 165–196'}
+              </div>
+              <h1 className="uni-h1">{isRtl ? 'ارزیابی عددی پاسخ دینامیکی' : 'Numerical evaluation of dynamic response'}</h1>
+            </div>
+          ) : <>
           <div className="flex flex-wrap items-center gap-2 uni-kicker">
             <span className="uni-kicker-code">
               {lesson.code}
@@ -666,14 +706,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           <h1 className="uni-h1">
             <RichMathText text={langMode === 'en' ? lesson.titleEn : lesson.titleFa} />
           </h1>
+          </>}
           {langMode === 'bi' && (
             <div className="text-sm font-medium text-[#647783] dark:text-[#94A8B6]" dir="ltr">
               <RichMathText text={lesson.titleEn} />
             </div>
           )}
+          {timeStepping && (
+            <Suspense fallback={<div className="h-[60px] rounded-3xl lg-card animate-pulse" />}>
+              <ChopraCh05AudioPlayer isFa={isRtl} />
+            </Suspense>
+          )}
           {(standardSections || (lesson.recommendedCalcId && onOpenCalculator)) && (
             <nav aria-label={isRtl ? 'دسترسی سریع در این درس' : 'Lesson shortcuts'}
-              data-reader-chrome="hide" className={`items-stretch gap-1.5 pt-1 ${lesson.recommendedCalcId && onOpenCalculator ? 'flex' : 'hidden lg:flex'}`}>
+              data-reader-chrome="hide" className={`items-stretch gap-1.5 pt-1 ${!timeStepping && lesson.recommendedCalcId && onOpenCalculator ? 'flex' : 'hidden lg:flex'}`}>
               {standardSections && jumps.map(({ id, icon: Icon, label }) => (
                 <button key={id} type="button" aria-controls={id} onClick={() => jumpTo(id)}
                   className="flex-1 lg-btn-clear min-w-0 min-h-11 hidden lg:flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-semibold">
@@ -681,18 +727,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                   {label}
                 </button>
               ))}
-              {lesson.recommendedCalcId && onOpenCalculator && (
-                <button type="button" onClick={() => onOpenCalculator(
-                  lesson.recommendedCalcId!, lesson.recommendedStaticsMode, lesson.recommendedStructuralMode,
-                  lesson.recommendedGeotechMode, lesson.recommendedHighwayMode, lesson.recommendedConcreteMode,
-                  lesson.recommendedSteelMode, lesson.recommendedSeismicMode, lesson.recommendedWaterMode,
-                  lesson.recommendedSurveyingMode, lesson.recommendedConstructionMode, lesson.recommendedSpecialMode
-                )}
-                  className="flex-1 min-w-0 min-h-11 flex flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-bold bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff]">
-                  <Calculator size={17} aria-hidden="true" />
-                  {isRtl ? 'آزمایشگاه مرتبط' : 'Related lab'}
-                </button>
-              )}
+              {relatedLab}
             </nav>
           )}
         </div>
@@ -704,6 +739,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
       <div id="lesson-reading" tabIndex={-1} className="study-pane space-y-4 lg:space-y-5"
         data-study-inactive={standardSections && lessonPane !== 'lesson-reading'}>
+        {timeStepping && (
+          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
+            <ChopraCh05TextbookStudio fa={isRtl} />
+          </Suspense>
+        )}
         <MobileStudyDetails key={lesson.subtopicId} id="lesson-preparation"
           label={isRtl ? 'پیش‌نیازها و اهداف درس' : 'Prerequisites and goals'}>
         <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-4">
@@ -792,13 +832,6 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <ChopraCh04TextbookStudio langMode={langMode} />
           </Suspense>
         </>
-      )}
-
-      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 5 */}
-      {lesson.subtopicId === 'f7_ch05' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh05AudioPlayer isFa={langMode !== 'en'} />
-        </Suspense>
       )}
 
       {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 6 */}
@@ -993,6 +1026,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       </MobileStudyDetails>
       )}
 
+      <LessonSupplement label={timeStepping ? (isRtl ? 'متن تکمیلی و واژه‌نامه' : 'Further reading and glossary') : undefined}>
       {/* 4. مقدمه و کاربرد مهندسی + 5. آموزش مفهومی + 6. تعاریف */}
       <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7">
         {lesson.visualFigures && lesson.visualFigures.length > 0 ? (
@@ -1134,10 +1168,15 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </MobileStudyDetails>
       </section>
 
+      </LessonSupplement>
+
+      {timeStepping && relatedLab && <div data-reader-chrome="hide" className="flex lg:hidden">{relatedLab}</div>}
       {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 5..23 & appendices) */}
       {lesson.subtopicId !== 'f7_ch01' && lesson.subtopicId !== 'f7_ch02' && lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
         <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
-          <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
+          <LessonSupplement label={timeStepping ? (isRtl ? 'شبیه‌ساز سه‌بعدی و نمودارها' : '3D simulation and charts') : undefined}>
+            <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
+          </LessonSupplement>
         </Suspense>
       )}
 
@@ -1278,10 +1317,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
         <div className="xl:col-span-5 space-y-2.5">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">
-            {t('۱۰. شکل و نمودار آموزشی', '10. Educational Engineering Diagram')}
+            {timeStepping ? (isRtl ? 'مقایسهٔ روش‌ها' : 'Compare methods') : t('۱۰. شکل و نمودار آموزشی', '10. Educational Engineering Diagram')}
           </h2>
           <Suspense fallback={<div className="h-56 rounded-xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
-            {lesson.diagramType.startsWith('struct_') ? (
+            {timeStepping ? (
+              <PeriodComparison fa={isRtl} />
+            ) : lesson.diagramType.startsWith('struct_') ? (
               <StructuralDiagram type={lesson.diagramType} lang={uiLang} />
             ) : lesson.diagramType.startsWith('geo_') ? (
               <GeotechDiagram type={lesson.diagramType} lang={uiLang} />

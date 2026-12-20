@@ -55,6 +55,30 @@ export function FacultyOverviewHeader({
     { label: fa ? 'مسیرهای بعدی' : 'Next faculties', ids: getNextFaculties(faculty.id) },
   ];
 
+  const studyAction = step ? (
+        <div className="rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-[#365672] dark:text-[#b9d8f2]">
+              {fa ? `${number(step.completed)} از ${number(step.total)} درس تکمیل شده`
+                : `${step.completed} of ${step.total} lessons completed`}
+            </p>
+            <div className="my-1.5 lg:my-2 rounded-full bg-[#173b59]/10 dark:bg-white/15 h-1.5 overflow-hidden" aria-hidden="true">
+              <div className="bg-[#007aff] dark:bg-[#64b5ff] h-full rounded-full" style={{ width: `${step.completed / step.total * 100}%` }} />
+            </div>
+            <div className="font-bold text-sm leading-6 [overflow-wrap:anywhere]">
+              <RichMathText text={fa ? step.target.titleFa : step.target.titleEn} />
+            </div>
+          </div>
+          <button type="button" onClick={() => onStudy(step.target)}
+            className="lg-btn-tinted shrink-0 rounded-full bg-[#0065cf] hover:bg-[#0054b5] text-white text-sm font-bold min-h-11 px-4 inline-flex gap-2 items-center justify-center cursor-pointer">
+            <Play size={16} aria-hidden="true" />
+            {faculty.id === 'fac11' && step.action === 'start'
+              ? (fa ? 'شروع با پل' : 'Start with bridges')
+              : actions[step.action][lang]}
+          </button>
+        </div>
+      ) : loading && <p role="status">{fa ? 'در حال آماده‌سازی درس‌ها…' : 'Loading lessons…'}</p>;
+
   return (
     <section className="lg-card rounded-[26px] p-3 sm:p-5 space-y-3 lg:space-y-4 text-[#102b42] dark:text-[#eff7ff]">
       <div className="flex items-center justify-between gap-2 flex-wrap border-b uni-divider pb-3">
@@ -107,29 +131,7 @@ export function FacultyOverviewHeader({
         )}
       </div>
 
-      {step ? (
-        <div className="rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
-          <div className="flex-1 min-w-0">
-            <p className="text-xs text-[#365672] dark:text-[#b9d8f2]">
-              {fa ? `${number(step.completed)} از ${number(step.total)} درس تکمیل شده`
-                : `${step.completed} of ${step.total} lessons completed`}
-            </p>
-            <div className="my-1.5 lg:my-2 rounded-full bg-[#173b59]/10 dark:bg-white/15 h-1.5 overflow-hidden" aria-hidden="true">
-              <div className="bg-[#007aff] dark:bg-[#64b5ff] h-full rounded-full" style={{ width: `${step.completed / step.total * 100}%` }} />
-            </div>
-            <div className="font-bold text-sm leading-6 [overflow-wrap:anywhere]">
-              <RichMathText text={fa ? step.target.titleFa : step.target.titleEn} />
-            </div>
-          </div>
-          <button type="button" onClick={() => onStudy(step.target)}
-            className="lg-btn-tinted shrink-0 rounded-full bg-[#0065cf] hover:bg-[#0054b5] text-white text-sm font-bold min-h-11 px-4 inline-flex gap-2 items-center justify-center cursor-pointer">
-            <Play size={16} aria-hidden="true" />
-            {faculty.id === 'fac11' && step.action === 'start'
-              ? (fa ? 'شروع با پل' : 'Start with bridges')
-              : actions[step.action][lang]}
-          </button>
-        </div>
-      ) : loading && <p role="status">{fa ? 'در حال آماده‌سازی درس‌ها…' : 'Loading lessons…'}</p>}
+      {faculty.id !== 'fac07' && studyAction}
 
       <nav aria-label={fa ? 'دسترسی سریع دانشکده' : 'Faculty shortcuts'} className="hidden lg:grid grid-cols-3 gap-2">
         {shortcuts.map(({ icon: Icon, id, ...label }) => (
@@ -143,10 +145,13 @@ export function FacultyOverviewHeader({
 
       <details className="group border-t uni-divider pt-2 text-sm">
         <summary className="flex items-center justify-between gap-2 cursor-pointer min-h-10 list-none font-semibold text-[#395b78] dark:text-[#bdd7ec] [&::-webkit-details-marker]:hidden">
-          {fa ? 'معرفی و مسیر یادگیری' : 'About this faculty & learning path'}
+          {faculty.id === 'fac07' && step
+            ? (fa ? `معرفی دانشکده · ${number(step.completed)} از ${number(step.total)} درس` : `About · ${step.completed} of ${step.total} lessons`)
+            : (fa ? 'معرفی و مسیر یادگیری' : 'About this faculty & learning path')}
           <ChevronDown size={17} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
         </summary>
         <div className="pt-1 space-y-3">
+          {faculty.id === 'fac07' && studyAction}
           <p className="leading-7">{fa ? faculty.summaryFa : faculty.summaryEn}</p>
           {paths.map(path => path.ids.length > 0 && (
             <div key={path.label} className="flex flex-wrap items-center gap-2">

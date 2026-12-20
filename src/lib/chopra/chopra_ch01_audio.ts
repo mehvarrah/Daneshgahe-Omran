@@ -18,6 +18,7 @@ export interface ChopraAudioEpisode {
   testId: string;
   audioUrl: string;
   fallbackAudioUrl?: string;
+  localAudioUrl?: string;
   downloadName: string;
   defaultDurationSec: number;
   kickerFa: string;
@@ -930,6 +931,7 @@ export const CHOPRA_CH05_AUDIO_EPISODE: ChopraAudioEpisode = {
   testId: 'chopra-ch05-audio-player',
   audioUrl: CHOPRA_CH05_AUDIO_URL,
   fallbackAudioUrl: CHOPRA_CH05_AUDIO_FALLBACK_URL,
+  localAudioUrl: `/assets/aistudio/${CHOPRA_CH05_AUDIO_FILE}`,
   downloadName: CHOPRA_CH05_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۵ چوپرا (ویرایش چهارم)',

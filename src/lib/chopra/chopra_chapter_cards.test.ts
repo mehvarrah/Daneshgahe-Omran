@@ -129,3 +129,14 @@ test('getConciseCrossLinks deduplicates faculties and getFacultyShortLabel human
   assert.equal(getFacultyShortLabel('fac02', 'fa'), 'تحلیل سازه و FEM');
   assert.equal(getFacultyShortLabel('fac05', 'en'), 'Concrete');
 });
+
+test('chapter search accepts Persian, Arabic and Latin digits and keyboard variants', () => {
+  const search = (query: string) =>
+    filterChopraChapters(CHOPRA_CHAPTER_REGISTRY, { partFilter: 'all', audioOnly: false, query })
+      .map(ch => ch.lessonId);
+  for (const query of ['۵', '٥', '05', 'فصل 5', 'Ch. 5', 'chapter 5', 'SD-105']) {
+    assert.deepEqual(search(query), ['f7_ch05']);
+  }
+  assert.ok(search('نيومارك').includes('f7_ch05'));
+  assert.ok(search('تفاضل‌مرکزی').includes('f7_ch05'));
+});

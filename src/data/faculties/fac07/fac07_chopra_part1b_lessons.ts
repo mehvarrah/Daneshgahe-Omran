@@ -28,7 +28,7 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
     titleEn: 'Chopra Ch. 5: Numerical Evaluation of Dynamic Response (Central Difference, Newmark & Nonlinear)',
     prerequisitesFa: [
       'معادله حرکت SDOF خطی و غیرخطی از فصل ۱ ($m\\ddot{u}+c\\dot{u}+f_S(u)=p(t)$)',
-      'بسامد طبیعی $T_n$ و نسبت میرایی $\\zeta$ از فصل ۲',
+      'دورهٔ طبیعی $T_n$ و نسبت میرایی $\\zeta$ از فصل ۲',
       'آشنایی مقدماتی با تقریب مشتق به کمک تفاضل متناهی و حل تکراری معادلات (نیوتن–رافسون)',
     ],
     prerequisitesEn: [
@@ -59,13 +59,13 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       'بخش 5.2 (روش درون‌یابی خطی تحریک — ص 167–171): برای سیستم «خطی» تحت بار گسسته (مثلاً شتاب‌نگاشت رقومی که بین نقاط خطی فرض می‌شود)، حل دقیق تحلیلی در هر بازه $[t_i, t_{i+1}]$ به دو رابطه بازگشتی بسیار سریع منجر می‌شود: $u_{i+1} = A u_i + B \\dot{u}_i + C p_i + D p_{i+1}$ و $\\dot{u}_{i+1} = A^\\prime u_i + B^\\prime \\dot{u}_i + C^\\prime p_i + D^\\prime p_{i+1}$. این روش برای سیستم‌های خطی بدون هیچ خطای پایداری و بهترین روش برای تولید طیف پاسخ خطی فصل ۶ است، اما برای سیستم‌های غیرخطی کاربرد ندارد.',
       'بخش 5.3 (روش تفاضل مرکزی — ص 171–174): با جایگزینی تقریب‌های تفاضل مرکزی $\\dot{u}_i = (u_{i+1} - u_{i-1})/(2\\Delta t)$ و $\\ddot{u}_i = (u_{i+1} - 2u_i + u_{i-1})/\\Delta t^2$ در معادله تعادل زمان $t_i$، مقدار $u_{i+1}$ به‌صورت مستقیم از $\\hat{k} u_{i+1} = \\hat{p}_i$ به دست می‌آید که $\\hat{k} = m/\\Delta t^2 + c/(2\\Delta t)$. برای شروع در $i=0$، مقدار مجازی $u_{-1} = u_0 - \\Delta t\\dot{u}_0 + \\frac{\\Delta t^2}{2}\\ddot{u}_0$ محاسبه می‌شود. این روش صریح بوده و «مشروط به پایداری» است: اگر $\\Delta t / T_n \\ge 1/\\pi \\approx 0.318$ باشد، پاسخ عددی منفجر (واگرا) می‌شود!',
       'بخش 5.4 (روش نیومارک — ص 174–180): ناتان نیومارک (۱۹۵۹) خانواده دوپارامتری $(\\gamma, \\beta)$ را معرفی کرد که دو حالت ویژه آن ستون فقرات مهندسی زلزله هستند: (۱) **روش شتاب متوسط ثابت** ($\\gamma = 1/2, \\beta = 1/4$) که شتاب را در طول گام ثابت و برابر میانگین $\\frac{1}{2}(\\ddot{u}_i + \\ddot{u}_{i+1})$ فرض می‌کند و **بی‌قیدوشرط پایدار** است؛ (۲) **روش شتاب خطی** ($\\gamma = 1/2, \\beta = 1/6$) که شتاب را خطی فرض می‌کند، دقت بالاتری دارد ولی مشروط به $\\Delta t / T_n \\le 0.551$ است. در فرم افزایشی، تنها در هر گام $\\Delta u_i = \\Delta \\hat{p}_i / \\hat{k}$ حل می‌شود.',
-      'بخش 5.5 (پایداری و خطای محاسباتی — ص 180–183): حتی وقتی روشی پایدار است، بزرگ‌بودن $\\Delta t$ دو خطای عددی می‌سازد: «کشیدگی دوره تناوب» (Period Elongation — سازه عددی نرم‌تر از واقعیت نوسان می‌کند) و «افت دامنه مصنوعی» (Numerical Damping). در هر دو حالت $\\gamma = 1/2$ نیومارک، افت دامنه مصنوعی صفر است؛ برای نگه‌داشتن خطای کشیدگی دوره تناوب زیر $1.5\\%$ در شتاب متوسط و دقت خوب در شتاب‌نگاشت، معیار طلایی انتخاب گام زمانی $\\Delta t \\le T_n / 10$ (و عملاً $\\Delta t \\le \\min(T_n/10, \\Delta t_{\\text{record}})$) است.',
+      'بخش ۵٫۵ (پایداری و خطای محاسباتی، ص ۱۸۰ تا ۱۸۳) · در ارتعاش آزاد خطی بدون میرایی، هر دو روش نیومارک با $\\gamma=1/2$ در محدودهٔ پایدار میرایی عددی ندارند، اما زمان رسیدن قله‌ها را جابه‌جا می‌کنند. در روش شتاب متوسط اگر $x=\\pi\\Delta t/T_n$ باشد، نسبت دورهٔ عددی به دورهٔ واقعی $\\bar T/T_n=x/\\arctan(x)$ است. با ۱۰ گام در هر دوره خطا حدود ۳٫۲۱ درصد است. با ۲۰ گام به ۰٫۸۲ درصد می‌رسد. برای کنترل دقت، گام را نصف کنید و کمیت مورد نظر را دوباره بسنجید.',
       'بخش 5.6 و 5.7 (سیستم‌های غیرخطی: تفاضل مرکزی و نیومارک با نیوتن–رافسون — ص 183–192): در روش تفاضل مرکزی، غیرخطی شدن $f_S(u_i)$ هیچ تکرار اضافه‌ای نمی‌خواهد زیرا $f_S(u_i)$ در لحظه معلوم $t_i$ ارزیابی می‌شود (به همین دلیل در تحلیل‌های انفجار و برخورد سریع محبوب است). اما در روش ضمنی نیومارک، سختی مماسی $k_T$ در طول گام عوض می‌شود؛ پس برای جلوگیری از انباشت خطای تعادل، در هر گام زمانی باید حلقه تکرار **نیوتن–رافسون** (یا نیوتن–رافسون اصلاح‌شده با نگهداشتن $k_T$ ابتدای گام) اجرا شود تا نیروی نامتعادل $\\Delta R$ به زیر تلرانس مجاز برسد.',
     ],
     conceptualExplanationEn: [
       'Sec. 5.1–5.2 (Time-Stepping & Piecewise-Linear Interpolation, pp. 165–171): Discretizing $t_i=i\\Delta t$ separates explicit (equilibrium at $t_i$) from implicit (equilibrium at $t_{i+1}$) schemes. Exact piecewise-linear recurrence is optimal for linear seismic spectra.',
       'Sec. 5.3–5.4 (Central Difference & Newmark’s Method, pp. 171–180): Explicit Central Difference requires $\\Delta t/T_n < 1/\\pi$; Newmark’s average acceleration ($\\gamma=1/2, \\beta=1/4$) is unconditionally stable while linear acceleration ($\\beta=1/6$) is accurate up to $\\Delta t/T_n \\le 0.551$.',
-      'Sec. 5.5 (Stability & Computational Error, pp. 180–183): Even unconditionally stable integrators suffer period elongation if $\\Delta t$ is too large; enforcing $\\Delta t \\le T_n/10$ ensures engineering accuracy.',
+      'Sec. 5.5 (Stability and computational error, pp. 180–183). For undamped linear free vibration, average acceleration gives $\\bar T/T_n=x/\\arctan(x)$ with $x=\\pi\\Delta t/T_n$. The period error falls from 3.21% to 0.82% when refining from ten to twenty steps per period. Check convergence of the response quantity of interest.',
       'Sec. 5.6–5.7 (Nonlinear Central Difference & Newmark Newton–Raphson, pp. 183–192): Explicit Central Difference evaluates $f_S(u_i)$ directly without iteration, whereas implicit Newmark iterates via Newton–Raphson until residual unbalance $\\Delta R \\to 0$.',
     ],
     definitions: [
@@ -78,8 +78,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       {
         termFa: 'پایداری بی‌قیدوشرط (Unconditional Stability)',
         termEn: 'Unconditional Stability',
-        defFa: 'ویژگی روش شتاب متوسط نیومارک ($\\gamma=1/2, \\beta=1/4$) که به ازای هر $\\Delta t$ خطاهای گردکردن را منفجر نمی‌کند (هرچند دقت همچنان نیازمند $\\Delta t \\le T_n/10$ است).',
-        defEn: 'Property of Newmark average acceleration guaranteeing bounded response for any $\\Delta t$ (accuracy still requires $\\Delta t \\le T_n/10$).',
+        defFa: 'در روش شتاب متوسط نیومارک برای نوسانگر خطی، بزرگ کردن گام زمانی به‌تنهایی باعث رشد نامحدود پاسخ آزاد نمی‌شود. خطای فاز را باید جداگانه سنجید.',
+        defEn: 'Newmark average acceleration keeps the free response of a linear oscillator bounded for any step size. Phase accuracy needs a separate check.',
       },
       {
         termFa: 'کشیدگی دوره تناوب (Period Elongation)',
@@ -129,8 +129,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         quantityFa: 'گام زمانی ($\\Delta t$) و نسبت بی‌بعد ($\\Delta t / T_n$)',
         quantityEn: 'Time Step ($\\Delta t$) & Ratio ($\\Delta t/T_n$)',
         siUnit: 's · بی‌بعد',
-        noteFa: 'برای دقت مهندسی در شتاب‌نگاشت‌ها همیشه $\\Delta t \\le T_n / 10$ و هم‌زمان کوچک‌تر یا مساوی گام ثبت رکورد باشد.',
-        noteEn: 'Maintain $\\Delta t \\le \\min(T_n/10, \\Delta t_{\\text{record}})$ for engineering accuracy.',
+        noteFa: 'برای شروع، گام کوچک‌تر از بین یک‌دهم دوره و فاصلهٔ ثبت نمونه‌ها را انتخاب کنید. نتیجه را با نصف کردن گام کنترل کنید.',
+        noteEn: 'Start with $\\Delta t=\\min(T_n/10,\\Delta t_{\\text{record}})$ and check convergence by halving the step.',
       },
     ],
     workedExample: {
@@ -144,22 +144,22 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         {
           fa: 'گام ۱ — محاسبه شتاب اولیه $\\ddot{u}_0$ و ثابت‌های نیومارک ($\\gamma=0.5, \\beta=0.25, \\Delta t=0.10$):',
           en: 'Step 1 — Initial acceleration and Newmark integration constants:',
-          latex: '\\ddot{u}_0 = 0,\\qquad a_1 = \\frac{10}{0.25(0.01)} + \\frac{0.5}{0.25(0.1)}(10) = 4200\\;\\text{kN/m},\\qquad \\hat{k} = 1000 + 4200 = 5200\\;\\text{kN/m}',
+          latex: '\\ddot u_0=0,\\quad a_1=\\frac{4m}{\\Delta t^2}+\\frac{2c}{\\Delta t},\\quad a_1=4000+200,\\quad \\hat k=k+a_1,\\quad \\hat k=5200\\;\\text{kN/m}',
         },
         {
           fa: 'گام ۲ — محاسبه تغییرمکان $u_1$ (با توجه به صفر بودن شرایط اولیه، $\\hat{p}_1 = p_1 = 50\\;\\text{kN}$):',
           en: 'Step 2 — Solve for displacement $u_1$:',
-          latex: 'u_1 = \\frac{50}{5200} = 0.009615\\;\\text{m} = 9.615\\;\\text{mm}',
+          latex: 'u_1=\\frac{50}{5200}\\;\\text{m},\\quad u_1\\approx9.615\\;\\text{mm}',
         },
         {
           fa: 'گام ۳ — به‌روزرسانی سرعت $\\dot{u}_1$ و شتاب $\\ddot{u}_1$:',
           en: 'Step 3 — Update velocity $\\dot{u}_1$ and acceleration $\\ddot{u}_1$:',
-          latex: '\\dot{u}_1 = \\frac{0.5}{0.25(0.1)}(0.009615) = 0.1923\\;\\text{m/s},\\qquad \\ddot{u}_1 = \\frac{1}{0.25(0.01)}(0.009615) = 3.846\\;\\text{m/s}^2',
+          latex: '\\dot u_1=\\frac{2u_1}{\\Delta t},\\quad \\dot u_1\\approx0.1923\\;\\text{m/s},\\quad \\ddot u_1=\\frac{4u_1}{\\Delta t^2},\\quad \\ddot u_1\\approx3.846\\;\\text{m/s}^2',
         },
         {
           fa: 'گام ۴ — کنترل دقیق تعادل دینامیکی در $t_1 = 0.10\\;\\text{s}$:',
           en: 'Step 4 — Verify exact dynamic equilibrium at $t_1$:',
-          latex: 'm\\ddot{u}_1 + c\\dot{u}_1 + k u_1 = 10(3.846) + 10(0.1923) + 1000(0.009615) = 38.46 + 1.92 + 9.62 = 50.00\\;\\text{kN} = p_1\\;\\checkmark',
+          latex: 'F_I=m\\ddot u_1=4000u_1,\\quad F_D=c\\dot u_1=200u_1,\\quad F_S=ku_1=1000u_1,\\quad F_I+F_D+F_S=5200u_1,\\quad 5200u_1=50\\;\\text{kN}=p_1',
         },
       ],
       answerFa:
@@ -168,8 +168,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         'At $t_1=0.10\\;\\text{s}$: $u_1=9.615\\;\\text{mm}$, $\\dot{u}_1=0.1923\\;\\text{m/s}$, $\\ddot{u}_1=3.846\\;\\text{m/s}^2$ with exact equilibrium.',
     },
     diagramType: 'seis_design_spectrum',
-    diagramCaptionFa: 'مقایسه پایداری و کشیدگی دوره تناوب در روش‌های تفاضل مرکزی، نیومارک شتاب خطی و نیومارک شتاب متوسط.',
-    diagramCaptionEn: 'Stability bounds and period elongation comparison across Central Difference and Newmark methods.',
+    diagramCaptionFa: 'با دو برابر شدن تعداد گام‌ها، خطای دوره در این مثال تقریباً به یک‌چهارم می‌رسد. علامت مثبت نشان‌دهندهٔ بلندتر شدن دوره و علامت منفی نشان‌دهندهٔ کوتاه‌تر شدن آن است.',
+    diagramCaptionEn: 'Doubling the step count from 10 to 20 or 20 to 40 roughly quarters the period error. Positive values mean elongation and negative values mean shortening.',
     commonMistakesFa: [
       'تصور اینکه چون روش شتاب متوسط نیومارک «بی‌قیدوشرط پایدار» است، می‌توان $\\Delta t = T_n/2$ گرفت؛ پاسخ منفجر نمی‌شود اما خطای کشیدگی دوره تناوب و تغییر قله‌ها فاجعه‌بار خواهد بود!',
       'فراموش‌کردن تکرار نیوتن–رافسون در تحلیل غیرخطی نیومارک (استفاده از سختی مماسی بدون اصلاح نیروی نامتعادل) که باعث انباشت خطای تعادل و انحراف تغییرمکان پسماند می‌شود.',
@@ -181,11 +181,11 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       'Violating $\\Delta t < T_n/\\pi$ in explicit Central Difference.',
     ],
     practicalNotesFa: [
-      'در شبیه‌ساز `DynamicsSeismicLab` (تب طیف و نیومارک در پایین صفحه) همین الگوریتم نیومارک فصل ۵ به‌صورت واقعی اجرا می‌شود و می‌توانید اثر بزرگ‌کردن $\\Delta t$ را مستقیماً روی نمودار پاسخ مشاهده کنید.',
+      'در بخش درس، شتاب متوسط را انتخاب کنید و تعداد گام‌ها را از ۱۰ به ۲۰ برسانید. زمان قلهٔ سوم و خطای دوره را مقایسه کنید.',
       'در سیستم‌های چنددرجه آزادی (فصل ۱۶)، به دلیل وجود مودهای بالای بسیار صلب (دوره تناوب بسیار کوچک)، پایداری بی‌قیدوشرط نیومارک شتاب متوسط مزیت تعیین‌کننده‌ای نسبت به تفاضل مرکزی دارد.',
     ],
     practicalNotesEn: [
-      'The integrated `DynamicsSeismicLab` below runs this exact Chapter 5 Newmark solver live.',
+      'In the reading pane, select average acceleration and increase the step count from 10 to 20. Compare the third peak time and the period error.',
       'For MDOF structures with stiff high-frequency modes (Ch. 16), Newmark’s unconditional stability avoids tiny explicit time steps.',
     ],
     exercises: [
