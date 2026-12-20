@@ -935,8 +935,11 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     <div className="space-y-3 lg:space-y-5">
       <MobileLabPicker active={activeMeta} langMode={langMode} onSelect={handleSelectCalc} />
       {/* Unified Header & Tool Switcher Bar */}
-      <section className="hidden lg:block print:block uni-panel p-4 sm:p-6 space-y-4">
+      <section className={activeId === 'frame_2d' ? 'hidden lg:block print:block uni-panel p-3 space-y-2' : 'hidden lg:block print:block uni-panel p-4 sm:p-6 space-y-4'}>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {activeId === 'frame_2d' ? (
+            <h1 className="uni-h2">{fa ? 'تحلیل قاب و خرپای دوبعدی' : '2D Frame & Truss Analysis'}</h1>
+          ) : (
           <div className="space-y-1.5 min-w-0">
             <div className="uni-kicker flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="uni-kicker-code" dir="ltr">SI LABS · {CALCULATORS.length}</span>
@@ -956,6 +959,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 : `${CALCULATORS.length} validated SI engineering solvers with live schematics and step-by-step derivations`}
             </p>
           </div>
+          )}
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0 w-full lg:w-auto">
             <select
@@ -997,7 +1001,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
         </div>
 
         {/* Discipline Filter Strip */}
-        <UniversityFilterStrip
+        {(activeId !== 'frame_2d' || showCalcRail) && <UniversityFilterStrip
           activeId={labCategory}
           onChange={(id) => {
             setLabCategory(id as LabCategoryId);
@@ -1015,7 +1019,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               </span>
             ),
           }))}
-        />
+        />}
       </section>
 
       {/* Main Split: Collapsible Compact Selector Rail + Full-Breathing Stage */}

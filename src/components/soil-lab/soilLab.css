@@ -372,3 +372,28 @@ dialog.soil-lab {
   .sl-benches button { padding: 9px; }
   .sl-sections button { padding: 4px; }
 }
+
+/* Keep the experiment in view while enlarging touch controls and the lab notes. */
+@media (width <= 790px), (height <= 550px) {
+  .soil-lab :is(.sl-home,.sl-close,.sl-display button,.sl-controls button) {
+    height: 44px; min-width: 44px; font-size: 14px;
+  }
+  .soil-lab :is(.sl-close,.sl-controls button) { width: 44px; }
+  .soil-lab .sl-pin::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; }
+  .soil-lab aside :is(button,.sl-caption,.sl-progress,small,.sl-scrub span,.sl-data table,.sl-plot figcaption) {
+    font-size: 14px;
+  }
+  .soil-lab aside button { min-height: 44px; }
+  .soil-lab aside p { font-size: 1rem; line-height: 1.75; }
+  .soil-lab aside nav { position: sticky; top: 0; z-index: 2; background: var(--surface-canvas); }
+  .soil-lab aside :is(.sl-primary, .sl-meter strong) { font-size: 1rem; }
+  .soil-lab aside .sl-choice { flex-wrap: wrap; }
+  .soil-lab aside .sl-choice button { flex-basis: 30%; }
+  .sl-data { overflow-x: auto; }
+}
+@media (width < 380px) {
+  .soil-lab .sl-crest { display: none; }
+  .soil-lab .sl-home { padding-inline: 6px; }
+  .soil-lab aside { padding-inline: 10px; }
+  .soil-lab aside nav button { line-height: 1.4; }
+}

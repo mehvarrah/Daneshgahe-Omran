@@ -1,3 +1,4 @@
+import './steel-mobile.css';
 import { createPortal } from 'react-dom';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -24,6 +25,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Wrench,
   X,
@@ -246,6 +248,7 @@ export default function SteelConnections3DLab({
   const [activeCatFilter, setActiveCatFilter] = useState<ConnectionCategoryId | 'all'>('all');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('parts');
   const [animSpeed, setAnimSpeed] = useState<number>(1);
+  const [viewOptions, setViewOptions] = useState(false);
   const [isTheater, setIsTheater] = useState(false);
 
   // Container-aware responsive layout tier (ResizeObserver on rootRef)
@@ -545,10 +548,38 @@ export default function SteelConnections3DLab({
     : isWide
       ? 'flex-1 min-h-0'
       : isCompact
-        ? 'h-[clamp(460px,60dvh,540px)]'
+        ? 'h-[clamp(520px,66dvh,590px)]'
         : embedded
           ? 'h-[clamp(530px,65dvh,645px)]'
           : 'h-[clamp(490px,60dvh,590px)]';
+
+  const explodedPresets = (
+    <div className="flex items-center gap-1">
+      {(
+        [
+          [0, isCompact ? t('۰٪', '0%') : t('مونتاژ ۰٪', '0%')],
+          [50, isCompact ? t('۵۰٪', '50%') : t('نیمه‌باز ۵۰٪', '50%')],
+          [100, isCompact ? t('۱۰۰٪', '100%') : t('کامل ۱۰۰٪', '100%')],
+        ] as [number, string][]
+      ).map(([pct, label]) => {
+        const active = Math.abs(snap.explodePct - pct) < 4;
+        return (
+          <button
+            key={pct}
+            type="button"
+            onClick={() => engineRef.current?.setExplodePct(pct, true)}
+            className={`px-2 py-0.5 rounded-md border font-semibold transition whitespace-nowrap cursor-pointer ${
+              active
+                ? 'bg-[#E5F2FF] dark:bg-[#007AFF]/20 text-[#007AFF] dark:text-[#64B5FF] border-[#007AFF]/40'
+                : 'bg-[#F4F6F8] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[#46555F] dark:text-slate-300 border-[#173B59]/12 dark:border-slate-700'
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   const studio = (
     <div
@@ -558,6 +589,7 @@ export default function SteelConnections3DLab({
       onKeyDown={handleKeyDown}
       data-testid="steel-connections-3d-lab"
       data-layout-tier={layoutTier}
+      data-steel-mobile={isCompact || undefined}
       className={`flex flex-col overflow-hidden bg-white dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none ${containerShellClass}`}
     >
       {/* ==================== TOP STUDIO HEADER (LIGHT & DARK HARMONIZED 2-TIER CHROME) ==================== */}
@@ -618,10 +650,17 @@ export default function SteelConnections3DLab({
                     : `${activeConn.nameEn}`}
               </p>
             </div>
+            {isCompact && (
+              <button type="button" className="steel-options-button" aria-expanded={viewOptions}
+                onClick={() => setViewOptions(v => !v)} aria-label={t('تنظیمات نمایش و دوربین', 'Display and camera settings')}>
+                <SlidersHorizontal size={17} aria-hidden="true" />
+                <span>{t('نما', 'View')}</span>
+              </button>
+            )}
           </div>
 
           {/* End: Mobile Prev/Next + Primary 3D Mode Actions + Theater Mode */}
-          <div className={`flex items-center gap-1.5 shrink-0 ${isCompact ? 'w-full justify-between' : ''}`}>
+          <div className={`steel-shortcuts flex items-center gap-1.5 shrink-0 ${isCompact ? 'w-full justify-between' : ''}`}>
             {isCompact && (
               <div className="flex items-center bg-[#EEF3F8] dark:bg-black/30 rounded-lg p-0.5 border border-[#173B59]/12 dark:border-white/10">
                 <button
@@ -652,6 +691,7 @@ export default function SteelConnections3DLab({
                   ? 'bg-[#E11D48] text-white border-[#FB7185] shadow-xs'
                   : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
               }`}
+              aria-label={t('مسیر نیرو', 'Force flow')}
               aria-pressed={snap.showForceFlow}
               title={t('نمایش/مخفی مسیر انتقال نیرو', 'Toggle 3D Force Paths')}
             >
@@ -668,6 +708,7 @@ export default function SteelConnections3DLab({
                   ? 'bg-[#F59E0B] text-slate-950 border-[#FCD34D] shadow-xs'
                   : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
               }`}
+              aria-label={t('نمای انفجاری', 'Exploded view')}
               title={t('باز/بسته کردن نمای انفجاری (E)', 'Toggle Exploded View (E)')}
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -728,7 +769,7 @@ export default function SteelConnections3DLab({
         </div>
 
         {/* Tier 2: Horizontally Scrollable Engineering Control Ribbon (Light/Dark harmonized & 100% mobile accessible) */}
-        <div className="bg-[#F4F7FB] dark:bg-[#091420] border-t border-[#173B59]/10 dark:border-white/10 px-3 sm:px-4 py-1.5 overflow-x-auto no-scrollbar">
+        <div hidden={isCompact && !viewOptions} className="steel-view-options bg-[#F4F7FB] dark:bg-[#091420] border-t border-[#173B59]/10 dark:border-white/10 px-3 sm:px-4 py-1.5 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-2 min-w-max">
             {/* Render Mode */}
             <div className="flex items-center bg-[#E6EEF6] dark:bg-[#112233] p-0.5 rounded-lg border border-[#173B59]/10 dark:border-white/10 shrink-0">
@@ -839,6 +880,13 @@ export default function SteelConnections3DLab({
                 </button>
               ))}
             </div>
+
+            {isCompact && (
+              <div className="flex items-center gap-2 text-sm">
+                <span>{t('نمای انفجاری', 'Explode')}</span>
+                {explodedPresets}
+              </div>
+            )}
 
             {/* Reset Camera */}
             <button
@@ -1076,7 +1124,7 @@ export default function SteelConnections3DLab({
           ) : null}
 
           {/* Bottom Step-by-Step Assembly & Collapsible Zen/Cinema CAD Dock (solid surface, zero backdrop-blur!) */}
-          <div className="relative mx-2.5 mb-2.5 sm:mx-3 z-10 flex flex-col shrink-0 items-center gap-1.5 max-h-[55%] overflow-y-auto [&>*]:shrink-0">
+          <div className="steel-playback relative mx-2.5 mb-2.5 sm:mx-3 z-10 flex flex-col shrink-0 items-center gap-1.5 max-h-[55%] overflow-y-auto [&>*]:shrink-0">
             {/* Zen HUD Collapse / Expand Pill */}
             <button
               type="button"
@@ -1092,7 +1140,7 @@ export default function SteelConnections3DLab({
               ) : (
                 <>
                   <ChevronDown className="w-3 h-3" />
-                  <span>{t('مخفی کنترل‌ها', 'Zen View')}</span>
+                  <span>{t('پنهان کردن کنترل‌ها', 'Hide controls')}</span>
                 </>
               )}
             </button>
@@ -1119,7 +1167,7 @@ export default function SteelConnections3DLab({
                         onClick={() => setStepDockExpanded(false)}
                         className="text-[10px] font-semibold text-[#647783] hover:text-[#173B59] dark:text-[#94A8B6] dark:hover:text-white shrink-0 cursor-pointer"
                       >
-                        {t('مخفی شرح', 'Hide')}
+                        {t('بستن', 'Hide')}
                       </button>
                     </div>
                     <p className="text-[11px] text-[#46555F] dark:text-slate-300 leading-relaxed h-9 line-clamp-2">
@@ -1130,7 +1178,7 @@ export default function SteelConnections3DLab({
 
                 <div className="pointer-events-auto w-full max-w-2xl bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/12 rounded-xl px-2.5 sm:px-3 py-2 shadow-md flex flex-col gap-2">
                   {/* Row 1: Step Controls + Progress Dots + Explode Slider */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="steel-steps flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
@@ -1181,8 +1229,16 @@ export default function SteelConnections3DLab({
                       </select>
                     </div>
 
-                    {/* Step Progress Bar Segments */}
-                    <div className="flex items-center gap-1">
+                    {/* Offer named steps in place of tiny progress dots on phones. */}
+                    {isCompact ? (
+                      <select aria-label={t('مرحلهٔ مونتاژ', 'Assembly step')} value={snap.currentStep}
+                        onChange={event => engineRef.current?.setStep(Number(event.target.value))}
+                        className="uni-select">
+                        {activeConn.steps.map((step, index) => (
+                          <option key={index} value={index}>{index + 1}. {isEn ? step.titleEn : step.titleFa}</option>
+                        ))}
+                      </select>
+                    ) : <div className="flex items-center gap-1">
                       {activeConn.steps.map((s, idx) => (
                         <button
                           key={idx}
@@ -1200,7 +1256,7 @@ export default function SteelConnections3DLab({
                           }`}
                         />
                       ))}
-                    </div>
+                    </div>}
 
                     {/* Exploded View Slider */}
                     <div className="flex items-center gap-1.5 flex-1 justify-end min-w-[148px]">
@@ -1224,33 +1280,8 @@ export default function SteelConnections3DLab({
 
                   {/* Row 2: CAD Exploded Presets + Auto-Loop + CAD Guide Lines + Show Caption */}
                   <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#173B59]/10 dark:border-white/10 text-[11px]">
-                    <div className="flex items-center gap-1">
-                      {(
-                        [
-                          [0, isCompact ? t('۰٪', '0%') : t('مونتاژ ۰٪', '0%')],
-                          [50, isCompact ? t('۵۰٪', '50%') : t('نیمه‌باز ۵۰٪', '50%')],
-                          [100, isCompact ? t('۱۰۰٪', '100%') : t('کامل ۱۰۰٪', '100%')],
-                        ] as [number, string][]
-                      ).map(([pct, label]) => {
-                        const active = Math.abs(snap.explodePct - pct) < 4;
-                        return (
-                          <button
-                            key={pct}
-                            type="button"
-                            onClick={() => engineRef.current?.setExplodePct(pct, true)}
-                            className={`px-2 py-0.5 rounded-md border font-semibold transition whitespace-nowrap cursor-pointer ${
-                              active
-                                ? 'bg-[#E5F2FF] dark:bg-[#007AFF]/20 text-[#007AFF] dark:text-[#64B5FF] border-[#007AFF]/40'
-                                : 'bg-[#F4F6F8] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[#46555F] dark:text-slate-300 border-[#173B59]/12 dark:border-slate-700'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex items-center gap-2">
+                    {!isCompact && explodedPresets}
+                    <div className="steel-extra flex items-center gap-2">
                       {!stepDockExpanded && (
                         <button
                           type="button"
@@ -1308,7 +1339,7 @@ export default function SteelConnections3DLab({
           } bg-white dark:bg-[#0D1A27] border-[#173B59]/12 dark:border-white/10`}
         >
           {/* Inspector Tabs */}
-          <div className="flex items-center border-b border-[#173B59]/12 dark:border-white/10 bg-[#F6F8FA] dark:bg-[#101F2E] px-2 pt-2 gap-1 shrink-0">
+          <div className="steel-tabs flex items-center border-b border-[#173B59]/12 dark:border-white/10 bg-[#F6F8FA] dark:bg-[#101F2E] px-2 pt-2 gap-1 shrink-0">
             {(
               [
                 ['parts', Wrench, t('قطعات و اجزا', 'Parts')],

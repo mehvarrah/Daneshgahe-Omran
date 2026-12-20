@@ -27,7 +27,7 @@ export function MobileLabPicker({ active, langMode, onSelect }: PickerProps) {
         </button>
       </div>
       <h1 className="text-xl font-bold leading-relaxed [overflow-wrap:anywhere]">
-        {fa ? active.fa : active.en}
+        {active.id === 'frame_2d' ? (fa ? 'تحلیل قاب و خرپای دوبعدی' : '2D Frame & Truss Analysis') : (fa ? active.fa : active.en)}
       </h1>
       {langMode === 'bi' && <p lang="en" dir="ltr" className="text-sm text-[#45627c] dark:text-[#b6cee0]">{active.en}</p>}
       {open && <LabDirectory active={active} langMode={langMode} onSelect={onSelect} onClose={close} />}

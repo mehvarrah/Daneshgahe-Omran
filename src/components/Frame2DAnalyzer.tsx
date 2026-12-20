@@ -35,6 +35,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { FrameNavigation, FrameViewportTools, useCompactFrame, type FramePage } from './FrameWorkspace';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { UniversityGlassButton } from './university-glass';
@@ -242,6 +243,31 @@ interface Frame2DAnalyzerProps {
   compact?: boolean;
 }
 
+const drawTools = [
+  { id: 'add_frame', icon: 'member', fa: 'عضو قاب (خمشی)', en: 'Frame Element' },
+  { id: 'add_truss', icon: 'member', fa: 'عضو خرپا (محوری)', en: 'Truss Element' },
+  { id: 'add_node', icon: 'node', fa: 'افزودن گره', en: 'Add Node' },
+  { id: 'hinge_release', icon: 'hinge', fa: 'مفصل داخلی (M=0)', en: 'Internal Hinge' },
+] as const;
+
+const supportTools = [
+  { id: 'sup_pin', icon: 'pin', fa: 'مفصلی (Pin)', en: 'Pin' },
+  { id: 'sup_roller_y', icon: 'roller', fa: 'غلتک افقی', en: 'Roller Y' },
+  { id: 'sup_roller_x', icon: 'roller', fa: 'غلتک قائم', en: 'Roller X' },
+  { id: 'sup_fixed', icon: 'fixed', fa: 'گیردار (Fixed)', en: 'Fixed' },
+  { id: 'sup_spring', icon: 'fixed', fa: 'فنر (Spring)', en: 'Spring' },
+  { id: 'sup_free', icon: 'node', fa: 'حذف تکیه‌گاه', en: 'Free' },
+] as const;
+
+const loadQuickModes = [
+  { id: 'load_p', fa: 'متمرکز P', en: 'Point P' },
+  { id: 'load_w', fa: 'گسترده w', en: 'Dist w' },
+  { id: 'load_m0', fa: 'ممان M₀', en: 'Moment M₀' },
+  { id: 'load_fy', fa: 'گره Fy', en: 'Node Fy' },
+  { id: 'load_fx', fa: 'گره Fx', en: 'Node Fx' },
+  { id: 'load_mz', fa: 'گره Mz', en: 'Node Mz' },
+] as const;
+
 const BASE_SVG_W = 860;
 const BASE_SVG_H = 540;
 const PAD_X = 92;
@@ -359,8 +385,8 @@ const SvgBadge: React.FC<{
   leaderX,
   leaderY,
 }) => {
-  const w = Math.max(28, text.length * 6.5 + 12);
-  const h = 18;
+  const w = Math.max(28, text.length * 7.5 + 12);
+  const h = 20;
   const cx = anchor === 'middle' ? x : anchor === 'start' ? x + w / 2 - 3 : x - w / 2 + 3;
   const rx = cx - w / 2;
   const showLeader =
@@ -391,11 +417,11 @@ const SvgBadge: React.FC<{
       <rect x={rx} y={y - h / 2} width={w} height={h} rx={4} className={boxClass} strokeWidth="0.85" />
       <text
         x={cx}
-        y={y + 3.8}
+        y={y + 4.4}
         textAnchor="middle"
         direction="ltr"
         stroke="none"
-        className={`font-mono-tabular text-[11px] font-semibold [direction:ltr] [unicode-bidi:bidi-override] ${textClass}`}
+        className={`font-mono-tabular text-[13px] font-semibold [direction:ltr] [unicode-bidi:bidi-override] ${textClass}`}
       >
         {text}
       </text>
@@ -535,8 +561,8 @@ function resolveSvgBadgePositions(
   const radii = [20, 32, 46, 62, 82, 104];
 
   for (const cand of sorted) {
-    const w = Math.max(28, cand.text.length * 6.5 + 12);
-    const h = 18;
+    const w = Math.max(28, cand.text.length * 7.5 + 12);
+    const h = 20;
     const minCx = w / 2 + 10;
     const maxCx = svgW - w / 2 - 10;
     const minCy = h / 2 + 10;
@@ -643,9 +669,10 @@ function computeFitCamera(nodes: FrameNode[], svgW = BASE_SVG_W, svgH = BASE_SVG
   const spanX = Math.max(3, maxX - minX);
   const spanY = Math.max(2.6, maxY - minY);
   const availW = Math.max(240, svgW - 2 * PAD_X);
-  const availH = Math.max(220, svgH - 2 * PAD_Y);
+  // Keep the end reactions inside a short landscape canvas.
+  const availH = svgH < 280 ? svgH - 60 : Math.max(220, svgH - 2 * PAD_Y);
   const rawPx = Math.min(availW / (spanX * 1.32), availH / (spanY * 1.48));
-  const pxPerM = Math.max(12, Math.min(180, rawPx));
+  const pxPerM = Math.max(1, Math.min(180, rawPx));
   return {
     cx: (minX + maxX) / 2,
     cy: (minY + maxY) / 2,
@@ -949,7 +976,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const [loadDirBrush, setLoadDirBrush] = useState<'auto' | LoadDirection>('auto');
   const [wEndBrush, setWEndBrush] = useState<number | null>(null);
   const [wSpanRange, setWSpanRange] = useState<[number, number]>([0, 1]);
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('editor');
+  const [activeInspector, setInspectorTab] = useState<InspectorTab>('editor');
   const [selectedNodeId, setSelectedNodeId] = useState<string>(FRAME_2D_PRESETS[0].nodes[1]?.id || 'N1');
   const [selectedMemberId, setSelectedMemberId] = useState<string>(FRAME_2D_PRESETS[0].members[1]?.id || 'M1');
   const [selectedLoad, setSelectedLoad] = useState<{
@@ -988,7 +1015,31 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   } | null>(null);
   const [activeDragKind, setActiveDragKind] = useState<DragInfo['kind'] | null>(null);
   const [probeRatio, setProbeRatio] = useState<number>(0.5);
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const narrow = useCompactFrame();
+  const fa = uiLang === 'fa';
+  const [expanded, setIsExpanded] = useState(false);
+  const isExpanded = expanded && !narrow;
+  const [page, setPage] = useState<FramePage>('design');
+  const inspectorTab = narrow && page === 'edit' ? 'editor'
+    : narrow && page === 'results' && activeInspector === 'editor' ? 'member_diag' : activeInspector;
+  const [editGroup, setEditGroup] = useState<'node' | 'member' | 'loads'>('node');
+  const [layersOpen, setLayersOpen] = useState(false);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+
+  function switchPage(next: FramePage) {
+    setPage(next);
+    if (next === 'edit') {
+      setInspectorTab('editor');
+      setEditGroup(selectedMemberId && !selectedNodeId ? 'member' : 'node');
+    }
+    if (next === 'results' && inspectorTab === 'editor') setInspectorTab('member_diag');
+    requestAnimationFrame(() => {
+      const area = workspaceRef.current;
+      if (!area) return;
+      if (expanded) area.scrollTop = 0;
+      else if (area.getBoundingClientRect().top < 72) area.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
   const [showInspectorInFs, setShowInspectorInFs] = useState<boolean>(false);
   const [fsStageSize, setFsStageSize] = useState<{ w: number; h: number }>({ w: 1280, h: 720 });
   const [normalStageSize, setNormalStageSize] = useState<{ w: number; h: number }>({ w: BASE_SVG_W, h: BASE_SVG_H });
@@ -1003,7 +1054,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const suppressClickRef = useRef<boolean>(false);
   const uidCounterRef = useRef<number>(100);
   const prevExpandedRef = useRef<boolean>(false);
-  const lastNormalMobileRef = useRef<boolean | null>(null);
+  const lastViewport = useRef({ w: 0, h: 0 });
   const activePointersRef = useRef<Map<number, { clientX: number; clientY: number; pointerType: string }>>(new Map());
   const pinchRef = useRef<{ dist0: number; midX0: number; midY0: number; cam0: CameraState } | null>(null);
   const lastPointerTypeRef = useRef<string>('mouse');
@@ -1132,23 +1183,37 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   // Measure normal & fullscreen viewport stage so SVG adapts cleanly to phones (1:1 CSS parity) and 100vw x 100vh desktop
   useEffect(() => {
     if (!isExpanded) {
+      const overflow = document.body.style.overflow;
+      if (expanded) document.body.style.overflow = 'hidden';
       const measureNormal = (forceRefit: boolean) => {
         const el = viewportStageRef.current;
         const rect = el ? el.getBoundingClientRect() : null;
-        const cw = rect?.width || (typeof window !== 'undefined' ? window.innerWidth : BASE_SVG_W);
-        const isNarrow = cw > 0 && cw < 720;
-        const nextW = isNarrow ? Math.max(320, Math.round(cw)) : BASE_SVG_W;
-        const nextH = isNarrow ? Math.max(360, Math.min(430, Math.round(cw * 1.05))) : BASE_SVG_H;
+        // A hidden design pane has no usable dimensions. Keep its camera while editing.
+        if (!rect?.width) return;
+        const cw = Math.round(rect.width);
+        const nextW = Math.max(320, cw);
+        const shortLandscape = window.innerHeight <= 550 && window.innerWidth >= 700;
+        const nextH = expanded
+          ? Math.round(Math.max(218, Math.min(window.innerHeight - (shortLandscape ? 174 : 278), nextW * 1.65)))
+          : narrow ? Math.min(450, Math.max(318, cw - 14))
+          : Math.min(BASE_SVG_H, Math.max(348, window.innerHeight - 430));
         setNormalStageSize((prev) => (prev.w === nextW && prev.h === nextH ? prev : { w: nextW, h: nextH }));
-        if (forceRefit || (lastNormalMobileRef.current !== null && lastNormalMobileRef.current !== isNarrow)) {
-          setCamera(computeFitCamera(liveRef.current.model.nodes, nextW, nextH));
+        const previous = lastViewport.current;
+        const nodes = liveRef.current.model.nodes;
+        if (forceRefit || previous.w !== nextW) {
+          setCamera(computeFitCamera(nodes, nextW, nextH));
+        } else if (previous.h !== nextH) {
+          // Keep manual zoom and pan when browser chrome or the keyboard changes height.
+          const fit = computeFitCamera(nodes, previous.w, previous.h);
+          setCamera(cam => cam.pxPerM === fit.pxPerM && cam.cx === fit.cx && cam.cy === fit.cy
+            ? computeFitCamera(nodes, nextW, nextH) : cam);
         }
-        lastNormalMobileRef.current = isNarrow;
+        lastViewport.current = { w: nextW, h: nextH };
       };
 
       const exitingFs = prevExpandedRef.current;
       prevExpandedRef.current = false;
-      measureNormal(exitingFs);
+      measureNormal(exitingFs || narrow);
 
       let ro: ResizeObserver | null = null;
       if (typeof ResizeObserver !== 'undefined' && viewportStageRef.current) {
@@ -1158,6 +1223,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       const onResize = () => measureNormal(false);
       window.addEventListener('resize', onResize);
       return () => {
+        if (expanded) document.body.style.overflow = overflow;
         ro?.disconnect();
         window.removeEventListener('resize', onResize);
       };
@@ -1194,7 +1260,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       ro?.disconnect();
       window.removeEventListener('resize', onResize);
     };
-  }, [isExpanded]);
+  }, [isExpanded, expanded, narrow]);
 
   // Close CAD ribbon dropdowns on outside click / touch
   useEffect(() => {
@@ -1747,7 +1813,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       const { px, py } = clientToSvgCoords(svgEl, e.clientX, e.clientY, curW, curH);
       const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
       setCamera((prev) => {
-        const nextPx = Math.max(12, Math.min(220, prev.pxPerM * factor));
+        const nextPx = Math.max(1, Math.min(220, prev.pxPerM * factor));
         const wx = prev.cx + (px - curW / 2) / prev.pxPerM;
         const wy = prev.cy - (py - curH / 2) / prev.pxPerM;
         return {
@@ -1785,7 +1851,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         const curH = liveRef.current.svgH;
         const { px: midPx0, py: midPy0 } = clientToSvgCoords(svgEl, midX0, midY0, curW, curH);
         const { px: midPx, py: midPy } = clientToSvgCoords(svgEl, midX, midY, curW, curH);
-        const nextPx = Math.max(12, Math.min(220, cam0.pxPerM * (dist / Math.max(10, dist0))));
+        const nextPx = Math.max(1, Math.min(220, cam0.pxPerM * (dist / Math.max(10, dist0))));
         const wx0 = cam0.cx + (midPx0 - curW / 2) / cam0.pxPerM;
         const wy0 = cam0.cy - (midPy0 - curH / 2) / cam0.pxPerM;
         setCamera({
@@ -2574,6 +2640,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const targetEl = e.target as HTMLElement | null;
+      if (targetEl?.closest('dialog[open]')) return;
       const tag = targetEl?.tagName?.toLowerCase();
 
       if (e.key === 'Escape') {
@@ -2691,9 +2758,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       } else if (e.key === '0') {
         setCamera(computeFitCamera(liveRef.current.model.nodes, liveRef.current.svgW, liveRef.current.svgH));
       } else if (e.key === '+' || e.key === '=') {
-        setCamera((prev) => ({ ...prev, pxPerM: Math.max(12, Math.min(220, prev.pxPerM * 1.2)) }));
+        setCamera((prev) => ({ ...prev, pxPerM: Math.max(1, Math.min(220, prev.pxPerM * 1.2)) }));
       } else if (e.key === '-') {
-        setCamera((prev) => ({ ...prev, pxPerM: Math.max(12, Math.min(220, prev.pxPerM / 1.2)) }));
+        setCamera((prev) => ({ ...prev, pxPerM: Math.max(1, Math.min(220, prev.pxPerM / 1.2)) }));
       }
     };
 
@@ -2734,6 +2801,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     setSelectedLoad(null);
     setPendingStartNodeId(null);
     setTool(initialTool);
+    setToolGroup(initialTool === 'add_frame' ? 'draw' : 'select');
+    setLayersOpen(false);
+    if (narrow) switchPage('design');
     setOpenMenu(null);
     setCamera(computeFitCamera(cloned.nodes, svgW, svgH));
   };
@@ -2822,7 +2892,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const handleZoomBy = (factor: number) => {
     setCamera((prev) => ({
       ...prev,
-      pxPerM: Math.max(12, Math.min(220, prev.pxPerM * factor)),
+      pxPerM: Math.max(1, Math.min(220, prev.pxPerM * factor)),
     }));
   };
 
@@ -3702,7 +3772,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
     const hardRects: ObstacleRect[] = [];
     const softRects: ObstacleRect[] = [];
-    const hudRects: ObstacleRect[] = isExpanded
+    const hudRects: ObstacleRect[] = narrow ? [{ cx: 32, cy: svgH - 28, w: 60, h: 48 }] : isExpanded
       ? [
           { cx: svgW / 2, cy: 36, w: svgW, h: 72 }, // Top floating HUD bar
           { cx: svgW / 2, cy: svgH - 28, w: svgW, h: 56 }, // Bottom floating status & telemetry bars
@@ -3740,7 +3810,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         const lenF = Math.max(22, Math.min(40, Math.abs(n.fx_kN) * 0.65 + 14));
         const startX = px - dir * lenF;
         const text = `${n.fx_kN} kN`;
-        const w = Math.max(28, text.length * 6.5 + 12);
+        const w = Math.max(28, text.length * 7.5 + 12);
         candidates.push({
           id: `n-fx-${n.id}`,
           text,
@@ -3801,7 +3871,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           const xInner = n.support === 'roller_x' ? px - 22 : px - 14;
           const xOuter = xInner - 21;
           const text = `Rx ${nr.rx_kN.toFixed(1)}`;
-          const w = Math.max(28, text.length * 6.5 + 12);
+          const w = Math.max(28, text.length * 7.5 + 12);
           candidates.push({
             id: `r-rx-${n.id}`,
             text,
@@ -3815,7 +3885,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         }
         if (Math.abs(nr.rmz_kNm) > 0.05) {
           const text = `M ${nr.rmz_kNm.toFixed(1)}`;
-          const w = Math.max(28, text.length * 6.5 + 12);
+          const w = Math.max(28, text.length * 7.5 + 12);
           candidates.push({
             id: `r-rmz-${n.id}`,
             text,
@@ -4038,11 +4108,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     }
 
     return resolveSvgBadgePositions(candidates, hardRects, hudRects, softRects, segments, svgW, svgH);
-  }, [activeDiagram, bounds, maxValForOverlay, model.members, model.nodes, showLoads, showReactions, showValues, solved, DIAG_MAX_PX, svgW, svgH, isExpanded]);
+  }, [activeDiagram, bounds, maxValForOverlay, model.members, model.nodes, showLoads, showReactions, showValues, solved, DIAG_MAX_PX, svgW, svgH, isExpanded, narrow]);
 
   // Dynamic numbered axis grid based on camera scale
   const gridLines = useMemo(() => {
-    const step = camera.pxPerM >= 42 ? 1 : camera.pxPerM >= 18 ? 2 : 5;
+    const step = camera.pxPerM >= 42 ? 1 : camera.pxPerM >= 18 ? 2 : camera.pxPerM >= 8 ? 5 : camera.pxPerM >= 4 ? 10 : camera.pxPerM >= 2 ? 20 : 50;
     const minWorldX = bounds.toWorldX(0);
     const maxWorldX = bounds.toWorldX(svgW);
     const minWorldY = bounds.toWorldY(svgH);
@@ -4077,6 +4147,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   };
 
   const selectCadTool = (id: CanvasTool) => {
+    setLayersOpen(false);
     setTool(id);
     setPendingStartNodeId(null);
     setOpenMenu(null);
@@ -4099,7 +4170,24 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const isLoadMenuActive =
     tool === 'load_fy' || tool === 'load_fx' || tool === 'load_mz' || tool === 'load_w' || tool === 'load_p' || tool === 'load_m0';
 
+  const modes = isDrawGroupActive ? drawTools : isSupportMenuActive ? supportTools : isLoadMenuActive ? loadQuickModes : null;
   const toolHint = useMemo(() => {
+    if (narrow) {
+      if (tool === 'add_frame' || tool === 'add_truss') {
+        return pendingStartNodeId
+          ? (fa ? 'انتهای عضو را روی بوم بزن.' : 'Tap the end of the element.')
+          : (fa ? 'از نقطهٔ شروع تا انتهای عضو بکش یا دو سر آن را به‌ترتیب بزن.' : 'Drag between two points or tap the two ends in sequence.');
+      }
+      if (tool === 'pan') return fa ? 'برای جابه‌جایی، بوم را بکش.' : 'Drag to move the canvas.';
+      if (isLoadMenuActive) {
+        const nodeLoad = tool === 'load_fx' || tool === 'load_fy' || tool === 'load_mz';
+        const units = tool === 'load_w' ? 'kN/m' : tool === 'load_mz' || tool === 'load_m0' ? 'kN·m' : 'kN';
+        const value = (tool === 'load_fy' ? -brushVal : brushVal) + ' ' + units;
+        return fa
+          ? `برای اعمال بار \u2066${value}\u2069 روی ${nodeLoad ? 'گره' : 'عضو'} بزن. برای تغییر مقدار، «تنظیم بار» را باز کن.`
+          : `Tap a ${nodeLoad ? 'node' : 'member'} to apply ${value}. Change the value in Load setup.`;
+      }
+    }
     switch (tool) {
       case 'select':
         if (selectedLoad?.kind === 'w') {
@@ -4166,11 +4254,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           ? `ممان عضو (${brushVal} kN·m): روی عضو کلیک یا درگ کنید تا ممان روی دهانه جابجا و نصب شود.`
           : `Member Moment (${brushVal} kN·m): click/drag along a member or drop the load chip onto it.`;
     }
-  }, [tool, pendingStartNodeId, brushVal, uiLang, selectedLoad]);
+  }, [tool, pendingStartNodeId, brushVal, uiLang, selectedLoad, narrow, isLoadMenuActive]);
 
   const cadToolDockBody = (
     <div
       ref={ribbonRef}
+      data-frame-tools=""
       className={
         isExpanded
           ? 'flex flex-wrap items-center justify-center gap-1.5 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-xl px-2 py-1.5 max-w-[calc(100vw-20px)]'
@@ -4205,7 +4294,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  }`}
  >
           <Hand className="w-4 h-4 shrink-0" />
-          <span className="sm:hidden">{uiLang === 'fa' ? 'بوم' : 'Pan'}</span>
+          <span className="lg:hidden">{uiLang === 'fa' ? 'بوم' : 'Pan'}</span>
         </button>
 
         <span className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-0.5 shrink-0" />
@@ -4270,7 +4359,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  }`}
  >
           <CadSvgIcon kind="point_load" />
-          <span>{uiLang === 'fa' ? 'بار / ممان' : 'Loads'}</span>
+          <span>{fa ? (narrow ? 'بار' : 'بار / ممان') : 'Loads'}</span>
         </button>
 
         {/* Eraser */}
@@ -4290,7 +4379,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       </div>
 
       {/* Snap Step & Mobile Inspector Shortcut */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div hidden={narrow} className="flex items-center gap-1.5 shrink-0">
         <div className="flex items-center gap-1 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 px-2 py-1.5 rounded-lg text-[11px] min-h-[36px]">
           <span className="text-slate-500 dark:text-slate-400">
             {uiLang === 'fa' ? 'گرید:' : 'Grid:'}
@@ -4324,7 +4413,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const contextualActionBars = (
     <>
           {/* Tier 2 Draw Sub-Ribbon (Inline, Mobile-Friendly 1-Tap Chips) */}
-          {(isDrawGroupActive || toolGroup === 'draw') && (
+          {!narrow && (isDrawGroupActive || toolGroup === 'draw') && (
             <div
               className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs ${
                 isExpanded
@@ -4333,14 +4422,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               }`}
             >
               <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
-                {(
-                  [
-                    { id: 'add_frame' as const, icon: 'member' as const, fa: 'عضو قاب (خمشی)', en: 'Frame Element' },
-                    { id: 'add_truss' as const, icon: 'member' as const, fa: 'عضو خرپا (محوری)', en: 'Truss Element' },
-                    { id: 'add_node' as const, icon: 'node' as const, fa: 'افزودن گره', en: 'Add Node' },
-                    { id: 'hinge_release' as const, icon: 'hinge' as const, fa: 'مفصل داخلی (M=0)', en: 'Internal Hinge' },
-                  ]
-                ).map((item) => {
+                {drawTools.map((item) => {
                   const active = tool === item.id;
                   return (
                     <button
@@ -4370,7 +4452,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           )}
 
           {/* Tier 2 Support Sub-Ribbon (Inline 1-Tap Chips — No Clipped Popovers) */}
-          {(isSupportMenuActive || toolGroup === 'support') && (
+          {!narrow && (isSupportMenuActive || toolGroup === 'support') && (
             <div
               className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs ${
                 isExpanded
@@ -4379,16 +4461,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               }`}
             >
               <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
-                {(
-                  [
-                    { id: 'sup_pin' as const, icon: 'pin' as const, fa: 'مفصلی (Pin)', en: 'Pin' },
-                    { id: 'sup_roller_y' as const, icon: 'roller' as const, fa: 'غلتک افقی', en: 'Roller Y' },
-                    { id: 'sup_roller_x' as const, icon: 'roller' as const, fa: 'غلتک قائم', en: 'Roller X' },
-                    { id: 'sup_fixed' as const, icon: 'fixed' as const, fa: 'گیردار (Fixed)', en: 'Fixed' },
-                    { id: 'sup_spring' as const, icon: 'fixed' as const, fa: 'فنر (Spring)', en: 'Spring' },
-                    { id: 'sup_free' as const, icon: 'node' as const, fa: 'حذف تکیه‌گاه', en: 'Free' },
-                  ]
-                ).map((item) => {
+                {supportTools.map((item) => {
                   const active = tool === item.id;
                   return (
                     <button
@@ -4420,8 +4493,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           )}
 
           {/* Pro Load Studio Contextual Floating Bar */}
-          {isLoadMenuActive && (() => {
-            const loadToolKey = tool as 'load_p' | 'load_w' | 'load_m0' | 'load_fy' | 'load_fx' | 'load_mz';
+          {isLoadMenuActive && (!narrow || layersOpen) && (() => {
+            const loadToolKey = tool as typeof loadQuickModes[number]['id'];
             const chipIconKind: 'point_load' | 'udl' | 'moment' =
               tool === 'load_w' ? 'udl' : tool === 'load_m0' || tool === 'load_mz' ? 'moment' : 'point_load';
             const chipColorCls =
@@ -4449,15 +4522,6 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 : `Mz = ${brushVal} kN·m`;
             const isMemberTarget = tool === 'load_w' || tool === 'load_p' || tool === 'load_m0';
 
-            const loadQuickModes: { id: typeof loadToolKey; fa: string; en: string }[] = [
-              { id: 'load_p', fa: 'متمرکز P', en: 'Point P' },
-              { id: 'load_w', fa: 'گسترده w', en: 'Dist w' },
-              { id: 'load_m0', fa: 'ممان M₀', en: 'Moment M₀' },
-              { id: 'load_fy', fa: 'گره Fy', en: 'Node Fy' },
-              { id: 'load_fx', fa: 'گره Fx', en: 'Node Fx' },
-              { id: 'load_mz', fa: 'گره Mz', en: 'Node Mz' },
-            ];
-
             return (
               <div
                 className={`flex flex-col gap-2 rounded-xl px-2.5 sm:px-3 py-2 text-xs ${
@@ -4468,7 +4532,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               >
                 {/* Top row: Quick load-type tabs + Stamp onto Selected Member + Done */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 overflow-x-auto max-w-full bg-white/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-0.5">
+                  <div hidden={narrow} className="flex items-center gap-1 overflow-x-auto max-w-full bg-white/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-0.5">
                     {loadQuickModes.map((qm) => {
                       const active = tool === qm.id;
                       const activeCls =
@@ -4749,7 +4813,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
   const inspectorPanelBody = (
     <>
-      <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl">
+      {narrow && page === 'edit' && (
+        <div className="frame-groups">
+          {(['node', 'member', 'loads'] as const).map((id, i) => (
+            <button type="button" key={id} aria-pressed={editGroup === id}
+              disabled={id === 'loads' && !model.members.length} onClick={() => setEditGroup(id)}>
+              {(fa ? ['گره', 'عضو', 'بارهای کل'] : ['Node', 'Member', 'All loads'])[i]}
+            </button>
+          ))}
+        </div>
+      )}
+      <div hidden={narrow && page === 'edit'} className="frame-tabs flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl">
         {(
           [
             { id: 'editor', fa: 'ویرایش عددی', en: 'Edit' },
@@ -4760,6 +4834,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           ] as const
         ).map((t) => (
           <button
+ hidden={narrow && t.id === 'editor'}
+ aria-pressed={inspectorTab === t.id}
  key={t.id}
  type="button"
  onClick={() => setInspectorTab(t.id)}
@@ -4777,7 +4853,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       {inspectorTab === 'editor' && (
         <div className="space-y-4 text-xs">
           {/* Node Editor */}
-          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
+          <div hidden={narrow && editGroup !== 'node'} className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
                 <span>{uiLang === 'fa' ? 'گره' : 'Node'}</span>
@@ -5033,11 +5109,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           </div>
 
           {/* Member Editor */}
-          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div hidden={narrow && editGroup !== 'member'} className="frame-member bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white">
-                <span>{uiLang === 'fa' ? 'عضو' : 'Member'}</span>
+                {!narrow && <span>{uiLang === 'fa' ? 'عضو' : 'Member'}</span>}
                 <select
+                  aria-label={fa ? 'عضو' : 'Member'}
                   value={activeMember?.id || ''}
                   onChange={(e) => setSelectedMemberId(e.target.value)}
                   className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs sm:text-sm"
@@ -5045,7 +5122,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <option value="">{uiLang === 'fa' ? '— انتخاب عضو —' : '— Select Member —'}</option>
                   {model.members.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.label} ({m.kind})
+                      {narrow ? m.label : `${m.label} (${m.kind})`}
                     </option>
                   ))}
                 </select>
@@ -5558,6 +5635,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   );
                 })()}
 
+                <details open={!narrow} className="frame-properties space-y-2" key={narrow ? 'compact' : 'full'}>
+                  <summary hidden={!narrow}>{fa ? 'مشخصات مقطع و مفصل‌ها' : 'Section properties and hinges'}</summary>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">E (GPa)</span>
@@ -5644,10 +5723,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </div>
                 )}
 
-                <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
-                  <div className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                </details>
+                <details open={!narrow || !!activeMember.deltaT_C || !!activeMember.tempGrad_C}
+                  className="frame-properties pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+                  <summary className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                     {uiLang === 'fa' ? 'بارگذاری حرارتی عضو' : 'Member Thermal Load'}
-                  </div>
+                  </summary>
                   <div className="grid grid-cols-3 gap-2">
                     <label className="space-y-1">
                       <span className="text-[11px] text-slate-500">ΔT (°C)</span>
@@ -5679,14 +5760,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       />
                     </label>
                   </div>
-                </div>
+                </details>
               </div>
             )}
           </div>
 
           {/* Global Load Controls (Self-Weight, Load Scaling, Clear All) */}
           {model.members.length > 0 && (
-            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+            <div hidden={narrow && editGroup !== 'loads'} className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                   <Scale className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
@@ -6084,7 +6165,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         </div>
       )}
 
-      {inspectorTab !== 'equations' && (
+      {inspectorTab !== 'equations' && (!narrow || page === 'results') && (
         <div dir="ltr" className="pt-2 border-t border-slate-100 dark:border-slate-800 formula-scroll-box text-teal-800 dark:text-teal-300">
           <TextbookMath
             expr={`[K]_{ff}\\,\\{d_f\\} = \\{F_f\\} + \\{F_{\\text{eq},f}\\} \\;\\;\\longrightarrow\\;\\; \\sigma_{\\max} = \\dfrac{|N|}{A} + \\dfrac{|M|\\,c}{I}`}
@@ -6097,12 +6178,18 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
   return (
     <div
+      ref={workspaceRef}
+      data-frame-workspace=""
+      data-page={narrow ? page : undefined}
+      data-expanded={expanded}
       className={
         isExpanded
           ? 'fixed inset-0 z-50 bg-slate-100 dark:bg-[#070E12] overflow-hidden'
           : 'space-y-4'
       }
     >
+      {narrow && <FrameNavigation fa={fa} page={page} select={switchPage} expanded={expanded}
+        hasDraft={!!savedDraft} toggle={toggleFullscreen} />}
       {/* Hidden File Input for JSON Project Import */}
       <input
         ref={fileInputRef}
@@ -6137,7 +6224,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
       {/* Normal Mode Studio Header & Presets Bar */}
       {!isExpanded && (
-        <div className="uni-panel px-4 py-3.5 sm:px-5 sm:py-4 space-y-3">
+        <div hidden={narrow && page !== 'project'} className="frame-project uni-panel px-4 py-3.5 sm:px-5 sm:py-4 space-y-3">
           {savedDraft && (
             <div className="uni-callout flex flex-wrap items-center justify-between gap-2 text-xs text-[#173B59] dark:text-[#E6EDF3]">
               <span>
@@ -6165,24 +6252,16 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
-            <div className="min-w-0">
-              <div className="uni-kicker flex flex-wrap items-center gap-x-2">
-                <span className="uni-kicker-code" dir="ltr">FEM / DSM</span>
-                <span aria-hidden="true" className="opacity-50">·</span>
-                <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
-                  {uiLang === 'fa'
-                    ? 'ایستگاه CAD تحلیل سازه دوبعدی'
-                    : '2D Structural CAD & FEA Workstation'}
-                </span>
-              </div>
-              <h2 className="uni-h2 mt-0.5">
-                {langMode === 'en'
-                  ? '2D Frame & Truss Structural Workstation'
-                  : 'ایستگاه کاری تحلیل قاب، خرپا و تیرهای دوبعدی (FEM)'}
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
+            {narrow ? <h2 className="uni-h2">{fa ? 'پروژهٔ سازه' : 'Frame project'}</h2> : (
+              <select aria-label={fa ? 'انتخاب مدل سازه' : 'Choose a structural model'}
+                className="uni-select frame-model" value={presetId}
+                onChange={event => event.target.value === 'custom_blank' ? handleNewBlank() : handleSelectPreset(event.target.value)}>
+                {!activePresetMeta && <option value={presetId}>{fa ? model.titleFa : model.titleEn}</option>}
+                <option value="custom_blank">{fa ? 'بوم خالی (از صفر)' : 'Blank Canvas'}</option>
+                {FRAME_2D_PRESETS.map(p => <option key={p.id} value={p.id}>{fa ? p.titleFa : p.titleEn}</option>)}
+              </select>
+            )}
+            <div className="frame-files flex items-center flex-wrap gap-2">
               <UniversityGlassButton
  size="sm"
  material="tinted"
@@ -6197,7 +6276,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  size="sm"
  material="tinted"
  onClick={toggleFullscreen}
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ className="hidden! lg:inline-flex! bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
  >
                 <Maximize2 className="w-3.5 h-3.5 text-white" />
                 <span>{uiLang === 'fa' ? 'تمام‌صفحه' : 'Fullscreen'}</span>
@@ -6261,11 +6340,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
  >
                 <Keyboard className="w-3.5 h-3.5" />
+                {narrow && <span>{fa ? 'میانبرها' : 'Shortcuts'}</span>}
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {narrow && <div className="frame-presets flex items-center gap-1.5 pb-1">
             <button
  type="button"
  onClick={handleNewBlank}
@@ -6294,7 +6374,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 </button>
               );
             })}
-          </div>
+          </div>}
 
           {(activePresetMeta || model.descFa) && (
             <div className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-none">
@@ -6328,6 +6408,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       >
         {/* CAD Viewport Container */}
         <div
+          data-frame-stage=""
+          hidden={narrow && page !== 'design' && page !== 'results'}
           className={
             isExpanded
               ? 'w-full h-full'
@@ -6337,9 +6419,33 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           {/* Normal Mode Top Tool Ribbon, Layer Strip & Contextual Bars */}
           {!isExpanded && (
             <>
+              <div className="frame-ribbon">
               {cadToolDockBody}
-
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0E171C] border border-slate-200/80 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
+              {narrow && (
+                <div className="frame-display">
+                  {modes ? (
+                    <select className="uni-select" aria-label={fa ? 'نوع ابزار' : 'Tool type'} value={tool}
+                      onChange={event => selectCadTool(event.target.value as CanvasTool)}>
+                      {modes.map(mode => <option key={mode.id} value={mode.id}>{fa ? mode.fa : mode.en}</option>)}
+                    </select>
+                  ) : (
+                    <select className="uni-select" aria-label={fa ? 'نمودار روی سازه' : 'Overlay'} value={activeDiagram}
+                      onChange={event => setActiveDiagram(event.target.value as DiagramOverlay)}>
+                      <option value="none">{fa ? 'بدون نمودار' : 'No diagram'}</option>
+                      <option value="bmd">{fa ? 'لنگر خمشی M' : 'Moment M'}</option>
+                      <option value="sfd">{fa ? 'نیروی برشی V' : 'Shear V'}</option>
+                      <option value="afd">{fa ? 'نیروی محوری N' : 'Axial N'}</option>
+                      <option value="deformed">{fa ? 'تغییرشکل' : 'Deflection'}</option>
+                      <option value="stress">{fa ? 'تنش' : 'Stress'}</option>
+                    </select>
+                  )}
+                  <button type="button" aria-expanded={layersOpen} onClick={() => setLayersOpen(v => !v)}>
+                    <Layers size={17} aria-hidden="true" />
+                    {isLoadMenuActive ? (fa ? 'تنظیم بار' : 'Load setup') : (fa ? 'تنظیمات' : 'Settings')}
+                  </button>
+                </div>
+              )}
+              <div hidden={narrow && (!layersOpen || isLoadMenuActive)} className="frame-layers flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0E171C] border border-slate-200/80 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
                 <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
                   <button
  type="button"
@@ -6413,7 +6519,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       P-Δ
                     </button>
                   </div>
-                  {(
+                  {narrow && <label className="flex items-center gap-1">{fa ? 'شبکه' : 'Grid'}
+                    <select className="uni-select" value={snapStep} dir="ltr" onChange={e => setSnapStep(Number(e.target.value))}>
+                      {[0.25, 0.5, 1].map(n => <option key={n} value={n}>{n} m</option>)}
+                    </select>
+                  </label>}
+                  {!narrow && (
                     [
                       { id: 'none', fa: 'هیچ', en: 'Off' },
                       { id: 'bmd', fa: 'M', en: 'M' },
@@ -6439,12 +6550,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 </div>
               </div>
 
-              {contextualActionBars}
+              <div className="frame-context">{contextualActionBars}</div>
+              </div>
             </>
           )}
 
           {/* Full-Width / Full-Screen Interactive 2D CAD Viewport Stage */}
           <div
+            data-frame-canvas=""
             ref={viewportStageRef}
             className={
               isExpanded
@@ -8077,7 +8190,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             )}
 
             {/* Normal Mode Overlay Controls inside SVG Viewport */}
-            {!isExpanded && (
+            {!isExpanded && !narrow && (
               <>
                 <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <button
@@ -8302,7 +8415,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 </div>
 
                 {/* Top-Center Contextual Floating Bar (Draw/Support/Load Chip/Deflection Animation) */}
-                {(isDrawGroupActive || toolGroup === 'draw' || isSupportMenuActive || toolGroup === 'support' || isLoadMenuActive || activeDiagram === 'deformed') && (
+                {!narrow && (isDrawGroupActive || toolGroup === 'draw' || isSupportMenuActive || toolGroup === 'support' || isLoadMenuActive || activeDiagram === 'deformed') && (
                   <div className="absolute top-[156px] md:top-[116px] xl:top-[72px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-20px)] space-y-1.5">
                     {contextualActionBars}
                   </div>
@@ -8678,8 +8791,23 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             )}
           </div>
 
+          {narrow && page === 'design' && (
+            <>
+              <FrameViewportTools fa={fa} undo={handleUndo} redo={handleRedo} canUndo={canUndo} canRedo={canRedo}
+                zoom={handleZoomBy} fit={handleFitView} percentage={zoomPct} />
+              <p className="frame-hint">{tool === 'select' && !selectedLoad
+                ? fa ? 'برای ویرایش، روی گره یا عضو بزن. برای جابه‌جایی، آن را بکش.' : 'Tap a node or member to edit it. Drag to move it.'
+                : toolHint}</p>
+              <button type="button" className="frame-status" onClick={() => switchPage('results')}>
+                {solved.ok ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+                {solved.ok ? (fa ? 'بیشترین جابه‌جایی' : 'Max. displacement') : (fa ? 'بررسی مدل' : 'Check model')}
+                {solved.ok && <bdi dir="ltr">{solved.maxDisp_mm.toFixed(2)} mm</bdi>}
+                {fa ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
+              </button>
+            </>
+          )}
           {/* Normal Mode Selection Quick-Action Strip (Mobile Touch Alternative to Keyboard) */}
-          {!isExpanded && (
+          {!isExpanded && (!narrow || page === 'design') && (
             <>
               {/* Quick-Edit Bar when a Load is Selected */}
               {selectedLoad && (() => {
@@ -9138,6 +9266,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 );
               })()}
 
+            </>
+          )}
+          {!isExpanded && (!narrow || page === 'results') && (
+            <>
               {model.members.length === 0 ? (
                 <div className="bg-teal-50/80 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 rounded-xl p-3 flex items-center gap-2 text-xs text-teal-800 dark:text-teal-200">
                   <FilePlus2 className="w-4 h-4 shrink-0 text-teal-700 dark:text-teal-400" />
@@ -9270,7 +9402,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         {!isExpanded && (
           <div
             ref={inspectorSectionRef}
-            className="uni-panel p-4 sm:p-5 space-y-4"
+            hidden={narrow && page !== 'edit' && page !== 'results'}
+            className="frame-inspector uni-panel p-4 sm:p-5 space-y-4"
           >
             {inspectorPanelBody}
           </div>

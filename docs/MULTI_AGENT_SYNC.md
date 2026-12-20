@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-20 — Codex, Lanes A/B — University UI/UX phase 9 (Frame 2D and mobile 3D labs)
+- Updated `EngineeringCalculatorsView.tsx`, `MobileLabPicker.tsx` and `Frame2DAnalyzer.tsx`. New `FrameWorkspace.tsx` and `frame-workspace.css` organize compact layouts into Model, Edit, Results and Project. The canvas stays mounted while switching panels. Added responsive fitting, larger value labels, mobile fullscreen and touch controls. Desktop gets a compact model selector and a height-aware canvas. At 390 × 832 the canvas starts at y=371 instead of 663 and both supports are visible at 100%.
+- Enlarged touch targets and made experiment tabs sticky in `soil-lab/soilLab.css`. Updated `SteelConnections3DLab.tsx` and `steel-mobile.css` with a named assembly step selector, a collapsible camera and rendering panel and larger playback controls. No solver, 3D engine, route or storage changes. Platform audit queue unchanged.
+- Chromium checks at 320–1320 px covered fa/bi/en, dark mode, all eight frame presets, touch drawing from a blank model, numeric edits, undo/redo, overlays, P-Δ, rotation and fullscreen. Verified the sieve workflow and steel step selection. Lint, 411 unit tests, 990 calculator assertions, 841 SSR checks and production build passed. Existing Chopra image URL and large chunk warnings remain.
+
 ### 2026-12-20 — Codex, Lane B — University UI/UX phase 8 (mobile computational labs)
 - Added `MobileLabPicker.tsx` for all 28 calculators. Search in `calc_input_utils.ts` now uses the university's shared Persian/English normalization. The picker restores focus, closes across the desktop breakpoint and preserves inputs when reselecting the same tool.
 - In `EngineeringCalculatorsView.tsx`, 26 standard labs share mobile inputs, results, schematic and derivation sections. Reused `MobileStudyNav.tsx` and `LessonEquation.tsx`. Added live result previews, validation feedback, wrapping mode labels, diagram zoom and scoped styles in `LabControls.tsx` and `mobile-labs.css`. Desktop and print retain all sections. No changes to solver math, routes, storage, 3D labs, Frame 2D or Chopra studio internals.

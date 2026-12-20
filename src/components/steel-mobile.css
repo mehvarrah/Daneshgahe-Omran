@@ -1,0 +1,40 @@
+[data-steel-mobile] :is(button,select) {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.875rem;
+}
+[data-steel-mobile] select { font-size: 1rem; }
+[data-steel-mobile] header > div:first-child { padding: 8px; }
+[data-steel-mobile] header h2 { white-space: normal; font-size: 0.95rem; line-height: 1.55; }
+[data-steel-mobile] header h2 + span { display: none; }
+[data-steel-mobile] header p { display: none; }
+.steel-options-button {
+  display: flex; align-items: center; gap: 5px;
+  padding-inline: 9px; border-radius: 12px;
+  background: #007aff16; font-weight: 650; cursor: pointer;
+}
+.steel-options-button[aria-expanded=true] { color: white; background: #0062cb; }
+[data-steel-mobile] .steel-shortcuts { flex-wrap: wrap; gap: 4px; }
+[data-steel-mobile] .steel-shortcuts > button { justify-content: center; padding-inline: 6px; }
+[data-steel-mobile] .steel-view-options { max-height: min(36dvh, 300px); overflow: auto; overscroll-behavior: contain; padding: 6px; }
+[data-steel-mobile] .steel-view-options > div {
+  min-width: 0; flex-wrap: wrap; gap: 6px;
+}
+[data-steel-mobile] .steel-view-options > div > * { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; }
+[data-steel-mobile] .steel-view-options button { flex: 1 1 auto; justify-content: center; padding-inline: 5px; }
+[data-steel-mobile] .steel-playback { max-height: 57%; overscroll-behavior: contain; gap: 4px; margin: 0 6px 6px; }
+[data-steel-mobile] .steel-playback > div { padding: 6px; gap: 4px; }
+[data-steel-mobile] .steel-steps { gap: 4px; }
+[data-steel-mobile] .steel-steps > div:first-child { width: 100%; justify-content: space-between; gap: 3px; }
+[data-steel-mobile] .steel-steps > div:first-child > * { padding-inline: 5px; justify-content: center; }
+[data-steel-mobile] .steel-steps input[type=range] { height: 32px; }
+[data-steel-mobile] .steel-steps span, [data-steel-mobile] .steel-playback label,
+[data-steel-mobile] .steel-playback h4 { font-size: 0.875rem; }
+[data-steel-mobile] .steel-playback p { display: block; height: auto; font-size: 0.9375rem; }
+[data-steel-mobile] .steel-playback label { min-height: 44px; }
+[data-steel-mobile] .steel-playback label input { width: 18px; height: 18px; }
+[data-steel-mobile] .steel-playback .steel-extra { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+[data-steel-mobile] .steel-playback .steel-extra button { padding-inline: 5px; }
+[data-steel-mobile] .steel-tabs { padding-inline: 3px; }
+[data-steel-mobile] .steel-tabs button { white-space: normal; padding-inline: 3px; line-height: 1.5; }
+[data-steel-mobile] .steel-tabs button:not([aria-label]) svg { display: none; }
