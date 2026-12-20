@@ -935,7 +935,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     <div className="space-y-3 lg:space-y-5">
       <MobileLabPicker active={activeMeta} langMode={langMode} onSelect={handleSelectCalc} />
       {/* Unified Header & Tool Switcher Bar */}
-      <section className={activeId === 'frame_2d' ? 'hidden lg:block print:block uni-panel p-3 space-y-2' : 'hidden lg:block print:block uni-panel p-4 sm:p-6 space-y-4'}>
+      <section className={activeId === 'frame_2d' ? 'hidden lg:block print:block px-1 space-y-2' : 'hidden lg:block print:block uni-panel p-4 sm:p-6 space-y-4'}>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {activeId === 'frame_2d' ? (
             <h1 className="uni-h2">{fa ? 'تحلیل قاب و خرپای دوبعدی' : '2D Frame & Truss Analysis'}</h1>
@@ -962,7 +962,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           )}
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0 w-full lg:w-auto">
-            <select
+            {activeId !== 'frame_2d' && <select
               value={activeId}
               onChange={(e) => handleSelectCalc(e.target.value as CalculatorId)}
               aria-label={uiLang === 'fa' ? 'انتخاب ماشین‌حساب' : 'Select Calculator'}
@@ -977,7 +977,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </select>}
 
             <UniversityGlassButton
               size="md"

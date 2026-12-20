@@ -14,6 +14,19 @@ export function MobileLabPicker({ active, langMode, onSelect }: PickerProps) {
   const fa = langMode !== 'en';
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
+  if (active.id === 'frame_2d') {
+    return (
+      <header className="lg:hidden print:hidden flex items-center justify-between gap-2 text-[#102b42] dark:text-[#eff7ff]">
+        <h1 className="text-lg font-bold">{fa ? 'تحلیل قاب و خرپای دوبعدی' : '2D Frame & Truss Analysis'}</h1>
+        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
+          aria-label={fa ? 'تغییر ابزار' : 'Switch tool'}
+          className="lg-btn-clear rounded-2xl min-h-11 min-w-11 inline-flex justify-center items-center">
+          <LayoutGrid size={18} aria-hidden="true" />
+        </button>
+        {open && <LabDirectory active={active} langMode={langMode} onSelect={onSelect} onClose={close} />}
+      </header>
+    );
+  }
   return (
     <header className="lg:hidden print:hidden space-y-2 px-1 text-[#102b42] dark:text-[#eff7ff]">
       <div className="flex items-center justify-between gap-2">
@@ -27,7 +40,7 @@ export function MobileLabPicker({ active, langMode, onSelect }: PickerProps) {
         </button>
       </div>
       <h1 className="text-xl font-bold leading-relaxed [overflow-wrap:anywhere]">
-        {active.id === 'frame_2d' ? (fa ? 'تحلیل قاب و خرپای دوبعدی' : '2D Frame & Truss Analysis') : (fa ? active.fa : active.en)}
+        {fa ? active.fa : active.en}
       </h1>
       {langMode === 'bi' && <p lang="en" dir="ltr" className="text-sm text-[#45627c] dark:text-[#b6cee0]">{active.en}</p>}
       {open && <LabDirectory active={active} langMode={langMode} onSelect={onSelect} onClose={close} />}

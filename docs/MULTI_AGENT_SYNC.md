@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-20 — Codex, Lane B — Frame 2D component split and workspace cleanup
+- Reduced `Frame2DAnalyzer.tsx` from 9,463 to 62 lines. Moved canvas layers, tools, editors, interactions, model history, results and tests into `src/components/frame2d/`. Updated `FrameWorkspace.tsx`, `frame-workspace.css`, `EngineeringCalculatorsView.tsx` and `MobileLabPicker.tsx` to share navigation across mobile, desktop and fullscreen. Diagrams, editing, analysis steps and results open on demand.
+- Fixed reset for imported and generated models, grouped drag and number edits for undo, supported Persian and Arabic digits, and corrected keyboard focus, touch navigation, camera fit and save messages. No solver, storage format or route changes. Platform audit queue unchanged.
+- Lint, 416 unit tests including five new regressions, 990 calculator assertions, 841 SSR checks and production build passed. Chromium checks at 320–1340 px covered touch drawing, fullscreen, rotation, P-Δ, import/reset, export and draft recovery. A simply supported beam with a centered 20 kN load gave 10 kN at each support. Existing image URL and bundle size warnings remain.
+
 ### 2026-12-20 — Codex, Lanes A/B — University UI/UX phase 9 (Frame 2D and mobile 3D labs)
 - Updated `EngineeringCalculatorsView.tsx`, `MobileLabPicker.tsx` and `Frame2DAnalyzer.tsx`. New `FrameWorkspace.tsx` and `frame-workspace.css` organize compact layouts into Model, Edit, Results and Project. The canvas stays mounted while switching panels. Added responsive fitting, larger value labels, mobile fullscreen and touch controls. Desktop gets a compact model selector and a height-aware canvas. At 390 × 832 the canvas starts at y=371 instead of 663 and both supports are visible at 100%.
 - Enlarged touch targets and made experiment tabs sticky in `soil-lab/soilLab.css`. Updated `SteelConnections3DLab.tsx` and `steel-mobile.css` with a named assembly step selector, a collapsible camera and rendering panel and larger playback controls. No solver, 3D engine, route or storage changes. Platform audit queue unchanged.

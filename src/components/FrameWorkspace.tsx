@@ -1,4 +1,4 @@
-import React, { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Maximize2, Minimize2, Redo2, Scan, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import './frame-workspace.css';
 
@@ -56,7 +56,7 @@ interface ViewportProps {
 export function FrameViewportTools({ fa, undo, redo, canUndo, canRedo, zoom, fit, percentage }: ViewportProps) {
   const tools = [
     { label: fa ? 'واگرد' : 'Undo', icon: Undo2, run: undo, disabled: !canUndo },
-    { label: fa ? 'ازنو' : 'Redo', icon: Redo2, run: redo, disabled: !canRedo },
+    { label: fa ? 'انجام دوباره' : 'Redo', icon: Redo2, run: redo, disabled: !canRedo },
     { label: fa ? 'نمایش کل سازه' : 'Fit structure', icon: Scan, run: fit },
     { label: fa ? 'کوچک‌نمایی' : 'Zoom out', icon: ZoomOut, run: () => zoom(1 / 1.2) },
     { label: fa ? 'بزرگ‌نمایی' : 'Zoom in', icon: ZoomIn, run: () => zoom(1.2) },
