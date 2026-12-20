@@ -28,6 +28,9 @@ export function createProjectActions(state: FrameState & Analysis) {
     flushDraft,
     model,
     presetId,
+    reference,
+    setReference,
+    commitModel,
     savedDraft,
     setActiveDragKind,
     setCamera,
@@ -53,6 +56,8 @@ export function createProjectActions(state: FrameState & Analysis) {
   } = state;
   const resetToModel = (target: FrameModel, nextPresetId: string, initialTool: CanvasTool = 'select') => {
     const cloned = cloneModel(target);
+    setReference(null);
+    state.setInspectorTab('member_diag');
     setActiveDiagram('none');
     setShowReactions(false);
     setShowLoads(true);
@@ -96,6 +101,22 @@ export function createProjectActions(state: FrameState & Analysis) {
 
   const handleReset = () =>
     resetToModel(baseline.current, presetId, baseline.current.nodes.length ? 'select' : 'add_frame');
+
+  const restoreReference = () => {
+    if (!reference || reference.model === model) return;
+    // Keep this a single undoable edit, separate from a project reset.
+    commitModel(() => reference.model);
+    setSelectedLoad(null);
+    setSelectedNodeId('');
+    setSelectedMemberId('');
+    setCamera(computeFitCamera(reference.model.nodes, svgW, svgH));
+    showToast(
+      uiLang === 'fa'
+        ? 'مدل مبنا برگشت. با «واگرد» می‌توانی به تغییرات برگردی.'
+        : 'Reference restored. Undo to return to your edits.',
+      'info'
+    );
+  };
   const handleGeneratedModel = (genModel: FrameModel) => {
     hasUserEditedRef.current = true;
     setSavedDraft(null);
@@ -216,6 +237,7 @@ export function createProjectActions(state: FrameState & Analysis) {
     handleSelectPreset,
     handleNewBlank,
     handleReset,
+    restoreReference,
     handleGeneratedModel,
     handleRestoreDraft,
     handleDiscardDraft,

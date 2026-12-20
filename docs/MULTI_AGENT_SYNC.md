@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-20 — Codex, Lane B — Frame 2D result comparison and troubleshooting
+- Updated `Frame2DAnalyzer.tsx`, `frame-workspace.css` and `frame2d/`. Students can pin a reference in Results, adjust loads (including ×2), sections, supports or analysis mode, and compare displacement and |M|, |V|, |N| peaks. Changes are signed, with percentages omitted for zero references. Restoring is one undoable edit. References stay in memory and clear when resetting, switching or closing a project.
+- Added guidance for isolated nodes, disconnected parts, insufficient restraints, parallel reactions and free rotation. The checks run after a failed solve and do not certify internal stability. In fullscreen the first point of a new member no longer resizes the grid. `frame2d_checks.ts` and `frame2d_report.ts` distinguish first-order residual checks from P-Δ convergence and show both force residuals and moment with units. No changes to solver math, routes or storage format. Platform audit queue unchanged.
+- Lint, 424 unit tests including eight new regressions, 990 calculator assertions, 841 SSR checks and production build passed. Existing image URL and large chunk warnings remain. Chromium at 320, 390 and 1360 px covered bilingual comparisons, dark mode, restore/undo, P-Δ and model switching. Fullscreen touch tests built a 3 m beam from scratch, followed the support hints and checked a centered 20 kN load (15 kN·m peak moment, 10 kN shear, 1.45 mm displacement).
+
 ### 2026-12-20 — Codex, Lane B — Frame 2D component split and workspace cleanup
 - Reduced `Frame2DAnalyzer.tsx` from 9,463 to 62 lines. Moved canvas layers, tools, editors, interactions, model history, results and tests into `src/components/frame2d/`. Updated `FrameWorkspace.tsx`, `frame-workspace.css`, `EngineeringCalculatorsView.tsx` and `MobileLabPicker.tsx` to share navigation across mobile, desktop and fullscreen. Diagrams, editing, analysis steps and results open on demand.
 - Fixed reset for imported and generated models, grouped drag and number edits for undo, supported Persian and Arabic digits, and corrected keyboard focus, touch navigation, camera fit and save messages. No solver, storage format or route changes. Platform audit queue unchanged.

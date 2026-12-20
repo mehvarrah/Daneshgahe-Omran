@@ -1,4 +1,5 @@
 import type { FrameModel, FrameSolveResult } from './frame2d_engine';
+import { frameCheckLabel } from './frame2d_checks';
 
 export type ReportLang = 'fa' | 'en';
 
@@ -40,7 +41,7 @@ export function generateFrame2DReportMarkdown(
     '',
     `- **${isFa ? 'شناسه مدل' : 'Model ID'}**: \`${model.id}\``,
     `- **${isFa ? 'روش تحلیل' : 'Analysis Mode'}**: ${modeLabel}`,
-    `- **${isFa ? 'وضعیت حل' : 'Solver Status'}**: ${solved.ok ? (isFa ? 'موفق (تعادل برقرار)' : 'SOLVED (Equilibrium Satisfied)') : isFa ? `خطا: ${solved.errorFa}` : `FAILED: ${solved.errorEn}`}`,
+    `- **${isFa ? 'وضعیت حل' : 'Solver Status'}**: ${solved.ok ? frameCheckLabel(solved, isFa) : isFa ? `خطا: ${solved.errorFa}` : `FAILED: ${solved.errorEn}`}`,
     `- **${isFa ? 'تعداد گره‌ها / اعضا' : 'Nodes / Members'}**: ${model.nodes.length} / ${model.members.length}`,
     `- **${isFa ? 'درجات آزادی (آزاد/کل) و واکنش‌ها' : 'DOF (Free/Total) & Reactions'}**: ${solved.freeDofCount}/${solved.dofCount} | r = ${solved.reactionCount} | Ds = ${solved.indeterminacyDeg}`,
     `- **${isFa ? 'قرارداد علامت و دامنه کاربرد' : 'Sign Convention & Scope'}**: ${isFa ? scope.signConventionFa : scope.signConventionEn}`,
@@ -214,8 +215,9 @@ export function generateFrame2DReportHtml(
         : '1st-Order Linear Elastic'
     }</div>
     <div><b>${isFa ? 'گره‌ها / اعضا:' : 'Nodes / Members:'}</b> ${model.nodes.length} / ${model.members.length}</div>
-    <div><b>${isFa ? 'درجات آزادی و نامعینی:' : 'DOF & Indeterminacy:'}</b> ${solved.freeDofCount}/${solved.dofCount} · Ds = ${solved.indeterminacyDeg}°</div>
-    <div><b>${isFa ? 'مانده تعادل کل:' : 'Equilibrium Residuals:'}</b> <span dir="ltr">ΣFx=${solved.sumFxResidual_kN.toExponential(1)}, ΣFy=${solved.sumFyResidual_kN.toExponential(1)}, ΣMz=${solved.sumMzResidual_kNm.toExponential(1)}</span></div>
+    ${solved.ok ? `<div>${frameCheckLabel(solved, isFa)}</div>
+    <div><b>${isFa ? 'درجات آزادی و نامعینی:' : 'DOF & Indeterminacy:'}</b> ${solved.freeDofCount}/${solved.dofCount} · Ds = ${solved.indeterminacyDeg}</div>
+    <div><b>${isFa ? 'مانده تعادل کل:' : 'Equilibrium Residuals:'}</b> <span dir="ltr">ΣFx=${solved.sumFxResidual_kN.toExponential(2)} kN, ΣFy=${solved.sumFyResidual_kN.toExponential(2)} kN, ΣMz=${solved.sumMzResidual_kNm.toExponential(2)} kN·m</span></div>` : ''}
   </div>
 
   <div class="scope">

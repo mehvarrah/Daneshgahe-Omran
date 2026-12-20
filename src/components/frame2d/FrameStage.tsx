@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronLeft, ChevronRight, AlertTriangle, PencilLine } from 'lucide-react';
 import type { CanvasTool } from './types';
+import { hasUsableResults } from './results/comparison';
 import { TextbookMath } from '../TextbookMath';
 import { useFrame } from './FrameContext';
 import { FrameCanvas } from './canvas/FrameCanvas';
@@ -78,8 +79,8 @@ function AnalysisGuide({ fa }: { fa: boolean }) {
       <TextbookMath expr={String.raw`\mathbf{K}_{ff}\,\mathbf{u}_{f}=\mathbf{F}_{f}^{\mathrm{eq}}`} size="sm" />
       <p>
         {fa
-          ? 'در تحلیل خطی، جابه‌جایی‌های آزاد گره‌ها (u) از سختی سازه (K) و بارهای معادل گره‌ای (F) به دست می‌آیند. برای مقایسه، بار یک گره را دو برابر کن و تغییر جابه‌جایی را در «نتایج» ببین.'
-          : 'In linear analysis, the stiffness matrix K and equivalent nodal loads F determine the free nodal displacements u. Try doubling a nodal load and compare the displacements in Results.'}
+          ? 'در تحلیل خطی، جابه‌جایی‌های آزاد گره‌ها (u) از سختی سازه (K) و بارهای معادل گره‌ای (F) به دست می‌آیند. در «نتایج» مدل را برای مقایسه ثبت کن. از «ویرایش» و «بارهای کل»، ضریب ۲ را بزن و دوباره به «نتایج» برگرد.'
+          : 'In linear analysis, the stiffness matrix K and equivalent nodal loads F determine free nodal displacements u. Set a reference in Results. Choose Edit, All loads and ×2, then return to Results to compare.'}
       </p>
     </details>
   );
@@ -105,6 +106,12 @@ export function FrameStage({ hidden }: { hidden: boolean }) {
     activeMember,
     activeNode,
   } = useFrame();
+  const showPeak = hasUsableResults(solved);
+  // A new status row between the first and second points would resize the
+  // fullscreen SVG and move the grid under the pointer. The canvas already
+  // prompts for the second point in its floating hint.
+  const drawing = tool === 'add_frame' || tool === 'add_truss';
+  const showStatus = model.members.length > 0 || (model.nodes.length > 0 && !drawing);
   return (
     <section hidden={hidden} data-frame-stage="" className="uni-panel">
       <div className="frame-ribbon">
@@ -123,16 +130,16 @@ export function FrameStage({ hidden }: { hidden: boolean }) {
           fit={handleFitView}
           percentage={zoomPct}
         />
-        {page === 'design' && model.members.length > 0 && (
+        {page === 'design' && showStatus && (
           <button type="button" className="frame-status" onClick={() => switchPage('results')}>
-            {!solved.ok && <AlertTriangle size={17} />}
-            {solved.ok ? (fa ? 'بیشترین جابه‌جایی' : 'Max displacement') : fa ? 'بررسی مدل' : 'Check model'}
-            {solved.ok && <bdi dir="ltr">{solved.maxDisp_mm.toFixed(2)} mm</bdi>}
+            {!showPeak && <AlertTriangle size={17} />}
+            {showPeak ? (fa ? 'بیشترین جابه‌جایی' : 'Max displacement') : fa ? 'بررسی مدل' : 'Check model'}
+            {showPeak && <bdi dir="ltr">{solved.maxDisp_mm.toFixed(2)} mm</bdi>}
             {fa ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
           </button>
         )}
         {tool !== 'select' ? (
-          <p className="frame-hint">{toolHint(tool, fa, !!pendingStartNodeId)}</p>
+          <p className="frame-hint">{toolHint(tool, fa, !expanded && !!pendingStartNodeId)}</p>
         ) : (
           page === 'design' && !expanded && !activeNode && !activeMember && <AnalysisGuide fa={fa} />
         )}

@@ -13,6 +13,7 @@ import { type FramePage, useCompactFrame } from '../FrameWorkspace';
 import type { CameraState, CanvasTool, DiagramOverlay, DragInfo, InspectorTab } from './types';
 import { BASE_SVG_H, BASE_SVG_W, computeFitCamera } from './canvas/geometry';
 import { cloneModel } from './model/model';
+import type { FrameReference } from './results/comparison';
 
 export function useFrameState(langMode: LangMode) {
   const uiLang = langMode === 'en' ? ('en' as const) : ('fa' as const);
@@ -29,6 +30,7 @@ export function useFrameState(langMode: LangMode) {
     () => loadFrame2DDraft()
   );
   const baseline = useRef(FRAME_2D_PRESETS[0]);
+  const [reference, setReference] = useState<FrameReference | null>(null);
   const historyRef = useRef(historyState);
   const storeHistory = (next: typeof historyState) => {
     historyRef.current = next;
@@ -109,7 +111,7 @@ export function useFrameState(langMode: LangMode) {
   const [layersOpen, setLayersOpen] = useState(false);
   const workspaceRef = useRef<HTMLDivElement>(null);
 
-  function switchPage(next: FramePage) {
+  function switchPage(next: FramePage, editor?: 'loads') {
     setPage(next);
     setLayersOpen(false);
     if (next !== 'design') {
@@ -117,7 +119,9 @@ export function useFrameState(langMode: LangMode) {
       setPendingStartNodeId(null);
       setHoverInfo(null);
     }
-    if (next === 'edit' && page !== 'edit') {
+    if (next === 'edit' && editor === 'loads') {
+      setEditGroup('loads');
+    } else if (next === 'edit' && page !== 'edit') {
       const member = selectedMemberId && !selectedNodeId;
       setEditGroup(member ? 'member' : 'node');
       if (!member && !selectedNodeId) setSelectedNodeId(model.nodes[0]?.id || '');
@@ -267,6 +271,8 @@ export function useFrameState(langMode: LangMode) {
     savedDraft,
     setSavedDraft,
     baseline,
+    reference,
+    setReference,
     storeHistory,
     hasUserEditedRef,
     fileInputRef,

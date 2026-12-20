@@ -7,6 +7,17 @@ import { FrameEquations } from './FrameEquations';
 export function ResultsPanel() {
   const { inspectorTab, setInspectorTab, solved, uiLang } = useFrame();
 
+  if (!solved.ok)
+    return (
+      <>
+        <ResultsSummary />
+        <details className="frame-properties">
+          <summary>{uiLang === 'fa' ? 'فرمول‌های تحلیل' : 'Analysis formulas'}</summary>
+          <FrameEquations />
+        </details>
+      </>
+    );
+
   return (
     <>
       <ResultsSummary />
@@ -20,7 +31,6 @@ export function ResultsPanel() {
           ] as const
         ).map((t) => (
           <button
-            disabled={!solved.ok && (t.id === 'nodes_table' || t.id === 'members_table')}
             aria-pressed={inspectorTab === t.id}
             key={t.id}
             type="button"
@@ -37,7 +47,7 @@ export function ResultsPanel() {
       </div>
       <FramePlots />
       <ResultTables />
-      <FrameEquations />
+      {inspectorTab === 'equations' && <FrameEquations />}
     </>
   );
 }

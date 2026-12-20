@@ -50,7 +50,7 @@ export function Frame2DAnalyzer({ langMode, compact = false }: Frame2DAnalyzerPr
           {/* Keep one SVG mounted for gestures, camera state and SVG export on every page. */}
           <FrameStage hidden={page === 'project' || (singleColumn && panelOpen)} />
           {panelOpen && (
-            <section className="frame-inspector uni-panel space-y-3">
+            <section key={page} className="frame-inspector uni-panel space-y-3">
               {page === 'edit' ? <EditPanel /> : <ResultsPanel />}
             </section>
           )}

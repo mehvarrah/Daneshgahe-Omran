@@ -17,14 +17,6 @@ export function FramePlots() {
 
   return (
     <>
-      {' '}
-      {inspectorTab === 'member_diag' && !probeMemberResult && (
-        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
-          {uiLang === 'fa'
-            ? 'ابتدا حداقل یک عضو ترسیم و تکیه‌گاه‌ها را نصب کنید تا نمودارهای داخلی عضو نمایش داده شوند.'
-            : 'Draw and constrain at least one member to inspect its section M/V/N plots.'}
-        </div>
-      )}
       {inspectorTab === 'member_diag' && probeMemberResult && (
         <div className="space-y-3 text-xs">
           <div className="flex items-center justify-between gap-2">
@@ -79,7 +71,9 @@ export function FramePlots() {
                 </div>
                 <div>
                   <div className="text-[10px] text-slate-500">V(s)</div>
-                  <div className="font-bold text-sky-600 dark:text-sky-400">{probeStation.V_kN.toFixed(2)} kN</div>
+                  <div className="font-bold text-sky-600 dark:text-sky-400">
+                    {probeStation.V_kN.toFixed(2)} kN
+                  </div>
                 </div>
                 <div>
                   <div className="text-[10px] text-slate-500">M(s)</div>
@@ -125,7 +119,8 @@ export function FramePlots() {
                 .map((st) => `${mapX(st.s).toFixed(1)},${(mZero + (st.M_kNm / maxM) * 26).toFixed(1)}`)
                 .join(' ');
               const pxProbe = mapX(probeStation?.s ?? 0);
-              const midN = probeMemberResult.stations[Math.floor(probeMemberResult.stations.length / 2)]?.N_kN ?? 0;
+              const midN =
+                probeMemberResult.stations[Math.floor(probeMemberResult.stations.length / 2)]?.N_kN ?? 0;
               return (
                 <svg
                   viewBox="0 0 340 206"
@@ -213,9 +208,15 @@ export function FramePlots() {
                   >
                     M
                   </text>
-                  <text x="178" y="200" textAnchor="middle" className="fill-slate-500 font-mono-tabular text-[9px]">
+                  <text
+                    x="178"
+                    y="200"
+                    textAnchor="middle"
+                    className="fill-slate-500 font-mono-tabular text-[9px]"
+                  >
                     L={L.toFixed(2)}m · |N|={probeMemberResult.maxAbsN_kN.toFixed(1)} · |V|=
-                    {probeMemberResult.maxAbsV_kN.toFixed(1)} · |M|={probeMemberResult.maxAbsM_kNm.toFixed(1)} · δ=
+                    {probeMemberResult.maxAbsV_kN.toFixed(1)} · |M|={probeMemberResult.maxAbsM_kNm.toFixed(1)}{' '}
+                    · δ=
                     {probeMemberResult.maxLocalDefl_mm.toFixed(2)}mm
                   </text>
                 </svg>

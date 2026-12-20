@@ -42,7 +42,7 @@ export function GlobalLoadsEditor() {
                   ? '+ وزن خود سازه (γ·A)'
                   : '+ Self-Weight (γ·A)'}
             </button>
-            {[1.2, 1.4, 1.6, 0.5].map((fac) => (
+            {[0.5, 1.2, 1.4, 1.6, 2].map((fac) => (
               <button
                 key={fac}
                 type="button"
@@ -54,6 +54,11 @@ export function GlobalLoadsEditor() {
               </button>
             ))}
           </div>
+          <p className="text-sm leading-6">
+            {uiLang === 'fa'
+              ? 'هر ضریب روی نیروها و لنگرهای فعلی اعمال می‌شود. دما و نشست ثابت می‌مانند.'
+              : 'Each factor scales the current forces and moments. Temperature and settlements stay fixed.'}
+          </p>
         </div>
       )}
     </>

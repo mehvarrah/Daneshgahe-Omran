@@ -183,3 +183,35 @@
 @media (width < 64rem) {
   [data-expanded=false] .frame-toast { bottom:5.5rem; }
 }
+
+/* Analysis and saved reference. Keep all four columns visible on narrow phones. */
+.frame-action {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:12px;
+  padding:6px 10px; background:var(--frame-tint); color:var(--frame-primary);
+  font-weight:650; font-size:.9rem; line-height:1.55;
+}
+.frame-action:hover { box-shadow:inset 0 0 0 1px var(--frame-primary); }
+.frame-peaks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.frame-peaks>div, .frame-comparison, .frame-model-help {
+  font-size:.89rem; line-height:1.65; background:var(--frame-paper); padding:10px;
+  border:1px solid var(--frame-line); border-radius:14px;
+}
+.frame-peaks bdi { display:block; font-size:1rem; text-align:start; font-weight:700; font-variant-numeric:tabular-nums; }
+.frame-peaks:dir(rtl) bdi { text-align:right; }
+.frame-comparison,.frame-model-help,.frame-checks[open] { display:grid; gap:8px; }
+.frame-comparison table { width:100%; table-layout:fixed; font-variant-numeric:tabular-nums; }
+.frame-comparison :is(th,td) { text-align:center; padding:5px 1px; border-bottom:1px solid var(--frame-line); }
+.frame-comparison th:first-child { text-align:start; }
+.frame-comparison:dir(rtl) th:first-child span { text-align:right; }
+.frame-comparison :is(th,td) span { display:block; font-weight:450; }
+.frame-comparison td:nth-child(3) { color:var(--frame-primary); background:var(--frame-tint); font-weight:700; }
+.frame-comparison td:last-child { font-weight:600; }
+.frame-checks { font-size:.89rem; line-height:1.75; }
+.frame-checks dl { border-radius:12px; background:var(--frame-paper); padding:6px 12px; font-variant-numeric:tabular-nums; }
+.frame-checks dl div { display:flex; justify-content:space-between; }
+@container (width < 325px) {
+  .frame-comparison { padding:7px; }
+  .frame-comparison .frame-action { padding-inline:5px; }
+  .frame-comparison h3 { font-size:.89rem; }
+  .frame-comparison h3 svg { display:none; }
+}
