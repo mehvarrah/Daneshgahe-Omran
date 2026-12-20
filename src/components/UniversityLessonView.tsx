@@ -121,6 +121,16 @@ const CraneRunwayGirderLab = lazy(() =>
     default: m.CraneRunwayGirderLab,
   }))
 );
+const OffshoreWaveMorisonLab = lazy(() =>
+  import('./fac11/OffshoreWaveMorisonLab').then((m) => ({
+    default: m.OffshoreWaveMorisonLab,
+  }))
+);
+const CoastalBreakwaterScourLab = lazy(() =>
+  import('./fac11/CoastalBreakwaterScourLab').then((m) => ({
+    default: m.CoastalBreakwaterScourLab,
+  }))
+);
 const StabilityNonlinearLab = lazy(() =>
   import('./StabilityNonlinearLab').then((m) => ({ default: m.StabilityNonlinearLab }))
 );
@@ -1918,6 +1928,33 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             onOpenCalculator ? () => onOpenCalculator('frame_2d') : undefined
           }
         />
+      )}
+      {ext?.interactiveSandboxType === 'special_offshore_morison_lab' && (
+        <OffshoreWaveMorisonLab
+          lang={langMode}
+          onOpenOffshoreCalculator={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'special_structures_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'offshore_coastal'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'special_coastal_shoreline_lab' && (
+        <CoastalBreakwaterScourLab lang={langMode} />
       )}
         </Suspense>
       )}

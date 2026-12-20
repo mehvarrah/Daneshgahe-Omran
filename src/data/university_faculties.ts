@@ -711,7 +711,7 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
       { id: 'f11_tall', titleFa: 'سازه‌های بلند', titleEn: 'Tall Buildings & Lateral Systems', status: 'active', targetPhase: 10, linkedAssetId: 'f11_calc_tall', hasLesson: true },
       { id: 'f11_industrial', titleFa: 'سازه‌های صنعتی', titleEn: 'Industrial Structures & Crane Girders', status: 'active', targetPhase: 10, hasLesson: true },
       { id: 'f11_offshore', titleFa: 'سازه‌های دریایی', titleEn: 'Offshore & Marine Structures', status: 'active', targetPhase: 10, linkedAssetId: 'f11_calc_off', hasLesson: true },
-      { id: 'f11_coastal', titleFa: 'مهندسی سواحل', titleEn: 'Coastal Engineering', status: 'active', targetPhase: 10, linkedAssetId: 'f11_calc_off', hasLesson: true, lessonId: 'f11_offshore' },
+      { id: 'f11_coastal', titleFa: 'مهندسی سواحل', titleEn: 'Coastal Engineering', status: 'active', targetPhase: 10, hasLesson: true },
       { id: 'f11_special', titleFa: 'سازه‌های خاص', titleEn: 'Shells, Domes & Cable/Membrane Structures', status: 'active', targetPhase: 10, linkedAssetId: 'f11_calc_shl', hasLesson: true },
     ],
     canonicalAssets: [

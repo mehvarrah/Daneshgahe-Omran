@@ -2642,6 +2642,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="Cd_drag" fa="ضریب پسار هیدرودینامیکی Cd" en="Drag Coefficient Cd" unit="" step={0.05} />
                       <NumberField k="Cm_inertia" fa="ضریب لختی موریسون Cm" en="Inertia Coefficient Cm" unit="" step={0.1} />
                       <NumberField k="rho_sea_kgm3" fa="چگالی آب دریا ρ" en="Seawater Density ρ" unit="kg/m³" step={5} />
+                      <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p>
+                          {uiLang === 'fa'
+                            ? 'دامنه و مرز اعتبار: مدل موج خطی اری غیرشکسته (H < 0.78d و شیب ملایم) و معادلهٔ موریسون عضو لاغر (D/L < 0.20؛ در کیسون‌های بزرگ پراش موج حاکم است). نیروی کل با لحاظ اختلاف فاز ۹۰ درجه پسار و لختی بیشینه‌سازی می‌شود (F_max ≠ F_D + F_I). برای فرسایش ساحل، کم‌عمق‌شدگی و موج‌شکن‌ها درس مستقل مهندسی سواحل (CE-999) را ببینید.'
+                            : 'Scope & Validity: Linear non-breaking Airy wave (H < 0.78d, low steepness) + slender-member Morison (D/L < 0.20; larger caissons enter wave diffraction). Total peak accounts for the 90° drag–inertia phase shift (F_max ≠ F_D + F_I). For shoreline erosion, shoaling, and breakwaters, see standalone Coastal Engineering (CE-999).'}
+                        </p>
+                      </div>
                     </>
                   )}
 

@@ -474,6 +474,8 @@ export interface AcademicModuleMetadata {
     | 'special_underground_station_lab'
     | 'special_tall_wind_lab'
     | 'special_crane_runway_lab'
+    | 'special_offshore_morison_lab'
+    | 'special_coastal_shoreline_lab'
     | 'math_civil_modeling_lab'
     | 'construction_foundations_lab'
     | 'construction_takeoff_lab'

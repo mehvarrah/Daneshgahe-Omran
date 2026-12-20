@@ -5,6 +5,8 @@ import { F11_TUNNELS_LESSON } from './f11_tunnels_lesson';
 import { F11_UNDERGROUND_LESSON } from './f11_underground_lesson';
 import { F11_TALL_LESSON } from './f11_tall_lesson';
 import { F11_INDUSTRIAL_LESSON } from './f11_industrial_lesson';
+import { F11_OFFSHORE_LESSON } from './f11_offshore_lesson';
+import { F11_COASTAL_LESSON } from './f11_coastal_lesson';
 
 export const FAC11_SPECIAL_LESSONS: Record<string, StandardUniversityLesson> = {
   f11_bridges: F11_BRIDGES_LESSON,
@@ -19,85 +21,9 @@ export const FAC11_SPECIAL_LESSONS: Record<string, StandardUniversityLesson> = {
 
   f11_industrial: F11_INDUSTRIAL_LESSON,
 
-  f11_offshore: {
-    subtopicId: 'f11_offshore',
-    facultyId: 'fac11',
-    code: 'CE-996',
-    titleFa: 'سازه‌های دریایی و مهندسی سواحل: نظریه موج خطی اری، معادله موریسون و شمع‌های فراساحلی',
-    titleEn: 'Offshore & Coastal Engineering: Airy Linear Wave Dispersion & Morison Hydrodynamic Pile Forces',
-    prerequisitesFa: ['هیدرولیک و مکانیک سیالات (دانشکده ۸)', 'دینامیک سازه (دانشکده ۷)'],
-    prerequisitesEn: ['Fluid mechanics (Fac. 8)', 'Structural dynamics (Fac. 7)'],
-    learningObjectivesFa: [
-      'حل معادله پراکندگی موج خطی ($\\omega^2 = gk\\tanh(kd)$) برای تعیین طول موج $L$، سرعت انتشار و تفکیک آب عمیق/میانی/کم‌عمق.',
-      'محاسبه پروفیل سرعت و شتاب مداری ذرات آب از کف دریا تا سطح آزاد بر پایه نظریه اری (Airy).',
-      'ترکیب نیروی پسار (Drag) و لختی (Inertia) با **معادله موریسون** و یافتن بیشینه نیروی هم‌فاز روی تک‌شمع (Monopile) اسکله یا سکوی نفتی.',
-    ],
-    learningObjectivesEn: [
-      'Solve Airy linear wave dispersion $\\omega^2 = gk\\tanh(kd)$ across deep, intermediate, and shallow waters.',
-      'Evaluate horizontal orbital water-particle velocity and acceleration profiles with depth.',
-      'Compute Morison hydrodynamic drag and inertia forces on slender offshore monopiles and jacket legs.',
-    ],
-    introductionFa:
-      'در طراحی سکوهای ثابت نفتی (Jacket)، توربین‌های بادی فراساحلی (Monopile)، موج‌شکن‌ها و اسکله‌های بندری، نیروی غالب برخلاف خشکی نه زلزله، بلکه ضربه‌های بی‌وقفه امواج توفانی و جریان‌های جزرومدی اقیانوس است.',
-    introductionEn:
-      'Offshore jackets, coastal piers, and marine wind monopiles resist relentless hydrodynamic storm-wave drag and inertial forces governed by ocean wave mechanics.',
-    conceptualExplanationFa: [
-      'برخلاف تصور رایج، ذرات آب در موج پیش‌رونده جلو نمی‌روند بلکه روی مدارهای بسته دایره‌ای (در آب عمیق $d/L \\ge 0.5$) یا بیضی (در آب کم‌عمق) می‌چرخند. رابطه غیرخطی **پراکندگی اری** طول موج $L$ را به پریود موج $T$ و عمق بستر $d$ پیوند می‌دهد.',
-      'معادله مشهور **موریسون** نیروی افقی وارد به واحد طول یک عضو استوانه‌ای لاغر ($D/L < 0.2$) را جمع دو ترم می‌داند: **نیروی پسار ($f_D \\propto u|u|$)** ناشی از اصطکاک و جدایش جریان، و **نیروی لختی ($f_I \\propto \\dot{u}$)** ناشی از شتاب‌گیری آب پیرامون شمع.',
-      'نکته ظریف آن است که $u$ و $\\dot{u}$ ۹۰ درجه اختلاف فاز دارند: بیشینه سرعت و پسار دقیقاً زیر **تاج موج ($\\theta=0^\\circ$)** و بیشینه شتاب و لختی هنگام عبور از **تراز میانگین ($\\theta=90^\\circ$)** رخ می‌دهد؛ لذا بیشینه برش کل شمع در زاویه فاز میانی به دست می‌آید.',
-    ],
-    conceptualExplanationEn: [
-      'Airy wave dispersion solves wavelength $L$ from period $T$ and seabed depth $d$, separating deep-water circular orbits from shallow-water ellipses.',
-      'Morison equation sums nonlinear velocity-squared drag ($f_D$) and acceleration-proportional inertia ($f_I$) per unit pile length.',
-      'Because crest velocity and zero-crossing acceleration are $90^\\circ$ out of phase, peak total pile force occurs at an intermediate phase angle $\\theta$.',
-    ],
-    definitions: [
-      { termFa: 'رابطه پراکندگی اری ($Dispersion$)', termEn: 'Airy Wave Dispersion', defFa: 'معادله ضمنی ارتباط فرکانس موج، عدد موج ($k=2\\pi/L$) و عمق آب: $\\omega^2 = gk\\tanh(kd)$.', defEn: 'Implicit relation tying wave angular frequency $\\omega$, wavenumber $k$, and water depth $d$.' },
-      { termFa: 'عدد کولگان–کارپنتر ($KC$)', termEn: 'Keulegan–Carpenter Number', defFa: 'کمیت بی‌بعد $KC = u_{\\max}T/D$ که نشان می‌دهد نیروی پسار حاکم است ($KC > 15$) یا نیروی لختی ($KC < 5$).', defEn: 'Dimensionless ratio gauging drag dominance ($KC>15$) vs. inertia dominance ($KC<5$).' },
-    ],
-    formulas: [
-      { nameFa: 'رابطه پراکندگی موج خطی و بیشینه سرعت سطح آب', nameEn: 'Wave Dispersion & Surface Orbital Velocity', latex: '\\left(\\frac{2\\pi}{T}\\right)^2 = g\\,k\\tanh(k\\,d),\\qquad u_{\\max}(z=0) = \\frac{\\pi H}{T}\\coth(k\\,d)', symbolsFa: '$H$: ارتفاع موج از قعر تا تاج، $T$: پریود موج ($\\text{s}$)، $d$: عمق آب ($\\text{m}$).', symbolsEn: '$H$: wave height, $T$: period, $d$: water depth, $k = 2\\pi/L$.' },
-      { nameFa: 'معادله موریسون برای نیروی موج روی واحد طول شمع استوانه‌ای', nameEn: 'Morison Hydrodynamic Force Equation', latex: 'f(z,t) = \\frac{1}{2}\\rho\\,C_D\\,D\\,u|u| + \\rho\\,C_M\\left(\\frac{\\pi D^2}{4}\\right)\\frac{\\partial u}{\\partial t}', symbolsFa: '$C_D \\approx 0.7\\text{–}1.2$: ضریب پسار، $C_M \\approx 1.6\\text{–}2.0$: ضریب لختی (جرم افزوده)، $\\rho \\approx 1025\\;\\text{kg/m}^3$.', symbolsEn: '$C_D$: drag coefficient, $C_M$: inertia coefficient, $D$: pile outer diameter.' },
-    ],
-    units: [
-      { quantityFa: 'شدت نیروی موج ($f_D, f_I$)', quantityEn: 'Line Force Intensity', siUnit: 'kN/m', noteFa: 'برای یافتن برش پایه شمع در عمق از $-d$ تا تاج انتگرال گرفته می‌شود', noteEn: 'Integrated over submerged height for base shear' },
-      { quantityFa: 'حد شکست موج ($H_b$)', quantityEn: 'Depth Breaking Limit', siUnit: 'm', noteFa: 'در مهندسی سواحل امواج با $H > 0.78d$ قبل از رسیدن می‌شکنند', noteEn: 'Shoaling waves break roughly around $H \\approx 0.78d$' },
-    ],
-    workedExample: {
-      titleFa: 'تحلیل طول موج خطی و کل نیروی موریسون روی تک‌شمع فراساحلی ۱.۴ متری',
-      titleEn: 'Wave Dispersion & Total Morison Pile Force on a 1.4 m Offshore Monopile',
-      givenFa: 'یک تک‌شمع با قطر $D=1.4\\;\\text{m}$ در آب به عمق $d=18\\;\\text{m}$ ($\\rho=1025\\;\\text{kg/m}^3$) تحت موج توفانی با ارتفاع $H=4.5\\;\\text{m}$ و پریود $T=9.0\\;\\text{s}$ قرار دارد ($C_D=1.05, C_M=2.0$). طول موج $L$، سرعت سطح و کل نیروی افقی شمع را بیابید.',
-      givenEn: 'Find wavelength $L$, surface $u_{\\max}$, and peak depth-integrated Morison force on a $D=1.4\\;\\text{m}$ pile in $d=18\\;\\text{m}$ water for $H=4.5\\;\\text{m}, T=9.0\\;\\text{s}, C_D=1.05, C_M=2.0$.',
-      steps: [
-        { fa: 'حل معادله پراکندگی اری ($\\omega = 2\\pi/9 = 0.698\\;\\text{rad/s}$):', en: 'Solve dispersion iteratively:', latex: 'L = 104.3\\;\\text{m}\\;\\left(\\frac{d}{L}=0.173\\;\\text{Intermediate}\\right),\\qquad u_{\\max} = \\frac{\\pi(4.5)}{9}\\coth(1.084) = 1.98\\;\\text{m/s}' },
-        { fa: 'شدت سطحی و انتگرال عمقی بیشینه نیروی کل موریسون:', en: 'Peak surface intensity and total integrated pile force:', latex: 'f_{D,\\max} = 2.93\\;\\text{kN/m},\\quad f_{I,\\max} = 4.38\\;\\text{kN/m} \\implies F_{\\text{total},\\max} = 60.4\\;\\text{kN}' },
-      ],
-      answerFa: 'طول موج برابر $104.3\\;\\text{m}$ (عمق میانی)، سرعت مداری سطح $1.98\\;\\text{m/s}$ و کل نیروی موج موریسون روی شمع برابر $60.4\\;\\text{kN}$ است.',
-      answerEn: 'Wavelength is $104.3\\;\\text{m}$ (intermediate depth), surface speed $1.98\\;\\text{m/s}$, and peak total Morison force is $60.4\\;\\text{kN}$.',
-    },
-    diagramType: 'spec_offshore_wave',
-    diagramCaptionFa: 'پروفیل موج خطی، عمق آب و توزیع نیروی موریسون از تراز سطح آزاد تا بستر دریا.',
-    diagramCaptionEn: 'Sinusoidal surface profile and depth-decaying Morison wave force on an offshore pile.',
-    commonMistakesFa: ['استفاده از فرمول آب عمیق ($L_0 = 1.56T^2$) در آب‌های ساحلی میانی و کم‌عمق که طول موج و نیروهای بستر را با خطای شدید تخمین می‌زند.', 'جمع جبری مستقیم $F_{D,\\max} + F_{I,\\max}$ بدون در نظر گرفتن اختلاف فاز ۹۰ درجه‌ای بین سرعت و شتاب.'],
-    commonMistakesEn: ['Applying deep-water wavelength $1.56 T^2$ blindly inside intermediate coastal depths.', 'Directly adding peak drag and peak inertia forces without accounting for their $90^\\circ$ phase shift.'],
-    practicalNotesFa: ['مد چهارم ابزار ۲۷ (`offshore_coastal`) معادله پراکندگی اری و انتگرال دقیق عمقی موریسون را به‌طور خودکار بهینه می‌کند.'],
-    practicalNotesEn: ['Run iterative Airy dispersion and phased Morison pile integration inside Tool #27 Mode 4 (`offshore_coastal`).'],
-    exercises: [
-      {
-        id: 'f11_ex_off1',
-        questionFa: 'اگر در همان عمق ۱۸ متری، ارتفاع موج توفانی دو برابر شود ($H=9.0\\;\\text{m}$)، نیروی پسار چند برابر و نیروی لختی چند برابر می‌شود؟',
-        questionEn: 'If wave height doubles ($2H$) at constant period and depth, by what factors do drag and inertia forces scale?',
-        solutionFa: 'سرعت مداری خطی است و ۲ برابر می‌شود؛ لذا پسار ($\\propto u^2$) چهار برابر ($4\\times$) و لختی ($\\propto a$) دو برابر ($2\\times$) افزایش می‌یابد.',
-        solutionEn: 'Orbital velocity doubles, scaling quadratic drag by $4\\times$ while linear inertia scales by $2\\times$.',
-        solutionLatex: 'f_D \\propto H^2 \\;(4\\times),\\qquad f_I \\propto H \\;(2\\times)',
-      },
-    ],
-    summaryFa: 'محاسبه دقیق طول موج بر پایه رابطه پراکندگی اری و ترکیب فازی موریسون پایه ایمنی سازه‌های فراساحلی و بندری است.',
-    summaryEn: 'Accurate Airy wave dispersion and phased Morison force integration safeguard offshore and coastal marine structures.',
-    references: ['API RP 2A-WSD Planning, Designing & Constructing Fixed Offshore Platforms; Dean, R.G. Water Wave Mechanics; USACE Shore Protection Manual.'],
-    recommendedCalcId: 'special_structures_lab',
-    recommendedSpecialMode: 'offshore_coastal',
-  },
+  f11_offshore: F11_OFFSHORE_LESSON,
+
+  f11_coastal: F11_COASTAL_LESSON,
 
   f11_special: {
     subtopicId: 'f11_special',
