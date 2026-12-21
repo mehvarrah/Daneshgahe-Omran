@@ -76,6 +76,9 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Inline formula scrollbar fix (Codex)
+- Adjusted inline KaTeX spacing and suppressed miniature scrollbars in the explorer while retaining horizontal scrolling. Verified both fractions in the W = mg gravity explanation at 384 px in Chromium.
+
 ### 2026-12-21 — Lane B — Interactive Formula Intelligence, Phase 2 (Codex)
 - **Completed** — Extended the glossary with 266 faculty/symbol keys across 13 faculties, scoped interpretation of indexed symbols, and 141 unit scales in 29 groups. The explorer now recognizes explicit unit labels, highlights their complete TeX, and provides a Persian/Arabic/Latin numeric converter. The scalar evaluator skips unit-bearing substitutions.
 - **Scope** — `src/lib/formula_intelligence`, `src/components/formula_intelligence` and `scripts/verify_formula_coverage.ts`. Conversion requires compatible quantity groups. No dependencies, storage or backend changes.

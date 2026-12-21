@@ -226,7 +226,15 @@ html[data-reader-theme='sepia'] .ifi-modal {
   max-width: 100%;
   overflow-x: auto;
   vertical-align: middle;
-  scrollbar-width: thin;
+  /* Tall KaTeX fractions can overflow by a pixel. Keep horizontal swipe
+     for long expressions without painting a scrollbar over the fraction. */
+  overflow-y: hidden;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+  scrollbar-width: none;
+}
+.ifi-body span[dir='ltr'].inline-block::-webkit-scrollbar {
+  display: none;
 }
 .ifi-body .truncate {
   overflow: visible;
