@@ -65,18 +65,30 @@ export function ExplorerTabs({
   );
 }
 
+// Keep the selection visible after rotation, font resizing or line wrapping.
+// scrollIntoView would also move the surrounding panel or lesson.
+function followSelection(host: HTMLElement | null, selection: Element | null | undefined) {
+  if (!host || !selection) return;
+  const reveal = () => {
+    const p = host.getBoundingClientRect();
+    const r = selection.getBoundingClientRect();
+    if (r.left < p.left || r.right > p.right) host.scrollLeft += (r.left + r.right - p.left - p.right) / 2;
+    if (r.top < p.top || r.bottom > p.bottom) host.scrollTop += (r.top + r.bottom - p.top - p.bottom) / 2;
+  };
+  reveal();
+  const observer = new ResizeObserver(reveal);
+  observer.observe(host);
+  observer.observe(selection);
+  return () => observer.disconnect();
+}
+
 export function FormulaCanvas({ source, highlight, en }: { source: string; highlight: string; en: boolean }) {
   const [copy, setCopy] = useState<'ready' | 'copied' | 'manual'>('ready');
   const scroller = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    // Scroll only the equation, never the document behind the sheet.
     const host = scroller.current;
-    const mark = host?.querySelector('.underline, [style*="color"]');
-    if (!host || !mark) return;
-    const p = host.getBoundingClientRect(),
-      r = mark.getBoundingClientRect();
-    if (r.left < p.left || r.right > p.right) host.scrollLeft += (r.left + r.right - p.left - p.right) / 2;
-  }, [highlight]);
+    return followSelection(host, host?.querySelector('.underline, [style*="color"]'));
+  }, [highlight, copy]);
   useLayoutEffect(() => {
     if (copy !== 'copied') return;
     const timer = setTimeout(() => setCopy('ready'), 1800);
@@ -147,13 +159,9 @@ export function SymbolBar({
 }) {
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const rail = row.current,
-      button = rail?.children[selected] as HTMLElement | undefined;
-    if (!rail || !button) return;
-    const b = button.getBoundingClientRect(),
-      r = rail.getBoundingClientRect();
-    if (b.right > r.right || b.left < r.left) rail.scrollLeft += (b.left + b.right - r.left - r.right) / 2;
-  }, [selected]);
+    const rail = row.current;
+    return followSelection(rail, rail?.children[selected]);
+  }, [selected, symbols]);
   if (!symbols.length) return null;
   return (
     <div className="ifi-selector" dir="ltr">

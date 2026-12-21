@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Mobile Formula Explorer after e443adf (Codex)
+- Moved units below symbol names in the list and SI table. The sheet keeps a stable height across tabs, wraps long equations between KaTeX groups and follows the selected symbol on resize. Landscape places the controls beside the formula.
+- Added a 320px browser regression check using the local chapter 3 shear modulus equation. Also exercised the Chopra chapter 2 stiffness and frequency examples in mobile Chromium. The two remote podcast hosts returned certificate errors in this environment, so the automated layout check uses a lesson without remote audio. No audio or solver changes.
+- Passed npm run lint, npm run check (537 unit, 15 backend), npm run build, 83 Chromium checks and git diff --check. Tested portrait and landscape, large type, Persian and English.
+
 ### 2026-12-21 — Lane B — Chopra frame symbols after ec3e719 (Codex)
 - Scoped column and beam section properties and their subscript explanations to fac07. Standalone `I_c`, `I_b` and frame stiffness ratios now use the same definitions as the full lateral stiffness equation. Regression tests preserve the dimensionless fac03 CPT index.
 - Checked all 51 indexed fac07 expressions containing these symbols (44 column and 18 beam occurrences). Verified the fourth symbol in the chapter 2 building diagram in mobile Chromium. The full audit found zero rendering or highlighting errors in 35,417 entries. Fac07 dimensional warnings fell from 631 to 623.

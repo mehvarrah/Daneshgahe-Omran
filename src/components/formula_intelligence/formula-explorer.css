@@ -140,13 +140,17 @@ html[data-reader-theme='sepia'] .ifi-modal {
   font-size: calc(var(--reading) * 1.18);
   scrollbar-width: thin;
 }
+.ifi-equation > .inline-block {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
 .ifi-equation .katex-display {
   margin: 0;
   overflow: visible;
 }
 .ifi-equation .katex {
   white-space: nowrap;
-  line-height: 1.45;
 }
 .ifi-formula .ifi-tool {
   background: transparent;
@@ -262,6 +266,7 @@ html[data-reader-theme='sepia'] .ifi-modal {
   overscroll-behavior-x: contain;
 }
 .ifi-strip button {
+  flex: none;
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--paper);
@@ -269,6 +274,9 @@ html[data-reader-theme='sepia'] .ifi-modal {
   padding: 0 12px;
   max-width: 100%;
   overflow: auto;
+}
+.ifi-selector .ifi-strip {
+  justify-content: safe center;
 }
 .ifi-selector .ifi-tool {
   color: var(--accent);
@@ -283,6 +291,53 @@ html[data-reader-theme='sepia'] .ifi-modal {
   padding: 7px 0;
   border-top: 1px solid var(--line);
   font-size: 0.825rem;
+}
+/* Keep long unit labels out of the name and description columns. */
+.ifi-quantity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 12px 4px;
+  line-height: 1.75;
+}
+button.ifi-quantity:is(:hover, :focus-visible) {
+  background: var(--haze);
+  border-radius: 12px;
+}
+.ifi-quantity-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ifi-quantity-heading svg {
+  color: var(--muted);
+}
+.ifi-glyph {
+  flex: none;
+  min-width: 40px;
+  max-width: 30%;
+  padding: 3px 8px;
+  text-align: center;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--haze);
+}
+.ifi-quantity-description {
+  color: var(--muted);
+  font-size: max(0.9rem, 0.95em);
+}
+.ifi-quantity .ifi-unit-summary {
+  font-size: max(0.875rem, calc(var(--reading) * 0.9));
+  gap: 2px 18px;
+}
+.ifi-unit-summary bdi[data-verified='false'] {
+  color: #a65c00;
+}
+.dark .ifi-unit-summary bdi[data-verified='false'] {
+  color: #fbbf24;
+}
+.ifi-comparison {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
 }
 .ifi-result {
   text-align: center;
@@ -327,9 +382,10 @@ html[data-reader-theme='sepia'] .ifi-modal {
   outline: none !important;
 }
 .ifi-field bdi {
+  flex: none;
   font-size: 0.875rem;
   color: var(--muted);
-  flex: none;
+  max-width: 46%;
 }
 .ifi-link {
   padding-inline: 16px;
@@ -342,26 +398,59 @@ html[data-reader-theme='sepia'] .ifi-modal {
     border-bottom: 0;
   }
   .ifi-inner {
-    max-height: 92dvh;
-    gap: 10px;
-    padding: 0 14px env(safe-area-inset-bottom, 0px);
+    /* Keep tabs and controls in place when switching to a shorter panel. */
+    height: min(96dvh, 100dvh - env(safe-area-inset-top, 0px));
+    max-height: none;
+    gap: 8px;
+    padding: 0 12px env(safe-area-inset-bottom, 0px);
   }
   .ifi-heading {
-    padding-top: 10px;
+    padding-top: 8px;
+  }
+  .ifi-heading .ifi-meta {
+    line-height: 1.45;
   }
   .ifi-equation {
-    font-size: calc(var(--reading) * 1.03);
+    max-height: 27dvh;
+    padding: 7px 4px;
+    font-size: calc(var(--reading) * 1.08);
+    overscroll-behavior: contain;
+  }
+  /* KaTeX keeps each base (including fractions and roots) unbroken.
+     Allow breaks only between bases, and scroll for a single wide base. */
+  .ifi-equation > .inline-block {
+    min-width: min-content;
+    max-width: 100%;
+  }
+  .ifi-equation .katex-display > .katex {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .ifi-equation .katex-display > .katex > .katex-html > .katex-base {
+    padding-block: 0.12em;
+  }
+  .ifi-selector {
+    gap: 2px;
+    padding-bottom: 5px;
+  }
+  .ifi-strip {
+    gap: 4px;
+  }
+  .ifi-body > * + * {
+    margin-top: 8px;
   }
   .ifi-tabs button {
     flex-direction: column;
     gap: 3px;
-    min-height: 54px;
+    min-height: 48px;
     font-size: 0.855rem;
   }
   .ifi-strip button {
-    padding-inline: 9px;
+    padding-inline: 7px;
+    min-width: 44px;
   }
   .ifi-body {
+    flex: 1;
     padding-bottom: 22px;
   }
 }
@@ -394,19 +483,53 @@ html[data-reader-theme='sepia'] .ifi-modal {
     display: none;
   }
   .ifi-equation {
-    max-height: 19dvh;
-    padding-block: 4px;
+    max-height: 28dvh;
+    padding-block: 0;
+  }
+  .ifi-equation > .inline-block {
+    padding-block: 0.4em;
   }
   .ifi-tabs button {
-    min-height: 42px;
+    min-height: 44px;
+  }
+}
+
+/* A single toolbar leaves room for the lesson in landscape. */
+@media (height < 540px) and (width >= 520px) {
+  .ifi-modal {
+    width: 100%;
+    border-radius: 16px;
+  }
+  .ifi-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 95dvh;
+    padding: 6px max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(12px, env(safe-area-inset-left));
+  }
+  .ifi-heading {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0;
+  }
+  .ifi-heading h2 {
+    display: none;
+  }
+  .ifi-tabs,
+  .ifi-body {
+    grid-column: 1 / -1;
   }
 }
 
 .ifi-unit-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 4px 20px;
   color: var(--muted);
+}
+.ifi-unit-summary > span {
+  min-width: 0;
 }
 .ifi-unit-summary bdi {
   font-weight: 750;

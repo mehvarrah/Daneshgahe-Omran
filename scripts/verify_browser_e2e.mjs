@@ -618,6 +618,41 @@ async function main() {
       assert(`Calculators ${vp.width}x${vp.height} zero horizontal overflow`, calcOk && calcOverflow <= 1, `overflow=${calcOverflow}px`);
     }
 
+    // The long modulus unit used to squeeze the Persian name to one letter per line.
+    console.log('=== 7B. Formula Explorer on narrow phones ===');
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 320, height: 568, deviceScaleFactor: 2, mobile: true,
+    });
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/ch03` });
+    const moduli = '[data-ifi-tex*="G = E/"]';
+    const found = await waitForSelector(cdp, moduli);
+    assert('Mechanics chapter 3 shear modulus equation renders', found);
+    if (found) {
+      await cdp.evalExpr(`document.querySelector('${moduli}').click()`);
+      const ready = await waitForSelector(cdp, '.ifi-modal[open] #ifi-tab-all');
+      assert('Tapping the equation opens the formula sheet', ready);
+      if (ready) {
+        for (const tab of ['all', 'dimensions']) {
+          await cdp.evalExpr(`document.querySelector('#ifi-tab-${tab}').click()`);
+          await waitForSelector(cdp, `#ifi-panel[aria-labelledby="ifi-tab-${tab}"] .ifi-quantity`);
+          const fits = await cdp.evalExpr(`(() => {
+            const panel = document.querySelector('#ifi-panel');
+            const row = [...panel.querySelectorAll('.ifi-quantity')].find(
+              el => el.querySelector('.ifi-glyph')?.textContent.trim() === 'E'
+            );
+            if (!row || panel.scrollWidth > panel.clientWidth + 1) return false;
+            const title = row.querySelector('.ifi-quantity-heading').getBoundingClientRect();
+            const unit = row.querySelector('.ifi-unit-summary')?.getBoundingClientRect();
+            if (!unit) return false;
+            const description = row.querySelector('.ifi-quantity-description');
+            return unit.top >= title.bottom &&
+              ('${tab}' !== 'all' || description?.clientWidth >= panel.clientWidth * 0.9);
+          })()`);
+          assert(`Formula ${tab} keeps units separate from the symbol name at 320px`, fits);
+        }
+      }
+    }
+
     console.log('=== 8. Runtime Console & Uncaught Exception Summary ===');
     assert(`Zero uncaught runtime exceptions (count=${runtimeExceptions.length})`, runtimeExceptions.length === 0, runtimeExceptions.join(' | '));
     assert(`Zero browser console errors (count=${consoleErrors.length})`, consoleErrors.length === 0, consoleErrors.join(' | '));

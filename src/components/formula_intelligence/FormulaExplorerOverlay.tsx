@@ -5,6 +5,7 @@ import {
   Type,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Info,
   Layers,
@@ -538,7 +539,7 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                   )}
                 </div>
 
-                <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-[#0066D6] dark:text-sky-300 text-xl font-bold shrink-0">
+                <div className="ifi-glyph text-xl">
                   <StaticKatex tex={activeToken.tex} />
                 </div>
               </div>
@@ -858,40 +859,39 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                     setActiveTab('symbol');
                     panelRef.current?.focus({ preventScroll: true });
                   }}
-                  className={`w-full flex items-center justify-between gap-3 py-2.5 px-1.5 text-start hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-lg transition-colors ${
-                    isMobile ? 'min-h-[48px]' : ''
-                  }`}
+                  className="ifi-quantity w-full text-start"
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                      <PopupMathText text={isEn ? item.titleEn : item.titleFa} />
-                    </div>
-                    <div className="text-[11.5px] text-slate-600 dark:text-slate-400 truncate mt-0.5">
-                      {item.primaryContext ? (
-                        <PopupMathText
-                          text={
-                            isEn
-                              ? item.primaryContext.engineering_meaning_en
-                              : item.primaryContext.engineering_meaning_fa
-                          }
-                        />
-                      ) : isEn ? (
-                        'Unverified in this context'
-                      ) : (
-                        'در این زمینه تأیید نشده است'
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {item.primaryContext?.units && (
-                      <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400" dir="ltr">
-                        {item.primaryContext.units}
-                      </span>
-                    )}
-                    <span className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#0066D6] dark:text-sky-300 font-semibold text-sm min-w-[36px] text-center">
+                  <span className="ifi-quantity-heading">
+                    <span className="ifi-glyph">
                       <StaticKatex tex={item.token.tex} />
                     </span>
-                  </div>
+                    <strong className="flex-1">
+                      <PopupMathText text={isEn ? item.titleEn : item.titleFa} />
+                    </strong>
+                    <ChevronRight className="shrink-0 rtl:rotate-180" size={17} aria-hidden="true" />
+                  </span>
+                  <span className="ifi-quantity-description">
+                    {item.primaryContext ? (
+                      <PopupMathText
+                        text={
+                          isEn
+                            ? item.primaryContext.engineering_meaning_en
+                            : item.primaryContext.engineering_meaning_fa
+                        }
+                      />
+                    ) : isEn ? (
+                      'Unverified in this context'
+                    ) : (
+                      'در این زمینه تأیید نشده است'
+                    )}
+                  </span>
+                  {item.primaryContext?.units && (
+                    <span className="ifi-unit-summary">
+                      <span>
+                        {isEn ? 'Unit' : 'واحد'} <bdi>{item.primaryContext.units}</bdi>
+                      </span>
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -957,7 +957,7 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
 
               {/* LHS vs RHS Dimension Comparison */}
               {dimensionalReport.hasEquation && dimensionalReport.status !== 'incomplete' && (
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="ifi-comparison grid gap-2 text-xs">
                   <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-900/50 p-2.5 space-y-1">
                     <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                       {isEn ? 'Left-Hand Side (LHS)' : 'بُعد سمت چپ (LHS)'}
@@ -1006,7 +1006,7 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                   </div>
                   <div className="divide-y divide-slate-200/70 dark:divide-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/40 overflow-hidden">
                     {dimensionalReport.terms.map((term, idx) => (
-                      <div key={idx} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                      <div key={idx} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="text-[10.5px] font-mono text-slate-400 uppercase shrink-0">
                             {term.side === 'lhs' ? 'LHS' : term.side === 'rhs' ? 'RHS' : 'TERM'}
@@ -1016,7 +1016,7 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                           </span>
                         </div>
                         <span
-                          className="font-mono font-bold text-[#173B59] dark:text-sky-300 shrink-0 tabular-nums"
+                          className="font-mono font-bold text-[#173B59] dark:text-sky-300 tabular-nums"
                           dir="ltr"
                         >
                           [{term.formattedDimension}]
@@ -1035,30 +1035,24 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                   </div>
                   <div className="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs">
                     {dimensionalReport.symbols.map((sym, idx) => (
-                      <div
-                        key={`${sym.canonicalKey}-${idx}`}
-                        className="flex items-center justify-between gap-2 py-1.5"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#0066D6] dark:text-sky-300 font-semibold min-w-[30px] text-center shrink-0">
+                      <div key={`${sym.canonicalKey}-${idx}`} className="ifi-quantity">
+                        <div className="ifi-quantity-heading">
+                          <span className="ifi-glyph">
                             <StaticKatex tex={sym.tex} />
                           </span>
-                          <span className="truncate text-slate-700 dark:text-slate-200">
+                          <span>
                             <PopupMathText text={isEn ? sym.nameEn : sym.nameFa} />
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0 text-[11px]" dir="ltr">
+                        <div className="ifi-unit-summary">
                           {sym.units && (
-                            <span className="text-slate-500 dark:text-slate-400">{sym.units}</span>
+                            <span>
+                              {isEn ? 'Unit' : 'واحد'} <bdi>{sym.units}</bdi>
+                            </span>
                           )}
-                          <span
-                            className={`font-mono font-bold tabular-nums ${
-                              sym.verified
-                                ? 'text-slate-900 dark:text-white'
-                                : 'text-amber-600 dark:text-amber-400'
-                            }`}
-                          >
-                            [{sym.formattedDimension}]
+                          <span>
+                            {isEn ? 'Dimension' : 'بُعد'}{' '}
+                            <bdi dir="ltr" data-verified={sym.verified}>[{sym.formattedDimension}]</bdi>
                           </span>
                         </div>
                       </div>
@@ -1145,7 +1139,7 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                     key={idx}
                     className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/40 p-3 space-y-1.5"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                         <Scale className="w-3.5 h-3.5 text-[#173B59] dark:text-sky-400 shrink-0" />
                         <span>
