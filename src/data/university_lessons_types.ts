@@ -476,6 +476,7 @@ export interface AcademicModuleMetadata {
     | 'special_crane_runway_lab'
     | 'special_offshore_morison_lab'
     | 'special_coastal_shoreline_lab'
+    | 'special_shell_cable_lab'
     | 'math_civil_modeling_lab'
     | 'construction_foundations_lab'
     | 'construction_takeoff_lab'

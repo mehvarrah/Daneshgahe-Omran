@@ -15,6 +15,19 @@ import { FAC11_LEARNING_PATHS, type Fac11LearningPathId } from '../../data/facul
 import { getFacultyById } from '../../data/university_faculties';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
 import { BridgeMovingLoadWidget } from './BridgeMovingLoadWidget';
+import { CoastalCrossingCapstoneStudio } from './CoastalCrossingCapstoneStudio';
+
+const SPECIAL_LAB_MODES: ReadonlyArray<{
+  id: SpecialStructuresModeId;
+  labelFa: string;
+  labelEn: string;
+}> = [
+  { id: 'bridge_girder', labelFa: 'پل و شاهتیر HL-93', labelEn: 'Bridge Girder' },
+  { id: 'tunnel_rock_support', labelFa: 'تونل و Q-System', labelEn: 'Tunnel Rock Q' },
+  { id: 'tall_building_wind', labelFa: 'ساختمان بلند و باد', labelEn: 'Tall Wind & P-Δ' },
+  { id: 'offshore_coastal', labelFa: 'موج موریسون و ساحل', labelEn: 'Offshore & Wave' },
+  { id: 'shell_cable_spatial', labelFa: 'پوسته و کابل فضایی', labelEn: 'Shell & Cable' },
+];
 
 interface SpecialStructuresCoreHubProps {
   langMode: LangMode;
@@ -137,24 +150,17 @@ export const SpecialStructuresCoreHub: React.FC<SpecialStructuresCoreHubProps> =
 
       {/* 3 Clear Learning Paths covering all 9 subtopics */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm sm:text-base font-extrabold text-[#102B42] dark:text-white">
             {isEn
               ? 'Three Learning Paths (All 9 Subtopics)'
               : 'سه مسیر یادگیری دانشکده (همهٔ ۹ زیرموضوع)'}
           </h3>
-          <button
-            type="button"
-            onClick={() => onOpenCalculatorMode('bridge_girder')}
-            className="min-h-10 rounded-full border border-[#647783]/25 dark:border-[#2B465E] bg-[#F4F6F8] dark:bg-[#16293B] hover:bg-[#E7EEF4] dark:hover:bg-[#1E364D] px-3.5 text-xs font-bold text-[#173B59] dark:text-[#D9E7F2] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Calculator className="w-3.5 h-3.5 text-[#0065CF] dark:text-[#8DCAFF]" aria-hidden="true" />
-            <span>
-              {isEn
-                ? `Special Structures Lab (Tool #${specialCalc?.num ?? '28'})`
-                : `آزمایشگاه سازه‌های خاص (ابزار ${specialCalc?.num ?? '۲۸'})`}
-            </span>
-          </button>
+          <span className="text-xs font-semibold text-[#476177] dark:text-[#9CB2C2]">
+            {isEn
+              ? `9 standalone courses · CE-991 to CE-999`
+              : `۹ درس مستقل · CE-991 تا CE-999`}
+          </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
@@ -240,7 +246,40 @@ export const SpecialStructuresCoreHub: React.FC<SpecialStructuresCoreHubProps> =
             </div>
           ))}
         </div>
+
+        {/* Direct 5-Mode Special Structures Lab Strip (Tool #28) */}
+        <div
+          data-testid="fac11-lab-modes-strip"
+          className="pt-3 border-t border-[#647783]/15 dark:border-[#243B4E] flex flex-wrap items-center gap-2"
+        >
+          <span className="text-xs font-bold text-[#476177] dark:text-[#9CB2C2] inline-flex items-center gap-1.5 me-1">
+            <Calculator className="w-3.5 h-3.5 text-[#0065CF] dark:text-[#8DCAFF]" aria-hidden="true" />
+            <span>
+              {isEn
+                ? `Tool #${specialCalc?.num ?? '28'} Direct Modes:`
+                : `حالت‌های مستقیم ابزار ${specialCalc?.num ?? '۲۸'}:`}
+            </span>
+          </span>
+          {SPECIAL_LAB_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              data-testid={`fac11-lab-mode-${mode.id}`}
+              onClick={() => onOpenCalculatorMode(mode.id)}
+              className="min-h-11 px-3 py-1.5 rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122436] hover:border-[#0065CF]/55 text-xs font-bold text-[#173B59] dark:text-[#D9E7F2] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {isEn ? mode.labelEn : mode.labelFa}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {/* Phase 7 Capstone Project: Coastal City Strait Crossing */}
+      <CoastalCrossingCapstoneStudio
+        langMode={langMode}
+        onOpenLesson={onOpenLesson}
+        onOpenCalculatorMode={onOpenCalculatorMode}
+      />
     </section>
   );
 };

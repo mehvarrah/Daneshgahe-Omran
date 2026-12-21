@@ -132,6 +132,11 @@ const CoastalBreakwaterScourLab = lazy(() =>
     default: m.CoastalBreakwaterScourLab,
   }))
 );
+const ShellCableSpatialLab = lazy(() =>
+  import('./fac11/ShellCableSpatialLab').then((m) => ({
+    default: m.ShellCableSpatialLab,
+  }))
+);
 const StabilityNonlinearLab = lazy(() =>
   import('./StabilityNonlinearLab').then((m) => ({ default: m.StabilityNonlinearLab }))
 );
@@ -1982,6 +1987,30 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
       {ext?.interactiveSandboxType === 'special_coastal_shoreline_lab' && (
         <CoastalBreakwaterScourLab lang={langMode} />
+      )}
+      {ext?.interactiveSandboxType === 'special_shell_cable_lab' && (
+        <ShellCableSpatialLab
+          lang={langMode}
+          onOpenShellCableCalculator={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'special_structures_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'shell_cable_spatial'
+                  )
+              : undefined
+          }
+        />
       )}
         </Suspense>
       )}

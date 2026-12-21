@@ -2663,6 +2663,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="sag_f_m" fa="خیز میانی کابل سهموی f" en="Cable Midspan Sag f" unit="m" step={0.5} />
                       <NumberField k="w_cable_kNm" fa="بار گسترده روی یک کابل w" en="Cable Distributed Load w" unit="kN/m" step={1} />
                       <NumberField k="A_cable_mm2" fa="سطح مقطع مؤثر کابل فولادی A" en="Cable Steel Area A" unit="mm²" step={100} />
+                      <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p>
+                          {uiLang === 'fa'
+                            ? 'دامنه و فرض‌های مدل: در گنبد کروی، نظریهٔ غشایی متقارن محوری (بدون خمش موضعی لبه lb کنار تیر حلقه) و کمانش با ضریب تقلیل 0.25 (به‌جای تئوری ایده‌آل زوئلی ≈ 1.18) به کار می‌رود؛ برای φ > 51.83° آرماتور کششی حلقوی لازم است. در کابل معلق، بار یکنواخت روی تصویر افقی (dx، سهمی) فرض شده است (نصف کردن f دقیقاً H را ۲ برابر می‌کند)؛ در افتادگی‌های عمیق (f/L ≥ 0.20) تحت وزن خود (ds) منحنی زنجیره‌ای بیش از ۵ تا ۱۰٪ نیروی بیشتری می‌دهد و مکش باد نیازمند پیش‌تنیدگی است.'
+                            : 'Scope & Assumptions: Spherical dome uses axisymmetric membrane theory (excluding Geckeler edge-bending moments lb near the ring beam) and knockdown buckling 0.25·E(t/R)² (vs. ideal Zoelly ≈ 1.18); domes steeper than φ = 51.83° require hoop tension steel. Cable uses parabolic horizontal-projection load (dx; halving sag f exactly doubles H); deep self-weight cables (f/L ≥ 0.20 along ds) follow a catenary (>5–10% higher tension) and require prestressing against wind uplift.'}
+                        </p>
+                      </div>
                     </>
                   )}
                 </>
