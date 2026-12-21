@@ -964,6 +964,7 @@ export const CHOPRA_CH06_AUDIO_EPISODE: ChopraAudioEpisode = {
   testId: 'chopra-ch06-audio-player',
   audioUrl: CHOPRA_CH06_AUDIO_URL,
   fallbackAudioUrl: CHOPRA_CH06_AUDIO_FALLBACK_URL,
+  localAudioUrl: `/assets/aistudio/${CHOPRA_CH06_AUDIO_FILE}`,
   downloadName: CHOPRA_CH06_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH06_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۶ چوپرا (ویرایش چهارم)',

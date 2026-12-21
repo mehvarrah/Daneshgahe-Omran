@@ -1,3 +1,4 @@
+import type { createRecordStudio, RecordMotion } from '../lib/chopra/chopra_ch06_studio';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
@@ -38,6 +39,7 @@ const Chopra3DViewport = lazy(() =>
 );
 
 interface ChopraMultimediaStudioProps {
+  recordStudio?: ReturnType<typeof createRecordStudio>;
   lessonId: string;
   langMode?: 'bi' | 'bilingual' | 'fa' | 'en';
 }
@@ -347,7 +349,8 @@ const Chopra2DLiveCanvas: React.FC<{
   isPlaying: boolean;
   simTimeRef: React.MutableRefObject<number>;
   isPersian: boolean;
-}> = ({ scenarioId, params, isPlaying, simTimeRef, isPersian }) => {
+  motion?: RecordMotion;
+}> = ({ scenarioId, params, isPlaying, simTimeRef, isPersian, motion }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const paramsRef = useRef(params);
   const playRef = useRef(isPlaying);
@@ -361,7 +364,7 @@ const Chopra2DLiveCanvas: React.FC<{
   }, [isPlaying]);
   useEffect(() => {
     historyRef.current = [];
-  }, [scenarioId]);
+  }, [scenarioId, motion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -462,10 +465,11 @@ const Chopra2DLiveCanvas: React.FC<{
 
       const t = simTimeRef.current;
       const p = paramsRef.current;
-      const leftW = cssW * 0.56;
-      const rightX = leftW + 18;
+      const stacked = motion && cssW < 560;
+      const leftW = stacked ? cssW : cssW * 0.56;
+      const rightX = stacked ? 18 : leftW + 18;
       const rightW = cssW - rightX - 18;
-      const groundY = cssH - 58;
+      const groundY = stacked ? 237 : cssH - 58;
       let traceVal = 0;
 
       // Ground line on left structural canvas
@@ -486,6 +490,13 @@ const Chopra2DLiveCanvas: React.FC<{
 
       // Draw Scenario-Specific 2D Live Structural Diagram
       const cx = leftW * 0.5;
+      if (motion) {
+        ctx.save();
+        ctx.translate(cx, groundY);
+        const zoom = Math.min(1, leftW / 344);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-cx, -groundY);
+      }
       if (
         scenarioId === 'sdof_free_eq' ||
         scenarioId === 'sdof_harmonic_pulse' ||
@@ -495,7 +506,9 @@ const Chopra2DLiveCanvas: React.FC<{
         const wn = (2 * Math.PI) / Math.max(0.2, p.Tn);
         let u = 0;
         let yielding = false;
-        if (scenarioId === 'sdof_free_eq') {
+        if (motion) {
+          u = 58 * motion.mmAt(t) / motion.scaleMm;
+        } else if (scenarioId === 'sdof_free_eq') {
           const fr = solveSdofFree(p);
           u = fr.evalAt(t % fr.tMax).u * 6.5;
         } else if (scenarioId === 'sdof_harmonic_pulse') {
@@ -534,23 +547,36 @@ const Chopra2DLiveCanvas: React.FC<{
           }
         });
 
-        // Horizontal spring & viscous damper inside portal
-        drawSpring(cx - colSpan + 4, roofY + 55, cx + u - 10, roofY + 55, 8, '#10b981');
+        if (motion) {
+          // A telescoping damper between the same two frame joints as the 3D model.
+          ctx.save();
+          ctx.translate(cx - colSpan, groundY);
+          const span = 2 * colSpan + u;
+          ctx.rotate(Math.atan2(roofY - groundY, span));
+          ctx.fillStyle = '#158acb';
+          ctx.fillRect(0, -5, 96, 10);
+          ctx.fillStyle = ink;
+          ctx.fillRect(96, -2, Math.hypot(span, groundY - roofY) - 96, 4);
+          ctx.restore();
+        } else {
+          // Horizontal spring & viscous damper inside portal
+          drawSpring(cx - colSpan + 4, roofY + 55, cx + u - 10, roofY + 55, 8, '#10b981');
 
-        // Dashpot symbol
-        ctx.strokeStyle = '#0ea5e9';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(cx - colSpan + 4, roofY + 105);
-        ctx.lineTo(cx - 12, roofY + 105);
-        ctx.stroke();
-        ctx.strokeRect(cx - 12, roofY + 95, 28, 20);
-        ctx.beginPath();
-        ctx.moveTo(cx + u, roofY + 99);
-        ctx.lineTo(cx + u, roofY + 111);
-        ctx.moveTo(cx + u, roofY + 105);
-        ctx.lineTo(cx + colSpan + u - 4, roofY + 105);
-        ctx.stroke();
+          // Dashpot symbol
+          ctx.strokeStyle = '#0ea5e9';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cx - colSpan + 4, roofY + 105);
+          ctx.lineTo(cx - 12, roofY + 105);
+          ctx.stroke();
+          ctx.strokeRect(cx - 12, roofY + 95, 28, 20);
+          ctx.beginPath();
+          ctx.moveTo(cx + u, roofY + 99);
+          ctx.lineTo(cx + u, roofY + 111);
+          ctx.moveTo(cx + u, roofY + 105);
+          ctx.lineTo(cx + colSpan + u - 4, roofY + 105);
+          ctx.stroke();
+        }
 
         // Rigid Roof Mass Beam
         ctx.fillStyle = '#2563eb';
@@ -558,7 +584,7 @@ const Chopra2DLiveCanvas: React.FC<{
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 12px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`m (u = ${(u / 8).toFixed(1)} cm)`, cx + u, roofY - 3);
+        ctx.fillText(motion ? "m" : `m (u = ${(u / 8).toFixed(1)} cm)`, cx + u, roofY - 3);
         ctx.textAlign = 'start';
 
         // Restoring & inertial force arrows
@@ -735,14 +761,28 @@ const Chopra2DLiveCanvas: React.FC<{
         }
       }
 
+      if (motion) {
+        ctx.restore();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ink;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.fillText(`u = ${motion.mmAt(t).toFixed(1)} mm`, cx, 32);
+        ctx.textAlign = 'left';
+        ctx.direction = 'ltr';
+      }
       // Live synchronized oscilloscope strip on right panel
-      if (playRef.current || historyRef.current.length === 0) {
+      if (motion) {
+        const elapsed = t % motion.duration;
+        for (let i = 0; i < 150; i++) {
+          historyRef.current[i] = motion.mmAt(Math.max(0, elapsed - (149 - i) / 50)) / motion.scaleMm;
+        }
+      } else if (playRef.current || historyRef.current.length === 0) {
         historyRef.current.push(Math.max(-1.2, Math.min(1.2, traceVal)));
         if (historyRef.current.length > 150) historyRef.current.shift();
       }
 
-      const oscTop = 44;
-      const oscH = cssH - 102;
+      const oscTop = stacked ? groundY + 45 : 44;
+      const oscH = stacked ? cssH - oscTop - 34 : cssH - 102;
       ctx.fillStyle = isDark ? '#1e293b' : '#ffffff';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1.2;
@@ -777,20 +817,20 @@ const Chopra2DLiveCanvas: React.FC<{
       ctx.fillStyle = ink;
       ctx.font = 'bold 12px system-ui, sans-serif';
       ctx.fillText(
-        isPersian ? 'نوسان‌نگار زنده تغییرمکان (Real-Time Trace)' : 'Live Response Oscilloscope u(t)',
+        motion ? 'u(t) · 3 s' : isPersian ? 'نوسان‌نگار زنده تغییرمکان (Real-Time Trace)' : 'Live Response Oscilloscope u(t)',
         rightX + 8,
         oscTop - 12,
       );
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '11px monospace';
-      ctx.fillText(`t = ${t.toFixed(2)} s`, rightX + 8, oscTop + oscH + 20);
+      ctx.fillText(`t = ${(motion ? t % motion.duration : t).toFixed(2)} s`, rightX + 8, oscTop + oscH + 20);
 
       rafId = requestAnimationFrame(renderFrame);
     };
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [scenarioId, isPersian, simTimeRef]);
+  }, [scenarioId, isPersian, simTimeRef, motion]);
 
   return (
     <div className="w-full h-[380px] sm:h-[430px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
@@ -866,6 +906,7 @@ const StudioPlateCard: React.FC<{
  * ========================================================================== */
 export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
   lessonId,
+  recordStudio,
   langMode = 'bilingual',
 }) => {
   const config: ChopraMultimediaConfig | null = useMemo(
@@ -887,13 +928,17 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
     simTimeRef.current = 0;
   }, [lessonId]);
 
-  if (!config) return null;
-
-  const simParams = resolveSimParams(config, paramOverrides);
-  const { charts, metrics } = useMemo(
-    () => evaluateScenario(config.scenarioId, simParams),
-    [config.scenarioId, simParams],
+  const simParams = useMemo(
+    () => config ? resolveSimParams(config, paramOverrides) : null,
+    [config, paramOverrides]
   );
+  const result = useMemo(() => {
+    if (!config || !simParams) return null;
+    if (recordStudio) return recordStudio(simParams);
+    return { ...evaluateScenario(config.scenarioId, simParams), motion: undefined };
+  }, [config, simParams, recordStudio]);
+  if (!config || !simParams || !result) return null;
+  const { charts, metrics, motion } = result;
 
   const handleParamChange = (key: keyof SimParams, val: number) => {
     setParamOverrides((prev) => ({ ...prev, [key]: val }));
@@ -920,12 +965,13 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
   return (
     <section
       dir={isPersian ? 'rtl' : 'ltr'}
+      data-record-studio={motion ? true : undefined}
       className="my-6 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden"
     >
       {/* Clean Editorial Header — Zero Static Pills, Crisp Typography */}
       <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <div className="text-[11px] font-semibold tracking-wide text-blue-700 dark:text-blue-400">
+          <div hidden={!!motion} className="text-[11px] font-semibold tracking-wide text-blue-700 dark:text-blue-400">
             {isPersian
               ? `${config.chapterBadgeFa} · آزمایشگاه تعاملی سه‌بعدی، دوبعدی و نمودار زنده`
               : `${config.chapterBadgeEn} · Interactive 3D, 2D & Engineering Chart Studio`}
@@ -1004,6 +1050,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
               }
             >
               <Chopra3DViewport
+                motion={motion}
                 scenarioId={config.scenarioId}
                 params={simParams}
                 isPlaying={isPlaying}
@@ -1015,6 +1062,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
 
           {activeTab === '2d' && (
             <Chopra2DLiveCanvas
+              motion={motion}
               scenarioId={config.scenarioId}
               params={simParams}
               isPlaying={isPlaying}
@@ -1099,7 +1147,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
                       className="font-bold text-blue-700 dark:text-blue-400"
                       style={{ fontVariantNumeric: 'tabular-nums' }}
                     >
-                      {ctrl.step >= 1 ? currentVal.toFixed(0) : currentVal.toFixed(2)}
+                      {motion && ctrl.key === 'zeta' ? `${Math.round(currentVal * 100)}%` : currentVal.toFixed(ctrl.step >= 1 ? 0 : motion && ctrl.key === 'pga' ? 5 : 2)}
                       {ctrl.unit ? ` ${ctrl.unit}` : ''}
                     </span>
                   </div>
@@ -1111,6 +1159,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
                     step={ctrl.step}
                     value={currentVal}
                     onChange={(e) => handleParamChange(ctrl.key, parseFloat(e.target.value))}
+                    dir={motion ? "ltr" : undefined}
                     className="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg"
                   />
                 </div>

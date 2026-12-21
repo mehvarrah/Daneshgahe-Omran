@@ -1,3 +1,4 @@
+import type { RecordMotion } from '../lib/chopra/chopra_ch06_studio';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -26,6 +27,7 @@ import {
 } from '../platform/webgl_lifecycle';
 
 interface Chopra3DViewportProps {
+  motion?: RecordMotion;
   scenarioId: ChopraScenarioId;
   params: SimParams;
   isPlaying: boolean;
@@ -53,6 +55,7 @@ function buildStudioGround(scene: THREE.Scene, isDark: boolean) {
 
 export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
   scenarioId,
+  motion,
   params,
   isPlaying,
   simTimeRef,
@@ -60,13 +63,15 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const paramsRef = useRef<SimParams>(params);
+  const motionRef = useRef(motion);
   const playingRef = useRef<boolean>(isPlaying);
   const resetCamRef = useRef<(() => void) | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     paramsRef.current = params;
-  }, [params]);
+    motionRef.current = motion;
+  }, [params, motion]);
 
   useEffect(() => {
     playingRef.current = isPlaying;
@@ -293,7 +298,11 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
         let uGround = 0;
         let yieldIntensity = 0;
 
-        if (scenarioId === 'sdof_free_eq') {
+        const record = motionRef.current;
+        if (record) {
+          // Coordinates are relative to the moving base, as in the equation of motion.
+          uRel = 1.15 * record.mmAt(t) / record.scaleMm;
+        } else if (scenarioId === 'sdof_free_eq') {
           const free = solveSdofFree(p);
           const tCycle = t % free.tMax;
           uRel = (free.evalAt(tCycle).u / 10) * 1.15;
@@ -328,6 +337,7 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
           const [cx] = colPositions[idx];
           col.position.x = cx + uRel * 0.5;
           col.rotation.z = -tiltAngle;
+          if (record) col.scale.y = Math.hypot(colHeight, uRel) / colHeight;
         });
 
         // Update top hinge positions & glow
@@ -341,14 +351,14 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
         });
 
         // Update diagonal viscous damper between bottom-left & top-right
-        pStart.set(-1.55, 0.65, 0);
+        pStart.set(-1.55, record ? 0.55 : 0.65, 0);
         pEnd.set(1.55 + uRel, 0.55 + colHeight - 0.1, 0);
         pMid.addVectors(pStart, pEnd).multiplyScalar(0.5);
         pDir.subVectors(pEnd, pStart);
         const len = pDir.length();
         pDir.normalize();
 
-        damperBarrel.position.copy(pStart).addScaledVector(pDir, len * 0.35);
+        damperBarrel.position.copy(pStart).addScaledVector(pDir, record ? 0.9 : len * 0.35);
         damperBarrel.quaternion.setFromUnitVectors(upAxis, pDir);
         damperRod.position.copy(pMid);
         damperRod.quaternion.setFromUnitVectors(upAxis, pDir);
@@ -356,6 +366,8 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
 
         // Stretch coil spring rings dynamically
         for (let i = 0; i < springRings.length; i++) {
+          // In the linear frame the columns themselves provide the lateral stiffness.
+          springRings[i].visible = !record;
           const frac = (i + 1) / (springRings.length + 1);
           springRings[i].position.x = -1.65 + frac * (1.7 + uRel * 0.9);
         }

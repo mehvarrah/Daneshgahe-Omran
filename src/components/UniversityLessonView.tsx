@@ -188,11 +188,16 @@ const ChopraCh03AudioPlayer = lazy(() =>
 const ChopraCh04AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh04AudioPlayer }))
 );
-const openingChapters = {
+const ChopraCh06AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh06AudioPlayer }))
+);
+const ChopraCh06TextbookStudio = lazy(() => import('./chopra/ChopraCh06TextbookStudio'));
+const studyChapters = {
   f7_ch01: { fa: 'معادلهٔ حرکت و مدل‌سازی سازه', en: 'Modelling and equations of motion', Player: ChopraCh01AudioPlayer, Studio: ChopraCh01TextbookStudio },
   f7_ch02: { fa: 'ارتعاش آزاد و میرایی', en: 'Free vibration and damping', Player: ChopraCh02AudioPlayer, Studio: ChopraCh02MasteryStudio },
   f7_ch03: { fa: 'پاسخ به تحریک هارمونیک و تناوبی', en: 'Harmonic and periodic excitation', Player: ChopraCh03AudioPlayer, Studio: ChopraCh03TextbookStudio },
   f7_ch04: { fa: 'پاسخ به بار دلخواه، پله‌ای و پالسی', en: 'Arbitrary, step and pulse loads', Player: ChopraCh04AudioPlayer, Studio: ChopraCh04TextbookStudio },
+  f7_ch06: { fa: 'پاسخ لرزه‌ای سازه‌های خطی و طیف پاسخ', en: 'Linear earthquake response and spectra', Player: ChopraCh06AudioPlayer, Studio: ChopraCh06TextbookStudio },
 };
 
 function ChapterResources({ label, children }: { label?: string; children: React.ReactNode }) {
@@ -210,9 +215,6 @@ function ChapterResources({ label, children }: { label?: string; children: React
 
 const ChopraCh05AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh05AudioPlayer }))
-);
-const ChopraCh06AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh06AudioPlayer }))
 );
 const ChopraCh07AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh07AudioPlayer }))
@@ -502,8 +504,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     }
   };
 
-  const opening = Object.hasOwn(openingChapters, lesson.subtopicId)
-    ? openingChapters[lesson.subtopicId as keyof typeof openingChapters] : undefined;
+  const studyChapter = Object.hasOwn(studyChapters, lesson.subtopicId)
+    ? studyChapters[lesson.subtopicId as keyof typeof studyChapters] : undefined;
   const timeStepping = lesson.subtopicId === 'f7_ch05';
   const relatedLab = lesson.recommendedCalcId && onOpenCalculator && (
     <button type="button" onClick={() => onOpenCalculator(
@@ -544,7 +546,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           {label}
         </button>
       ))}
-      {!opening && relatedLab}
+      {!studyChapter && relatedLab}
     </nav>
   );
   const nextSection = sections[sections.findIndex(section => section.id === lessonPane) + 1];
@@ -700,7 +702,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {/* 1. عنوان درس + 2. پیش‌نیازها + 3. اهداف یادگیری (آرام و بدون جعبه‌های تودرتو) */}
       <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-6">
         <div className="space-y-2.5 max-w-3xl">
-          {opening || timeStepping ? (
+          {studyChapter || timeStepping ? (
             <div className="space-y-1">
               <div className="text-sm font-bold text-[#005abb] dark:text-sky-300">
                 {isRtl ? 'چوپرا · فصل ' : 'Chopra · Chapter '}
@@ -711,7 +713,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                   <bdi dir="ltr">{isRtl ? ext.chopraMeta.pages.replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]) : ext.chopraMeta.pages}</bdi>
                 </>}
               </div>
-              <h1 className="uni-h1">{opening ? opening[uiLang] : (isRtl ? 'ارزیابی عددی پاسخ دینامیکی' : 'Numerical evaluation of dynamic response')}</h1>
+              <h1 className="uni-h1">{studyChapter ? studyChapter[uiLang] : (isRtl ? 'ارزیابی عددی پاسخ دینامیکی' : 'Numerical evaluation of dynamic response')}</h1>
             </div>
           ) : <>
           <div className="flex flex-wrap items-center gap-2 uni-kicker">
@@ -757,17 +759,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <ChopraCh05AudioPlayer isFa={isRtl} />
             </Suspense>
           )}
-          {!opening && shortcuts}
+          {!studyChapter && shortcuts}
         </div>
       </section>
 
-      {opening && (
+      {studyChapter && (
         <>
           <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
-            <opening.Player isFa={isRtl} />
+            <studyChapter.Player isFa={isRtl} />
           </Suspense>
           <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
-            <opening.Studio langMode={langMode} />
+            <studyChapter.Studio langMode={langMode} />
           </Suspense>
           {lesson.subtopicId === 'f7_ch01' && (
             <details id="ch01-preserved-lab" className="scroll-mt-24 space-y-3">
@@ -785,8 +787,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </>
       )}
 
-      <ChapterResources key={opening ? lesson.subtopicId : undefined} label={opening ? (isRtl ? 'منابع تکمیلی، فلش‌کارت و آزمون' : 'Further study, flashcards and exam') : undefined}>
-      {opening && standardSections && <div className="hidden lg:block">{shortcuts}</div>}
+      <ChapterResources key={studyChapter ? lesson.subtopicId : undefined} label={studyChapter ? (isRtl ? 'منابع تکمیلی، فلش‌کارت و آزمون' : 'Further study, flashcards and exam') : undefined}>
+      {studyChapter && standardSections && <div className="hidden lg:block">{shortcuts}</div>}
       {standardSections && (
         <MobileStudyNav label={isRtl ? 'بخش‌های درس' : 'Lesson sections'}
           items={sections} active={lessonPane} select={selectPane} />
@@ -834,13 +836,6 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       </section>
 
         </MobileStudyDetails>
-
-      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 6 */}
-      {lesson.subtopicId === 'f7_ch06' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh06AudioPlayer isFa={langMode !== 'en'} />
-        </Suspense>
-      )}
 
       {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 7 */}
       {lesson.subtopicId === 'f7_ch07' && (
@@ -1173,7 +1168,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {timeStepping && relatedLab && <div data-reader-chrome="hide" className="flex lg:hidden">{relatedLab}</div>}
       {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 5..23 & appendices) */}
-      {!opening && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
+      {!studyChapter && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
         <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
           <LessonSupplement label={timeStepping ? (isRtl ? 'شبیه‌ساز سه‌بعدی و نمودارها' : '3D simulation and charts') : undefined}>
             <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />

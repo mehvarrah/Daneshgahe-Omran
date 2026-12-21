@@ -18,3 +18,23 @@
   }
   .chopra-studio .chopra-page :is(.p-5, .p-4) { padding: .875rem; }
 }
+
+.chopra-studio [data-record-studio] [role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.chopra-studio [data-record-studio] [role="tab"] {
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 4px;
+}
+.chopra-studio [data-record-studio] .divide-x > * {
+  border-color: rgb(125 154 182 / 24%);
+}
+.chopra-studio [data-record-studio] input[type="range"] {
+  height: 36px;
+}
+@media (width < 40rem) {
+  .chopra-studio [data-record-studio] .divide-x > * { padding: .5rem; }
+}

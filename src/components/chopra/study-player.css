@@ -1,4 +1,4 @@
-/* Chapters 1–4 keep the full Gemini player above the book. Size it to the lesson column. */
+/* Chapters with the study layout keep the full Gemini player above the book. Size it to the lesson column. */
 [data-study-player] { container-type: inline-size; }
 [data-study-player] :is(.podcast-play, .podcast-skip, .podcast-index) { min-height: 44px; }
 [data-study-player] .podcast-play { min-width: 0; }

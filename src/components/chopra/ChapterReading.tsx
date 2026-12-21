@@ -11,13 +11,14 @@ import {
   Lightbulb,
   X,
 } from 'lucide-react';
-import type { OpeningChapter as Chapter } from '../../lib/chopra/chopra_opening_experiments';
+import type { OpeningChapter } from '../../lib/chopra/chopra_opening_experiments';
 import { getSafe, setSafe } from '../../platform/safe_storage';
 import { useAcademicReader } from '../reader/AcademicReaderContext';
 import { RichMathText } from '../TextbookMath';
 import { ChapterExperiment } from './ChapterExperiment';
 import './chapter-reading.css';
 
+type Chapter = OpeningChapter | 6;
 const tabs = [
   ['textbook', BookOpen, 'درس', 'Read'],
   ['animations', Film, 'آزمایش', 'Lab'],
@@ -55,7 +56,8 @@ export function ChapterTabs({
       className="sticky z-20 top-16 md:top-[72px] scroll-mt-16 md:scroll-mt-[72px] rounded-[20px] flex p-1 gap-0.5 border uni-divider bg-white/95 dark:bg-[#11263a]/95 shadow-sm backdrop-blur-xl print:hidden"
     >
       {tabs.map(([id, Icon, label, en]) => {
-        const examples = chapter === 4 && id === 'seismic_clinic';
+        const examples = (chapter === 4 || chapter === 6) && id === 'seismic_clinic';
+        const formulas = chapter === 6 && id === 'diagrams_tables';
         const prefix = chapter === 2 ? 'ch02-studio' : 'ch0' + chapter;
         return (
           <button
@@ -72,7 +74,7 @@ export function ChapterTabs({
             className="min-w-0 flex-1 min-h-11 flex items-center justify-center gap-1.5 rounded-2xl cursor-pointer text-sm font-bold text-[#264b69] dark:text-sky-100 aria-pressed:bg-[#0062cb] aria-pressed:text-white dark:aria-pressed:text-white hover:bg-[#007aff]/10"
           >
             <Icon size={16} aria-hidden="true" className="hidden sm:block shrink-0" />
-            {examples ? (fa ? 'مثال' : 'Tasks') : fa ? label : en}
+            {examples ? (fa ? 'مثال' : 'Example') : formulas ? (fa ? 'فرمول' : 'Math') : fa ? label : en}
           </button>
         );
       })}
@@ -90,11 +92,13 @@ export function ChapterPages({
   chapter,
   fa,
   parts,
+  intro,
   children,
 }: {
   chapter: Chapter;
   fa: boolean;
   parts: readonly Part[];
+  intro?: ReactNode;
   children: ReactNode;
 }) {
   const { isReaderActive } = useAcademicReader();
@@ -214,7 +218,7 @@ export function ChapterPages({
             ))}
         </div>
       </div>
-      {page === 0 && <ChapterExperiment chapter={chapter} fa={fa} />}
+      {page === 0 && (chapter === 6 ? intro : <ChapterExperiment chapter={chapter} fa={fa} />)}
       <div className="flex items-baseline gap-2 flex-wrap" aria-live="polite">
         {current.sec && (
           <span dir="ltr" className="text-[#005abb] dark:text-[#8dcaff] text-sm font-bold">

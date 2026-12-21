@@ -342,8 +342,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         nameFa: 'ضرایب بزرگنمایی طیف طرح نیومارک–هال میانه (۵۰٪) (بخش 6.9)',
         nameEn: 'Newmark–Hall Median (50%) Amplification Factors (Sec. 6.9)',
         latex: '\\alpha_A = 3.21 - 0.68\\ln(100\\zeta),\\qquad \\alpha_V = 2.31 - 0.41\\ln(100\\zeta),\\qquad \\alpha_D = 1.82 - 0.27\\ln(100\\zeta)',
-        symbolsFa: 'معتبر برای $\\zeta \\le 0.20$ (برای $\\zeta=5\\%$ مقادیر دقیق: $\\alpha_A=2.12, \\alpha_V=1.65, \\alpha_D=1.39$).',
-        symbolsEn: 'Valid for $\\zeta \\le 0.20$ (at $\\zeta=5\\%$: $\\alpha_A=2.12, \\alpha_V=1.65, \\alpha_D=1.39$).',
+        symbolsFa: 'معتبر برای $0 < \\zeta \\le 0.20$ (برای $\\zeta=5\\%$ مقادیر گرد شده: $\\alpha_A=2.12, \\alpha_V=1.65, \\alpha_D=1.39$).',
+        symbolsEn: 'Valid for $0 < \\zeta \\le 0.20$ (at $\\zeta=5\\%$: $\\alpha_A=2.12, \\alpha_V=1.65, \\alpha_D=1.39$).',
       },
       {
         nameFa: 'شتاب کل واقعی در برابر شبه‌شتاب (بخش 6.12)',
@@ -373,12 +373,12 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         {
           fa: 'گام ۱ — محاسبه سطوح ثابت شتاب، سرعت و تغییرمکان و دوره‌های گوشه $T_c, T_d$:',
           en: 'Step 1 — Constant spectral plateaus and corner periods $T_c, T_d$:',
-          latex: 'A_{\\text{const}} = 2.12(0.40g) = 8.319\\;\\text{m/s}^2,\\quad V_{\\text{const}} = 1.65(0.48) = 0.792\\;\\text{m/s},\\quad D_{\\text{const}} = 1.39(0.36) = 0.500\\;\\text{m}',
+          latex: 'A_{\\text{const}} = 2.12(0.40g) = 8.319\\;\\text{m/s}^2,\\quad V_{\\text{const}} = 1.65(0.48) = 0.792\\;\\text{m/s},\\quad D_{\\text{const}} = 1.39(0.36) = 0.5004\\;\\text{m}',
         },
         {
           fa: 'گام ۲ — تعیین ناحیه طیفی سازه ($T_n = 0.80\\;\\text{s}$):',
           en: 'Step 2 — Locate $T_n=0.80\\;\\text{s}$ relative to corner periods:',
-          latex: 'T_c = \\frac{2\\pi(0.792)}{8.319} = 0.598\\;\\text{s},\\quad T_d = \\frac{2\\pi(0.500)}{0.792} = 3.97\\;\\text{s} \\implies T_c < T_n < T_d\\;(\\text{ناحیه حساس به سرعت})',
+          latex: 'T_c = \\frac{2\\pi(0.792)}{8.319} = 0.598\\;\\text{s},\\quad T_d = \\frac{2\\pi(0.5004)}{0.792} = 3.97\\;\\text{s} \\implies T_c < T_n < T_d\\;(\\text{ناحیه حساس به سرعت})',
         },
         {
           fa: 'گام ۳ — استخراج $D$ و $A$ از $V = 0.792\\;\\text{m/s}$ با $\\omega_n = 2\\pi/0.80 = 7.854\\;\\text{rad/s}$:',
@@ -388,13 +388,13 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         {
           fa: 'گام ۴ — محاسبه برش پایه الاستیک $V_{bo}$ و لنگر واژگونی $M_{bo}$:',
           en: 'Step 4 — Elastic base shear and overturning moment:',
-          latex: 'V_{bo} = 0.634 \\times 1471.5 = 933.0\\;\\text{kN},\\qquad M_{bo} = 933.0 \\times 12.0 = 11{,}196\\;\\text{kN}\\cdot\\text{m}',
+          latex: 'V_{bo} = 0.634083 \\times 1471.5 \\approx 933.1\\;\\text{kN},\\qquad M_{bo} = 933.053 \\times 12.0 \\approx 11{,}197\\;\\text{kN}\\cdot\\text{m}',
         },
       ],
       answerFa:
-        'برج در ناحیه حساس به سرعت قرار دارد ($T_c=0.60\\;\\text{s} < 0.80 < 3.97\\;\\text{s}$): بیشینه جابه‌جایی بام $100.8\\;\\text{mm}$، برش پایه الاستیک $933.0\\;\\text{kN}$ و لنگر واژگونی پایه $11{,}196\\;\\text{kN}\\cdot\\text{m}$ است.',
+        'برج در ناحیه حساس به سرعت قرار دارد ($T_c=0.60\\;\\text{s} < 0.80 < 3.97\\;\\text{s}$): بیشینه جابه‌جایی بام $100.8\\;\\text{mm}$، برش پایه الاستیک $933.1\\;\\text{kN}$ و لنگر واژگونی پایه $11{,}197\\;\\text{kN}\\cdot\\text{m}$ است.',
       answerEn:
-        'Velocity-sensitive band: $D=100.8\\;\\text{mm}$, $A=0.634g$, $V_{bo}=933.0\\;\\text{kN}$, $M_{bo}=11{,}196\\;\\text{kN}\\cdot\\text{m}$.',
+        'Velocity-sensitive band: $D=100.8\\;\\text{mm}$, $A=0.634g$, $V_{bo}=933.1\\;\\text{kN}$, $M_{bo}=11{,}197\\;\\text{kN}\\cdot\\text{m}$.',
     },
     diagramType: 'seis_design_spectrum',
     diagramCaptionFa: 'طیف پاسخ سه‌گانه ($D\\text{–}V\\text{–}A$) و سه ناحیه حساس به شتاب، سرعت و تغییرمکان در برابر طیف طرح هموار نیومارک–هال.',
@@ -423,8 +423,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         questionFa: 'ساختمانی با $T_n = 0.50\\;\\text{s}$ دارای شبه‌شتاب طیفی $A = 0.75g$ است. تغییرمکان طیفی $D$ (میلی‌متر) و شبه‌سرعت $V$ (متر بر ثانیه) را بیابید.',
         questionEn: 'For $T_n=0.50\\;\\text{s}$ and $A=0.75g$, compute spectral displacement $D$ (mm) and pseudo-velocity $V$ (m/s).',
         solutionFa: '$\\omega_n = 2\\pi/0.50 = 12.566\\;\\text{rad/s}$ و $A = 0.75\\times 9.81 = 7.358\\;\\text{m/s}^2$. پس $V = A/\\omega_n = 0.5855\\;\\text{m/s}$ و $D = A/\\omega_n^2 = 0.0466\\;\\text{m} = 46.6\\;\\text{mm}$.',
-        solutionEn: '$\\omega_n=12.566\\;\\text{rad/s}$, $A=7.358\\;\\text{m/s}^2$, $V=0.586\\;\\text{m/s}$, $D=46.6\\;\\text{mm}$.',
-        solutionLatex: 'V = \\frac{7.358}{12.566} = 0.586\\;\\text{m/s},\\qquad D = \\frac{7.358}{12.566^2} = 46.6\\;\\text{mm}',
+        solutionEn: '$\\omega_n=12.566\\;\\text{rad/s}$, $A=7.358\\;\\text{m/s}^2$, $V=0.5855\\;\\text{m/s}$, $D=46.6\\;\\text{mm}$.',
+        solutionLatex: 'V = \\frac{7.3575}{4\\pi} = 0.5855\\;\\text{m/s},\\qquad D = \\frac{7.3575}{(4\\pi)^2} = 46.6\\;\\text{mm}',
       },
     ],
     summaryFa:

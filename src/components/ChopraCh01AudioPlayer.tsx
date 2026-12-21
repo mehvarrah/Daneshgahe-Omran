@@ -998,7 +998,7 @@ export const ChopraCh05AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ is
 );
 
 export const ChopraCh06AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
-  <ChopraChapterAudioPlayer episode={CHOPRA_CH06_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+  <ChopraChapterAudioPlayer studyLayout episode={CHOPRA_CH06_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );
 
 export const ChopraCh07AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
