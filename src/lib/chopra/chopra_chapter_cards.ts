@@ -4,14 +4,7 @@ import type {
   CrossFacultyRef,
 } from '../../data/faculties/fac07/chopra_tracking_matrix';
 import {
-  CHOPRA_CH01_AUDIO_EPISODE,
-  CHOPRA_CH02_AUDIO_EPISODE,
-  CHOPRA_CH03_AUDIO_EPISODE,
-  CHOPRA_CH04_AUDIO_EPISODE,
-  CHOPRA_CH05_AUDIO_EPISODE,
-  CHOPRA_CH06_AUDIO_EPISODE,
-  CHOPRA_CH07_AUDIO_EPISODE,
-  CHOPRA_CH08_AUDIO_EPISODE,
+  CHOPRA_ALL_AUDIO_EPISODES,
   formatAudioTime,
   type ChopraAudioEpisode,
 } from './chopra_ch01_audio';
@@ -64,16 +57,10 @@ export interface ChopraChapterVisualMeta {
  * Single source of truth linking Chopra lessons to their uploaded Persian audio podcasts.
  * Automatically surfaces audio duration & chapter count on chapter entry cards.
  */
-export const CHOPRA_AUDIO_EPISODES_BY_LESSON_ID: Readonly<Record<string, ChopraAudioEpisode>> = {
-  f7_ch01: CHOPRA_CH01_AUDIO_EPISODE,
-  f7_ch02: CHOPRA_CH02_AUDIO_EPISODE,
-  f7_ch03: CHOPRA_CH03_AUDIO_EPISODE,
-  f7_ch04: CHOPRA_CH04_AUDIO_EPISODE,
-  f7_ch05: CHOPRA_CH05_AUDIO_EPISODE,
-  f7_ch06: CHOPRA_CH06_AUDIO_EPISODE,
-  f7_ch07: CHOPRA_CH07_AUDIO_EPISODE,
-  f7_ch08: CHOPRA_CH08_AUDIO_EPISODE,
-};
+export const CHOPRA_AUDIO_EPISODES_BY_LESSON_ID: Readonly<Record<string, ChopraAudioEpisode>> =
+  Object.fromEntries(
+    CHOPRA_ALL_AUDIO_EPISODES.map((ep) => [ep.id.replace('chopra-', 'f7_'), ep])
+  );
 
 export const CHOPRA_CHAPTER_VISUAL_META: Readonly<Record<string, ChopraChapterVisualMeta>> = {
   f7_ch01: {

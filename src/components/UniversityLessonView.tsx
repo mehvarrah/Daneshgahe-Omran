@@ -232,6 +232,9 @@ function ChapterResources({ label, children }: { label?: string; children: React
 const ChopraCh05AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh05AudioPlayer }))
 );
+const ChopraLessonAudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraLessonAudioPlayer }))
+);
 const ChopraStudyPackStudio = lazy(() =>
   import('./ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
 );
@@ -642,6 +645,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const studyChapter = Object.hasOwn(studyChapters, lesson.subtopicId)
     ? studyChapters[lesson.subtopicId as keyof typeof studyChapters] : undefined;
   const timeStepping = lesson.subtopicId === 'f7_ch05';
+  const hasCompactChopraPodcast =
+    !studyChapter && !timeStepping && /^f7_ch(09|1[0-9]|2[0-3])$/.test(lesson.subtopicId);
   const relatedLab = lesson.recommendedCalcId && onOpenCalculator && (
     <button type="button" onClick={() => onOpenCalculator(
       lesson.recommendedCalcId!, lesson.recommendedStaticsMode, lesson.recommendedStructuralMode,
@@ -932,6 +937,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           {!studyChapter && shortcuts}
         </div>
       </section>
+
+      {hasCompactChopraPodcast && (
+        <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraLessonAudioPlayer lessonId={lesson.subtopicId} isFa={isRtl} compact={false} studyLayout={false} />
+        </Suspense>
+      )}
 
       {studyChapter && (
         <>

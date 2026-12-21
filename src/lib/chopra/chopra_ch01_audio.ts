@@ -1,4 +1,4 @@
-import { resolveMediaUrls } from '../../platform/media_resolver';
+import { resolveMediaRepoUrls } from '../../platform/media_resolver';
 
 export interface ChopraAudioChapter {
   id: string;
@@ -39,7 +39,7 @@ export interface ChopraAudioEpisode {
 }
 
 const CHOPRA_CH01_AUDIO_FILE = '____1___________________________________d61e389f.m4a';
-const CHOPRA_CH01_URLS = resolveMediaUrls(CHOPRA_CH01_AUDIO_FILE);
+const CHOPRA_CH01_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch01.m4a');
 export const CHOPRA_CH01_AUDIO_URL = CHOPRA_CH01_URLS.primaryUrl;
 export const CHOPRA_CH01_AUDIO_FALLBACK_URL = CHOPRA_CH01_URLS.fallbackUrl;
 
@@ -49,7 +49,7 @@ export const CHOPRA_CH01_AUDIO_DOWNLOAD_NAME =
 export const CHOPRA_CH01_AUDIO_DEFAULT_DURATION_SEC = 1014; // 16:54
 
 const CHOPRA_CH02_AUDIO_FILE = '____2____________________________________679a7677.m4a';
-const CHOPRA_CH02_URLS = resolveMediaUrls(CHOPRA_CH02_AUDIO_FILE);
+const CHOPRA_CH02_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch02.m4a');
 export const CHOPRA_CH02_AUDIO_URL = CHOPRA_CH02_URLS.primaryUrl;
 export const CHOPRA_CH02_AUDIO_FALLBACK_URL = CHOPRA_CH02_URLS.fallbackUrl;
 
@@ -59,7 +59,7 @@ export const CHOPRA_CH02_AUDIO_DOWNLOAD_NAME =
 export const CHOPRA_CH02_AUDIO_DEFAULT_DURATION_SEC = 1089; // 18:09
 
 const CHOPRA_CH03_AUDIO_FILE = '____3___________________________________________cea1f9ff.m4a';
-const CHOPRA_CH03_URLS = resolveMediaUrls(CHOPRA_CH03_AUDIO_FILE);
+const CHOPRA_CH03_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch03.m4a');
 export const CHOPRA_CH03_AUDIO_URL = CHOPRA_CH03_URLS.primaryUrl;
 export const CHOPRA_CH03_AUDIO_FALLBACK_URL = CHOPRA_CH03_URLS.fallbackUrl;
 
@@ -69,7 +69,7 @@ export const CHOPRA_CH03_AUDIO_DOWNLOAD_NAME =
 export const CHOPRA_CH03_AUDIO_DEFAULT_DURATION_SEC = 1070; // 17:50
 
 const CHOPRA_CH04_AUDIO_FILE = '____4_______________________________________ba6062b9.m4a';
-const CHOPRA_CH04_URLS = resolveMediaUrls(CHOPRA_CH04_AUDIO_FILE);
+const CHOPRA_CH04_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch04.m4a');
 export const CHOPRA_CH04_AUDIO_URL = CHOPRA_CH04_URLS.primaryUrl;
 export const CHOPRA_CH04_AUDIO_FALLBACK_URL = CHOPRA_CH04_URLS.fallbackUrl;
 
@@ -79,7 +79,7 @@ export const CHOPRA_CH04_AUDIO_DOWNLOAD_NAME =
 export const CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC = 868; // 14:28
 
 const CHOPRA_CH05_AUDIO_FILE = '____5___________________________________________cf17bcdc.m4a';
-const CHOPRA_CH05_URLS = resolveMediaUrls(CHOPRA_CH05_AUDIO_FILE);
+const CHOPRA_CH05_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch05.m4a');
 export const CHOPRA_CH05_AUDIO_URL = CHOPRA_CH05_URLS.primaryUrl;
 export const CHOPRA_CH05_AUDIO_FALLBACK_URL = CHOPRA_CH05_URLS.fallbackUrl;
 
@@ -89,7 +89,7 @@ export const CHOPRA_CH05_AUDIO_DOWNLOAD_NAME =
 export const CHOPRA_CH05_AUDIO_DEFAULT_DURATION_SEC = 1178; // 19:38
 
 const CHOPRA_CH06_AUDIO_FILE = '____6_______________________________________a4a9565e.m4a';
-const CHOPRA_CH06_URLS = resolveMediaUrls(CHOPRA_CH06_AUDIO_FILE);
+const CHOPRA_CH06_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch06.m4a');
 export const CHOPRA_CH06_AUDIO_URL = CHOPRA_CH06_URLS.primaryUrl;
 export const CHOPRA_CH06_AUDIO_FALLBACK_URL = CHOPRA_CH06_URLS.fallbackUrl;
 
@@ -99,7 +99,7 @@ export const CHOPRA_CH06_AUDIO_DOWNLOAD_NAME =
 export const CHOPRA_CH06_AUDIO_DEFAULT_DURATION_SEC = 1190; // 19:50
 
 const CHOPRA_CH07_AUDIO_FILE = '____7___________________________________94434066.m4a';
-const CHOPRA_CH07_URLS = resolveMediaUrls(CHOPRA_CH07_AUDIO_FILE);
+const CHOPRA_CH07_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch07.m4a');
 export const CHOPRA_CH07_AUDIO_URL = CHOPRA_CH07_URLS.primaryUrl;
 export const CHOPRA_CH07_AUDIO_FALLBACK_URL = CHOPRA_CH07_URLS.fallbackUrl;
 
@@ -109,7 +109,7 @@ export const CHOPRA_CH07_AUDIO_DOWNLOAD_NAME =
 export const CHOPRA_CH07_AUDIO_DEFAULT_DURATION_SEC = 1416; // 23:36
 
 const CHOPRA_CH08_AUDIO_FILE = '____8________________________________________________________b1b7af91.m4a';
-const CHOPRA_CH08_URLS = resolveMediaUrls(CHOPRA_CH08_AUDIO_FILE);
+const CHOPRA_CH08_URLS = resolveMediaRepoUrls('audio/fac07/chopra/ch08.m4a');
 export const CHOPRA_CH08_AUDIO_URL = CHOPRA_CH08_URLS.primaryUrl;
 export const CHOPRA_CH08_AUDIO_FALLBACK_URL = CHOPRA_CH08_URLS.fallbackUrl;
 
@@ -1044,6 +1044,273 @@ export const CHOPRA_CH08_AUDIO_EPISODE: ChopraAudioEpisode = {
   chapters: CHOPRA_CH08_AUDIO_CHAPTERS,
 };
 
+interface ChopraRepoAudioSpec {
+  chapterNum: number;
+  slug: string;
+  durationSec: number;
+  titleFa: string;
+  titleEn: string;
+  subtitleFaPrefix: string;
+  subtitleFaCode: string;
+  subtitleFaSuffix: string;
+  subtitleEn: string;
+}
+
+const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
+const toFaNum = (n: number) => String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+
+function createChopraRepoAudioEpisode(spec: ChopraRepoAudioSpec): ChopraAudioEpisode {
+  const padded = String(spec.chapterNum).padStart(2, '0');
+  const faNum = toFaNum(spec.chapterNum);
+  const urls = resolveMediaRepoUrls(`audio/fac07/chopra/ch${padded}.m4a`);
+  return {
+    id: `chopra-ch${padded}`,
+    chapterBadge: `CH. ${spec.chapterNum}`,
+    gradientId: `ch${padded}-audio-wave`,
+    testId: `chopra-ch${padded}-audio-player`,
+    audioUrl: urls.primaryUrl,
+    fallbackAudioUrl: urls.fallbackUrl,
+    downloadName: `chopra-ch${padded}-${spec.slug}.m4a`,
+    defaultDurationSec: spec.durationSec,
+    kickerFa: `پادکست صوتی جامع · فصل ${faNum} چوپرا (ویرایش چهارم)`,
+    kickerEn: `Deep-Dive Audio Lecture · Chopra 4e Chapter ${spec.chapterNum}`,
+    titleFa: spec.titleFa,
+    titleEn: spec.titleEn,
+    subtitleFaPrefix: spec.subtitleFaPrefix,
+    subtitleFaCode: spec.subtitleFaCode,
+    subtitleFaSuffix: spec.subtitleFaSuffix,
+    subtitleEn: spec.subtitleEn,
+    downloadAriaFa: `دانلود فایل صوتی فصل ${faNum}`,
+    downloadAriaEn: `Download Chapter ${spec.chapterNum} audio`,
+    scrubberAriaFa: `نوار زمان پادکست فصل ${faNum} چوپرا`,
+    scrubberAriaEn: `Chopra Chapter ${spec.chapterNum} podcast timeline`,
+    playAriaFa: `پخش پادکست فصل ${faNum}`,
+    playAriaEn: `Play Chapter ${spec.chapterNum} podcast`,
+    chapters: [],
+  };
+}
+
+export const CHOPRA_CH09_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 9,
+  slug: 'mdof-equations-of-motion',
+  durationSec: 1703, // 28:23
+  titleFa: 'معادلات حرکت MDOF، تراکم استاتیکی، پلان نامتقارن و تحریک چندتکیه‌گاهی',
+  titleEn: 'MDOF Equations of Motion, Static Condensation, Torsion & Multi-Support Excitation',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل نهم — از ماتریس جرم و سختی',
+  subtitleFaCode: '$\\mathbf{m}\\ddot{\\mathbf{u}} + \\mathbf{c}\\dot{\\mathbf{u}} + \\mathbf{k}\\mathbf{u} = \\mathbf{p}(t)$',
+  subtitleFaSuffix: 'تا تراکم استاتیکی، پیچش پلان نامتقارن و تحریک چندتکیه‌گاهی.',
+  subtitleEn:
+    'Two-host educational deep dive into MDOF mass/stiffness matrices, static condensation, torsional coupling, and multi-support seismic excitation.',
+});
+
+export const CHOPRA_CH10_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 10,
+  slug: 'mdof-free-vibration-eigenvalues',
+  durationSec: 1481, // 24:41
+  titleFa: 'ارتعاش آزاد سیستم‌های چنددرجه‌آزادی، مودهای طبیعی و محاسبه مقادیر ویژه',
+  titleEn: 'Free Vibration of MDOF Systems, Natural Modes & Eigenvalue Computation',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل دهم — از مسئله مقادیر ویژه',
+  subtitleFaCode: '$(\\mathbf{k} - \\omega_n^2\\mathbf{m})\\boldsymbol{\\phi}_n = \\mathbf{0}$',
+  subtitleFaSuffix: 'تا تعامد مودها و حل عددی بردارهای ویژه.',
+  subtitleEn:
+    'Two-host educational deep dive into the generalized eigenvalue problem, natural frequencies, modal orthogonality, and eigensolvers.',
+});
+
+export const CHOPRA_CH11_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 11,
+  slug: 'damping-in-structures',
+  durationSec: 1158, // 19:18
+  titleFa: 'میرایی در سازه‌ها، داده‌های آزمایشگاهی و ماتریس‌های ریلی و کاگی',
+  titleEn: 'Damping in Structures, Experimental Data, Rayleigh & Caughey Matrices',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل یازدهم — از ساخت ماتریس میرایی کلاسیک',
+  subtitleFaCode: '$\\mathbf{c} = a_0\\mathbf{m} + a_1\\mathbf{k}$',
+  subtitleFaSuffix: 'و سری کاگی تا میرایی غیرکلاسیک.',
+  subtitleEn:
+    'Two-host educational deep dive into experimental damping ratios, classical Rayleigh and Caughey damping matrices, and nonclassical damping.',
+});
+
+export const CHOPRA_CH12_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 12,
+  slug: 'modal-analysis-linear-systems',
+  durationSec: 1277, // 21:17
+  titleFa: 'تحلیل مودال سیستم‌های خطی، میراگر جرمی تنظیم‌شده (TMD) و روش شتاب مود',
+  titleEn: 'Modal Analysis of Linear Systems, Tuned Mass Dampers & Mode Acceleration',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل دوازدهم — از جداسازی معادلات با',
+  subtitleFaCode: '$\\mathbf{u}(t) = \\sum_{n=1}^N \\boldsymbol{\\phi}_n q_n(t)$',
+  subtitleFaSuffix: 'تا TMD، ضریب مشارکت مودال و روش شتاب مود.',
+  subtitleEn:
+    'Two-host educational deep dive into modal decoupling, tuned mass dampers (TMD), modal contribution factors, and the mode-acceleration method.',
+});
+
+export const CHOPRA_CH13_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 13,
+  slug: 'earthquake-analysis-srss-cqc',
+  durationSec: 963, // 16:03
+  titleFa: 'تحلیل زلزله‌ای سیستم‌های خطی، طیف پاسخ مودال و قواعد SRSS و CQC',
+  titleEn: 'Earthquake Analysis of Linear Systems, Modal RSA & SRSS/CQC Combination Rules',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل سیزدهم — از تحلیل طیفی و ترکیب',
+  subtitleFaCode: '$r_o \\approx \\sqrt{\\sum_i \\sum_n \\rho_{in}\\,r_{io}r_{no}}$',
+  subtitleFaSuffix: 'تا تحریک چندمؤلفه‌ای زلزله و خطای مودهای نزدیک.',
+  subtitleEn:
+    'Two-host educational deep dive into modal response history and response spectrum analysis, SRSS and CQC rules, and multicomponent excitation.',
+});
+
+export const CHOPRA_CH14_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 14,
+  slug: 'nonclassical-damping-state-space',
+  durationSec: 991, // 16:31
+  titleFa: 'تحلیل سیستم‌های خطی با میرایی غیرکلاسیک و فضای حالت',
+  titleEn: 'Analysis of Nonclassically Damped Linear Systems & State-Space Methods',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل چهاردهم — از نمایش فضای حالت',
+  subtitleFaCode: '$\\dot{\\mathbf{z}} = \\mathbf{A}\\mathbf{z} + \\mathbf{B}\\mathbf{p}(t)$',
+  subtitleFaSuffix: 'تا مودهای مختلط در میراگرهای تکمیلی و اندرکنش خاک و سازه.',
+  subtitleEn:
+    'Two-host educational deep dive into state-space formulation, complex eigenvalues and modes, supplemental dampers, and soil-structure interaction.',
+});
+
+export const CHOPRA_CH15_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 15,
+  slug: 'reduction-of-degrees-of-freedom',
+  durationSec: 857, // 14:17
+  titleFa: 'کاهش درجات آزادی، قیود سینماتیکی، روش ریلی–ریتز و بردارهای ریتز',
+  titleEn: 'Reduction of Degrees of Freedom, Rayleigh–Ritz & Load-Dependent Ritz Vectors',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل پانزدهم — از تقلیل مختصات با',
+  subtitleFaCode: '$\\mathbf{u} = \\boldsymbol{\\Psi}\\mathbf{z}$',
+  subtitleFaSuffix: 'تا قیود سینماتیکی، روش ریلی–ریتز و بردارهای ریتز وابسته به بار.',
+  subtitleEn:
+    'Two-host educational deep dive into kinematic constraints, Rayleigh–Ritz reduction, and load-dependent Ritz vectors.',
+});
+
+export const CHOPRA_CH16_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 16,
+  slug: 'mdof-numerical-evaluation',
+  durationSec: 1005, // 16:45
+  titleFa: 'ارزیابی عددی پاسخ دینامیکی MDOF برای سازه‌های غیرکلاسیک و غیرخطی',
+  titleEn: 'Numerical Evaluation of MDOF Dynamic Response (Nonclassical & Nonlinear)',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل شانزدهم — از انتگرال‌گیری مستقیم',
+  subtitleFaCode: '$\\mathbf{m}\\ddot{\\mathbf{u}} + \\mathbf{c}\\dot{\\mathbf{u}} + \\mathbf{f}_S(\\mathbf{u}) = \\mathbf{p}(t)$',
+  subtitleFaSuffix: 'تا الگوریتم‌های عددی سیستم‌های چنددرجه‌آزادی غیرالاستیک.',
+  subtitleEn:
+    'Two-host educational deep dive into direct time-stepping integration for nonclassically damped and inelastic MDOF systems.',
+});
+
+export const CHOPRA_CH17_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 17,
+  slug: 'distributed-mass-elasticity',
+  durationSec: 1462, // 24:22
+  titleFa: 'سیستم‌های با جرم و الاستیسیته توزیع‌شده (تیرها و ستون‌های پیوسته)',
+  titleEn: 'Systems with Distributed Mass & Elasticity (Continuous Beams & Columns)',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل هفدهم — از معادله تیر پیوسته',
+  subtitleFaCode: '$m\\frac{\\partial^2 u}{\\partial t^2} + EI\\frac{\\partial^4 u}{\\partial x^4} = p(x,t)$',
+  subtitleFaSuffix: 'تا بی‌نهایت مود طبیعی و پاسخ دینامیکی المان‌های پیوسته.',
+  subtitleEn:
+    'Two-host educational deep dive into Euler–Bernoulli continuous beams, distributed mass and stiffness, and infinite natural modes.',
+});
+
+export const CHOPRA_CH18_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 18,
+  slug: 'finite-element-method-dynamics',
+  durationSec: 997, // 16:37
+  titleFa: 'مقدمه روش اجزای محدود در دینامیک سازه و ماتریس جرم سازگار',
+  titleEn: 'Introduction to the Finite Element Method in Structural Dynamics',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل هجدهم — از ماتریس جرم سازگار',
+  subtitleFaCode: '$\\mathbf{m}_e = \\int_0^L \\bar{m}\\,\\mathbf{N}^T\\mathbf{N}\\,dx$',
+  subtitleFaSuffix: 'در برابر جرم متمرکز و همگرایی مش اجزای محدود.',
+  subtitleEn:
+    'Two-host educational deep dive into dynamic FEM discretization, consistent versus lumped mass matrices, and mesh convergence.',
+});
+
+export const CHOPRA_CH19_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 19,
+  slug: 'earthquake-response-elastic-buildings',
+  durationSec: 931, // 15:31
+  titleFa: 'پاسخ زلزله‌ای ساختمان‌های الاستیک خطی، نسبت سختی و مودهای بالاتر',
+  titleEn: 'Earthquake Response of Linearly Elastic Buildings & Higher-Mode Effects',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل نوزدهم — از نسبت سختی تیر به ستون',
+  subtitleFaCode: '$\\rho = \\frac{\\sum (EI_b/L_b)}{\\sum (EI_c/h)}$',
+  subtitleFaSuffix: 'تا اثر دوره تناوب و مشارکت مودهای بالاتر در ساختمان‌های بلند.',
+  subtitleEn:
+    'Two-host educational deep dive into fundamental period, beam-to-column stiffness ratio ($\\rho$), and higher-mode contributions in tall buildings.',
+});
+
+export const CHOPRA_CH20_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 20,
+  slug: 'inelastic-buildings-modal-pushover',
+  durationSec: 1077, // 17:57
+  titleFa: 'تحلیل زلزله‌ای ساختمان‌های غیرالاستیک، توزیع شکل‌پذیری و پوش‌آور مودال (MPA)',
+  titleEn: 'Earthquake Analysis of Inelastic Buildings & Modal Pushover Analysis (MPA)',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل بیستم — از منحنی ظرفیت و',
+  subtitleFaCode: '$V_b\\text{–}u_r \\;(\\text{MPA / NRHA})$',
+  subtitleFaSuffix: 'تا توزیع تقاضای شکل‌پذیری در ارتفاع ساختمان.',
+  subtitleEn:
+    'Two-host educational deep dive into nonlinear response history analysis (NRHA), heightwise ductility demand, and modal pushover analysis (MPA).',
+});
+
+export const CHOPRA_CH21_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 21,
+  slug: 'base-isolated-buildings',
+  durationSec: 1431, // 23:51
+  titleFa: 'دینامیک زلزله‌ای ساختمان‌های جداسازی‌شده از پایه',
+  titleEn: 'Earthquake Dynamics of Base-Isolated Buildings',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل بیست‌ویکم — از افزایش دوره تناوب',
+  subtitleFaCode: '$T_b \\gg T_f,\\; \\zeta_b \\approx 15\\%$',
+  subtitleFaSuffix: 'تا کاهش برش و شتاب طبقات و کنترل جابه‌جایی جداساز.',
+  subtitleEn:
+    'Two-host educational deep dive into seismic base isolation, period elongation, superstructure force reduction, and isolator drift control.',
+});
+
+export const CHOPRA_CH22_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 22,
+  slug: 'structural-dynamics-building-codes',
+  durationSec: 1200, // 20:00
+  titleFa: 'دینامیک سازه در آیین‌نامه‌های ساختمانی (IBC، NBCC، مکزیک و یوروکد ۸)',
+  titleEn: 'Structural Dynamics in Building Codes (IBC, NBCC, Mexico & Eurocode 8)',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل بیست‌ودوم — از برش پایه طرح',
+  subtitleFaCode: '$V_b = C_s W,\\; F_x = C_{vx}V_b$',
+  subtitleFaSuffix: 'تا مقایسه مبانی دینامیکی آیین‌نامه‌های بین‌المللی زلزله.',
+  subtitleEn:
+    'Two-host educational deep dive comparing the dynamic foundations of IBC, NBCC, Mexico, and Eurocode 8 seismic base shear provisions.',
+});
+
+export const CHOPRA_CH23_AUDIO_EPISODE = createChopraRepoAudioEpisode({
+  chapterNum: 23,
+  slug: 'building-evaluation-guidelines',
+  durationSec: 859, // 14:19
+  titleFa: 'دینامیک سازه در دستورالعمل‌های ارزیابی و بهسازی (ATC-40، FEMA 356 و ASCE 41)',
+  titleEn: 'Structural Dynamics in Building Evaluation Guidelines (ATC-40, FEMA 356 & ASCE 41)',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل بیست‌وسوم — از جابه‌جایی هدف',
+  subtitleFaCode: '$\\delta_t = C_0 C_1 C_2 S_a (T_e/2\\pi)^2 g$',
+  subtitleFaSuffix: 'تا ارزیابی عملکردی ساختمان‌های موجود و روش‌های بهسازی.',
+  subtitleEn:
+    'Two-host educational deep dive into performance-based seismic evaluation, target displacement, ATC-40, FEMA 356, and ASCE 41 guidelines.',
+});
+
+export const CHOPRA_ALL_AUDIO_EPISODES: readonly ChopraAudioEpisode[] = [
+  CHOPRA_CH01_AUDIO_EPISODE,
+  CHOPRA_CH02_AUDIO_EPISODE,
+  CHOPRA_CH03_AUDIO_EPISODE,
+  CHOPRA_CH04_AUDIO_EPISODE,
+  CHOPRA_CH05_AUDIO_EPISODE,
+  CHOPRA_CH06_AUDIO_EPISODE,
+  CHOPRA_CH07_AUDIO_EPISODE,
+  CHOPRA_CH08_AUDIO_EPISODE,
+  CHOPRA_CH09_AUDIO_EPISODE,
+  CHOPRA_CH10_AUDIO_EPISODE,
+  CHOPRA_CH11_AUDIO_EPISODE,
+  CHOPRA_CH12_AUDIO_EPISODE,
+  CHOPRA_CH13_AUDIO_EPISODE,
+  CHOPRA_CH14_AUDIO_EPISODE,
+  CHOPRA_CH15_AUDIO_EPISODE,
+  CHOPRA_CH16_AUDIO_EPISODE,
+  CHOPRA_CH17_AUDIO_EPISODE,
+  CHOPRA_CH18_AUDIO_EPISODE,
+  CHOPRA_CH19_AUDIO_EPISODE,
+  CHOPRA_CH20_AUDIO_EPISODE,
+  CHOPRA_CH21_AUDIO_EPISODE,
+  CHOPRA_CH22_AUDIO_EPISODE,
+  CHOPRA_CH23_AUDIO_EPISODE,
+] as const;
+
 export function clampAudioTime(seconds: number, duration: number): number {
   const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
   if (!Number.isFinite(seconds) || seconds <= 0) return 0;
@@ -1099,6 +1366,14 @@ export function getActiveAudioChapter(
     }
   }
   return active;
+}
+
+export function findActiveAudioChapter(
+  currentTime: number,
+  chapters: readonly ChopraAudioChapter[]
+): ChopraAudioChapter | null {
+  if (chapters.length === 0) return null;
+  return getActiveAudioChapter(currentTime, chapters);
 }
 
 export function getNextPlaybackRate(

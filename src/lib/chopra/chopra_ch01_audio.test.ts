@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import katex from 'katex';
 import {
+  CHOPRA_ALL_AUDIO_EPISODES,
   CHOPRA_CH01_AUDIO_CHAPTERS,
   CHOPRA_CH01_AUDIO_DEFAULT_DURATION_SEC,
   CHOPRA_CH01_AUDIO_EPISODE,
@@ -37,6 +38,7 @@ import {
   CHOPRA_CH08_AUDIO_URL,
   clampAudioTime,
   computeProgressRatio,
+  findActiveAudioChapter,
   formatAudioTime,
   generateWaveformBars,
   getActiveAudioChapter,
@@ -404,4 +406,55 @@ test('all Chopra Ch. 1–8 audio episode and chapter math expressions compile cl
   }
 
   assert.ok(formulaCount >= 120, `Expected rich KaTeX formulas across Ch. 1–8, got ${formulaCount}`);
+});
+
+test('all 23 Chopra episodes resolve via daneshkade-omran-media jsDelivr + GitHub Raw fallback with valid KaTeX and unique IDs', () => {
+  assert.equal(CHOPRA_ALL_AUDIO_EPISODES.length, 23);
+  assert.equal(new Set(CHOPRA_ALL_AUDIO_EPISODES.map((e) => e.id)).size, 23);
+  assert.equal(new Set(CHOPRA_ALL_AUDIO_EPISODES.map((e) => e.gradientId)).size, 23);
+  assert.equal(new Set(CHOPRA_ALL_AUDIO_EPISODES.map((e) => e.testId)).size, 23);
+  assert.equal(new Set(CHOPRA_ALL_AUDIO_EPISODES.map((e) => e.audioUrl)).size, 23);
+  assert.equal(new Set(CHOPRA_ALL_AUDIO_EPISODES.map((e) => e.fallbackAudioUrl)).size, 23);
+
+  CHOPRA_ALL_AUDIO_EPISODES.forEach((ep, idx) => {
+    const padded = String(idx + 1).padStart(2, '0');
+    assert.equal(ep.id, `chopra-ch${padded}`);
+    assert.equal(
+      ep.audioUrl,
+      `https://cdn.jsdelivr.net/gh/mehvarrah/daneshkade-omran-media@main/audio/fac07/chopra/ch${padded}.m4a`
+    );
+    assert.equal(
+      ep.fallbackAudioUrl,
+      `https://raw.githubusercontent.com/mehvarrah/daneshkade-omran-media/main/audio/fac07/chopra/ch${padded}.m4a`
+    );
+    assert.ok(ep.defaultDurationSec >= 600, `Duration for ${ep.id} should be valid`);
+    if (idx < 8) {
+      assert.ok(ep.localAudioUrl?.endsWith('.m4a'), `Expected local fallback preserved for ${ep.id}`);
+      assert.equal(ep.chapters.length, 7);
+    } else {
+      assert.equal(ep.chapters.length, 0);
+    }
+
+    const strings = [
+      ep.titleFa,
+      ep.titleEn,
+      ep.subtitleFaPrefix,
+      ep.subtitleFaCode,
+      ep.subtitleFaSuffix,
+      ep.subtitleEn,
+    ];
+    for (const str of strings) {
+      const dollarRe = /\$([^$\n]+)\$/g;
+      let m: RegExpExecArray | null;
+      while ((m = dollarRe.exec(str)) !== null) {
+        assert.doesNotThrow(
+          () => katex.renderToString(m![1], { throwOnError: true, strict: false }),
+          `KaTeX failed in ${ep.id} for formula: ${m[1]}`
+        );
+      }
+    }
+  });
+
+  assert.equal(findActiveAudioChapter(0, []), null);
+  assert.equal(findActiveAudioChapter(100, CHOPRA_CH01_AUDIO_CHAPTERS)?.id, 'ch1');
 });

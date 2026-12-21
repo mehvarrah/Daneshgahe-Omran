@@ -72,8 +72,8 @@ test('formatChapterFolio and toPersianDigits format numeric and appendix folios 
   assert.equal(toPersianDigits('23:36'), '۲۳:۳۶');
 });
 
-test('audio episode lookup covers Chapters 1–8 and audioOnly filter returns exactly 8 chapters', () => {
-  assert.equal(Object.keys(CHOPRA_AUDIO_EPISODES_BY_LESSON_ID).length, 8);
+test('audio episode lookup covers Chapters 1–23 and audioOnly filter returns all 23 chapters', () => {
+  assert.equal(Object.keys(CHOPRA_AUDIO_EPISODES_BY_LESSON_ID).length, 23);
 
   const ch7BadgeFa = getChapterAudioBadgeInfo('f7_ch07', 'fa');
   assert.ok(ch7BadgeFa);
@@ -85,17 +85,27 @@ test('audio episode lookup covers Chapters 1–8 and audioOnly filter returns ex
   assert.equal(ch8BadgeFa.durationText, '۲۲:۰۲');
   assert.equal(ch8BadgeFa.chapterCount, 7);
 
-  assert.equal(getChapterAudioBadgeInfo('f7_ch09', 'fa'), null);
+  const ch9BadgeFa = getChapterAudioBadgeInfo('f7_ch09', 'fa');
+  assert.ok(ch9BadgeFa);
+  assert.equal(ch9BadgeFa.durationText, '۲۸:۲۳');
+  assert.equal(ch9BadgeFa.chapterCount, 0);
+
+  const ch23BadgeEn = getChapterAudioBadgeInfo('f7_ch23', 'en');
+  assert.ok(ch23BadgeEn);
+  assert.equal(ch23BadgeEn.durationText, '14:19');
+  assert.equal(ch23BadgeEn.chapterCount, 0);
+
+  assert.equal(getChapterAudioBadgeInfo('f7_app_a', 'fa'), null);
 
   const audioOnlyList = filterChopraChapters(CHOPRA_CHAPTER_REGISTRY, {
     partFilter: 'all',
     audioOnly: true,
     query: '',
   });
-  assert.equal(audioOnlyList.length, 8);
+  assert.equal(audioOnlyList.length, 23);
   assert.deepEqual(
     audioOnlyList.map((c) => c.lessonId),
-    ['f7_ch01', 'f7_ch02', 'f7_ch03', 'f7_ch04', 'f7_ch05', 'f7_ch06', 'f7_ch07', 'f7_ch08']
+    Array.from({ length: 23 }, (_, i) => `f7_ch${String(i + 1).padStart(2, '0')}`)
   );
 });
 
@@ -112,12 +122,15 @@ test('groupChaptersByPart organizes 26 nodes into 4 canonical parts with accurat
   assert.equal(groups[1].meta.id, 'part2_mdof');
   assert.equal(groups[1].chapters.length, 10);
   assert.equal(groups[1].completedCount, 1);
+  assert.equal(groups[1].audioCount, 10);
 
   assert.equal(groups[2].meta.id, 'part3_buildings');
   assert.equal(groups[2].chapters.length, 5);
+  assert.equal(groups[2].audioCount, 5);
 
   assert.equal(groups[3].meta.id, 'appendices');
   assert.equal(groups[3].chapters.length, 3);
+  assert.equal(groups[3].audioCount, 0);
 });
 
 test('getConciseCrossLinks deduplicates faculties and getFacultyShortLabel humanizes IDs', () => {

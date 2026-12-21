@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
+  CHOPRA_ALL_AUDIO_EPISODES,
   CHOPRA_CH01_AUDIO_EPISODE,
   CHOPRA_CH01_PLAYBACK_RATES,
   CHOPRA_CH02_AUDIO_EPISODE,
@@ -26,9 +27,9 @@ import {
   CHOPRA_CH08_AUDIO_EPISODE,
   clampAudioTime,
   computeProgressRatio,
+  findActiveAudioChapter,
   formatAudioTime,
   generateWaveformBars,
-  getActiveAudioChapter,
   getNextPlaybackRate,
   stepAudioTime,
   type ChopraAudioChapter,
@@ -126,13 +127,15 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     []
   );
 
+  const hasChapters = episode.chapters.length > 0;
+
   const activeChapter = useMemo(
-    () => getActiveAudioChapter(currentTime, episode.chapters),
+    () => findActiveAudioChapter(currentTime, episode.chapters),
     [currentTime, episode.chapters]
   );
 
   const hoverChapter = useMemo(
-    () => (hoverTime !== null ? getActiveAudioChapter(hoverTime, episode.chapters) : null),
+    () => (hoverTime !== null ? findActiveAudioChapter(hoverTime, episode.chapters) : null),
     [hoverTime, episode.chapters]
   );
 
@@ -578,38 +581,42 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             {!studyLayout && episodeDescription}
 
             {/* Active Chapter Pill */}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 max-w-full overflow-hidden rounded-full bg-white/75 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 px-3 py-1 font-semibold text-[#0F273B] dark:text-slate-100 leading-normal">
-                <span
-                  className={`w-1.5 h-1.5 shrink-0 rounded-full ${
-                    isPlaying
-                      ? 'bg-[#007AFF] dark:bg-[#64B5FF]'
-                      : 'bg-slate-400 dark:bg-slate-500'
-                  }`}
-                />
-                <span
-                  dir="ltr"
-                  className="shrink-0 whitespace-nowrap font-mono-tabular text-[11px] font-bold text-[#0066D6] dark:text-[#7CC4FF]"
-                >
-                  {activeChapter.sectionRef}
-                </span>
-                <span className="min-w-0 truncate">
-                  <RichMathText text={isFa ? activeChapter.titleFa : activeChapter.titleEn} />
-                </span>
-              </span>
-              {isBuffering && (
-                <span className="text-[11px] font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
-                  {isFa ? 'در حال بارگذاری صدا…' : 'Buffering…'}
-                </span>
-              )}
-              {hasError && (
-                <span role="alert" className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                  {isFa
-                    ? 'خطا در بارگذاری فایل صوتی — لطفاً دوباره تلاش کنید.'
-                    : 'Unable to load audio stream — please retry.'}
-                </span>
-              )}
-            </div>
+            {(activeChapter || isBuffering || hasError) && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {activeChapter && (
+                  <span className="inline-flex items-center gap-1.5 max-w-full overflow-hidden rounded-full bg-white/75 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 px-3 py-1 font-semibold text-[#0F273B] dark:text-slate-100 leading-normal">
+                    <span
+                      className={`w-1.5 h-1.5 shrink-0 rounded-full ${
+                        isPlaying
+                          ? 'bg-[#007AFF] dark:bg-[#64B5FF]'
+                          : 'bg-slate-400 dark:bg-slate-500'
+                      }`}
+                    />
+                    <span
+                      dir="ltr"
+                      className="shrink-0 whitespace-nowrap font-mono-tabular text-[11px] font-bold text-[#0066D6] dark:text-[#7CC4FF]"
+                    >
+                      {activeChapter.sectionRef}
+                    </span>
+                    <span className="min-w-0 truncate">
+                      <RichMathText text={isFa ? activeChapter.titleFa : activeChapter.titleEn} />
+                    </span>
+                  </span>
+                )}
+                {isBuffering && (
+                  <span className="text-[11px] font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
+                    {isFa ? 'در حال بارگذاری صدا…' : 'Buffering…'}
+                  </span>
+                )}
+                {hasError && (
+                  <span role="alert" className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                    {isFa
+                      ? 'خطا در بارگذاری فایل صوتی — لطفاً دوباره تلاش کنید.'
+                      : 'Unable to load audio stream — please retry.'}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -638,12 +645,14 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             className="relative h-14 flex items-center select-none touch-none cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] rounded-xl"
           >
             {/* Hover Timestamp Preview Tooltip */}
-            {hoverTime !== null && hoverChapter && (
+            {hoverTime !== null && (
               <div
                 style={{ left: `${Math.min(88, Math.max(12, hoverPercent))}%` }}
                 className="pointer-events-none absolute -top-7 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-[#0F273B]/92 dark:bg-slate-900/95 text-white px-2.5 py-0.5 text-[10px] font-mono-tabular shadow-md border border-white/20"
               >
-                {formatAudioTime(hoverTime)} · {hoverChapter.sectionRef}
+                {hoverChapter
+                  ? `${formatAudioTime(hoverTime)} · ${hoverChapter.sectionRef}`
+                  : formatAudioTime(hoverTime)}
               </div>
             )}
 
@@ -671,7 +680,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             </div>
 
             {/* Chapter Tick Markers along bottom rail */}
-            {episode.chapters.map((ch) => {
+            {activeChapter && episode.chapters.map((ch) => {
               const pct = computeProgressRatio(ch.timeSec, duration) * 100;
               const isCurrent = ch.id === activeChapter.id;
               return (
@@ -872,31 +881,33 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             </div>
 
             {/* Toggle Chapter Index Button */}
-            <button
-              type="button"
-              data-testid="audio-chapters-toggle"
-              aria-label={studyLayout ? (isFa ? 'توضیحات و سرفصل‌های پادکست' : 'Podcast details and chapters') : undefined}
-              aria-expanded={chaptersOpen}
-              onClick={() => setChaptersOpen((prev) => !prev)}
-              className="podcast-index lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
-            >
-              <ListMusic className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
-              <span className={studyLayout ? "hidden sm:inline" : ""}>
-                {isFa
-                  ? `سرفصل‌ها (${episode.chapters.length})`
-                  : `Chapters (${episode.chapters.length})`}
-              </span>
-              {chaptersOpen ? (
-                <ChevronUp className="w-3.5 h-3.5 text-slate-500" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
-              )}
-            </button>
+            {hasChapters && (
+              <button
+                type="button"
+                data-testid="audio-chapters-toggle"
+                aria-label={studyLayout ? (isFa ? 'توضیحات و سرفصل‌های پادکست' : 'Podcast details and chapters') : undefined}
+                aria-expanded={chaptersOpen}
+                onClick={() => setChaptersOpen((prev) => !prev)}
+                className="podcast-index lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
+              >
+                <ListMusic className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
+                <span className={studyLayout ? "hidden sm:inline" : ""}>
+                  {isFa
+                    ? `سرفصل‌ها (${episode.chapters.length})`
+                    : `Chapters (${episode.chapters.length})`}
+                </span>
+                {chaptersOpen ? (
+                  <ChevronUp className="w-3.5 h-3.5 text-slate-500" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+                )}
+              </button>
+            )}
           </div>
         </div>
 
         {/* Interactive Chapter Liquid Glass Index */}
-        {chaptersOpen && (
+        {hasChapters && activeChapter && chaptersOpen && (
           <div className="pt-4 border-t border-slate-200/75 dark:border-white/10 space-y-2.5">
             {studyLayout && episodeDescription}
             <div className="flex items-center justify-between gap-2">
@@ -1008,3 +1019,31 @@ export const ChopraCh07AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ is
 export const ChopraCh08AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
   <ChopraChapterAudioPlayer studyLayout episode={CHOPRA_CH08_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );
+
+export interface ChopraLessonAudioPlayerProps extends ChopraCh01AudioPlayerProps {
+  lessonId: string;
+  compact?: boolean;
+  studyLayout?: boolean;
+}
+
+export const ChopraLessonAudioPlayer: React.FC<ChopraLessonAudioPlayerProps> = ({
+  lessonId,
+  isDark,
+  isFa,
+  compact = false,
+  studyLayout = false,
+}) => {
+  const match = /^f7_ch(\d{2})$/.exec(lessonId);
+  const episodeId = match ? `chopra-ch${match[1]}` : '';
+  const episode = CHOPRA_ALL_AUDIO_EPISODES.find((ep) => ep.id === episodeId);
+  if (!episode) return null;
+  return (
+    <ChopraChapterAudioPlayer
+      episode={episode}
+      compact={compact}
+      studyLayout={studyLayout}
+      isDark={isDark}
+      isFa={isFa}
+    />
+  );
+};
