@@ -642,6 +642,12 @@ class StructuredLatexParser {
       if (ch === '\\') {
         const cmd = this.readCommand();
 
+        // A row break can carry a typesetting length, e.g. \\[4pt].
+        if (cmd === '\\\\') {
+          this.readOptionalBracket();
+          continue;
+        }
+
         // Environment: \begin{bmatrix}...\end{bmatrix} or cases
         if (cmd === '\\begin') {
           const envGrp = this.readBraceGroup();
@@ -698,7 +704,7 @@ class StructuredLatexParser {
             tokenKind: 'operator',
             parentConstruct: construct,
             startOffset: start,
-            endOffset: start + cmd.length,
+            endOffset: arg?.end ?? this.pos,
           });
           if (arg) {
             const innerOffset = arg.raw.startsWith('{') ? arg.start + 1 : arg.start;
@@ -1313,6 +1319,14 @@ export function matchDomGlyphToToken(
 ): ParsedFormulaToken | null {
   const clean = clickedText.trim();
   if (!clean || parsed.uniqueSymbols.length === 0) return null;
+
+  // A rendered index is inline text (e.g. σ2), without TeX's underscore.
+  const compact = (value: string) => value.replace(/\\(?:text|mathrm)|[{}_\s]/g, '');
+  const rendered = Array.from(clean, ch => UNICODE_GREEK_TO_TEX[ch] ?? ch).join('');
+  const indexed = parsed.uniqueSymbols.find(t =>
+    t.subscript && compact(t.baseSymbol + t.subscript) === rendered
+  );
+  if (indexed) return indexed;
 
   const mappedGreek = UNICODE_GREEK_TO_TEX[clean];
   if (mappedGreek) {

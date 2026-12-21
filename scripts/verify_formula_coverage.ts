@@ -1,0 +1,105 @@
+/** Run from the repo root with:
+ * node_modules/.bin/tsx --import ./scripts/node_asset_loader.mjs scripts/verify_formula_coverage.ts
+ * DETAIL=1 emits JSON lines. FAST=1 skips KaTeX. Counts are by faculty and normalized TeX,
+ * across static exports, not dynamically built JSX, and do not certify scientific correctness.
+ */
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { expressionToLatex, splitFormulaClauses } from '../src/lib/katex_latex_engine';
+import {
+  parseFormulaAst,
+  buildHighlightedFormulaTex,
+} from '../src/lib/formula_intelligence/formula_ast_parser';
+import {
+  detectFormulaDomain,
+  resolveSymbolExplanation,
+} from '../src/lib/formula_intelligence/context_and_explanation';
+import { analyzeFormulaDimensions } from '../src/lib/formula_intelligence/dimensional_analysis';
+import { resolveQuickCalculators } from '../src/lib/formula_intelligence/quick_calculator';
+import { renderSafeStaticKatex } from '../src/lib/formula_intelligence/prose_math_formatter';
+
+const examples = new Map<string, { facultyId: string; tex: string }>();
+function add(raw: string, facultyId: string, inline: boolean) {
+  for (const clause of inline ? [raw] : splitFormulaClauses(raw)) {
+    const tex = expressionToLatex(clause, inline);
+    if (tex) examples.set(facultyId + '|' + tex, { facultyId, tex });
+  }
+}
+function inspect(value: unknown, key: string, facultyId: string, seen: WeakSet<object>) {
+  if (typeof value === 'string') {
+    if (
+      /^(?:[a-zA-Z]*latex|formulaTex|equationTex|expr|formula|equation|formulas|equations)$/i.test(key) &&
+      !value.includes('$')
+    ) {
+      add(value, facultyId, false);
+    }
+    for (const match of value.matchAll(/(\${1,2})([^$\n]+?)\1/g)) add(match[2], facultyId, true);
+  } else if (value && typeof value === 'object' && !seen.has(value)) {
+    seen.add(value);
+    if (Array.isArray(value)) for (const item of value) inspect(item, key, facultyId, seen);
+    else for (const [name, item] of Object.entries(value)) inspect(item, name, facultyId, seen);
+  }
+}
+const root = join(process.cwd(), 'src/data');
+for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' }).sort()) {
+  if (!file.endsWith('.ts') || file.endsWith('.test.ts')) continue;
+  const faculty = file.match(/fac\d\d/)?.[0] ?? 'common';
+  inspect(await import(pathToFileURL(join(root, file)).href), '', faculty, new WeakSet());
+}
+const counters: Record<string, number> = { unrendered: 0, highlightErrors: 0, invalidDefault: 0 };
+const count = (name: string) => {
+  counters[name] = (counters[name] ?? 0) + 1;
+};
+for (const { facultyId, tex } of examples.values()) {
+  const ctx = { facultyId, fullTex: tex };
+  const parsed = parseFormulaAst(tex);
+  const domain = detectFormulaDomain(parsed, ctx);
+  const dimensions = analyzeFormulaDimensions(parsed, ctx);
+  const options = resolveQuickCalculators(parsed, domain, ctx);
+  const calc = options[0];
+  if (options.length > 1) count('multipleCalculators');
+  count(facultyId);
+  count(dimensions.status);
+  count(calc?.mode ?? 'noCalc');
+  if (!parsed.uniqueSymbols.length) count('noSymbol');
+  for (const calc of options) {
+    count('totalCalculators');
+    const output = calc.evaluate(Object.fromEntries(calc.inputs.map((f) => [f.key, f.defaultValue])));
+    if (output.valid && !Number.isFinite(output.value)) throw Error('Non-finite result ' + tex);
+    if (!output.valid) {
+      count('invalidDefault');
+      console.error('DEFAULT', calc.equationTex);
+    }
+  }
+  for (const s of parsed.uniqueSymbols) count(resolveSymbolExplanation(s, parsed, ctx).verificationStatus);
+  if (process.env.DETAIL)
+    console.log(
+      JSON.stringify([
+        facultyId,
+        tex,
+        calc?.id,
+        parsed.uniqueSymbols.map((s) => s.groupKey),
+        dimensions.status,
+      ])
+    );
+  if (!process.env.FAST) {
+    if (!renderSafeStaticKatex(tex)) {
+      count('unrendered');
+      console.error('RAW', tex);
+      continue;
+    }
+    for (const sym of parsed.uniqueSymbols)
+      if (!renderSafeStaticKatex(buildHighlightedFormulaTex(parsed, sym.groupKey))) {
+        count('highlightErrors');
+        console.error('HL', sym.tex, tex);
+      }
+  }
+}
+console.log(JSON.stringify({ total: examples.size, ...counters }));
+
+const missing = Array.from({ length: 13 }, (_, i) => 'fac' + String(i + 1).padStart(2, '0')).filter(
+  (id) => !counters[id]
+);
+if (missing.length) console.error('Missing faculties', missing);
+if (missing.length || counters.unrendered || counters.highlightErrors || counters.invalidDefault) process.exitCode = 1;

@@ -76,6 +76,13 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Interactive Formula Intelligence (Codex)
+- **Completed** — Reworked the mobile sheet and desktop dialog, kept calculators lazy, and added accessible symbol navigation, LaTeX copying, localized numeric entry, validation, and separate state per equation. Exact formula matching prevents an axial-only calculation for combined stress. Added two Rayleigh calculators and corrected Chapter 8 mass definitions.
+- **Scope** — Formula components and pure math modules, escaped PERT/LCM text in fac10, KaTeX normalization, regression tests and the coverage audit. Synced through `af5362e`. No backend, dashboard, podcast, routing or database changes.
+- **Verification** — `npm run check`, `npm run build`, `git diff --check` and headless Chromium on the Chapter 8 formula cards. The 49 focused tests include a default-value sweep of all 98 curated calculators.
+- **Coverage** — Run `node_modules/.bin/tsx --import ./scripts/node_asset_loader.mjs scripts/verify_formula_coverage.ts` at the repo root. 35,420 unique faculty/TeX pairs from static data, including shared content, produced zero KaTeX errors for base and highlighted expressions. 3,051 pairs offered at least one numeric model or related worked example.
+- **Follow-up** — Review ambiguous units and dimension warnings in lesson context. The audit checks rendering and sample output validity. It cannot certify scientific correctness or cover formulas generated only in JSX.
+
 ### 2026-12-21 — Lane B — Backend, PostgreSQL & «میز مطالعهٔ من» Dashboard (Phase 5: Library & Consent-Gated Legacy Data Migration)
 - **Completed:**
   - Built `backend/modules/library/` (`types.ts`, `persian_normalize.ts`, `postgres_repo.ts`, `memory_repo.ts`, `http.ts`, `library_phase5.test.ts`) implementing authenticated, CSRF-protected `GET /api/v1/library/items` (Persian-normalized search, faculty filter, cursor pagination), `PUT /api/v1/library/bookmarks/:contentId` (explicit state/tombstone), `PUT /api/v1/library/notes/:contentId` (optimistic `expectedVersion` conflict-copy preservation), and `DELETE /api/v1/library/notes/:noteId`.

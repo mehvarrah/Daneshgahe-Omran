@@ -122,6 +122,10 @@ const ITALIC_SUB_PAIRS = new Set(['xy', 'xi', 'yi', 'xf', 'yf', 'yz', 'xz', 'ab'
  */
 export function sanitizeUnicodeInLatex(tex: string): string {
   if (!tex) return '';
+  // Math-only commands inside unit labels and accented text break KaTeX text mode.
+  tex = tex.replace(/\\text\{([a-zA-Z]+)\s*\\cdot\s+([a-zA-Z]+)\}/g, '\\text{$1·$2}')
+    .replace(/\\text\{([^{}]*)\\acute\{([a-zA-Z])\}\}/g,
+      (_, prefix, letter) => '\\text{' + prefix + (letter + '\u0301').normalize('NFC') + '}');
   // Fast exit if pure ASCII
   if (!/[^\x00-\x7F]/.test(tex)) return tex;
 

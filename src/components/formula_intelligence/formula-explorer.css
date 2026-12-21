@@ -1,0 +1,395 @@
+/* The formula and navigation stay in view. Only the chosen study tool scrolls. */
+.ifi-modal {
+  --ink: #113854;
+  --muted: #496680;
+  --line: rgba(95, 134, 168, 0.23);
+  --paper: rgba(255, 255, 255, 0.82);
+  --haze: rgba(96, 148, 207, 0.1);
+  --accent: #005abc;
+  --reading: 1rem;
+  color: var(--ink);
+  background: linear-gradient(145deg, #f3f9fffa, #fcfdfffa 65%, #edf6fffa);
+  backdrop-filter: blur(24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #ffffffac;
+  border-radius: 28px;
+  box-shadow:
+    0 22px 85px #0e345e38,
+    inset 0 1px 0 #ffffff66;
+  width: min(660px, calc(100vw - 32px));
+  max-width: none;
+  max-height: 96dvh;
+  overflow: hidden;
+}
+.ifi-modal::backdrop {
+  background: #081f3e63;
+  backdrop-filter: blur(3px);
+}
+.dark .ifi-modal,
+html[data-reader-theme='dark'] .ifi-modal {
+  --ink: #ebf6ff;
+  --muted: #b3c9df;
+  --line: #aecff33d;
+  --paper: #1c344b;
+  --haze: #6bb7ff18;
+  --accent: #78d5ff;
+  background: linear-gradient(145deg, #132f47fa, #0e2034fa);
+  border-color: #c3e3ff44;
+}
+html[data-reader-theme='sepia'] .ifi-modal {
+  --ink: #33291c;
+  --muted: #605342;
+  --paper: #fffbf3;
+  --line: #9a866344;
+  --haze: #a67f3420;
+  --accent: #005692;
+}
+.ifi-modal[data-size='sm'] {
+  --reading: 0.9rem;
+}
+.ifi-modal[data-size='lg'] {
+  --reading: 1.2rem;
+}
+.ifi-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 820px);
+  padding: 0 20px;
+  gap: 12px;
+}
+.ifi-modal button {
+  cursor: pointer;
+  min-height: 44px;
+}
+.ifi-modal :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.ifi-modal:focus {
+  outline: none;
+}
+.ifi-heading,
+.ifi-formula,
+.ifi-selector,
+.ifi-strip,
+.ifi-field,
+.ifi-tool,
+.ifi-mark,
+.ifi-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ifi-heading {
+  padding-top: 14px;
+  flex-shrink: 0;
+}
+.ifi-heading h2 {
+  font-weight: 850;
+  font-size: 1.075rem;
+  line-height: 1.6;
+}
+.ifi-tool,
+.ifi-mark,
+.ifi-link {
+  flex: none;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 15px;
+}
+.ifi-tool {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.ifi-tool:hover,
+.ifi-strip button:hover {
+  border-color: var(--accent);
+}
+.ifi-mark {
+  color: #fff;
+  background: linear-gradient(150deg, #2c9cff, #004cab);
+  margin-inline-end: 4px;
+  box-shadow: 0 4px 14px #147cf42b;
+}
+.ifi-meta,
+.ifi-hint,
+.ifi-foot {
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.ifi-formula {
+  flex-shrink: 0;
+  position: relative;
+  padding-inline: 6px;
+  background: linear-gradient(114deg, var(--haze), var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.ifi-equation {
+  overflow: auto;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 14px 6px;
+  max-height: min(25dvh, 185px);
+  font-size: calc(var(--reading) * 1.18);
+  scrollbar-width: thin;
+}
+.ifi-equation .katex-display {
+  margin: 0;
+  overflow: visible;
+}
+.ifi-equation .katex {
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.ifi-formula .ifi-tool {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+.ifi-formula .ifi-tool:hover {
+  background: var(--haze);
+}
+.ifi-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 17px;
+  background: var(--haze);
+  padding: 4px;
+  flex: none;
+}
+.ifi-tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: 13px;
+  font-size: 0.925rem;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ifi-tabs button:hover {
+  color: var(--accent);
+}
+.ifi-tabs button[aria-selected='true'],
+.ifi-strip button[aria-pressed='true'],
+.ifi-link {
+  background: #005fca;
+  color: white;
+  box-shadow: 0 3px 8px #07469526;
+}
+.ifi-body {
+  padding: 0 2px 18px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-size: var(--reading);
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.ifi-body > * + * {
+  margin-top: 12px;
+}
+.ifi-body .ifi-reading {
+  font-size: var(--reading);
+}
+.ifi-body :is(.text-xs, .text-sm, [class*='text-[1']) {
+  font-size: max(0.875rem, calc(var(--reading) * 0.93));
+  line-height: 1.9;
+}
+.ifi-body :is(.leading-relaxed, .leading-snug) {
+  line-height: 1.9;
+}
+.ifi-body .ifi-title {
+  font-size: calc(var(--reading) * 1.16);
+  line-height: 1.7;
+}
+.ifi-body .text-slate-500 {
+  color: var(--muted);
+}
+.ifi-body .katex-display {
+  overflow: auto;
+  max-width: 100%;
+  margin: 0.3em 0;
+  scrollbar-width: thin;
+}
+.ifi-body span[dir='ltr'].inline-block {
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+  scrollbar-width: thin;
+}
+.ifi-body .truncate {
+  overflow: visible;
+  white-space: normal;
+}
+.ifi-body .flex > :not(.shrink-0) {
+  min-width: 0;
+}
+.ifi-body .ifi-tool {
+  min-width: 44px;
+}
+.ifi-body .ifi-meta {
+  font-size: max(0.875rem, calc(var(--reading) * 0.9));
+}
+.ifi-selector {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.ifi-strip {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-padding-inline: 6px;
+  padding: 3px 0;
+  overscroll-behavior-x: contain;
+}
+.ifi-strip button {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  min-width: 46px;
+  padding: 0 12px;
+  max-width: 100%;
+  overflow: auto;
+}
+.ifi-selector .ifi-tool {
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+}
+.ifi-selector .ifi-tool:hover {
+  background: var(--haze);
+}
+.ifi-foot {
+  text-align: center;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.825rem;
+}
+.ifi-result {
+  text-align: center;
+  border-radius: 18px;
+  background: var(--haze);
+  padding: 12px;
+  color: var(--accent);
+}
+.ifi-result[data-error='true'] {
+  color: #a12727;
+  background: #dc262611;
+}
+.dark .ifi-result[data-error='true'] {
+  color: #ffb6b6;
+}
+.ifi-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 14px;
+}
+.ifi-field {
+  padding: 0 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  justify-content: space-between;
+}
+.ifi-field[data-error='true'] {
+  border-color: #e06060;
+}
+.ifi-field:focus-within {
+  outline: 2px solid var(--accent);
+}
+.ifi-field input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  font-size: max(16px, var(--reading));
+  min-height: 48px;
+  outline: none !important;
+}
+.ifi-field bdi {
+  font-size: 0.875rem;
+  color: var(--muted);
+  flex: none;
+}
+.ifi-link {
+  padding-inline: 16px;
+}
+@media (width < 768px) {
+  .ifi-modal {
+    margin: auto 0 0;
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+  }
+  .ifi-inner {
+    max-height: 92dvh;
+    gap: 10px;
+    padding: 0 14px env(safe-area-inset-bottom, 0px);
+  }
+  .ifi-heading {
+    padding-top: 10px;
+  }
+  .ifi-equation {
+    font-size: calc(var(--reading) * 1.03);
+  }
+  .ifi-tabs button {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 54px;
+    font-size: 0.855rem;
+  }
+  .ifi-strip button {
+    padding-inline: 9px;
+  }
+  .ifi-body {
+    padding-bottom: 22px;
+  }
+}
+@media (width < 370px) {
+  .ifi-inner {
+    padding-inline: 10px;
+  }
+  .ifi-heading h2 {
+    font-size: 0.975rem;
+  }
+  .ifi-tabs button {
+    font-size: 0.8rem;
+  }
+  .ifi-mark {
+    display: none;
+  }
+}
+@media (height < 540px) {
+  .ifi-inner {
+    max-height: 95dvh;
+    gap: 6px;
+  }
+  .ifi-heading {
+    padding-top: 4px;
+  }
+  .ifi-heading .ifi-meta,
+  .ifi-mark,
+  .ifi-tabs svg,
+  .ifi-foot {
+    display: none;
+  }
+  .ifi-equation {
+    max-height: 19dvh;
+    padding-block: 4px;
+  }
+  .ifi-tabs button {
+    min-height: 42px;
+  }
+}

@@ -1190,6 +1190,27 @@ export function analyzeFormulaDimensions(
     };
   }
 
+  // A scalar product of symbol dimensions cannot account for integration
+  // measures, array entries or numerical substitutions with explicit units.
+  const requiresModel = /\\(?:int|oint|iint|iiint|partial|begin|nabla|prod|sum)(?![a-zA-Z])/.test(sides.lhs + ' ' + sides.rhs);
+  const hasUnits = /\\(?:text|mathrm)\s*\{\s*(?:[kMGmcµu]?N|[kmcµu]?m|[kMG]?Pa|kg|s|Hz|J|W|rad|kips?|psi|ft|in|lb|ton|[آ-ی])(?:[^a-zA-Z]|$)/.test(sides.rhs);
+  const isSubstitution = /^[\s+\-−.\d,×·*/^(){}]+$/.test(sides.rhs) && !/^\s*0(?:\.0+)?\s*$/.test(sides.rhs);
+  if (requiresModel || hasUnits || isSubstitution) {
+    return {
+      status: 'incomplete', hasEquation: true,
+      lhsTex: sides.lhs, rhsTex: sides.rhs, lhsDimension: null, rhsDimension: null,
+      lhsFormatted: '—', rhsFormatted: '—',
+      lhsQuantityFa: null, lhsQuantityEn: null, rhsQuantityFa: null, rhsQuantityEn: null,
+      additiveHomogeneous: false, terms: [], symbols, missingSymbols: [],
+      summaryFa: requiresModel
+        ? 'برای بررسی این رابطه باید بُعد اجزای مدل و متغیرهای عملگرها مشخص باشد. جدول پایین، بُعد پیشنهادی هر نماد را جداگانه نشان می‌دهد.'
+        : 'این رابطه شامل مقدار عددی یا واحد است. برای مقایسهٔ ابعاد، رابطهٔ نمادی پیش از جایگذاری را بررسی کن.',
+      summaryEn: requiresModel
+        ? 'The dimensions of the model components and operator variables are needed. The table shows individual symbol estimates.'
+        : 'This equation includes a numerical substitution or a unit. Check its symbolic form before substitution.',
+    };
+  }
+
   const lhsRes = evaluateExpressionDim(sides.lhs, symbolDimMap);
   const rhsRes = evaluateExpressionDim(sides.rhs, symbolDimMap);
   const missingSymbols = Array.from(new Set([...lhsRes.missing, ...rhsRes.missing]));
@@ -1272,8 +1293,8 @@ export function analyzeFormulaDimensions(
       terms,
       symbols,
       missingSymbols: [],
-      summaryFa: `معادله کاملاً همگن و سازگار ابعادی است: هر دو سمت دارای بُعد [${formatDimensionVector(lhsRes.dim)}]${lhsQty ? ` (${lhsQty.fa})` : ''} هستند.`,
-      summaryEn: `Dimensionally homogeneous & consistent: both sides share [${formatDimensionVector(lhsRes.dim)}]${lhsQty ? ` (${lhsQty.en})` : ''}.`,
+      summaryFa: `با فرض معنی‌های جدول، هر دو سمت دارای بُعد [${formatDimensionVector(lhsRes.dim)}]${lhsQty ? ` (${lhsQty.fa})` : ''} هستند.`,
+      summaryEn: `With these symbol definitions, both sides share [${formatDimensionVector(lhsRes.dim)}]${lhsQty ? ` (${lhsQty.en})` : ''}.`,
     };
   }
 

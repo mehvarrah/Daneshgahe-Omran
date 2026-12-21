@@ -10,6 +10,7 @@
  *  - Safe client-side Web Speech API pronunciation helper (zero paid APIs).
  */
 
+import { generalizedMeaning } from './generalized_coordinates';
 import { FORMULA_OVERVIEW_CATALOG, lookupSymbolKnowledge } from './symbol_knowledge_base';
 import type {
   FormulaContextInput,
@@ -345,7 +346,8 @@ export function resolveSymbolExplanation(
     };
   }
 
-  const { primary, alternatives } = selectBestContext(
+  const model = ctx.facultyId === 'fac07' ? generalizedMeaning(token, parsed) : null;
+  const { primary, alternatives } = model ? {primary:model,alternatives:[]} : selectBestContext(
     entry.contexts,
     detectedDomain,
     parsed,
@@ -362,7 +364,7 @@ export function resolveSymbolExplanation(
 
   return {
     token,
-    entry,
+    entry: model ? {...entry, source_references: ['Chopra — Dynamics of Structures, Ch. 8']} : entry,
     primaryContext: primary,
     alternativeContexts: alternatives,
     detectedDomain,
@@ -373,9 +375,9 @@ export function resolveSymbolExplanation(
     structural,
     titleFa: primary?.titleFa ?? entry.persian_name,
     titleEn: primary?.titleEn ?? entry.english_name,
-    pronunciationFa: entry.pronunciation_fa,
-    pronunciationEn: entry.pronunciation_en,
-    speechText: entry.speech_text,
+    pronunciationFa: model?.titleFa ?? entry.pronunciation_fa,
+    pronunciationEn: model?.titleEn ?? entry.pronunciation_en,
+    speechText: model?.titleEn ?? entry.speech_text,
   };
 }
 

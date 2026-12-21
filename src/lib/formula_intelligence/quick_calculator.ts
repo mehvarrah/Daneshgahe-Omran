@@ -11,7 +11,9 @@
  *    equations on the fly.
  */
 
-import { resolveFormulaOverview } from './context_and_explanation';
+import { parseFormulaAst } from './formula_ast_parser';
+import { compileScalarEquation } from './scalar_algebra';
+export { evaluateSafeAlgebraTokens } from './scalar_algebra';
 import type {
   FormulaContextInput,
   KnowledgeDomainId,
@@ -48,6 +50,8 @@ export interface QuickCalcOutput {
 export interface QuickCalcDefinition {
   id: string;
   mode: 'canonical' | 'generic_algebraic';
+  /** Only a related worked example, not numerical evaluation of the displayed formula. */
+  workedExample?: boolean;
   titleFa: string;
   titleEn: string;
   equationTex: string;
@@ -68,7 +72,46 @@ function fmtNum(v: number): string {
 // -----------------------------------------------------------------------------
 // Tier 1: Curated Canonical Civil Engineering Quick Calculators
 // -----------------------------------------------------------------------------
-const CANONICAL_CALCULATORS: Record<string, QuickCalcDefinition> = {
+export const CANONICAL_CALCULATORS: Record<string, QuickCalcDefinition> = {
+  eq_rayleigh_frequency: {
+    id: 'eq_rayleigh_frequency',
+    mode: 'canonical',
+    titleFa: 'بسامد زاویه‌ای ریلی',
+    titleEn: 'Rayleigh angular frequency',
+    equationTex: '\\omega_R=\\sqrt{\\tilde{k}/\\tilde{m}}',
+    inputs: [
+      { key: 'G_tildek', symbolTex: '\\tilde{k}', labelFa: 'سختی تعمیم‌یافته', labelEn: 'Generalized stiffness', unit: 'N/m', defaultValue: 400, positiveOnly: true },
+      { key: 'G_tildem', symbolTex: '\\tilde{m}', labelFa: 'جرم تعمیم‌یافته', labelEn: 'Generalized mass', unit: 'kg', defaultValue: 100, positiveOnly: true },
+    ],
+    evaluate: ({ G_tildek, G_tildem }) => {
+      const value = Math.sqrt(G_tildek / G_tildem);
+      return {
+        valid: true, value, formattedValue: fmtNum(value), unit: 'rad/s',
+        outputSymbolTex: '\\omega_R', outputLabelFa: 'بسامد زاویه‌ای', outputLabelEn: 'Angular frequency',
+        interpretationFa: 'اگر سختی چهار برابر شود و جرم ثابت بماند، بسامد زاویه‌ای دو برابر می‌شود. در هر دو ورودی از مقیاس یکسان تابع شکل استفاده کن.',
+        interpretationEn: 'Quadrupling stiffness at fixed mass doubles angular frequency. Normalize both inputs with the same assumed shape.',
+      };
+    },
+  },
+  eq_rayleigh_period: {
+    id: 'eq_rayleigh_period',
+    mode: 'canonical',
+    titleFa: 'دورهٔ تناوب ریلی',
+    titleEn: 'Rayleigh period',
+    equationTex: 'T_R=2\\pi/\\omega_R',
+    inputs: [
+      { key: 'G_omega_R', symbolTex: '\\omega_R', labelFa: 'بسامد زاویه‌ای ریلی', labelEn: 'Rayleigh angular frequency', unit: 'rad/s', defaultValue: 2, positiveOnly: true },
+    ],
+    evaluate: ({ G_omega_R }) => {
+      const value = 2 * Math.PI / G_omega_R;
+      return {
+        valid: true, value, formattedValue: fmtNum(value), unit: 's',
+        outputSymbolTex: 'T_R', outputLabelFa: 'دورهٔ تناوب', outputLabelEn: 'Period',
+        interpretationFa: 'این زمان یک نوسان کامل است. اگر بسامد را بر حسب هرتز داری، ابتدا برای تبدیل به رادیان بر ثانیه آن را در $2\\pi$ ضرب کن.',
+        interpretationEn: 'This is the duration of one cycle. Multiply a frequency in hertz by $2\\pi$ before entering it here.',
+      };
+    },
+  },
   eq_natural_period: {
     id: 'eq_natural_period',
     mode: 'canonical',
@@ -2885,310 +2928,140 @@ const CANONICAL_CALCULATORS: Record<string, QuickCalcDefinition> = {
 
 // -----------------------------------------------------------------------------
 // Tier 2: Safe Pure-TypeScript Algebraic Evaluator for Generic `LHS = RHS`
-// (Zero eval() / zero new Function() — pure recursive-descent parser)
-// -----------------------------------------------------------------------------
-
-interface AlgToken {
-  type: 'num' | 'var' | 'op' | 'lp' | 'rp' | 'fn';
-  val: string;
+// Distinguish equations which share symbols but have different coefficients, signs,
+// operations or outputs. Normalize typography only. In particular P/A + Pec/I
+// must never silently select the P/A calculator.
+function signature(tex: string): string {
+  return tex
+    .replace(/\\(?:cdot|times)(?![a-zA-Z])|[×·]/g, '*')
+    .replace(/\\(?:quad|qquad|left|right|displaystyle)(?![a-zA-Z])|\\[,!;: ]|\s+/g, '')
+    .replace(/\\[dt]frac/g, '\\frac')
+    .replace(/\\(?:text|mathrm)\{([a-zA-Z]+)\}/g, '$1')
+    .replace(/([_^])\{([a-zA-Z0-9])\}/g, '$1$2');
 }
 
-const KNOWN_ALG_FUNCS = new Set(['sin', 'cos', 'tan', 'sqrt', 'ln', 'log', 'exp', 'abs']);
+const exactCalculators = new Map<string, QuickCalcDefinition>();
+const aliases: Record<string, string[]> = {
+  eq_rayleigh_frequency: ['\\omega_R=\\sqrt{\\tilde k/\\tilde m}', '\\omega_R=\\sqrt{\\frac{\\tilde{k}}{\\tilde{m}}}'],
+  eq_rayleigh_period: ['T_R=\\frac{2\\pi}{\\omega_R}'],
+  eq_geotech_ocr: ["OCR=\\frac{\\sigma'_p}{\\sigma'_v}"],
+  eq_aisc_fe: ['F_e=\\frac{\\pi^2 E}{(KL/r)^2}'],
+  eq_hydraulics_bod5: ['BOD_5=L_0(1-e^{-k_d t})'],
+  eq_geotech_li: ['LI=\\frac{w-PL}{PI}'],
+  eq_aci_lambda_s: ['\\lambda_s=\\sqrt{\\frac{2}{1+0.004d}}'],
+  eq_aisc_b1: ['B_1=\\frac{C_m}{1-\\alpha P_r/P_{e1}}'],
+  eq_courant_cfl: ['C_r=\\frac{(V+\\sqrt{g y})\\Delta t}{\\Delta x}\\le 1'],
+  eq_axial_elongation: ['\\delta=PL/EA', '\\delta=PL/AE', '\\delta=PL/(EA)', '\\delta=PL/(AE)'],
+  eq_transverse_shear: ['\\tau=VQ/It', '\\tau=VQ/(It)'],
+  eq_axial_stress: ['\\sigma=P/A'],
+  eq_flexure_stress: ['\\sigma=My/I'],
+  eq_natural_frequency: ['\\omega_n=\\sqrt{k/m}'],
+  eq_natural_period: ['T_n=2\\pi\\sqrt{m/k}'],
+  eq_fluid_drag_similitude: ['F_D=\\frac{1}{2}C_D\\rho V^2 A'],
+  eq_hydrostatic_gamma_h: ['p=\\gamma h=\\rho g h'],
+};
 
-function normalizeLatexForAlgebra(rhs: string): string {
-  let s = rhs
-    .replace(/\\left|\\right|\\,|\\;|\\:|\\!|\\quad|\\qquad|\\displaystyle|\\textstyle/g, ' ')
-    .replace(/\\cdot|\\times/g, ' * ')
-    .replace(/\\pi\b/g, ' PI ')
-    .replace(/\\pm/g, ' + ')
-    .replace(/\\text\{[^}]*\}/g, ' ');
-
-  // Expand \frac{a}{b}, \dfrac{a}{b}, \tfrac{a}{b} iteratively (inside-out up to 4 passes)
-  for (let pass = 0; pass < 4; pass++) {
-    const idx = s.search(/\\(?:d|t)?frac\s*\{/);
-    if (idx === -1) break;
-    const braceStart = s.indexOf('{', idx);
-    const num = extractBraceBlock(s, braceStart);
-    if (!num) break;
-    let denStart = num.end;
-    while (denStart < s.length && /\s/.test(s[denStart])) denStart++;
-    if (s[denStart] !== '{') break;
-    const den = extractBraceBlock(s, denStart);
-    if (!den) break;
-    s = `${s.slice(0, idx)}((${num.inner})/(${den.inner}))${s.slice(den.end)}`;
-  }
-
-  // Expand \sqrt{a} -> sqrt(a)
-  for (let pass = 0; pass < 4; pass++) {
-    const idx = s.indexOf('\\sqrt{');
-    if (idx === -1) break;
-    const arg = extractBraceBlock(s, idx + 5);
-    if (!arg) break;
-    s = `${s.slice(0, idx)}sqrt(${arg.inner})${s.slice(arg.end)}`;
-  }
-
-  // Convert ^{exp} -> ^(exp)
-  for (let pass = 0; pass < 4; pass++) {
-    const idx = s.indexOf('^{');
-    if (idx === -1) break;
-    const arg = extractBraceBlock(s, idx + 1);
-    if (!arg) break;
-    s = `${s.slice(0, idx)}^(${arg.inner})${s.slice(arg.end)}`;
-  }
-
-  // Replace known trig/log commands
-  s = s.replace(/\\(sin|cos|tan|ln|log|exp)\b/g, ' $1 ');
-
-  // Replace Greek/accented variables with clean identifier tokens
-  s = s.replace(/\\([A-Za-z]+)(?:_\{([A-Za-z0-9]+)\}|_([A-Za-z0-9]))?/g, (_, cmd, subB, subS) => {
-    const sub = subB ?? subS ?? '';
-    return sub ? ` G_${cmd}_${sub} ` : ` G_${cmd} `;
-  });
-
-  // Replace Latin subscripted variables like x_1 or u_{st}
-  s = s.replace(/([A-Za-z])_\{([A-Za-z0-9]+)\}/g, ' $1_$2 ');
-  s = s.replace(/([A-Za-z])_([A-Za-z0-9])/g, ' $1_$2 ');
-
-  return s.replace(/\[/g, '(').replace(/\]/g, ')');
-}
-
-function extractBraceBlock(s: string, openIdx: number): { inner: string; end: number } | null {
-  if (s[openIdx] !== '{') return null;
-  let depth = 0;
-  for (let i = openIdx; i < s.length; i++) {
-    if (s[i] === '{') depth++;
-    else if (s[i] === '}') {
-      depth--;
-      if (depth === 0) return { inner: s.slice(openIdx + 1, i), end: i + 1 };
-    }
-  }
-  return null;
-}
-
-function tokenizeAlgebra(expr: string): AlgToken[] | null {
-  const tokens: AlgToken[] = [];
-  let i = 0;
-  while (i < expr.length) {
-    if (/\s/.test(expr[i])) {
-      i++;
-      continue;
-    }
-    if (/[0-9.]/.test(expr[i])) {
-      let j = i;
-      while (j < expr.length && /[0-9.]/.test(expr[j])) j++;
-      const numStr = expr.slice(i, j);
-      if (!Number.isFinite(Number(numStr))) return null;
-      tokens.push({ type: 'num', val: numStr });
-      i = j;
-      continue;
-    }
-    if ('+-*/^'.includes(expr[i])) {
-      tokens.push({ type: 'op', val: expr[i] });
-      i++;
-      continue;
-    }
-    if (expr[i] === '(') {
-      tokens.push({ type: 'lp', val: '(' });
-      i++;
-      continue;
-    }
-    if (expr[i] === ')') {
-      tokens.push({ type: 'rp', val: ')' });
-      i++;
-      continue;
-    }
-    if (/[A-Za-z]/.test(expr[i])) {
-      let j = i;
-      while (j < expr.length && /[A-Za-z0-9_]/.test(expr[j])) j++;
-      const word = expr.slice(i, j);
-      i = j;
-      if (word === 'PI') {
-        tokens.push({ type: 'num', val: String(Math.PI) });
-      } else if (word === 'e') {
-        tokens.push({ type: 'num', val: String(Math.E) });
-      } else if (KNOWN_ALG_FUNCS.has(word)) {
-        tokens.push({ type: 'fn', val: word });
-      } else if (word.startsWith('G_') || word.includes('_') || word.length === 1) {
-        tokens.push({ type: 'var', val: word });
-      } else {
-        // Implicit product of single-letter variables (e.g. EI -> E * I)
-        for (const ch of word) {
-          tokens.push({ type: 'var', val: ch });
+function checked(calc: QuickCalcDefinition): QuickCalcDefinition {
+  return {
+    ...calc,
+    evaluate(values) {
+      const fail = (fa: string, en: string): QuickCalcOutput => ({
+        valid: false,
+        value: null,
+        formattedValue: '—',
+        unit: '',
+        outputSymbolTex: calc.equationTex.split('=')[0],
+        outputLabelFa: 'نتیجه',
+        outputLabelEn: 'Result',
+        errorFa: fa,
+        errorEn: en,
+      });
+      for (const f of calc.inputs) {
+        const v = values[f.key];
+        if (!Number.isFinite(v))
+          return fail('همهٔ ورودی‌ها باید عدد معتبر باشند.', 'Enter a finite number in each field.');
+        if (
+          (f.min !== undefined && v < f.min) ||
+          (f.max !== undefined && v > f.max) ||
+          (f.positiveOnly && v <= 0)
+        ) {
+          return fail('مقدار ' + f.labelFa + ' خارج از محدوده است.', 'Out of range: ' + f.labelEn);
         }
       }
-      continue;
-    }
-    // Unsupported token (e.g., matrix, integral, differential) -> reject generic evaluator cleanly
-    return null;
-  }
-
-  // Insert implicit `*` between adjacent value/paren/var/fn tokens
-  const withMul: AlgToken[] = [];
-  for (let k = 0; k < tokens.length; k++) {
-    const prev = withMul[withMul.length - 1];
-    const cur = tokens[k];
-    if (
-      prev &&
-      (prev.type === 'num' || prev.type === 'var' || prev.type === 'rp') &&
-      (cur.type === 'num' || cur.type === 'var' || cur.type === 'lp' || cur.type === 'fn')
-    ) {
-      withMul.push({ type: 'op', val: '*' });
-    }
-    withMul.push(cur);
-  }
-  return withMul;
+      const result = calc.evaluate(values);
+      return result.valid && !Number.isFinite(result.value)
+        ? fail('پاسخ عددی معتبر نیست.', 'No finite result.')
+        : result;
+    },
+  };
+}
+for (const calc of Object.values(CANONICAL_CALCULATORS)) {
+  const definition = checked(calc);
+  for (const tex of [calc.equationTex, ...(aliases[calc.id] ?? [])])
+    exactCalculators.set(signature(tex), definition);
 }
 
-export function evaluateSafeAlgebraTokens(
-  tokens: AlgToken[],
-  vars: Record<string, number>
-): number {
-  let pos = 0;
-
-  const parseAdd = (): number => {
-    let left = parseMul();
-    while (pos < tokens.length && tokens[pos].type === 'op' && (tokens[pos].val === '+' || tokens[pos].val === '-')) {
-      const op = tokens[pos++].val;
-      const right = parseMul();
-      left = op === '+' ? left + right : left - right;
-    }
-    return left;
-  };
-
-  const parseMul = (): number => {
-    let left = parsePow();
-    while (pos < tokens.length && tokens[pos].type === 'op' && (tokens[pos].val === '*' || tokens[pos].val === '/')) {
-      const op = tokens[pos++].val;
-      const right = parsePow();
-      if (op === '/') {
-        if (Math.abs(right) < 1e-12) return Number.NaN;
-        left = left / right;
-      } else {
-        left = left * right;
-      }
-    }
-    return left;
-  };
-
-  const parsePow = (): number => {
-    let base = parseUnary();
-    if (pos < tokens.length && tokens[pos].type === 'op' && tokens[pos].val === '^') {
-      pos++;
-      const exp = parsePow();
-      return Math.pow(base, exp);
-    }
-    return base;
-  };
-
-  const parseUnary = (): number => {
-    if (pos < tokens.length && tokens[pos].type === 'op' && (tokens[pos].val === '+' || tokens[pos].val === '-')) {
-      const op = tokens[pos++].val;
-      const v = parseUnary();
-      return op === '-' ? -v : v;
-    }
-    return parsePrimary();
-  };
-
-  const parsePrimary = (): number => {
-    const tok = tokens[pos];
-    if (!tok) return Number.NaN;
-    if (tok.type === 'num') {
-      pos++;
-      return Number(tok.val);
-    }
-    if (tok.type === 'var') {
-      pos++;
-      return vars[tok.val] ?? Number.NaN;
-    }
-    if (tok.type === 'fn') {
-      pos++;
-      const arg = parsePrimary();
-      switch (tok.val) {
-        case 'sin': return Math.sin(arg);
-        case 'cos': return Math.cos(arg);
-        case 'tan': return Math.tan(arg);
-        case 'sqrt': return arg < 0 ? Number.NaN : Math.sqrt(arg);
-        case 'ln': return arg <= 0 ? Number.NaN : Math.log(arg);
-        case 'log': return arg <= 0 ? Number.NaN : Math.log10(arg);
-        case 'exp': return Math.exp(arg);
-        case 'abs': return Math.abs(arg);
-        default: return Number.NaN;
-      }
-    }
-    if (tok.type === 'lp') {
-      pos++;
-      const val = parseAdd();
-      if (tokens[pos]?.type === 'rp') pos++;
-      return val;
-    }
-    return Number.NaN;
-  };
-
-  const result = parseAdd();
-  return pos === tokens.length ? result : Number.NaN;
-}
-
-function varKeyToTex(v: string): string {
-  if (v.startsWith('G_')) {
-    const parts = v.slice(2).split('_');
-    return parts.length > 1 ? `\\${parts[0]}_{${parts.slice(1).join('')}}` : `\\${parts[0]}`;
-  }
-  if (v.includes('_')) {
-    const [b, s] = v.split('_');
-    return s.length > 1 ? `${b}_{${s}}` : `${b}_${s}`;
-  }
-  return v;
+// The hydraulics course groups several equations into one worked exercise.
+// Keep these explicitly identified examples separate from direct substitution.
+const worked: Record<string, string> = {
+  eq_fluid_metacentric_gm: 'GM = BM - BG = \\frac{I_{\\min}}{\\forall_{\\text{disp}}} - BG',
+  eq_fluid_cv_momentum:
+    '\\sum \\mathbf{F} = \\dot{m}\\,(\\beta_2\\,\\mathbf{V}_2 - \\beta_1\\,\\mathbf{V}_1) = \\rho\\,Q\\,(\\beta_2\\,\\mathbf{V}_2 - \\beta_1\\,\\mathbf{V}_1)',
+  eq_fluid_navier_blasius: '\\frac{\\delta(x)}{x} = \\frac{5.0}{\\sqrt{Re_x}}',
+};
+for (const [id, tex] of Object.entries(worked)) {
+  exactCalculators.set(signature(tex), { ...checked(CANONICAL_CALCULATORS[id]), workedExample: true });
 }
 
 function buildGenericQuickCalculator(parsed: ParsedFormulaResult): QuickCalcDefinition | null {
-  // Skip calculus / matrix / summation equations for generic scalar plug-in
-  if (parsed.features.hasIntegral || parsed.features.hasSummation || parsed.features.hasMatrix || parsed.features.hasDerivative) {
+  if (
+    parsed.features.hasIntegral ||
+    parsed.features.hasSummation ||
+    parsed.features.hasMatrix ||
+    parsed.features.hasDerivative
+  )
     return null;
-  }
-  const eqIdx = parsed.rawTex.indexOf('=');
-  if (eqIdx <= 0) return null;
-  const lhs = parsed.rawTex.slice(0, eqIdx).trim();
-  let rhs = parsed.rawTex.slice(eqIdx + 1).trim();
-  // If chained equality, stop before next '='
-  const secondEq = rhs.indexOf('=');
-  if (secondEq > 0) rhs = rhs.slice(0, secondEq).trim();
-  if (!lhs || !rhs) return null;
+  const scalar = compileScalarEquation(parsed.rawTex);
+  if (!scalar) return null;
+  const { lhs, rhs } = scalar;
+  const inputs: QuickCalcInputField[] = Array.from(scalar.inputs, ([key, symbolTex]) => ({
+    key,
+    symbolTex,
+    labelFa: 'مقدار',
+    labelEn: 'Value',
+    unit: '',
+    defaultValue: 2,
+  }));
 
-  const algStr = normalizeLatexForAlgebra(rhs);
-  const tokens = tokenizeAlgebra(algStr);
-  if (!tokens || tokens.length === 0) return null;
-
-  const uniqueVars = Array.from(new Set(tokens.filter((t) => t.type === 'var').map((t) => t.val)));
-  if (uniqueVars.length === 0 || uniqueVars.length > 6) return null;
-
-  // Smoke-test evaluation with default value 2 to ensure valid parse tree
-  const testVals: Record<string, number> = {};
-  for (const v of uniqueVars) testVals[v] = 2;
-  const smoke = evaluateSafeAlgebraTokens(tokens, testVals);
-  if (!Number.isFinite(smoke)) return null;
-
-  const inputs: QuickCalcInputField[] = uniqueVars.map((v) => {
-    const tex = varKeyToTex(v);
-    return {
-      key: v,
-      symbolTex: tex,
-      labelFa: `مقدار عددی`,
-      labelEn: `Value of`,
-      unit: 'SI',
-      defaultValue: 2,
-      step: 0.5,
-    };
-  });
+  // Equal examples cause zero denominators (e.g. b-d), and damping ratios
+  // larger than one make many square roots undefined. Only seed finite examples.
+  const examples = [
+    (_i: number) => 2,
+    (i: number) => i + 1,
+    (i: number) => inputs.length - i,
+    (i: number) => (i + 1) / 10,
+    (i: number) => (inputs.length - i) / 10,
+    (i: number) => i + 10,
+    (i: number) => -i - 1,
+  ];
+  const sample = examples.find((make) =>
+    Number.isFinite(scalar.evaluate(Object.fromEntries(inputs.map((field, i) => [field.key, make(i)]))))
+  );
+  if (sample)
+    inputs.forEach((f, i) => {
+      f.defaultValue = sample(i);
+    });
+  if (!sample && !inputs.length) return null;
 
   return {
     id: 'generic_algebraic',
     mode: 'generic_algebraic',
-    titleFa: 'جایگذاری عددی سریع در معادله',
-    titleEn: 'Quick Algebraic Value Plug-in',
+    titleFa: 'جایگذاری عددی',
+    titleEn: 'Substitute values',
     equationTex: `${lhs} = ${rhs}`,
     inputs,
     evaluate: (vals) => {
-      const out = evaluateSafeAlgebraTokens(tokens, vals);
+      const out = inputs.every((f) => Number.isFinite(vals[f.key])) ? scalar.evaluate(vals) : NaN;
       if (!Number.isFinite(out)) {
         return {
           valid: false,
@@ -3206,10 +3079,10 @@ function buildGenericQuickCalculator(parsed: ParsedFormulaResult): QuickCalcDefi
         valid: true,
         value: out,
         formattedValue: fmtNum(out),
-        unit: 'SI',
+        unit: '',
         outputSymbolTex: lhs,
-        outputLabelFa: 'مقدار محاسبه‌شده سمت چپ',
-        outputLabelEn: 'Evaluated LHS Result',
+        outputLabelFa: 'نتیجهٔ محاسبه',
+        outputLabelEn: 'Result',
         interpretationFa: 'محاسبه مستقیم جبری بر اساس مقادیر واردشده با فرض همخوانی واحدهای SI.',
         interpretationEn: 'Direct algebraic evaluation assuming consistent SI input units.',
       };
@@ -3228,9 +3101,28 @@ export function resolveQuickCalculator(
   detectedDomain: KnowledgeDomainId,
   _ctx: FormulaContextInput
 ): QuickCalcDefinition | null {
-  const overview = resolveFormulaOverview(parsed, detectedDomain);
-  if (overview && overview.id in CANONICAL_CALCULATORS) {
-    return CANONICAL_CALCULATORS[overview.id];
+  return resolveQuickCalculators(parsed, detectedDomain, _ctx)[0] ?? null;
+}
+
+/** Preserve a curated multi-equation model when one exists. Otherwise each
+ * independent clause has its own output, parameters and substitution state. */
+export function resolveQuickCalculators(
+  parsed: ParsedFormulaResult,
+  _domain: KnowledgeDomainId,
+  _context: FormulaContextInput
+): QuickCalcDefinition[] {
+  const direct = exactCalculators.get(signature(parsed.rawTex));
+  if (direct) return [direct];
+  const clauses = parsed.rawTex.split(/[,;]\s*\\q(?:uad|quad)\s*|\\(?:implies|Rightarrow)(?![a-zA-Z])/);
+  if (clauses.length === 1) {
+    const generic = buildGenericQuickCalculator(parsed);
+    return generic ? [generic] : [];
   }
-  return buildGenericQuickCalculator(parsed);
+  const options: QuickCalcDefinition[] = [];
+  for (const clause of clauses) {
+    const definition =
+      exactCalculators.get(signature(clause)) ?? buildGenericQuickCalculator(parseFormulaAst(clause));
+    if (definition) options.push({ ...definition, workedExample: true });
+  }
+  return options;
 }

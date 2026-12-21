@@ -313,6 +313,18 @@ function extractSurroundingContext(hostEl: HTMLElement): { pageTitle: string; su
 
 function extractClickedGlyphText(target: EventTarget | null, hostEl: HTMLElement): string | null {
   if (!(target instanceof HTMLElement)) return null;
+  // KaTeX puts the base and index in separate spans. Keep the pair together
+  // so clicking x₂ does not jump to the first occurrence of x₁.
+  let indexed = target.closest('.mord');
+  while (indexed && hostEl.contains(indexed)) {
+    if (!indexed.querySelector(':scope > .msupsub')) {
+      indexed = indexed.parentElement?.closest('.mord') ?? null;
+      continue;
+    }
+    const glyph = indexed.textContent?.replace(/[\s\u200B-\u200F\u2060]/g, '');
+    if (glyph && glyph.length <= 20) return glyph;
+    break;
+  }
   // Walk up from target until hostEl looking for the tightest single KaTeX glyph span
   let cur: HTMLElement | null = target;
   while (cur && cur !== hostEl) {
@@ -349,6 +361,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
   const originElRef = useRef<HTMLElement | null>(null);
   const hoverShowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previewSourceRef = useRef<HTMLElement | null>(null);
   const hoveredHostRef = useRef<HTMLElement | null>(null);
   const isPointerInPreviewRef = useRef<boolean>(false);
 
@@ -404,13 +417,14 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       prefetchFormulaExplorer();
       clearHoverTimers();
       setHoverPreview(null);
+      hoveredHostRef.current = null;
       originElRef.current = anchorEl;
       const anchorRect = anchorEl.getBoundingClientRect();
       const contextInput = buildContextInput(tex, anchorEl);
 
       void loadFormulaAstParser().then(({ parseFormulaAst, matchDomGlyphToToken }) => {
+        if (originElRef.current !== anchorEl || !anchorEl.isConnected) return;
         const parsed = parseFormulaAst(tex);
-        if (parsed.uniqueSymbols.length === 0) return;
         const matched = clickedGlyph ? matchDomGlyphToToken(parsed, clickedGlyph) : null;
         setExplorerSession({
           tex,
@@ -427,13 +441,16 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
     setExplorerSession(null);
     const origin = originElRef.current;
     originElRef.current = null;
-    if (origin && document.contains(origin)) {
-      origin.focus({ preventScroll: true });
-    }
+    requestAnimationFrame(() => {
+      if (origin?.isConnected && !originElRef.current) origin.focus({ preventScroll: true });
+    });
   }, []);
 
   // Auto-close overlay when navigating to another page/lesson
   useEffect(() => {
+    originElRef.current = null;
+    previewSourceRef.current = null;
+    hoveredHostRef.current = null;
     setExplorerSession(null);
     setHoverPreview(null);
   }, [activeView, activeFacultyId, activeLessonId]);
@@ -517,6 +534,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
           const parsed = parseFormulaAst(tex);
           if (parsed.uniqueSymbols.length === 0) return;
           const matched = glyph ? matchDomGlyphToToken(parsed, glyph) : null;
+          previewSourceRef.current = host;
           setHoverPreview({
             tex,
             anchorRect,
@@ -548,6 +566,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
     const handleClick = (e: MouseEvent) => {
       const host = findHost(e.target);
       if (host) {
+        if (explorerSession || (originElRef.current === host && touchStateRef.current.longPressFired)) return;
         // Respect text drag-selection
         if (hasActiveTextSelection()) return;
         const tex = host.getAttribute('data-ifi-tex') ?? '';
@@ -586,6 +605,10 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
     };
 
     const handleTouchStart = (e: TouchEvent) => {
+      const ts = touchStateRef.current;
+      if (ts.timer) clearTimeout(ts.timer);
+      ts.timer = null;
+      ts.hostEl = null;
       if (e.touches.length !== 1) return;
       const host = findHost(e.target);
       if (!host) return;
@@ -594,8 +617,6 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       if (!tex) return;
       prefetchFormulaExplorer();
 
-      const ts = touchStateRef.current;
-      if (ts.timer) clearTimeout(ts.timer);
       ts.hostEl = host;
       ts.startX = touch.clientX;
       ts.startY = touch.clientY;
@@ -635,7 +656,6 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       }
       if (ts.longPressFired) {
         ts.hostEl = null;
-        ts.longPressFired = false;
       }
     };
 
@@ -655,6 +675,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
     document.addEventListener('touchmove', handleTouchMove, { passive: true });
     document.addEventListener('touchend', handleTouchEnd, { passive: true });
     document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    window.addEventListener('resize', handleScrollOrResize);
     window.addEventListener('scroll', handleScrollOrResize, { passive: true, capture: true });
 
     return () => {
@@ -668,6 +689,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       document.removeEventListener('touchmove', handleTouchMove);
       document.removeEventListener('touchend', handleTouchEnd);
       document.removeEventListener('touchcancel', handleTouchEnd);
+      window.removeEventListener('resize', handleScrollOrResize);
       window.removeEventListener('scroll', handleScrollOrResize, { capture: true });
     };
   }, [
@@ -709,7 +731,7 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
                 }, 160);
               }}
               onOpenFull={() => {
-                const targetHost = hoveredHostRef.current ?? document.body;
+                const targetHost = previewSourceRef.current;
                 setExplorerSession({
                   tex: hoverPreview.tex,
                   anchorRect: hoverPreview.anchorRect,
