@@ -19,6 +19,7 @@ export type ActiveView =
   | 'advanced'
   | 'animations'
   | 'saved'
+  | 'dashboard'
   | 'player';
 
 export interface RouteMovie {
@@ -74,6 +75,7 @@ export type CleanRouteTarget =
   | { view: 'advanced' }
   | { view: 'animations' }
   | { view: 'saved' }
+  | { view: 'dashboard' }
   | { view: 'player'; chapterId: string; file: string; idx?: number };
 
 /**
@@ -273,6 +275,10 @@ function parseNormalizedRoute(
     return { route: { ...base, activeView: 'saved' }, recognized: true };
   }
 
+  if (normalizedPath === 'dashboard') {
+    return { route: { ...base, activeView: 'dashboard' }, recognized: true };
+  }
+
   if (chapters.some((c) => c.id === normalizedPath) || VALID_CHAPTER_IDS.has(normalizedPath)) {
     return {
       route: {
@@ -324,6 +330,8 @@ export function buildCleanPath(target: CleanRouteTarget): string {
       return '/animations';
     case 'saved':
       return '/saved';
+    case 'dashboard':
+      return '/dashboard';
     case 'player':
       return `/player/${target.chapterId}/${encodeURIComponent(target.file)}${
         typeof target.idx === 'number' ? `?idx=${target.idx}` : ''
@@ -365,6 +373,8 @@ function buildCanonicalPathFromParsed(
       return buildCleanPath({ view: 'animations' });
     case 'saved':
       return buildCleanPath({ view: 'saved' });
+    case 'dashboard':
+      return buildCleanPath({ view: 'dashboard' });
     case 'player': {
       const file = route.activeMovie?.file ?? playerFile;
       const idx = route.activeMovieIdx ?? playerIdx;

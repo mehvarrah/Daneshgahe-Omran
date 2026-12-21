@@ -100,6 +100,11 @@ test('parseCleanPathRoute & parseAppLocation resolve clean History API URLs dire
   assert.equal(player.activeMovie?.file, firstMovie.file);
   assert.equal(player.activeMovieIdx, 0);
   assert.equal(player.isLegacyHash, false);
+
+  const dashboard = parseAppLocation({ pathname: '/dashboard', search: '', hash: '' }, chapters);
+  assert.equal(dashboard.activeView, 'dashboard');
+  assert.equal(dashboard.canonicalPath, '/dashboard');
+  assert.equal(dashboard.isLegacyHash, false);
 });
 
 test('parseAppLocation upgrades legacy #hash routes while ignoring in-page DOM anchors', () => {
@@ -126,6 +131,11 @@ test('parseAppLocation upgrades legacy #hash routes while ignoring in-page DOM a
   assert.equal(legacySolved.isLegacyHash, true);
   assert.equal(legacySolved.canonicalPath, '/solved');
 
+  const legacyDashboard = parseAppLocation({ pathname: '/', hash: '#dashboard' }, chapters);
+  assert.equal(legacyDashboard.activeView, 'dashboard');
+  assert.equal(legacyDashboard.isLegacyHash, true);
+  assert.equal(legacyDashboard.canonicalPath, '/dashboard');
+
   // In-page anchors (skip-link and home sections) must NOT trigger hash route hijacking
   for (const anchor of ['#main-content', '#start-here', '#live-observatory', '#faculties-directory']) {
     const anchored = parseAppLocation({ pathname: '/faculty/fac03', search: '', hash: anchor }, chapters);
@@ -147,6 +157,7 @@ test('buildCleanPath and canonicalizeRouteUrl generate deterministic canonical U
   assert.equal(buildCleanPath({ view: 'assignments', tab: 'solved' }), '/solved');
   assert.equal(buildCleanPath({ view: 'assignments', tab: 'calendar' }), '/assignments');
   assert.equal(buildCleanPath({ view: 'chapter', chapterId: 'ch08' }), '/ch08');
+  assert.equal(buildCleanPath({ view: 'dashboard' }), '/dashboard');
 
   assert.equal(
     canonicalizeRouteUrl('https://daneshkade-omran.org/', '/faculty/fac01/', '?lesson=f1_trusses&utm_source=test'),

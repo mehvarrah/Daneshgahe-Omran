@@ -90,15 +90,7 @@ export interface AcademicReaderContextValue {
   refreshDocumentOutline: () => void;
 }
 
-function loadSelectedFont(font: ReturnType<typeof getFontOption>): void {
-  const id = `omran-reader-font-${font.id}`;
-  if (!font.googleFontQuery || document.getElementById(id)) return;
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?family=${font.googleFontQuery}&display=swap`;
-  document.head.appendChild(link);
-}
+// Reader Mode uses exclusively self-hosted Vazirmatn and local system font stacks (zero external Google Fonts requests).
 
 function getSystemPrefersDark(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -371,7 +363,6 @@ export const AcademicReaderProvider: React.FC<AcademicReaderProviderProps> = ({
     }
 
     const fontOpt = getFontOption(settings.fontFamily);
-    loadSelectedFont(fontOpt);
     const effectiveWeight = fontOpt.supportsWeight500 ? settings.fontWeight : 400;
     const effectiveDir =
       settings.direction === 'auto'

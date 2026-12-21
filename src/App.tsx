@@ -36,6 +36,7 @@ import {
   AcademicReaderProvider,
   useAcademicReader,
 } from './components/reader/AcademicReaderContext';
+import { AccountSessionProvider } from './components/account/AccountSessionContext';
 import { FormulaIntelligenceProvider } from './components/formula_intelligence/FormulaIntelligenceContext';
 import {
   HOME_CHAPTERS_LITE,
@@ -83,6 +84,7 @@ import {
   MechanicsIntroView,
   NativeAssignmentsView,
   NativeModulePlayer,
+  StudyDeskDashboardView,
   importFacultiesPortalView,
   lazyWithRetry,
 } from './app/lazy_views';
@@ -150,7 +152,7 @@ const AcademicReaderToolbarGate: React.FC = () => {
   );
 };
 
-export default function App() {
+function AppShell() {
   const [fullCatalog, setFullCatalog] = useState<FullCatalogBundle | null>(() =>
     getCachedFullCatalog()
   );
@@ -255,10 +257,10 @@ export default function App() {
   const [advancedInitialTopicId, setAdvancedInitialTopicId] = useState<string>('buckling_columns');
   const [appendixInitialTab, setAppendixInitialTab] = useState<AppendixTabId>('deflections');
 
-  // Lazily load the full catalog bundle whenever leaving Home or opening Search
+  // Lazily load the full catalog bundle whenever leaving Home/Dashboard or opening Search
   useEffect(() => {
     if (fullCatalog) return;
-    if (activeView === 'home' && !isSearchOpen) return;
+    if ((activeView === 'home' || activeView === 'dashboard') && !isSearchOpen) return;
     let active = true;
     void loadFullCatalog()
       .then((bundle) => {
@@ -544,6 +546,11 @@ export default function App() {
         langMode === 'en'
           ? 'Saved Modules · Civil Engineering University'
           : 'نشان‌شده‌ها · دانشگاه عمران';
+    } else if (activeView === 'dashboard') {
+      document.title =
+        langMode === 'en'
+          ? 'My Study Desk · Civil Engineering University'
+          : 'میز مطالعهٔ من · دانشگاه عمران';
     } else if (activeView === 'chapter') {
       if (fullCatalog && currentChapter) {
         document.title = `${fullCatalog.getChapterDisplay(currentChapter, langMode).primaryTitle} · دانشگاه عمران`;
@@ -735,6 +742,11 @@ export default function App() {
   const openSaved = useCallback(() => {
     setActiveView('saved');
     resetPlayerAndScroll(buildCleanPath({ view: 'saved' }));
+  }, [resetPlayerAndScroll]);
+
+  const openDashboard = useCallback(() => {
+    setActiveView('dashboard');
+    resetPlayerAndScroll(buildCleanPath({ view: 'dashboard' }));
   }, [resetPlayerAndScroll]);
 
   const openCalculatorsTo = useCallback(
@@ -1251,6 +1263,7 @@ export default function App() {
               onOpenAssignments={openAssignments}
               onOpenAdvanced={openAdvanced}
               onOpenSaved={openSaved}
+              onOpenDashboard={openDashboard}
             />
 
             <div
@@ -1517,6 +1530,18 @@ export default function App() {
                       ) : (
                         viewLoadingFallback
                       ))}
+                    {activeView === 'dashboard' && (
+                      <div key="dashboard">
+                        <StudyDeskDashboardView
+                          langMode={langMode}
+                          theme={theme}
+                          onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+                          onOpenHome={openHome}
+                          onOpenFaculties={openFaculties}
+                          onOpenSaved={openSaved}
+                        />
+                      </div>
+                    )}
                   </Suspense>
                 </ErrorBoundary>
               </main>
@@ -1571,6 +1596,7 @@ export default function App() {
               onOpenAppendices={openAppendices}
               onOpenAdvanced={openAdvanced}
               onOpenSaved={openSaved}
+              onOpenDashboard={openDashboard}
             />
 
             {isSearchOpen && fullCatalog && (
@@ -1590,5 +1616,13 @@ export default function App() {
           </div>
       </FormulaIntelligenceProvider>
     </AcademicReaderProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <AccountSessionProvider>
+      <AppShell />
+    </AccountSessionProvider>
   );
 }

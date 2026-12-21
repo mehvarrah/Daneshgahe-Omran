@@ -1,0 +1,104 @@
+import express, { type Router, type Request, type Response, type NextFunction } from 'express';
+import { z } from 'zod';
+import type { BackendConfig } from '../../config/env.ts';
+import { sendApiError } from '../../http/errors.ts';
+import {
+  clearSessionCookie,
+  createCsrfAndOriginMiddleware,
+  createRequireAuthMiddleware,
+  ensureCsrfCookie,
+  type AuthContext,
+} from '../auth/http_security.ts';
+import type { AuthService } from '../auth/service.ts';
+
+const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-3])$/, 'Invalid faculty identifier');
+const UuidSchema = z.string().uuid('Invalid session identifier');
+
+const ProfilePatchSchema = z
+  .object({
+    displayName: z.string().trim().max(80).optional(),
+    preferredLang: z.enum(['fa', 'bi', 'en']).optional(),
+    preferredTheme: z.enum(['light', 'dark', 'sepia']).optional(),
+    activeFacultyId: FacultyIdSchema.nullable().optional(),
+  })
+  .strict();
+
+export function createProfileRouter(deps: {
+  authService: AuthService;
+  config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>;
+}): Router {
+  const router = express.Router();
+  const requireAuth = createRequireAuthMiddleware(deps.authService);
+  const csrfGuard = createCsrfAndOriginMiddleware(deps.config);
+
+  router.use(requireAuth);
+
+  router.get('/', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const auth = res.locals.auth as AuthContext;
+      const me = await deps.authService.getMe(auth.user);
+      const csrfToken = ensureCsrfCookie(req, res, deps.config);
+      res.status(200).json({ ...me, csrfToken });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch('/', csrfGuard, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsed = ProfilePatchSchema.safeParse(req.body);
+      if (!parsed.success) {
+        sendApiError(
+          res,
+          400,
+          'VALIDATION_ERROR',
+          'Invalid profile update payload',
+          parsed.error.issues.map((issue) => ({
+            field: issue.path.join('.') || undefined,
+            reason: issue.message,
+          }))
+        );
+        return;
+      }
+      const auth = res.locals.auth as AuthContext;
+      const profile = await deps.authService.updateMe(auth.user.id, parsed.data);
+      res.status(200).json({ ok: true, profile });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/sessions', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const auth = res.locals.auth as AuthContext;
+      const sessions = await deps.authService.listSessions(auth.user.id, auth.session.id);
+      res.status(200).json({ sessions });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.delete(
+    '/sessions/:sessionId',
+    csrfGuard,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const parsedId = UuidSchema.safeParse(req.params.sessionId);
+        if (!parsedId.success) {
+          sendApiError(res, 400, 'VALIDATION_ERROR', 'Invalid session identifier');
+          return;
+        }
+        const auth = res.locals.auth as AuthContext;
+        await deps.authService.revokeOwnSession(auth.user.id, parsedId.data);
+        if (parsedId.data === auth.session.id) {
+          clearSessionCookie(res, deps.config);
+        }
+        res.status(200).json({ ok: true, revokedSessionId: parsedId.data });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  return router;
+}

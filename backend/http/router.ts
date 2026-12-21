@@ -1,0 +1,163 @@
+import express, { type Router, type Request, type Response } from 'express';
+import type { BackendConfig } from '../config/env.ts';
+import type { DatabaseReadinessReport } from '../db/pool.ts';
+import { createAuthRouter } from '../modules/auth/http.ts';
+import type { AuthService } from '../modules/auth/service.ts';
+import type { RateLimiter } from '../modules/auth/types.ts';
+import { createImportsRouter } from '../modules/imports/http.ts';
+import type { ImportsRepository } from '../modules/imports/types.ts';
+import { createDashboardRouter, createLearningRouter } from '../modules/learning/http.ts';
+import type { LearningRepository } from '../modules/learning/types.ts';
+import { createLibraryRouter } from '../modules/library/http.ts';
+import type { LibraryRepository } from '../modules/library/types.ts';
+import { createProfileRouter } from '../modules/profile/http.ts';
+import { sendApiError } from './errors.ts';
+import {
+  apiErrorHandler,
+  apiNotFoundHandler,
+  privateNoStoreMiddleware,
+  requestIdMiddleware,
+} from './middleware.ts';
+import { buildApiV1OpenApiSpec } from './openapi_v1.ts';
+
+export interface ApiV1RouterDependencies {
+  config: BackendConfig;
+  checkReadiness: () => Promise<DatabaseReadinessReport>;
+  authService?: AuthService;
+  rateLimiter?: RateLimiter;
+  learningRepo?: LearningRepository;
+  libraryRepo?: LibraryRepository;
+  importsRepo?: ImportsRepository;
+  startedAtMs?: number;
+}
+
+export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
+  const router = express.Router();
+  const startedAtMs = deps.startedAtMs ?? Date.now();
+  const openApiSpec = buildApiV1OpenApiSpec();
+
+  router.use(requestIdMiddleware);
+  router.use(privateNoStoreMiddleware);
+  // Bounded 512kb JSON parser strictly for /imports backups; 256kb everywhere else
+  router.use('/imports', express.json({ limit: '512kb' }));
+  router.use(express.json({ limit: '256kb' }));
+
+  router.get('/health', (_req: Request, res: Response) => {
+    res.status(200).json({
+      ok: true,
+      apiVersion: 'v1',
+      authEnabled: deps.config.AUTH_ENABLED,
+      uptimeSec: Math.max(0, Math.floor((Date.now() - startedAtMs) / 1000)),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  router.get('/ready', async (_req: Request, res: Response) => {
+    if (!deps.config.AUTH_ENABLED) {
+      res.status(200).json({
+        ready: true,
+        apiVersion: 'v1',
+        mode: 'guest_only',
+        timestamp: new Date().toISOString(),
+      });
+      return;
+    }
+
+    const report = await deps.checkReadiness();
+    const status = report.ready ? 200 : 503;
+    res.status(status).json({
+      ...report,
+      apiVersion: 'v1',
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  router.get('/openapi.json', (_req: Request, res: Response) => {
+    res.status(200).json(openApiSpec);
+  });
+
+  const authDisabledHandler = (_req: Request, res: Response) => {
+    sendApiError(
+      res,
+      503,
+      'SERVICE_UNAVAILABLE',
+      'Student accounts are currently disabled on this server (guest-only mode).'
+    );
+  };
+
+  if (deps.config.AUTH_ENABLED && deps.authService && deps.rateLimiter) {
+    router.use(
+      '/auth',
+      createAuthRouter({
+        authService: deps.authService,
+        rateLimiter: deps.rateLimiter,
+        config: deps.config,
+      })
+    );
+    router.use(
+      '/me',
+      createProfileRouter({
+        authService: deps.authService,
+        config: deps.config,
+      })
+    );
+    if (deps.learningRepo) {
+      router.use(
+        '/learning',
+        createLearningRouter({
+          authService: deps.authService,
+          learningRepo: deps.learningRepo,
+          config: deps.config,
+        })
+      );
+      router.use(
+        '/dashboard',
+        createDashboardRouter({
+          authService: deps.authService,
+          learningRepo: deps.learningRepo,
+          config: deps.config,
+        })
+      );
+    } else {
+      router.use('/learning', authDisabledHandler);
+      router.use('/dashboard', authDisabledHandler);
+    }
+    if (deps.libraryRepo) {
+      router.use(
+        '/library',
+        createLibraryRouter({
+          authService: deps.authService,
+          libraryRepo: deps.libraryRepo,
+          config: deps.config,
+        })
+      );
+    } else {
+      router.use('/library', authDisabledHandler);
+    }
+    if (deps.importsRepo) {
+      router.use(
+        '/imports',
+        createImportsRouter({
+          authService: deps.authService,
+          importsRepo: deps.importsRepo,
+          config: deps.config,
+        })
+      );
+    } else {
+      router.use('/imports', authDisabledHandler);
+    }
+  } else {
+    router.use('/auth', authDisabledHandler);
+    router.use('/me', authDisabledHandler);
+    router.use('/learning', authDisabledHandler);
+    router.use('/dashboard', authDisabledHandler);
+    router.use('/library', authDisabledHandler);
+    router.use('/imports', authDisabledHandler);
+  }
+
+  // Catch any unknown /api/v1/* path and return structured JSON 404 (never index.html)
+  router.use(apiNotFoundHandler);
+  router.use(apiErrorHandler);
+
+  return router;
+}

@@ -1,4 +1,12 @@
-import { Bookmark, BookOpenCheck, Box, GraduationCap, Sparkles, TableProperties } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpenCheck,
+  Box,
+  GraduationCap,
+  LayoutDashboard,
+  Sparkles,
+  TableProperties,
+} from 'lucide-react';
 import type { UniversityGlassDropdownItem } from '../components/university-glass';
 import type { AnimationSceneId, AssignmentTab } from '../contracts/calculator_modes';
 import type { ActiveView } from '../lib/hash_route';
@@ -8,12 +16,14 @@ import {
   importAppendicesReference,
   importCivilIntroView,
   importNativeAssignmentsView,
+  importStudyDeskDashboardView,
 } from './lazy_views';
 
 export interface ResourceActions {
   activeView: ActiveView;
   uiLang: 'fa' | 'en';
   savedCount: number;
+  onOpenDashboard: () => void;
   onOpenCivilIntro: () => void;
   onOpenAnimations: (scene?: AnimationSceneId) => void;
   onOpenAssignments: (tab?: AssignmentTab) => void;
@@ -25,6 +35,13 @@ export interface ResourceActions {
 export function resourceItems(actions: ResourceActions, mobile = false): UniversityGlassDropdownItem[] {
   const fa = actions.uiLang === 'fa';
   const items: UniversityGlassDropdownItem[] = [
+    {
+      id: 'dashboard', icon: <LayoutDashboard/>,
+      title: fa ? 'میز مطالعهٔ من' : 'My Study Desk',
+      subtitle: fa ? 'ادامهٔ درس، پیشرفت واقعی و حساب کاربری' : 'Resume study, verified progress and account',
+      onSelect: actions.onOpenDashboard,
+      onPrefetch: () => prefetchOnce('view:dashboard', importStudyDeskDashboardView),
+    },
     {
       id: 'civil_intro', icon: <GraduationCap/>,
       title: fa ? 'شروع از صفر' : 'Start from zero',
@@ -63,7 +80,7 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
     },
   ];
   // The desktop header already has a dedicated studio tab.
-  if (mobile) items.splice(2, 0, {
+  if (mobile) items.splice(3, 0, {
     id: 'animations', icon: <Box/>,
     title: fa ? 'استودیو سه‌بعدی' : '3D Studio',
     subtitle: fa ? 'انیمیشن سازه‌ها و اتصالات فولادی' : 'Structural animations and steel connections',

@@ -1,0 +1,27 @@
+# Reference systemd unit for Node.js 22 LTS production server on any Linux VPS
+# Copy to /etc/systemd/system/daneshkade-omran.service and customize paths/user.
+
+[Unit]
+Description=Daneshgahe Omran Full-Stack Server (Node 22 LTS)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=omran
+Group=omran
+WorkingDirectory=/srv/daneshkade-omran
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+EnvironmentFile=/etc/daneshkade-omran/server.env
+ExecStart=/usr/bin/node server.ts
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/daneshkade-omran
+
+[Install]
+WantedBy=multi-user.target

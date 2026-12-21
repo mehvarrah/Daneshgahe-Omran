@@ -145,3 +145,26 @@ test('Agentic Browsing Guard: public/.well-known/ard.json and public/openapi.jso
   assert.match(openapi.openapi || '', /^3\.1\./);
   assert.ok(openapi.paths && '/api/chapters' in openapi.paths && '/healthz' in openapi.paths && '/readyz' in openapi.paths);
 });
+
+test('Zero-Google-Lockin Guard: no runtime file under src/ loads fonts.googleapis.com', () => {
+  const offenders: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (/\.(ts|tsx|css|html)$/.test(entry.name) && !entry.name.endsWith('.test.ts') && !entry.name.endsWith('.test.tsx')) {
+        const text = fs.readFileSync(full, 'utf8');
+        if (text.includes('fonts.googleapis.com')) {
+          offenders.push(path.relative(ROOT, full));
+        }
+      }
+    }
+  };
+  walk(path.join(ROOT, 'src'));
+  assert.deepEqual(
+    offenders,
+    [],
+    `Runtime files must not depend on fonts.googleapis.com; found: ${offenders.join(', ')}`
+  );
+});

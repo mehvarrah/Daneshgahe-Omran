@@ -22,8 +22,67 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Typecheck, Unit Tests, Calculators, Content, SSR UI & Schema Checks
+      - name: Run Typecheck, Unit, Backend, Calculators, Content, SSR UI & Schema Checks
         run: npm run check
 
       - name: Build production bundle
         run: npm run build
+
+  backend-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: omran_ci
+          POSTGRES_USER: omran_admin
+          POSTGRES_PASSWORD: ci_admin_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U omran_admin -d omran_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Initialize least-privilege PostgreSQL 16 roles (omran_migrator & omran_app)
+        env:
+          PGPASSWORD: ci_admin_password
+        run: |
+          psql -h 127.0.0.1 -U omran_admin -d omran_ci -v ON_ERROR_STOP=1 <<'EOSQL'
+          CREATE ROLE omran_migrator LOGIN PASSWORD 'ci_migrator_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+          CREATE ROLE omran_app LOGIN PASSWORD 'ci_app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+          REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+          GRANT CONNECT ON DATABASE omran_ci TO omran_migrator, omran_app;
+          GRANT USAGE, CREATE ON SCHEMA public TO omran_migrator;
+          GRANT USAGE ON SCHEMA public TO omran_app;
+          ALTER DEFAULT PRIVILEGES FOR ROLE omran_migrator IN SCHEMA public
+            GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO omran_app;
+          ALTER DEFAULT PRIVILEGES FOR ROLE omran_migrator IN SCHEMA public
+            GRANT USAGE, SELECT ON SEQUENCES TO omran_app;
+          EOSQL
+
+      - name: Run PostgreSQL SQL migrations via omran_migrator
+        env:
+          DATABASE_MIGRATOR_URL: postgresql://omran_migrator:ci_migrator_password@127.0.0.1:5432/omran_ci
+        run: npm run backend:migrate
+
+      - name: Run real PostgreSQL 16 integration & persistence test suite
+        env:
+          REQUIRE_PG_TESTS: 'true'
+          TEST_DATABASE_MIGRATOR_URL: postgresql://omran_migrator:ci_migrator_password@127.0.0.1:5432/omran_ci
+          TEST_DATABASE_URL: postgresql://omran_app:ci_app_password@127.0.0.1:5432/omran_ci
+        run: npm run test:backend:pg

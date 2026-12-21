@@ -1,0 +1,24 @@
+# Single-Domain HTTPS Reverse Proxy Reference (Caddy)
+# Replace daneshkade-omran.example with your production domain.
+# Caddy terminates TLS automatically and proxies to local Node 22 Express server (127.0.0.1:3000).
+
+daneshkade-omran.example {
+  encode zstd gzip
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+
+  # Private API: never cached at proxy/CDN
+  handle /api/v1/* {
+    header Cache-Control "private, no-store"
+    reverse_proxy 127.0.0.1:3000
+  }
+
+  # Public SPA, assets, fonts, /api/chapters, /healthz, /readyz
+  handle {
+    reverse_proxy 127.0.0.1:3000
+  }
+}

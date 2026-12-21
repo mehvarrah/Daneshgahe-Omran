@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: daneshkade-omran-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-omran_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-omran_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-omran_local_admin_only}
+      OMRAN_MIGRATOR_PASSWORD: ${OMRAN_MIGRATOR_PASSWORD:-omran_local_migrator_only}
+      OMRAN_APP_PASSWORD: ${OMRAN_APP_PASSWORD:-omran_local_app_only}
+    ports:
+      # Bound strictly to loopback — never expose PostgreSQL directly to the public internet
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - omran_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/01-init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-omran_admin} -d ${POSTGRES_DB:-omran_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: daneshkade-omran-mailpit
+    restart: unless-stopped
+    ports:
+      # Local-only SMTP capture (1025) & web inbox (8025) — zero real email sent in dev
+      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
+volumes:
+  omran_pgdata:
+    driver: local

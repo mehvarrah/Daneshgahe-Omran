@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>میز مطالعهٔ من — نمونهٔ طراحی فاز ۱ | دانشگاه عمران</title>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('../../public/fonts/Vazirmatn-Variable.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --font-sans: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      /* Light theme — Daneshgahe Omran Academic Blue + Subtle Glass */
+      --bg-page: #f3f7fc;
+      --bg-ambient-1: rgba(0, 102, 214, 0.08);
+      --bg-ambient-2: rgba(14, 165, 233, 0.06);
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-muted: #ebf2fa;
+      --surface-hover: #e2ecf8;
+      --border-subtle: rgba(15, 39, 59, 0.12);
+      --border-strong: rgba(15, 39, 59, 0.22);
+
+      --ink-primary: #0f2438;
+      --ink-secondary: #334e68;
+      --ink-muted: #52677d;
+
+      --brand-primary: #005ec4;
+      --brand-primary-hover: #004ca0;
+      --brand-on-primary: #ffffff;
+      --brand-soft: rgba(0, 94, 196, 0.10);
+      --brand-border: rgba(0, 94, 196, 0.26);
+
+      --ok-ink: #0f5f3c;
+      --ok-bg: #e7f6ee;
+      --ok-border: #b5e2ca;
+
+      --warn-ink: #7c4a03;
+      --warn-bg: #fef5e7;
+      --warn-border: #f3d299;
+
+      --err-ink: #8f1d22;
+      --err-bg: #fdeeee;
+      --err-border: #f3b8bc;
+
+      --svg-stroke: #005ec4;
+      --svg-axis: #64748b;
+      --svg-fill: rgba(0, 94, 196, 0.12);
+
+      --shadow-card: 0 10px 28px -18px rgba(15, 36, 56, 0.28);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1522;
+      --bg-ambient-1: rgba(56, 152, 255, 0.12);
+      --bg-ambient-2: rgba(14, 165, 233, 0.08);
+      --surface-glass: rgba(17, 30, 46, 0.88);
+      --surface-solid: #111e2e;
+      --surface-muted: #182a40;
+      --surface-hover: #1e3450;
+      --border-subtle: rgba(148, 184, 224, 0.18);
+      --border-strong: rgba(148, 184, 224, 0.30);
+
+      --ink-primary: #f1f6fc;
+      --ink-secondary: #cbd9e8;
+      --ink-muted: #98aec6;
+
+      --brand-primary: #4ca3ff;
+      --brand-primary-hover: #70b7ff;
+      --brand-on-primary: #071422;
+      --brand-soft: rgba(76, 163, 255, 0.15);
+      --brand-border: rgba(76, 163, 255, 0.36);
+
+      --ok-ink: #8ce2b6;
+      --ok-bg: rgba(16, 122, 73, 0.24);
+      --ok-border: rgba(140, 226, 182, 0.34);
+
+      --warn-ink: #ffd180;
+      --warn-bg: rgba(180, 109, 10, 0.24);
+      --warn-border: rgba(255, 209, 128, 0.34);
+
+      --err-ink: #ffb3b7;
+      --err-bg: rgba(173, 35, 42, 0.26);
+      --err-border: rgba(255, 179, 183, 0.36);
+
+      --svg-stroke: #6cb8ff;
+      --svg-axis: #94a9c2;
+      --svg-fill: rgba(108, 184, 255, 0.16);
+
+      --shadow-card: 0 14px 34px -20px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-theme="sepia"] {
+      --bg-page: #f5efe3;
+      --bg-ambient-1: rgba(0, 94, 168, 0.06);
+      --bg-ambient-2: rgba(146, 105, 52, 0.06);
+      --surface-glass: rgba(251, 247, 239, 0.92);
+      --surface-solid: #fbf7ef;
+      --surface-muted: #eee5d4;
+      --surface-hover: #e6dac4;
+      --border-subtle: rgba(74, 56, 35, 0.16);
+      --border-strong: rgba(74, 56, 35, 0.28);
+
+      --ink-primary: #2b2116;
+      --ink-secondary: #4e3f2d;
+      --ink-muted: #695743;
+
+      --brand-primary: #0054a6;
+      --brand-primary-hover: #004182;
+      --brand-on-primary: #ffffff;
+      --brand-soft: rgba(0, 84, 166, 0.10);
+      --brand-border: rgba(0, 84, 166, 0.28);
+
+      --ok-ink: #175738;
+      --ok-bg: #e7f1e8;
+      --ok-border: #b6d4bc;
+
+      --warn-ink: #704103;
+      --warn-bg: #f8ebd3;
+      --warn-border: #dfc087;
+
+      --err-ink: #841b20;
+      --err-bg: #f8e3e4;
+      --err-border: #dfa8ac;
+
+      --svg-stroke: #0054a6;
+      --svg-axis: #7a6854;
+      --svg-fill: rgba(0, 84, 166, 0.11);
+
+      --shadow-card: 0 10px 26px -18px rgba(58, 43, 24, 0.24);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--ink-primary);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 0%, var(--bg-ambient-1), transparent 42%),
+        radial-gradient(circle at 88% 12%, var(--bg-ambient-2), transparent 38%);
+      overflow-x: clip;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -64px;
+      inset-inline-start: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--radius-sm);
+      background: var(--brand-primary);
+      color: var(--brand-on-primary);
+      font-weight: 600;
+    }
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    /* Prototype Inspection Bar */
+    .proto-bar {
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 16px;
+    }
+    .proto-bar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .proto-details > summary {
+      list-style: none;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .proto-details > summary::-webkit-details-marker {
+      display: none;
+    }
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .proto-select {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+      font-size: 0.9375rem;
+      max-width: 100%;
+    }
+    @media (min-width: 768px) {
+      .proto-details {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .proto-controls {
+        padding-top: 0;
+      }
+    }
+
+    /* Sticky University Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .app-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--brand-primary);
+      color: var(--brand-on-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.0625rem;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      display: none;
+    }
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .nav-link:hover {
+      background: var(--surface-muted);
+      color: var(--ink-primary);
+    }
+    .nav-link[aria-current="page"] {
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+    }
+
+    /* Sync Status Indicator */
+    .sync-status {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-solid);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-primary);
+      transition: background-color 140ms ease;
+    }
+    .sync-status:hover {
+      background: var(--surface-muted);
+    }
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .sync-status[data-tone="ok"] {
+      color: var(--ok-ink);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+    .sync-status[data-tone="ok"] .sync-dot { background: var(--ok-ink); }
+    .sync-status[data-tone="warn"] {
+      color: var(--warn-ink);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .sync-status[data-tone="warn"] .sync-dot { background: var(--warn-ink); }
+    .sync-status[data-tone="err"] {
+      color: var(--err-ink);
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+    .sync-status[data-tone="err"] .sync-dot { background: var(--err-ink); }
+
+    /* Main Container */
+    .page-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px 104px;
+    }
+
+    .page-heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .page-subtitle {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--ink-muted);
+    }
+
+    /* State Alert Banner (Guest / Offline / Conflict / Expired) */
+    .state-banner[hidden] {
+      display: none !important;
+    }
+    .state-banner {
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-solid);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .state-banner[data-tone="warn"] {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+    .state-banner[data-tone="err"] {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+    .state-banner-body {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .state-banner-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .state-banner-text {
+      margin: 0;
+      font-size: 0.9375rem;
+      opacity: 0.95;
+    }
+    .state-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Layout Grid: Mobile single-column -> Desktop 2/3 Active + 1/3 Review Today */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .primary-col,
+    .secondary-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* Glass Surface Card */
+    .glass-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .card-kicker {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--brand-primary);
+      margin-bottom: 6px;
+    }
+
+    /* Hero Resume Card */
+    .hero-resume {
+      border-color: var(--brand-border);
+    }
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+    .hero-content {
+      min-width: 0;
+    }
+    .hero-course-line {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .hero-lesson-title {
+      margin: 0 0 6px;
+      font-size: 1.375rem;
+      line-height: 1.35;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+    .hero-position-meta {
+      margin: 0 0 14px;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Segmented Progress Bar (Transparent Denominator) */
+    .segment-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .segment {
+      height: 9px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+    }
+    .segment.is-done {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+    }
+    .segment.is-current {
+      background: var(--brand-soft);
+      border-color: var(--brand-primary);
+      border-style: dashed;
+    }
+    .progress-caption {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      margin: 0 0 16px;
+    }
+
+    /* Engineering Line Diagram Container — Never Overlaps Text */
+    .hero-diagram-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hero-diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 148px;
+    }
+    .hero-diagram-caption {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      text-align: center;
+      margin: 0;
+    }
+
+    /* Buttons (Single Primary Focal Hierarchy, >=44px Touch Target) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .btn-primary {
+      background: var(--brand-primary);
+      color: var(--brand-on-primary);
+      border-color: var(--brand-primary);
+    }
+    .btn-primary:hover {
+      background: var(--brand-primary-hover);
+      border-color: var(--brand-primary-hover);
+    }
+    .btn-secondary {
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--brand-primary);
+      border-color: transparent;
+      padding-inline: 10px;
+    }
+    .btn-ghost:hover {
+      background: var(--brand-soft);
+    }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--err-ink);
+      border-color: var(--err-border);
+    }
+    .btn-danger-outline:hover {
+      background: var(--err-bg);
+    }
+    .btn-full-mobile {
+      width: 100%;
+    }
+
+    /* Podcast Resume Sub-row */
+    .podcast-strip {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .podcast-info {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+    .podcast-info strong {
+      color: var(--ink-primary);
+    }
+    .mono-num {
+      font-family: var(--font-mono);
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    /* Structured Lists (Courses, Reviews, Notes, Exams) */
+    .item-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .list-row {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .list-row-main {
+      flex: 1 1 210px;
+      min-width: 0;
+    }
+    .list-row-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .list-row-meta {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+    .linear-bar {
+      margin-top: 8px;
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+    .linear-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--brand-primary);
+      border-radius: 4px;
+    }
+
+    .formula-note {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      margin: -4px 0 14px;
+    }
+
+    /* Search & Filter Toolbar in Library */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1 1 220px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+    }
+    .filter-select {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+    }
+
+    /* Note Excerpt & Source Tag */
+    .note-excerpt {
+      margin: 6px 0 0;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+    .source-tag {
+      display: inline-block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin-top: 6px;
+    }
+
+    /* Conflict Resolution Panel */
+    .conflict-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .conflict-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+    }
+    .conflict-box-head {
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--brand-primary);
+    }
+
+    /* Starter Faculty Cards for Empty / Fresh State */
+    .starter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    /* Account & Sessions Separate Panel */
+    .account-panel {
+      border-style: dashed;
+      border-color: var(--border-strong);
+    }
+    .kv-list {
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9375rem;
+    }
+    .kv-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .kv-label {
+      color: var(--ink-muted);
+    }
+    .kv-value {
+      font-weight: 600;
+      color: var(--ink-primary);
+      text-align: end;
+    }
+
+    /* Live Feedback Toast (Honest Action Feedback) */
+    .toast-region {
+      position: fixed;
+      bottom: 84px;
+      inset-inline-start: 16px;
+      inset-inline-end: 16px;
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+    .toast-box {
+      pointer-events: auto;
+      max-width: 520px;
+      width: 100%;
+      background: var(--ink-primary);
+      color: var(--surface-solid);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toast-box.is-visible {
+      display: flex;
+    }
+
+    /* Simulated Mobile Bottom Dock (Matches MobileNavDock.tsx 4-Slot Structure) */
+    .mobile-dock {
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      z-index: 50;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .dock-item {
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .dock-item[aria-current="page"] {
+      color: var(--brand-primary);
+      background: var(--brand-soft);
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .btn-full-mobile {
+        width: auto;
+      }
+      .conflict-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .starter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .brand-sub {
+        display: block;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .page-main {
+        padding: 24px 24px 48px;
+      }
+      .desktop-nav {
+        display: flex;
+      }
+      .mobile-dock {
+        display: none;
+      }
+      .toast-region {
+        bottom: 24px;
+      }
+      .hero-split {
+        grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.85fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      /* True 2/3 active study + 1/3 review today split */
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 24px;
+      }
+      .glass-card {
+        padding: 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" id="skip-link">پرش به محتوای اصلی</a>
+
+  <!-- Prototype Inspection Bar (Phase 1 Review Controls Only) -->
+  <aside class="proto-bar" aria-label="کنترل‌های نمونهٔ طراحی فاز ۱">
+    <div class="proto-bar-inner">
+      <details class="proto-details" id="proto-details">
+        <summary>
+          <span id="proto-banner-label">نمونهٔ طراحی فاز ۱ (دادهٔ آزمایشی · بدون اتصال به سرور)</span>
+          <span id="proto-toggle-hint" style="color:var(--brand-primary); font-size:0.8125rem;">تغییر حالت / پوسته / زبان ▾</span>
+        </summary>
+        <div class="proto-controls">
+          <label class="sr-only" for="state-select">حالت داشبورد</label>
+          <select id="state-select" class="proto-select" aria-label="حالت داشبورد">
+            <option value="signed_in">حالت: کاربر بازگشتی (همگام شد)</option>
+            <option value="guest">حالت: مهمان (فقط روی این دستگاه)</option>
+            <option value="offline">حالت: آفلاین / در انتظار ارسال</option>
+            <option value="empty">حالت: حساب تازه (شروع از صفر)</option>
+            <option value="conflict">حالت: تعارض همگام‌سازی یادداشت</option>
+            <option value="expired">حالت: انقضای نشست</option>
+          </select>
+
+          <label class="sr-only" for="theme-select">پوستهٔ رنگ</label>
+          <select id="theme-select" class="proto-select" aria-label="پوستهٔ رنگ">
+            <option value="light">پوسته: روشن</option>
+            <option value="dark">پوسته: تاریک</option>
+            <option value="sepia">پوسته: سپیا</option>
+          </select>
+
+          <label class="sr-only" for="lang-select">زبان و جهت</label>
+          <select id="lang-select" class="proto-select" aria-label="زبان و جهت">
+            <option value="fa">زبان: فارسی (RTL)</option>
+            <option value="bi">زبان: دوزبانه (FA/EN)</option>
+            <option value="en">Language: English (LTR)</option>
+          </select>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- University Header -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">ع</div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">دانشگاه عمران</div>
+          <div class="brand-sub" data-i18n="brandSub">میز مطالعهٔ من · /dashboard</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="ناوبری اصلی">
+        <a href="#main-content" class="nav-link" aria-current="page" data-i18n="navDashboard">میز مطالعهٔ من</a>
+        <a href="#courses-section" class="nav-link" data-i18n="navCourses">درس‌های من</a>
+        <a href="#library-section" class="nav-link" data-i18n="navLibrary">کتابخانهٔ من (/saved)</a>
+        <a href="#account-section" class="nav-link" data-i18n="navAccount">حساب و نشست‌ها</a>
+      </nav>
+
+      <button type="button" class="sync-status" id="header-sync-btn" data-tone="ok" aria-live="polite">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span id="header-sync-text">همگام شد</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main" tabindex="-1">
+    <div class="page-heading-row">
+      <h1 class="page-title" data-i18n="pageTitle">میز مطالعهٔ من</h1>
+      <p class="page-subtitle" id="page-subtitle">ادامهٔ دقیق مطالعه از آخرین نقطه در گوشی یا لپ‌تاپ</p>
+    </div>
+
+    <!-- Contextual State Banner (Guest / Offline / Conflict / Expired) -->
+    <section id="state-banner" class="state-banner" hidden aria-live="polite"></section>
+
+    <div class="dashboard-grid">
+      <!-- Primary 2/3 Column (Desktop) -->
+      <div class="primary-col">
+        <!-- 1. Hero Resume Card (or Empty / Fresh Start Card) -->
+        <section id="hero-card" class="glass-card hero-resume" aria-labelledby="hero-heading"></section>
+
+        <!-- 2. My Courses -->
+        <section id="courses-section" class="glass-card" aria-labelledby="courses-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="courses-heading" data-i18n="coursesHeading">درس‌های من</h2>
+            <button type="button" class="btn btn-ghost" id="toggle-all-courses-btn" data-i18n="viewAllCourses">مشاهدهٔ همه (۳ مسیر)</button>
+          </div>
+          <p class="formula-note" data-i18n="coursesFormula">
+            معیار درصد: تعداد درس‌های تکمیل‌شدهٔ ثبت‌شده تقسیم بر کل درس‌های مسیر (جدا از بازدید بخش‌ها و نمرهٔ آزمون).
+          </p>
+          <ul id="courses-list" class="item-list"></ul>
+        </section>
+
+        <!-- 3. Recent Notes & Library (/saved) -->
+        <section id="library-section" class="glass-card" aria-labelledby="library-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="library-heading" data-i18n="libraryHeading">یادداشت‌های اخیر و کتابخانهٔ من</h2>
+            <button type="button" class="btn btn-ghost" id="open-saved-btn" data-i18n="openSavedRoute">بازکردن /saved</button>
+          </div>
+          <div class="filter-row">
+            <label class="sr-only" for="library-search">جست‌وجوی یادداشت و نشانک</label>
+            <input id="library-search" class="search-input" type="search" placeholder="جست‌وجوی فارسی یا انگلیسی در یادداشت‌ها و نشانک‌ها..." />
+            <label class="sr-only" for="library-faculty-filter">فیلتر دانشکده</label>
+            <select id="library-faculty-filter" class="filter-select">
+              <option value="all">همهٔ دانشکده‌ها</option>
+              <option value="fac07">مهندسی زلزله (fac07)</option>
+              <option value="fac03">مکانیک خاک (fac03)</option>
+              <option value="fac11">سازه‌های خاص (fac11)</option>
+            </select>
+          </div>
+          <ul id="library-list" class="item-list"></ul>
+        </section>
+
+        <!-- 4. Exams & Error Review -->
+        <section id="exams-section" class="glass-card" aria-labelledby="exams-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="exams-heading" data-i18n="examsHeading">آزمون‌ها و مرور خطاها</h2>
+          </div>
+          <p class="formula-note" data-i18n="examsNote">
+            هر تلاش به‌صورت مستقل ثبت می‌شود. نمره‌های واردشده از فایل محلی برچسب «غیررسمی» دارند.
+          </p>
+          <ul id="exams-list" class="item-list"></ul>
+        </section>
+      </div>
+
+      <!-- Secondary 1/3 Column (Desktop) -->
+      <aside class="secondary-col" aria-label="مرور امروز و تنظیمات حساب">
+        <!-- 5. Review Today (Due Flashcards & Real Mistakes) -->
+        <section id="review-section" class="glass-card" aria-labelledby="review-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="review-heading" data-i18n="reviewHeading">مرور امروز</h2>
+          </div>
+          <p class="formula-note" data-i18n="reviewSubtitle">
+            انتخاب‌شده صرفاً براساس فلش‌کارت‌های موعددار و پاسخ‌های نادرست واقعی شما:
+          </p>
+          <ul id="review-list" class="item-list"></ul>
+        </section>
+
+        <!-- 6. Projects & Labs Honest Status -->
+        <section class="glass-card" aria-labelledby="projects-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="projects-heading" data-i18n="projectsHeading">پروژه‌ها و آزمایشگاه‌ها</h2>
+          </div>
+          <p class="list-row-meta" data-i18n="projectsEmptyNote">
+            تا زمان فعال‌سازی ذخیرهٔ تأییدشدهٔ پروژهٔ «قاب دوبعدی» در فاز ۸، هیچ پروژهٔ نمایشی یا غیرفعال در این بخش نشان داده نمی‌شود.
+          </p>
+        </section>
+
+        <!-- 7. Separate Account, Sessions & Sync Controls -->
+        <section id="account-section" class="glass-card account-panel" aria-labelledby="account-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="account-heading" data-i18n="accountHeading">حساب، نشست‌ها و داده‌ها</h2>
+          </div>
+          <ul id="account-kv" class="kv-list"></ul>
+          <div id="account-actions" class="btn-row"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Simulated Mobile Bottom Navigation Dock (Visible < 768px) -->
+  <nav class="mobile-dock" aria-label="ناوبری پایین موبایل">
+    <button type="button" class="dock-item" data-toast-fa="نمای خانهٔ دانشگاه (/) حفظ می‌شود." data-toast-en="University Home (/) stays preserved.">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span data-i18n="dockHome">خانه</span>
+    </button>
+    <button type="button" class="dock-item" data-toast-fa="فهرست ۱۳ دانشکده (/faculties) باز می‌شود." data-toast-en="13 Faculties portal (/faculties).">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-i18n="dockFaculties">دانشکده‌ها</span>
+    </button>
+    <button type="button" class="dock-item" aria-current="page" data-toast-fa="اکنون در میز مطالعهٔ من (/dashboard) هستید." data-toast-en="Currently on My Study Desk (/dashboard).">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8"/></svg>
+      <span data-i18n="dockDashboard">میز مطالعه</span>
+    </button>
+    <button type="button" class="dock-item" data-toast-fa="منوی بیشتر: کتابخانه (/saved)، تنظیمات حساب و پشتیبان." data-toast-en="More sheet: Saved (/saved), Account & Backup.">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
+      <span data-i18n="dockMore">بیشتر</span>
+    </button>
+  </nav>
+
+  <!-- Live Action Feedback Toast -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div id="toast-box" class="toast-box" role="status">
+      <span id="toast-message"></span>
+      <button type="button" id="toast-close" class="btn btn-ghost" style="color:inherit; min-height:36px; padding:4px 8px;">✕</button>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_DATA = {
+      activeLesson: {
+        facultyId: 'fac07',
+        lessonId: 'f7_ch08',
+        courseFa: 'مهندسی زلزله · فصل ۸ چوپرا',
+        courseEn: 'Earthquake Engineering · Chopra Ch. 8',
+        titleFa: 'روش ریلی و سیستم‌های یک‌درجه‌آزادی تعمیم‌یافته',
+        titleEn: 'Rayleigh’s Method & Generalized SDOF Systems',
+        sectionCurrent: 3,
+        sectionTotal: 6,
+        completedSections: 2,
+        podcastTime: '08:42',
+        podcastDuration: '17:15',
+      },
+      courses: [
+        {
+          id: 'fac07_chopra_p1',
+          facultyId: 'fac07',
+          titleFa: 'دینامیک سازه‌ها (چوپرا · بخش اول)',
+          titleEn: 'Dynamics of Structures (Chopra · Part I)',
+          completed: 3,
+          total: 8,
+          nextFa: 'ادامهٔ فصل ۸',
+          nextEn: 'Resume Ch. 8',
+        },
+        {
+          id: 'fac03_geotech',
+          facultyId: 'fac03',
+          titleFa: 'مکانیک خاک و ژئوتکنیک',
+          titleEn: 'Soil Mechanics & Geotech',
+          completed: 2,
+          total: 9,
+          nextFa: 'ادامهٔ تحکیم',
+          nextEn: 'Resume Consolidation',
+        },
+        {
+          id: 'fac11_special',
+          facultyId: 'fac11',
+          titleFa: 'سازه‌های خاص (CE-990)',
+          titleEn: 'Special Structures (CE-990)',
+          completed: 4,
+          total: 9,
+          nextFa: 'ادامهٔ CE-997',
+          nextEn: 'Resume CE-997',
+        },
+      ],
+      reviews: [
+        {
+          id: 'rev_1',
+          titleFa: 'کسر ریلی برای دودکش ۳۰ متری (تابع شکل مجاز)',
+          titleEn: 'Rayleigh Quotient for 30 m Chimney (Admissible Shape)',
+          reasonFa: 'موعد مرور امروز · فلش‌کارت SM-2 (فصل ۸ چوپرا)',
+          reasonEn: 'Due today · SM-2 Flashcard (Chopra Ch. 8)',
+        },
+        {
+          id: 'rev_2',
+          titleFa: 'تفاوت ضریب شکل‌پذیری μ و کاهش نیرو R_y',
+          titleEn: 'Ductility μ vs. Yield-Strength Reduction R_y',
+          reasonFa: 'پاسخ نادرست در آزمون فصل ۷ · ۳ روز پیش',
+          reasonEn: 'Wrong answer in Ch. 7 Quiz · 3 days ago',
+        },
+      ],
+      library: [
+        {
+          id: 'note_f7_ch08',
+          facultyId: 'fac07',
+          kindFa: 'یادداشت',
+          kindEn: 'Note',
+          titleFa: 'فصل ۸ چوپرا · بخش ۳ (روش ریلی)',
+          titleEn: 'Chopra Ch. 8 · Part 3 (Rayleigh Method)',
+          bodyFa: 'خطای بسامد با تابع شکل تقریبی همیشه از بالا کران‌دار است؛ در قاب ۵ طبقه خطا از ۵٫۹۳٪ به ۰٫۵۹٪ رسید.',
+          bodyEn: 'Approximate trial shape gives an upper bound on ω_n; for the 5-story frame error drops from 5.93% to 0.59%.',
+        },
+        {
+          id: 'bm_f3_consol',
+          facultyId: 'fac03',
+          kindFa: 'نشانک',
+          kindEn: 'Bookmark',
+          titleFa: 'مکانیک خاک · نشست تحکیم یک‌بعدی ترزاقی',
+          titleEn: 'Soil Mechanics · 1D Terzaghi Consolidation',
+          bodyFa: 'بخش محاسبهٔ زمان تحکیم ۹۰٪ (Tv = 0.848) نشانک‌گذاری شده است.',
+          bodyEn: 'Bookmarked at 90% consolidation time factor (Tv = 0.848).',
+        },
+        {
+          id: 'note_f11_offshore',
+          facultyId: 'fac11',
+          kindFa: 'یادداشت',
+          kindEn: 'Note',
+          titleFa: 'سازه‌های فراساحلی (CE-996) · معادلهٔ موریسون',
+          titleEn: 'Offshore Structures (CE-996) · Morison Equation',
+          bodyFa: 'نیروی درگ و اینرسی ۹۰ درجه اختلاف فاز دارند؛ جمع جبری مستقیم باعث برآورد اضافه می‌شود.',
+          bodyEn: 'Drag and inertia forces are 90° out of phase; direct sum overestimates peak wave force.',
+        },
+      ],
+      exams: [
+        {
+          id: 'ex_1',
+          titleFa: 'آزمون مرور فصل ۷ چوپرا (شکل‌پذیری و تسلیم)',
+          titleEn: 'Chopra Ch. 7 Checkpoint Quiz (Yielding & Ductility)',
+          score: 2,
+          total: 3,
+          sourceFa: 'تلاش زنده · ۲ روز پیش · ۱ خطا برای مرور',
+          sourceEn: 'Live attempt · 2 days ago · 1 error to review',
+        },
+        {
+          id: 'ex_2',
+          titleFa: 'تعیین سطح ریاضیات مهندسی (fac12)',
+          titleEn: 'Engineering Math Diagnostic Placement (fac12)',
+          score: 11,
+          total: 14,
+          sourceFa: 'واردشده از پشتیبان محلی (غیررسمی)',
+          sourceEn: 'Imported from local backup (Non-official)',
+        },
+      ],
+    };
+
+    const I18N = {
+      fa: {
+        brandTitle: 'دانشگاه عمران',
+        brandSub: 'میز مطالعهٔ من · /dashboard',
+        navDashboard: 'میز مطالعهٔ من',
+        navCourses: 'درس‌های من',
+        navLibrary: 'کتابخانهٔ من (/saved)',
+        navAccount: 'حساب و نشست‌ها',
+        pageTitle: 'میز مطالعهٔ من',
+        pageSubtitle: 'ادامهٔ دقیق مطالعه از آخرین نقطه در گوشی یا لپ‌تاپ',
+        coursesHeading: 'درس‌های من',
+        coursesFormula: 'معیار درصد: تعداد درس‌های تکمیل‌شدهٔ ثبت‌شده تقسیم بر کل درس‌های مسیر (جدا از بازدید بخش‌ها و نمرهٔ آزمون).',
+        libraryHeading: 'یادداشت‌های اخیر و کتابخانهٔ من',
+        openSavedRoute: 'بازکردن /saved',
+        examsHeading: 'آزمون‌ها و مرور خطاها',
+        examsNote: 'هر تلاش به‌صورت مستقل ثبت می‌شود. نمره‌های واردشده از فایل محلی برچسب «غیررسمی» دارند.',
+        reviewHeading: 'مرور امروز',
+        reviewSubtitle: 'انتخاب‌شده صرفاً براساس فلش‌کارت‌های موعددار و پاسخ‌های نادرست واقعی شما:',
+        projectsHeading: 'پروژه‌ها و آزمایشگاه‌ها',
+        projectsEmptyNote: 'تا زمان فعال‌سازی ذخیرهٔ تأییدشدهٔ پروژهٔ «قاب دوبعدی» در فاز ۸، هیچ پروژهٔ نمایشی یا غیرفعال در این بخش نشان داده نمی‌شود.',
+        accountHeading: 'حساب، نشست‌ها و داده‌ها',
+        dockHome: 'خانه',
+        dockFaculties: 'دانشکده‌ها',
+        dockDashboard: 'میز مطالعه',
+        dockMore: 'بیشتر',
+        skipLink: 'پرش به محتوای اصلی',
+        protoLabel: 'نمونهٔ طراحی فاز ۱ (دادهٔ آزمایشی · بدون اتصال به سرور)',
+      },
+      en: {
+        brandTitle: 'Daneshkade Omran',
+        brandSub: 'My Study Desk · /dashboard',
+        navDashboard: 'My Study Desk',
+        navCourses: 'My Courses',
+        navLibrary: 'Saved Library (/saved)',
+        navAccount: 'Account & Sessions',
+        pageTitle: 'My Study Desk',
+        pageSubtitle: 'Pick up at the exact lesson, reading part, or podcast timestamp across devices',
+        coursesHeading: 'My Courses',
+        coursesFormula: 'Formula: explicitly completed lessons divided by total track lessons (kept separate from section visits and exam scores).',
+        libraryHeading: 'Recent Notes & My Library',
+        openSavedRoute: 'Open /saved',
+        examsHeading: 'Exams & Error Review',
+        examsNote: 'Each attempt is stored independently. Scores imported from local files are labeled Non-official.',
+        reviewHeading: 'Review Today',
+        reviewSubtitle: 'Selected strictly from due flashcards and real incorrect answers:',
+        projectsHeading: 'Projects & Labs',
+        projectsEmptyNote: 'Projects appear here only once real Frame 2D cloud save & reopen is implemented in Phase 8.',
+        accountHeading: 'Account, Sessions & Data',
+        dockHome: 'Home',
+        dockFaculties: 'Faculties',
+        dockDashboard: 'Desk',
+        dockMore: 'More',
+        skipLink: 'Skip to main content',
+        protoLabel: 'Phase 1 Design Prototype (Sample Data · Offline Only)',
+      },
+    };
+
+    const appState = {
+      mode: 'signed_in',
+      theme: 'light',
+      lang: 'fa',
+      showAllCourses: false,
+      lessonExplicitlyCompleted: false,
+      conflictResolved: false,
+      query: '',
+      facultyFilter: 'all',
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      box.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('is-visible'), 4200);
+    }
+
+    function tPick(fa, en) {
+      if (appState.lang === 'en') return en;
+      if (appState.lang === 'bi') return `${fa} — ${en}`;
+      return fa;
+    }
+
+    function normalizeSearch(s) {
+      return (s || '')
+        .toLowerCase()
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/\u200c/g, ' ')
+        .trim();
+    }
+
+    function toFaDigits(v) {
+      return String(v).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+    }
+
+    function fmtNum(v) {
+      return appState.lang === 'en' ? String(v) : toFaDigits(v);
+    }
+
+    function cantileverSvgMarkup() {
+      const label = appState.lang === 'en'
+        ? 'Generalized SDOF Cantilever Shape ψ(x)'
+        : 'تابع شکل طره در روش ریلی ψ(x)';
+      return `
+        <div class="hero-diagram-box">
+          <svg class="hero-diagram-svg" dir="ltr" style="direction:ltr; unicode-bidi:isolate;" viewBox="0 0 288 136" role="img" aria-label="${label}">
+            <!-- Fixed Base -->
+            <line x1="20" y1="114" x2="112" y2="114" stroke="var(--svg-axis)" stroke-width="2" />
+            <path d="M26 114 l-6 8 M40 114 l-6 8 M54 114 l-6 8 M68 114 l-6 8 M82 114 l-6 8 M96 114 l-6 8 M110 114 l-6 8" stroke="var(--svg-axis)" stroke-width="1.3" opacity="0.7" />
+            <!-- Undeformed vertical axis -->
+            <line x1="66" y1="114" x2="66" y2="20" stroke="var(--svg-axis)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <!-- Shaded generalized displacement area -->
+            <path d="M66 114 C 66 80, 84 46, 140 20 L 66 20 Z" fill="var(--svg-fill)" />
+            <!-- Deflected cantilever curve psi(x) = 1 - cos(pi x / 2L) -->
+            <path d="M66 114 C 66 80, 84 46, 140 20" fill="none" stroke="var(--svg-stroke)" stroke-width="3" stroke-linecap="round" />
+            <!-- Tip displacement arrow -->
+            <line x1="70" y1="20" x2="134" y2="20" stroke="var(--svg-stroke)" stroke-width="1.6" />
+            <polygon points="140,20 131,16 131,24" fill="var(--svg-stroke)" />
+            <!-- Elevation markers -->
+            <circle cx="72" cy="86" r="3" fill="var(--svg-stroke)" />
+            <circle cx="92" cy="56" r="3" fill="var(--svg-stroke)" />
+            <circle cx="140" cy="20" r="4" fill="var(--svg-stroke)" />
+            <!-- Clean non-overlapping LTR engineering labels -->
+            <g direction="ltr" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <text x="156" y="24" fill="var(--ink-primary)" font-size="12" font-weight="700">ψ(L) = 1</text>
+              <text x="156" y="60" fill="var(--ink-secondary)" font-size="11.5">m*(x), k*</text>
+              <text x="156" y="92" fill="var(--ink-secondary)" font-size="11.5">ω² = k* / m*</text>
+            </g>
+          </svg>
+          <p class="hero-diagram-caption">${label}</p>
+        </div>
+      `;
+    }
+
+    function renderHeaderAndChrome() {
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('data-theme', appState.theme);
+      htmlEl.setAttribute('lang', appState.lang === 'en' ? 'en' : 'fa');
+      htmlEl.setAttribute('dir', appState.lang === 'en' ? 'ltr' : 'rtl');
+
+      const dict = appState.lang === 'en' ? I18N.en : I18N.fa;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('skip-link').textContent = dict.skipLink;
+      document.getElementById('proto-banner-label').textContent = dict.protoLabel;
+      document.getElementById('page-subtitle').textContent = dict.pageSubtitle;
+      document.getElementById('library-search').placeholder =
+        appState.lang === 'en'
+          ? 'Search notes and bookmarks...'
+          : 'جست‌وجوی فارسی یا انگلیسی در یادداشت‌ها و نشانک‌ها...';
+
+      const syncBtn = document.getElementById('header-sync-btn');
+      const syncText = document.getElementById('header-sync-text');
+      if (appState.mode === 'signed_in' || appState.mode === 'empty') {
+        syncBtn.dataset.tone = 'ok';
+        syncText.textContent = tPick('همگام شد', 'Synced');
+      } else if (appState.mode === 'guest') {
+        syncBtn.dataset.tone = 'warn';
+        syncText.textContent = tPick('فقط روی این دستگاه', 'This device only');
+      } else if (appState.mode === 'offline') {
+        syncBtn.dataset.tone = 'warn';
+        syncText.textContent = tPick('در انتظار ارسال (۲)', 'Pending sync (2)');
+      } else if (appState.mode === 'conflict') {
+        syncBtn.dataset.tone = appState.conflictResolved ? 'ok' : 'warn';
+        syncText.textContent = appState.conflictResolved
+          ? tPick('همگام شد', 'Synced')
+          : tPick('نیاز به بررسی تعارض', 'Conflict needs review');
+      } else if (appState.mode === 'expired') {
+        syncBtn.dataset.tone = 'err';
+        syncText.textContent = tPick('نشست منقضی شد', 'Session expired');
+      }
+    }
+
+    function renderStateBanner() {
+      const el = document.getElementById('state-banner');
+      if (appState.mode === 'signed_in' || appState.mode === 'empty') {
+        el.hidden = true;
+        el.innerHTML = '';
+        return;
+      }
+
+      el.hidden = false;
+      if (appState.mode === 'guest') {
+        el.dataset.tone = 'warn';
+        el.innerHTML = `
+          <div class="state-banner-body">
+            <h2 class="state-banner-title">${tPick('حالت مهمان — ذخیره فقط روی این دستگاه', 'Guest Mode — Stored on this device only')}</h2>
+            <p class="state-banner-text">${tPick(
+              'بدون ساخت حساب همچنان به همهٔ درس‌ها و ابزارهای محلی دسترسی دارید، اما در صورت پاک شدن مرورگر یا تعویض گوشی، این داده‌ها از دستگاه دیگر قابل بازیابی نیستند. هنگام ورود، هیچ داده‌ای بدون پیش‌نمایش و رضایت شما ارسال نمی‌شود.',
+              'All lessons and local tools work without an account, but local data cannot be recovered on another device. Signing in never uploads local data without preview and explicit consent.'
+            )}</p>
+          </div>
+          <div class="state-banner-actions">
+            <button type="button" class="btn btn-primary" id="banner-login-btn">${tPick('ورود یا ساخت حساب مستقل', 'Sign in / Create Account')}</button>
+            <button type="button" class="btn btn-secondary" id="banner-backup-btn">${tPick('دریافت پشتیبان JSON', 'Export JSON Backup')}</button>
+          </div>
+        `;
+        document.getElementById('banner-login-btn').onclick = () =>
+          showToast(tPick('در فاز ۳ و ۴ صفحهٔ ورود مستقل با ایمیل و پیش‌نمایش رضایت انتقال باز می‌شود.', 'Opens independent email sign-in & consent-gated migration preview in Phase 3–5.'));
+        document.getElementById('banner-backup-btn').onclick = () =>
+          showToast(tPick('پشتیبان نسخهٔ ۱ (JSON) بدون اتصال به سرور آمادهٔ دانلود است.', 'Local JSON v1 backup ready without server dependency.'));
+        return;
+      }
+
+      if (appState.mode === 'offline') {
+        el.dataset.tone = 'warn';
+        el.innerHTML = `
+          <div class="state-banner-body">
+            <h2 class="state-banner-title">${tPick('اتصال اینترنت برقرار نیست — ۲ تغییر در صف ارسال', 'Offline — 2 changes queued for sync')}</h2>
+            <p class="state-banner-text">${tPick(
+              'تغییرات شما با شناسهٔ یکتای عملیات روی این دستگاه نگه داشته شده‌اند: (۱) یادداشت فصل ۸ چوپرا، (۲) نشانک فصل ۷. تا زمان تأیید سرور، وضعیت «در انتظار ارسال» باقی می‌ماند و پیام جعلی «همگام شد» نمایش داده نمی‌شود.',
+              'Changes are safely queued on this device with idempotent op IDs: (1) Chopra Ch. 8 note, (2) Ch. 7 bookmark. Status remains Pending until server confirms.'
+            )}</p>
+          </div>
+          <div class="state-banner-actions">
+            <button type="button" class="btn btn-primary" id="retry-sync-btn">${tPick('تلاش مجدد همگام‌سازی', 'Retry Sync')}</button>
+          </div>
+        `;
+        document.getElementById('retry-sync-btn').onclick = () => {
+          appState.mode = 'signed_in';
+          document.getElementById('state-select').value = 'signed_in';
+          renderAll();
+          showToast(tPick('اتصال برقرار شد و ۲ تغییر با تأیید سرور همگام شدند.', 'Reconnected and confirmed 2 queued operations with server.'));
+        };
+        return;
+      }
+
+      if (appState.mode === 'conflict') {
+        if (appState.conflictResolved) {
+          el.hidden = true;
+          return;
+        }
+        el.dataset.tone = 'warn';
+        el.innerHTML = `
+          <div class="state-banner-body" style="width:100%">
+            <h2 class="state-banner-title">${tPick('تعارض ویرایش در یادداشت «فصل ۸ چوپرا» — هر دو نسخه حفظ شده‌اند', 'Note Conflict on Chopra Ch. 8 — Both Versions Preserved')}</h2>
+            <p class="state-banner-text">${tPick(
+              'این یادداشت هم‌زمان روی دو دستگاه ویرایش شده است. هیچ متنی به‌صورت خودکار حذف نشده؛ نسخهٔ مورد نظر را انتخاب یا هر دو را ادغام کنید:',
+              'This note was edited concurrently on two devices. Nothing was overwritten; choose a version or merge both:'
+            )}</p>
+            <div class="conflict-grid">
+              <div class="conflict-box">
+                <div class="conflict-box-head">${tPick('نسخهٔ این گوشی (آفلاین · ۱۰:۱۴)', 'This Phone (Offline · 10:14)')}</div>
+                <div>${tPick('تابع شکل سینوس‌وار خطای کمتری از سهمی ساده می‌دهد؛ مثال دودکش ۳۰ متری مرور شود.', 'Cosine trial shape yields lower error than simple parabola; review 30 m chimney.')}</div>
+              </div>
+              <div class="conflict-box">
+                <div class="conflict-box-head">${tPick('نسخهٔ لپ‌تاپ (سرور · ۱۰:۱۲)', 'Laptop (Server · 10:12)')}</div>
+                <div>${tPick('در قاب ۵ طبقه خطای بسامد با دو تابع شکل مجاز به ترتیب ۵٫۹۳٪ و ۰٫۵۹٪ شد.', 'For 5-story frame, two admissible shapes gave 5.93% and 0.59% frequency errors.')}</div>
+              </div>
+            </div>
+            <div class="state-banner-actions">
+              <button type="button" class="btn btn-primary" id="conflict-merge-btn">${tPick('نگه‌داشتن هر دو نسخه (ادغام)', 'Keep Both (Merge)')}</button>
+              <button type="button" class="btn btn-secondary" id="conflict-local-btn">${tPick('انتخاب نسخهٔ این دستگاه', 'Keep This Device')}</button>
+              <button type="button" class="btn btn-secondary" id="conflict-server-btn">${tPick('انتخاب نسخهٔ سرور', 'Keep Server Copy')}</button>
+            </div>
+          </div>
+        `;
+        const resolveWith = (label) => {
+          appState.conflictResolved = true;
+          renderAll();
+          showToast(label);
+        };
+        document.getElementById('conflict-merge-btn').onclick = () =>
+          resolveWith(tPick('هر دو نسخه در یک یادداشت ادغام و برای همگام‌سازی ثبت شدند.', 'Merged both copies safely into a single confirmed revision.'));
+        document.getElementById('conflict-local-btn').onclick = () =>
+          resolveWith(tPick('نسخهٔ این دستگاه انتخاب شد و نسخهٔ قبلی در تاریخچه محفوظ ماند.', 'Selected local copy; prior copy preserved safely.'));
+        document.getElementById('conflict-server-btn').onclick = () =>
+          resolveWith(tPick('نسخهٔ سرور حفظ شد.', 'Kept server revision.'));
+        return;
+      }
+
+      if (appState.mode === 'expired') {
+        el.dataset.tone = 'err';
+        el.innerHTML = `
+          <div class="state-banner-body">
+            <h2 class="state-banner-title">${tPick('نشست شما منقضی شده است', 'Your session has expired')}</h2>
+            <p class="state-banner-text">${tPick(
+              'برای حفظ امنیت، نشست قبلی بسته شده است. ۱ پیش‌نویس ارسال‌نشده همچنان به‌صورت امن روی این دستگاه محفوظ است؛ پس از ورود دوباره به همین حساب ارسال می‌شود.',
+              'For security, your session ended. 1 unsynced draft remains safely on this device and will sync after you sign back into the same account.'
+            )}</p>
+          </div>
+          <div class="state-banner-actions">
+            <button type="button" class="btn btn-primary" id="reauth-btn">${tPick('ورود دوباره', 'Sign in Again')}</button>
+            <button type="button" class="btn btn-secondary" id="export-draft-btn">${tPick('ذخیرهٔ نسخهٔ پشتیبان پیش‌نویس', 'Export Draft Backup')}</button>
+          </div>
+        `;
+        document.getElementById('reauth-btn').onclick = () => {
+          appState.mode = 'signed_in';
+          document.getElementById('state-select').value = 'signed_in';
+          renderAll();
+          showToast(tPick('نشست تازه برقرار شد و پیش‌نویس محفوظ همگام شد.', 'Session renewed and preserved draft synced.'));
+        };
+        document.getElementById('export-draft-btn').onclick = () =>
+          showToast(tPick('فایل پشتیبان پیش‌نویس آماده شد.', 'Draft backup file prepared.'));
+      }
+    }
+
+    function renderHeroCard() {
+      const hero = document.getElementById('hero-card');
+      if (appState.mode === 'empty') {
+        hero.innerHTML = `
+          <div class="card-kicker">${tPick('شروع از صفر', 'Fresh Start')}</div>
+          <h2 class="hero-lesson-title" id="hero-heading">${tPick('هنوز درسی را شروع نکرده‌اید', 'You have not started a lesson yet')}</h2>
+          <p class="hero-position-meta">${tPick(
+            'یکی از مسیرهای پایه را انتخاب کنید تا دقیقاً از همان بخش، پیشرفت واقعی و یادداشت‌های شما ذخیره شود.',
+            'Choose a starter track below to begin tracking real reading positions, explicit completions, and notes.'
+          )}</p>
+          <div class="starter-grid">
+            <div class="list-row">
+              <div class="list-row-main">
+                <h3 class="list-row-title">${tPick('مهندسی زلزله (چوپرا)', 'Earthquake Eng. (Chopra)')}</h3>
+                <p class="list-row-meta">${tPick('فصل ۱ تا ۸ با پادکست و آزمایشگاه', 'Ch. 1–8 with podcast & labs')}</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-full-mobile" data-start-demo="fac07">${tPick('شروع فصل ۱', 'Start Ch. 1')}</button>
+            </div>
+            <div class="list-row">
+              <div class="list-row-main">
+                <h3 class="list-row-title">${tPick('مکانیک جامدات و استاتیک', 'Statics & Mechanics')}</h3>
+                <p class="list-row-meta">${tPick('۱۱ درس استاتیک + ۱۶ فصل مقاومت', '11 Statics + 16 Mechanics Ch.')}</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-full-mobile" data-start-demo="fac01">${tPick('ورود به دانشکده', 'Open Faculty')}</button>
+            </div>
+            <div class="list-row">
+              <div class="list-row-main">
+                <h3 class="list-row-title">${tPick('مکانیک خاک و ژئوتکنیک', 'Soil Mechanics')}</h3>
+                <p class="list-row-meta">${tPick('درسنامه + آزمایشگاه سه‌بعدی خاک', 'Lessons + 3D Soil Lab')}</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-full-mobile" data-start-demo="fac03">${tPick('ورود به دانشکده', 'Open Faculty')}</button>
+            </div>
+          </div>
+        `;
+        hero.querySelectorAll('[data-start-demo]').forEach((btn) => {
+          btn.onclick = () => {
+            appState.mode = 'signed_in';
+            document.getElementById('state-select').value = 'signed_in';
+            renderAll();
+            showToast(tPick('مسیر انتخاب شد؛ کارت ادامهٔ مطالعه فعال گردید.', 'Track selected; active resume card is now populated.'));
+          };
+        });
+        return;
+      }
+
+      const active = SAMPLE_DATA.activeLesson;
+      const doneCount = appState.lessonExplicitlyCompleted ? active.sectionTotal : active.completedSections;
+      const segs = Array.from({ length: active.sectionTotal }, (_, idx) => {
+        const partNum = idx + 1;
+        if (partNum <= doneCount) return '<span class="segment is-done" aria-hidden="true"></span>';
+        if (partNum === active.sectionCurrent) return '<span class="segment is-current" aria-hidden="true"></span>';
+        return '<span class="segment" aria-hidden="true"></span>';
+      }).join('');
+
+      hero.innerHTML = `
+        <div class="hero-split">
+          <div class="hero-content">
+            <div class="card-kicker">${tPick('ادامهٔ مطالعه', 'Continue Studying')}</div>
+            <p class="hero-course-line">${tPick(active.courseFa, active.courseEn)}</p>
+            <h2 class="hero-lesson-title" id="hero-heading">${tPick(active.titleFa, active.titleEn)}</h2>
+            <p class="hero-position-meta">
+              ${tPick(
+                `موقعیت خواندن: بخش ${fmtNum(active.sectionCurrent)} از ${fmtNum(active.sectionTotal)} (خط‌چین) · تکمیل‌شدهٔ ثبت‌شده: ${fmtNum(doneCount)} از ${fmtNum(active.sectionTotal)} بخش`,
+                `Reading position: Part ${active.sectionCurrent} of ${active.sectionTotal} (dashed) · Explicitly completed: ${doneCount} of ${active.sectionTotal} parts`
+              )}
+            </p>
+            <div class="segment-bar" role="img" aria-label="${tPick(`تکمیل‌شده ${fmtNum(doneCount)} از ${fmtNum(active.sectionTotal)}، بخش فعلی ${fmtNum(active.sectionCurrent)}`, `Completed ${doneCount} of ${active.sectionTotal}, currently on part ${active.sectionCurrent}`)}">
+              ${segs}
+            </div>
+            <p class="progress-caption">
+              ${tPick(
+                'رسیدن به بخش سوم به‌معنی تکمیل سه بخش نیست؛ پیشرفت فقط با ثبت صریح تکمیل افزایش می‌یابد.',
+                'Reaching Part 3 does not mark 3 parts complete; completion updates only when explicitly recorded.'
+              )}
+            </p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-full-mobile" id="resume-lesson-cta">
+                ${tPick('ادامهٔ درس (بخش ۳)', 'Resume Lesson (Part 3)')}
+              </button>
+              <button type="button" class="btn btn-secondary" id="mark-complete-btn">
+                ${appState.lessonExplicitlyCompleted
+                  ? tPick('✓ تکمیل فصل ثبت شد', '✓ Chapter Marked Complete')
+                  : tPick('ثبت صریح تکمیل فصل', 'Mark Chapter Complete')}
+              </button>
+            </div>
+            <div class="podcast-strip">
+              <div class="podcast-info">
+                <strong>${tPick('پادکست فصل ۸:', 'Ch. 8 Podcast:')}</strong>
+                <span>${tPick('ذخیره‌شده در دقیقهٔ', 'Saved at')} <span dir="ltr" class="mono-num">${active.podcastTime} / ${active.podcastDuration}</span></span>
+              </div>
+              <button type="button" class="btn btn-ghost" id="resume-podcast-btn">
+                ▶ ${tPick('پخش از ۰۸:۴۲ (با کلیک شما)', 'Play from 08:42 (User-initiated)')}
+              </button>
+            </div>
+          </div>
+          ${cantileverSvgMarkup()}
+        </div>
+      `;
+
+      document.getElementById('resume-lesson-cta').onclick = () =>
+        showToast(tPick('بازکردن مستقیم /faculty/fac07?lesson=f7_ch08 در بخش ۳ (روش ریلی).', 'Navigates directly to /faculty/fac07?lesson=f7_ch08 Part 3 (Rayleigh Method).'));
+      document.getElementById('mark-complete-btn').onclick = () => {
+        appState.lessonExplicitlyCompleted = !appState.lessonExplicitlyCompleted;
+        renderHeroCard();
+        showToast(
+          appState.lessonExplicitlyCompleted
+            ? tPick('وضعیت صریح «تکمیل‌شده» (SET completed) ثبت شد (نه toggle کور شبکه‌ای).', 'Recorded explicit SET completed state (idempotent, never a blind network toggle).')
+            : tPick('وضعیت به «در حال مطالعه» (SET in_progress) برگردانده شد.', 'Updated explicit state back to in_progress.')
+        );
+      };
+      document.getElementById('resume-podcast-btn').onclick = () =>
+        showToast(tPick('پخش‌کنندهٔ پادکست فصل ۸ بدون پخش خودکار، با کلیک شما از ۰۸:۴۲ آماده می‌شود.', 'Resumes Ch. 8 podcast at 08:42 strictly on user action (no autoplay).'));
+    }
+
+    function renderCourses() {
+      const list = document.getElementById('courses-list');
+      const toggleBtn = document.getElementById('toggle-all-courses-btn');
+      if (appState.mode === 'empty') {
+        toggleBtn.hidden = true;
+        list.innerHTML = `<li class="list-row"><p class="list-row-meta">${tPick('پس از شروع اولین درس، پیشرفت هر مسیر با مخرج واقعی در اینجا نمایش داده می‌شود.', 'Course tracks with exact completion denominators will appear here once you begin.')}</p></li>`;
+        return;
+      }
+
+      toggleBtn.hidden = false;
+      const visible = appState.showAllCourses ? SAMPLE_DATA.courses : SAMPLE_DATA.courses.slice(0, 2);
+      toggleBtn.textContent = appState.showAllCourses
+        ? tPick('نمایش خلاصه', 'Show Compact')
+        : tPick(`مشاهدهٔ همه (${fmtNum(SAMPLE_DATA.courses.length)} مسیر)`, `View All (${SAMPLE_DATA.courses.length} tracks)`);
+
+      list.innerHTML = visible.map((c) => {
+        const pct = Math.round((c.completed / c.total) * 100);
+        return `
+          <li class="list-row">
+            <div class="list-row-main">
+              <h3 class="list-row-title">${tPick(c.titleFa, c.titleEn)}</h3>
+              <p class="list-row-meta">${tPick(
+                `${fmtNum(c.completed)} از ${fmtNum(c.total)} درس تکمیل‌شده (${fmtNum(pct)}٪)`,
+                `${c.completed} of ${c.total} lessons completed (${pct}%)`
+              )}</p>
+              <div class="linear-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+            </div>
+            <button type="button" class="btn btn-secondary" data-course-go="${c.id}">${tPick(c.nextFa, c.nextEn)}</button>
+          </li>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-course-go]').forEach((btn) => {
+        btn.onclick = () => showToast(tPick('انتقال مستقیم به آخرین درس فعال این مسیر.', 'Opens active lesson for this course track.'));
+      });
+    }
+
+    function renderReviewToday() {
+      const list = document.getElementById('review-list');
+      if (appState.mode === 'empty') {
+        list.innerHTML = `<li class="list-row"><p class="list-row-meta">${tPick('موردی برای مرور امروز وجود ندارد. با انجام فلش‌کارت یا آزمون، موارد موعددار اینجا ظاهر می‌شوند.', 'Nothing due today. Due flashcards and missed quiz items appear here automatically.')}</p></li>`;
+        return;
+      }
+
+      list.innerHTML = SAMPLE_DATA.reviews.map((r) => `
+        <li class="list-row">
+          <div class="list-row-main">
+            <h3 class="list-row-title">${tPick(r.titleFa, r.titleEn)}</h3>
+            <p class="list-row-meta">${tPick(r.reasonFa, r.reasonEn)}</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-review-id="${r.id}">${tPick('شروع مرور', 'Review')}</button>
+        </li>
+      `).join('');
+
+      list.querySelectorAll('[data-review-id]').forEach((btn) => {
+        btn.onclick = () => showToast(tPick('بازکردن کارت مرور واقعی مرتبط با همین درس.', 'Opens linked flashcard / mistake review item.'));
+      });
+    }
+
+    function renderLibrary() {
+      const list = document.getElementById('library-list');
+      if (appState.mode === 'empty') {
+        list.innerHTML = `<li class="list-row"><p class="list-row-meta">${tPick('هنوز یادداشت یا نشانکی ذخیره نکرده‌اید.', 'No saved notes or bookmarks yet.')}</p></li>`;
+        return;
+      }
+
+      const q = normalizeSearch(appState.query);
+      const filtered = SAMPLE_DATA.library.filter((item) => {
+        if (appState.facultyFilter !== 'all' && item.facultyId !== appState.facultyFilter) return false;
+        if (!q) return true;
+        const hay = normalizeSearch(`${item.titleFa} ${item.titleEn} ${item.bodyFa} ${item.bodyEn}`);
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<li class="list-row"><p class="list-row-meta">${tPick('موردی با این جست‌وجو یا فیلتر پیدا نشد.', 'No items match this search or faculty filter.')}</p></li>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((item) => `
+        <li class="list-row">
+          <div class="list-row-main">
+            <h3 class="list-row-title">${tPick(item.titleFa, item.titleEn)}</h3>
+            <p class="note-excerpt">${tPick(item.bodyFa, item.bodyEn)}</p>
+            <span class="source-tag">${tPick(item.kindFa, item.kindEn)} · ${item.facultyId}</span>
+          </div>
+          <button type="button" class="btn btn-ghost" data-lib-open="${item.id}">${tPick('رفتن به متن', 'Open Source')}</button>
+        </li>
+      `).join('');
+
+      list.querySelectorAll('[data-lib-open]').forEach((btn) => {
+        btn.onclick = () => showToast(tPick('هدایت مستقیم به بخش مرتبط در درسنامه.', 'Navigates to the linked passage in the lesson.'));
+      });
+    }
+
+    function renderExams() {
+      const list = document.getElementById('exams-list');
+      if (appState.mode === 'empty') {
+        list.innerHTML = `<li class="list-row"><p class="list-row-meta">${tPick('هنوز آزمونی ثبت نشده است.', 'No exam attempts recorded yet.')}</p></li>`;
+        return;
+      }
+
+      list.innerHTML = SAMPLE_DATA.exams.map((ex) => `
+        <li class="list-row">
+          <div class="list-row-main">
+            <h3 class="list-row-title">${tPick(ex.titleFa, ex.titleEn)}</h3>
+            <p class="list-row-meta">${tPick(`نتیجه: ${ex.score} از ${ex.total}`, `Score: ${ex.score} / ${ex.total}`)} · ${tPick(ex.sourceFa, ex.sourceEn)}</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-exam-review="${ex.id}">${tPick('مرور خطاها', 'Review Errors')}</button>
+        </li>
+      `).join('');
+
+      list.querySelectorAll('[data-exam-review]').forEach((btn) => {
+        btn.onclick = () => showToast(tPick('نمایش سؤال‌های نادرست و توضیح راه‌حل.', 'Opens incorrect questions and worked solutions.'));
+      });
+    }
+
+    function renderAccountPanel() {
+      const kv = document.getElementById('account-kv');
+      const actions = document.getElementById('account-actions');
+
+      if (appState.mode === 'guest') {
+        kv.innerHTML = `
+          <li class="kv-item"><span class="kv-label">${tPick('وضعیت حساب', 'Account Status')}</span><span class="kv-value">${tPick('مهمان (محلی)', 'Guest (Local)')}</span></li>
+          <li class="kv-item"><span class="kv-label">${tPick('محل ذخیره', 'Storage')}</span><span class="kv-value">${tPick('فقط همین مرورگر', 'This browser only')}</span></li>
+          <li class="kv-item"><span class="kv-label">${tPick('انتقال خودکار', 'Auto-Upload')}</span><span class="kv-value">${tPick('خاموش (نیازمند رضایت)', 'Off (Consent required)')}</span></li>
+        `;
+        actions.innerHTML = `
+          <button type="button" class="btn btn-primary" id="acct-signin-btn">${tPick('ورود / ثبت‌نام مستقل', 'Sign in / Register')}</button>
+          <button type="button" class="btn btn-secondary" id="acct-export-btn">${tPick('پشتیبان JSON', 'Export JSON')}</button>
+        `;
+        document.getElementById('acct-signin-btn').onclick = () =>
+          showToast(tPick('ورود مستقل بدون وابستگی به گوگل (فاز ۳).', 'Independent email/password auth with zero Google dependency (Phase 3).'));
+        document.getElementById('acct-export-btn').onclick = () =>
+          showToast(tPick('دریافت فایل پشتیبان محلی JSON v1.', 'Downloads local JSON v1 backup.'));
+        return;
+      }
+
+      const syncSummary =
+        appState.mode === 'offline'
+          ? tPick('در انتظار ارسال (۲ عملیات)', 'Pending sync (2 ops)')
+          : appState.mode === 'expired'
+          ? tPick('نشست منقضی · ۱ پیش‌نویس محلی', 'Expired · 1 local draft')
+          : tPick('همگام با سرور PostgreSQL', 'Synced with PostgreSQL');
+
+      kv.innerHTML = `
+        <li class="kv-item"><span class="kv-label">${tPick('وضعیت همگام‌سازی', 'Sync State')}</span><span class="kv-value">${syncSummary}</span></li>
+        <li class="kv-item"><span class="kv-label">${tPick('نشست‌های فعال', 'Active Sessions')}</span><span class="kv-value">${tPick('۲ دستگاه (گوشی + لپ‌تاپ)', '2 devices (Phone + Laptop)')}</span></li>
+        <li class="kv-item"><span class="kv-label">${tPick('حریم خصوصی یادداشت', 'Note Privacy')}</span><span class="kv-value">${tPick('محرمانه (خارج از لاگ و پنل)', 'Private (Excluded from logs)')}</span></li>
+      `;
+      actions.innerHTML = `
+        <button type="button" class="btn btn-secondary" id="acct-export-btn">${tPick('خروجی کامل داده‌ها', 'Export My Data')}</button>
+        <button type="button" class="btn btn-secondary" id="acct-logout-all-btn">${tPick('خروج از سایر دستگاه‌ها', 'Sign out Other Devices')}</button>
+        <button type="button" class="btn btn-danger-outline" id="acct-delete-btn">${tPick('حذف تأییدشدهٔ حساب', 'Delete Account')}</button>
+      `;
+      document.getElementById('acct-export-btn').onclick = () =>
+        showToast(tPick('خروجی نسخه‌دار JSON بدون هش رمز، توکن و نشست (فاز ۹).', 'Versioned JSON export excluding hashes, tokens & sessions (Phase 9).'));
+      document.getElementById('acct-logout-all-btn').onclick = () =>
+        showToast(tPick('سایر نشست‌ها سمت سرور باطل شدند.', 'Revoked all other server-side sessions.'));
+      document.getElementById('acct-delete-btn').onclick = () =>
+        showToast(tPick('حذف حساب نیازمند تأیید گذرواژه است و tombstone ثبت می‌شود تا بکاپ قدیمی آن را زنده نکند.', 'Deletion requires password confirmation and writes a tombstone so old backups never revive it.'));
+    }
+
+    function renderAll() {
+      renderHeaderAndChrome();
+      renderStateBanner();
+      renderHeroCard();
+      renderCourses();
+      renderReviewToday();
+      renderLibrary();
+      renderExams();
+      renderAccountPanel();
+    }
+
+    // Wire prototype switcher & interactive controls
+    document.getElementById('state-select').addEventListener('change', (e) => {
+      appState.mode = e.target.value;
+      appState.conflictResolved = false;
+      renderAll();
+    });
+    document.getElementById('theme-select').addEventListener('change', (e) => {
+      appState.theme = e.target.value;
+      renderHeaderAndChrome();
+    });
+    document.getElementById('lang-select').addEventListener('change', (e) => {
+      appState.lang = e.target.value;
+      renderAll();
+    });
+    document.getElementById('toggle-all-courses-btn').addEventListener('click', () => {
+      appState.showAllCourses = !appState.showAllCourses;
+      renderCourses();
+    });
+    document.getElementById('library-search').addEventListener('input', (e) => {
+      appState.query = e.target.value;
+      renderLibrary();
+    });
+    document.getElementById('library-faculty-filter').addEventListener('change', (e) => {
+      appState.facultyFilter = e.target.value;
+      renderLibrary();
+    });
+    document.getElementById('open-saved-btn').addEventListener('click', () => {
+      showToast(tPick('مسیر فعلی /saved و پشتیبان نسخهٔ ۱ بدون تغییر حفظ می‌شوند.', 'Existing /saved route and v1 backup stay 100% preserved.'));
+    });
+    document.getElementById('header-sync-btn').addEventListener('click', () => {
+      document.getElementById('account-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('toast-close').addEventListener('click', () => {
+      document.getElementById('toast-box').classList.remove('is-visible');
+    });
+    document.querySelectorAll('.dock-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showToast(appState.lang === 'en' ? btn.dataset.toastEn : btn.dataset.toastFa);
+      });
+    });
+
+    const protoDetailsEl = document.getElementById('proto-details');
+    function syncProtoDetails() {
+      protoDetailsEl.open = window.innerWidth >= 768;
+    }
+    syncProtoDetails();
+    window.addEventListener('resize', syncProtoDetails);
+
+    renderAll();
+  </script>
+</body>
+</html>

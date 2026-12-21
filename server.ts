@@ -11,6 +11,7 @@ import {
   isCompressiblePath,
   selectContentEncoding,
 } from './src/platform/http_cache_policy.ts';
+import { mountBackendOnExpress } from './backend/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -346,6 +347,9 @@ app.get('/api/chapters', (req: Request, res: Response) => {
   );
 });
 
+// Mount independent modular /api/v1 backend strictly before Vite/static/SPA fallback and outside compressedCache
+const backendRuntime = mountBackendOnExpress(app);
+
 async function startServer() {
   const isDev = process.env.NODE_ENV !== 'production';
 
@@ -467,6 +471,20 @@ async function startServer() {
   httpServer.listen(PORT, HOST, () => {
     console.log(`MecMovies 4.1 Native Server running on http://${HOST}:${PORT}`);
   });
+
+  const gracefulShutdown = (signal: string) => {
+    httpServer.close(() => {
+      backendRuntime
+        .shutdown()
+        .catch(() => {})
+        .finally(() => {
+          console.log(`[server] Shutdown complete (${signal})`);
+          process.exit(0);
+        });
+    });
+  };
+  process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.once('SIGINT', () => gracefulShutdown('SIGINT'));
 }
 
 startServer().catch((err) => {

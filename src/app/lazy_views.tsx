@@ -47,6 +47,10 @@ export const importEngineeringDiagram = () =>
   import('../components/EngineeringDiagram').then((m) => ({ default: m.EngineeringDiagram }));
 export const importGlobalSearchModal = () =>
   import('../components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }));
+export const importStudyDeskDashboardView = () =>
+  import('../components/dashboard/StudyDeskDashboardView').then((m) => ({
+    default: m.StudyDeskDashboardView,
+  }));
 
 export const NativeModulePlayer = lazyWithRetry(importNativeModulePlayer);
 export const NativeAssignmentsView = lazyWithRetry(importNativeAssignmentsView);
@@ -63,6 +67,7 @@ export const ChapterSandbox = lazyWithRetry(importChapterSandbox);
 export const ChapterStudyGuide = lazyWithRetry(importChapterStudyGuide);
 export const EngineeringDiagram = lazyWithRetry(importEngineeringDiagram);
 export const GlobalSearchModal = lazyWithRetry(importGlobalSearchModal);
+export const StudyDeskDashboardView = lazyWithRetry(importStudyDeskDashboardView);
 
 /** Defers heavy non-critical subtrees (e.g. WebGL 3D preview inside chapter view) until after first paint so LCP & main thread stay responsive. */
 export const DeferredMount: React.FC<{

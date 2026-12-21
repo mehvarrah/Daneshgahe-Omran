@@ -1,0 +1,373 @@
+import React, { useEffect, useState } from 'react';
+import { KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'lucide-react';
+import type { LangMode } from '../../contracts/app';
+import { useAccountSession } from '../account/AccountSessionContext';
+
+type AuthTab = 'login' | 'register' | 'verify' | 'reset';
+
+export interface AuthModalProps {
+  isOpen: boolean;
+  langMode: LangMode;
+  onClose: () => void;
+  onLoginSuccess?: () => void;
+}
+
+export const AuthModal: React.FC<AuthModalProps> = ({
+  isOpen,
+  langMode,
+  onClose,
+  onLoginSuccess,
+}) => {
+  const { login, register, verifyEmail, forgotPassword, resetPassword } = useAccountSession();
+  const isFa = langMode !== 'en';
+
+  const [tab, setTab] = useState<AuthTab>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const switchTab = (next: AuthTab) => {
+    setTab(next);
+    setErrorMsg(null);
+    setInfoMsg(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setBusy(true);
+
+    try {
+      if (tab === 'login') {
+        const res = await login(email.trim(), password);
+        if (!res.ok) {
+          setErrorMsg(res.message);
+          return;
+        }
+        setPassword('');
+        onClose();
+        onLoginSuccess?.();
+        return;
+      }
+
+      if (tab === 'register') {
+        const res = await register({
+          email: email.trim(),
+          password,
+          displayName: displayName.trim() || undefined,
+        });
+        if (!res.ok) {
+          setErrorMsg(res.message);
+          return;
+        }
+        setPassword('');
+        setInfoMsg(
+          isFa
+            ? 'درخواست ثبت‌نام دریافت شد. اگر ایمیل قابل ثبت باشد، لینک/توکن تأیید ارسال شده است.'
+            : res.message
+        );
+        return;
+      }
+
+      if (tab === 'verify') {
+        const res = await verifyEmail(token.trim());
+        if (!res.ok) {
+          setErrorMsg(res.message);
+          return;
+        }
+        setToken('');
+        setInfoMsg(
+          isFa
+            ? 'ایمیل شما با موفقیت تأیید شد. اکنون می‌توانید وارد حساب خود شوید.'
+            : 'Your email has been verified. You can now sign in.'
+        );
+        setTab('login');
+        return;
+      }
+
+      if (tab === 'reset') {
+        if (token.trim().length > 0) {
+          const res = await resetPassword(token.trim(), password);
+          if (!res.ok) {
+            setErrorMsg(res.message);
+            return;
+          }
+          setToken('');
+          setPassword('');
+          setInfoMsg(
+            isFa
+              ? 'گذرواژه تغییر کرد و همهٔ نشست‌های قبلی بسته شدند. اکنون وارد شوید.'
+              : 'Password updated and all prior sessions revoked. Please sign in.'
+          );
+          setTab('login');
+        } else {
+          const res = await forgotPassword(email.trim());
+          if (!res.ok) {
+            setErrorMsg(res.message);
+            return;
+          }
+          setInfoMsg(
+            isFa
+              ? 'اگر حساب فعالی با این ایمیل وجود داشته باشد، لینک/توکن بازیابی ارسال شده است.'
+              : res.message
+          );
+        }
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="omran-auth-modal-title"
+      data-testid="auth-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C2133]/60 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-md rounded-2xl border border-[#173B59]/15 dark:border-white/15 bg-white dark:bg-[#102233] text-[#0F273B] dark:text-[#EDF4FA] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#173B59]/10 dark:border-white/10">
+          <div className="min-w-0">
+            <h2 id="omran-auth-modal-title" className="text-lg font-bold">
+              {isFa ? 'حساب مستقل دانشجویی' : 'Independent Student Account'}
+            </h2>
+            <p className="text-xs text-[#4B6170] dark:text-[#9BB2C4] mt-0.5">
+              {isFa
+                ? 'ایمیل و گذرواژهٔ مستقل · بدون نیاز به سرویس گوگل'
+                : 'Self-hosted email & password · Zero third-party lock-in'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isFa ? 'بستن پنجره' : 'Close dialog'}
+            className="min-h-[44px] min-w-[44px] rounded-xl grid place-items-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#9BB2C4] dark:hover:text-white hover:bg-[#173B59]/8 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="px-5 pt-4">
+          <div
+            role="tablist"
+            aria-label={isFa ? 'عملیات حساب کاربری' : 'Account actions'}
+            className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#F0F4F8] dark:bg-[#0B1722]"
+          >
+            {(
+              [
+                { id: 'login', labelFa: 'ورود', labelEn: 'Sign in' },
+                { id: 'register', labelFa: 'ثبت‌نام', labelEn: 'Sign up' },
+                { id: 'verify', labelFa: 'تأیید', labelEn: 'Verify' },
+                { id: 'reset', labelFa: 'بازیابی', labelEn: 'Reset' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                onClick={() => switchTab(item.id)}
+                className={`min-h-[40px] px-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  tab === item.id
+                    ? 'bg-white dark:bg-[#17324A] text-[#0F273B] dark:text-white shadow-xs'
+                    : 'text-[#4B6170] dark:text-[#9BB2C4] hover:text-[#0F273B] dark:hover:text-white'
+                }`}
+              >
+                {isFa ? item.labelFa : item.labelEn}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-300 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-sm text-red-900 dark:text-red-200"
+            >
+              {errorMsg}
+            </div>
+          )}
+
+          {infoMsg && (
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-300 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/35 px-3.5 py-2.5 text-sm text-emerald-900 dark:text-emerald-200"
+            >
+              {infoMsg}
+            </div>
+          )}
+
+          {tab === 'register' && (
+            <div>
+              <label
+                htmlFor="auth-display-name"
+                className="block text-sm font-medium mb-1.5 text-[#173B59] dark:text-[#CBE0F2]"
+              >
+                {isFa ? 'نام نمایشی (اختیاری)' : 'Display name (optional)'}
+              </label>
+              <input
+                id="auth-display-name"
+                type="text"
+                maxLength={80}
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder={isFa ? 'مثلاً: سارا محمدی' : 'e.g. Sara Mohammadi'}
+                className="w-full min-h-[44px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] px-3.5 text-base focus-visible:outline-2 focus-visible:outline-[#0066D6]"
+              />
+            </div>
+          )}
+
+          {(tab === 'login' || tab === 'register' || tab === 'reset') && (
+            <div>
+              <label
+                htmlFor="auth-email"
+                className="block text-sm font-medium mb-1.5 text-[#173B59] dark:text-[#CBE0F2]"
+              >
+                {isFa ? 'نشانی ایمیل' : 'Email address'}
+              </label>
+              <input
+                id="auth-email"
+                data-testid="auth-email-input"
+                type="email"
+                dir="ltr"
+                required={tab !== 'reset' || token.trim().length === 0}
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@example.com"
+                className="w-full min-h-[44px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] px-3.5 text-base focus-visible:outline-2 focus-visible:outline-[#0066D6]"
+              />
+            </div>
+          )}
+
+          {(tab === 'verify' || tab === 'reset') && (
+            <div>
+              <label
+                htmlFor="auth-token"
+                className="block text-sm font-medium mb-1.5 text-[#173B59] dark:text-[#CBE0F2]"
+              >
+                {tab === 'verify'
+                  ? isFa
+                    ? 'توکن تأیید ایمیل'
+                    : 'Email verification token'
+                  : isFa
+                    ? 'توکن بازیابی (اگر ایمیل را دریافت کرده‌اید)'
+                    : 'Reset token (if already received)'}
+              </label>
+              <input
+                id="auth-token"
+                type="text"
+                dir="ltr"
+                required={tab === 'verify'}
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                placeholder={isFa ? 'توکن یک‌بارمصرف را وارد کنید' : 'Paste single-use token'}
+                className="w-full min-h-[44px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] px-3.5 text-base font-mono focus-visible:outline-2 focus-visible:outline-[#0066D6]"
+              />
+            </div>
+          )}
+
+          {(tab === 'login' || tab === 'register' || (tab === 'reset' && token.trim().length > 0)) && (
+            <div>
+              <label
+                htmlFor="auth-password"
+                className="block text-sm font-medium mb-1.5 text-[#173B59] dark:text-[#CBE0F2]"
+              >
+                {tab === 'reset'
+                  ? isFa
+                    ? 'گذرواژهٔ جدید (حداقل ۱۰ نویسه)'
+                    : 'New password (min 10 characters)'
+                  : tab === 'register'
+                    ? isFa
+                      ? 'گذرواژه (حداقل ۱۰ نویسه)'
+                      : 'Password (min 10 characters)'
+                    : isFa
+                      ? 'گذرواژه'
+                      : 'Password'}
+              </label>
+              <input
+                id="auth-password"
+                data-testid="auth-password-input"
+                type="password"
+                dir="ltr"
+                required
+                minLength={tab === 'login' ? 1 : 10}
+                autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full min-h-[44px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] px-3.5 text-base focus-visible:outline-2 focus-visible:outline-[#0066D6]"
+              />
+            </div>
+          )}
+
+          <button
+            type="submit"
+            data-testid="auth-submit-btn"
+            disabled={busy}
+            className="w-full min-h-[46px] rounded-xl bg-[#0066D6] hover:bg-[#0055B3] disabled:opacity-60 text-white font-bold text-base inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            {tab === 'login' && <LogIn className="w-4 h-4" />}
+            {tab === 'register' && <UserPlus className="w-4 h-4" />}
+            {tab === 'verify' && <MailCheck className="w-4 h-4" />}
+            {tab === 'reset' && <KeyRound className="w-4 h-4" />}
+            <span>
+              {busy
+                ? isFa
+                  ? 'در حال ارسال...'
+                  : 'Submitting...'
+                : tab === 'login'
+                  ? isFa
+                    ? 'ورود به میز مطالعه'
+                    : 'Sign in to Study Desk'
+                  : tab === 'register'
+                    ? isFa
+                      ? 'ساخت حساب دانشجویی'
+                      : 'Create student account'
+                    : tab === 'verify'
+                      ? isFa
+                        ? 'تأیید ایمیل'
+                        : 'Verify email'
+                      : token.trim().length > 0
+                        ? isFa
+                          ? 'ثبت گذرواژهٔ جدید'
+                          : 'Set new password'
+                        : isFa
+                          ? 'ارسال لینک بازیابی'
+                          : 'Send reset link'}
+            </span>
+          </button>
+
+          <p className="text-xs leading-relaxed text-[#4B6170] dark:text-[#9BB2C4] flex items-start gap-2 pt-1">
+            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#0066D6] dark:text-[#7CC4FF]" />
+            <span>
+              {isFa
+                ? 'ورود به حساب هیچ دادهٔ محلی مهمان را به‌صورت خودکار به سرور ارسال نمی‌کند؛ کنترل انتقال داده‌ها همیشه در اختیار شماست.'
+                : 'Signing in never auto-uploads local guest data from this browser; you stay in full control of transfers.'}
+            </span>
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+};

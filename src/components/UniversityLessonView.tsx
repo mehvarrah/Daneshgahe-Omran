@@ -44,6 +44,7 @@ import {
 import { UniversityGlassButton } from './university-glass';
 import { useAcademicReader } from './reader/AcademicReaderContext';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
+import { useOptionalAccountSession } from './account/AccountSessionContext';
 import { MobileStudyDetails, MobileStudyNav, useStudySection } from './MobileStudyNav';
 import { LessonNavigation } from './LessonNavigation';
 import { LessonPractice } from './LessonPractice';
@@ -466,19 +467,71 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const [fluidStudioTab, setFluidStudioTab] = useState<FluidWorkbenchTabId | undefined>(undefined);
   const [fluidStudioTick, setFluidStudioTick] = useState<number>(0);
 
+  const account = useOptionalAccountSession();
+  const isSignedIn = account?.status === 'signed_in';
+  const saveStudyPosition = account?.saveStudyPosition;
+  const serverCompletedForLesson = Boolean(
+    isSignedIn && account?.serverCompletedSet.has(lesson.subtopicId)
+  );
+  const serverBookmarkedForLesson = Boolean(
+    isSignedIn && account?.serverBookmarksSet.has(lesson.subtopicId)
+  );
+  const serverNoteForLesson = isSignedIn
+    ? account?.serverNotesMap.get(lesson.subtopicId) ?? null
+    : null;
+  const [completionSaving, setCompletionSaving] = useState<boolean>(false);
+  const [bookmarkSaving, setBookmarkSaving] = useState<boolean>(false);
+  const [noteSaving, setNoteSaving] = useState<boolean>(false);
+  const [syncFeedbackError, setSyncFeedbackError] = useState<string | null>(null);
+  const lastSyncedPositionKeyRef = React.useRef<string>('');
+
   useEffect(() => {
-    writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId);
-    setIsBookmarked(readLessonBookmarks().includes(lesson.subtopicId));
-    setIsCompleted(readCompletedLessonIds().includes(lesson.subtopicId));
-    const notesMap = readLessonNotes();
-    setNoteDraft(notesMap[lesson.subtopicId] || '');
+    if (!isSignedIn) {
+      writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId);
+    }
+    setIsBookmarked(
+      isSignedIn
+        ? serverBookmarkedForLesson
+        : readLessonBookmarks().includes(lesson.subtopicId)
+    );
+    setIsCompleted(
+      isSignedIn
+        ? serverCompletedForLesson
+        : readCompletedLessonIds().includes(lesson.subtopicId)
+    );
+    setSyncFeedbackError(null);
+    if (isSignedIn) {
+      setNoteDraft(serverNoteForLesson?.body ?? '');
+    } else {
+      const notesMap = readLessonNotes();
+      setNoteDraft(notesMap[lesson.subtopicId] || '');
+    }
     setNoteOpen(false);
     setLightboxFigure(null);
     setShowVisualStudio(defaultVisualTab !== null);
     setFailedImages({});
     setFlashcardIdx(0);
     setFlashcardFlipped(false);
-  }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab]);
+  }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab, isSignedIn]);
+
+  // Reflect confirmed server completion & bookmark status without resetting open UI panels/notes.
+  useEffect(() => {
+    if (isSignedIn) {
+      setIsCompleted(serverCompletedForLesson);
+    }
+  }, [isSignedIn, serverCompletedForLesson]);
+
+  useEffect(() => {
+    if (isSignedIn) {
+      setIsBookmarked(serverBookmarkedForLesson);
+    }
+  }, [isSignedIn, serverBookmarkedForLesson]);
+
+  useEffect(() => {
+    if (isSignedIn && !noteOpen) {
+      setNoteDraft(serverNoteForLesson?.body ?? '');
+    }
+  }, [isSignedIn, noteOpen, serverNoteForLesson?.id, serverNoteForLesson?.version, serverNoteForLesson?.body]);
 
   useEffect(() => {
     if (!lightboxFigure || typeof window === 'undefined') return;
@@ -495,17 +548,90 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     return `${fa} · ${en}`;
   };
 
-  const handleToggleBookmark = () => {
+  const handleToggleBookmark = async () => {
+    if (isSignedIn && account) {
+      if (bookmarkSaving) return;
+      const nextSaved = !isBookmarked;
+      setBookmarkSaving(true);
+      setSyncFeedbackError(null);
+      const result = await account.saveBookmark(lesson.subtopicId, nextSaved, {
+        contentKind: 'lesson',
+        label: lesson.titleFa,
+      });
+      setBookmarkSaving(false);
+      if (result.ok) {
+        setIsBookmarked(nextSaved);
+      } else {
+        setSyncFeedbackError(
+          result.message ||
+            (isRtl
+              ? 'ذخیرهٔ نشانک در سرور ناموفق بود. وضعیت تغییری نکرد.'
+              : 'Could not save bookmark to the server. Status was not changed.')
+        );
+      }
+      return;
+    }
+
     const next = toggleLessonBookmark(lesson.subtopicId);
     setIsBookmarked(next.includes(lesson.subtopicId));
   };
 
-  const handleToggleCompleted = () => {
+  const handleToggleCompleted = async () => {
+    if (isSignedIn && account) {
+      if (completionSaving) return;
+      const nextCompleted = !isCompleted;
+      setCompletionSaving(true);
+      setSyncFeedbackError(null);
+      const result = await account.saveExplicitLessonProgress(
+        lesson.facultyId,
+        lesson.subtopicId,
+        nextCompleted
+      );
+      setCompletionSaving(false);
+      if (result.ok) {
+        setIsCompleted(nextCompleted);
+      } else {
+        setSyncFeedbackError(
+          result.message ||
+            (isRtl
+              ? 'ذخیرهٔ وضعیت تکمیل در سرور ناموفق بود. وضعیت تغییری نکرد.'
+              : 'Could not save completion to the server. Status was not changed.')
+        );
+      }
+      return;
+    }
+
     const next = toggleLessonCompleted(lesson.subtopicId);
     setIsCompleted(next.includes(lesson.subtopicId));
   };
 
-  const handleSaveNote = () => {
+  const handleSaveNote = async () => {
+    if (isSignedIn && account) {
+      if (noteSaving) return;
+      setNoteSaving(true);
+      setSyncFeedbackError(null);
+      const trimmed = noteDraft.trim();
+      const result = await account.saveNote(lesson.subtopicId, noteDraft, {
+        isDeleted: trimmed.length === 0,
+        expectedVersion: serverNoteForLesson?.version,
+      });
+      setNoteSaving(false);
+      if (result.ok) {
+        setNoteSavedToast(true);
+        if (typeof window !== 'undefined') {
+          window.setTimeout(() => setNoteSavedToast(false), 1800);
+        }
+      } else {
+        setSyncFeedbackError(
+          result.message ||
+            (isRtl
+              ? 'ذخیرهٔ یادداشت در سرور ناموفق بود.'
+              : 'Could not save private note to the server.')
+        );
+      }
+      return;
+    }
+
     saveLessonNote(lesson.subtopicId, noteDraft);
     setNoteSavedToast(true);
     if (typeof window !== 'undefined') {
@@ -538,6 +664,21 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   ];
 
   const { active: lessonPane, select: selectPane } = useStudySection(lesson.subtopicId, 'lesson-reading');
+
+  // Persist active study resume position to PostgreSQL when signed in.
+  // Never marks a lesson completed (strict visit vs explicit completion separation).
+  useEffect(() => {
+    if (!isSignedIn || !saveStudyPosition) {
+      lastSyncedPositionKeyRef.current = '';
+      return;
+    }
+    const positionKey = `${lesson.facultyId}:${lesson.subtopicId}:${lessonPane}`;
+    if (lastSyncedPositionKeyRef.current === positionKey) return;
+    lastSyncedPositionKeyRef.current = positionKey;
+    void saveStudyPosition(lesson.facultyId, lesson.subtopicId, {
+      sectionKey: lessonPane,
+    });
+  }, [isSignedIn, saveStudyPosition, lesson.facultyId, lesson.subtopicId, lessonPane]);
   const sections = [
     { id: 'lesson-reading', label: isRtl ? 'درس' : 'Read' },
     { id: 'lesson-formulas', label: isRtl ? 'فرمول' : 'Formula' },
@@ -646,10 +787,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
         <div className="flex flex-wrap gap-1 sm:gap-2 items-center justify-between pt-3 border-t uni-divider">
           <div className="flex items-center min-[370px]:gap-0.5 sm:gap-1.5 text-xs font-semibold">
-            <button type="button" onClick={handleToggleCompleted} aria-pressed={isCompleted}
-              className="flex gap-1 items-center px-1 min-[370px]:px-2 sm:px-3 min-h-11 rounded-full bg-[#007aff]/10 text-[#0056b8] dark:text-[#8dcaff] aria-pressed:bg-emerald-700 aria-pressed:text-white dark:aria-pressed:text-white cursor-pointer">
+            <button
+              type="button"
+              onClick={() => void handleToggleCompleted()}
+              disabled={completionSaving}
+              aria-pressed={isCompleted}
+              data-testid="lesson-complete-toggle"
+              className="flex gap-1 items-center px-1 min-[370px]:px-2 sm:px-3 min-h-11 rounded-full bg-[#007aff]/10 text-[#0056b8] dark:text-[#8dcaff] aria-pressed:bg-emerald-700 aria-pressed:text-white dark:aria-pressed:text-white disabled:opacity-60 cursor-pointer"
+            >
               <CheckCircle2 size={16} aria-hidden="true" />
-              {isCompleted ? (isRtl ? 'تکمیل شد' : 'Done') : (isRtl ? 'تکمیل درس' : 'Complete')}
+              {completionSaving
+                ? (isRtl ? 'در حال ذخیره...' : 'Saving...')
+                : isCompleted
+                  ? (isRtl ? 'تکمیل شد' : 'Done')
+                  : (isRtl ? 'تکمیل درس' : 'Complete')}
             </button>
             <button type="button" onClick={handleToggleBookmark} aria-pressed={isBookmarked}
               aria-label={isRtl ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
@@ -668,6 +819,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
           <LessonNavigation {...navigation} compact />
         </div>
+        {syncFeedbackError && (
+          <div
+            role="alert"
+            data-testid="lesson-sync-error"
+            className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-800 dark:text-rose-200"
+          >
+            <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{syncFeedbackError}</span>
+          </div>
+        )}
       </section>
 
       {/* Personal lesson note */}
@@ -2864,10 +3025,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             className="min-h-11 flex items-center gap-1.5 font-semibold text-sm text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
             <ArrowUp size={16} aria-hidden="true" />{isRtl ? 'ابتدای درس' : 'Back to top'}
           </button>
-          <button type="button" onClick={handleToggleCompleted} aria-pressed={isCompleted}
-            className="lg-btn-clear inline-flex items-center gap-2 rounded-full px-4 min-h-11 text-sm font-bold cursor-pointer">
+          <button
+            type="button"
+            onClick={() => void handleToggleCompleted()}
+            disabled={completionSaving}
+            aria-pressed={isCompleted}
+            className="lg-btn-clear inline-flex items-center gap-2 rounded-full px-4 min-h-11 text-sm font-bold disabled:opacity-60 cursor-pointer"
+          >
             <CheckCircle2 size={18} className="text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-            {isCompleted ? (isRtl ? 'تکمیل شد' : 'Completed') : (isRtl ? 'تکمیل درس' : 'Mark complete')}
+            {completionSaving
+              ? (isRtl ? 'در حال ذخیره...' : 'Saving...')
+              : isCompleted
+                ? (isRtl ? 'تکمیل شد' : 'Completed')
+                : (isRtl ? 'تکمیل درس' : 'Mark complete')}
           </button>
         </div>
         <LessonNavigation {...navigation} />
