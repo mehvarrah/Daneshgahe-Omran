@@ -46,6 +46,40 @@ describe('Course glossary', () => {
       assert.ok(result.primaryContext?.engineering_meaning_en, tex);
     }
   });
+  it('distinguishes column inertia in Chopra from the soil behavior index in CPT', () => {
+    for (const tex of [
+      'k = \\sum 12EI_c/h^3',
+      'I_c',
+      'EI_c',
+      'I_c=4.0\\times 10^{-5}\\;\\text{m}^4',
+      'k=\\frac{12EI_{c}}{h^{3}}',
+    ]) {
+      const column = explain('fac07', tex, 'I_c');
+      assert.equal(column.reference, 'course', tex);
+      assert.equal(column.titleFa, 'ممان دوم سطح مقطع ستون', tex);
+      assert.match(column.titleEn, /column/i);
+      assert.match(column.structural.subscriptNoteFa!, /ستون/);
+      assert.equal(column.primaryContext?.units, 'm⁴');
+      assert.equal(column.primaryContext?.dimensions, 'L⁴');
+      assert.doesNotMatch(JSON.stringify(column), /CPT|خاک|soil/i);
+    }
+    const soil = explain('fac03', 'I_c', 'I_c');
+    assert.match(soil.titleEn, /CPT/);
+    assert.equal(soil.primaryContext?.dimensions, '1');
+    assert.doesNotMatch(soil.structural.subscriptNoteFa!, /ستون/);
+  });
+  it('identifies beam inertia and checks the frame stiffness ratio as dimensionless', () => {
+    const fullTex = '\\rho = \\frac{I_b / L}{2\\,I_c / h}';
+    const beam = explain('fac07', fullTex, 'I_b');
+    assert.match(beam.titleFa, /تیر/);
+    assert.match(beam.structural.subscriptNoteEn!, /beam/);
+    assert.equal(beam.primaryContext?.units, 'm⁴');
+    assert.equal(explain('fac07', fullTex, '\\rho').primaryContext?.dimensions, '1');
+    assert.equal(explain('fac07', fullTex, 'h').primaryContext?.units, 'm');
+    const result = analyzeFormulaDimensions(parseFormulaAst(fullTex), { facultyId: 'fac07', fullTex });
+    assert.equal(result.status, 'consistent');
+    assert.equal(result.rhsFormatted, '1');
+  });
   it('keeps strength, frequency, pressure and recurrence intervals distinct from similarly named quantities', () => {
     assert.match(explain('fac06', 'F_y=345', 'F_y').primaryContext!.units!, /MPa/);
     assert.equal(explain('fac07', 'f_n=2', 'f_n').primaryContext?.units, 'Hz');

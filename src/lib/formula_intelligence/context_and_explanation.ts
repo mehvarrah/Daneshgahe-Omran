@@ -173,7 +173,7 @@ export function detectFormulaDomain(
   return bestScore > 0 ? best : 'general_math';
 }
 
-function buildStructuralAnnotation(token: ParsedFormulaToken): StructuralAnnotation {
+function buildStructuralAnnotation(token: ParsedFormulaToken, facultyId?: string): StructuralAnnotation {
   const accentMapFa: Record<ParsedFormulaToken['accentKind'], string | undefined> = {
     none: undefined,
     dot: 'نقطه بالایی (˙): مشتق اول زمانی (نرخ تغییر نسبت به زمان، مثل سرعت u̇ = du/dt).',
@@ -218,7 +218,11 @@ function buildStructuralAnnotation(token: ParsedFormulaToken): StructuralAnnotat
   } else {
     if (token.subscript) {
       const cleanSub = token.subscript.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\mathrm\{([^}]*)\}/g, '$1');
-      if (token.subscriptRole === 'index') {
+      if (facultyId === 'fac07' && token.baseSymbol === 'I' && (cleanSub === 'c' || cleanSub === 'b')) {
+        const column = cleanSub === 'c';
+        subscriptNoteFa = `زیرنویس «${cleanSub}» به ${column ? 'ستون' : 'تیر'} اشاره دارد.`;
+        subscriptNoteEn = `The subscript “${cleanSub}” denotes the ${column ? 'column' : 'beam'}.`;
+      } else if (token.subscriptRole === 'index') {
         subscriptNoteFa = `زیرنویس «${cleanSub}»: اندیس شمارنده (شماره مود، گره، طبقه یا جمله سری).`;
         subscriptNoteEn = `Subscript "${cleanSub}": discrete index (mode, node, story, or series term).`;
       } else if (token.subscriptRole === 'coordinate') {
@@ -325,7 +329,7 @@ export function resolveSymbolExplanation(
 ): ResolvedSymbolExplanation {
   const detectedDomain = detectFormulaDomain(parsed, ctx);
   const domainMeta = DOMAIN_LABELS[detectedDomain];
-  const structural = buildStructuralAnnotation(token);
+  const structural = buildStructuralAnnotation(token, ctx.facultyId);
   const unit = token.tokenKind === 'unit' ? ENGINEERING_UNITS.get(token.baseSymbol.slice(5)) : undefined;
   const term = unit
     ? {

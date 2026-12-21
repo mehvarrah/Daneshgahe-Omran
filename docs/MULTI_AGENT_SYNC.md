@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Chopra frame symbols after ec3e719 (Codex)
+- Scoped column and beam section properties and their subscript explanations to fac07. Standalone `I_c`, `I_b` and frame stiffness ratios now use the same definitions as the full lateral stiffness equation. Regression tests preserve the dimensionless fac03 CPT index.
+- Checked all 51 indexed fac07 expressions containing these symbols (44 column and 18 beam occurrences). Verified the fourth symbol in the chapter 2 building diagram in mobile Chromium. The full audit found zero rendering or highlighting errors in 35,417 entries. Fac07 dimensional warnings fell from 631 to 623.
+- Passed 77 focused tests, npm run check (537 unit, 15 backend), npm run build and git diff --check.
+
 ### 2026-12-21 — Lane B — First scientific review after d3eec28 (Codex)
 - Propagated nested dimensional conflicts, distinguished substitution from symbolic checks, and scoped traffic, dynamics and geometry terms. Added four reference cases, bringing the total to 17 across 13 faculties. Indexed time histories no longer enter the scalar evaluator as products with time.
 - Corrected the bilingual Hazen–Williams calculations in `fac08_group_b_lessons.ts` (5.51 m) and `fac08_group_g_lessons.ts` (2.35 m). Kept the supplied EPANET output for comparison. Corrected the flow regimes in the CE-802 method comparison. No audio, routing or 3D changes.

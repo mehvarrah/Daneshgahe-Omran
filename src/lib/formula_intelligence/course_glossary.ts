@@ -776,10 +776,45 @@ const steel: Row[] = [
     /پیچ|bolt|d_h|A_b|رزوه/i,
   ],
 ];
-const memberStiffness = /E\s*I(?:_[cb])?\s*(?:\}\s*\{\s*|\/\s*)[hL]\s*\^(?:3|\{3\})/;
+const memberStiffness = /E\s*I\s*(?:\}\s*\{\s*|\/\s*)[hL]\s*\^(?:3|\{3\})/;
+const frameMember = /I_(?:[cb](?![a-zA-Z])|\{[cb]\})/;
 const dynamics: Row[] = [
   [
-    'I I_c I_b',
+    'I_c',
+    'm⁴',
+    'ممان دوم سطح مقطع ستون',
+    'Column second moment of area',
+    'این کمیت حول محور خمش ستون محاسبه می‌شود. در مدل قاب با تیر صلب، اگر ارتفاع، مدول کشسانی و شرایط تکیه‌گاهی ثابت بمانند، دو برابر شدن آن سختی جانبی همان ستون را دو برابر می‌کند.',
+    'Measure this property about the column’s bending axis. With a rigid girder and fixed height, elastic modulus and supports, doubling this value doubles the column’s lateral stiffness.',
+  ],
+  [
+    'I_b',
+    'm⁴',
+    'ممان دوم سطح مقطع تیر',
+    'Beam second moment of area',
+    'حاصل ضرب ممان دوم سطح مقطع تیر حول محور خمش در مدول کشسانی، صلبیت خمشی تیر است.',
+    'Multiply the beam’s second moment of area about the bending axis by Young’s modulus to obtain the beam’s flexural rigidity.',
+  ],
+  [
+    '\\rho',
+    '1',
+    'نسبت سختی تیرها به ستون‌ها',
+    'Beam-to-column stiffness ratio',
+    'نسبت مجموع سختی‌های نسبی تیرها به مجموع سختی‌های نسبی ستون‌ها در تراز مورد بررسی است.',
+    'Divide the sum of relative beam stiffnesses by the sum of relative column stiffnesses at the level considered.',
+    frameMember,
+  ],
+  [
+    'h',
+    'm',
+    'ارتفاع ستون',
+    'Column height',
+    'ارتفاع آزاد ستون بین دو انتهای آن است. در مدل قاب با تیر صلب، سختی جانبی ستون با توان سوم این ارتفاع نسبت معکوس دارد.',
+    'Use the clear column height. With a rigid girder, lateral column stiffness varies inversely with the cube of this height.',
+    frameMember,
+  ],
+  [
+    'I',
     'm⁴',
     'ممان دوم سطح مقطع',
     'Second moment of area',
