@@ -101,6 +101,98 @@ const TRN_EN = 'Highway, Pavement & Traffic Engineering';
 const DYN_FA = 'دینامیک سازه‌ها و مهندسی زلزله';
 const DYN_EN = 'Structural Dynamics & Earthquake Engineering';
 
+// These entries are local to the three-phase diagram. Registering them in the
+// global symbol index would override asphalt air voids and stirrup resistance.
+function soilVolume(spec: Pick<CompactSymSpec,
+  'key' | 'nameFa' | 'nameEn' | 'pronFa' | 'pronEn' | 'engFa' | 'engEn' | 'roleFa' | 'roleEn'
+>): SymbolKnowledgeEntry {
+  const entry = mkSym({
+    ...spec,
+    id: 'geo_volume_' + spec.key,
+    domain: 'geotech', domainFa: GEO_FA, domainEn: GEO_EN,
+    mathFa: 'در نمودار سه‌فازی خاک داریم $V_v = V_w + V_a$ و $V = V_s + V_v$.',
+    mathEn: 'In the three-phase diagram, $V_v = V_w + V_a$ and $V = V_s + V_v$.',
+    physFa: 'دانه‌های جامد بخشی از حجم نمونه را می‌گیرند. فضای باقی‌مانده بین دانه‌ها با آب و هوا پر می‌شود.',
+    physEn: 'Solids occupy part of the specimen. Water and air fill the spaces between grains.',
+    units: 'm³', dims: 'L³',
+    exFa: 'در ۱۰۰ سانتی‌متر مکعب خاک با ۶۰ سانتی‌متر مکعب دانهٔ جامد، حجم حفره‌ها ۴۰ سانتی‌متر مکعب است. اگر ۲۵ سانتی‌متر مکعب از آن آب باشد، ۱۵ سانتی‌متر مکعب هوا باقی می‌ماند.',
+    exEn: 'In a 100 cm³ specimen with 60 cm³ of solids, the 40 cm³ of voids can contain 25 cm³ of water and 15 cm³ of air.',
+    errFa: 'حجم حفره‌ها خودش شامل آب و هواست. اگر حجم حفره‌ها را در حجم کل حساب کرده‌ای، آب و هوا را دوباره جمع نکن.',
+    errEn: 'Void volume already includes water and air. Counting them again overestimates total volume.',
+    related: ['V', 'V_s', 'V_v', 'V_w', 'V_a', 'S_r', 'e', 'n'].filter((s) => s !== spec.key),
+    refs: ['GT-301', 'Das — Principles of Geotechnical Engineering, Weight–Volume Relationships'],
+  });
+  return { ...entry, speech_text: spec.pronEn + ', ' + spec.nameEn };
+}
+
+const phaseVolumes = new Map([
+  soilVolume({
+    key: 'V_w',
+    nameFa: 'حجم آب حفره‌ای',
+    nameEn: 'Volume of pore water',
+    pronFa: 'وی زیرنویس دبلیو',
+    pronEn: 'Vee sub double-u',
+    engFa: 'حجمی از حفره‌های خاک که آب اشغال می‌کند. در خاک کاملاً اشباع، آب تمام حفره‌ها را پر می‌کند.',
+    engEn: 'The portion of the void space filled with water. At full saturation, water fills all voids.',
+    roleFa: 'نسبت حجم آب به حجم حفره‌ها درجهٔ اشباع است. $S_r = V_w / V_v$',
+    roleEn: 'The ratio of water volume to void volume gives the degree of saturation. $S_r = V_w / V_v$',
+  }),
+  soilVolume({
+    key: 'V_a',
+    nameFa: 'حجم هوای حفره‌ای',
+    nameEn: 'Volume of pore air',
+    pronFa: 'وی زیرنویس اِی',
+    pronEn: 'Vee sub ay',
+    engFa: 'حجمی از حفره‌های خاک که هوا اشغال می‌کند. در خاک کاملاً اشباع این حجم صفر است.',
+    engEn: 'The portion of the void space occupied by air. It is zero at full saturation.',
+    roleFa: 'با کم کردن حجم آب از حجم حفره‌ها به دست می‌آید. $V_a = V_v - V_w$',
+    roleEn: 'Subtract water volume from void volume. $V_a = V_v - V_w$',
+  }),
+  soilVolume({
+    key: 'V_v',
+    nameFa: 'حجم حفره‌های خاک',
+    nameEn: 'Volume of voids',
+    pronFa: 'وی زیرنویس وی',
+    pronEn: 'Vee sub vee',
+    engFa: 'حجم کل فضای بین دانه‌های جامد خاک است و هر دو بخش پر از آب و پر از هوا را در بر می‌گیرد.',
+    engEn: 'The entire space between solid grains, including both water-filled and air-filled pores.',
+    roleFa: 'برای تخلخل، آن را بر حجم کل نمونه و برای نسبت پوکی، بر حجم ذرات جامد تقسیم کن.',
+    roleEn: 'Divide by total volume for porosity or by solids volume for void ratio.',
+  }),
+  soilVolume({
+    key: 'V_s',
+    nameFa: 'حجم ذرات جامد خاک',
+    nameEn: 'Volume of soil solids',
+    pronFa: 'وی زیرنویس اِس',
+    pronEn: 'Vee sub ess',
+    engFa: 'فقط حجم خود دانه‌های خاک است. فضای خالی بین دانه‌ها در این مقدار حساب نمی‌شود.',
+    engEn: 'The volume of the grains themselves, excluding the spaces between them.',
+    roleFa: 'در محاسبهٔ نسبت پوکی در مخرج قرار می‌گیرد. $e = V_v / V_s$',
+    roleEn: 'This is the denominator of the void ratio. $e = V_v / V_s$',
+  }),
+  soilVolume({
+    key: 'V',
+    nameFa: 'حجم کل نمونهٔ خاک',
+    nameEn: 'Total soil volume',
+    pronFa: 'وی',
+    pronEn: 'Vee',
+    engFa: 'حجم کل نمونه از جمع حجم ذرات جامد و حجم حفره‌ها به دست می‌آید.',
+    engEn: 'The bulk volume of the specimen includes both solids and voids.',
+    roleFa: 'در محاسبهٔ تخلخل در مخرج قرار می‌گیرد. $n = V_v / V$',
+    roleEn: 'This is the denominator of porosity. $n = V_v / V$',
+  }),
+].map((item) => [item.canonical_symbol, item]));
+
+export function soilPhaseVolume(key: string, tex: string, lessonId?: string) {
+  // Plain V can also denote a vertical action or a slope direction.
+  if (key === 'V') {
+    const phaseLesson = lessonId === 'f3_phase' || lessonId === 'f3_compaction';
+    const volumeFormula = /^V$|V_\{?[vaws]|\\gamma|\\rho|[Wm]\s*\/\s*V|c?m\}?\^\{?3/.test(tex);
+    if (/\\sum\s*V/.test(tex) || (!phaseLesson && !volumeFormula)) return;
+  }
+  return phaseVolumes.get(key);
+}
+
 export const GEOTECH_AND_CONCRETE_ENTRIES: readonly SymbolKnowledgeEntry[] = [
   // =========================================================================
   // 1) GEOTECHNICAL ENGINEERING & SOIL MECHANICS (Das / Terzaghi / ASTM)

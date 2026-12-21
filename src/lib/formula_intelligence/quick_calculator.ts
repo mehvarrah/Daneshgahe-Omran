@@ -3221,6 +3221,30 @@ interface CourseModel {
 // the listed units, so only compatible sets with no hidden multiplier belong here.
 const courseModels: CourseModel[] = [
   {
+    faculty: 'fac03',
+    signatures: ['V_v=V_w+V_a'],
+    id: 'soil_void_volume',
+    fa: 'حجم حفره‌های خاک',
+    en: 'Volume of voids',
+    unit: 'cm³',
+    fields: [
+      ['V_w', 'حجم آب حفره‌ای', 'Volume of pore water', 'cm³', 25, 'nonnegative'],
+      ['V_a', 'حجم هوای حفره‌ای', 'Volume of pore air', 'cm³', 15, 'nonnegative'],
+    ],
+  },
+  {
+    faculty: 'fac03',
+    signatures: ['V=V_s+V_v'],
+    id: 'soil_total_volume',
+    fa: 'حجم کل نمونهٔ خاک',
+    en: 'Total soil volume',
+    unit: 'cm³',
+    fields: [
+      ['V_s', 'حجم ذرات جامد خاک', 'Volume of soil solids', 'cm³', 60, 'positive'],
+      ['V_v', 'حجم حفره‌های خاک', 'Volume of voids', 'cm³', 40, 'nonnegative'],
+    ],
+  },
+  {
     faculty: 'fac09',
     signatures: ['H=h-N'],
     id: 'survey_height',

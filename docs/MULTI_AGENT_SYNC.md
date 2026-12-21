@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Soil phase volumes after 7bef839 (Codex)
+- Added geotechnical definitions, speech and subscript notes for total, solids, void, water and air volumes. Kept shear wave velocity in the seismic lesson and preserved the structural and asphalt meanings in their own faculties.
+- The GT-301 void and total volume calculators now use labelled inputs and compatible volume units. The example uses 25 cm³ of water, 15 cm³ of air and 60 cm³ of solids.
+- Reproduced the reported equation in mobile Chromium and checked all three symbols, list, SI dimensions and calculator. Passed 80 formula tests, npm run lint, npm run check (540 unit and 15 backend), npm run build and the 35,417-entry audit with no render, highlight or calculator default errors.
+
 ### 2026-12-21 — Lane B — Mobile Formula Explorer after e443adf (Codex)
 - Moved units below symbol names in the list and SI table. The sheet keeps a stable height across tabs, wraps long equations between KaTeX groups and follows the selected symbol on resize. Landscape places the controls beside the formula.
 - Added a 320px browser regression check using the local chapter 3 shear modulus equation. Also exercised the Chopra chapter 2 stiffness and frequency examples in mobile Chromium. The two remote podcast hosts returned certificate errors in this environment, so the automated layout check uses a lesson without remote audio. No audio or solver changes.

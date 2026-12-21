@@ -12,6 +12,8 @@ import {
   unitName,
 } from './engineering_units';
 import { resolveQuickCalculator } from './quick_calculator';
+import { FAC03_GEOTECH_LESSONS } from '../../data/faculties/fac03/fac03_geotech_lessons';
+import { solveFormula } from './solve_formula';
 import { COURSE_TERM_COUNT } from './course_glossary';
 
 function explain(facultyId: string, fullTex: string, key: string) {
@@ -44,6 +46,61 @@ describe('Course glossary', () => {
       assert.ok(result.titleFa.includes(title), tex);
       assert.equal(result.primaryContext?.units, unit, tex);
       assert.ok(result.primaryContext?.engineering_meaning_en, tex);
+    }
+  });
+  it('uses the GT-301 phase names in titles, speech, subscripts and dimensional analysis', () => {
+    const lesson = FAC03_GEOTECH_LESSONS.f3_phase;
+    const fullTex = 'V_v = V_w + V_a';
+    assert.ok(lesson.conceptualExplanationFa.some((p) => p.includes('$' + fullTex + '$')));
+    const parsed = parseFormulaAst(fullTex);
+    const ctx = { facultyId: lesson.facultyId, lessonId: lesson.subtopicId, fullTex };
+    const report = analyzeFormulaDimensions(parsed, ctx);
+    assert.equal(report.status, 'consistent');
+    assert.equal(report.lhsFormatted, 'L³');
+    assert.equal(report.rhsFormatted, 'L³');
+    for (const [key, name, en] of [
+      ['V_v', 'حجم حفره‌های خاک', 'Volume of voids'],
+      ['V_w', 'حجم آب حفره‌ای', 'Volume of pore water'],
+      ['V_a', 'حجم هوای حفره‌ای', 'Volume of pore air'],
+    ]) {
+      const token = parsed.uniqueSymbols.find((t) => t.groupKey === key)!;
+      const item = resolveSymbolExplanation(token, parsed, ctx);
+      assert.equal(item.titleFa, name);
+      assert.equal(item.titleEn, en);
+      assert.ok(item.structural.subscriptNoteFa?.includes(name));
+      assert.ok(item.speechText?.includes(en));
+      assert.ok(item.pronunciationFa?.includes('زیرنویس'));
+      assert.equal(item.primaryContext?.units, 'm³');
+      assert.equal(report.symbols.find((s) => s.tex === key)?.nameFa, name);
+      assert.doesNotMatch(JSON.stringify(item), /نیروی برشی|shear force|velocity/i);
+    }
+    assert.equal(explain('fac03', 'V_{v}=V_{w}+V_{a}', 'V_w').titleFa, 'حجم آب حفره‌ای');
+    assert.equal(explain('fac03', 'V=V_s+V_v', 'V').titleEn, 'Total soil volume');
+    assert.equal(explain('fac03', 'e=V_v/V_s', 'V_s').titleEn, 'Volume of soil solids');
+  });
+  it('distinguishes soil solids from wave speed and structural shear', () => {
+    const parsed = parseFormulaAst('V_s');
+    const item = resolveSymbolExplanation(parsed.uniqueSymbols[0], parsed, {
+      facultyId: 'fac03', fullTex: 'V_s', lessonId: 'f3_seismic_liquefaction',
+    });
+    assert.equal(item.primaryContext?.units, 'm/s');
+    assert.equal(explain('fac03', 'V_s=200\\;\\text{m/s}', 'V_s').primaryContext?.units, 'm/s');
+    assert.equal(explain('fac03', 'V_{s,30}', 'V_s,30').primaryContext?.units, 'm/s');
+    assert.match(explain('fac01', 'V', 'V').titleEn, /shear force/i);
+    assert.notEqual(explain('fac03', '\\sum V', 'V').titleEn, 'Total soil volume');
+  });
+  it('adds compatible volumes and rejects negative input for soil phase balances', () => {
+    for (const [fullTex, a, b, sum] of [
+      ['V_v = V_w + V_a', 'V_w', 'V_a', 40],
+      ['V = V_s + V_v', 'V_s', 'V_v', 100],
+    ] as const) {
+      const calc = resolveQuickCalculator(parseFormulaAst(fullTex), 'geotech', { facultyId: 'fac03', fullTex })!;
+      const result = solveFormula(calc, {}).result;
+      assert.equal(result.value, sum);
+      assert.equal(result.unit, 'cm³');
+      assert.equal(solveFormula(calc, { [a]: '0.025', ['@' + a]: 'L', [b]: '15' }).result.value, 40);
+      assert.equal(calc.evaluate({ [a]: 25, [b]: 0 }).valid, true);
+      assert.equal(calc.evaluate({ [a]: 25, [b]: -1 }).valid, false);
     }
   });
   it('distinguishes column inertia in Chopra from the soil behavior index in CPT', () => {

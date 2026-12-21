@@ -11,6 +11,7 @@
  */
 
 import { ENGINEERING_UNITS, unitName } from './engineering_units';
+import { soilPhaseVolume } from './kb_geotech_concrete';
 import { courseTerm } from './course_glossary';
 import { generalizedMeaning } from './generalized_coordinates';
 import { FORMULA_OVERVIEW_CATALOG, lookupSymbolKnowledge } from './symbol_knowledge_base';
@@ -339,7 +340,7 @@ export function resolveSymbolExplanation(
         en: 'A unit of ' + unit.en.toLowerCase() + '.',
         unit,
       }
-    : courseTerm(ctx.facultyId, token, parsed, ctx.surroundingText ?? '');
+    : courseTerm(ctx.facultyId, token, parsed, ctx.surroundingText ?? '', ctx.lessonId);
   if (term) {
     const domain = FACULTY_TO_DOMAIN[ctx.facultyId ?? ''] ?? detectedDomain;
     const { titleFa, titleEn } = term;
@@ -369,7 +370,16 @@ export function resolveSymbolExplanation(
       speechText: null,
     };
   }
-  const entry = lookupSymbolKnowledge(token.canonicalKey, token.baseSymbol);
+  const soil = ctx.facultyId === 'fac03' || (!ctx.facultyId && detectedDomain === 'geotech');
+  const volume = soil && token.baseSymbol === 'V'
+    ? soilPhaseVolume(token.groupKey.replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1'), parsed.rawTex, ctx.lessonId)
+    : undefined;
+  if (volume && token.subscript) {
+    const index = volume.canonical_symbol.slice(2);
+    structural.subscriptNoteFa = `زیرنویس «${index}» در این رابطه نشان می‌دهد که نماد به ${volume.persian_name} اشاره دارد.`;
+    structural.subscriptNoteEn = `The subscript “${index}” identifies the ${volume.english_name.toLowerCase()}.`;
+  }
+  const entry = volume ?? lookupSymbolKnowledge(token.canonicalKey, token.baseSymbol);
 
   if (!entry) {
     return {

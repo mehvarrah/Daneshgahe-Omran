@@ -201,6 +201,23 @@ const structural: Row[] = [
 ];
 const geotech: Row[] = [
   [
+    'V_s,30',
+    'm/s',
+    'سرعت متوسط موج برشی در ۳۰ متر بالایی خاک',
+    'Time-averaged shear wave velocity in the top 30 metres',
+    'ضخامت ۳۰ متر را بر مجموع زمان عبور موج برشی از لایه‌های این بازه تقسیم کن.',
+    'Divide 30 metres by the total shear wave travel time through those layers.',
+  ],
+  [
+    'V_s V_si',
+    'm/s',
+    'سرعت موج برشی در خاک',
+    'Shear wave velocity in soil',
+    'مسافتی است که موج برشی در واحد زمان در لایهٔ خاک طی می‌کند.',
+    'Distance travelled by a shear wave through the soil layer per unit time.',
+    /f3_seismic_liquefaction|موج برشی|shear[ -]wave|MASW|m\s*\/\s*s\b|V_\{s,30\}/i,
+  ],
+  [
     'w',
     '%',
     'درصد رطوبت وزنی خاک',
@@ -1553,7 +1570,8 @@ export function courseTerm(
   faculty: string | undefined,
   token: ParsedFormulaToken,
   parsed: ParsedFormulaResult,
-  surrounding: string
+  surrounding: string,
+  lessonId?: string
 ) {
   const key = token.groupKey
     .replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1')
@@ -1598,7 +1616,9 @@ export function courseTerm(
     };
   }
   const rows = records.get(faculty + ':' + key);
-  const row = rows?.find(([, , , , , , when]) => !when || when.test(parsed.rawTex + ' ' + surrounding));
+  if (!rows) return null;
+  const context = [parsed.rawTex, surrounding, lessonId].filter(Boolean).join(' ');
+  const row = rows.find(([, , , , , , when]) => !when || when.test(context));
   if (!row) return null;
   const [, symbol, titleFa, titleEn, fa, en] = row;
   return { titleFa, titleEn, fa, en, unit: symbol ? ENGINEERING_UNITS.get(symbol) : undefined };
