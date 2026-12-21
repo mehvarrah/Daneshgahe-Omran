@@ -1,0 +1,27 @@
+/* Chapters 1–4 keep the full Gemini player above the book. Size it to the lesson column. */
+[data-study-player] { container-type: inline-size; }
+[data-study-player] :is(.podcast-play, .podcast-skip, .podcast-index) { min-height: 44px; }
+[data-study-player] .podcast-play { min-width: 0; }
+[data-study-player] .podcast-speed { min-height: 36px; }
+[data-study-player] .podcast-mute { min-height: 32px; min-width: 24px; }
+[data-study-player] a[download] { min-height: 40px; }
+[data-study-player] [role="slider"] { height: 48px; }
+[data-study-player] [role="group"] { flex-shrink: 0; }
+
+@container (width < 55rem) {
+  [data-study-player] .audio-controls { flex-direction: column; }
+  [data-study-player] .podcast-options { justify-content: center; }
+}
+@container (width < 36rem) {
+  [data-study-player] .podcast-index { padding-inline: 10px; }
+  [data-study-player] .podcast-index svg { width: 17px; height: 17px; }
+  [data-study-player] .podcast-play { padding-inline: 12px; }
+  [data-study-player] .podcast-skip { padding-inline: 8px; }
+}
+@container (width < 22rem) {
+  [data-study-player] .podcast-options { gap: 5px; }
+  [data-study-player] .podcast-volume { width: 3rem; }
+  [data-study-player] .podcast-index { gap: 2px; padding-inline: 6px; }
+  [data-study-player] .podcast-play { padding-inline: 8px; }
+  [data-study-player] .podcast-skip { padding-inline: 6px; }
+}

@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
-  BookMarked,
-  BookOpen,
   Calculator,
   CheckCircle2,
   ChevronDown,
@@ -10,13 +8,11 @@ import {
   Compass,
   Eye,
   EyeOff,
-  Film,
-  GraduationCap,
   Layers,
   ListChecks,
-  ShieldAlert,
   Table2,
 } from 'lucide-react';
+import { ChapterPages, ChapterTabs, useChapterTab } from './chopra/ChapterReading';
 import type { LangMode } from './ChapterSandbox';
 import {
   CH01_ACADEMIC_REFERENCES,
@@ -50,13 +46,6 @@ import { RichMathText, TextbookMath } from './TextbookMath';
 interface Props {
   langMode: LangMode;
 }
-
-type StudioTab =
-  | 'textbook'
-  | 'animations'
-  | 'diagrams_tables'
-  | 'seismic_clinic'
-  | 'synthesis';
 
 interface PartMeta {
   part: number;
@@ -315,7 +304,7 @@ const WorkedExampleCard: React.FC<{ ex: Ch01WorkedExample; isFa: boolean }> = ({
 
 export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
   const isFa = langMode !== 'en';
-  const [activeTab, setActiveTab] = useState<StudioTab>('textbook');
+  const { activeTab, select } = useChapterTab();
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
   const [showProvenance, setShowProvenance] = useState(false);
 
@@ -334,160 +323,20 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
     }
   };
 
-  const tabs: ReadonlyArray<{ id: StudioTab; labelFa: string; labelEn: string; icon: React.ReactNode }> = [
-    { id: 'textbook', labelFa: 'درس‌نامه جامع (۱۱ بخش)', labelEn: 'Full Monograph (11 Parts)', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'animations', labelFa: '۷ انیمیشن علمی تعاملی', labelEn: '7 Scientific Animations', icon: <Film className="w-4 h-4" /> },
-    { id: 'diagrams_tables', labelFa: '۱۰ نگاره و ۹ جدول مرجع', labelEn: '10 Diagrams & 9 Tables', icon: <Table2 className="w-4 h-4" /> },
-    { id: 'seismic_clinic', labelFa: 'پل زلزله و ۱۱ خطای رایج', labelEn: 'Seismic Bridge & 11 Pitfalls', icon: <ShieldAlert className="w-4 h-4" /> },
-    { id: 'synthesis', labelFa: 'جمع‌بندی، فرمول‌ها و آزمون', labelEn: 'Synthesis, Formulas & Exam', icon: <GraduationCap className="w-4 h-4" /> },
-  ];
-
   const symbolsTable = CH01_REFERENCE_TABLES.find((t) => t.id === 'tbl9_symbols_si');
 
   return (
-    <section
-      data-testid="chopra-ch01-textbook-studio"
-      dir={isFa ? 'rtl' : 'ltr'}
-      className="scroll-mt-24 rounded-3xl border border-slate-200/85 dark:border-slate-700/75 bg-white/90 dark:bg-slate-900/75 shadow-sm overflow-hidden"
-    >
-      {/* Editorial Monograph Header */}
-      <header className="px-5 sm:px-7 py-5 sm:py-6 border-b border-slate-200/80 dark:border-slate-700/75 bg-gradient-to-br from-sky-50/80 via-white to-slate-50/70 dark:from-slate-900 dark:via-slate-900/95 dark:to-sky-950/30 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
-          <div className="font-bold text-sky-800 dark:text-sky-300 flex items-center gap-1.5">
-            <BookMarked className="w-4 h-4 shrink-0" />
-            <span>
-              {isFa
-                ? 'درس‌نامه مستقل دانشگاهی · دینامیک سازه‌ها (چوپرا — فصل اول، بخش‌های ۱.۱ تا ۱.۱۱ + ضمیمه ۱)'
-                : 'Independent University Monograph · Chopra Chapter 1 (Sec. 1.1–1.11 + Appendix 1)'}
-            </span>
-          </div>
-          <span className="font-medium">
-            {isFa ? '۷ انیمیشن · ۱۰ نگاره · ۹ جدول · ۷ مثال SI' : '7 Animations · 10 Figures · 9 Tables · 7 SI Examples'}
-          </span>
-        </div>
-
-        <div className="space-y-1.5">
-          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
-            {isFa
-              ? 'معادلات حرکت، بیان مسئله و روش‌های حل (تألیف مجدد و توسعه آموزشی)'
-              : 'Equations of Motion, Problem Statement, and Solution Methods'}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-4xl">
-            {isFa ? CH01_EDITION_PROVENANCE.scopeFa : CH01_EDITION_PROVENANCE.scopeEn}
-          </p>
-        </div>
-
-        {/* Navigation Tabs + Quick Jump to Preserved El Centro Lab */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <nav aria-label="Chapter 1 Monograph Sections" className="flex flex-wrap gap-2">
-            {tabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  data-testid={`ch01-tab-${tab.id}`}
-                  aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
-                      : 'bg-white/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-sky-400'
-                  }`}
-                >
-                  {tab.icon}
-                  <span>{isFa ? tab.labelFa : tab.labelEn}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (typeof document !== 'undefined') {
-                document.getElementById('ch01-preserved-lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            }}
-            data-testid="ch01-jump-to-lab"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-emerald-300/85 dark:border-emerald-700/70 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 transition-colors cursor-pointer"
-          >
-            <span>{isFa ? 'آزمایشگاه زنده El Centro و پوش‌آور ↓' : 'Live El Centro & Pushover Lab ↓'}</span>
-          </button>
-        </div>
-      </header>
+    <section dir={isFa ? 'rtl' : 'ltr'} data-testid="chopra-ch01-textbook-studio" className="chopra-studio space-y-3">
+      <ChapterTabs chapter={1} fa={isFa} active={activeTab} select={select} />
 
       {/* Tab Panel Body */}
-      <div className="p-5 sm:p-7 space-y-8">
+      <div className="space-y-5">
         {/* ================================================================ */}
         {/* TAB 1: FULL 11-PART UNIVERSITY MONOGRAPH                         */}
         {/* ================================================================ */}
         {activeTab === 'textbook' && (
-          <div className="space-y-8" data-testid="ch01-panel-textbook">
-            {/* Edition Alignment & Academic Provenance Drawer */}
-            <div className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-slate-50/75 dark:bg-slate-900/60 overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setShowProvenance((v) => !v)}
-                className="w-full px-4 py-3 flex items-center justify-between gap-2 text-start hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-                  <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                  <span>{isFa ? CH01_EDITION_PROVENANCE.editionLabelFa : CH01_EDITION_PROVENANCE.editionLabelEn}</span>
-                </div>
-                {showProvenance ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
-              </button>
-
-              {showProvenance && (
-                <div className="px-4 pb-4 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-4 text-xs sm:text-[13px]">
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    <RichMathText text={isFa ? CH01_EDITION_PROVENANCE.differencesFa : CH01_EDITION_PROVENANCE.differencesEn} />
-                  </p>
-
-                  {/* 12-item Subsection Map */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                    {CH01_EDITION_PROVENANCE.subsectionMap.map((s) => {
-                      const t = tierText(s.tier, isFa);
-                      return (
-                        <div
-                          key={s.sec}
-                          className="rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white/90 dark:bg-slate-900/80 p-2.5"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                            <span className="text-sky-700 dark:text-sky-300">{s.sec}</span>
-                            <span className={t.cls}>{t.label}</span>
-                          </div>
-                          <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5">
-                            <RichMathText text={isFa ? s.titleFa : s.titleEn} />
-                          </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                            <RichMathText text={isFa ? s.titleEn : s.titleFa} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* 6 Academic References */}
-                  <div className="space-y-1.5">
-                    <div className="font-bold text-slate-900 dark:text-slate-100">
-                      {isFa ? 'منابع علمی معتبر برای اعتبارسنجی و تعمیق مطالب' : 'Validated Academic References'}
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                      {CH01_ACADEMIC_REFERENCES.map((ref, idx) => (
-                        <li key={idx} className="leading-relaxed">
-                          <span className="font-bold text-slate-900 dark:text-slate-100" dir="ltr">{ref.citation}</span>
-                          {' — '}
-                          {isFa ? ref.roleFa : ref.roleEn}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* All 11 Sequential Parts */}
+          <div className="space-y-4" data-testid="ch01-panel-textbook">
+          <ChapterPages chapter={1} fa={isFa} parts={CHAPTER_PARTS}>
             {CHAPTER_PARTS.map((pm) => {
               const concepts = CH01_CONCEPT_CARDS.filter((c) => c.partNumber === pm.part);
               const derivations = CH01_DERIVATIONS.filter((d) => d.partNumber === pm.part);
@@ -495,7 +344,7 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
 
               return (
                 <section key={pm.part} className="space-y-4 pt-4 border-t border-slate-200/80 dark:border-slate-800 first:border-t-0 first:pt-0">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="chopra-print-heading flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white leading-snug">
                       {isFa ? pm.titleFa : pm.titleEn}
                     </h3>
@@ -701,6 +550,71 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
                 </section>
               );
             })}
+          </ChapterPages>
+            {/* Edition Alignment & Academic Provenance Drawer */}
+            <div className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-slate-50/75 dark:bg-slate-900/60 overflow-hidden">
+              <button
+                type="button"
+                aria-expanded={showProvenance}
+                onClick={() => setShowProvenance((v) => !v)}
+                className="w-full px-4 py-3 flex items-center justify-between gap-2 text-start hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                  <span>{isFa ? CH01_EDITION_PROVENANCE.editionLabelFa : CH01_EDITION_PROVENANCE.editionLabelEn}</span>
+                </div>
+                {showProvenance ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+              </button>
+
+              {showProvenance && (
+                <div className="px-4 pb-4 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-4 text-xs sm:text-[13px]">
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <RichMathText text={isFa ? CH01_EDITION_PROVENANCE.differencesFa : CH01_EDITION_PROVENANCE.differencesEn} />
+                  </p>
+
+                  {/* 12-item Subsection Map */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {CH01_EDITION_PROVENANCE.subsectionMap.map((s) => {
+                      const t = tierText(s.tier, isFa);
+                      return (
+                        <div
+                          key={s.sec}
+                          className="rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white/90 dark:bg-slate-900/80 p-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                            <span className="text-sky-700 dark:text-sky-300">{s.sec}</span>
+                            <span className={t.cls}>{t.label}</span>
+                          </div>
+                          <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                            <RichMathText text={isFa ? s.titleFa : s.titleEn} />
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <RichMathText text={isFa ? s.titleEn : s.titleFa} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p>{isFa ? CH01_EDITION_PROVENANCE.scopeFa : CH01_EDITION_PROVENANCE.scopeEn}</p>
+                  {/* 6 Academic References */}
+                  <div className="space-y-1.5">
+                    <div className="font-bold text-slate-900 dark:text-slate-100">
+                      {isFa ? 'منابع علمی معتبر برای اعتبارسنجی و تعمیق مطالب' : 'Validated Academic References'}
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                      {CH01_ACADEMIC_REFERENCES.map((ref, idx) => (
+                        <li key={idx} className="leading-relaxed">
+                          <span className="font-bold text-slate-900 dark:text-slate-100" dir="ltr">{ref.citation}</span>
+                          {' — '}
+                          {isFa ? ref.roleFa : ref.roleEn}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -709,14 +623,16 @@ export const ChopraCh01TextbookStudio: React.FC<Props> = ({ langMode }) => {
         {/* ================================================================ */}
         {activeTab === 'animations' && (
           <div className="space-y-4" data-testid="ch01-panel-animations">
-            <div className="rounded-2xl border border-sky-200/80 dark:border-sky-800/60 bg-sky-50/60 dark:bg-sky-950/30 px-4 py-3 text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
-              <strong className="text-sky-900 dark:text-sky-200">
-                {isFa ? 'تکمیل آزمایشگاه زنده El Centro: ' : 'Complementing the Live El Centro Studio: '}
-              </strong>
-              {isFa
-                ? 'آزمایشگاه شبیه‌سازی زنده El Centro 1940، ویجت هیسترزیس پوش‌آور، ۱۰ اپیزود و ۴ تابلوی گرافیکی در پنل آزمایشگاه زنده همین فصل (بلافاصله زیر درس‌نامه) به‌طور کامل حفظ شده‌اند. در اینجا هر ۷ انیمیشن علمی اختصاصی فصل اول همراه با اسلایدرهای زنده و شناسنامه ۱۲بندی آموزشی در اختیار شماست.'
-                : 'The flagship El Centro 1940 Newmark simulator, hysteresis pushover lab, 10 episodes, and 4 studio plates remain preserved right below this monograph. Explore all 7 Chapter 1 physics animations and their 12-item educational storyboards here.'}
-            </div>
+            <button type="button" className="lg-btn-clear w-full min-h-12 rounded-2xl px-3 cursor-pointer font-semibold"
+              onClick={()=>{
+                const lab=document.querySelector<HTMLDetailsElement>('#ch01-preserved-lab');
+                if(!lab) return;
+                lab.open=true;
+                lab.querySelector('summary')?.focus({preventScroll:true});
+                lab.scrollIntoView({block:'start',behavior:'instant'});
+              }}>
+              {isFa ? 'ورود به آزمایشگاه ال‌سنترو و پوش‌آور' : 'Open El Centro and pushover lab'}
+            </button>
             <ChopraCh01InteractiveAnimations langMode={langMode} />
           </div>
         )}

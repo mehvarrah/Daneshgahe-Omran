@@ -42,6 +42,7 @@ import {
   getBalancedTwoColSpan,
 } from './UniversityUiPrimitives';
 import { UniversityGlassButton } from './university-glass';
+import { useAcademicReader } from './reader/AcademicReaderContext';
 import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 import { MobileStudyDetails, MobileStudyNav, useStudySection } from './MobileStudyNav';
 import { LessonNavigation } from './LessonNavigation';
@@ -187,6 +188,26 @@ const ChopraCh03AudioPlayer = lazy(() =>
 const ChopraCh04AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh04AudioPlayer }))
 );
+const openingChapters = {
+  f7_ch01: { fa: 'معادلهٔ حرکت و مدل‌سازی سازه', en: 'Modelling and equations of motion', Player: ChopraCh01AudioPlayer, Studio: ChopraCh01TextbookStudio },
+  f7_ch02: { fa: 'ارتعاش آزاد و میرایی', en: 'Free vibration and damping', Player: ChopraCh02AudioPlayer, Studio: ChopraCh02MasteryStudio },
+  f7_ch03: { fa: 'پاسخ به تحریک هارمونیک و تناوبی', en: 'Harmonic and periodic excitation', Player: ChopraCh03AudioPlayer, Studio: ChopraCh03TextbookStudio },
+  f7_ch04: { fa: 'پاسخ به بار دلخواه، پله‌ای و پالسی', en: 'Arbitrary, step and pulse loads', Player: ChopraCh04AudioPlayer, Studio: ChopraCh04TextbookStudio },
+};
+
+function ChapterResources({ label, children }: { label?: string; children: React.ReactNode }) {
+  const { isReaderActive } = useAcademicReader();
+  if (!label || isReaderActive) return <>{children}</>;
+  return (
+    <details className="space-y-3">
+      <summary className="lg-btn-clear rounded-2xl cursor-pointer min-h-12 px-4 py-3 text-base font-semibold">
+        {label}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 const ChopraCh05AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh05AudioPlayer }))
 );
@@ -481,6 +502,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     }
   };
 
+  const opening = Object.hasOwn(openingChapters, lesson.subtopicId)
+    ? openingChapters[lesson.subtopicId as keyof typeof openingChapters] : undefined;
   const timeStepping = lesson.subtopicId === 'f7_ch05';
   const relatedLab = lesson.recommendedCalcId && onOpenCalculator && (
     <button type="button" onClick={() => onOpenCalculator(
@@ -511,6 +534,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     { id: 'lesson-exercises', label: isRtl ? 'تمرین' : 'Quiz' },
     { id: 'lesson-review', label: isRtl ? 'مرور' : 'Review' },
   ];
+  const shortcuts = (standardSections || (lesson.recommendedCalcId && onOpenCalculator)) && (
+    <nav aria-label={isRtl ? 'دسترسی سریع در این درس' : 'Lesson shortcuts'}
+      data-reader-chrome="hide" className={`items-stretch gap-1.5 pt-1 ${!timeStepping && lesson.recommendedCalcId && onOpenCalculator ? 'flex' : 'hidden lg:flex'}`}>
+      {standardSections && jumps.map(({ id, icon: Icon, label }) => (
+        <button key={id} type="button" aria-controls={id} onClick={() => jumpTo(id)}
+          className="flex-1 lg-btn-clear min-w-0 min-h-11 hidden lg:flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-semibold">
+          <Icon size={17} className="text-[#0065cf] dark:text-[#8dcaff]" aria-hidden="true" />
+          {label}
+        </button>
+      ))}
+      {!opening && relatedLab}
+    </nav>
+  );
   const nextSection = sections[sections.findIndex(section => section.id === lessonPane) + 1];
 
   const stopJump = React.useRef<(() => void) | null>(null);
@@ -664,14 +700,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {/* 1. عنوان درس + 2. پیش‌نیازها + 3. اهداف یادگیری (آرام و بدون جعبه‌های تودرتو) */}
       <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-6">
         <div className="space-y-2.5 max-w-3xl">
-          {timeStepping ? (
+          {opening || timeStepping ? (
             <div className="space-y-1">
               <div className="text-sm font-bold text-[#005abb] dark:text-sky-300">
-                {isRtl ? 'چوپرا · فصل ۵' : 'Chopra · Chapter 5'}
-                <span className="mx-2 opacity-60">/</span>
-                {isRtl ? 'صفحات ۱۶۵ تا ۱۹۶' : 'pp. 165–196'}
+                {isRtl ? 'چوپرا · فصل ' : 'Chopra · Chapter '}
+                {Number(ext?.chopraMeta?.chapterNumber ?? lesson.subtopicId.slice(-2)).toLocaleString(isRtl ? 'fa-IR' : 'en')}
+                {ext?.chopraMeta?.pages && <>
+                  <span className="mx-2 opacity-60">/</span>
+                  {isRtl ? 'صفحات ' : 'pp. '}
+                  <bdi dir="ltr">{isRtl ? ext.chopraMeta.pages.replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]) : ext.chopraMeta.pages}</bdi>
+                </>}
               </div>
-              <h1 className="uni-h1">{isRtl ? 'ارزیابی عددی پاسخ دینامیکی' : 'Numerical evaluation of dynamic response'}</h1>
+              <h1 className="uni-h1">{opening ? opening[uiLang] : (isRtl ? 'ارزیابی عددی پاسخ دینامیکی' : 'Numerical evaluation of dynamic response')}</h1>
             </div>
           ) : <>
           <div className="flex flex-wrap items-center gap-2 uni-kicker">
@@ -717,22 +757,36 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <ChopraCh05AudioPlayer isFa={isRtl} />
             </Suspense>
           )}
-          {(standardSections || (lesson.recommendedCalcId && onOpenCalculator)) && (
-            <nav aria-label={isRtl ? 'دسترسی سریع در این درس' : 'Lesson shortcuts'}
-              data-reader-chrome="hide" className={`items-stretch gap-1.5 pt-1 ${!timeStepping && lesson.recommendedCalcId && onOpenCalculator ? 'flex' : 'hidden lg:flex'}`}>
-              {standardSections && jumps.map(({ id, icon: Icon, label }) => (
-                <button key={id} type="button" aria-controls={id} onClick={() => jumpTo(id)}
-                  className="flex-1 lg-btn-clear min-w-0 min-h-11 hidden lg:flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 rounded-2xl cursor-pointer text-xs font-semibold">
-                  <Icon size={17} className="text-[#0065cf] dark:text-[#8dcaff]" aria-hidden="true" />
-                  {label}
-                </button>
-              ))}
-              {relatedLab}
-            </nav>
-          )}
+          {!opening && shortcuts}
         </div>
       </section>
 
+      {opening && (
+        <>
+          <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
+            <opening.Player isFa={isRtl} />
+          </Suspense>
+          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
+            <opening.Studio langMode={langMode} />
+          </Suspense>
+          {lesson.subtopicId === 'f7_ch01' && (
+            <details id="ch01-preserved-lab" className="scroll-mt-24 space-y-3">
+              <summary data-testid="ch01-jump-to-lab" className="lg-btn-clear rounded-2xl min-h-12 p-4 cursor-pointer font-bold">
+                {isRtl ? 'آزمایشگاه ال‌سنترو و تحلیل پوش‌آور' : 'El Centro and pushover lab'}
+              </summary>
+              <ViewportSection>
+                <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+                  <ChopraCh01MasteryStudio langMode={langMode} hideAudioPlayer />
+                </Suspense>
+              </ViewportSection>
+            </details>
+          )}
+          {relatedLab && <div className="flex" data-reader-chrome="hide">{relatedLab}</div>}
+        </>
+      )}
+
+      <ChapterResources key={opening ? lesson.subtopicId : undefined} label={opening ? (isRtl ? 'منابع تکمیلی، فلش‌کارت و آزمون' : 'Further study, flashcards and exam') : undefined}>
+      {opening && standardSections && <div className="hidden lg:block">{shortcuts}</div>}
       {standardSections && (
         <MobileStudyNav label={isRtl ? 'بخش‌های درس' : 'Lesson sections'}
           items={sections} active={lessonPane} select={selectPane} />
@@ -780,59 +834,6 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       </section>
 
         </MobileStudyDetails>
-
-      {/* Dedicated Liquid Glass Audio Podcast + New Independent University Monograph + Preserved Flagship El Centro Lab for Chopra Chapter 1 */}
-      {lesson.subtopicId === 'f7_ch01' && (
-        <>
-          <Suspense fallback={<div className="h-44 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh01AudioPlayer isFa={langMode !== 'en'} />
-          </Suspense>
-          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh01TextbookStudio langMode={langMode} />
-          </Suspense>
-          <div id="ch01-preserved-lab" className="scroll-mt-24">
-            <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-              <ChopraCh01MasteryStudio langMode={langMode} hideAudioPlayer />
-            </Suspense>
-          </div>
-        </>
-      )}
-
-      {/* Dedicated Liquid Glass Audio Podcast Player & Independent University Textbook Studio for Chopra Chapter 2 */}
-      {lesson.subtopicId === 'f7_ch02' && (
-        <>
-          <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh02AudioPlayer isFa={langMode !== 'en'} />
-          </Suspense>
-          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh02MasteryStudio langMode={langMode} />
-          </Suspense>
-        </>
-      )}
-
-      {/* Dedicated Liquid Glass Audio Podcast Player & Independent University Textbook Studio for Chopra Chapter 3 */}
-      {lesson.subtopicId === 'f7_ch03' && (
-        <>
-          <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh03AudioPlayer isFa={langMode !== 'en'} />
-          </Suspense>
-          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh03TextbookStudio langMode={langMode} />
-          </Suspense>
-        </>
-      )}
-
-      {/* Dedicated Liquid Glass Audio Podcast Player & Independent Textbook Studio for Chopra Chapter 4 */}
-      {lesson.subtopicId === 'f7_ch04' && (
-        <>
-          <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh04AudioPlayer isFa={langMode !== 'en'} />
-          </Suspense>
-          <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
-            <ChopraCh04TextbookStudio langMode={langMode} />
-          </Suspense>
-        </>
-      )}
 
       {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 6 */}
       {lesson.subtopicId === 'f7_ch06' && (
@@ -1172,7 +1173,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {timeStepping && relatedLab && <div data-reader-chrome="hide" className="flex lg:hidden">{relatedLab}</div>}
       {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 5..23 & appendices) */}
-      {lesson.subtopicId !== 'f7_ch01' && lesson.subtopicId !== 'f7_ch02' && lesson.subtopicId !== 'f7_ch03' && lesson.subtopicId !== 'f7_ch04' && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
+      {!opening && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
         <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
           <LessonSupplement label={timeStepping ? (isRtl ? 'شبیه‌ساز سه‌بعدی و نمودارها' : '3D simulation and charts') : undefined}>
             <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
@@ -2841,6 +2842,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </button>
       )}
 
+      </ChapterResources>
       <nav aria-label={isRtl ? 'ناوبری پایان درس' : 'End of lesson navigation'}
         className="lg-card rounded-[24px] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b uni-divider">

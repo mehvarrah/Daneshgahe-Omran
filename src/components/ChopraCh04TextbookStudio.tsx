@@ -1,21 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  BookMarked,
-  BookOpen,
   Calculator,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Compass,
   Eye,
   EyeOff,
-  Film,
-  GraduationCap,
   Layers,
-  ShieldAlert,
-  Table2,
 } from 'lucide-react';
+import { ChapterPages, ChapterTabs, useChapterTab } from './chopra/ChapterReading';
 import type { LangMode } from './ChapterSandbox';
 import {
   CH04_ACADEMIC_REFERENCES,
@@ -49,13 +43,6 @@ import { RichMathText, TextbookMath } from './TextbookMath';
 interface Props {
   langMode: LangMode;
 }
-
-type StudioTab =
-  | 'textbook'
-  | 'animations'
-  | 'diagrams_tables'
-  | 'examples_clinic'
-  | 'synthesis';
 
 interface PartMeta {
   part: number;
@@ -337,7 +324,7 @@ const WorkedExampleCard: React.FC<{ ex: Ch04WorkedExample; isFa: boolean }> = ({
 
 export const ChopraCh04TextbookStudio: React.FC<Props> = ({ langMode }) => {
   const isFa = langMode !== 'en';
-  const [activeTab, setActiveTab] = useState<StudioTab>('textbook');
+  const { activeTab, select } = useChapterTab();
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
 
   const cardsByPart = useMemo(() => {
@@ -373,156 +360,15 @@ export const ChopraCh04TextbookStudio: React.FC<Props> = ({ langMode }) => {
   const toggleReveal = (id: string) =>
     setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }));
 
-  const jumpToPart = (part: number) => {
-    setActiveTab('textbook');
-    window.setTimeout(() => {
-      document.getElementById(`ch04-part-${part}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 40);
-  };
-
-  const tabs: { id: StudioTab; icon: React.ReactNode; fa: string; en: string }[] = [
-    { id: 'textbook', icon: <BookOpen className="w-4 h-4" />, fa: 'درس‌نامه جامع (۱۳ بخش)', en: 'Full Monograph (13 Parts)' },
-    { id: 'animations', icon: <Film className="w-4 h-4" />, fa: 'آزمایشگاه انیمیشن (۵ شبیه‌ساز)', en: 'Interactive Labs (5 Sims)' },
-    { id: 'diagrams_tables', icon: <Table2 className="w-4 h-4" />, fa: 'نگاره‌ها و جداول (۱۱ شکل + ۵ جدول)', en: 'Diagrams & Tables (11 + 5)' },
-    { id: 'examples_clinic', icon: <ShieldAlert className="w-4 h-4" />, fa: 'مثال‌ها، تمرین‌ها و دام‌های امتحانی', en: 'Examples, Exercises & Traps' },
-    { id: 'synthesis', icon: <Compass className="w-4 h-4" />, fa: 'جمع‌بندی، فرمول‌نامه و پل فصل ۵', en: 'Synthesis, Formulas & Ch. 5' },
-  ];
-
   return (
-    <section
-      data-testid="chopra-ch04-textbook-studio"
-      className="rounded-3xl border border-slate-200/90 dark:border-slate-700/80 bg-white/95 dark:bg-[#0F1E2C]/95 shadow-sm overflow-hidden"
-    >
-      {/* Authoritative Monograph Header */}
-      <header className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-200/80 dark:border-slate-700/75 bg-gradient-to-b from-sky-50/75 via-white to-white dark:from-sky-950/35 dark:via-[#0F1E2C] dark:to-[#0F1E2C] space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="inline-flex items-center gap-2 font-bold text-sky-800 dark:text-sky-300">
-            <GraduationCap className="w-4 h-4 shrink-0" />
-            <span>
-              {isFa
-                ? 'درس‌نامه مستقل و جامع دانشگاهی — فصل چهارم دینامیک سازه‌ها'
-                : 'Independent University Monograph — Chapter 4 Structural Dynamics'}
-            </span>
-          </div>
-          <span dir="ltr" className="font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-            Chopra 6th Ed. · §§4.1–4.12
-          </span>
-        </div>
+    <section dir={isFa ? 'rtl' : 'ltr'} data-testid="chopra-ch04-textbook-studio" className="chopra-studio space-y-3">
+      <ChapterTabs chapter={4} fa={isFa} active={activeTab} select={select} />
 
-        <div className="space-y-1">
-          <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
-            {isFa ? CH04_EDITION_PROVENANCE.primaryBookFa : CH04_EDITION_PROVENANCE.primaryBookEn}
-          </h2>
-          <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-4xl">
-            <RichMathText
-              text={isFa ? CH04_EDITION_PROVENANCE.differencesFa : CH04_EDITION_PROVENANCE.differencesEn}
-            />
-          </p>
-        </div>
-
-        {/* Navigation Tabs */}
-        <nav aria-label={isFa ? 'بخش‌های درس‌نامه فصل ۴' : 'Chapter 4 Studio Tabs'} className="flex flex-wrap gap-1.5 pt-1">
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                data-testid={`ch04-tab-${tab.id}`}
-                aria-pressed={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold border transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] dark:bg-sky-600 text-white border-[#173B59] dark:border-sky-600 shadow-xs'
-                    : 'bg-white dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`}
-              >
-                {tab.icon}
-                <span>{isFa ? tab.fa : tab.en}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </header>
-
-      <div className="p-4 sm:p-6 space-y-6">
+      <div className="space-y-5">
         {/* TAB 1: FULL MONOGRAPH (13 PARTS) */}
         {activeTab === 'textbook' && (
-          <div className="space-y-8">
-            {/* Unified SI Nomenclature Table */}
-            <div className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-slate-50/70 dark:bg-slate-900/60 overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-200/75 dark:border-slate-700/65 flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                  <span>{isFa ? 'جدول نمادگذاری و واحدهای استاندارد SI فصل چهارم' : 'Unified SI Nomenclature Table (Chapter 4)'}</span>
-                </h3>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {isFa ? 'هماهنگ با ویرایش ششم چوپرا' : 'Aligned with Chopra 6th Ed.'}
-                </span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs sm:text-[13px] border-collapse">
-                  <thead>
-                    <tr className="bg-white/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
-                      <th className="px-3.5 py-2 text-start font-bold text-slate-800 dark:text-slate-100">{isFa ? 'نماد' : 'Symbol'}</th>
-                      <th className="px-3.5 py-2 text-start font-bold text-slate-800 dark:text-slate-100">{isFa ? 'تعریف و مفهوم فیزیکی' : 'Physical Meaning'}</th>
-                      <th className="px-3.5 py-2 text-start font-bold text-slate-800 dark:text-slate-100">{isFa ? 'واحد SI' : 'SI Unit'}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
-                    {CH04_NOMENCLATURE.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-white/60 dark:hover:bg-slate-800/40 transition-colors">
-                        <td className="px-3.5 py-2 whitespace-nowrap font-semibold text-sky-800 dark:text-sky-300" dir="ltr">
-                          <TextbookMath expr={row.symbolTex} size="sm" />
-                        </td>
-                        <td className="px-3.5 py-2 text-slate-700 dark:text-slate-300 space-y-0.5">
-                          <div className="font-semibold text-slate-900 dark:text-slate-100">
-                            <RichMathText text={isFa ? row.nameFa : row.nameEn} />
-                          </div>
-                          <div className="text-[11.5px] text-slate-600 dark:text-slate-400">
-                            <RichMathText text={isFa ? row.noteFa : row.noteEn} />
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-2 whitespace-nowrap font-mono text-slate-600 dark:text-slate-400" dir="ltr">
-                          {row.siUnit}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Quick-Jump TOC */}
-            <div className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-slate-50/75 dark:bg-slate-900/55 p-4 space-y-2.5">
-              <div className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                <BookMarked className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                <span>{isFa ? 'فهرست سریع ۱۳ بخش درس‌نامه فصل ۴:' : 'Quick-Jump Monograph Outline (13 Parts):'}</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {CHAPTER_PARTS.map((p) => (
-                  <button
-                    key={p.part}
-                    type="button"
-                    onClick={() => jumpToPart(p.part)}
-                    className="text-start px-3 py-2 rounded-xl border border-slate-200/85 dark:border-slate-700/75 bg-white dark:bg-slate-900/80 hover:border-sky-400 dark:hover:border-sky-500 text-xs transition-colors cursor-pointer"
-                  >
-                    <span dir="ltr" className="inline-block font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300 me-1.5">
-                      {p.sec}
-                    </span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      <RichMathText text={isFa ? p.titleFa : p.titleEn} />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Concept Map SVG */}
-            <ChopraCh04ConceptMapSvg isFa={isFa} />
-
-            {/* All 13 Parts Sequentially */}
-            <div className="space-y-8">
+          <div className="space-y-4">
+            <ChapterPages chapter={4} fa={isFa} parts={CHAPTER_PARTS}>
               {CHAPTER_PARTS.map((partMeta) => {
                 const cards = cardsByPart.get(partMeta.part) ?? [];
                 const ders = derivationsByPart.get(partMeta.part) ?? [];
@@ -532,9 +378,9 @@ export const ChopraCh04TextbookStudio: React.FC<Props> = ({ langMode }) => {
                   <section
                     key={partMeta.part}
                     id={`ch04-part-${partMeta.part}`}
-                    className="scroll-mt-24 rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-slate-50/40 dark:bg-slate-900/40 p-4 sm:p-5 space-y-4"
+                    className="scroll-mt-24 space-y-4"
                   >
-                    <div className="border-b border-slate-200/80 dark:border-slate-700/70 pb-3 flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="chopra-print-heading border-b border-slate-200/80 dark:border-slate-700/70 pb-3 flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="text-base sm:text-lg font-extrabold text-[#173B59] dark:text-white leading-snug">
                         <RichMathText text={isFa ? partMeta.titleFa : partMeta.titleEn} />
                       </h3>
@@ -674,7 +520,56 @@ export const ChopraCh04TextbookStudio: React.FC<Props> = ({ langMode }) => {
                   </section>
                 );
               })}
-            </div>
+            </ChapterPages>
+            <details className="lg-card rounded-2xl p-4 space-y-4">
+              <summary className="cursor-pointer font-bold">{isFa ? 'نقشهٔ مفاهیم، نمادها و منابع' : 'Concept map, notation and sources'}</summary>
+              <p>{isFa ? CH04_EDITION_PROVENANCE.primaryBookFa : CH04_EDITION_PROVENANCE.primaryBookEn}</p>
+              <p><RichMathText text={isFa ? CH04_EDITION_PROVENANCE.differencesFa : CH04_EDITION_PROVENANCE.differencesEn} /></p>
+              <ChopraCh04ConceptMapSvg isFa={isFa} />
+              {/* Unified SI Nomenclature Table */}
+              <div className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-slate-50/70 dark:bg-slate-900/60 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-200/75 dark:border-slate-700/65 flex items-center justify-between gap-2 flex-wrap">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <span>{isFa ? 'جدول نمادگذاری و واحدهای استاندارد SI فصل چهارم' : 'Unified SI Nomenclature Table (Chapter 4)'}</span>
+                  </h3>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {isFa ? 'هماهنگ با ویرایش ششم چوپرا' : 'Aligned with Chopra 6th Ed.'}
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs sm:text-[13px] border-collapse">
+                    <thead>
+                      <tr className="bg-white/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                        <th className="px-3.5 py-2 text-start font-bold text-slate-800 dark:text-slate-100">{isFa ? 'نماد' : 'Symbol'}</th>
+                        <th className="px-3.5 py-2 text-start font-bold text-slate-800 dark:text-slate-100">{isFa ? 'تعریف و مفهوم فیزیکی' : 'Physical Meaning'}</th>
+                        <th className="px-3.5 py-2 text-start font-bold text-slate-800 dark:text-slate-100">{isFa ? 'واحد SI' : 'SI Unit'}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                      {CH04_NOMENCLATURE.map((row, idx) => (
+                        <tr key={idx} className="hover:bg-white/60 dark:hover:bg-slate-800/40 transition-colors">
+                          <td className="px-3.5 py-2 whitespace-nowrap font-semibold text-sky-800 dark:text-sky-300" dir="ltr">
+                            <TextbookMath expr={row.symbolTex} size="sm" />
+                          </td>
+                          <td className="px-3.5 py-2 text-slate-700 dark:text-slate-300 space-y-0.5">
+                            <div className="font-semibold text-slate-900 dark:text-slate-100">
+                              <RichMathText text={isFa ? row.nameFa : row.nameEn} />
+                            </div>
+                            <div className="text-[11.5px] text-slate-600 dark:text-slate-400">
+                              <RichMathText text={isFa ? row.noteFa : row.noteEn} />
+                            </div>
+                          </td>
+                          <td className="px-3.5 py-2 whitespace-nowrap font-mono text-slate-600 dark:text-slate-400" dir="ltr">
+                            {row.siUnit}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </div>
         )}
 
@@ -709,7 +604,7 @@ export const ChopraCh04TextbookStudio: React.FC<Props> = ({ langMode }) => {
         )}
 
         {/* TAB 4: WORKED EXAMPLES, TIERED EXERCISES & MISCONCEPTIONS CLINIC */}
-        {activeTab === 'examples_clinic' && (
+        {activeTab === 'seismic_clinic' && (
           <div className="space-y-8">
             <div className="space-y-4">
               <h3 className="text-base sm:text-lg font-extrabold text-[#173B59] dark:text-white">

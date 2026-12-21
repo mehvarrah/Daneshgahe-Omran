@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { ResponsePlot } from './ResponsePlot';
 import { RotateCcw } from 'lucide-react';
 import type { NumericalMethodId } from '../../lib/chopra/chopra_dynamics_engine';
 import { cycles, exactDisplacementMm, sampleResponse } from '../../lib/chopra/chopra_ch05_response';
@@ -13,112 +14,11 @@ const reference = Array.from({ length: 181 }, (_, i) => {
   const time = (i * cycles) / 180;
   return { time, mm: exactDisplacementMm(time) };
 });
-const x = (time: number) => 32 + (276 * time) / cycles;
-
-function ResponsePlot({ points, periodError, fa }: ReturnType<typeof sampleResponse> & { fa: boolean }) {
-  const gradient = useId();
-  const stable = periodError !== null;
-  const scale = stable ? 10 : Math.ceil(Math.max(...points.map((p) => Math.abs(p.mm))) / 100) * 100;
-  const y = (mm: number) => 76 - (51 * mm) / scale;
-  const path = (samples: typeof points) => samples.map((p) => `${x(p.time)},${y(p.mm)}`).join(' ');
-  return (
-    <figure className="bg-[#092746] rounded-[20px] text-sky-50 px-2.5 py-3 bg-[radial-gradient(ellipse_at_55%_0%,#104779,transparent_80%)]">
-      <figcaption className="flex items-center justify-between flex-wrap gap-1 px-2 text-sm">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-5 border-t-2 border-dashed border-sky-100" />
-          {fa ? 'حل دقیق' : 'Exact'}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-5 border-t-[3px] border-cyan-300" />
-          {fa ? 'حل عددی' : 'Numerical'}
-        </span>
-        <span dir="ltr">u (mm)</span>
-      </figcaption>
-      <svg
-        direction="ltr"
-        viewBox="0 0 320 158"
-        className="block w-full max-h-72 mx-auto"
-        role="img"
-        aria-label={
-          fa
-            ? 'مقایسهٔ جابه‌جایی دقیق و عددی در سه ثانیه'
-            : 'Exact and numerical displacement over three seconds'
-        }
-      >
-        <defs>
-          <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="#39daff" stopOpacity=".24" />
-            <stop offset="1" stopColor="#39daff" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[0, 1, 2, 3].map((t) => (
-          <g key={t}>
-            <path d={`M${x(t)} 12v120`} stroke="#89caff" strokeOpacity=".24" strokeDasharray="3 4" />
-            <text x={x(t)} y={151} textAnchor="middle" fill="#cdeaff" fontSize="14">
-              {t}s
-            </text>
-          </g>
-        ))}
-        {[scale, 0, -scale].map((value) => (
-          <g key={value}>
-            <path d={`M32 ${y(value)}h276`} stroke="#89caff" strokeOpacity={value === 0 ? 0.55 : 0.2} />
-            <text x="28" y={y(value) + 4} textAnchor="end" fill="#cdeaff" fontSize={stable ? 15 : 11}>
-              {value}
-            </text>
-          </g>
-        ))}
-        <polygon points={`32,132 ${path(points)} 308,132`} fill={`url(#${gradient})`} />
-        <polyline
-          points={path(reference)}
-          fill="none"
-          stroke="#e1f3ff"
-          strokeWidth="1.8"
-          strokeDasharray="5 4"
-        />
-        <polyline
-          points={path(points)}
-          fill="none"
-          stroke="#4ae6ff"
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
-        {points.length <= 61 &&
-          points.map((p) => (
-            <circle
-              key={p.time}
-              cx={x(p.time)}
-              cy={y(p.mm)}
-              r={points.length <= 31 ? 2.9 : 2.1}
-              fill="#092746"
-              stroke="#58ecff"
-              strokeWidth="1.6"
-            />
-          ))}
-      </svg>
-      <div className="border-t border-sky-100/20 flex flex-wrap items-center justify-between gap-1 px-2 pt-2 text-sm">
-        <span>
-          {stable
-            ? fa
-              ? 'خطای دورهٔ تناوب'
-              : 'Period error'
-            : fa
-              ? 'ناپایدار · مقیاس محور تغییر کرد'
-              : 'Unstable · axis rescaled'}
-        </span>
-        <output dir="ltr" className="text-[17px] font-bold text-cyan-200 tabular-nums">
-          {stable
-            ? `${periodError > 0 ? '+' : ''}${periodError.toFixed(2)}%`
-            : `u(3s) = ${points[points.length - 1].mm.toFixed(0)} mm`}
-        </output>
-      </div>
-    </figure>
-  );
-}
-
 export function TimeStepLab({ fa }: { fa: boolean }) {
   const [method, setMethod] = useState<NumericalMethodId>('newmark_avg');
   const [count, setCount] = useState(8);
   const result = sampleResponse(method, count);
+  const { points, periodError } = result;
   const central = method === 'central_diff';
   const number = new Intl.NumberFormat(fa ? 'fa-IR' : 'en');
   const slider = useId();
@@ -138,7 +38,25 @@ export function TimeStepLab({ fa }: { fa: boolean }) {
         </p>
       </div>
       <div className="grid gap-3 xl:grid-cols-[1.25fr_1fr] items-center">
-        <ResponsePlot {...result} fa={fa} />
+        <ResponsePlot
+          fa={fa}
+          points={points}
+          reference={reference}
+          metric={
+            periodError === null
+              ? fa
+                ? 'ناپایدار · مقیاس محور تغییر کرد'
+                : 'Unstable · axis rescaled'
+              : fa
+                ? 'خطای دورهٔ تناوب'
+                : 'Period error'
+          }
+          value={
+            periodError === null
+              ? `u(3s) = ${points[points.length - 1].mm.toFixed(0)} mm`
+              : `${periodError > 0 ? '+' : ''}${periodError.toFixed(2)}%`
+          }
+        />
         <div className="space-y-3">
           <div
             className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#005bb0]/7 dark:bg-white/10"

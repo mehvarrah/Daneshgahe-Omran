@@ -1,0 +1,20 @@
+.chopra-studio {
+  min-width: 0;
+  scroll-margin-top: 4.75rem;
+  color: #143754;
+}
+.dark .chopra-studio { color: #edf7ff; }
+
+@media screen {
+  html:not([data-reader-mode="true"]) .chopra-page .chopra-print-heading { display: none; }
+}
+@media screen and (width < 64rem) {
+  html:not([data-reader-mode="true"]) .faculty-study .chopra-studio :is(article, section, .space-y-4, .space-y-3) {
+    min-width: 0;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .chopra-studio :is(p, li, article > .text-xs, .text-\[13px\]) {
+    font-size: 1rem;
+    line-height: 1.95;
+  }
+  .chopra-studio .chopra-page :is(.p-5, .p-4) { padding: .875rem; }
+}

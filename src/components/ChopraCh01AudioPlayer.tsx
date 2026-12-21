@@ -35,6 +35,7 @@ import {
   type ChopraAudioEpisode,
 } from '../lib/chopra/chopra_ch01_audio';
 import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../platform/liquid_glass_policy';
+import './chopra/study-player.css';
 import { RichMathText } from './TextbookMath';
 import { UniversityGlassButton, UniversityGlassSlider, notifyGlassToast } from './university-glass';
 
@@ -46,6 +47,7 @@ export interface ChopraCh01AudioPlayerProps {
 export interface ChopraChapterAudioPlayerProps {
   episode: ChopraAudioEpisode;
   compact?: boolean;
+  studyLayout?: boolean;
   isDark?: boolean;
   isFa: boolean;
 }
@@ -68,6 +70,7 @@ function useDocumentDarkMode(explicit?: boolean): boolean {
 export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> = memo(({
   episode,
   compact = false,
+  studyLayout = false,
   isDark: explicitDark,
   isFa,
 }) => {
@@ -86,7 +89,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [volume, setVolume] = useState<number>(0.9);
   const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [chaptersOpen, setChaptersOpen] = useState<boolean>(true);
+  const [chaptersOpen, setChaptersOpen] = useState(!studyLayout);
   const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [hoverPercent, setHoverPercent] = useState<number>(0);
   const [expanded, setExpanded] = useState(!compact);
@@ -95,7 +98,13 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   const previousEpisode = useRef(episode.id);
   const activeAudioSrc = sources[sourceIndex] ?? episode.audioUrl;
 
-  // An early media error can fire before effects run. Keep that fallback on first mount.
+  // A fast CDN failure can occur while Suspense is still preparing the player.
+  // Start loading once the audio element and its error handler have both mounted.
+  useEffect(() => {
+    const el = audioRef.current;
+    if (el && el.getAttribute('src') !== activeAudioSrc) el.src = activeAudioSrc;
+  }, [activeAudioSrc]);
+
   useEffect(() => {
     if (previousEpisode.current === episode.id) return;
     previousEpisode.current = episode.id;
@@ -148,14 +157,10 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     el.playbackRate = playbackRate;
   }, [playbackRate]);
 
-  // Clean pause on unmount
+  // React may have detached the ref by the time the effect is cleaned up.
   useEffect(() => {
-    return () => {
-      const el = audioRef.current;
-      if (el) {
-        el.pause();
-      }
-    };
+    const el = audioRef.current;
+    return () => el?.pause();
   }, []);
 
   // Direct DOM equalizer bar animation while playing (zero React 60Hz re-renders)
@@ -372,18 +377,39 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     }
   }, []);
 
+  const episodeDescription = (
+    <div>
+      <h3 className="text-base sm:text-lg font-black tracking-tight text-[#0F273B] dark:text-white leading-snug">
+        <RichMathText text={isFa ? episode.titleFa : episode.titleEn} />
+      </h3>
+      <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        {isFa ? (
+          <>
+            <RichMathText text={episode.subtitleFaPrefix} />{' '}
+            <span dir="ltr" className="inline-block align-baseline font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
+              <RichMathText text={episode.subtitleFaCode} />
+            </span>{' '}
+            <RichMathText text={episode.subtitleFaSuffix} />
+          </>
+        ) : (
+          <RichMathText text={episode.subtitleEn} />
+        )}
+      </p>
+    </div>
+  );
+
   const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
     <div
       data-testid={episode.testId}
+      data-study-player={studyLayout || undefined}
       data-playing={isPlaying ? 'true' : 'false'}
       className="lg-card relative rounded-3xl overflow-hidden border border-white/65 dark:border-white/15"
     >
       {/* Hidden native HTML5 audio element */}
       <audio
         ref={audioRef}
-        src={activeAudioSrc}
         preload="metadata"
         onLoadedMetadata={handleLoadedMetadata}
         onDurationChange={handleLoadedMetadata}
@@ -451,9 +477,9 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         }}
       />
 
-      <div className="relative p-5 sm:p-6 space-y-5">
+      <div className={studyLayout ? "relative p-3 sm:p-5 space-y-3" : "relative p-5 sm:p-6 space-y-5"}>
         {/* Top Row: Liquid Glass Episode Artwork + Title + Quick Meta */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+        <div className={studyLayout ? "flex items-center gap-3 sm:gap-5" : "flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5"}>
           {/* Bespoke Apple Podcasts / Music Liquid Glass Artwork Tile */}
           <div className="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shadow-lg ring-1 ring-white/45 dark:ring-white/20 bg-gradient-to-br from-[#0F273B] via-[#12457A] to-[#007AFF]">
             {/* Frosted specular top sheen */}
@@ -525,11 +551,11 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[#007AFF]/25 dark:border-[#64B5FF]/30 bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 px-3 py-1 text-[11px] font-bold text-[#0066D6] dark:text-[#7CC4FF]">
                 <Headphones className="w-3.5 h-3.5 shrink-0" />
-                <span>{isFa ? episode.kickerFa : episode.kickerEn}</span>
+                <span>{studyLayout ? (isFa ? 'پادکست فصل' : 'Podcast') : (isFa ? episode.kickerFa : episode.kickerEn)}</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span
+                <span hidden={studyLayout}
                   dir="ltr"
                   className="lg-surface rounded-full px-2.5 py-1 text-[11px] font-mono-tabular font-semibold text-[#173B59] dark:text-slate-200"
                 >
@@ -544,29 +570,12 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                   className="lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150"
                 >
                   <Download className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
-                  <span>{isFa ? 'دانلود M4A' : 'Download M4A'}</span>
+                  <span className={studyLayout ? 'hidden sm:inline' : ''}>{isFa ? 'دانلود M4A' : 'Download M4A'}</span>
                 </a>
               </div>
             </div>
 
-            <div>
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-[#0F273B] dark:text-white leading-snug">
-                <RichMathText text={isFa ? episode.titleFa : episode.titleEn} />
-              </h3>
-              <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {isFa ? (
-                  <>
-                    <RichMathText text={episode.subtitleFaPrefix} />{' '}
-                    <span dir="ltr" className="inline-block align-baseline font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
-                      <RichMathText text={episode.subtitleFaCode} />
-                    </span>{' '}
-                    <RichMathText text={episode.subtitleFaSuffix} />
-                  </>
-                ) : (
-                  <RichMathText text={episode.subtitleEn} />
-                )}
-              </p>
-            </div>
+            {!studyLayout && episodeDescription}
 
             {/* Active Chapter Pill */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -708,7 +717,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         </div>
 
         {/* Transport & Precision Controls Deck */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="audio-controls flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           {/* Primary Media Transport (universal LTR order: -15s | Play/Pause | +15s) */}
           <div
             dir="ltr"
@@ -721,7 +730,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
               data-testid="audio-rewind-btn"
               onClick={() => handleSkip(-15)}
               aria-label={isFa ? '۱۵ ثانیه به عقب' : 'Rewind 15 seconds'}
-              className="lg-surface inline-flex items-center justify-center gap-1 h-10 px-3 rounded-full text-xs font-mono-tabular font-bold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
+              className="podcast-skip lg-surface inline-flex items-center justify-center gap-1 h-10 px-3 rounded-full text-xs font-mono-tabular font-bold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 text-[#007AFF] dark:text-[#64B5FF]" />
               <span>15</span>
@@ -734,7 +743,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
               data-testid="audio-play-toggle"
               onClick={() => void togglePlay()}
               aria-pressed={isPlaying}
-              className="!bg-[#007AFF] hover:!bg-[#0066D6] !text-white !border-[#007AFF]/70 dark:!bg-[#0A84FF] dark:hover:!bg-[#3291FF] dark:!border-[#64B5FF]/50 shadow-md shadow-[#007AFF]/25"
+              className="podcast-play !bg-[#007AFF] hover:!bg-[#0066D6] !text-white !border-[#007AFF]/70 dark:!bg-[#0A84FF] dark:hover:!bg-[#3291FF] dark:!border-[#64B5FF]/50 shadow-md shadow-[#007AFF]/25"
               aria-label={
                 isPlaying
                   ? isFa
@@ -767,7 +776,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
               data-testid="audio-forward-btn"
               onClick={() => handleSkip(15)}
               aria-label={isFa ? '۱۵ ثانیه به جلو' : 'Forward 15 seconds'}
-              className="lg-surface inline-flex items-center justify-center gap-1 h-10 px-3 rounded-full text-xs font-mono-tabular font-bold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
+              className="podcast-skip lg-surface inline-flex items-center justify-center gap-1 h-10 px-3 rounded-full text-xs font-mono-tabular font-bold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
             >
               <span>15</span>
               <RotateCw className="w-4 h-4 text-[#007AFF] dark:text-[#64B5FF]" />
@@ -775,7 +784,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
           </div>
 
           {/* Speed Selector + Volume Slider + Chapter Drawer Toggle */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2.5">
+          <div className="podcast-options flex flex-wrap items-center justify-center lg:justify-end gap-2.5">
             {/* Playback Speed Liquid Glass Selector */}
             <div
               dir="ltr"
@@ -792,7 +801,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                     ? `تغییر سرعت پخش (فعلی ${playbackRate} برابر)`
                     : `Cycle playback speed (current ${playbackRate}x)`
                 }
-                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-mono-tabular font-bold text-[#0066D6] dark:text-[#7CC4FF] hover:bg-[#007AFF]/10 transition-colors duration-150 cursor-pointer"
+                className="podcast-speed inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-mono-tabular font-bold text-[#0066D6] dark:text-[#7CC4FF] hover:bg-[#007AFF]/10 transition-colors duration-150 cursor-pointer"
               >
                 <Gauge className="w-3.5 h-3.5" />
                 <span>{playbackRate}×</span>
@@ -839,12 +848,12 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                       ? 'قطع صدای پادکست'
                       : 'Mute podcast'
                 }
-                className="text-[#0F273B] dark:text-slate-100 hover:text-[#007AFF] dark:hover:text-[#64B5FF] transition-colors duration-150 cursor-pointer"
+                className="podcast-mute text-[#0F273B] dark:text-slate-100 hover:text-[#007AFF] dark:hover:text-[#64B5FF] transition-colors duration-150 cursor-pointer"
               >
                 <VolumeIcon className="w-4 h-4" />
               </button>
               <div
-                className={`w-20 sm:w-24 flex items-center transition-opacity duration-150 ${
+                className={`podcast-volume w-20 sm:w-24 flex items-center transition-opacity duration-150 ${
                   isMuted ? 'opacity-40' : 'opacity-100'
                 }`}
               >
@@ -866,12 +875,13 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
             <button
               type="button"
               data-testid="audio-chapters-toggle"
+              aria-label={studyLayout ? (isFa ? 'توضیحات و سرفصل‌های پادکست' : 'Podcast details and chapters') : undefined}
               aria-expanded={chaptersOpen}
               onClick={() => setChaptersOpen((prev) => !prev)}
-              className="lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
+              className="podcast-index lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
             >
               <ListMusic className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
-              <span>
+              <span className={studyLayout ? "hidden sm:inline" : ""}>
                 {isFa
                   ? `سرفصل‌ها (${episode.chapters.length})`
                   : `Chapters (${episode.chapters.length})`}
@@ -888,6 +898,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         {/* Interactive Chapter Liquid Glass Index */}
         {chaptersOpen && (
           <div className="pt-4 border-t border-slate-200/75 dark:border-white/10 space-y-2.5">
+            {studyLayout && episodeDescription}
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#173B59] dark:text-slate-200">
                 {isFa
@@ -967,19 +978,19 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
 ChopraChapterAudioPlayer.displayName = 'ChopraChapterAudioPlayer';
 
 export const ChopraCh01AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
-  <ChopraChapterAudioPlayer episode={CHOPRA_CH01_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+  <ChopraChapterAudioPlayer studyLayout episode={CHOPRA_CH01_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );
 
 export const ChopraCh02AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
-  <ChopraChapterAudioPlayer episode={CHOPRA_CH02_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+  <ChopraChapterAudioPlayer studyLayout episode={CHOPRA_CH02_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );
 
 export const ChopraCh03AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
-  <ChopraChapterAudioPlayer episode={CHOPRA_CH03_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+  <ChopraChapterAudioPlayer studyLayout episode={CHOPRA_CH03_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );
 
 export const ChopraCh04AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (
-  <ChopraChapterAudioPlayer episode={CHOPRA_CH04_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
+  <ChopraChapterAudioPlayer studyLayout episode={CHOPRA_CH04_AUDIO_EPISODE} isDark={isDark} isFa={isFa} />
 );
 
 export const ChopraCh05AudioPlayer: React.FC<ChopraCh01AudioPlayerProps> = ({ isDark, isFa }) => (

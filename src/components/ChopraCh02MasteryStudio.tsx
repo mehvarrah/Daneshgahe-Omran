@@ -1,17 +1,13 @@
 import React, { memo, useMemo, useState } from 'react';
 import {
-  Activity,
-  AlertTriangle,
-  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Compass,
-  FileSpreadsheet,
   GraduationCap,
   Layers,
-  Sigma,
 } from 'lucide-react';
+import { ChapterPages, ChapterTabs, useChapterTab } from './chopra/ChapterReading';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import {
@@ -47,7 +43,13 @@ export interface ChopraCh02MasteryStudioProps {
   langMode: LangMode;
 }
 
-type StudioTabId = 'textbook' | 'animations' | 'diagrams_tables' | 'seismic_clinic' | 'synthesis';
+const CHAPTER_PARTS = [
+  { sec: '', titleFa: 'مفهوم ارتعاش آزاد', titleEn: 'Understanding free vibration' },
+  { sec: '§2.1', titleFa: 'ارتعاش آزاد بدون میرایی', titleEn: 'Undamped free vibration' },
+  { sec: '§2.2', titleFa: 'ارتعاش آزاد با میرایی ویسکوز', titleEn: 'Viscously damped free vibration' },
+  { sec: '§2.3', titleFa: 'انرژی در ارتعاش آزاد', titleEn: 'Energy in free vibration' },
+  { sec: '§2.4', titleFa: 'ارتعاش آزاد با میرایی کولنی', titleEn: 'Coulomb-damped free vibration' },
+];
 
 function tierLabel(tier: ContentTier, isFa: boolean): string {
   if (tier === 'core_chopra') return isFa ? 'متن اصلی چوپرا' : 'Core Chopra';
@@ -247,7 +249,7 @@ WorkedExampleCard.displayName = 'WorkedExampleCard';
 
 export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = memo(({ langMode }) => {
   const isFa = langMode !== 'en';
-  const [activeTab, setActiveTab] = useState<StudioTabId>('textbook');
+  const { activeTab, select } = useChapterTab();
   const [showAllSolutions, setShowAllSolutions] = useState<boolean>(false);
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
 
@@ -271,14 +273,6 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
     setOpenSolutions((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const tabs: readonly { id: StudioTabId; labelFa: string; labelEn: string; icon: React.ReactNode }[] = [
-    { id: 'textbook', labelFa: 'درس‌نامه جامع (۵ بخش)', labelEn: 'Full Textbook (5 Parts)', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'animations', labelFa: 'انیمیشن‌های تعاملی (۵)', labelEn: 'Interactive Animations (5)', icon: <Activity className="w-4 h-4" /> },
-    { id: 'diagrams_tables', labelFa: 'نگاره‌ها و جداول (۷+۶)', labelEn: 'Diagrams & Tables (7+6)', icon: <FileSpreadsheet className="w-4 h-4" /> },
-    { id: 'seismic_clinic', labelFa: 'زلزله و خطاهای رایج', labelEn: 'Seismic & Misconceptions', icon: <AlertTriangle className="w-4 h-4" /> },
-    { id: 'synthesis', labelFa: 'نقشه، فرمول‌ها و آزمون', labelEn: 'Map, Formulas & Exam', icon: <Sigma className="w-4 h-4" /> },
-  ];
-
   const conceptualProblems = useMemo(
     () => CH02_ASSESSMENT_PROBLEMS.filter((p) => p.kind === 'conceptual'),
     []
@@ -289,100 +283,18 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
   );
 
   return (
-    <section
-      data-testid="chopra-ch02-mastery-studio"
-      className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#0B1722] p-5 sm:p-7 space-y-6"
-    >
-      {/* Studio Editorial Header */}
-      <header className="space-y-3 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-          <span className="font-bold text-[#007AFF]">
-            {isFa ? 'درس‌نامه دانشگاهی مستقل · فصل دوم چوپرا' : 'Independent University Monograph · Chopra Ch. 2'}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{isFa ? 'سطح کارشناسی پیشرفته تا ارشد' : 'Upper-Division / Graduate Level'}</span>
-          <span aria-hidden="true">·</span>
-          <span>{isFa ? '۵ بخش تئوری، ۵ انیمیشن تعاملی، ۷ نگاره مهندسی، ۶ جدول مرجع' : '5 Parts · 5 Animations · 7 Diagrams · 6 Tables'}</span>
-        </div>
-
-        <div className="space-y-1.5">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F273B] dark:text-white leading-tight [text-wrap:balance]">
-            {isFa
-              ? 'ارتعاش آزاد (Free Vibration): از درک فیزیکی تا تحلیل انرژی و اصطکاک کولنی'
-              : 'Free Vibration: From Physical Intuition to Energy Balance & Coulomb Friction'}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-4xl">
-            <RichMathText text={isFa ? CH02_EDITION_PROVENANCE.scopeFa : CH02_EDITION_PROVENANCE.scopeEn} />
-          </p>
-        </div>
-
-        {/* Workspace Navigation Tabs */}
-        <nav
-          role="tablist"
-          aria-label={isFa ? 'بخش‌های درس‌نامه فصل دوم چوپرا' : 'Chopra Chapter 2 studio sections'}
-          className="flex flex-wrap gap-1.5 pt-2"
-        >
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-testid={`ch02-studio-tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] dark:bg-sky-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-[#112233] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                {tab.icon}
-                <span>{isFa ? tab.labelFa : tab.labelEn}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </header>
+    <section dir={isFa ? 'rtl' : 'ltr'} data-testid="chopra-ch02-mastery-studio" className="chopra-studio space-y-3">
+      <ChapterTabs chapter={2} fa={isFa} active={activeTab} select={select} />
 
       {/* ===================================================================== */}
       {/* TAB 1: COMPLETE 5-PART UNIVERSITY TEXTBOOK                            */}
       {/* ===================================================================== */}
       {activeTab === 'textbook' && (
-        <div className="space-y-8" data-testid="ch02-panel-textbook">
-          {/* Edition Provenance & Reference Verification Strip */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1E2E] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#0F273B] dark:text-slate-100">
-              <GraduationCap className="w-4 h-4 text-[#007AFF]" />
-              <span>{isFa ? 'اعتبارسنجی علمی، ویرایش‌های کتاب چوپرا و مراجع پشتیبان' : 'Scientific Provenance, Edition Notes & Academic References'}</span>
-            </div>
-            <p className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
-              <strong className="text-[#173B59] dark:text-sky-300">
-                {isFa ? CH02_EDITION_PROVENANCE.editionLabelFa : CH02_EDITION_PROVENANCE.editionLabelEn}:{' '}
-              </strong>
-              <RichMathText text={isFa ? CH02_EDITION_PROVENANCE.differencesFa : CH02_EDITION_PROVENANCE.differencesEn} />
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1 text-[11.5px]">
-              {CH02_ACADEMIC_REFERENCES.map((ref, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 p-3 space-y-1"
-                >
-                  <div className="font-semibold text-slate-800 dark:text-slate-100 leading-snug" dir="ltr">
-                    {ref.citation}
-                  </div>
-                  <div className="text-slate-600 dark:text-slate-400">
-                    <RichMathText text={isFa ? ref.roleFa : ref.roleEn} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
+        <div className="space-y-4" data-testid="ch02-panel-textbook">
+          <ChapterPages chapter={2} fa={isFa} parts={CHAPTER_PARTS}>
           {/* PART 1: Understanding Free Vibration */}
           <section className="space-y-4">
-            <div className="space-y-1">
+            <div className="chopra-print-heading space-y-1">
               <div className="text-xs font-semibold text-[#007AFF]">
                 {isFa ? 'بخش اول · مبانی فیزیکی' : 'Part I · Physical Foundations'}
               </div>
@@ -455,8 +367,8 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
           </section>
 
           {/* PART 2: Undamped Free Vibration */}
-          <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="space-y-1">
+          <section className="space-y-4">
+            <div className="chopra-print-heading space-y-1">
               <div className="text-xs font-semibold text-[#007AFF]">
                 {isFa ? 'بخش دوم · Chopra Sec. 2.1' : 'Part II · Chopra Sec. 2.1'}
               </div>
@@ -476,8 +388,8 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
           </section>
 
           {/* PART 3: Viscously Damped Free Vibration */}
-          <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="space-y-1">
+          <section className="space-y-4">
+            <div className="chopra-print-heading space-y-1">
               <div className="text-xs font-semibold text-[#007AFF]">
                 {isFa ? 'بخش سوم · Chopra Sec. 2.2' : 'Part III · Chopra Sec. 2.2'}
               </div>
@@ -668,8 +580,8 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
           </section>
 
           {/* PART 4: Energy in Free Vibration */}
-          <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="space-y-1">
+          <section className="space-y-4">
+            <div className="chopra-print-heading space-y-1">
               <div className="text-xs font-semibold text-[#007AFF]">
                 {isFa ? 'بخش چهارم · Chopra Sec. 2.3' : 'Part IV · Chopra Sec. 2.3'}
               </div>
@@ -684,8 +596,8 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
           </section>
 
           {/* PART 5: Coulomb-Damped Free Vibration */}
-          <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="space-y-1">
+          <section className="space-y-4">
+            <div className="chopra-print-heading space-y-1">
               <div className="text-xs font-semibold text-[#007AFF]">
                 {isFa ? 'بخش پنجم · Chopra Sec. 2.4' : 'Part V · Chopra Sec. 2.4'}
               </div>
@@ -698,6 +610,39 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
             <ChopraCh02DiagramCard spec={diagramsById.coulomb_vs_viscous_envelope} isFa={isFa} />
             <WorkedExampleCard ex={CH02_WORKED_EXAMPLES[3]} isFa={isFa} />
           </section>
+          </ChapterPages>
+          <details className="lg-card p-4 rounded-2xl">
+            <summary className="cursor-pointer font-bold">{isFa ? 'ویرایش و منابع فصل' : 'Edition and references'}</summary>
+            <p className="my-3"><RichMathText text={isFa ? CH02_EDITION_PROVENANCE.scopeFa : CH02_EDITION_PROVENANCE.scopeEn} /></p>
+            {/* Edition Provenance & Reference Verification Strip */}
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1E2E] p-5 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#0F273B] dark:text-slate-100">
+                <GraduationCap className="w-4 h-4 text-[#007AFF]" />
+                <span>{isFa ? 'اعتبارسنجی علمی، ویرایش‌های کتاب چوپرا و مراجع پشتیبان' : 'Scientific Provenance, Edition Notes & Academic References'}</span>
+              </div>
+              <p className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                <strong className="text-[#173B59] dark:text-sky-300">
+                  {isFa ? CH02_EDITION_PROVENANCE.editionLabelFa : CH02_EDITION_PROVENANCE.editionLabelEn}:{' '}
+                </strong>
+                <RichMathText text={isFa ? CH02_EDITION_PROVENANCE.differencesFa : CH02_EDITION_PROVENANCE.differencesEn} />
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1 text-[11.5px]">
+                {CH02_ACADEMIC_REFERENCES.map((ref, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 p-3 space-y-1"
+                  >
+                    <div className="font-semibold text-slate-800 dark:text-slate-100 leading-snug" dir="ltr">
+                      {ref.citation}
+                    </div>
+                    <div className="text-slate-600 dark:text-slate-400">
+                      <RichMathText text={isFa ? ref.roleFa : ref.roleEn} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </details>
         </div>
       )}
 
