@@ -659,7 +659,7 @@ export const CHOPRA_CH07_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     id: 'ch2',
     index: 2,
     timeSec: 146,
-    sectionRef: 'Sec. 7.2',
+    sectionRef: 'Sec. 7.1',
     titleFa: 'آزمایش چرخه‌ای ستون، حلقه‌های هیسترزیس و مدل ایده‌آل الاستوپلاستیک (گیره کاغذ)',
     titleEn: 'Cyclic Column Tests, Hysteresis Loops & Idealized Elastoplastic Model (Paperclip)',
     summaryFa:
@@ -671,7 +671,7 @@ export const CHOPRA_CH07_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     id: 'ch3',
     index: 3,
     timeSec: 345,
-    sectionRef: 'Sec. 7.3',
+    sectionRef: 'Sec. 7.2',
     titleFa: 'پارامترهای کلیدی طراحی لرزه‌ای: $f_y$، $u_y$، شکل‌پذیری ($\\mu$) و ضریب کاهش مقاومت ($R_y$)',
     titleEn: 'Core Seismic Parameters: Yield ($f_y,\\; u_y$), Ductility ($\\mu$) & Strength Reduction ($R_y$)',
     summaryFa:
@@ -683,49 +683,49 @@ export const CHOPRA_CH07_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     id: 'ch4',
     index: 4,
     timeSec: 505,
-    sectionRef: 'Sec. 7.4',
+    sectionRef: 'Sec. 7.3–7.4',
     titleFa: 'معادله حرکت غیرخطی (مسابقه طناب‌کشی)، حافظه تغییرشکل و بی‌بعدسازی ظرفیت و تقاضا',
     titleEn: 'Nonlinear Equation of Motion, Deformation History & Normalized Capacity–Demand',
     summaryFa:
-      'وابستگی نیروی بازگرداننده غیرخطی $f_S(u, \\dot{u})$ به تاریخچه تغییرشکل و حل عددی گام‌به‌گام؛ بی‌بعدسازی بر حسب جرم و $u_y$ نشان می‌دهد دو برابر شدن شتاب زمین دقیقاً معادل نصف شدن مقاومت تسلیم سازه است.',
+      'نیروی بازگرداننده به مسیر قبلی تغییرشکل وابسته است. برای مدل ایده‌آل با شروع از سکون، دو برابر کردن شتاب زمین همان اثر نصف کردن مقاومت تسلیم را بر پاسخ نرمال‌شدهٔ $\\mu(t)$ دارد.',
     summaryEn:
-      'Formulating the nonlinear restoring force $f_S(u, \\dot{u})$ with path memory solved step-by-step, and normalizing by mass and $u_y$ to prove doubling ground acceleration equals halving yield strength.',
+      'Restoring force depends on deformation history. For a perfectly plastic system starting from rest, doubling ground acceleration has the same effect on normalized $\\mu(t)$ as halving yield strength.',
   },
   {
     id: 'ch5',
     index: 5,
     timeSec: 662,
-    sectionRef: 'Sec. 7.5–7.6',
+    sectionRef: 'Sec. 7.5–7.6 & 7.9',
     titleFa: 'بقای انرژی، استهلاک انرژی هیسترتیک (داغ شدن گیره) و طیف پاسخ غیرالاستیک',
     titleEn: 'Energy Balance, Hysteretic Dissipation & Inelastic Response Spectra (Crumple Zone)',
     summaryFa:
-      'تقسیم انرژی ورودی زلزله به جنبشی، میرایی ویسکوز و انرژی نجات‌بخش هیسترتیک (سطح داخل حلقه‌ها و داغ شدن گیره خم‌شده)؛ طیف پاسخ غیرالاستیک به‌مثابه نقشه راه اتصال $R_y$ به $\\mu$ (تشبیه کاپوت مچاله‌شونده).',
+      'انرژی ورودی در حرکت نسبی به انرژی جنبشی، انرژی کرنشی برگشت‌پذیر و اتلاف از راه میرایی ویسکوز و تسلیم تقسیم می‌شود. در طیف غیرالاستیک، برای شکل‌پذیری هدف مقاومت لازم را پیدا می‌کنیم.',
     summaryEn:
-      'Partitioning earthquake input energy into kinetic, viscous damping, and hysteretic dissipation (loop area warming the bent paperclip), plus inelastic spectra linking $R_y$ to $\\mu$ like a car crumple zone.',
+      'The energy balance includes kinetic and recoverable strain energy, viscous losses and plastic work. The inelastic spectrum gives the strength required for a target ductility.',
   },
   {
     id: 'ch6',
     index: 6,
     timeSec: 884,
-    sectionRef: 'Sec. 7.8–7.12',
-    titleFa: 'مثال عددی سازه کوتاه ($R_y > 2.5 \\Rightarrow \\mu \\approx 4$) و راز محصورشدگی بتن با خاموت‌ها',
-    titleEn: 'Short-Period Example ($R_y > 2.5 \\Rightarrow \\mu \\approx 4$) & Concrete Confinement Detailing',
+    sectionRef: 'Sec. 7.11–7.12',
+    titleFa: 'ارزیابی قاب کوتاه‌دوره با $R_y\\approx 2.65$ و نقش محصورشدگی بتن',
+    titleEn: 'Assessing a short-period frame with $R_y\\approx 2.65$ and concrete confinement',
     summaryFa:
-      'ساختمان کوتاه با تقاضای الاستیک $135\\%$ وزن و ظرفیت تسلیم $50\\%$ ($R_y > 2.5$) که شکل‌پذیری $\\mu \\approx 4$ می‌طلبد؛ حل پارادوکس تردی بتن با جزئیات اجرایی (Detailing) و محصورکردن هسته بتن با خاموت‌های فولادی متراکم.',
+      'در مثال ۷٫۲ با تقاضای الاستیک $1.355W$ و مقاومت تسلیم $0.512W$، ضریب کاهش حدود ۲٫۶۵ و تقاضای شکل‌پذیری حدود ۴ است. جزئیات محصورشدگی بتن بر ظرفیت تغییرشکل اثر می‌گذارد.',
     summaryEn:
-      'Worked short-period building facing $135\\%W$ elastic demand with $50\\%W$ yield strength ($R_y > 2.5 \\Rightarrow \\mu \\approx 4$), resolving brittle concrete via closely spaced steel hoops confining the core.',
+      'Example 7.2 uses elastic demand $1.355W$ and yield strength $0.512W$. The reduction factor is about 2.65 and ductility demand about 4. Confinement details influence available ductility.',
   },
   {
     id: 'ch7',
     index: 7,
     timeSec: 1120,
-    sectionRef: 'Sec. 7.7 & 7.12',
+    sectionRef: 'Sec. 7.11–7.12',
     titleFa: 'طراحی بر اساس تغییرمکان (پایه پل)، قواعد جابه‌جایی مساوی در برابر انرژی مساوی و جمع‌بندی',
     titleEn: 'Displacement-Based Design (Bridge Pier), Equal-Displacement vs. Equal-Energy & Wrap-Up',
     summaryFa:
-      'طراحی تغییرمکان‌محور با هدف‌گذاری تغییرمکان مجاز پایه پل ($10\\,\\text{cm}$)؛ مقایسه قاعده جابه‌جایی مساوی سازه‌های بلند ($\\mu \\approx R_y$) با قاعده سخت‌گیرانه انرژی مساوی در سازه‌های کوتاه و جمع‌بندی هنر فداکاری کنترل‌شده.',
+      'در طراحی بر پایهٔ تغییرمکان، حد حرکت قابل‌قبول پایهٔ پل را تعیین می‌کنیم. تقریب‌های انرژی برابر و تغییرمکان برابر هر کدام در شاخهٔ مشخصی از طیف طرح کاربرد دارند.',
     summaryEn:
-      'Displacement-based bridge pier design targeting $10\\,\\text{cm}$ drift, contrasting the Equal-Displacement Rule ($\\mu \\approx R_y$) for tall buildings with the stricter Equal-Energy Rule for short stiff structures.',
+      'Displacement-based design starts from an acceptable pier displacement. Equal energy and equal displacement apply to specific branches of the design spectrum.',
   },
 ] as const;
 
@@ -759,12 +759,12 @@ export const CHOPRA_CH08_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     index: 3,
     timeSec: 308,
     sectionRef: 'Sec. 8.2 & App. 8',
-    titleFa: 'مثال ۸.۱ (الاکلنگ میله صلب)، اصل دالامبر، ضمیمه ۸ ($I_O = mR^2/2$) و بار کمانش بحرانی ($Q_{\\text{cr}}$)',
-    titleEn: 'Example 8.1 Rigid Bar, d’Alembert & App. 8 ($I_O = mR^2/2$) + Critical Buckling Load ($Q_{\\text{cr}}$)',
+    titleFa: 'مثال ۸.۱ (الاکلنگ میله صلب)، اصل دالامبر، ضمیمه ۸ ($I_G = mR^2/2$) و بار کمانش بحرانی ($Q_{\\text{cr}}$)',
+    titleEn: 'Example 8.1 Rigid Bar, d’Alembert & App. 8 ($I_G = mR^2/2$) + Critical Buckling Load ($Q_{\\text{cr}}$)',
     summaryFa:
-      'حذف نیروهای داخلی لولا در میله صلب با جرم گسترده و دیسک انتهایی از طریق لنگرگیری و ممان اینرسی دورانی $I_O = mR^2/2$؛ اثر نیروی محوری فشاری $Q$ در کاهش سختی و صفر شدن $\\omega_n$ در $Q_{\\text{cr}} = \\frac{9}{16}kL$.',
+      'حذف نیروهای داخلی لولا در میله صلب با جرم گسترده و دیسک انتهایی از طریق لنگرگیری و لختی دورانی دیسک حول مرکز جرم $I_G = mR^2/2$؛ اثر نیروی محوری فشاری $Q$ در کاهش سختی و صفر شدن $\\omega_n$ در $Q_{\\text{cr}} = \\frac{9}{16}kL$.',
     summaryEn:
-      'Bypassing internal hinge reactions on a rigid bar with end disk via moment equilibrium and $I_O = mR^2/2$; showing how axial load $Q$ softens stiffness until $\\omega_n \\to 0$ at $Q_{\\text{cr}} = \\frac{9}{16}kL$.',
+      'Bypassing internal hinge reactions on a rigid bar with end disk via moment equilibrium and the disk’s centroidal inertia $I_G = mR^2/2$; showing how axial load $Q$ softens stiffness until $\\omega_n \\to 0$ at $Q_{\\text{cr}} = \\frac{9}{16}kL$.',
   },
   {
     id: 'ch4',
@@ -786,7 +786,7 @@ export const CHOPRA_CH08_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     titleFa: 'تله مشتق‌گیری در مثال ۸.۳ دودکش ($\\psi = 1 - \\cos\\frac{\\pi x}{2L}$) و نجات با نیروهای استاتیکی معادل',
     titleEn: 'Example 8.3 Chimney Differentiation Trap ($\\psi = 1 - \\cos\\frac{\\pi x}{2L}$) & Equivalent Static Rescue',
     summaryFa:
-      'هشدار چوپرا درباره تشدید خطای مشتق دوم و سوم تابع شکل تقریبی برای لنگر و برش؛ راهکار اثبات ۸.۱ با نیروی اینرسی استاتیکی معادل $f_S(x,t) = \\omega_n^2 m(x)\\psi(x)z(t)$ و برش پایه دقیق $V_b = 2518\\,\\text{kips}$ ($7.49\\%$ وزن).',
+      'هشدار چوپرا درباره تشدید خطای مشتق دوم و سوم تابع شکل تقریبی برای لنگر و برش؛ راهکار اثبات ۸.۱ با نیروی اینرسی استاتیکی معادل $f_S(x,t) = \\omega_n^2 m(x)\\psi(x)z(t)$ و برآورد برش پایه $V_b = 2518\\,\\text{kips}$ ($7.49\\%$ وزن).',
     summaryEn:
       'Chopra’s warning against differentiating an approximate shape twice/thrice for moment and shear; Derivation 8.1 rescues accuracy via equivalent static forces $f_S(x,t) = \\omega_n^2 m(x)\\psi(x)z(t)$ yielding $V_b = 2518\\,\\text{kips}$ ($7.49\\%W$).',
   },
@@ -993,6 +993,7 @@ export const CHOPRA_CH07_AUDIO_EPISODE: ChopraAudioEpisode = {
   testId: 'chopra-ch07-audio-player',
   audioUrl: CHOPRA_CH07_AUDIO_URL,
   fallbackAudioUrl: CHOPRA_CH07_AUDIO_FALLBACK_URL,
+  localAudioUrl: `/assets/aistudio/${CHOPRA_CH07_AUDIO_FILE}`,
   downloadName: CHOPRA_CH07_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH07_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۷ چوپرا (ویرایش چهارم)',
@@ -1021,6 +1022,7 @@ export const CHOPRA_CH08_AUDIO_EPISODE: ChopraAudioEpisode = {
   testId: 'chopra-ch08-audio-player',
   audioUrl: CHOPRA_CH08_AUDIO_URL,
   fallbackAudioUrl: CHOPRA_CH08_AUDIO_FALLBACK_URL,
+  localAudioUrl: `/assets/aistudio/${CHOPRA_CH08_AUDIO_FILE}`,
   downloadName: CHOPRA_CH08_AUDIO_DOWNLOAD_NAME,
   defaultDurationSec: CHOPRA_CH08_AUDIO_DEFAULT_DURATION_SEC,
   kickerFa: 'پادکست صوتی جامع · فصل ۸ چوپرا (ویرایش چهارم)',

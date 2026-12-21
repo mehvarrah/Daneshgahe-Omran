@@ -513,21 +513,21 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       'Build inelastic design spectra ($R_y\\text{–}\\mu\\text{–}T_n$) and solve strength-based, displacement-based, and assessment problems (Sec. 7.11–7.13).',
     ],
     introductionFa:
-      'اگر ساختمانی را آن‌قدر قوی بسازیم که در زلزله شدید کاملاً الاستیک بماند، هزینه سازه نجومی و غیرقابل‌اجرا می‌شود. فلسفه مهندسی زلزله مدرن اجازه می‌دهد سازه به‌طور کنترل‌شده وارد محدوده «غیرالاستیک» (تسلیم شکل‌پذیر) شود تا انرژی زلزله را با حلقه‌های هیسترزیس مستهلک کند و بدون فروریزش جان ساکنان را حفظ نماید. فصل هفتم کتاب چوپرا (صفحات ۲۵۷ تا ۳۰۵) تئوری دقیق این رفتار را از مدل EPP تا طیف طرح غیرالاستیک و میراگرهای تکمیلی می‌سازد.',
+      'اگر قاب در زلزله تسلیم شود، چقدر جابه‌جا می‌شود و چه مقدار تغییرشکل را می‌تواند تحمل کند؟ برای پاسخ، یک قاب ایده‌آل و همتای خطی آن را زیر یک رکورد مقایسه می‌کنیم. سپس سراغ طراحی و ارزیابی می‌رویم.',
     introductionEn:
-      'Designing ordinary buildings to stay fully elastic under severe earthquakes is economically prohibitive. Modern seismic engineering relies on controlled ductile yielding to dissipate earthquake energy without collapse. Chapter 7 (pp. 257–305) develops elastoplastic dynamics, constant-ductility spectra, energy balance, supplemental dampers, and inelastic design spectra.',
+      'If a frame yields, how far does it move and how much deformation can it sustain? Compare an idealized frame and its linear counterpart under one record, then consider design and assessment.',
     conceptualExplanationFa: [
-      'بخش 7.1 و 7.2 (مدل EPP، $R_y$ و $\\mu$ — ص 258–266): چرخه واقعی سازه‌های فولادی و بتنی با مدل دوخطی الاستوپلاستیک ایده‌آل (EPP) با سختی اولیه $k$ و مقاومت تسلیم $f_y$ (و تغییرمکان تسلیم $u_y = f_y/k$) مدل می‌شود. اگر مقاومت لازم برای بقای الاستیک $f_o = mA$ باشد، دو پارامتر بنیادی تعریف می‌شوند: «ضریب کاهش مقاومت تسلیم» $R_y = f_o/f_y = u_o/u_y$ (و عکس آن مقاومت نرمال‌شده $\\bar{f}_y = 1/R_y$) و «ضریب شکل‌پذیری» $\\mu = u_m/u_y$ که $u_m$ بیشینه تغییرمکان غیرالاستیک است. هشدار حیاتی: $R_y$ در چوپرا تنها سهم شکل‌پذیری است، در حالی که ضریب رفتار آیین‌نامه‌ای $R = R_\\mu \\cdot \\Omega_0$ شامل اضافه‌مقاومت $\\Omega_0$ نیز هست!',
-      'بخش 7.3 و 7.4 (معادله حرکت بی‌بعد و اثرات تسلیم — ص 266–274): با تعریف $\\mu(t) = u(t)/u_y$، معادله حرکت غیرخطی نشان می‌دهد که تقاضای شکل‌پذیری $\\mu$ تنها تابع $T_n$، $\\zeta$ و $R_y$ است. اثرات تسلیم به ناحیه طیفی وابسته است: (۱) نیرو هرگز از $f_y$ بیشتر نمی‌شود و پس از زلزله «تغییرمکان ماندگار» (Permanent Drift) بر جا می‌ماند؛ (۲) در سازه‌های میان‌دوره و بلنددوره، $u_m \\approx u_o$؛ اما در سازه‌های کوتاه‌دوره ($T_n < T_c$)، تغییرمکان غیرالاستیک $u_m$ به‌طور خطرناکی بسیار بزرگ‌تر از $u_o$ می‌شود ($u_m/u_o = \\mu/R_y > 1$)!',
-      'بخش 7.5 تا 7.8 (طیف پاسخ با شکل‌پذیری ثابت و اثر میرایی — ص 274–281): با تکرار تحلیل غیرخطی (تنظیم $f_y$ تا رسیدن به $\\mu$ هدف)، «طیف پاسخ غیرالاستیک با شکل‌پذیری ثابت» شامل تغییرمکان تسلیم $D_y = u_y$ و شتاب تسلیم $A_y = f_y/m = \\omega_n^2 D_y$ ساخته می‌شود (پس $u_m = \\mu D_y$). این طیف نشان می‌دهد که با افزایش $\\mu$ (به‌ویژه $\\mu = 4$ یا $6$)، انرژی مستهلک‌شده هیسترتیک آن‌قدر بزرگ می‌شود که حساسیت پاسخ به میرایی ویسکوز $\\zeta$ به‌شدت کاهش می‌یابد (بخش 7.8).',
-      'بخش 7.9 و 7.10 (موازنه انرژی و ادوات اتلاف انرژی تکمیلی — ص 281–289): با انتگرال‌گیری از معادله حرکت روی تغییرمکان $du$، کل انرژی ورودی زلزله به چهار بخش تقسیم می‌شود: $E_I = E_K + E_S + E_D + E_Y$ (جنبشی + کرنشی بازگشت‌پذیر + میرایی ویسکوز + اتلاف هیسترتیک تسلیم). برای کاهش آسیب سازه ($E_Y$)، ادوات اتلاف انرژی تکمیلی (بخش 7.10) افزوده می‌شوند: میراگرهای ویسکوز مایع (نیروی متناسب با سرعت، بدون افزایش سختی و خارج از فاز با نیروی فنر)، ویسکوالاستیک (افزایش هم‌زمان سختی و میرایی) و هیسترتیک/اصطکاکی (اتلاف انرژی مستقل از سرعت ولی افزایش سختی و نیروی ستون‌ها).',
-      'بخش 7.11 تا 7.13 (طیف طرح غیرالاستیک و کاربردهای طراحی/ارزیابی — ص 289–303): چوپرا رابطه کلاسیک نیومارک–هال بین $R_y$، $\\mu$ و $T_n$ را تدوین می‌کند: (۱) سازه فوق‌صلب ($T_n < T_a$): $R_y = 1$ (هیچ کاهشی مجاز نیست، وگرنه $\\mu \\to \\infty$)؛ (۲) ناحیه حساس به شتاب ($T_b \\le T_n \\le T_{c^\\prime}$): قانون **تساوی انرژی** $R_y = \\sqrt{2\\mu - 1}$؛ (۳) نواحی حساس به سرعت و تغییرمکان ($T_n \\ge T_c$): قانون **تساوی تغییرمکان** $R_y = \\mu$. (همچنین روابط هموار کرافینکلر–ناسار و میراندا–برترو معرفی می‌شوند). این طیف سه مسئله اصلی مهندسی را حل می‌کند: یافتن $f_y$ لازم برای $\\mu$ مجاز، تعیین سختی/مقاومت برای تغییرمکان مجاز $u_m$، و ارزیابی $\\mu$ تحمیل‌شده به یک سازه موجود با $f_y$ معلوم.',
+      'بخش‌های ۷٫۱ و ۷٫۲. در مدل الاستوپلاستیک کامل، سختی اولیه و شیب باربرداری $k$ است. در تسلیم، $u_y=f_y/k$. همتای خطی با همان جرم، سختی اولیه و میرایی به اوج نیروی $f_o=ku_o=mA$ می‌رسد. بنابراین $R_y=f_o/f_y$، مقاومت نرمال‌شده $\\bar f_y=1/R_y$ و تقاضای شکل‌پذیری $\\mu=u_m/u_y$ است. تعریف ضریب رفتار آیین‌نامه را جداگانه بررسی کن.',
+      'بخش‌های ۷٫۳ و ۷٫۴. برای رکورد معین، شروع از سکون و مدل الاستوپلاستیک کامل، $T_n$، $\\zeta$ و $R_y$ پاسخ نرمال‌شده را تعیین می‌کنند. نیروی بازگرداننده در این مدل از نظر اندازه از $f_y$ فراتر نمی‌رود. پس از تسلیم ممکن است تغییرشکل ماندگار ایجاد شود. در ناحیهٔ حساس به سرعت، نسبت $u_m/u_o$ می‌تواند در دو سوی عدد یک قرار بگیرد.',
+      'بخش‌های ۷٫۵ تا ۷٫۸. برای شکل‌پذیری هدف، مقاومت را با تحلیل‌های پیاپی تعیین کن. اگر چند جواب وجود دارد، طبق بخش ۷٫۵٫۲ بزرگ‌ترین مقاومت را انتخاب کن. $D_y=u_y$، $A_y=\\omega_n^2 D_y=f_y/m$ و $u_m=\\mu D_y$. اثر افزایش میرایی ویسکوز به ناحیهٔ طیف و میزان تسلیم بستگی دارد.',
+      'بخش‌های ۷٫۹ و ۷٫۱۰. در معادلهٔ حرکت نسبی، $E_I=E_K+E_S+E_D+E_Y$ است. کار نیروی مؤثر به پاسخ سازه هم وابسته است. میراگرهای سیال، ویسکوالاستیک، فلزی و اصطکاکی به روش‌های متفاوتی بخشی از انرژی را تلف می‌کنند.',
+      'بخش‌های ۷٫۱۱ تا ۷٫۱۳. در ساخت طیف طرح، $R_y$ با دوره و شکل‌پذیری مجاز تغییر می‌کند. در حد بسیار کوتاه‌دوره به یک و در حد بسیار بلنددوره به $\\mu$ نزدیک می‌شود. از طیف می‌توان برای تعیین مقاومت لازم، ارزیابی سازهٔ موجود و طراحی بر پایهٔ تغییرمکان استفاده کرد. نتیجهٔ یک رکورد ممکن است با طیف هموار طرح تفاوت داشته باشد.',
     ],
     conceptualExplanationEn: [
-      'Sec. 7.1–7.2 (EPP Model, $R_y$, and $\\mu$, pp. 258–266): Elastoplastic idealization defines yield-strength reduction $R_y = f_o/f_y$ (pure ductility contribution, distinct from code $R = R_\\mu\\Omega_0$) and ductility factor $\\mu = u_m/u_y$.',
-      'Sec. 7.3–7.8 (Yielding Effects, Constant-Ductility Spectra & Damping, pp. 266–281): Yielding caps force at $f_y$, creates permanent drift, amplifies $u_m > u_o$ at short periods, and reduces sensitivity to viscous damping $\\zeta$ at high $\\mu$.',
-      'Sec. 7.9–7.10 (Energy Balance & Supplemental Dampers, pp. 281–289): Input energy splits into $E_I = E_K + E_S + E_D + E_Y$; fluid viscous, viscoelastic, and metallic/friction dampers absorb seismic energy to protect the main frame.',
-      'Sec. 7.11–7.13 (Inelastic Design Spectrum & Applications, pp. 289–303): Newmark–Hall connects $R_y$ and $\\mu$ across $R_y=1$ (rigid), $R_y=\\sqrt{2\\mu-1}$ (equal energy), and $R_y=\\mu$ (equal displacement) for design and evaluation.',
+      'Sections 7.1–7.2. Compare systems with identical initial stiffness, mass and damping. The strength reduction is $R_y=f_o/f_y$ and the ductility demand is $\\mu=u_m/u_y$. Check code response factors separately.',
+      'Sections 7.3–7.8. For a fixed record and a perfectly plastic model starting at rest, $T_n$, $\\zeta$ and $R_y$ govern normalized response. Residual deformation is possible. In the velocity-sensitive range either system may move more. When several strengths give the target ductility, use the largest for design.',
+      'Sections 7.9–7.10. Effective input work depends on the response and balances $E_K+E_S+E_D+E_Y$ for initial rest. Fluid viscous, viscoelastic, metallic and friction devices can dissipate part of the energy.',
+      'Sections 7.11–7.13. For fixed design ductility, $R_y$ approaches one at very short periods and $\\mu$ at very long periods. A smooth design spectrum supports strength design, assessment and displacement-based design. Individual records can differ.',
     ],
     definitions: [
       {
@@ -545,8 +545,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       {
         termFa: 'قانون تساوی تغییرمکان و تساوی انرژی',
         termEn: 'Equal-Displacement & Equal-Energy Rules',
-        defFa: 'در دوره‌های متوسط و بلند ($T_n \\ge T_c$) بیشینه تغییرمکان غیرالاستیک برابر الاستیک است ($u_m \\approx u_o \\implies R_y=\\mu$)؛ در ناحیه حساس به شتاب، برابری سطح زیر منحنی نیرو–تغییرمکان $R_y = \\sqrt{2\\mu-1}$ می‌دهد.',
-        defEn: 'For $T_n \\ge T_c$, $u_m \\approx u_o$ ($R_y=\\mu$); in the acceleration-sensitive band, equal strain energy gives $R_y=\\sqrt{2\\mu-1}$.',
+        defFa: 'در تقریب طیف طرح برای $T_n\\ge T_c$ از $R_y=\\mu$ و برای $T_b\\le T_n\\le T_{c^\\prime}$ از $R_y=\\sqrt{2\\mu-1}$ استفاده می‌شود. تساوی مساحت زیر دو منحنی بارگذاری یک‌طرفه، برابری انرژی ورودی زلزله را تضمین نمی‌کند.',
+        defEn: 'The design approximation uses $R_y=\\mu$ for $T_n\\ge T_c$ and $R_y=\\sqrt{2\\mu-1}$ for $T_b\\le T_n\\le T_{c^\\prime}$. Matching areas under monotonic loading curves does not imply equal seismic input work.',
       },
     ],
     formulas: [
@@ -554,8 +554,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         nameFa: 'تعریف شکل‌پذیری، ضریب کاهش $R_y$ و نسبت تغییرمکان $u_m/u_o$ (بخش 7.2)',
         nameEn: 'Ductility, Strength Reduction & Inelastic Displacement Ratio (Sec. 7.2)',
         latex: '\\mu = \\frac{u_m}{u_y},\\qquad R_y = \\frac{f_o}{f_y} = \\frac{u_o}{u_y} = \\frac{1}{\\bar{f}_y},\\qquad \\frac{u_m}{u_o} = \\frac{\\mu}{R_y}',
-        symbolsFa: 'توجه کنید هرگاه $R_y < \\mu$ باشد (دوره‌های کوتاه)، آنگاه $u_m > u_o$ خواهد بود.',
-        symbolsEn: 'Whenever $R_y < \\mu$ (short periods), inelastic displacement $u_m$ exceeds elastic $u_o$.',
+        symbolsFa: 'اگر $R_y<\\mu$ باشد، $u_m>u_o$ است. این نتیجه از تعریف نسبت‌ها به دست می‌آید.',
+        symbolsEn: 'The identity implies $u_m>u_o$ whenever $R_y<\\mu$.',
       },
       {
         nameFa: 'رابطه $R_y\\text{–}\\mu\\text{–}T_n$ طیف طرح نیومارک–هال (بخش 7.11)',
@@ -568,8 +568,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         nameFa: 'معادله موازنه انرژی سیستم غیرخطی (بخش 7.9)',
         nameEn: 'Inelastic Energy Balance Equation (Sec. 7.9)',
         latex: 'E_I(t) = E_K(t) + E_S(t) + E_D(t) + E_Y(t),\\qquad E_I = -\\int_0^t m\\ddot{u}_g\\,\\dot{u}\\,dt',
-        symbolsFa: '$E_I$: انرژی ورودی زلزله، $E_K$: جنبشی، $E_S$: کرنشی الاستیک، $E_D$: میرایی ویسکوز، $E_Y$: اتلاف هیسترتیک تسلیم.',
-        symbolsEn: '$E_I$: seismic input energy; $E_K, E_S, E_D, E_Y$: kinetic, recoverable strain, viscous, and yielding energies.',
+        symbolsFa: 'انرژی جنبشی با سرعت نسبی محاسبه می‌شود. $E_S$ انرژی کرنشی قابل‌بازگشت، $E_D$ اتلاف ویسکوز و $E_Y$ اتلاف تسلیم است.',
+        symbolsEn: 'Kinetic energy uses relative velocity. $E_S$ is recoverable strain energy, $E_D$ viscous dissipation and $E_Y$ plastic dissipation.',
       },
     ],
     units: [
@@ -582,54 +582,54 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       },
     ],
     workedExample: {
-      titleFa: 'طراحی غیرالاستیک سازه SDOF در دو ناحیه کوتاه‌دوره ($0.40\\;\\text{s}$) و بلنددوره ($1.00\\;\\text{s}$)',
-      titleEn: 'Inelastic Design Comparison in Acceleration- vs. Velocity-Sensitive Regions',
+      titleFa: 'تمرین تکمیلی دانشگاه در دو ناحیهٔ حساس به شتاب و سرعت',
+      titleEn: 'University exercise on the acceleration and velocity plateaus',
       givenFa:
-        'قاب یک‌طبقه‌ای با وزن $W = 1962\\;\\text{kN}$ ($m = 200\\;\\text{t}$) برای شکل‌پذیری مجاز $\\mu = 4.0$ تحت طیف نیومارک–هال با $T_c = 0.60\\;\\text{s}$ طراحی می‌شود. مقاومت تسلیم لازم $f_y$ و بیشینه تغییرمکان $u_m$ را برای دو حالت بیابید: (الف) سازه صلب‌تر با $T_n = 0.40\\;\\text{s}$ و $A = 0.80g$؛ (ب) سازه نرم‌تر با $T_n = 1.00\\;\\text{s}$ و $A = 0.50g$.',
+        'قاب یک‌طبقه‌ای با وزن $W=1962\\,\\text{kN}$ و جرم $200\\,\\text{t}$ را برای $\\mu=4$ طراحی کن. طیف فرضی با $T_b=0.125\\,\\text{s}$ و $T_c=0.625\\,\\text{s}$ در دورهٔ ۰٫۴ ثانیه $A=0.80g$ و در دورهٔ ۱ ثانیه روی شاخهٔ سرعت ثابت $A=0.50g$ می‌دهد. در هر حالت $f_y$ و $u_m$ را بیاب.',
       givenEn:
-        'Design an SDOF frame ($W=1962\\;\\text{kN}$, $m=200\\;\\text{t}$) for $\\mu=4.0$ ($T_c=0.60\\;\\text{s}$) in (a) short-period ($T_n=0.40\\;\\text{s}$, $A=0.80g$) and (b) velocity-sensitive ($T_n=1.00\\;\\text{s}$, $A=0.50g$) regimes.',
+        'Design a frame with $W=1962\\,\\text{kN}$ and $m=200\\,\\text{t}$ for $\\mu=4$. Assume $T_b=0.125\\,\\text{s}$ and $T_c=0.625\\,\\text{s}$. Use $A=0.80g$ at 0.4 s and $A=0.50g$ on the constant-velocity branch at 1 s. Find $f_y$ and $u_m$.',
       steps: [
         {
-          fa: 'گام ۱ (حالت الف: $T_n = 0.40\\;\\text{s} < T_c$، قانون تساوی انرژی) — تقاضای الاستیک و ضریب $R_y$:',
-          en: 'Step 1 (Case a: $T_n=0.40\\;\\text{s}$, Equal-Energy Rule):',
+          fa: 'گام ۱. مرز جدید $T_{c^\\prime}=T_c\\sqrt{7}/4\\simeq0.413\\,\\text{s}$ است. پس دورهٔ ۰٫۴ ثانیه بین $T_b$ و $T_{c^\\prime}$ قرار دارد.',
+          en: 'Step 1. Find $T_{c^\\prime}=T_c\\sqrt{7}/4\\simeq0.413\\,\\text{s}$. The 0.4 s frame lies between $T_b$ and $T_{c^\\prime}$.',
           latex: 'f_o = 200(7.848) = 1569.6\\;\\text{kN},\\quad u_o = \\frac{7.848}{(2\\pi/0.40)^2} = 31.81\\;\\text{mm},\\quad R_y = \\sqrt{2(4)-1} = 2.646',
         },
         {
           fa: 'گام ۲ (حالت الف) — مقاومت تسلیم لازم $f_y$ و تغییرمکان کل غیرالاستیک $u_m$:',
           en: 'Step 2 (Case a) — Yield strength and peak inelastic displacement:',
-          latex: 'f_y = \\frac{1569.6}{2.646} = 593.2\\;\\text{kN},\\qquad u_m = \\frac{\\mu}{R_y}u_o = \\frac{4.0}{2.646}(31.81) = 48.09\\;\\text{mm}\\;(+51\\%\\text{ بیش از } u_o!)',
+          latex: 'f_y=\\frac{1569.6}{\\sqrt{7}}\\simeq593.25\\,\\text{kN},\\qquad u_m=\\frac{4}{\\sqrt{7}}u_o\\simeq48.09\\,\\text{mm}',
         },
         {
           fa: 'گام ۳ (حالت ب: $T_n = 1.00\\;\\text{s} > T_c$، قانون تساوی تغییرمکان) — $R_y = \\mu = 4.0$:',
           en: 'Step 3 (Case b: $T_n=1.00\\;\\text{s}$, Equal-Displacement Rule):',
-          latex: 'f_o = 200(4.905) = 981.0\\;\\text{kN},\\quad f_y = \\frac{981.0}{4.0} = 245.3\\;\\text{kN},\\quad u_m = u_o = \\frac{4.905}{(2\\pi)^2} = 124.2\\;\\text{mm}',
+          latex: 'f_o = 200(4.905) = 981.0\\;\\text{kN},\\quad f_y = \\frac{981.0}{4.0} = 245.25\\;\\text{kN},\\quad u_m = u_o = \\frac{4.905}{(2\\pi)^2} = 124.2\\;\\text{mm}',
         },
       ],
       answerFa:
-        'در دوره کوتاه $0.40\\;\\text{s}$، کاهش مقاومت تنها با $R_y = 2.65$ ممکن است و تغییرمکان غیرالاستیک ($48.1\\;\\text{mm}$) بیش از ۵۰٪ بزرگ‌تر از تغییرمکان الاستیک است؛ اما در دوره $1.00\\;\\text{s}$، مقاومت ۴ برابر کاهش می‌یابد ($245.3\\;\\text{kN}$) بدون آنکه تغییرمکان از $u_o = 124.2\\;\\text{mm}$ بیشتر شود.',
+        'در دورهٔ ۰٫۴ ثانیه، $f_y\\simeq593.25\\,\\text{kN}$ و $u_m\\simeq48.1\\,\\text{mm}$ است. در دورهٔ ۱ ثانیه، $f_y=245.25\\,\\text{kN}$ و $u_m=u_o\\simeq124.2\\,\\text{mm}$ به دست می‌آید.',
       answerEn:
-        'At $T_n=0.40\\;\\text{s}$: $f_y=593.2\\;\\text{kN}$ and $u_m=48.1\\;\\text{mm}$ ($1.51\\,u_o$). At $T_n=1.00\\;\\text{s}$: $f_y=245.3\\;\\text{kN}$ and $u_m=u_o=124.2\\;\\text{mm}$.',
+        'At 0.4 s, $f_y\\simeq593.25\\,\\text{kN}$ and $u_m\\simeq48.1\\,\\text{mm}$. At 1 s, $f_y=245.25\\,\\text{kN}$ and $u_m=u_o\\simeq124.2\\,\\text{mm}$.',
     },
     diagramType: 'seis_ductility_pushover',
     diagramCaptionFa: 'منحنی دوخطی الاستوپلاستیک (EPP)، نسبت تغییرمکان غیرالاستیک $u_m/u_o$ و طیف طرح با شکل‌پذیری ثابت.',
     diagramCaptionEn: 'Elastoplastic (EPP) hysteresis, inelastic displacement ratio $u_m/u_o$, and constant-ductility design spectrum.',
     commonMistakesFa: [
-      'به‌کاربردن قانون تساوی تغییرمکان ($u_m = u_o$) در سازه‌های کوتاه‌دوره ($T_n < T_c$)؛ این کار تغییرمکان و تقاضای شکل‌پذیری واقعی را به‌شدت دست‌کم می‌گیرد.',
-      'یکی پنداشتن $R_y$ در چوپرا با ضریب رفتار $R$ آیین‌نامه ۲۸۰۰ یا ASCE 7 (در آیین‌نامه $R$ شامل اضافه‌مقاومت $\\Omega_0$ نیز هست).',
-      'نادیده‌گرفتن افزایش نیروی ستون‌ها هنگام نصب میراگرهای هیسترتیک/اصطکاکی (هم‌فاز با تغییرمکان)، برخلاف میراگرهای ویسکوز مایع (هم‌فاز با سرعت و ۹۰ درجه خارج از فاز با نیروی فنر).',
+      'تعمیم تقریب تغییرشکل برابر به کل طیف یا به همهٔ رکوردها.',
+      'یکی گرفتن $R_y$ با ضریب رفتار آیین‌نامه‌ای بدون بررسی تعریف و مبنای مقاومت.',
+      'تعمیم اختلاف فاز ثابت در حرکت هارمونیک به تاریخچهٔ نامنظم زلزله.',
     ],
     commonMistakesEn: [
-      'Applying equal-displacement ($u_m=u_o$) to short-period structures ($T_n < T_c$).',
-      'Equating Chopra’s $R_y$ directly to code $R$ (which includes overstrength $\\Omega_0$).',
-      'Ignoring column force increases caused by displacement-dependent dampers compared to out-of-phase viscous dampers.',
+      'Extending the equal-displacement approximation to every period or record.',
+      'Identifying $R_y$ with a code factor without checking the strength basis.',
+      'Applying a fixed harmonic phase lag to an irregular earthquake history.',
     ],
     practicalNotesFa: [
-      'در سازه‌های کوتاه‌دوره، اگر مقاومت تسلیم را خیلی پایین بگیرید ($R_y$ زیاد)، تقاضای شکل‌پذیری $\\mu = (R_y^2+1)/2$ به‌صورت «درجه دوم» منفجر می‌شود!',
-      'میراگرهای ویسکوز مایع چون در لحظه بیشینه تغییرمکان ($\\dot{u}=0$) نیروی صفر دارند، دریفت را کاهش می‌دهند بدون آنکه نیروی محوری و برشی بیشینه ستون‌ها را در لحظه اوج افزایش دهند.',
+      'فقط در شاخهٔ $R_y=\\sqrt{2\\mu-1}$ می‌توان برای برآورد تقاضا از $\\mu=(R_y^2+1)/2$ استفاده کرد.',
+      'در لحظهٔ برگشت حرکت، نیروی میراگر ویسکوز خطی با سرعت صفر می‌شود. برای تعیین بیشینهٔ نیروی ستون، کل تاریخچه را بررسی کن.',
     ],
     practicalNotesEn: [
-      'In short-period systems, excessive strength reduction causes ductility demand $\\mu=(R_y^2+1)/2$ to explode quadratically.',
-      'Pure fluid viscous dampers exert zero force at peak displacement ($\\dot{u}=0$), cutting drift without adding in-phase force to columns.',
+      'Use $\\mu=(R_y^2+1)/2$ only on the $R_y=\\sqrt{2\\mu-1}$ branch.',
+      'Ideal linear viscous force vanishes at a displacement reversal. Check the full history for peak column forces.',
     ],
     exercises: [
       {
@@ -651,7 +651,7 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
     recommendedCalcId: 'seismic_lab',
     recommendedSeismicMode: 'ductility_torsion',
     academicExt: {
-      lastReviewedDate: '2026-12-04',
+      lastReviewedDate: '2026-12-21',
       standardDisclaimerFa: DISCLAIMER_FA,
       standardDisclaimerEn: DISCLAIMER_EN,
       interactiveSandboxType: 'stability_nonlinear_lab',
@@ -670,8 +670,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
           category: 'quiz',
           categoryFa: 'آزمون کوتاه چهارگزینه‌ای',
           categoryEn: 'Multiple-Choice Quiz',
-          questionFa: 'کدام نوع میراگر تکمیلی نیروی خود را با اختلاف فاز $90^\\circ$ نسبت به تغییرمکان تولید می‌کند و بیشینه برش ستون‌ها را در لحظه بیشینه دریفت افزایش نمی‌دهد؟',
-          questionEn: 'Which supplemental damper produces force $90^\\circ$ out of phase with displacement, avoiding force addition at peak drift?',
+          questionFa: 'در حرکت هارمونیک، نیروی کدام میراگر با تغییرمکان $90^\\circ$ اختلاف فاز دارد؟',
+          questionEn: 'Under harmonic motion, which damper develops force $90^\\circ$ out of phase with displacement?',
           optionsFa: [
             'میراگر اصطکاکی (Friction)',
             'میراگر تسلیم فلزی (Metallic Hysteretic)',
@@ -714,30 +714,30 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       'ایده‌آل‌سازی سازه‌های پیوسته و مجموعه‌های چندجزئی به یک سیستم SDOF تعمیم‌یافته با فرض تابع شکل $\\psi(x)$ و مختصات تعمیم‌یافته $z(t)$ (بخش 8.1).',
       'استخراج معادله حرکت مجموعه اجسام صلب متصل به فنر و میراگر با اصل کار مجازی و نیروهای اینرسی انتقالی و دورانی (بخش 8.2 و ضمیمه ۸).',
       'محاسبه جرم تعمیم‌یافته $\\tilde{m}$، سختی تعمیم‌یافته $\\tilde{k}$، ضریب تحریک $\\tilde{L}$، ضریب مشارکت $\\tilde{\\Gamma}$ و برش پایه زلزله در سازه‌های جرم-توزیع‌شده (برج، دودکش) و ساختمان‌های برشی چندطبقه (بخش‌های 8.3 و 8.4).',
-      'محاسبه سریع بسامد طبیعی اول با «روش انرژی ریلی»، درک خاصیت کران بالا ($\\omega_{\\text{Rayleigh}} \\ge \\omega_{1,\\text{exact}}$) و انتخاب بهینه تابع شکل از خیز استاتیکی وزن خود سازه (بخش‌های 8.5 و 8.6).',
+      'برآورد بسامد اول با روش ریلی، توضیح خاصیت کران بالا و بررسی اثر انتخاب تابع شکل بر دقت پاسخ (بخش‌های ۸٫۵ و ۸٫۶).',
     ],
     learningObjectivesEn: [
       'Idealize continuous and multi-component structures as generalized SDOF systems via shape function $\\psi(x)$ (Sec. 8.1).',
       'Derive generalized equations for rigid-body assemblages using virtual work and rotational inertia (Sec. 8.2 & Appendix 8).',
       'Compute generalized mass $\\tilde{m}$, stiffness $\\tilde{k}$, earthquake factor $\\tilde{L}$, and seismic base shear for distributed-mass towers and multistory shear buildings (Sec. 8.3–8.4).',
-      'Apply Rayleigh’s energy method, interpret its upper-bound property, and choose static-deflection shape functions for $<1\\%$ period accuracy (Sec. 8.5–8.6).',
+      'Use Rayleigh’s method to estimate the fundamental frequency, explain the upper bound and compare different admissible shapes (Sec. 8.5–8.6).',
     ],
     introductionFa:
-      'بسیاری از سازه‌های واقعی مانند یک دودکش بتنی بلند، یک برج مخابراتی، یک پل پیوسته یا یک ساختمان ۵ طبقه دارای جرم توزیع‌شده یا چند درجه آزادی هستند؛ اما پیش از ورود به تحلیل ماتریسی سنگین بخش دوم (فصل ۹ تا ۱۸)، اگر شکل تغییرمکان سازه را با یک تابع شکل مناسب $\\psi(x)$ مقید کنیم، کل سازه به یک معادله SDOF واحد و فوق‌العاده دقیق تبدیل می‌شود! فصل هشتم کتاب چوپرا (صفحات ۳۰۷ تا ۳۴۴) این ابزار قدرتمند مهندسی و «روش ریلی» را آموزش می‌دهد.',
+      'وقتی نوک دودکش جابه‌جا می‌شود، وسط آن چقدر حرکت می‌کند؟ با انتخاب یک تابع شکل $\\psi(x)$ می‌توانیم حرکت همهٔ نقاط را از روی حرکت یک نقطه تخمین بزنیم. در فصل ۸ چوپرا می‌بینیم این فرض چه اثری روی دورهٔ ارتعاش، حرکت بام و برش پایه دارد.',
     introductionEn:
-      'Chimneys, towers, bridges, and multistory buildings possess distributed mass or multiple stories, yet constraining their deformation to a single shape function $\\psi(x)$ reduces them to an accurate generalized SDOF system. Chapter 8 (pp. 307–344) bridges Part I to Part II through virtual work, generalized properties ($\\tilde{m}, \\tilde{k}, \\tilde{L}$), and Rayleigh’s energy method.',
+      'Chimneys, towers, bridges, and multistory buildings possess distributed mass or multiple stories, yet constraining their deformation to a single shape function $\\psi(x)$ reduces them to an approximate generalized SDOF system. Chapter 8 (pp. 307–344) bridges Part I to Part II through virtual work, generalized properties ($\\tilde{m}, \\tilde{k}, \\tilde{L}$), and Rayleigh’s energy method.',
     conceptualExplanationFa: [
       'بخش 8.1 (مفهوم SDOF تعمیم‌یافته — ص 307–309): اگر تغییرمکان تمام نقاط سازه را به شکل $u(x,t) = \\psi(x)\\,z(t)$ فرض کنیم — که $\\psi(x)$ تابع شکل هندسی معلوم (سازگار با تکیه‌گاه‌ها) و $z(t)$ تنها مجهول زمانی است — با اعمال اصل کار مجازی، معادله حرکت دقیقاً به شکل آشنای SDOF در می‌آید: $\\tilde{m}\\ddot{z} + \\tilde{c}\\dot{z} + \\tilde{k}z = \\tilde{p}(t)$ (و برای زلزله سمت راست برابر $-\\tilde{L}\\ddot{u}_g(t)$ است).',
-      'بخش 8.2 و ضمیمه ۸ (مجموعه اجسام صلب و نیروهای اینرسی دورانی — ص 309–311 و 338–339): برای تیرهای صلب مفصلی یا سازه‌هایی که اجزای صلب آن‌ها هم حرکت انتقالی و هم دوران $\\theta(t)$ دارند، مطابق ضمیمه ۸ نیروی اینرسی جسم صلب شامل نیروی انتقالی $m\\ddot{u}_G$ در مرکز جرم و گشتاور اینرسی دورانی $I_O\\ddot{\\theta}$ است. با نوشتن کار مجازی $\\delta W_I + \\delta W_D + \\delta W_S = \\delta W_E$ در برابر تغییرمکان مجازی $\\delta z$، مقادیر $\\tilde{m}, \\tilde{c}, \\tilde{k}, \\tilde{p}$ به‌سادگی بدون نیاز به یافتن عکس‌العمل مفاصل داخلی به دست می‌آیند!',
-      'بخش 8.3 (سیستم‌های با جرم و الاستیسیته توزیع‌شده — ص 311–323): برای یک برج یا تیر خمشی با جرم واحد طول $m(x)$ و سختی خمشی $EI(x)$، اصل کار مجازی انتگرال‌های کلاسیک $\\tilde{m} = \\int_0^L m(x)[\\psi(x)]^2 dx$، $\\tilde{k} = \\int_0^L EI(x)[\\psi^{\\prime\\prime}(x)]^2 dx$ و $\\tilde{L} = \\int_0^L m(x)\\psi(x)dx$ را تولید می‌کند. نکته حیاتی در تحریک زلزله: معادله $\\ddot{z} + 2\\zeta\\omega_n\\dot{z} + \\omega_n^2 z = -\\tilde{\\Gamma}\\ddot{u}_g(t)$ دارای «ضریب مشارکت» $\\tilde{\\Gamma} = \\tilde{L}/\\tilde{m}$ است؛ پس بیشینه جابه‌جایی بام برابر $z_o = \\tilde{\\Gamma} D$ و بیشینه برش پایه برابر $V_{bo} = (\\tilde{L}^2/\\tilde{m}) A = M^* A$ است که $M^*$ «جرم مؤثر» نام دارد (همیشه کمتر از جرم کل سازه!).',
-      'بخش 8.4 (ساختمان برشی جرم‌متمرکز به‌عنوان SDOF تعمیم‌یافته — ص 323–330): در یک ساختمان $N$ طبقه با جرم طبقات $m_j$ و سختی طبقات $k_j$، با انتخاب یک بردار شکل فرضی $\\{\\psi_j\\}$ (مثلاً مثلثی خطی)، انتگرال‌ها به جمع‌های ساده تبدیل می‌شوند: $\\tilde{m} = \\sum m_j \\psi_j^2$، $\\tilde{k} = \\sum k_j (\\psi_j - \\psi_{j-1})^2$ و $\\tilde{L} = \\sum m_j \\psi_j$. این دقیقاً پایه فیزیکی فرمول توزیع مثلثی برش پایه در آیین‌نامه‌های لرزه‌ای (استاندارد ۲۸۰۰ و ASCE 7) است!',
+      'بخش 8.2 و ضمیمه ۸ (مجموعه اجسام صلب و نیروهای اینرسی دورانی — ص 309–311 و 338–339): برای تیرهای صلب مفصلی یا سازه‌هایی که اجزای صلب آن‌ها هم حرکت انتقالی و هم دوران $\\theta(t)$ دارند، مطابق ضمیمه ۸ نیروی اینرسی جسم صلب شامل نیروی انتقالی $m\\ddot{u}_G$ در مرکز جرم و گشتاور اینرسی دورانی $I_G\\ddot{\\theta}$ است. با نوشتن کار مجازی $\\delta W_I + \\delta W_D + \\delta W_S = \\delta W_E$ در برابر تغییرمکان مجازی $\\delta z$، مقادیر $\\tilde{m}, \\tilde{c}, \\tilde{k}, \\tilde{p}$ به‌سادگی بدون نیاز به یافتن عکس‌العمل مفاصل داخلی به دست می‌آیند!',
+      'بخش 8.3 (سیستم‌های با جرم و الاستیسیته توزیع‌شده — ص 311–323): برای یک برج یا تیر خمشی با جرم واحد طول $m(x)$ و سختی خمشی $EI(x)$، اصل کار مجازی انتگرال‌های کلاسیک $\\tilde{m} = \\int_0^L m(x)[\\psi(x)]^2 dx$، $\\tilde{k} = \\int_0^L EI(x)[\\psi^{\\prime\\prime}(x)]^2 dx$ و $\\tilde{L} = \\int_0^L m(x)\\psi(x)dx$ را تولید می‌کند. نکته حیاتی در تحریک زلزله: معادله $\\ddot{z} + 2\\zeta\\omega_n\\dot{z} + \\omega_n^2 z = -\\tilde{\\Gamma}\\ddot{u}_g(t)$ دارای «ضریب مشارکت» $\\tilde{\\Gamma} = \\tilde{L}/\\tilde{m}$ است؛ پس برای شکل با مقدار واحد در بام و ضریب مشارکت مثبت، بیشینه جابه‌جایی بام برابر $z_o = \\tilde{\\Gamma} D$ و بیشینه برش پایه برابر $V_{bo} = (\\tilde{L}^2/\\tilde{m}) A = M^* A$ است که $M^*$ «جرم مؤثر» نام دارد (حداکثر برابر جرم کل سازه).',
+      'بخش 8.4 (ساختمان برشی جرم‌متمرکز به‌عنوان SDOF تعمیم‌یافته — ص 323–330): در یک ساختمان $N$ طبقه با جرم طبقات $m_j$ و سختی طبقات $k_j$، با انتخاب یک بردار شکل فرضی $\\{\\psi_j\\}$ (مثلاً مثلثی خطی)، انتگرال‌ها به جمع‌های ساده تبدیل می‌شوند: $\\tilde{m} = \\sum m_j \\psi_j^2$، $\\tilde{k} = \\sum k_j (\\psi_j - \\psi_{j-1})^2$ و $\\tilde{L} = \\sum m_j \\psi_j$. در قاب با جرم‌های مساوی و شکل خطی، نیروی معادل هر طبقه متناسب با ارتفاع آن است.',
       'بخش 8.5 (روش انرژی ریلی — ص 330–334): در ارتعاش آزاد هارمونیک نامیرا با شکل فرضی $\\psi(x)$، با برابر قرار دادن بیشینه انرژی جنبشی ($E_{K,\\max} = \\frac{1}{2}\\omega^2\\tilde{m}z_o^2$) و بیشینه انرژی کرنشی ($E_{S,\\max} = \\frac{1}{2}\\tilde{k}z_o^2$)، «خارج‌قسمت ریلی» به دست می‌آید: $\\omega^2 = \\tilde{k}/\\tilde{m}$. خاصیت بنیادی: چون تحمیل شکل فرضی $\\psi(x)$ معادل افزودن قیود داخلی به سازه و سفت‌تر کردن آن است، بسامد به‌دست‌آمده از روش ریلی **همواره کران بالا** است ($\\omega_{\\text{Rayleigh}} \\ge \\omega_{1,\\text{exact}}$) و تنها وقتی $\\psi(x)$ دقیقاً شکل مود اول واقعی باشد، تساوی برقرار می‌شود.',
-      'بخش 8.6 (انتخاب تابع شکل مناسب — ص 334–338): تابع شکل باید شرایط مرزی هندسی (تغییرمکان و شیب تکیه‌گاه) را ارضا کند. بهترین و پرکاربردترین انتخاب مهندسی که دقتی بهتر از $0.5\\%$ می‌دهد، استفاده از **خیز استاتیکی سازه تحت وزن خودش** (که به‌صورت افقی در جهت ارتعاش اعمال شده باشد) است: در این حالت $E_{S,\\max} = \\frac{1}{2}\\int m(x)g\\,u_{\\text{st}}(x)\\,dx$ و فرمول سریع ریلی بدون نیاز به مشتق دوم به دست می‌آید: $\\omega_1^2 = g\\frac{\\sum m_j u_j}{\\sum m_j u_j^2}$ (همان فرمول معروف آیین‌نامه‌ها برای برآورد زمان تناوب اصلی!).',
+      'در بخش ۸٫۶، خیز استاتیکی زیر نیروهای جانبی برابر با وزن هر طبقه یک انتخاب برای شکل است. اگر $u_j$ خیز واقعی حاصل از همین نیروها باشد، $\\omega_R^2=g\\sum W_j u_j/\\sum W_j u_j^2$. دقت به نزدیکی شکل به مود اول بستگی دارد. مثلاً در تیر پیوستهٔ دو دهانهٔ یکسان، بار متقارن نمی‌تواند شکل پادمتقارن مود اول را بسازد.',
     ],
     conceptualExplanationEn: [
-      'Sec. 8.1–8.2 & Appendix 8 (Generalized SDOF & Rigid-Body Assemblages, pp. 307–311, 338–339): Constraining motion to $u(x,t)=\\psi(x)z(t)$ and applying virtual work with translational ($m\\ddot{u}_G$) and rotational ($I_O\\ddot{\\theta}$) inertia yields an exact SDOF equation in $z(t)$.',
+      'Sec. 8.1–8.2 & Appendix 8 (Generalized SDOF & Rigid-Body Assemblages, pp. 307–311, 338–339): Constraining motion to $u(x,t)=\\psi(x)z(t)$ and applying virtual work with translational ($m\\ddot{u}_G$) and rotational ($I_G\\ddot{\\theta}$) inertia yields a single equation for the chosen shape in $z(t)$.',
       'Sec. 8.3–8.4 (Distributed-Mass Towers & Multistory Shear Buildings, pp. 311–330): Virtual work defines $\\tilde{m}, \\tilde{k}, \\tilde{L}$, participation factor $\\tilde{\\Gamma}=\\tilde{L}/\\tilde{m}$, and effective seismic mass $M^*=\\tilde{L}^2/\\tilde{m}$ for both continuous beams and discrete stories.',
-      'Sec. 8.5–8.6 (Rayleigh’s Method & Shape Selection, pp. 330–338): Equating peak kinetic and strain energy yields Rayleigh’s upper-bound frequency $\\omega^2 = \\tilde{k}/\\tilde{m} \\ge \\omega_{1,\\text{exact}}^2$; using lateral static deflection under self-weight achieves $<0.5\\%$ error via $\\omega_1^2 = g(\\sum m_j u_j)/(\\sum m_j u_j^2)$.',
+      'For a stable conservative system, an admissible shape gives $\\omega_R^2=\\tilde{k}/\\tilde{m}\\ge\\omega_1^2$. The shortcut $\\omega_R^2=g\\sum W_j u_j/\\sum W_j u_j^2$ uses the actual displacements under lateral forces equal to the floor weights. A symmetric load can miss an antisymmetric first mode (Sec. 8.5–8.6).',
     ],
     definitions: [
       {
@@ -755,8 +755,8 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       {
         termFa: 'خارج‌قسمت ریلی (Rayleigh’s Quotient)',
         termEn: 'Rayleigh’s Quotient',
-        defFa: 'نسبت $\\omega^2 = \\tilde{k}/\\tilde{m}$ حاصل از برابری بیشینه انرژی کرنشی و جنبشی؛ همواره کران بالای بسامد طبیعی اول واقعی است.',
-        defEn: 'Energy-based ratio $\\omega^2 = \\tilde{k}/\\tilde{m}$, always an upper bound to the true fundamental frequency.',
+        defFa: 'در یک سازهٔ پایدار و پایستار، نسبت $\\tilde{k}/\\tilde{m}$ برای تابع شکل مجاز، کران بالای مربع بسامد زاویه‌ای اول است.',
+        defEn: 'For an admissible shape of a stable conservative system, $\\tilde{k}/\\tilde{m}$ bounds the squared fundamental angular frequency from above.',
       },
     ],
     formulas: [
@@ -778,14 +778,14 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         nameFa: 'جابه‌جایی بام و برش پایه زلزله در SDOF تعمیم‌یافته (بخش 8.3 و 8.4)',
         nameEn: 'Peak Roof Displacement & Seismic Base Shear (Sec. 8.3–8.4)',
         latex: '\\tilde{\\Gamma} = \\frac{\\tilde{L}}{\\tilde{m}},\\qquad z_o = \\tilde{\\Gamma}\\,D,\\qquad M^* = \\frac{\\tilde{L}^2}{\\tilde{m}},\\qquad V_{bo} = M^*\\,A',
-        symbolsFa: '$D, A$: مقادیر طیف پاسخ فصل ۶ در دوره $T_1 = 2\\pi\\sqrt{\\tilde{m}/\\tilde{k}}$.',
-        symbolsEn: '$D, A$: Ch. 6 spectral ordinates evaluated at $T_1 = 2\\pi\\sqrt{\\tilde{m}/\\tilde{k}}$.',
+        symbolsFa: 'برای شکل با مقدار واحد در بام و مشارکت مثبت، $D$ جابه‌جایی طیفی و $A$ شبه‌شتاب طیفی در دوره و میرایی مدل هستند.',
+        symbolsEn: 'For a unit roof ordinate and positive participation, $D$ and $A$ are spectral displacement and pseudo-acceleration at the model period and damping.',
       },
       {
         nameFa: 'فرمول سریع ریلی با خیز استاتیکی وزن خود سازه (بخش 8.6)',
         nameEn: 'Static-Deflection Rayleigh Formula (Sec. 8.6)',
-        latex: '\\omega_1^2 = \\frac{g\\sum_{j=1}^N W_j\\,u_j}{\\sum_{j=1}^N W_j\\,u_j^2} \\implies T_1 = 2\\pi\\sqrt{\\frac{\\sum W_j u_j^2}{g\\sum W_j u_j}}',
-        symbolsFa: '$u_j$: تغییرمکان جانبی استاتیکی طبقه $j$ در اثر اعمال افقی وزن‌های $W_j$ (یا هر بار متناسب $f_j = \\alpha W_j$).',
+        latex: '\\omega_R^2 = \\frac{g\\sum_{j=1}^N W_j\\,u_j}{\\sum_{j=1}^N W_j\\,u_j^2} \\implies T_R = 2\\pi\\sqrt{\\frac{\\sum W_j u_j^2}{g\\sum W_j u_j}}',
+        symbolsFa: '$u_j$ جابه‌جایی واقعی طبقهٔ $j$ تحت نیروهای افقی برابر با وزن طبقات $W_j$ است. در این رابطه از شکل نرمال‌شده استفاده نکنید.',
         symbolsEn: '$u_j$: static lateral deflection under horizontal forces equal to story weights $W_j$.',
       },
     ],
@@ -819,7 +819,7 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         {
           fa: 'گام ۳ — محاسبه ضریب مشارکت $\\tilde{\\Gamma}$، جرم مؤثر $M^*$ و بسامد ریلی $\\omega_1$:',
           en: 'Step 3 — Participation factor, effective mass, and Rayleigh frequency:',
-          latex: '\\tilde{\\Gamma} = \\frac{43.61}{27.21} = 1.603,\\quad M^* = \\frac{43.61^2}{27.21} = 69.89\\;\\text{t}\\;(58.2\\%\\,M),\\quad \\omega_1 = \\sqrt{\\frac{2029.4}{27.21}} = 8.636\\;\\text{rad/s}',
+          latex: '\\tilde{\\Gamma}=\\frac{\\tilde L}{\\tilde m}\\approx 1.602,\\quad M^*=\\frac{\\tilde L^2}{\\tilde m}\\approx 69.88\\;\\text{t}\\;(58.2\\%\\,M),\\quad\\omega_R=\\sqrt{\\frac{\\tilde k}{\\tilde m}}\\approx 8.636\\;\\text{rad/s}',
         },
         {
           fa: 'گام ۴ — مقایسه با حل دقیق تیر طره‌ای ($\\omega_{1,\\text{exact}} = \\frac{3.516}{L^2}\\sqrt{EI/\\bar{m}}$):',
@@ -846,11 +846,11 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
       'Choosing a trial shape $\\psi(x)$ that violates geometric support boundary conditions.',
     ],
     practicalNotesFa: [
-      'فرمول ریلی مبتنی بر تغییرمکان استاتیکی $T_1 = 2\\pi\\sqrt{\\sum W_j u_j^2 / (g\\sum W_j u_j)}$ دقیقاً همان فرمولی است که مهندسان سازه برای راستی‌آزمایی زمان تناوب خروجی ETABS و SAP2000 استفاده می‌کنند.',
+      'برای بررسی دورهٔ اصلی یک قاب برشی، نیروهایی برابر با وزن هر طبقه در جهت افقی اعمال کنید. دورهٔ حاصل از خیزهای استاتیکی را با دورهٔ تحلیلی در همان جهت مقایسه کنید.',
       'فصل ۸ دروازه مستقیم به بخش دوم (فصل ۹ تا ۱۸) است: هرگاه مودهای بالاتر (مود ۲، ۳، ...) در ساختمان‌های بلند یا نامنظم مهم شوند، دیگر یک تابع شکل کافی نیست و باید تحلیل MDOF کامل را اجرا کرد.',
     ],
     practicalNotesEn: [
-      'The static-deflection Rayleigh formula is the standard hand-check engineers use to audit ETABS/SAP2000 fundamental periods.',
+      'For a shear frame, compare the period estimated from static lateral deflections under forces equal to the floor weights with the analytical period in that direction.',
       'Chapter 8 leads directly into Part II (Ch. 9–18) whenever higher modes contribute significantly.',
     ],
     exercises: [
@@ -873,7 +873,7 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
     recommendedCalcId: 'seismic_lab',
     recommendedSeismicMode: 'sdof_vibration',
     academicExt: {
-      lastReviewedDate: '2026-12-04',
+      lastReviewedDate: '2026-12-21',
       standardDisclaimerFa: DISCLAIMER_FA,
       standardDisclaimerEn: DISCLAIMER_EN,
       interactiveSandboxType: 'dynamics_seismic_lab',
@@ -891,23 +891,23 @@ export const FAC07_CHOPRA_PART1B_LESSONS: Record<string, StandardUniversityLesso
         {
           id: 'ch08_tq1',
           category: 'quiz',
-          categoryFa: 'آزمون کوتاه چهارگزینه‌ای',
+          categoryFa: 'آزمون کوتاه چندگزینه‌ای',
           categoryEn: 'Multiple-Choice Quiz',
           questionFa: 'چرا بسامد طبیعی به‌دست‌آمده از روش انرژی ریلی همواره بزرگ‌تر یا مساوی بسامد طبیعی دقیق اول است ($\\omega_{\\text{Rayleigh}} \\ge \\omega_{1,\\text{exact}}$)؟',
           questionEn: 'Why is Rayleigh’s frequency estimate always greater than or equal to the exact fundamental frequency?',
           optionsFa: [
             'زیرا میرایی در روش ریلی نادیده گرفته می‌شود',
-            'زیرا تحمیل یک تابع شکل فرضی $\\psi(x)$ معادل افزودن قیود داخلی و سفت‌تر کردن سازه است',
+            'زیرا با انتخاب یک شکل مجاز، حرکت را به همان شکل محدود می‌کنیم',
             'زیرا جرم تعمیم‌یافته همواره صفر می‌شود',
           ],
           optionsEn: [
             'Because damping is omitted',
-            'Because prescribing $\\psi(x)$ adds internal kinematic constraints that stiffen the structure',
+            'Because an admissible trial shape restricts the possible motions',
             'Because generalized mass vanishes',
           ],
           correctIndex: 1,
-          solutionFa: 'محدودکردن شکل تغییرمکان به یک تابع فرضی مانند اضافه کردن قیدهای نامرئی به سازه است؛ افزایش قید سختی را بیشتر و در نتیجه بسامد را بزرگ‌تر یا مساوی مقدار دقیق می‌کند.',
-          solutionEn: 'Imposing a kinematic constraint raises effective stiffness, yielding an upper bound on $\\omega_1$.',
+          solutionFa: 'در سازهٔ پایدار و پایستار، کمترین خارج‌قسمت ریلی بین همهٔ شکل‌های مجاز به مود اول تعلق دارد. انتخاب تنها یک شکل نمی‌تواند مقداری کمتر از آن کمینه بدهد.',
+          solutionEn: 'In a stable conservative system, the first mode minimizes the quotient over admissible shapes. Restricting the choice cannot lower this minimum.',
         },
       ],
     },

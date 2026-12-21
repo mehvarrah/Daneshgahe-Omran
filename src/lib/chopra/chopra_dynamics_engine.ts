@@ -1098,7 +1098,7 @@ export interface InelasticSdofResult {
   ductilitySpectrum: { T: number; mu1: number; mu2: number; mu4: number; mu6: number }[];
 }
 
-/** Exact bilinear kinematic-hardening Newmark-beta solver (unit mass m = 1) */
+/** Bilinear kinematic-hardening Newmark-beta solver (unit mass m = 1) */
 export function solveBilinearSdof(
   Tn: number,
   zeta: number,
@@ -1150,7 +1150,9 @@ export function solveBilinearSdof(
 
   let cumIn = 0;
   let cumDamp = 0;
-  let cumHystTotal = 0;
+  let plasticWork = 0;
+  // Kinematic hardening modulus H gives the observed tangent alpha*k0 = k0 H / (k0 + H).
+  const hardening = alpha > 0 && alpha < 1 ? (alpha * k0) / (1 - alpha) : 0;
 
   // Return mapping for bilinear kinematic hardening
   const evalBilinear = (uTrial: number, uOld: number, fsOld: number, bsOld: number) => {
@@ -1199,7 +1201,8 @@ export function solveBilinearSdof(
       const agMid = 0.5 * (ag0 + ((ag1 - ag0) * (s - 1)) / sub + agS);
       cumIn += -agMid * du;
       cumDamp += 0.5 * c * (vCur + vNext) * du;
-      cumHystTotal += 0.5 * (fsCur + fsNext) * du;
+      // Only the plastic increment dissipates energy. The back stress stores recoverable energy.
+      if (stateIter.yielding) plasticWork += fyPerMass * Math.abs(du - (fsNext - fsCur) / k0);
 
       if (stateIter.yielding && !prevYielding) yieldCount++;
       prevYielding = stateIter.yielding;
@@ -1214,12 +1217,13 @@ export function solveBilinearSdof(
     u[i + 1] = uCur;
     v[i + 1] = vCur;
     fs[i + 1] = fsCur;
-    const recoverable = (fsCur * fsCur) / (2 * k0);
+    const recoverable = (fsCur * fsCur) / (2 * k0) +
+      (hardening > 0 ? (backStress * backStress) / (2 * hardening) : 0);
     eIn[i + 1] = cumIn;
     eKin[i + 1] = 0.5 * vCur * vCur;
     eDamp[i + 1] = cumDamp;
     eStrain[i + 1] = recoverable;
-    eHyst[i + 1] = Math.max(0, cumHystTotal - recoverable);
+    eHyst[i + 1] = plasticWork;
     if (Math.abs(uCur) > peakU) peakU = Math.abs(uCur);
   }
 

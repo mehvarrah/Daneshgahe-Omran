@@ -408,9 +408,9 @@ export const CHOPRA_STUDY_PACK_CH01_07: Record<string, ChopraChapterStudyPack> =
       { formulaLatex: 'R_y = \\sqrt{2\\mu-1} \\;(\\text{انرژی برابر}), \\quad R_y = \\mu \\;(\\text{تغییرمکان برابر})', meaningFa: 'روابط نیومارک–هال برای طیف غیرالاستیک', unitsFa: 'بی‌بعد' },
     ],
     examTrapsFa: [
-      'قانون تغییرمکان برابر ($u_m \\approx u_o$) برای سازه‌های کوتاه‌دوره برقرار نیست و در آنجا $u_m \\gg u_o$ می‌شود.',
+      'قانون تغییرشکل برابر تقریب طیف طرح است. برای یک رکورد مشخص ممکن است $u_m$ از $u_o$ بزرگ‌تر یا کوچک‌تر باشد.',
       'با افزایش شکل‌پذیری $\\mu$، اثر میرایی ویسکوز نسبت به استهلاک هیسترتیک کم‌رنگ‌تر می‌شود.',
-      'تغییرمکان ماندگار پس از زلزله از پیامدهای مستقیم رفتار غیرالاستیک است.',
+      'بعد از تسلیم ممکن است تغییرشکل ماندگار داشته باشیم. مقدار آن را پس از پایان حرکت و فروکش کردن ارتعاش بسنج.',
     ],
     audioTracks: [
       {
@@ -418,26 +418,26 @@ export const CHOPRA_STUDY_PACK_CH01_07: Record<string, ChopraChapterStudyPack> =
         titleFa: 'بخش ۱: فلسفه شکل‌پذیری و استهلاک هیسترتیک',
         durationEstMin: 2.0,
         narrationFa:
-          'طراحی الاستیک در برابر زلزله شدید اقتصادی نیست. در مهندسی زلزله، به سازه اجازه می‌دهیم در نیروی پایین‌تر تسلیم شود و انرژی زلزله را با تغییرشکل شکل‌پذیر و حلقه‌های هیسترزیس مستهلک کند.',
+          'در زلزلهٔ شدید، تسلیم کنترل‌شده می‌تواند بخشی از انرژی را تلف کند. برای ارزیابی آسیب باید ظرفیت تغییرشکل اعضا و اتصالات را هم بشناسیم.',
       },
       {
         id: 'a_ch07_2',
         titleFa: 'بخش ۲: قانون تغییرمکان برابر و هشدار سازه‌های کوتاه‌دوره',
         durationEstMin: 1.8,
         narrationFa:
-          'در دوره‌های میانی و بلند، بیشینه تغییرمکان غیرخطی تقریباً برابر تغییرمکان الاستیک است و آر‌وای برابر میو می‌شود. اما در سازه‌های کوتاه‌دوره، کاهش مقاومت سبب جهش خطرناک تقاضای شکل‌پذیری می‌گردد.',
+          'در بخش بلنددورهٔ طیف طرح، جابه‌جایی اوج را تقریباً برابر اوج خطی می‌گیریم. در انتهای بسیار کوتاه‌دوره، کاهش جزئی مقاومت می‌تواند تقاضای شکل‌پذیری زیادی ایجاد کند.',
       },
     ],
     flashcards: [
       { id: 'fc_07_1', category: 'formula', frontFa: 'در ناحیه انرژی برابر برای $\\mu=5$، ضریب $R_y$ چقدر است؟', frontEn: 'In equal-energy region for μ=5, find R_y.', hintFa: '$\\sqrt{2\\mu-1}$.', backFa: '$R_y = \\sqrt{9} = 3.0$.', backEn: '3.0.' },
       { id: 'fc_07_2', category: 'conceptual', frontFa: 'رابطه دقیق $u_m/u_o$ با $\\mu$ و $R_y$؟', frontEn: 'Identity linking u_m/u_o, μ, R_y?', hintFa: 'تقسیم دو تعریف.', backFa: '$u_m/u_o = \\mu / R_y$.', backEn: 'u_m/u_o = μ/R_y.' },
-      { id: 'fc_07_3', category: 'comparison', frontFa: 'تفاوت میراگر ویسکوز با هیسترتیک از نظر فاز؟', frontEn: 'Phase difference of viscous vs. hysteretic dampers?', hintFa: 'سرعت صفر در اوج جابه‌جایی.', backFa: 'ویسکوز خارج از فاز با نیروی ستون (برش را زیاد نمی‌کند)؛ هیسترتیک هم‌فاز با جابه‌جایی.', backEn: 'Viscous acts out-of-phase; hysteretic adds stiffness in-phase.' },
+      { id: 'fc_07_3', category: 'comparison', frontFa: 'در برگشت حرکت، نیروی میراگر ویسکوز خطی چه می‌شود؟', frontEn: 'What happens to linear viscous force at a displacement reversal?', hintFa: 'سرعت را بررسی کن.', backFa: 'سرعت و نیروی میراگر صفر می‌شوند. نیروی عضو تسلیم‌شونده به مسیر حرکت بستگی دارد.', backEn: 'Velocity and viscous force vanish. The force in a yielding element depends on its history.' },
       { id: 'fc_07_4', category: 'definition', frontFa: 'مقاومت تسلیم نرمال‌شده $\\bar{f}_y$ چیست؟', frontEn: 'Normalized yield strength f̄_y?', hintFa: 'معکوس $R_y$.', backFa: '$\\bar{f}_y = f_y/f_o = 1/R_y$.', backEn: 'f̄_y = 1/R_y.' },
     ],
     mcqs: [
       { id: 'q_07_1', chapterId: 'f7_ch07', chapterLabelFa: 'فصل ۷', difficulty: 'easy', questionFa: 'اگر $f_o=1200\\,\\text{kN}$ و $f_y=300\\,\\text{kN}$ باشد، $R_y$ چقدر است؟', questionEn: 'Find R_y for f_o=1200, f_y=300 kN.', hintFa: '$f_o/f_y$.', optionsFa: ['$4.0$', '$0.25$', '$3.0$', '$900$'], correctIndex: 0, explanationFa: '$R_y = 1200/300 = 4.0$.' },
       { id: 'q_07_2', chapterId: 'f7_ch07', chapterLabelFa: 'فصل ۷', difficulty: 'medium', questionFa: 'در ناحیه انرژی برابر با $R_y=3$، تقاضای $\\mu$ و نسبت $u_m/u_o$ کدام است؟', questionEn: 'Equal-energy region with R_y=3: find μ and u_m/u_o.', hintFa: '$\\mu=(R_y^2+1)/2$.', optionsFa: ['$\\mu=5$ و $u_m/u_o=1.67$', '$\\mu=3$ و $u_m/u_o=1$', '$\\mu=9$ و $u_m/u_o=3$', '$\\mu=2$ و $u_m/u_o=0.67$'], correctIndex: 0, explanationFa: '$\\mu = (9+1)/2 = 5$ و $u_m/u_o = 5/3 = 1.67$.' },
-      { id: 'q_07_3', chapterId: 'f7_ch07', chapterLabelFa: 'فصل ۷', difficulty: 'hard', questionFa: 'در سازه فوق‌العاده صلب ($T_n \\to 0$) اگر $R_y > 1$ باشد چه رخ می‌دهد؟', questionEn: 'If R_y > 1 as T_n → 0?', hintFa: '$R_y \\to 1$ در $T_n < T_a$.', optionsFa: ['تقاضای شکل‌پذیری $\\mu$ به‌شدت به سمت بی‌نهایت می‌رود', 'تغییرمکان صفر می‌ماند', '$R_y = \\mu$ برقرار است', 'میرایی مانع تسلیم می‌شود'], correctIndex: 0, explanationFa: 'سازه خیلی صلب به محض تسلیم دچار تقاضای شکل‌پذیری بسیار بالا می‌شود.' },
+      { id: 'q_07_3', chapterId: 'f7_ch07', chapterLabelFa: 'فصل ۷', difficulty: 'hard', questionFa: 'در سازه فوق‌العاده صلب ($T_n \\to 0$) اگر $R_y > 1$ باشد چه رخ می‌دهد؟', questionEn: 'If R_y > 1 as T_n → 0?', hintFa: '$R_y \\to 1$ در $T_n < T_a$.', optionsFa: ['تقاضای شکل‌پذیری $\\mu$ می‌تواند بسیار بزرگ شود', 'تغییرمکان صفر می‌ماند', '$R_y = \\mu$ برقرار است', 'میرایی مانع تسلیم می‌شود'], correctIndex: 0, explanationFa: 'سازه خیلی صلب به محض تسلیم دچار تقاضای شکل‌پذیری بسیار بالا می‌شود.' },
     ],
     computationalProblem: {
       id: 'p_07',
@@ -452,9 +452,9 @@ export const CHOPRA_STUDY_PACK_CH01_07: Record<string, ChopraChapterStudyPack> =
     },
     essayQuestion: {
       id: 'e_07',
-      questionFa: 'چرا در دوره‌های میانی افزایش مقاومت $f_y$ شکل‌پذیری را کم می‌کند ولی تغییرمکان کل $u_m$ را چندان کاهش نمی‌دهد؟',
-      keyPointsFa: ['قانون تغییرمکان برابر $u_m \\approx u_o$', 'کاهش $\\mu$ به دلیل افزایش $u_y$', 'نقش افزایش سختی یا میراگر برای کاهش $u_m$'],
-      modelAnswerFa: 'به دلیل قانون تغییرمکان برابر، افزایش $f_y$ فقط $u_y$ را بالا برده و $\\mu$ را کاهش می‌دهد ولی $u_m$ نزدیک $u_o$ می‌ماند؛ برای کاهش تغییرمکان باید سختی یا میرایی افزایش یابد.',
+      questionFa: 'در شاخهٔ تغییرشکل برابر طیف طرح، چرا افزایش مقاومت تسلیم با سختی اولیهٔ ثابت تقاضای شکل‌پذیری را کاهش می‌دهد؟',
+      keyPointsFa: ['قانون تغییرمکان برابر $u_m \\approx u_o$', 'کاهش $\\mu$ به دلیل افزایش $u_y$', 'تفاوت رکورد و طیف طرح'],
+      modelAnswerFa: 'در این تقریب $u_m$ نزدیک $u_o$ می‌ماند. با افزایش $f_y$ و ثابت بودن $k$، مقدار $u_y=f_y/k$ افزایش و نسبت $\\mu=u_m/u_y$ کاهش می‌یابد. پاسخ یک رکورد مشخص را جداگانه بررسی کن.',
     },
   },
 };

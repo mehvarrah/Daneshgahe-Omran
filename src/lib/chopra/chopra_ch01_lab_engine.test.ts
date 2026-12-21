@@ -17,7 +17,9 @@ import {
 
 test('El Centro 1940 NS ground motion matches Appendix 6 Table A6.1 count and PGA', () => {
   assert.equal(EL_CENTRO_1940_NS_G.length, 551);
-  assert.equal(Number((EL_CENTRO_PGA_INDEX * EL_CENTRO_DT).toFixed(2)), 2.02);
+  assert.equal(elCentroAgAt(0), 0);
+  assert.equal(elCentroAgAt(0.02), 0.00630);
+  assert.equal(Number((EL_CENTRO_PGA_INDEX * EL_CENTRO_DT).toFixed(2)), 2.04);
   let peakAbs = 0;
   let peakIdx = -1;
   EL_CENTRO_1940_NS_G.forEach((v, i) => {
@@ -28,7 +30,7 @@ test('El Centro 1940 NS ground motion matches Appendix 6 Table A6.1 count and PG
   });
   assert.equal(peakIdx, EL_CENTRO_PGA_INDEX);
   assert.ok(Math.abs(peakAbs - 0.31882) < 1e-5);
-  assert.ok(Math.abs(elCentroAgAt(2.02) - -0.31882) < 1e-5);
+  assert.ok(Math.abs(elCentroAgAt(2.04) - -0.31882) < 1e-5);
 });
 
 test('Empty elevated water tank (Chopra Ex 2.6) yields exact stiffness, kinematic identity, and dynamic equilibrium', () => {

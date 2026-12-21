@@ -101,5 +101,3 @@ export function createRecordStudio() {
     return { motion, metrics, charts };
   };
 }
-
-export type RecordMotion = ReturnType<ReturnType<typeof createRecordStudio>>['motion'];

@@ -477,7 +477,7 @@ export const ElCentroSparkline: React.FC<{ isDark?: boolean }> = memo(({ isDark:
     ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#7CC4FF' : '#0066D6';
     ctx.textAlign = 'left';
-    ctx.fillText('PGA 0.319g @ 2.02s', pgaX + 8, pgaY + 4);
+    ctx.fillText('PGA 0.319g @ 2.04s', pgaX + 8, pgaY + 4);
   }, [isDark]);
 
   useEffect(() => {

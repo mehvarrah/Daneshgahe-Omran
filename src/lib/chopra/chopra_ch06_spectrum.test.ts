@@ -82,10 +82,10 @@ test('both frame views follow the chart, including the sign and amplitude of the
   const { motion, metrics, charts } = simulate(base);
   assert.equal(metrics[0].value, '57.1');
   assert.equal(motion.mmAt(0), 0);
-  assert.equal(motion.mmAt(2.334).toFixed(1), '-57.1');
+  assert.equal(motion.mmAt(2.354).toFixed(1), '-57.1');
   assert.equal(motion.mmAt(11), 0);
   const doubled = simulate({ ...base, pga: 0.63764 });
-  assert.equal(doubled.motion.mmAt(2.334), 2 * motion.mmAt(2.334));
+  assert.equal(doubled.motion.mmAt(2.354), 2 * motion.mmAt(2.354));
   assert.equal(doubled.charts[1].series[0].points[8].y, 2 * charts[1].series[0].points[8].y);
   const damped = simulate({ ...base, zeta: 0.1 });
   assert.equal(damped.metrics[2].value, '0.702');

@@ -192,12 +192,22 @@ const ChopraCh06AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh06AudioPlayer }))
 );
 const ChopraCh06TextbookStudio = lazy(() => import('./chopra/ChopraCh06TextbookStudio'));
+const ChopraCh07AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh07AudioPlayer }))
+);
+const ChopraCh07TextbookStudio = lazy(() => import('./chopra/ChopraCh07TextbookStudio'));
+const ChopraCh08AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh08AudioPlayer }))
+);
+const ChopraCh08TextbookStudio = lazy(() => import('./chopra/ChopraCh08TextbookStudio'));
 const studyChapters = {
   f7_ch01: { fa: 'معادلهٔ حرکت و مدل‌سازی سازه', en: 'Modelling and equations of motion', Player: ChopraCh01AudioPlayer, Studio: ChopraCh01TextbookStudio },
   f7_ch02: { fa: 'ارتعاش آزاد و میرایی', en: 'Free vibration and damping', Player: ChopraCh02AudioPlayer, Studio: ChopraCh02MasteryStudio },
   f7_ch03: { fa: 'پاسخ به تحریک هارمونیک و تناوبی', en: 'Harmonic and periodic excitation', Player: ChopraCh03AudioPlayer, Studio: ChopraCh03TextbookStudio },
   f7_ch04: { fa: 'پاسخ به بار دلخواه، پله‌ای و پالسی', en: 'Arbitrary, step and pulse loads', Player: ChopraCh04AudioPlayer, Studio: ChopraCh04TextbookStudio },
   f7_ch06: { fa: 'پاسخ لرزه‌ای سازه‌های خطی و طیف پاسخ', en: 'Linear earthquake response and spectra', Player: ChopraCh06AudioPlayer, Studio: ChopraCh06TextbookStudio },
+  f7_ch07: { fa: 'تسلیم سازه و شکل‌پذیری در زلزله', en: 'Yielding and ductility in earthquakes', Player: ChopraCh07AudioPlayer, Studio: ChopraCh07TextbookStudio },
+  f7_ch08: { fa: 'سیستم‌های تعمیم‌یافته و روش ریلی', en: 'Generalized SDOF systems and Rayleigh’s method', Player: ChopraCh08AudioPlayer, Studio: ChopraCh08TextbookStudio },
 };
 
 function ChapterResources({ label, children }: { label?: string; children: React.ReactNode }) {
@@ -215,12 +225,6 @@ function ChapterResources({ label, children }: { label?: string; children: React
 
 const ChopraCh05AudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh05AudioPlayer }))
-);
-const ChopraCh07AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh07AudioPlayer }))
-);
-const ChopraCh08AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh08AudioPlayer }))
 );
 const ChopraStudyPackStudio = lazy(() =>
   import('./ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
@@ -836,20 +840,6 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       </section>
 
         </MobileStudyDetails>
-
-      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 7 */}
-      {lesson.subtopicId === 'f7_ch07' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh07AudioPlayer isFa={langMode !== 'en'} />
-        </Suspense>
-      )}
-
-      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 8 */}
-      {lesson.subtopicId === 'f7_ch08' && (
-        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
-          <ChopraCh08AudioPlayer isFa={langMode !== 'en'} />
-        </Suspense>
-      )}
 
       {/* Integrated 14-Chapter Fluid Mechanics Course Shell + 7-Tab Live SI Workbench for CE-801 (f8_fluids) */}
       {lesson.subtopicId === 'f8_fluids' && (

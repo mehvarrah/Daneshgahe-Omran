@@ -57,8 +57,8 @@ const parts = [
     titleFa: 'از هزاران نمونه تا یک نقطه روی طیف',
     titleEn: 'From thousands of samples to one point',
     intro: [
-      'در آزمایش بخش اول، میرایی را روی ۵٪ بگذار و دورهٔ نیم‌ثانیه را انتخاب کن. در تاریخچه، بام در زمان ۲٫۳۳۴ ثانیه حدود ۵۷٫۱ میلی‌متر به سمت منفی می‌رود. برای طیف فقط اندازهٔ این قله را نگه دار.',
-      'Set damping to 5% and period to 0.5 s in the first experiment. At 2.334 s the roof moves about 57.1 mm in the negative direction. For the spectrum keep just the magnitude.',
+      'در آزمایش بخش اول، میرایی را روی ۵٪ بگذار و دورهٔ نیم‌ثانیه را انتخاب کن. در تاریخچه، بام در زمان ۲٫۳۵۴ ثانیه حدود ۵۷٫۱ میلی‌متر به سمت منفی می‌رود. برای طیف فقط اندازهٔ این قله را نگه دار.',
+      'Set damping to 5% and period to 0.5 s in the first experiment. At 2.354 s the roof moves about 57.1 mm in the negative direction. For the spectrum keep just the magnitude.',
     ],
     formula: String.raw`D(T_n,\zeta)=\max_t |u(t)|`,
     note: [

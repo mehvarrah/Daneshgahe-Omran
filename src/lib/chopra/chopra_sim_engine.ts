@@ -11,6 +11,21 @@ import {
 } from '../../contracts/chopra_sim';
 export { DEFAULT_SIM_PARAMS, type ChopraScenarioId, type SimParams };
 
+export interface RecordMotion {
+  duration: number;
+  scaleMm: number;
+  mmAt(t: number): number;
+  isYielding?(t: number): boolean;
+  /** Unit-tip shape at normalized elevation x/L for a continuous structure. */
+  shapeAt?(ratio: number): number;
+}
+
+export type RecordStudio = (params: SimParams) => {
+  motion: RecordMotion;
+  metrics: LiveMetric[];
+  charts: ChartSpec[];
+};
+
 export interface XYPoint {
   x: number;
   y: number;
@@ -34,6 +49,7 @@ export interface ChartSpec {
   yLabelFa: string;
   yLabelEn: string;
   series: ChartSeries[];
+  parametric?: boolean;
   markerX?: number;
   markerLabel?: string;
 }

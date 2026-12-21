@@ -2242,7 +2242,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
               0.319 g
             </div>
             <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-              <span dir="ltr" className="font-mono-tabular">t = 2.02 s</span> · El Centro NS
+              <span dir="ltr" className="font-mono-tabular">t = 2.04 s</span> · El Centro NS
             </div>
           </div>
         </div>
@@ -2458,7 +2458,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
               <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1">
                 <span className="font-semibold">{isFa ? 'شتاب بیشینه (PGA)' : 'Peak Ground Accel.'}</span>
                 <span dir="ltr" className="font-mono-tabular text-[#0066D6] dark:text-[#7CC4FF] font-bold">
-                  0.319 g @ t = 2.02 s
+                  0.319 g @ t = 2.04 s
                 </span>
               </div>
               <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1">

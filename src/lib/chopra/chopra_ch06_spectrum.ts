@@ -1,15 +1,9 @@
-import { EL_CENTRO_1940_NS_G, EL_CENTRO_DT, elCentroAgAt } from './chopra_ch01_lab_engine';
+import { acceleration as fullRecord, dt } from './chopra_el_centro_input';
 import { GRAVITY, solveSdofGroundMotion } from './chopra_dynamics_engine';
+// Preserve the 0–11 s teaching window for spectra and synchronized replay.
+export const endTime = 11;
+const acceleration = fullRecord.slice(0, Math.round(endTime / dt) + 1);
 
-// Use only the 0–11 s NS excerpt in Appendix 6, with zero initial displacement and velocity.
-// Linear interpolation gives at least 50 Newmark steps per cycle at the shortest period.
-export const endTime = (EL_CENTRO_1940_NS_G.length - 1) * EL_CENTRO_DT;
-const subdivisions = 10;
-const dt = EL_CENTRO_DT / subdivisions;
-const acceleration = Array.from(
-  { length: (EL_CENTRO_1940_NS_G.length - 1) * subdivisions + 1 },
-  (_, i) => elCentroAgAt(i * dt) * GRAVITY
-);
 export const periods = Array.from({ length: 59 }, (_, i) => (10 + i * 5) / 100);
 export const dampingRatios = [0.02, 0.05, 0.1] as const;
 

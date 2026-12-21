@@ -18,7 +18,7 @@ import { RichMathText } from '../TextbookMath';
 import { ChapterExperiment } from './ChapterExperiment';
 import './chapter-reading.css';
 
-type Chapter = OpeningChapter | 6;
+type Chapter = OpeningChapter | 6 | 7 | 8;
 const tabs = [
   ['textbook', BookOpen, 'درس', 'Read'],
   ['animations', Film, 'آزمایش', 'Lab'],
@@ -27,6 +27,8 @@ const tabs = [
   ['synthesis', GraduationCap, 'مرور', 'Review'],
 ] as const;
 type StudyTab = (typeof tabs)[number][0];
+
+const usesOpeningExperiment = (chapter: Chapter): chapter is OpeningChapter => chapter <= 4;
 
 const digits = (n: number, fa: boolean) => n.toLocaleString(fa ? 'fa-IR' : 'en');
 
@@ -56,8 +58,8 @@ export function ChapterTabs({
       className="sticky z-20 top-16 md:top-[72px] scroll-mt-16 md:scroll-mt-[72px] rounded-[20px] flex p-1 gap-0.5 border uni-divider bg-white/95 dark:bg-[#11263a]/95 shadow-sm backdrop-blur-xl print:hidden"
     >
       {tabs.map(([id, Icon, label, en]) => {
-        const examples = (chapter === 4 || chapter === 6) && id === 'seismic_clinic';
-        const formulas = chapter === 6 && id === 'diagrams_tables';
+        const examples = chapter >= 4 && id === 'seismic_clinic';
+        const formulas = chapter >= 6 && id === 'diagrams_tables';
         const prefix = chapter === 2 ? 'ch02-studio' : 'ch0' + chapter;
         return (
           <button
@@ -218,7 +220,7 @@ export function ChapterPages({
             ))}
         </div>
       </div>
-      {page === 0 && (chapter === 6 ? intro : <ChapterExperiment chapter={chapter} fa={fa} />)}
+      {page === 0 && (usesOpeningExperiment(chapter) ? <ChapterExperiment chapter={chapter} fa={fa} /> : intro)}
       <div className="flex items-baseline gap-2 flex-wrap" aria-live="polite">
         {current.sec && (
           <span dir="ltr" className="text-[#005abb] dark:text-[#8dcaff] text-sm font-bold">

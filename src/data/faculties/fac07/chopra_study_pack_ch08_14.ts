@@ -7,36 +7,36 @@ export const CHOPRA_STUDY_PACK_CH08_14: Record<string, ChopraChapterStudyPack> =
     chapterLabelFa: 'فصل ۸ چوپرا',
     chapterLabelEn: 'Chopra Ch. 8',
     summaryOverviewFa:
-      'فصل ۸ سازه‌های با جرم گسترده یا مجموعه‌های صلب–فنری را با فرض یک تابع شکل $\\psi(x)$ به SDOF تعمیم‌یافته تقلیل می‌دهد و با اصل کار مجازی و روش انرژی رایلی، کران بالای بسیار دقیقی برای فرکانس طبیعی اول ارائه می‌کند.',
+      'فصل ۸ سازه‌های با جرم گسترده یا مجموعه‌های صلب–فنری را با فرض یک تابع شکل $\\psi(x)$ به SDOF تعمیم‌یافته تقلیل می‌دهد و با اصل کار مجازی و روش انرژی ریلی، کران بالایی برای فرکانس طبیعی اول ارائه می‌کند.',
     summaryOverviewEn:
       'Chapter 8 models distributed-mass structures and rigid-body assemblages as generalized SDOF systems via an assumed shape ψ(x) and Rayleigh’s upper-bound quotient.',
     keyFormulas: [
       { formulaLatex: '\\tilde{m}=\\int_0^L m(x)\\psi^2\\,dx, \\quad \\tilde{k}=\\int_0^L EI(x)(\\psi\'\')^2\\,dx', meaningFa: 'جرم و سختی تعمیم‌یافته تیر/برج', unitsFa: 'ton, kN/m' },
-      { formulaLatex: '\\omega_1^2 \\le \\tilde{\\omega}^2 = \\frac{\\tilde{k}}{\\tilde{m}} = \\frac{g\\sum w_j u_j}{\\sum w_j u_j^2}', meaningFa: 'خارج‌قسمت رایلی (کران بالای فرکانس طبیعی اول)', unitsFa: 'rad²/s²' },
+      { formulaLatex: '\\omega_1^2 \\le \\tilde{\\omega}^2 = \\frac{\\tilde{k}}{\\tilde{m}} = \\frac{g\\sum w_j u_j}{\\sum w_j u_j^2}', meaningFa: 'کران بالای مربع بسامد زاویه‌ای اول با خیز واقعی تحت نیروهای افقی برابر با وزن طبقات', unitsFa: 'rad²/s²' },
     ],
     examTrapsFa: [
-      'فرکانس رایلی برای هر تابع شکل مجاز $\\psi(x)$ همواره کران بالای فرکانس دقیق اول است ($\\tilde{\\omega} \\ge \\omega_1$).',
+      'فرکانس ریلی برای هر تابع شکل مجاز $\\psi(x)$ همواره کران بالای فرکانس دقیق اول است ($\\tilde{\\omega} \\ge \\omega_1$).',
       'تابع شکل باید شرایط مرزی هندسی را ارضا کند (مثلاً در پایه گیردار $\\psi(0)=\\psi\'(0)=0$).',
-      'خیز استاتیکی تحت وزن افقی خود سازه معمولاً خطای فرکانس را به زیر ۱٪ می‌رساند.',
+      'اگر مود اول تیر دو دهانه پادمتقارن باشد، بارگذاری متقارن نمی‌تواند شکل مناسبی برای آن بسازد.',
     ],
     audioTracks: [
       { id: 'a_ch08_1', titleFa: 'بخش ۱: تقلیل برج پیوسته به یک مختصات تعمیم‌یافته', durationEstMin: 2.0, narrationFa: 'با فرض یک تابع شکل خمشی برای برج یا دودکش، تمام نقاط به تغییرمکان نوک قفل می‌شوند و با اصل کار مجازی به یک معادله تک‌درجه‌آزادی با جرم و سختی تعمیم‌یافته می‌رسیم.' },
-      { id: 'a_ch08_2', titleFa: 'بخش ۲: دقت شگفت‌انگیز روش انرژی رایلی', durationEstMin: 1.8, narrationFa: 'خارج‌قسمت رایلی نسبت به خطای کوچک در شکل فرضی بسیار کم‌حساس است؛ حتی با ده درصد خطا در شکل، فرکانس محاسبه‌شده کمتر از یک درصد خطا دارد و همیشه کران بالاست.' },
+      { id: 'a_ch08_2', titleFa: 'بخش ۲: دقت شگفت‌انگیز روش انرژی ریلی', durationEstMin: 1.8, narrationFa: 'برای قاب پنج‌طبقهٔ کتاب، شکل خطی بسامد را حدود شش درصد زیاد برآورد می‌کند. با خیز حاصل از نیروهای جانبی برابر با وزن طبقات، خطا به حدود شش‌دهم درصد می‌رسد. این اعداد به همین مثال مربوط‌اند.' },
     ],
     flashcards: [
-      { id: 'fc_08_1', category: 'conceptual', frontFa: 'چرا فرکانس رایلی همواره کران بالای $\\omega_1$ است؟', frontEn: 'Why is Rayleigh’s frequency an upper bound?', hintFa: 'قیود کینماتیکی.', backFa: 'اجبار سیستم به شکل ثابت $\\psi(x)$ معادل اعمال قید داخلی است که سیستم را صلب‌تر کرده و $\\tilde{\\omega} \\ge \\omega_1$ می‌دهد.', backEn: 'Assumed shape imposes constraints that stiffen the system (ω̃ ≥ ω_1).' },
-      { id: 'fc_08_2', category: 'formula', frontFa: 'فرمول رایلی بر حسب خیز استاتیکی وزن‌ها $u_j$؟', frontEn: 'Rayleigh formula using static gravity deflections u_j?', hintFa: 'کار وزن‌ها.', backFa: '$\\omega_1 \\approx \\sqrt{g\\sum w_j u_j / \\sum w_j u_j^2}$.', backEn: 'ω_1 ≈ √(g·Σw_j u_j / Σw_j u_j²).' },
-      { id: 'fc_08_3', category: 'definition', frontFa: 'نیروی اینرسی اضافی اجسام صلب (ضمیمه ۸) چیست؟', frontEn: 'Additional inertia for rigid bodies (App. 8)?', hintFa: 'دوران.', backFa: 'گشتاور اینرسی دورانی $I_O \\ddot{\\theta}$ حول مرکز جرم.', backEn: 'Rotational inertia moment I_O·θ̈.' },
+      { id: 'fc_08_1', category: 'conceptual', frontFa: 'چرا فرکانس ریلی همواره کران بالای $\\omega_1$ است؟', frontEn: 'Why is Rayleigh’s frequency an upper bound?', hintFa: 'قیود کینماتیکی.', backFa: 'اجبار سیستم به شکل ثابت $\\psi(x)$ معادل اعمال قید داخلی است که سیستم را صلب‌تر کرده و $\\tilde{\\omega} \\ge \\omega_1$ می‌دهد.', backEn: 'Assumed shape imposes constraints that stiffen the system (ω̃ ≥ ω_1).' },
+      { id: 'fc_08_2', category: 'formula', frontFa: 'فرمول ریلی بر حسب خیز استاتیکی حاصل از نیروهای جانبی برابر با وزن طبقات $u_j$؟', frontEn: 'Rayleigh formula using actual lateral deflections under forces equal to floor weights u_j?', hintFa: 'کار وزن‌ها.', backFa: '$\\omega_1 \\approx \\sqrt{g\\sum w_j u_j / \\sum w_j u_j^2}$.', backEn: 'ω_1 ≈ √(g·Σw_j u_j / Σw_j u_j²).' },
+      { id: 'fc_08_3', category: 'definition', frontFa: 'نیروی اینرسی اضافی اجسام صلب (ضمیمه ۸) چیست؟', frontEn: 'Additional inertia for rigid bodies (App. 8)?', hintFa: 'دوران.', backFa: 'گشتاور اینرسی دورانی $I_G \\ddot{\\theta}$ حول مرکز جرم.', backEn: 'Rotational inertia moment I_G·θ̈.' },
       { id: 'fc_08_4', category: 'comparison', frontFa: 'چرا $\\psi=1-\\cos(\\pi x/2L)$ بهتر از $x/L$ برای تیر طره‌ای است؟', frontEn: 'Why 1-cos(πx/2L) beats x/L for cantilevers?', hintFa: 'شیب پایه و انحنا.', backFa: '$x/L$ شیب صفر پایه را نقض کرده و $\\psi\'\'=0$ می‌دهد؛ اما تابع کسینوسی شرایط مرزی را ارضا می‌کند.', backEn: 'x/L violates zero base slope and has zero curvature.' },
     ],
     mcqs: [
-      { id: 'q_08_1', chapterId: 'f7_ch08', chapterLabelFa: 'فصل ۸', difficulty: 'easy', questionFa: 'اگر دو شکل مجاز در روش رایلی فرکانس‌های $8.42$ و $8.19\\,\\text{rad/s}$ بدهند، کدام دقیق‌تر است؟', questionEn: 'Which Rayleigh estimate is more accurate: 8.42 or 8.19 rad/s?', hintFa: 'کران بالا.', optionsFa: ['$8.19\\,\\text{rad/s}$ (مقدار کمتر)', '$8.42\\,\\text{rad/s}$', 'میانگین دو عدد', 'قابل تشخیص نیست'], correctIndex: 0, explanationFa: 'چون هر دو کران بالا هستند، عدد کوچک‌تر قطعاً به مقدار دقیق نزدیک‌تر است.' },
+      { id: 'q_08_1', chapterId: 'f7_ch08', chapterLabelFa: 'فصل ۸', difficulty: 'easy', questionFa: 'اگر دو شکل مجاز در روش ریلی فرکانس‌های $8.42$ و $8.19\\,\\text{rad/s}$ بدهند، کدام دقیق‌تر است؟', questionEn: 'Which Rayleigh estimate is more accurate: 8.42 or 8.19 rad/s?', hintFa: 'کران بالا.', optionsFa: ['$8.19\\,\\text{rad/s}$ (مقدار کمتر)', '$8.42\\,\\text{rad/s}$', 'میانگین دو عدد', 'قابل تشخیص نیست'], correctIndex: 0, explanationFa: 'چون هر دو کران بالا هستند، عدد کوچک‌تر قطعاً به مقدار دقیق نزدیک‌تر است.' },
       { id: 'q_08_2', chapterId: 'f7_ch08', chapterLabelFa: 'فصل ۸', difficulty: 'medium', questionFa: 'کدام مشتق $\\psi(x)$ در انتگرال سختی تعمیم‌یافته خمشی $\\tilde{k}$ می‌آید؟', questionEn: 'Which derivative appears in flexural k̃?', hintFa: 'انحنای تیر.', optionsFa: ['مشتق دوم $\\psi\'\'(x)$ به توان دو', 'خود $\\psi(x)$', 'مشتق اول $\\psi\'(x)$', 'مشتق سوم'], correctIndex: 0, explanationFa: '$\\tilde{k} = \\int_0^L EI(\\psi\'\')^2 dx$.' },
-      { id: 'q_08_3', chapterId: 'f7_ch08', chapterLabelFa: 'فصل ۸', difficulty: 'hard', questionFa: 'جرم تعمیم‌یافته میله صلب مفصلی به جرم کل $M$ در نوک میله چقدر است؟', questionEn: 'Tip generalized mass of pinned rigid bar of mass M?', hintFa: '$\\int (M/L)(x/L)^2 dx$.', optionsFa: ['$M/3$', '$M/2$', '$M$', '$M/4$'], correctIndex: 0, explanationFa: '$\\tilde{m} = M/3 = I_O/L^2$.' },
+      { id: 'q_08_3', chapterId: 'f7_ch08', chapterLabelFa: 'فصل ۸', difficulty: 'hard', questionFa: 'یک سر میلهٔ صلب و یکنواخت با جرم کل $M$ به مفصل ثابت متصل است. اگر جابه‌جایی عرضی سر آزاد مختصات تعمیم‌یافته باشد، جرم تعمیم‌یافته چقدر است؟', questionEn: 'What is the generalized mass of a uniform rigid bar of mass M pinned at one end, using the transverse tip displacement as coordinate?', hintFa: '$\\int (M/L)(x/L)^2 dx$.', optionsFa: ['$M/3$', '$M/2$', '$M$', '$M/4$'], correctIndex: 0, explanationFa: '$\\tilde{m} = M/3 = I_O/L^2$.' },
     ],
     computationalProblem: {
       id: 'p_08',
-      titleFa: 'محاسبه $T_1$ ساختمان دوطبقه با روش رایلی',
+      titleFa: 'محاسبه $T_1$ ساختمان دوطبقه با روش ریلی',
       statementFa: 'ساختمان دوطبقه‌ای با $W_1=W_2=500\\,\\text{kN}$ تحت وزن‌های افقی، تغییرمکان‌های $u_1=1.2\\,\\text{cm}$ و $u_2=2.8\\,\\text{cm}$ دارد. $\\omega_1$ و $T_1$ را بیابید.',
       givenFa: '$w=500\\,\\text{kN},\\; u_1=0.012\\,\\text{m},\\; u_2=0.028\\,\\text{m}$',
       stepsFa: [
@@ -48,7 +48,7 @@ export const CHOPRA_STUDY_PACK_CH08_14: Record<string, ChopraChapterStudyPack> =
     essayQuestion: {
       id: 'e_08',
       questionFa: 'محدودیت اصلی تقلیل یک برج بسیار بلند به سیستم SDOF تعمیم‌یافته در تحلیل زلزله چیست؟',
-      keyPointsFa: ['نادیده گرفتن مود دوم و بالاتر', 'کم‌برآوردی برش در نیمه بالایی برج', 'نیاز به تحلیل چندمودی MDOF برای برج‌های بلند'],
+      keyPointsFa: ['نادیده گرفتن مود دوم و بالاتر', 'احتمال کم‌برآوردی برش در نیمه بالایی برج', 'نیاز به تحلیل چندمودی MDOF برای برج‌های بلند'],
       modelAnswerFa: 'SDOF تعمیم‌یافته فقط شکل مود اول را می‌بیند و سهم قابل توجه مودهای دوم و سوم را در برش و لنگر طبقات بالایی برج‌های بلند حذف می‌کند.',
     },
   },

@@ -1,4 +1,4 @@
-import type { RecordMotion } from '../lib/chopra/chopra_ch06_studio';
+import type { RecordMotion } from '../lib/chopra/chopra_sim_engine';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -302,6 +302,7 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
         if (record) {
           // Coordinates are relative to the moving base, as in the equation of motion.
           uRel = 1.15 * record.mmAt(t) / record.scaleMm;
+          yieldIntensity = record.isYielding?.(t) ? 1.5 : 0;
         } else if (scenarioId === 'sdof_free_eq') {
           const free = solveSdofFree(p);
           const tCycle = t % free.tMax;
@@ -552,7 +553,8 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
       plinth.position.y = 0.25;
       rootGroup.add(plinth);
 
-      const nSegs = 16;
+      const uniform = !!motionRef.current?.shapeAt;
+      const nSegs = uniform ? 36 : 16;
       const totalH = 4.6;
       const segH = totalH / nSegs;
       const towerSegs: THREE.Mesh[] = [];
@@ -560,8 +562,8 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
 
       for (let i = 0; i < nSegs; i++) {
         const frac = i / (nSegs - 1);
-        const rBot = 0.58 - frac * 0.24;
-        const rTop = 0.58 - ((i + 1) / nSegs) * 0.24;
+        const rBot = uniform ? 0.34 : 0.58 - frac * 0.24;
+        const rTop = uniform ? 0.34 : 0.58 - ((i + 1) / nSegs) * 0.24;
         const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, segH * 1.03, 18), matConcrete);
         mesh.position.y = 0.5 + (i + 0.5) * segH;
         mesh.castShadow = true;
@@ -580,25 +582,35 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
         const mode = Math.max(1, Math.min(3, Math.round(p.beamMode)));
         const nElem = Math.max(1, Math.min(8, Math.round(p.femElements)));
         const speed = mode === 1 ? 2.4 : mode === 2 ? 4.1 : 5.6;
-        const osc = Math.sin(speed * t);
+        const record = motionRef.current;
+        const shapeAt = record?.shapeAt ?? ((xi: number) => cantileverModeShape(mode, xi));
+        const osc = record ? record.mmAt(t) / record.scaleMm : Math.sin(speed * t);
 
         for (let i = 0; i < nSegs; i++) {
           const xi = (i + 0.5) / nSegs;
           const xiPrev = i / nSegs;
           const xiNext = (i + 1) / nSegs;
-          const disp = cantileverModeShape(mode, xi) * 1.05 * osc;
-          const slope = (cantileverModeShape(mode, xiNext) - cantileverModeShape(mode, xiPrev)) * 1.05 * osc;
+          const disp = shapeAt(xi) * 1.05 * osc;
+          const slope = (shapeAt(xiNext) - shapeAt(xiPrev)) * 1.05 * osc;
           towerSegs[i].position.x = disp;
           towerSegs[i].rotation.z = -Math.atan2(slope, segH);
+          if (uniform) towerSegs[i].scale.y = Math.hypot(slope, segH) / segH;
         }
 
-        // Show exact FEM discretization node rings along the tower
+        // Mark stations along the continuous curve
         for (let r = 0; r < 8; r++) {
           if (r < nElem) {
             const xi = (r + 1) / nElem;
             femRings[r].visible = true;
-            femRings[r].position.set(cantileverModeShape(mode, xi) * 1.05 * osc, 0.5 + xi * totalH, 0);
-            const scaleR = 1.08 - xi * 0.42;
+            femRings[r].position.set(shapeAt(xi) * 1.05 * osc, 0.5 + xi * totalH, 0);
+            if (uniform) {
+              // Orient each band normal to the current chimney centreline.
+              const top = Math.min(1, xi + 0.5 / nSegs);
+              const bottom = xi - 0.5 / nSegs;
+              const dx = (shapeAt(top) - shapeAt(bottom)) * 1.05 * osc;
+              femRings[r].rotation.set(Math.PI / 2, 0, -Math.atan2(dx, (top - bottom) * totalH), 'ZXY');
+            }
+            const scaleR = uniform ? 0.64 : 1.08 - xi * 0.42;
             femRings[r].scale.set(scaleR, scaleR, 1);
           } else {
             femRings[r].visible = false;
@@ -910,7 +922,9 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
       {/* Clean non-blurred bottom-edge legend & camera reset (strictly no backdrop-filter over WebGL) */}
       <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
         <div className="px-2.5 py-1 rounded-md bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 shadow-sm pointer-events-auto">
-          {scenarioId === 'base_isolation_3d'
+          {motion?.shapeAt ? (
+            <span className="text-sm">{isPersian ? 'برای چرخش بکش' : 'Drag to rotate'}</span>
+          ) : scenarioId === 'base_isolation_3d'
             ? isPersian
               ? 'چپ: پایه‌ثابت (نارنجی) · راست: جداسازی‌شده LRB (سبز) · درگ برای چرخش'
               : 'Left: Fixed-Base (Amber) · Right: Base-Isolated LRB (Emerald) · Drag to Orbit'
@@ -924,7 +938,9 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
  className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 shadow-sm transition-colors"
  >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>{isPersian ? 'بازنشانی دوربین' : 'Reset View'}</span>
+          <span className={motion?.shapeAt ? 'text-sm' : undefined}>
+            {isPersian ? (motion?.shapeAt ? 'نمای اولیه' : 'بازنشانی دوربین') : 'Reset View'}
+          </span>
         </button>
       </div>
     </div>

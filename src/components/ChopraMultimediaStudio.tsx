@@ -1,4 +1,5 @@
-import type { createRecordStudio, RecordMotion } from '../lib/chopra/chopra_ch06_studio';
+import { ChimneyPlayback } from './chopra/ChimneyPlayback';
+import { prefersReducedMotion } from '../platform/motion_preferences';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
@@ -15,6 +16,8 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import {
+  type RecordMotion,
+  type RecordStudio,
   ChartSpec,
   ChopraScenarioId,
   SimParams,
@@ -39,7 +42,7 @@ const Chopra3DViewport = lazy(() =>
 );
 
 interface ChopraMultimediaStudioProps {
-  recordStudio?: ReturnType<typeof createRecordStudio>;
+  recordStudio?: RecordStudio;
   lessonId: string;
   langMode?: 'bi' | 'bilingual' | 'fa' | 'en';
 }
@@ -52,11 +55,22 @@ type StudioTab = '3d' | '2d' | 'charts' | 'gallery';
 const InteractiveEngineeringChart: React.FC<{
   chart: ChartSpec;
   isPersian: boolean;
-}> = ({ chart, isPersian }) => {
+  fitToWidth?: boolean;
+}> = ({ chart, isPersian, fitToWidth = false }) => {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const W = 560;
-  const H = 260;
-  const padL = 52;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [W, setWidth] = useState(560);
+  useEffect(() => {
+    if (!fitToWidth || !svgRef.current || typeof ResizeObserver === 'undefined') return;
+    // Keep tick labels legible by resizing the plot, not scaling down the entire SVG.
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(Math.min(560, Math.max(220, Math.round(entry.contentRect.width))));
+    });
+    observer.observe(svgRef.current);
+    return () => observer.disconnect();
+  }, [fitToWidth]);
+  const H = W < 420 ? 222 : 260;
+  const padL = fitToWidth ? 58 : 52;
   const padR = 20;
   const padT = 18;
   const padB = 42;
@@ -82,12 +96,12 @@ const InteractiveEngineeringChart: React.FC<{
     const dx = xMx - xMn || 1;
     const dy = yMx - yMn || 1;
     return {
-      xMin: xMn - dx * 0.02,
-      xMax: xMx + dx * 0.02,
-      yMin: yMn - dy * 0.08,
+      xMin: fitToWidth ? xMn : xMn - dx * 0.02,
+      xMax: fitToWidth ? xMx : xMx + dx * 0.02,
+      yMin: fitToWidth && yMn === 0 ? 0 : yMn - dy * 0.08,
       yMax: yMx + dy * 0.08,
     };
-  }, [chart]);
+  }, [chart, fitToWidth]);
 
   const mapX = (x: number) => padL + ((x - xMin) / (xMax - xMin || 1)) * plotW;
   const mapY = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin || 1)) * plotH;
@@ -102,11 +116,13 @@ const InteractiveEngineeringChart: React.FC<{
     if (!primarySeries || primarySeries.points.length === 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = ((e.clientX - rect.left) / rect.width) * W;
-    const dataX = xMin + ((relX - padL) / plotW) * (xMax - xMin);
+    const relY = ((e.clientY - rect.top) / rect.height) * H;
     let bestI = 0;
     let bestDist = Infinity;
     for (let i = 0; i < primarySeries.points.length; i++) {
-      const d = Math.abs(primarySeries.points[i].x - dataX);
+      // A loop can have several forces at the same displacement.
+      const pt = primarySeries.points[i];
+      const d = Math.hypot(mapX(pt.x) - relX, chart.parametric ? mapY(pt.y) - relY : 0);
       if (d < bestDist) {
         bestDist = d;
         bestI = i;
@@ -138,9 +154,12 @@ const InteractiveEngineeringChart: React.FC<{
       </div>
 
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-auto select-none cursor-crosshair"
-        onMouseMove={handleMouseMove}
+        direction={fitToWidth ? 'ltr' : undefined}
+        className={`w-full h-auto select-none cursor-crosshair ${fitToWidth ? '[&_text]:text-xs' : ''}`}
+        onPointerDown={fitToWidth ? handleMouseMove : undefined}
+        onPointerMove={handleMouseMove}
         onMouseLeave={() => setHoverIdx(null)}
         role="img"
         aria-label={isPersian ? chart.titleFa : chart.titleEn}
@@ -172,7 +191,7 @@ const InteractiveEngineeringChart: React.FC<{
           );
         })}
 
-        {[0, 0.25, 0.5, 0.75, 1].map((f) => {
+        {(W < 285 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((f) => {
           const gx = padL + f * plotW;
           const valX = xMin + f * (xMax - xMin);
           return (
@@ -192,7 +211,7 @@ const InteractiveEngineeringChart: React.FC<{
                 className="fill-slate-500 dark:fill-slate-400 text-[10px]"
                 style={{ fontVariantNumeric: 'tabular-nums' }}
               >
-                {Math.abs(valX) < 10 ? valX.toFixed(2) : valX.toFixed(0)}
+                {fitToWidth ? Number(valX.toFixed(2)) : Math.abs(valX) < 10 ? valX.toFixed(2) : valX.toFixed(0)}
               </text>
             </g>
           );
@@ -247,7 +266,7 @@ const InteractiveEngineeringChart: React.FC<{
               />
               {chart.markerLabel && (
                 <text
-                  x={Math.min(W - padR - 4, mapX(chart.markerX) + 5)}
+                  x={Math.min(W - (fitToWidth ? 58 : padR + 4), mapX(chart.markerX) + 5)}
                   y={padT + 13}
                   className="fill-amber-600 dark:fill-amber-400 text-[10px] font-bold"
                   style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -312,7 +331,9 @@ const InteractiveEngineeringChart: React.FC<{
               className="fill-white dark:fill-slate-900 text-[10px] font-semibold"
               style={{ fontVariantNumeric: 'tabular-nums' }}
             >
-              x={hoverPt.x.toFixed(2)} · y={hoverPt.y.toFixed(2)}
+              {fitToWidth
+                ? `${hoverPt.x.toFixed(2)} ${chart.id === 'history' ? 's' : 'm'} · ${hoverPt.y.toFixed(1)} mm`
+                : `x=${hoverPt.x.toFixed(2)} · y=${hoverPt.y.toFixed(2)}`}
             </text>
           </g>
         )}
@@ -508,6 +529,7 @@ const Chopra2DLiveCanvas: React.FC<{
         let yielding = false;
         if (motion) {
           u = 58 * motion.mmAt(t) / motion.scaleMm;
+          yielding = motion.isYielding?.(t) ?? false;
         } else if (scenarioId === 'sdof_free_eq') {
           const fr = solveSdofFree(p);
           u = fr.evalAt(t % fr.tMax).u * 6.5;
@@ -593,8 +615,9 @@ const Chopra2DLiveCanvas: React.FC<{
         }
       } else if (scenarioId === 'continuous_fem_tower') {
         const mode = Math.max(1, Math.min(3, Math.round(p.beamMode)));
-        const osc = Math.sin((mode === 1 ? 2.4 : mode === 2 ? 4.2 : 5.8) * t);
-        const towerH = 240;
+        const shapeAt = motion?.shapeAt ?? ((xi: number) => cantileverModeShape(mode, xi));
+        const osc = motion ? motion.mmAt(t) / motion.scaleMm : Math.sin((mode === 1 ? 2.4 : mode === 2 ? 4.2 : 5.8) * t);
+        const towerH = motion ? Math.min(240, groundY - 58) : 240;
 
         // Dashed undeformed reference centerline
         ctx.setLineDash([5, 5]);
@@ -606,11 +629,11 @@ const Chopra2DLiveCanvas: React.FC<{
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Exact continuous deformed curve
+        // Continuous deformed curve
         ctx.beginPath();
         for (let i = 0; i <= 40; i++) {
           const xi = i / 40;
-          const dx = cantileverModeShape(mode, xi) * 78 * osc;
+          const dx = shapeAt(xi) * 78 * osc;
           const py = groundY - xi * towerH;
           if (i === 0) ctx.moveTo(cx + dx, py);
           else ctx.lineTo(cx + dx, py);
@@ -623,7 +646,7 @@ const Chopra2DLiveCanvas: React.FC<{
         const ne = Math.max(1, Math.min(8, Math.round(p.femElements)));
         for (let k = 1; k <= ne; k++) {
           const xi = k / ne;
-          const dx = cantileverModeShape(mode, xi) * 78 * osc;
+          const dx = shapeAt(xi) * 78 * osc;
           const py = groundY - xi * towerH;
           ctx.beginPath();
           ctx.arc(cx + dx, py, 6, 0, Math.PI * 2);
@@ -917,14 +940,14 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
   const isPersian = langMode !== 'en';
   const [activeTab, setActiveTab] = useState<StudioTab>('3d');
   const [paramOverrides, setParamOverrides] = useState<Partial<SimParams>>({});
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion());
   const [lightboxPlate, setLightboxPlate] = useState<VisualPlate | null>(null);
   const simTimeRef = useRef<number>(0);
 
   // Reset per-chapter state cleanly whenever student navigates to another chapter
   useEffect(() => {
     setParamOverrides({});
-    setIsPlaying(true);
+    setIsPlaying(!prefersReducedMotion());
     simTimeRef.current = 0;
   }, [lessonId]);
 
@@ -947,7 +970,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
   const handleReset = () => {
     setParamOverrides({});
     simTimeRef.current = 0;
-    setIsPlaying(true);
+    setIsPlaying(!prefersReducedMotion());
   };
 
   const handleStep = () => {
@@ -1074,7 +1097,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
           {activeTab === 'charts' && (
             <div className="grid grid-cols-1 gap-4">
               {charts.map((ch) => (
-                <InteractiveEngineeringChart key={ch.id} chart={ch} isPersian={isPersian} />
+                <InteractiveEngineeringChart fitToWidth={!!motion?.shapeAt} key={ch.id} chart={ch} isPersian={isPersian} />
               ))}
             </div>
           )}
@@ -1086,15 +1109,28 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
             </div>
           )}
 
+          {motion?.shapeAt && charts[0]?.markerX != null && (activeTab === '3d' || activeTab === '2d') && (
+            <ChimneyPlayback
+              fa={isPersian}
+              motion={motion}
+              peakTime={charts[0].markerX}
+              clock={simTimeRef}
+              playing={isPlaying}
+              setPlaying={setIsPlaying}
+              reset={handleReset}
+            />
+          )}
+
           {/* Always show Primary Live Chart right underneath 3D/2D so student sees Cause -> Effect simultaneously! */}
           {(activeTab === '3d' || activeTab === '2d') && charts[0] && (
-            <InteractiveEngineeringChart chart={charts[0]} isPersian={isPersian} />
+            <InteractiveEngineeringChart fitToWidth={!!motion?.shapeAt} chart={charts[0]} isPersian={isPersian} />
           )}
         </div>
 
         {/* Interactive Parameter Controls + Transport + Presets + Guided Student Challenge */}
         <aside className="xl:col-span-4 space-y-4">
-          {/* Transport Bar */}
+          {/* The chimney has its own transport next to the model. */}
+          {!motion?.shapeAt && (
           <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <button
@@ -1124,6 +1160,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
               <span>{isPersian ? 'بازنشانی' : 'Reset'}</span>
             </button>
           </div>
+          )}
 
           {/* Sliders Panel */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-3.5">
