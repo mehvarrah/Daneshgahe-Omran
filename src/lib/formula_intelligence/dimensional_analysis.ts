@@ -11,6 +11,8 @@
  *    and explicitly reports which symbols lack verified dimensional metadata.
  */
 
+import { checkWorkedArithmetic, type ArithmeticCheck } from './worked_arithmetic';
+import { compileScalarEquation } from './scalar_algebra';
 import { unitAt } from './engineering_units';
 import { resolveSymbolExplanation } from './context_and_explanation';
 import { parseFormulaAst } from './formula_ast_parser';
@@ -69,6 +71,7 @@ export interface DimensionalAnalysisReport {
   missingSymbols: string[];
   summaryFa: string;
   summaryEn: string;
+  arithmetic?: ArithmeticCheck;
   noteFa?: string;
   noteEn?: string;
 }
@@ -606,9 +609,15 @@ const RECOGNIZED_TEXT_ACRONYMS = new Set([
 function evaluateProductTermDim(
   termTex: string,
   symbolDimMap: Map<string, DimensionVector | null>
-): { dim: DimensionVector | null; missing: string[] } {
+): { dim: DimensionVector | null; missing: string[]; additiveOk: boolean } {
   const s = termTex.replace(/\\'/g, "'").trim().replace(/^[+-]\s*/, '');
-  if (!s) return { dim: { ...ZERO_DIM }, missing: [] };
+  if (!s) return { dim: { ...ZERO_DIM }, missing: [], additiveOk: true };
+  let additiveOk = true;
+  function nested(inner: string) {
+    const result = evaluateExpressionDim(inner, symbolDimMap);
+    if (!result.additiveOk) additiveOk = false;
+    return result;
+  }
 
   let acc: DimensionVector = { ...ZERO_DIM };
   const missing: string[] = [];
@@ -643,7 +652,8 @@ function evaluateProductTermDim(
   // Detect function application parentheses like p(t), u(t), h(t-\tau) so (t) isn't multiplied as L*T!
   const skipFunctionCallArgIfApplied = (symbolKey: string) => {
     const FUNCTION_LIKE = new Set(['u', '\\dot{u}', '\\ddot{u}', '\\ddot{u}_g', 'u_g', 'u^t', 'p', 'h', 'f', 'R_d', 'R_v', 'R_a', 'T_F', 'V', 'M', 'y', '\\phi', '\\varphi', '\\psi']);
-    if (!FUNCTION_LIKE.has(symbolKey)) return;
+    const transient = /^(?:f_[IDS]|E_[KMPSDIY]|P_[Dd]|V_b|u_i)$/.test(symbolKey);
+    if (!FUNCTION_LIKE.has(symbolKey) && !transient) return;
     let k = i;
     while (k < s.length && /\s/.test(s[k])) k++;
     if (s[k] === '(') {
@@ -655,6 +665,7 @@ function evaluateProductTermDim(
           depth--;
           if (depth === 0) {
             const inner = s.slice(k + 1, j).trim();
+            if (transient && inner !== 't' && inner !== '0') return;
             // Only skip if inner looks like independent argument (t, x, \tau, t-\tau, r, \beta, \omega)
             if (/^(?:t|x|\\tau|t\s*-\s*\\tau|r|\\beta|\\omega|\\omega_n|0)$/.test(inner)) {
               i = j + 1;
@@ -687,7 +698,7 @@ function evaluateProductTermDim(
     // Numeric literal (dimensionless)
     if (/[0-9]/.test(s[i])) {
       while (i < s.length && /[0-9.]/.test(s[i])) i++;
-      applyExponentIfPresent({ ...ZERO_DIM });
+      combine(applyExponentIfPresent({ ...ZERO_DIM }));
       continue;
     }
 
@@ -713,7 +724,7 @@ function evaluateProductTermDim(
           if (depth === 0) {
             const inner = s.slice(i + openLen, j);
             i = j + 7;
-            const sub = evaluateExpressionDim(inner, symbolDimMap);
+            const sub = nested(inner);
             missing.push(...sub.missing);
             const powered = applyExponentIfPresent(sub.dim);
             combine(powered);
@@ -732,7 +743,7 @@ function evaluateProductTermDim(
           if (depth === 0) {
             const inner = s.slice(i + openLen, j);
             i = j + 1;
-            const sub = evaluateExpressionDim(inner, symbolDimMap);
+            const sub = nested(inner);
             missing.push(...sub.missing);
             const powered = applyExponentIfPresent(sub.dim);
             combine(powered);
@@ -806,8 +817,8 @@ function evaluateProductTermDim(
           continue;
         }
 
-        const numRes = evaluateExpressionDim(numArg.inner, symbolDimMap);
-        const denRes = evaluateExpressionDim(denArg.inner, symbolDimMap);
+        const numRes = nested(numArg.inner);
+        const denRes = nested(denArg.inner);
         missing.push(...numRes.missing, ...denRes.missing);
         if (numRes.dim && denRes.dim) {
           const fracDim = subDim(numRes.dim, denRes.dim);
@@ -833,7 +844,7 @@ function evaluateProductTermDim(
         const arg = readBracedArg(s, i);
         if (arg) {
           i = arg.nextPos;
-          const innerRes = evaluateExpressionDim(arg.inner, symbolDimMap);
+          const innerRes = nested(arg.inner);
           missing.push(...innerRes.missing);
           if (innerRes.dim) {
             const rootDim = scaleDim(innerRes.dim, 1 / rootN);
@@ -921,7 +932,7 @@ function evaluateProductTermDim(
       }
 
       // \Delta followed by variable (e.g. \Delta T, \Delta L, \Delta E, \Delta u)
-      if (cmd === '\\Delta') {
+      if (cmd === '\\Delta' && s[i] !== '_') {
         // \Delta is a finite-difference operator preserving the dimension of what follows!
         continue;
       }
@@ -1021,6 +1032,7 @@ function evaluateProductTermDim(
   }
 
   return {
+    additiveOk,
     dim: missing.length === 0 ? acc : null,
     missing: Array.from(new Set(missing)),
   };
@@ -1041,14 +1053,17 @@ function evaluateExpressionDim(
   exprTex: string,
   symbolDimMap: Map<string, DimensionVector | null>
 ): DimEvalResult {
-  const clean = stripOuterParens(exprTex);
+  // Delimiter sizing must not turn a time argument into an extra factor of T.
+  const clean = stripOuterParens(exprTex.replace(/\\(?:left|right)(?=[()[\]])/g, ''));
   const sumParts = splitTopLevelSumTerms(clean);
   if (sumParts.length === 0) {
     return { dim: null, missing: [], additiveOk: true, terms: [] };
   }
 
+  let additiveOk = true;
   const termResults = sumParts.map((part) => {
     const res = evaluateProductTermDim(part, symbolDimMap);
+    if (!res.additiveOk) additiveOk = false;
     return { tex: part, dim: res.dim, missing: res.missing };
   });
 
@@ -1061,7 +1076,6 @@ function evaluateExpressionDim(
 
   // Check additive homogeneity across all resolved terms
   const refDim = resolvedDims[0];
-  let additiveOk = true;
   for (let idx = 1; idx < resolvedDims.length; idx++) {
     if (!dimsEqual(refDim, resolvedDims[idx])) {
       additiveOk = false;
@@ -1070,7 +1084,7 @@ function evaluateExpressionDim(
   }
 
   return {
-    dim: allMissing.length === 0 && additiveOk ? refDim : allMissing.length === 0 ? refDim : null,
+    dim: allMissing.length === 0 ? refDim : null,
     missing: allMissing,
     additiveOk,
     terms: termResults,
@@ -1080,7 +1094,7 @@ function evaluateExpressionDim(
 /**
  * Runs complete Automatic Dimensional Consistency Analysis on a parsed LaTeX formula.
  */
-export function analyzeFormulaDimensions(
+function analyzeDimensions(
   parsed: ParsedFormulaResult,
   ctx: FormulaContextInput
 ): DimensionalAnalysisReport {
@@ -1145,7 +1159,7 @@ export function analyzeFormulaDimensions(
   }
   if (!sides) {
     const exprRes = evaluateExpressionDim(parsed.rawTex, symbolDimMap);
-    const qty = describePhysicalQuantity(exprRes.dim);
+    const qty = exprRes.additiveOk ? describePhysicalQuantity(exprRes.dim) : null;
     const terms: DimensionalTermBreakdown[] = exprRes.terms.map((t) => {
       const tQty = describePhysicalQuantity(t.dim);
       return {
@@ -1183,13 +1197,13 @@ export function analyzeFormulaDimensions(
     }
 
     return {
-      status: 'expression_only',
+      status: exprRes.additiveOk ? 'expression_only' : 'mismatch',
       hasEquation: false,
       lhsTex: parsed.rawTex,
       rhsTex: null,
-      lhsDimension: exprRes.dim,
+      lhsDimension: exprRes.additiveOk ? exprRes.dim : null,
       rhsDimension: null,
-      lhsFormatted: formatDimensionVector(exprRes.dim),
+      lhsFormatted: exprRes.additiveOk ? formatDimensionVector(exprRes.dim) : '—',
       rhsFormatted: '—',
       lhsQuantityFa: qty?.fa ?? null,
       lhsQuantityEn: qty?.en ?? null,
@@ -1199,8 +1213,8 @@ export function analyzeFormulaDimensions(
       terms,
       symbols,
       missingSymbols: [],
-      summaryFa: `بُعد خالص این عبارت برابر [${formatDimensionVector(exprRes.dim)}]${qty ? ` (${qty.fa})` : ''} است.`,
-      summaryEn: `Net physical dimension of this expression is [${formatDimensionVector(exprRes.dim)}]${qty ? ` (${qty.en})` : ''}.`,
+      summaryFa: !exprRes.additiveOk ? 'جمله‌های جمع یا تفریق بُعد یکسان ندارند.' : `بُعد خالص این عبارت برابر [${formatDimensionVector(exprRes.dim)}]${qty ? ` (${qty.fa})` : ''} است.`,
+      summaryEn: !exprRes.additiveOk ? 'Terms in a sum or difference have incompatible dimensions.' : `Net physical dimension of this expression is [${formatDimensionVector(exprRes.dim)}]${qty ? ` (${qty.en})` : ''}.`,
     };
   }
 
@@ -1209,25 +1223,36 @@ export function analyzeFormulaDimensions(
   // ACI 318M normalweight concrete: 4700 carries sqrt(MPa), not a pure number.
   const empiricalModulus = ctx.facultyId === 'fac05' &&
     /^E_c=4700\\sqrt\{f'_c\}$/.test(parsed.rawTex.replace(/\s+/g, ''));
+  const hazen = ctx.facultyId === 'fac08' &&
+    /^h_\{\\text\{HW\}\}$/.test(sides.lhs) &&
+    ['\\frac{10.67LQ^{1.852}}{C^{1.852}D^{4.87}}','10.67\\frac{LQ^{1.852}}{C^{1.852}D^{4.87}}'].includes(sides.rhs.replace(/\\,|\s+/g,''));
   const requiresModel = /\\(?:int|oint|iint|iiint|partial|begin|nabla|prod|sum)(?![a-zA-Z])/.test(sides.lhs + ' ' + sides.rhs);
   const hasUnits = parsed.tokens.some(t =>
     t.tokenKind === 'unit' && t.baseSymbol !== 'unit:%' &&
     (sides.lhs.includes(t.tex) || sides.rhs.includes(t.tex))
   ) || /\\(?:text|mathrm)\s*\{\s*(?:[kMGmcµu]?N|[kmcµu]?m|[kMG]?Pa|kg|s|Hz|J|W|rad|kips?|psi|ft|in|lb|ton|[آ-ی])(?:[^a-zA-Z]|$)/.test(sides.rhs);
-  const isSubstitution = /^[\s+\-−.\d,×·*/^(){}]+$/.test(sides.rhs) && !/^\s*0(?:\.0+)?\s*$/.test(sides.rhs);
-  if (empiricalModulus || requiresModel || hasUnits || isSubstitution) {
+  // A worked example may omit the units until the final equality. Only
+  // recognize complete numerical expressions, never discard symbolic terms.
+  const numericRhs = /\d/.test(sides.rhs) && /\\(?:[td]?frac|sqrt|times|cdot)/.test(sides.rhs)
+    ? compileScalarEquation('Y=' + sides.rhs) : null;
+  const isSubstitution = numericRhs?.inputs.size === 0 || /^[\s+\-−.\d,×·*/^(){}]+$/.test(sides.rhs) && !/^\s*0(?:\.0+)?\s*$/.test(sides.rhs);
+  if (empiricalModulus || hazen || requiresModel || hasUnits || isSubstitution) {
     return {
       status: 'incomplete', hasEquation: true,
       lhsTex: sides.lhs, rhsTex: sides.rhs, lhsDimension: null, rhsDimension: null,
       lhsFormatted: '—', rhsFormatted: '—',
       lhsQuantityFa: null, lhsQuantityEn: null, rhsQuantityFa: null, rhsQuantityEn: null,
       additiveHomogeneous: false, terms: [], symbols, missingSymbols: [],
-      summaryFa: empiricalModulus
+      summaryFa: hazen
+        ? 'ضریب تجربی ۱۰٫۶۷ به دستگاه واحدها وابسته است. طول و قطر را به متر و دبی را به متر مکعب بر ثانیه تبدیل کن.'
+        : empiricalModulus
         ? 'ضریب تجربی ۴۷۰۰ دارای بُعد ریشهٔ تنش است. برای بتن با وزن معمولی، مقاومت و مدول را بر حسب مگاپاسکال وارد و تفسیر کن.'
         : requiresModel
         ? 'برای بررسی این رابطه باید بُعد اجزای مدل و متغیرهای عملگرها مشخص باشد. جدول پایین، بُعد پیشنهادی هر نماد را جداگانه نشان می‌دهد.'
         : 'این رابطه شامل مقدار عددی یا واحد است. برای مقایسهٔ ابعاد، رابطهٔ نمادی پیش از جایگذاری را بررسی کن.',
-      summaryEn: empiricalModulus
+      summaryEn: hazen
+        ? 'The empirical coefficient 10.67 depends on the units. Use metres for length and diameter and cubic metres per second for flow.'
+        : empiricalModulus
         ? 'The empirical coefficient 4700 carries the square root of stress. For normalweight concrete, use MPa for both strength and modulus.'
         : requiresModel
         ? 'The dimensions of the model components and operator variables are needed. The table shows individual symbol estimates.'
@@ -1237,6 +1262,11 @@ export function analyzeFormulaDimensions(
 
   const lhsRes = evaluateExpressionDim(sides.lhs, symbolDimMap);
   const rhsRes = evaluateExpressionDim(sides.rhs, symbolDimMap);
+  // A zero boundary has the dimension of the quantity it bounds, in either order.
+  if (/^0(?:\.0+)?$/.test(sides.lhs) && rhsRes.dim) {
+    lhsRes.dim = rhsRes.dim;
+    lhsRes.terms[0].dim = rhsRes.dim;
+  }
   const missingSymbols = Array.from(new Set([...lhsRes.missing, ...rhsRes.missing]));
   const additiveHomogeneous = lhsRes.additiveOk && rhsRes.additiveOk;
 
@@ -1267,8 +1297,8 @@ export function analyzeFormulaDimensions(
     }),
   ];
 
-  const lhsQty = describePhysicalQuantity(lhsRes.dim);
-  const rhsQty = describePhysicalQuantity(rhsRes.dim);
+  const lhsQty = lhsRes.additiveOk ? describePhysicalQuantity(lhsRes.dim) : null;
+  const rhsQty = rhsRes.additiveOk ? describePhysicalQuantity(rhsRes.dim) : null;
 
   // Special case: RHS is identically zero (e.g. m\ddot{u} + c\dot{u} + ku = 0)
   const rhsIsZeroLiteral = /^\s*0(?:\.0+)?\s*$/.test(sides.rhs);
@@ -1327,10 +1357,10 @@ export function analyzeFormulaDimensions(
     hasEquation: true,
     lhsTex: sides.lhs,
     rhsTex: sides.rhs,
-    lhsDimension: lhsRes.dim,
-    rhsDimension: effectiveRhsDim,
-    lhsFormatted: formatDimensionVector(lhsRes.dim),
-    rhsFormatted: formatDimensionVector(effectiveRhsDim),
+    lhsDimension: lhsRes.additiveOk ? lhsRes.dim : null,
+    rhsDimension: rhsRes.additiveOk ? effectiveRhsDim : null,
+    lhsFormatted: lhsRes.additiveOk ? formatDimensionVector(lhsRes.dim) : '—',
+    rhsFormatted: rhsRes.additiveOk ? formatDimensionVector(effectiveRhsDim) : '—',
     lhsQuantityFa: lhsQty?.fa ?? null,
     lhsQuantityEn: lhsQty?.en ?? null,
     rhsQuantityFa: rhsQty?.fa ?? null,
@@ -1347,5 +1377,59 @@ export function analyzeFormulaDimensions(
       : `Dimensional mismatch detected between LHS [${formatDimensionVector(lhsRes.dim)}] and RHS [${formatDimensionVector(effectiveRhsDim)}].`,
     noteFa: 'نکته علمی: در روابط تجربی (مانند معادله مانینگ یا ACI) یا روابط دارای ضریب تبدیل واحد (مانند g یا 10⁶)، ممکن است ثابت عددی خود دارای بُعد پنهان باشد.',
     noteEn: 'Note: In empirical formulas (e.g., Manning or ACI) or equations with implicit unit factors, numeric constants may carry hidden dimensions.',
+  };
+}
+
+/** The value comparison has its own outcome, independent of dimensional status. */
+export function analyzeFormulaDimensions(
+  parsed: ParsedFormulaResult,
+  ctx: FormulaContextInput
+): DimensionalAnalysisReport {
+  const report = analyzeDimensions(parsed, ctx);
+  if (!report.hasEquation) return report;
+  // Never split a thousands separator into a truncated answer.
+  if (/\d,\d/.test(parsed.rawTex)) return report;
+  const first = extractTopLevelClauses(parsed.rawTex).find((clause) => splitSingleClauseSides(clause));
+  const check = first && checkWorkedArithmetic(first.split(/\\(?:neq|ne)(?![a-zA-Z])/)[0]);
+  if (!check) return report;
+  const value = Number(check.computed.toPrecision(10));
+  const fa = check.possibleFrom
+    ? 'اگر واحد محاسبه ' +
+      check.possibleFrom +
+      ' باشد، تبدیل به ' +
+      check.unit +
+      ' با جواب چاپ‌شده سازگار است. واحدها را از صورت مسئله کنترل کن.'
+    : check.withinRounding
+      ? 'عدد چاپ‌شده با دقت گرد کردن سازگار است.'
+      : 'اختلاف از حد گرد کردن بیشتر است. مقیاس واحدها و اعداد میانی را بررسی کن.';
+  const en = check.possibleFrom
+    ? 'Converting from ' +
+      check.possibleFrom +
+      ' to ' +
+      check.unit +
+      ' would match. Confirm the units in the problem.'
+    : check.withinRounding
+      ? 'The printed value agrees at the displayed precision.'
+      : 'The difference exceeds rounding. Review the unit scales and intermediate values.';
+  return {
+    ...report,
+    arithmetic: check,
+    noteFa: [
+      report.noteFa,
+      'بازمحاسبهٔ آخرین گام عددی بدون تبدیل واحد: ' + value + '، مقدار چاپ‌شده: ' + check.printed + '. ' + fa,
+    ]
+      .filter(Boolean)
+      .join(' '),
+    noteEn: [
+      report.noteEn,
+      'Last numerical step without unit conversion gives ' +
+        value +
+        ', printed value ' +
+        check.printed +
+        '. ' +
+        en,
+    ]
+      .filter(Boolean)
+      .join(' '),
   };
 }

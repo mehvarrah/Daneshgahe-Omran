@@ -59,6 +59,8 @@ function scan(tex: string) {
   // Ordinary derivatives are not multiplication by a variable called d.
   if (/d\s*(?:[a-zA-Z]|\\[a-zA-Z]+)\s*\/\s*d\s*(?:[a-zA-Z]|\\[a-zA-Z]+)|\^\{\(\d+\)\}/.test(source))
     invalid();
+  // Indexed histories denote functions of time, never multiplication by t.
+  if (/(?:E_[KMPSDIY]|f_[IDS]|P_[Dd]|V_b|u\^t)\s*\(\s*t\s*\)/.test(source)) invalid();
   const inputs = new Map<string, string>();
   let i = 0;
   const space = () => {

@@ -2946,6 +2946,7 @@ function signature(tex: string): string {
 
 const exactCalculators = new Map<string, QuickCalcDefinition>();
 const aliases: Record<string, string[]> = {
+  eq_hazen_williams_headloss: ['h_{\\text{HW}}=\\frac{10.67LQ^{1.852}}{C^{1.852}D^{4.87}}'],
   eq_rayleigh_frequency: ['\\omega_R=\\sqrt{\\tilde k/\\tilde m}', '\\omega_R=\\sqrt{\\frac{\\tilde{k}}{\\tilde{m}}}'],
   eq_rayleigh_period: ['T_R=\\frac{2\\pi}{\\omega_R}'],
   eq_geotech_ocr: ["OCR=\\frac{\\sigma'_p}{\\sigma'_v}"],
@@ -3159,25 +3160,125 @@ export function resolveQuickCalculators(
 function courseCalculator(parsed: ParsedFormulaResult, faculty?: string) {
   const calc = buildGenericQuickCalculator(parsed);
   if (!calc) return null;
-  const key = signature(parsed.rawTex);
-  const height = faculty === 'fac09' && key === 'H=h-N';
-  const rectangle = faculty === 'fac12' && key === 'I=\\frac{bh^3}{12}';
-  if (!height && !rectangle) return calc;
-  const fields: Record<string, [string, string, number]> = height
-    ? { h: ['ارتفاع بیضوی', 'Ellipsoidal height', 123], N: ['ارتفاع ژئوئید', 'Geoid undulation', -7] }
-    : { b: ['عرض', 'Width', 3], h: ['ارتفاع', 'Height', 4] };
+  const spec = courseModels.find(
+    (m) => m.faculty === faculty && m.signatures.includes(signature(parsed.rawTex))
+  );
+  if (
+    !spec ||
+    calc.inputs.length !== spec.fields.length ||
+    calc.inputs.some((f, i) => f.key !== spec.fields[i][0])
+  )
+    return calc;
   return checked({
     ...calc,
     mode: 'canonical',
-    id: height ? 'survey_height' : 'rectangle_inertia',
-    titleEn: height ? 'Orthometric height' : 'Second moment of area',
-    titleFa: height ? 'ارتفاع ارتومتریک' : 'ممان دوم سطح مستطیل',
-    inputs: calc.inputs.map((f) => {
-      const [labelFa, labelEn, defaultValue] = fields[f.key];
-      return { ...f, labelFa, labelEn, defaultValue, unit: 'm', positiveOnly: rectangle };
+    id: spec.id,
+    titleFa: spec.fa,
+    titleEn: spec.en,
+    inputs: calc.inputs.map((f, i) => {
+      const [, labelFa, labelEn, unit, defaultValue, limit] = spec.fields[i];
+      return {
+        ...f,
+        labelFa,
+        labelEn,
+        unit,
+        defaultValue,
+        positiveOnly: limit === 'positive',
+        min: limit === 'nonnegative' ? 0 : undefined,
+      };
     }),
     evaluate(values) {
-      return { ...calc.evaluate(values), unit: height ? 'm' : 'm⁴' };
+      return {
+        ...calc.evaluate(values),
+        unit: spec.unit,
+        outputLabelFa: spec.fa,
+        outputLabelEn: spec.en,
+        interpretationFa: undefined,
+        interpretationEn: undefined,
+      };
     },
   });
 }
+
+interface CourseModel {
+  faculty: string;
+  signatures: string[];
+  id: string;
+  fa: string;
+  en: string;
+  unit: string;
+  fields: [
+    key: string,
+    fa: string,
+    en: string,
+    unit: string,
+    example: number,
+    limit?: 'positive' | 'nonnegative',
+  ][];
+}
+
+// Keep original symbol names and order. The generic evaluator works directly in
+// the listed units, so only compatible sets with no hidden multiplier belong here.
+const courseModels: CourseModel[] = [
+  {
+    faculty: 'fac09',
+    signatures: ['H=h-N'],
+    id: 'survey_height',
+    fa: 'ارتفاع ارتومتریک',
+    en: 'Orthometric height',
+    unit: 'm',
+    fields: [
+      ['h', 'ارتفاع بیضوی', 'Ellipsoidal height', 'm', 123],
+      ['N', 'ارتفاع ژئوئید', 'Geoid undulation', 'm', -7],
+    ],
+  },
+  {
+    faculty: 'fac12',
+    signatures: ['I=\\frac{bh^3}{12}'],
+    id: 'rectangle_inertia',
+    fa: 'ممان دوم سطح مستطیل',
+    en: 'Second moment of area',
+    unit: 'm⁴',
+    fields: [
+      ['b', 'عرض', 'Width', 'm', 3, 'positive'],
+      ['h', 'ارتفاع', 'Height', 'm', 4, 'positive'],
+    ],
+  },
+  {
+    faculty: 'fac04',
+    signatures: ['q=uk', 'q=u*k'],
+    id: 'traffic_space_flow',
+    fa: 'نرخ جریان ترافیک',
+    en: 'Traffic flow rate',
+    unit: 'veh/h',
+    fields: [
+      ['u', 'سرعت متوسط مکانی', 'Space mean speed', 'km/h', 60, 'nonnegative'],
+      ['k', 'تراکم ترافیک', 'Traffic density', 'veh/km', 30, 'nonnegative'],
+    ],
+  },
+  {
+    faculty: 'fac07',
+    signatures: ['k=\\frac{3EI}{h^3}', 'k=3EI/h^3'],
+    id: 'cantilever_tip_stiffness',
+    fa: 'سختی جانبی طره',
+    en: 'Cantilever tip stiffness',
+    unit: 'N/m',
+    fields: [
+      ['E', 'مدول کشسانی', 'Young’s modulus', 'Pa', 2e11, 'positive'],
+      ['I', 'ممان دوم سطح', 'Second moment of area', 'm⁴', 0.00008, 'positive'],
+      ['h', 'ارتفاع طره', 'Cantilever height', 'm', 4, 'positive'],
+    ],
+  },
+  {
+    faculty: 'fac12',
+    signatures: ['s=R\\theta', 's=R*\\theta'],
+    id: 'circle_arc',
+    fa: 'طول کمان دایره',
+    en: 'Circular arc length',
+    unit: 'm',
+    fields: [
+      ['R', 'شعاع', 'Radius', 'm', 6, 'positive'],
+      ['G_theta', 'زاویهٔ مرکزی', 'Central angle', 'rad', Math.PI / 2, 'nonnegative'],
+    ],
+  },
+];

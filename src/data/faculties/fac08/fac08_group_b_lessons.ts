@@ -244,9 +244,9 @@ export const FAC08_GROUP_B_LESSONS: Record<string, StandardUniversityLesson> = {
       physicalInterpretationEn:
         'HGL slope visually maps head depletion across wall friction and fitting turbulence. Because head loss scales with $D^{-5}$, stepping up one nominal pipe size typically cuts steady pumping friction power by more than half.',
       methodComparisonFa:
-        '**دارسی–ویسباخ + سوامی–جین** یک قانون فیزیکی بدون وابستگی به دما و نوع سیال است و برای طراحی دقیق خطوط انتقال، لوله‌های بسیار صاف یا سیالات با دمای متغیر اولویت اول دارد. **هیزن–ویلیامز** به دلیل خطی‌بودن نماهای $Q^{1.852}$ و توان‌های ثابت، محاسبات سریع شبکه آب شرب و مدل‌های قدیمی EPANET را ساده می‌کند اما برای جریان آرام یا لوله‌های زیر ۵۰ میلی‌متر خطا دارد.',
+        'در **دارسی–ویسباخ** اثر دما از طریق خواص سیال و عدد رینولدز وارد می‌شود. در لولهٔ دایره‌ای برای جریان آرام و کاملاً توسعه‌یافته از $f = 64/Re$ استفاده کن. رابطهٔ سوامی–جین تقریبی برای جریان آشفته است. **هیزن–ویلیامز** رابطه‌ای تجربی و غیرخطی برای جریان آشفتهٔ آب در دمای معمولی است.',
       methodComparisonEn:
-        'Darcy–Weisbach with Swamee–Jain is dimensionally consistent across temperatures and laminar/turbulent regimes, making it superior for scientific transmission design. Hazen–Williams simplifies municipal ambient water loops but breaks down outside turbulent water regimes.',
+        'In Darcy–Weisbach, temperature affects fluid properties and the Reynolds number. Use $f = 64/Re$ for fully developed laminar flow in a circular pipe. Swamee–Jain approximates the friction factor for turbulent flow. Hazen–Williams is a nonlinear empirical relation for turbulent water flow at ordinary temperatures.',
       formulaDetails: [
         {
           formulaIndex: 0,
@@ -284,10 +284,10 @@ export const FAC08_GROUP_B_LESSONS: Record<string, StandardUniversityLesson> = {
           assumptionsEn: ['Clean ambient water; minor fitting losses neglected in baseline check.'],
           steps: [
             { fa: 'محاسبه سرعت میانگین ($A = \\pi(0.20)^2/4 = 0.03142\\;\\text{m}^2$):', en: 'Cross-sectional velocity:', latex: 'V = \\frac{0.045}{0.03142} = 1.432\\;\\text{m/s}' },
-            { fa: 'جایگذاری در فرمول هیزن–ویلیامز ($Q = 0.045\\;\\text{m}^3/\\text{s}, D = 0.20\\;\\text{m}$):', en: 'Hazen–Williams head loss:', latex: 'h_{\\text{HW}} = \\frac{10.67(600)(0.045)^{1.852}}{(140)^{1.852}(0.20)^{4.87}} = 5.42\\;\\text{m}' },
+            { fa: 'جایگذاری در فرمول هیزن–ویلیامز ($Q = 0.045\\;\\text{m}^3/\\text{s}, D = 0.20\\;\\text{m}$):', en: 'Hazen–Williams head loss:', latex: 'h_{\\text{HW}} = \\frac{10.67(600)(0.045)^{1.852}}{(140)^{1.852}(0.20)^{4.87}} = 5.51\\;\\text{m}' },
           ],
-          answerFa: 'سرعت جریان $1.43\\;\\text{m/s}$ (بسیار مطلوب) و افت طولی خط برابر $5.42\\;\\text{m}$ (تقریباً $9.0\\;\\text{m}$ در هر کیلومتر) است.',
-          answerEn: 'Velocity is $1.43\\;\\text{m/s}$ and friction head loss across the 600 m reach equals $5.42\\;\\text{m}$.',
+          answerFa: 'سرعت جریان $1.43\\;\\text{m/s}$ (بسیار مطلوب) و افت طولی خط برابر $5.51\\;\\text{m}$ (تقریباً $9.19\\;\\text{m}$ در هر کیلومتر) است.',
+          answerEn: 'Velocity is $1.43\\;\\text{m/s}$ and friction head loss across the 600 m reach equals $5.51\\;\\text{m}$.',
         },
         {
           level: 'intermediate',

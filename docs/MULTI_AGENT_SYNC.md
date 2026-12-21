@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — First scientific review after d3eec28 (Codex)
+- Propagated nested dimensional conflicts, distinguished substitution from symbolic checks, and scoped traffic, dynamics and geometry terms. Added four reference cases, bringing the total to 17 across 13 faculties. Indexed time histories no longer enter the scalar evaluator as products with time.
+- Corrected the bilingual Hazen–Williams calculations in `fac08_group_b_lessons.ts` (5.51 m) and `fac08_group_g_lessons.ts` (2.35 m). Kept the supplied EPANET output for comparison. Corrected the flow regimes in the CE-802 method comparison. No audio, routing or 3D changes.
+- [Updated validation report](FORMULA_VALIDATION.md) covers 35,417 static pairs, 3,951 dimension warnings and 14,785 incomplete checks. Recalculated 2,919 worked steps. Review the 117 differences, including 32 potential unit conversions, with `FAST=1 REVIEW=1 node_modules/.bin/tsx --import ./scripts/node_asset_loader.mjs scripts/verify_formula_coverage.ts`. Check units, input precision and lesson assumptions before editing.
+- Verified 75 focused tests, npm run check (535 unit and 15 backend), npm run build, git diff --check, full KaTeX and benchmark audit, and the CE-802 example and calculator in mobile Chromium.
+
 ### 2026-12-21 — Lane B — Formula Intelligence phases 3–6 (Codex)
 - Added scalar residuals, unknown selection, bracketed inverse solves with forward checks, compatible input units and arithmetic traces. Explicit calculators retain priority on compound cards including Venturi. The numerical tools handle derivatives, definite integrals, roots, determinants and linear systems of order 2–6.
 - Added one reference exercise per faculty with assumptions, background reading, expected value and a separate SI evaluation. [Validation report](FORMULA_VALIDATION.md) includes counts and follow-up. Of 35,420 static pairs, 3,464 have calculators, related examples or numerical imports and 3,024 have inverse controls. The 5,143 dimensional warnings need context review. The corpus has no blanket scientific sign-off.

@@ -149,9 +149,7 @@ describe('Faculty reference cases', () => {
   it('covers 13 distinct courses with independently specified outputs and unit contracts', () => {
     assert.equal(new Set(benchmarks.map((b) => b.faculty)).size, 13);
     for (const ref of benchmarks) {
-      const tex =
-        CANONICAL_CALCULATORS[ref.id]?.equationTex ??
-        (ref.faculty === 'fac09' ? 'H=h-N' : 'I=\\frac{bh^3}{12}');
+      const tex = ref.lessonTex ?? CANONICAL_CALCULATORS[ref.id].equationTex;
       const calc = model(tex, ref.faculty)!;
       assert.ok(passesBenchmark(calc, ref), ref.id);
       assert.equal(passesBenchmark(calc, { ...ref, unit: 'wrong' }), false);

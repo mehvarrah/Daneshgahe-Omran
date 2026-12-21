@@ -264,10 +264,10 @@ export const FAC08_GROUP_G_LESSONS: Record<string, StandardUniversityLesson> = {
           assumptionsFa: ['جریان آب تمیز بدون افت موضعی اضافی در لینک P1.'],
           assumptionsEn: ['Clean water with minor loss coefficient set to zero on link P1.'],
           steps: [
-            { fa: 'محاسبه دستی افت هد هیزن–ویلیامز ($Q = 0.088\\;\\text{m}^3/\\text{s}, D = 0.30\\;\\text{m}$):', en: 'Hand Hazen–Williams check:', latex: 'h_{\\text{HW}} = \\frac{10.67(400)(0.088)^{1.852}}{(120)^{1.852}(0.30)^{4.87}} = 2.38\\;\\text{m} \\neq 1.54\\;\\text{m}!' },
+            { fa: 'محاسبه دستی افت هد هیزن–ویلیامز ($Q = 0.088\\;\\text{m}^3/\\text{s}, D = 0.30\\;\\text{m}$):', en: 'Hand Hazen–Williams check:', latex: 'h_{\\text{HW}} = \\frac{10.67(400)(0.088)^{1.852}}{(120)^{1.852}(0.30)^{4.87}} = 2.35\\;\\text{m} \\neq 1.54\\;\\text{m}!' },
           ],
-          answerFa: 'اختلاف $2.38\\;\\text{m}$ با $1.54\\;\\text{m}$ (خطای ۳۵٪) فوراً نشان می‌دهد در EPANET ضریب $C_{\\text{HW}}$ به‌اشتباه $150$ وارد شده یا قطر اشتباه تعریف شده است — ارزش طلایی ممیزی دستی!',
-          answerEn: 'The 35% mismatch ($2.38$ vs. $1.54\\;\\text{m}$) immediately exposes an input bug in EPANET ($C_{\\text{HW}}$ or diameter typo).',
+          answerFa: 'افت گزارش‌شدهٔ $1.54\\;\\text{m}$ حدود ۳۴٫۵٪ کمتر از مقدار محاسبه‌شدهٔ $2.35\\;\\text{m}$ است. روش محاسبهٔ افت، واحد دبی، قطر داخلی و ضریب زبری مدل را بررسی کن. از این اختلاف به‌تنهایی نمی‌توان علت را تعیین کرد.',
+          answerEn: 'The reported $1.54\\;\\text{m}$ is about 34.5% below the hand estimate of $2.35\\;\\text{m}$. Check the head-loss method, flow units, internal diameter and roughness coefficient. The discrepancy alone does not identify the cause.',
         },
         {
           level: 'advanced',

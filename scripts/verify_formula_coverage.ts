@@ -1,6 +1,6 @@
 /** Run from the repo root with:
  * node_modules/.bin/tsx --import ./scripts/node_asset_loader.mjs scripts/verify_formula_coverage.ts
- * DETAIL=1 emits JSON lines. FAST=1 skips KaTeX. Counts are by faculty and normalized TeX,
+ * FACULTY=1 adds a table and sources. REVIEW=1 lists arithmetic discrepancies for context review.\n * DETAIL=1 emits JSON lines. FAST=1 skips KaTeX. Counts are by faculty and normalized TeX,
  * across static exports, not dynamically built JSX, and do not certify scientific correctness.
  */
 import { readdirSync } from 'node:fs';
@@ -23,6 +23,7 @@ import { benchmarks, passesBenchmark } from '../src/lib/formula_intelligence/fac
 import { lessonFunction, lessonMatrix } from '../src/lib/formula_intelligence/numerical_methods';
 
 const checked = new Set<string>();
+const checkedModels = new Set<string>();
 const byFaculty: Record<string, Record<string, number>> = {};
 const examples = new Map<string, { facultyId: string; tex: string }>();
 function add(raw: string, facultyId: string, inline: boolean) {
@@ -68,27 +69,42 @@ for (const { facultyId, tex } of examples.values()) {
   if (imported || calc) count('withNumericModel');
   if (options.some((c) => c.inputs.length)) count('withInverseControls');
   if (options.some((c) => c.steps)) count('withArithmeticTrace');
-  const reference = benchmarks.find((b) => b.faculty === facultyId && options.some((c) => c.id === b.id));
+  const references = benchmarks.filter((b) => b.faculty === facultyId && options.some((c) => c.id === b.id));
   const row = (byFaculty[facultyId] ??= {
     total: 0,
     numeric: 0,
     inverse: 0,
     benchmarks: 0,
+    recomputed: 0,
+    review: 0,
     consistent: 0,
     mismatch: 0,
     incomplete: 0,
     expression_only: 0,
   });
   row.total++;
+  if (dimensions.arithmetic) {
+    row.recomputed++;
+    count('workedSteps');
+    if (dimensions.arithmetic.possibleFrom) count('possibleConversions');
+    if (!dimensions.arithmetic.withinRounding) {
+      row.review++;
+      count('reviewWorkedSteps');
+      if (process.env.REVIEW) console.log(JSON.stringify({facultyId,tex,...dimensions.arithmetic}));
+    }
+  }
   row[dimensions.status]++;
   if (calc || imported) row.numeric++;
   if (options.some((c) => c.inputs.length)) row.inverse++;
-  if (reference) {
+  if (references.length) {
     row.benchmarks++;
+    count('withFacultyBenchmark');
+  }
+  for(const reference of references) {
     const definition = options.find((c) => c.id === reference.id)!;
     if (!passesBenchmark(definition, reference)) throw Error('Benchmark failed: ' + facultyId + ' ' + tex);
     checked.add(facultyId);
-    count('withFacultyBenchmark');
+    checkedModels.add(facultyId + '/' + reference.id);
   }
   if (options.length > 1) count('multipleCalculators');
   count(facultyId);
@@ -147,9 +163,10 @@ if (process.env.FACULTY) {
   console.table(byFaculty);
   for (const ref of benchmarks) console.log(ref.faculty, ref.id, ref.source);
 }
-console.log(JSON.stringify({ total: examples.size, ...counters, benchmarkFaculties: [...checked].sort() }));
+console.log(JSON.stringify({ total: examples.size, ...counters, benchmarkFaculties: [...checked].sort(), benchmarkModels: checkedModels.size }));
 for (const ref of benchmarks)
-  if (!checked.has(ref.faculty)) throw Error('Missing course benchmark ' + ref.faculty);
+  if (!checkedModels.has(ref.faculty + '/' + ref.id))
+    throw Error('Missing course benchmark ' + ref.faculty + '/' + ref.id);
 
 const missing = Array.from({ length: 13 }, (_, i) => 'fac' + String(i + 1).padStart(2, '0')).filter(
   (id) => !counters[id]

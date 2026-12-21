@@ -10,6 +10,7 @@ export interface FacultyBenchmark {
   faculty: string;
   id: string;
   source: string;
+  lessonTex?: string;
   fa: string;
   en: string;
   inputs: Record<string, number>;
@@ -118,6 +119,7 @@ export const benchmarks: FacultyBenchmark[] = [
   {
     faculty: 'fac09',
     id: 'survey_height',
+    lessonTex: 'H=h-N',
     source: 'Ghilani & Wolf, Elementary Surveying — geoid heights',
     fa: 'ارتفاع بیضوی و ارتفاع ژئوئید باید مرجع سازگار داشته باشند.',
     en: 'Use compatible datums for ellipsoidal height and geoid undulation.',
@@ -154,6 +156,7 @@ export const benchmarks: FacultyBenchmark[] = [
   {
     faculty: 'fac12',
     id: 'rectangle_inertia',
+    lessonTex: 'I=\\frac{bh^3}{12}',
     source: 'Hibbeler, Engineering Mechanics: Statics — area moments of inertia',
     fa: 'مستطیل توپر، حول محور مرکزی موازی عرض.',
     en: 'Solid rectangle about its centroidal axis parallel to the width.',
@@ -174,6 +177,57 @@ export const benchmarks: FacultyBenchmark[] = [
     expression: 'a*b^2/8',
     expected: 24,
     unit: 'kN·m',
+  },
+  {
+    faculty: 'fac04',
+    id: 'traffic_space_flow',
+    lessonTex: 'q=u\\cdot k',
+    source: 'Roess, Prassas & McShane, Traffic Engineering, 5th ed. — traffic stream variables',
+    fa: 'سرعت متوسط مکانی و تراکم باید برای همان مقطع، بازه و تعداد خط باشند.',
+    en: 'Use space mean speed and density for the same section, time interval and lanes.',
+    inputs: { u: 72, k: 25 },
+    units: ['km/h', 'veh/km'],
+    expression: 'a*b',
+    expected: 1800,
+    unit: 'veh/h',
+  },
+  {
+    faculty: 'fac07',
+    id: 'cantilever_tip_stiffness',
+    lessonTex: 'k=\\frac{3EI}{h^3}',
+    source: 'Chopra, Dynamics of Structures, Chapter 1, Appendix 1 — flexural stiffness',
+    fa: 'طرهٔ منشوری با پای گیردار و دوران آزاد در نوک، تحت نیروی جانبی متمرکز. تغییرشکل برشی و اثر مرتبهٔ دوم لحاظ نشده‌اند.',
+    en: 'Prismatic fixed-base cantilever with free tip rotation and a lateral tip load. Neglect shear deformation and second-order effects.',
+    inputs: { E: 2e11, I: 0.00004, h: 2 },
+    units: ['Pa', 'm⁴', 'm'],
+    expression: '3*a*b/c^3',
+    expected: 3000000,
+    unit: 'N/m',
+  },
+  {
+    faculty: 'fac12',
+    id: 'circle_arc',
+    lessonTex: 's=R\\theta',
+    source: 'OpenStax Precalculus 2e, §5.1 — angles and arc length',
+    fa: 'طول کمان با شعاع و زاویهٔ مرکزی نامنفی برحسب رادیان به دست می‌آید. برای نیم‌دایره، زاویه برابر π است.',
+    en: 'Use a nonnegative central angle in radians. A semicircle subtends π radians.',
+    inputs: { R: 5, G_theta: Math.PI },
+    units: ['m', 'rad'],
+    expression: 'a*b',
+    expected: 15.707963267948966,
+    unit: 'm',
+  },
+  {
+    faculty: 'fac08',
+    id: 'eq_hazen_williams_headloss',
+    source: 'CE-802, HDPE water main — Hazen–Williams (SI), EPANET 2.2 User Manual §3.1',
+    fa: 'آب در لولهٔ پر و جریان آشفته. ضریب ۱۰٫۶۷ به طول و قطر برحسب متر و دبی برحسب متر مکعب بر ثانیه نیاز دارد. افت موضعی در نظر گرفته نشده است.',
+    en: 'Turbulent water flow in a full pipe. The coefficient 10.67 assumes metres and cubic metres per second. Minor losses excluded.',
+    inputs: { L: 600, Q: 0.045, C: 140, D: 0.2 },
+    units: ['m', 'm³/s', '—', 'm'],
+    expression: '10.67*a*b^{1.852}/(c^{1.852}*d^{4.87})',
+    expected: 5.513406886452631,
+    unit: 'm',
   },
 ];
 
@@ -201,7 +255,10 @@ export function passesBenchmark(calc: QuickCalcDefinition, ref: FacultyBenchmark
 // Second path uses coherent quantities (angular frequency is in rad/s).
 // The concrete relation has a dimensional coefficient specified for MPa.
 function siScale(unit: string) {
-  if (unit === 'rad/s') return 1;
+  if (unit === 'rad/s' || unit === '—') return 1;
+  // The traffic converter's internal scales are per hour and per km.
+  if (unit === 'veh/h') return 1 / 3600;
+  if (unit === 'veh/km') return 1 / 1000;
   return ENGINEERING_UNITS.get(unit === 'روز' ? 'day' : unit)?.factor ?? NaN;
 }
 export function checkReferenceUnits(ref: FacultyBenchmark, values: Record<string, number>, output: number) {
@@ -215,7 +272,11 @@ export function checkReferenceUnits(ref: FacultyBenchmark, values: Record<string
     eq_steel_mp: () => a * b,
     eq_natural_frequency: () => Math.sqrt(a / b),
     eq_continuity_qav: () => a * b,
+    eq_hazen_williams_headloss: () => (10.67 * a * (b / c) ** 1.852) / d ** 4.87,
     survey_height: () => a - b,
+    traffic_space_flow: () => a * b,
+    cantilever_tip_stiffness: () => (3 * a * b) / (c * c * c),
+    circle_arc: () => a * b,
     eq_pert_te: () => (a + 4 * b + c) / 6,
     eq_cable_tension: () => (a * b * b) / (8 * c),
     rectangle_inertia: () => (a * b * b * b) / 12,
