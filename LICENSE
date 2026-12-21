@@ -1,0 +1,32 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+SPDX-License-Identifier: GPL-2.0-only
+
+Daneshkade Omran (دانشگاه عمران) — Civil Engineering Digital University
+Copyright (C) Morteza Abdi <morteza.abdi@gmail.com> and Contributors.
+
+This program is free software; you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation; version 2 of the License.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+The complete, official text of the GNU General Public License, Version 2
+is published by the Free Software Foundation at:
+
+    https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html
+    https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+To bundle the full verbatim FSF license text inside this repository,
+replace this notice with the official plain-text file from gnu.org:
+
+    curl -fsSL https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt -o LICENSE
+
+Third-party libraries, fonts, and vendored components retain their
+respective upstream licenses as documented in:
+    docs/ATTRIBUTION_AND_LICENSES.md
+    src/components/liquid-glass/LICENSE

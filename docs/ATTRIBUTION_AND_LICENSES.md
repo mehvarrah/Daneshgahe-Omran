@@ -1,7 +1,7 @@
 # Attribution, Open-Source Licenses & Academic References
 
 > **Project:** Daneshkade Omran (دانشگاه عمران — Civil Engineering Digital University)  
-> **Primary Application License:** Apache License 2.0 (`SPDX-License-Identifier: Apache-2.0`)  
+> **Primary Application License:** GNU General Public License v2.0 (`SPDX-License-Identifier: GPL-2.0-only`, see [`../LICENSE`](../LICENSE))  
 > **Maintainer / Developer:** Morteza Abdi (`morteza.abdi@gmail.com`)
 
 This document is the single source of truth for third-party software licenses, typography licenses, visual assets, and academic/code attributions used across **Daneshkade Omran**.
