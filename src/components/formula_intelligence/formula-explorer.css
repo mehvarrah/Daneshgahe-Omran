@@ -473,3 +473,39 @@ html[data-reader-theme='sepia'] .ifi-modal {
     transform: rotate(90deg);
   }
 }
+
+.ifi-working {
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.ifi-working summary {
+  font-weight: bold;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 6px 0;
+}
+.ifi-working [dir='ltr'] {
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.ifi-field select {
+  max-width: 46%;
+  min-height: 44px;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.ifi-field option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.ifi-working textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 10px;
+  font: 1rem/1.6 monospace;
+}

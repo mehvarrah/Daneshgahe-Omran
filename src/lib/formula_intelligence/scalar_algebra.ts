@@ -1,5 +1,5 @@
 /** Input fields accept either keyboard, including Persian decimals and scientific notation. */
-function latinDigits(value: string) {
+export function latinDigits(value: string) {
   return value
     .replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15))
     .replace(/٫/g, '.')
@@ -209,7 +209,18 @@ function scan(tex: string) {
   return { tokens, inputs };
 }
 
-function compile(tokens: AlgToken[]): Scalar {
+function compile(tokens: AlgToken[], trace?: string[]): Scalar {
+  const format = (n: number) => String(+n.toPrecision(10));
+  function step(operator: string, value: number, a: number, b?: number) {
+    if (trace) {
+      const term =
+        b === undefined
+          ? operator + '(' + format(a) + ')'
+          : format(a) + ' ' + operator + ' (' + format(b) + ')';
+      trace.push(term + ' ≈ ' + format(value));
+    }
+    return value;
+  }
   if (tokens.length > 1024) invalid();
   let i = 0;
   function primary(): Scalar {
@@ -229,12 +240,19 @@ function compile(tokens: AlgToken[]): Scalar {
         const n = +val.slice(4);
         return (v) => {
           const x = arg(v);
-          return x < 0 && n % 2 === 1 ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n);
+          return step(val, x < 0 && n % 2 === 1 ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n), x);
         };
       }
-      if (/^log\d+$/.test(val)) return (v) => Math.log(arg(v)) / Math.log(+val.slice(3));
+      if (/^log\d+$/.test(val))
+        return (v) => {
+          const a = arg(v);
+          return step(val, Math.log(a) / Math.log(+val.slice(3)), a);
+        };
       if (!Object.hasOwn(functions, val)) invalid();
-      return (v) => functions[val](arg(v));
+      return (v) => {
+        const a = arg(v);
+        return step(val, functions[val](a), a);
+      };
     }
     invalid();
   }
@@ -242,7 +260,10 @@ function compile(tokens: AlgToken[]): Scalar {
     if (tokens[i]?.val === '+' || tokens[i]?.val === '-') {
       const sign = tokens[i++].val === '-' ? -1 : 1,
         rhs = unary();
-      return (v) => sign * rhs(v);
+      return (v) => {
+        const a = rhs(v);
+        return sign === 1 ? a : step('−', -a, a);
+      };
     }
     const left = primary();
     if (tokens[i]?.val !== '^') return left;
@@ -251,7 +272,9 @@ function compile(tokens: AlgToken[]): Scalar {
     return (v) => {
       const a = left(v),
         b = right(v);
-      return !Number.isFinite(a) || !Number.isFinite(b) || (a === 0 && b === 0) ? NaN : Math.pow(a, b);
+      return !Number.isFinite(a) || !Number.isFinite(b) || (a === 0 && b === 0)
+        ? NaN
+        : step('^', Math.pow(a, b), a, b);
     };
   }
   function product(): Scalar {
@@ -263,7 +286,9 @@ function compile(tokens: AlgToken[]): Scalar {
       expr = (v) => {
         const a = left(v),
           b = right(v);
-        return !Number.isFinite(a) || !Number.isFinite(b) ? NaN : op === '*' ? a * b : b === 0 ? NaN : a / b;
+        return !Number.isFinite(a) || !Number.isFinite(b)
+          ? NaN
+          : step(op, op === '*' ? a * b : b === 0 ? NaN : a / b, a, b);
       };
     }
     return expr;
@@ -274,7 +299,11 @@ function compile(tokens: AlgToken[]): Scalar {
       const left = expr,
         op = tokens[i++].val,
         right = product();
-      expr = (v) => (op === '+' ? left(v) + right(v) : left(v) - right(v));
+      expr = (v) => {
+        const a = left(v),
+          b = right(v);
+        return step(op, op === '+' ? a + b : a - b, a, b);
+      };
     }
     return expr;
   }
@@ -303,7 +332,24 @@ export function compileScalarEquation(tex: string) {
     // A standalone assigned number is data, not a calculator.
     if (!inputs.size && tokens.length === 1) return null;
     const evaluate = compile(tokens);
-    return { lhs, rhs, inputs, evaluate };
+    function steps(values: Record<string, number>) {
+      const trace: string[] = [];
+      compile(tokens, trace)(values);
+      return trace;
+    }
+    return { lhs, rhs, inputs, evaluate, steps };
+  } catch {
+    return null;
+  }
+}
+
+/** Editable single-variable functions can also be constants. */
+export function compileUnivariate(tex: string) {
+  try {
+    const { inputs, tokens } = scan(tex);
+    if ([...inputs.keys()].some((k) => k !== 'x')) return null;
+    const evaluate = compile(tokens);
+    return (x: number) => evaluate({ x });
   } catch {
     return null;
   }

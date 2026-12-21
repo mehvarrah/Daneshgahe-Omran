@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Formula Intelligence phases 3–6 (Codex)
+- Added scalar residuals, unknown selection, bracketed inverse solves with forward checks, compatible input units and arithmetic traces. Explicit calculators retain priority on compound cards including Venturi. The numerical tools handle derivatives, definite integrals, roots, determinants and linear systems of order 2–6.
+- Added one reference exercise per faculty with assumptions, background reading, expected value and a separate SI evaluation. [Validation report](FORMULA_VALIDATION.md) includes counts and follow-up. Of 35,420 static pairs, 3,464 have calculators, related examples or numerical imports and 3,024 have inverse controls. The 5,143 dimensional warnings need context review. The corpus has no blanket scientific sign-off.
+- Scope limited to formula intelligence components, library, tests, coverage script and docs. No lesson data, audio, router, dependencies, storage or 3D changes. Keep new review cases faculty-specific and avoid changing the numeric meaning of generic symbols globally.
+- Verified 70 focused tests including round trips for 278 primary inputs across 98 curated models, npm run check (530 unit, 15 backend), npm run build, git diff --check and the full FACULTY=1 audit with no render, highlight or default-value failures. Chromium checked the Chapter 2 natural frequency card in Persian and English, including small screens.
+
 ### 2026-12-21 — Lane B — Inline formula scrollbar fix (Codex)
 - Adjusted inline KaTeX spacing and suppressed miniature scrollbars in the explorer while retaining horizontal scrolling. Verified both fractions in the W = mg gravity explanation at 384 px in Chromium.
 

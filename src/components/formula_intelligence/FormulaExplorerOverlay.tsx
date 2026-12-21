@@ -28,6 +28,7 @@ import { analyzeFormulaDimensions } from '../../lib/formula_intelligence/dimensi
 import type { resolveQuickCalculators as ResolveQuickCalculatorFn } from '../../lib/formula_intelligence/quick_calculator';
 import { StaticKatex, PopupMathText } from './FormulaMarkup';
 import { UnitConverter } from './UnitConverter';
+import { NumericalTools } from './NumericalTools';
 import { FormulaValues } from './FormulaValues';
 import { FormulaCanvas, ExplorerTabs, SymbolBar, type ExplorerTab } from './ExplorerNavigation';
 import './formula-explorer.css';
@@ -1101,6 +1102,8 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                   <FormulaValues
                     key={calcIndex}
                     calc={quickCalc}
+                    faculty={session.contextInput.facultyId}
+                    dimensions={dimensionalReport}
                     en={isEn}
                     values={calcInputs[calcIndex] ?? {}}
                     setValues={(values) =>
@@ -1122,14 +1125,15 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                         ? 'This expression requires a model, bounds or a numerical method. The symbol list can help you identify the data you need.'
                         : 'این رابطه به مدل، حدود یا روش حل عددی نیاز دارد. در فهرست نمادها می‌توانی داده‌های موردنیاز را بررسی کنی.'
                       : isEn
-                        ? 'The calculator needs a single explicit output and supported operations. To avoid a misleading number, this expression is shown for study only.'
-                        : 'محاسبه به یک خروجی مشخص و عملگرهای پشتیبانی‌شده نیاز دارد. برای این عبارت فقط توضیح نمادها و بررسی ابعاد در دسترس است.'}
+                        ? 'Automatic substitution needs one explicit output. You can enter your data in the numerical tools below.'
+                        : 'محاسبه به یک خروجی مشخص و عملگرهای پشتیبانی‌شده نیاز دارد. می‌توانی داده‌ها را در ابزار عددی پایین وارد کنی.'}
                   </p>
                   <button type="button" className="ifi-link" onClick={() => setActiveTab('all')}>
                     {isEn ? 'Explore symbols' : 'بررسی نمادها'}
                   </button>
                 </div>
               )}
+              <NumericalTools key={session.tex} tex={session.tex} en={isEn} autoOpen={!quickCalc} />
             </div>
           )}
           {/* TAB 5: Visually Similar / Confusable Symbols Comparison */}

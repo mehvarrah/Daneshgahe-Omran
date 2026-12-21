@@ -903,6 +903,8 @@ const water: Row[] = [
   ],
 ];
 const survey: Row[] = [
+  ['H','m','ارتفاع ارتومتریک','Orthometric height','ارتفاع نسبت به ژئوئید است.','Height above the geoid.',/^\s*H\s*=\s*h\s*-\s*N\b/],
+  ['h','m','ارتفاع بیضوی','Ellipsoidal height','ارتفاع نسبت به بیضوی مرجع است.','Height relative to the reference ellipsoid.',/^\s*H\s*=\s*h\s*-\s*N\b/],
   [
     '\\alpha \\alpha_i',
     '°',
@@ -1156,7 +1158,11 @@ const special: Row[] = [
   ],
   ...dynamics.filter((row) => row[0].includes('V_base')),
 ];
+const rectangleMoment = /^\s*I\s*=\s*\\d?frac\{\s*b\s*h\^(?:3|\{3\})\s*\}\{12\}/;
 const math: Row[] = [
+  ['I','m⁴','ممان دوم سطح','Second moment of area','محور مرکزی موازی عرض است.','The centroidal axis is parallel to the width.',rectangleMoment],
+  ['b','m','عرض مستطیل','Rectangle width','طول ضلع موازی محور است.','Length parallel to the axis.',rectangleMoment],
+  ['h','m','ارتفاع مستطیل','Rectangle height','فاصلهٔ عمود بر محور است.','Depth perpendicular to the axis.',rectangleMoment],
   [
     'j',
     '1',

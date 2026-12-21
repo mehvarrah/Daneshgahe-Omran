@@ -19,6 +19,11 @@ import { analyzeFormulaDimensions } from '../src/lib/formula_intelligence/dimens
 import { resolveQuickCalculators } from '../src/lib/formula_intelligence/quick_calculator';
 import { renderSafeStaticKatex } from '../src/lib/formula_intelligence/prose_math_formatter';
 
+import { benchmarks, passesBenchmark } from '../src/lib/formula_intelligence/faculty_benchmarks';
+import { lessonFunction, lessonMatrix } from '../src/lib/formula_intelligence/numerical_methods';
+
+const checked = new Set<string>();
+const byFaculty: Record<string, Record<string, number>> = {};
 const examples = new Map<string, { facultyId: string; tex: string }>();
 function add(raw: string, facultyId: string, inline: boolean) {
   for (const clause of inline ? [raw] : splitFormulaClauses(raw)) {
@@ -58,6 +63,33 @@ for (const { facultyId, tex } of examples.values()) {
   const dimensions = analyzeFormulaDimensions(parsed, ctx);
   const options = resolveQuickCalculators(parsed, domain, ctx);
   const calc = options[0];
+  const imported = lessonMatrix(tex) || lessonFunction(tex);
+  if (imported) count('numericImports');
+  if (imported || calc) count('withNumericModel');
+  if (options.some((c) => c.inputs.length)) count('withInverseControls');
+  if (options.some((c) => c.steps)) count('withArithmeticTrace');
+  const reference = benchmarks.find((b) => b.faculty === facultyId && options.some((c) => c.id === b.id));
+  const row = (byFaculty[facultyId] ??= {
+    total: 0,
+    numeric: 0,
+    inverse: 0,
+    benchmarks: 0,
+    consistent: 0,
+    mismatch: 0,
+    incomplete: 0,
+    expression_only: 0,
+  });
+  row.total++;
+  row[dimensions.status]++;
+  if (calc || imported) row.numeric++;
+  if (options.some((c) => c.inputs.length)) row.inverse++;
+  if (reference) {
+    row.benchmarks++;
+    const definition = options.find((c) => c.id === reference.id)!;
+    if (!passesBenchmark(definition, reference)) throw Error('Benchmark failed: ' + facultyId + ' ' + tex);
+    checked.add(facultyId);
+    count('withFacultyBenchmark');
+  }
   if (options.length > 1) count('multipleCalculators');
   count(facultyId);
   count(dimensions.status);
@@ -111,7 +143,13 @@ for (const { facultyId, tex } of examples.values()) {
       }
   }
 }
-console.log(JSON.stringify({ total: examples.size, ...counters }));
+if (process.env.FACULTY) {
+  console.table(byFaculty);
+  for (const ref of benchmarks) console.log(ref.faculty, ref.id, ref.source);
+}
+console.log(JSON.stringify({ total: examples.size, ...counters, benchmarkFaculties: [...checked].sort() }));
+for (const ref of benchmarks)
+  if (!checked.has(ref.faculty)) throw Error('Missing course benchmark ' + ref.faculty);
 
 const missing = Array.from({ length: 13 }, (_, i) => 'fac' + String(i + 1).padStart(2, '0')).filter(
   (id) => !counters[id]

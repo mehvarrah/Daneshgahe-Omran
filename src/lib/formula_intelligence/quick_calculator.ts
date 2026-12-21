@@ -31,6 +31,8 @@ export interface QuickCalcInputField {
   max?: number;
   step?: number;
   positiveOnly?: boolean;
+  /** Used for secondary commentary only, not the numerical output. */
+  auxiliary?: boolean;
 }
 
 export interface QuickCalcOutput {
@@ -52,10 +54,12 @@ export interface QuickCalcDefinition {
   mode: 'canonical' | 'generic_algebraic';
   /** Only a related worked example, not numerical evaluation of the displayed formula. */
   workedExample?: boolean;
+  residual?: boolean;
   titleFa: string;
   titleEn: string;
   equationTex: string;
   inputs: QuickCalcInputField[];
+  steps?: (values: Record<string, number>) => string[];
   evaluate: (values: Record<string, number>) => QuickCalcOutput;
 }
 
@@ -2532,7 +2536,7 @@ export const CANONICAL_CALCULATORS: Record<string, QuickCalcDefinition> = {
       { key: 'Q', symbolTex: 'Q', labelFa: 'دبی ورودی حوضچه', labelEn: 'Inflow Discharge Q', unit: 'm³/day', defaultValue: 9600, min: 100, step: 500, positiveOnly: true },
       { key: 'L', symbolTex: 'L', labelFa: 'طول حوض ته‌نشینی', labelEn: 'Basin Length L', unit: 'm', defaultValue: 30, min: 4, step: 2, positiveOnly: true },
       { key: 'W', symbolTex: 'W', labelFa: 'عرض حوض ته‌نشینی', labelEn: 'Basin Width W', unit: 'm', defaultValue: 10, min: 2, step: 1, positiveOnly: true },
-      { key: 'H', symbolTex: 'H', labelFa: 'عمق مفید حوضچه', labelEn: 'Effective Depth H', unit: 'm', defaultValue: 3.5, min: 1.5, max: 6, step: 0.25, positiveOnly: true },
+      { key: 'H', auxiliary: true, symbolTex: 'H', labelFa: 'عمق مفید حوضچه', labelEn: 'Effective Depth H', unit: 'm', defaultValue: 3.5, min: 1.5, max: 6, step: 0.25, positiveOnly: true },
     ],
     evaluate: ({ Q, L, W, H }) => {
       if (Q <= 0 || L <= 0 || W <= 0 || H <= 0) {
@@ -2564,7 +2568,7 @@ export const CANONICAL_CALCULATORS: Record<string, QuickCalcDefinition> = {
     inputs: [
       { key: 'P', symbolTex: 'P', labelFa: 'توان منتقل‌شده به آب', labelEn: 'Water Power P', unit: 'W', defaultValue: 1800, min: 10, step: 100, positiveOnly: true },
       { key: 'V', symbolTex: 'V', labelFa: 'حجم حوضچه اختلاط/لخته‌سازی', labelEn: 'Basin Volume V', unit: 'm³', defaultValue: 600, min: 0.5, step: 25, positiveOnly: true },
-      { key: 'tMin', symbolTex: '\\tau', labelFa: 'زمان ماند (دقیقه)', labelEn: 'Detention Time (min)', unit: 'min', defaultValue: 30, min: 0.2, step: 2, positiveOnly: true },
+      { key: 'tMin', auxiliary: true, symbolTex: '\\tau', labelFa: 'زمان ماند (دقیقه)', labelEn: 'Detention Time (min)', unit: 'min', defaultValue: 30, min: 0.2, step: 2, positiveOnly: true },
       { key: 'mu', symbolTex: '\\mu', labelFa: 'ویسکوزیته دینامیکی (20°C≈0.001)', labelEn: 'Dynamic Viscosity μ', unit: 'Pa·s', defaultValue: 0.001, min: 0.0004, max: 0.002, step: 0.0001, positiveOnly: true },
     ],
     evaluate: ({ P, V, tMin, mu }) => {
@@ -2902,7 +2906,7 @@ export const CANONICAL_CALCULATORS: Record<string, QuickCalcDefinition> = {
       { key: 'CD', symbolTex: 'C_D', labelFa: 'ضریب درگ (دایره 1.2 / مربع 2.05)', labelEn: 'Drag Coefficient C_D', unit: '—', defaultValue: 1.2, min: 0.1, max: 2.5, step: 0.1, positiveOnly: true },
       { key: 'V', symbolTex: 'V', labelFa: 'سرعت سیلاب برخوردی', labelEn: 'Approach Flow Velocity V', unit: 'm/s', defaultValue: 3.5, min: 0.2, step: 0.25, positiveOnly: true },
       { key: 'A', symbolTex: 'A', labelFa: 'سطح تصویرشده مستغرق پایه (D×y)', labelEn: 'Submerged Frontal Area A', unit: 'm²', defaultValue: 7.2, min: 0.1, step: 0.5, positiveOnly: true },
-      { key: 'Lr', symbolTex: 'L_r', labelFa: 'مقیاس مدل آزمایشگاهی فرود (1:L_r)', labelEn: 'Froude Model Scale L_r', unit: '—', defaultValue: 25, min: 1, step: 5, positiveOnly: true },
+      { key: 'Lr', auxiliary: true, symbolTex: 'L_r', labelFa: 'مقیاس مدل آزمایشگاهی فرود (1:L_r)', labelEn: 'Froude Model Scale L_r', unit: '—', defaultValue: 25, min: 1, step: 5, positiveOnly: true },
     ],
     evaluate: ({ CD, V, A, Lr }) => {
       if (CD <= 0 || V <= 0 || A <= 0 || Lr < 1) {
@@ -3015,16 +3019,36 @@ for (const [id, tex] of Object.entries(worked)) {
 
 function buildGenericQuickCalculator(parsed: ParsedFormulaResult): QuickCalcDefinition | null {
   if (
-    parsed.tokens.some(t => t.tokenKind === 'unit' && t.baseSymbol !== 'unit:%') ||
+    parsed.tokens.some((t) => t.tokenKind === 'unit' && t.baseSymbol !== 'unit:%') ||
     parsed.features.hasIntegral ||
     parsed.features.hasSummation ||
     parsed.features.hasMatrix ||
     parsed.features.hasDerivative
   )
     return null;
-  const scalar = compileScalarEquation(parsed.rawTex);
+  let scalar = compileScalarEquation(parsed.rawTex);
+  let residual = false;
+  // A scalar balance without an isolated output can be solved as left − right = 0.
+  // Never interpret derivative notation, vector products or chains as a balance.
+  if (
+    !scalar &&
+    !/\\(?:times|partial|approx)|\bd\s*(?:\^|[a-zA-Z])|\^\{?\(?[A-Za-z]|(?:[A-Za-z}]|_\d)\s*(?:\\left)?\s*\(|[×']/.test(
+      parsed.rawTex
+    )
+  ) {
+    const sides = parsed.rawTex.split('=');
+    if (
+      sides.length === 2 &&
+      /[+\-^*/]|\\frac/.test(sides[0]) &&
+      !parsed.uniqueSymbols.some((t) => t.tokenKind === 'chemical')
+    ) {
+      scalar = compileScalarEquation('R_{bal}=(' + sides[0] + ')-(' + sides[1] + ')');
+      if (!scalar?.inputs.size) return null;
+      residual = true;
+    }
+  }
   if (!scalar) return null;
-  const { lhs, rhs } = scalar;
+  const { lhs } = scalar;
   const inputs: QuickCalcInputField[] = Array.from(scalar.inputs, ([key, symbolTex]) => ({
     key,
     symbolTex,
@@ -3052,15 +3076,17 @@ function buildGenericQuickCalculator(parsed: ParsedFormulaResult): QuickCalcDefi
     inputs.forEach((f, i) => {
       f.defaultValue = sample(i);
     });
-  if (!sample && !inputs.length) return null;
+  if (!sample && (!inputs.length || residual)) return null;
 
   return {
     id: 'generic_algebraic',
     mode: 'generic_algebraic',
-    titleFa: 'جایگذاری عددی',
-    titleEn: 'Substitute values',
-    equationTex: `${lhs} = ${rhs}`,
+    residual,
+    titleFa: residual ? 'اختلاف طرف چپ و راست' : 'جایگذاری عددی',
+    titleEn: residual ? 'Residual (left minus right)' : 'Substitute values',
+    equationTex: parsed.rawTex,
     inputs,
+    steps: scalar.steps,
     evaluate: (vals) => {
       const out = inputs.every((f) => Number.isFinite(vals[f.key])) ? scalar.evaluate(vals) : NaN;
       if (!Number.isFinite(out)) {
@@ -3110,20 +3136,48 @@ export function resolveQuickCalculator(
 export function resolveQuickCalculators(
   parsed: ParsedFormulaResult,
   _domain: KnowledgeDomainId,
-  _context: FormulaContextInput
+  context: FormulaContextInput
 ): QuickCalcDefinition[] {
   const direct = exactCalculators.get(signature(parsed.rawTex));
   if (direct) return [direct];
   const clauses = parsed.rawTex.split(/[,;]\s*\\q(?:uad|quad)\s*|\\(?:implies|Rightarrow)(?![a-zA-Z])/);
   if (clauses.length === 1) {
-    const generic = buildGenericQuickCalculator(parsed);
+    const generic = courseCalculator(parsed, context.facultyId);
     return generic ? [generic] : [];
   }
   const options: QuickCalcDefinition[] = [];
   for (const clause of clauses) {
     const definition =
-      exactCalculators.get(signature(clause)) ?? buildGenericQuickCalculator(parseFormulaAst(clause));
+      exactCalculators.get(signature(clause)) ?? courseCalculator(parseFormulaAst(clause), context.facultyId);
     if (definition) options.push({ ...definition, workedExample: true });
   }
-  return options;
+  // Keep the original explicit calculators first on multi-part lesson cards.
+  return options.sort((a, b) => Number(!!a.residual) - Number(!!b.residual));
+}
+
+// These interpretations only apply to the exact lesson formula in the given faculty.
+function courseCalculator(parsed: ParsedFormulaResult, faculty?: string) {
+  const calc = buildGenericQuickCalculator(parsed);
+  if (!calc) return null;
+  const key = signature(parsed.rawTex);
+  const height = faculty === 'fac09' && key === 'H=h-N';
+  const rectangle = faculty === 'fac12' && key === 'I=\\frac{bh^3}{12}';
+  if (!height && !rectangle) return calc;
+  const fields: Record<string, [string, string, number]> = height
+    ? { h: ['ارتفاع بیضوی', 'Ellipsoidal height', 123], N: ['ارتفاع ژئوئید', 'Geoid undulation', -7] }
+    : { b: ['عرض', 'Width', 3], h: ['ارتفاع', 'Height', 4] };
+  return checked({
+    ...calc,
+    mode: 'canonical',
+    id: height ? 'survey_height' : 'rectangle_inertia',
+    titleEn: height ? 'Orthometric height' : 'Second moment of area',
+    titleFa: height ? 'ارتفاع ارتومتریک' : 'ممان دوم سطح مستطیل',
+    inputs: calc.inputs.map((f) => {
+      const [labelFa, labelEn, defaultValue] = fields[f.key];
+      return { ...f, labelFa, labelEn, defaultValue, unit: 'm', positiveOnly: rectangle };
+    }),
+    evaluate(values) {
+      return { ...calc.evaluate(values), unit: height ? 'm' : 'm⁴' };
+    },
+  });
 }
