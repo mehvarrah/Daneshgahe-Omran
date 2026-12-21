@@ -103,13 +103,23 @@ const DYN_EN = 'Structural Dynamics & Earthquake Engineering';
 
 // These entries are local to the three-phase diagram. Registering them in the
 // global symbol index would override asphalt air voids and stirrup resistance.
-function soilVolume(spec: Pick<CompactSymSpec,
+type PhaseSpec = Pick<CompactSymSpec,
   'key' | 'nameFa' | 'nameEn' | 'pronFa' | 'pronEn' | 'engFa' | 'engEn' | 'roleFa' | 'roleEn'
->): SymbolKnowledgeEntry {
+>;
+
+function phaseEntry(spec: Omit<CompactSymSpec, 'domain' | 'domainFa' | 'domainEn' | 'refs'>) {
   const entry = mkSym({
     ...spec,
-    id: 'geo_volume_' + spec.key,
     domain: 'geotech', domainFa: GEO_FA, domainEn: GEO_EN,
+    refs: ['GT-301', 'Das — Principles of Geotechnical Engineering, Weight–Volume Relationships'],
+  });
+  return { ...entry, speech_text: spec.pronEn + ', ' + spec.nameEn };
+}
+
+function soilVolume(spec: PhaseSpec): SymbolKnowledgeEntry {
+  return phaseEntry({
+    ...spec,
+    id: 'geo_volume_' + spec.key,
     mathFa: 'در نمودار سه‌فازی خاک داریم $V_v = V_w + V_a$ و $V = V_s + V_v$.',
     mathEn: 'In the three-phase diagram, $V_v = V_w + V_a$ and $V = V_s + V_v$.',
     physFa: 'دانه‌های جامد بخشی از حجم نمونه را می‌گیرند. فضای باقی‌مانده بین دانه‌ها با آب و هوا پر می‌شود.',
@@ -120,12 +130,72 @@ function soilVolume(spec: Pick<CompactSymSpec,
     errFa: 'حجم حفره‌ها خودش شامل آب و هواست. اگر حجم حفره‌ها را در حجم کل حساب کرده‌ای، آب و هوا را دوباره جمع نکن.',
     errEn: 'Void volume already includes water and air. Counting them again overestimates total volume.',
     related: ['V', 'V_s', 'V_v', 'V_w', 'V_a', 'S_r', 'e', 'n'].filter((s) => s !== spec.key),
-    refs: ['GT-301', 'Das — Principles of Geotechnical Engineering, Weight–Volume Relationships'],
   });
-  return { ...entry, speech_text: spec.pronEn + ', ' + spec.nameEn };
 }
 
-const phaseVolumes = new Map([
+function soilWeight(spec: PhaseSpec): SymbolKnowledgeEntry {
+  return phaseEntry({
+    ...spec,
+    id: 'geo_weight_' + spec.key,
+    units: 'kN',
+    dims: 'M·L·T⁻²',
+    mathFa: 'در خاک سه‌فازی، وزن هوا را ناچیز می‌گیریم و می‌نویسیم $W = W_s + W_w$.',
+    mathEn: 'Neglecting the weight of pore air gives $W = W_s + W_w$.',
+    physFa: 'وزن نیروی گرانش وارد بر جرم است. برای تبدیل جرم بر حسب کیلوگرم به وزن بر حسب نیوتن، جرم را در شتاب گرانش ضرب کن.',
+    physEn: 'Weight is a force. Multiply mass in kilograms by gravitational acceleration to obtain weight in newtons.',
+    exFa: 'اگر وزن ذرات جامد ۱۶ و وزن آب ۴ کیلونیوتن باشد، وزن کل ۲۰ کیلونیوتن و درصد رطوبت وزنی ۲۵ درصد است.',
+    exEn: 'With 16 kN of solids and 4 kN of water, total weight is 20 kN and gravimetric water content is 25%.',
+    errFa: 'برای محاسبهٔ رطوبت وزنی، وزن آب را بر وزن خشک ذرات جامد تقسیم کن. تقسیم بر وزن کل نمونه در این مثال به‌اشتباه ۲۰ درصد می‌دهد.',
+    errEn: 'Divide water weight by dry solids weight for water content. Dividing by total weight would incorrectly give 20% in this example.',
+    related: ['W', 'W_s', 'W_w', 'W_a', 'w', 'V'].filter((s) => s !== spec.key),
+  });
+}
+
+const phaseQuantities = new Map([
+  soilWeight({
+    key: 'W',
+    nameFa: 'وزن کل نمونهٔ خاک',
+    nameEn: 'Total weight of the soil sample',
+    pronFa: 'دبلیو بزرگ',
+    pronEn: 'Capital double-u',
+    engFa: 'وزن نمونه در رطوبت فعلی آن است و وزن ذرات جامد و آب درون حفره‌ها را در بر می‌گیرد.',
+    engEn: 'The weight of the specimen at its current water content includes the solids and the water in the pores.',
+    roleFa: 'برای محاسبهٔ وزن مخصوص کل، وزن نمونه را بر حجم کل آن تقسیم کن. $\\gamma = W/V$',
+    roleEn: 'Divide sample weight by total volume to obtain bulk unit weight. $\\gamma = W/V$',
+  }),
+  soilWeight({
+    key: 'W_s',
+    nameFa: 'وزن ذرات جامد خاک',
+    nameEn: 'Weight of soil solids',
+    pronFa: 'دبلیو بزرگ زیرنویس اِس',
+    pronEn: 'Capital double-u sub ess',
+    engFa: 'وزن خشک دانه‌های خاک است. اگر هنگام خشک کردن فقط آب از نمونه خارج شود، وزن باقی‌مانده همان وزن ذرات جامد است.',
+    engEn: 'This is the dry weight of the grains left when only water is removed from the sample.',
+    roleFa: 'وزن مخصوص خشک از تقسیم وزن ذرات جامد بر حجم کل نمونه به دست می‌آید. $\\gamma_d = W_s/V$',
+    roleEn: 'Divide solids weight by total specimen volume to obtain dry unit weight. $\\gamma_d = W_s/V$',
+  }),
+  soilWeight({
+    key: 'W_w',
+    nameFa: 'وزن آب حفره‌ای',
+    nameEn: 'Weight of pore water',
+    pronFa: 'دبلیو بزرگ زیرنویس دبلیو کوچک',
+    pronEn: 'Capital double-u sub lowercase double-u',
+    engFa: 'وزن آب موجود در حفره‌های خاک است. با کم کردن وزن خشک ذرات جامد از وزن کل نمونه به دست می‌آید. $W_w = W - W_s$',
+    engEn: 'The weight of water in the pores equals the sample weight minus the dry solids weight. $W_w = W - W_s$',
+    roleFa: 'برای به دست آوردن رطوبت وزنی به صورت اعشاری، وزن آب را بر وزن ذرات جامد تقسیم کن. $w = W_w/W_s$',
+    roleEn: 'Divide water weight by solids weight to obtain water content as a fraction. $w = W_w/W_s$',
+  }),
+  soilWeight({
+    key: 'W_a',
+    nameFa: 'وزن هوای حفره‌ای',
+    nameEn: 'Weight of pore air',
+    pronFa: 'دبلیو بزرگ زیرنویس اِی',
+    pronEn: 'Capital double-u sub ay',
+    engFa: 'وزن هوای بین دانه‌های خاک در مقایسه با وزن آب و ذرات جامد معمولاً ناچیز است.',
+    engEn: 'The weight of the air in the pores is usually negligible compared with the weights of solids and water.',
+    roleFa: 'فرض $W_a \\approx 0$ به معنی صفر بودن حجم هوا نیست. حجم هوا را در محاسبهٔ حجم حفره‌ها لحاظ کن.',
+    roleEn: 'Even when $W_a \\approx 0$, include the volume of air when computing void volume.',
+  }),
   soilVolume({
     key: 'V_w',
     nameFa: 'حجم آب حفره‌ای',
@@ -183,14 +253,20 @@ const phaseVolumes = new Map([
   }),
 ].map((item) => [item.canonical_symbol, item]));
 
-export function soilPhaseVolume(key: string, tex: string, lessonId?: string) {
+export function soilPhaseQuantity(key: string, tex: string, lessonId?: string) {
+  const phaseLesson = lessonId === 'f3_phase' || lessonId === 'f3_compaction';
+  // A wedge or slice weight in a stability problem is not the sample weight.
+  if (key === 'W') {
+    const balance = /W_\{?(?:\\(?:text|mathrm)\{)?[swa]\b/.test(tex);
+    const unitWeight = /\\gamma/.test(tex) && /\bV\b/.test(tex);
+    if (!balance && !unitWeight && !(phaseLesson && tex.trim() === 'W')) return;
+  }
   // Plain V can also denote a vertical action or a slope direction.
   if (key === 'V') {
-    const phaseLesson = lessonId === 'f3_phase' || lessonId === 'f3_compaction';
     const volumeFormula = /^V$|V_\{?[vaws]|\\gamma|\\rho|[Wm]\s*\/\s*V|c?m\}?\^\{?3/.test(tex);
     if (/\\sum\s*V/.test(tex) || (!phaseLesson && !volumeFormula)) return;
   }
-  return phaseVolumes.get(key);
+  return phaseQuantities.get(key);
 }
 
 export const GEOTECH_AND_CONCRETE_ENTRIES: readonly SymbolKnowledgeEntry[] = [

@@ -201,6 +201,15 @@ const structural: Row[] = [
 ];
 const geotech: Row[] = [
   [
+    'W',
+    'J',
+    'کار مکانیکی',
+    'Mechanical work',
+    'برای نیروی ثابت در راستای حرکت، کار برابر حاصل ضرب نیرو در جابه‌جایی است.',
+    'For constant force along the displacement, work is force times displacement.',
+    /^W\s*=\s*F\s*(?:\\cdot|·)\s*d\b/,
+  ],
+  [
     'V_s,30',
     'm/s',
     'سرعت متوسط موج برشی در ۳۰ متر بالایی خاک',

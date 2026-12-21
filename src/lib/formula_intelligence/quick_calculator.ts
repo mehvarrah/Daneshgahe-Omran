@@ -3222,6 +3222,18 @@ interface CourseModel {
 const courseModels: CourseModel[] = [
   {
     faculty: 'fac03',
+    signatures: ['W=W_s+W_w'],
+    id: 'soil_total_weight',
+    fa: 'وزن کل نمونهٔ خاک',
+    en: 'Total weight of the soil sample',
+    unit: 'kN',
+    fields: [
+      ['W_s', 'وزن ذرات جامد خاک', 'Weight of soil solids', 'kN', 16, 'positive'],
+      ['W_w', 'وزن آب حفره‌ای', 'Weight of pore water', 'kN', 4, 'nonnegative'],
+    ],
+  },
+  {
+    faculty: 'fac03',
     signatures: ['V_v=V_w+V_a'],
     id: 'soil_void_volume',
     fa: 'حجم حفره‌های خاک',

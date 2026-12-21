@@ -78,6 +78,55 @@ describe('Course glossary', () => {
     assert.equal(explain('fac03', 'V=V_s+V_v', 'V').titleEn, 'Total soil volume');
     assert.equal(explain('fac03', 'e=V_v/V_s', 'V_s').titleEn, 'Volume of soil solids');
   });
+  it('distinguishes total, dry and water weight throughout the GT-301 balance', () => {
+    const lesson = FAC03_GEOTECH_LESSONS.f3_phase;
+    const fullTex = 'W = W_s + W_w';
+    assert.ok(lesson.conceptualExplanationFa.some((p) => p.includes('$' + fullTex + '$')));
+    const parsed = parseFormulaAst(fullTex);
+    const ctx = { facultyId: lesson.facultyId, lessonId: lesson.subtopicId, fullTex };
+    const report = analyzeFormulaDimensions(parsed, ctx);
+    assert.equal(report.status, 'consistent');
+    assert.equal(report.lhsFormatted, 'M·L·T⁻²');
+    assert.equal(report.rhsFormatted, report.lhsFormatted);
+    for (const [key, name, en] of [
+      ['W', 'وزن کل نمونهٔ خاک', 'Total weight of the soil sample'],
+      ['W_s', 'وزن ذرات جامد خاک', 'Weight of soil solids'],
+      ['W_w', 'وزن آب حفره‌ای', 'Weight of pore water'],
+    ]) {
+      const token = parsed.uniqueSymbols.find((t) => t.groupKey === key)!;
+      const item = resolveSymbolExplanation(token, parsed, ctx);
+      assert.equal(item.titleFa, name);
+      assert.equal(item.titleEn, en);
+      assert.equal(item.primaryContext?.units, 'kN');
+      assert.equal(report.symbols.find((s) => s.tex === key)?.nameFa, name);
+      assert.ok(item.speechText?.includes(en));
+      if (token.subscript) {
+        assert.ok(item.structural.subscriptNoteFa?.includes(name));
+        assert.ok(item.pronunciationFa?.includes('زیرنویس'));
+      }
+      assert.doesNotMatch(JSON.stringify(item), /گوه|شیروانی|wedge|weight \/ work|kN\/m/i);
+    }
+    assert.equal(explain('fac03', 'W=W_{s}+W_{w}', 'W_w').titleFa, 'وزن آب حفره‌ای');
+    assert.equal(explain('fac03', 'W_a \\approx 0', 'W_a').titleEn, 'Weight of pore air');
+    assert.equal(explain('fac03', 'w=W_w/W_s', 'w').primaryContext?.units, '%');
+    assert.equal(explain('fac03', 'w=W_w/W_s', 'W_s').titleEn, 'Weight of soil solids');
+    assert.equal(explain('fac03', '\\gamma=W/V', 'W').titleEn, 'Total weight of the soil sample');
+    assert.match(explain('fac03', 'W\\cos\\alpha', 'W').titleEn, /wedge/i);
+    assert.equal(explain('fac03', 'W = F\\cdot d', 'W').primaryContext?.units, 'J');
+    assert.notEqual(explain('fac01', 'W_w', 'W_w').titleEn, 'Weight of pore water');
+  });
+  it('adds soil weights in compatible force units and allows a dry sample', () => {
+    const fullTex = 'W = W_s + W_w';
+    const calc = resolveQuickCalculator(parseFormulaAst(fullTex), 'geotech', { facultyId: 'fac03', fullTex })!;
+    assert.equal(calc.id, 'soil_total_weight');
+    assert.equal(solveFormula(calc, {}).result.unit, 'kN');
+    assert.equal(solveFormula(calc, { W_w: '4000', '@W_w': 'N' }).result.value, 20);
+    assert.equal(solveFormula(calc, { W_w: '0' }).result.value, 16);
+    assert.equal(solveFormula(calc, { W_w: '-1' }).result.valid, false);
+    assert.equal(solveFormula(calc, { W_s: '0' }).result.valid, false);
+    const inverse = solveFormula(calc, { '@unknown': 'W_w', '@goal': '20', '@lo': '0', '@hi': '8' });
+    assert.equal(inverse.root?.value, 4);
+  });
   it('distinguishes soil solids from wave speed and structural shear', () => {
     const parsed = parseFormulaAst('V_s');
     const item = resolveSymbolExplanation(parsed.uniqueSymbols[0], parsed, {

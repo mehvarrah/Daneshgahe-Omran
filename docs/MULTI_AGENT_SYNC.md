@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Soil phase weights after 61de47a (Codex)
+- Added separate bilingual definitions, speech and force units for total sample, solids, pore water and pore air weights. Preserved wedge weight in slope analysis and mechanical work in compaction.
+- The GT-301 weight balance supports unit conversion, zero water weight for dry soil and inverse calculation. Checked all three symbols, list, dimensions, dry input and inverse calculation in mobile Chromium.
+- Passed 82 formula tests, npm run lint, npm run check (542 unit and 15 backend), npm run build and the 35,417-entry audit with no render, highlight or calculator default errors.
+
 ### 2026-12-21 — Lane B — Soil phase volumes after 7bef839 (Codex)
 - Added geotechnical definitions, speech and subscript notes for total, solids, void, water and air volumes. Kept shear wave velocity in the seismic lesson and preserved the structural and asphalt meanings in their own faculties.
 - The GT-301 void and total volume calculators now use labelled inputs and compatible volume units. The example uses 25 cm³ of water, 15 cm³ of air and 60 cm³ of solids.
