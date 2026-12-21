@@ -431,8 +431,21 @@ test('all 23 Chopra episodes resolve via daneshkade-omran-media jsDelivr + GitHu
     if (idx < 8) {
       assert.ok(ep.localAudioUrl?.endsWith('.m4a'), `Expected local fallback preserved for ${ep.id}`);
       assert.equal(ep.chapters.length, 7);
+      assert.ok(!ep.approximateChapters, `Ch. 1–8 should keep exact timestamps for ${ep.id}`);
     } else {
-      assert.equal(ep.chapters.length, 0);
+      assert.equal(ep.approximateChapters, true, `Expected approximateChapters=true for ${ep.id}`);
+      assert.ok(ep.chapters.length >= 4, `Expected >=4 sections for ${ep.id}`);
+    }
+
+    assert.equal(ep.chapters[0].timeSec, 0, `First section of ${ep.id} must start at 0`);
+    for (let i = 1; i < ep.chapters.length; i++) {
+      const prev = ep.chapters[i - 1];
+      const curr = ep.chapters[i];
+      assert.ok(curr.timeSec > prev.timeSec, `${ep.id} section ${curr.id} must start after ${prev.id}`);
+      assert.ok(
+        curr.timeSec < ep.defaultDurationSec,
+        `${ep.id} section ${curr.id} must be inside duration`
+      );
     }
 
     const strings = [
@@ -442,6 +455,7 @@ test('all 23 Chopra episodes resolve via daneshkade-omran-media jsDelivr + GitHu
       ep.subtitleFaCode,
       ep.subtitleFaSuffix,
       ep.subtitleEn,
+      ...ep.chapters.flatMap((c) => [c.titleFa, c.titleEn, c.summaryFa, c.summaryEn]),
     ];
     for (const str of strings) {
       const dollarRe = /\$([^$\n]+)\$/g;
@@ -452,6 +466,12 @@ test('all 23 Chopra episodes resolve via daneshkade-omran-media jsDelivr + GitHu
           `KaTeX failed in ${ep.id} for formula: ${m[1]}`
         );
       }
+      const outsideMath = str.replace(/\$(?:\\.|[^$\n\\])+\$/g, '');
+      assert.equal(
+        /[A-Za-zωζβρ]_[A-Za-z0-9{]/.test(outsideMath),
+        false,
+        `Found raw un-delimited underscore math in ${ep.id}: ${outsideMath}`
+      );
     }
   });
 

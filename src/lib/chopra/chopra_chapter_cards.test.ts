@@ -88,12 +88,12 @@ test('audio episode lookup covers Chapters 1–23 and audioOnly filter returns a
   const ch9BadgeFa = getChapterAudioBadgeInfo('f7_ch09', 'fa');
   assert.ok(ch9BadgeFa);
   assert.equal(ch9BadgeFa.durationText, '۲۸:۲۳');
-  assert.equal(ch9BadgeFa.chapterCount, 0);
+  assert.equal(ch9BadgeFa.chapterCount, 7);
 
   const ch23BadgeEn = getChapterAudioBadgeInfo('f7_ch23', 'en');
   assert.ok(ch23BadgeEn);
   assert.equal(ch23BadgeEn.durationText, '14:19');
-  assert.equal(ch23BadgeEn.chapterCount, 0);
+  assert.equal(ch23BadgeEn.chapterCount, 4);
 
   assert.equal(getChapterAudioBadgeInfo('f7_app_a', 'fa'), null);
 

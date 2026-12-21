@@ -35,6 +35,8 @@ export interface ChopraAudioEpisode {
   scrubberAriaEn: string;
   playAriaFa: string;
   playAriaEn: string;
+  /** True when chapter jump timestamps are estimated proportionally across duration instead of manually transcribed. */
+  approximateChapters?: boolean;
   chapters: readonly ChopraAudioChapter[];
 }
 
@@ -1044,6 +1046,14 @@ export const CHOPRA_CH08_AUDIO_EPISODE: ChopraAudioEpisode = {
   chapters: CHOPRA_CH08_AUDIO_CHAPTERS,
 };
 
+interface ChopraSectionSeed {
+  sectionRef: string;
+  titleFa: string;
+  titleEn: string;
+  summaryFa: string;
+  summaryEn: string;
+}
+
 interface ChopraRepoAudioSpec {
   chapterNum: number;
   slug: string;
@@ -1054,10 +1064,28 @@ interface ChopraRepoAudioSpec {
   subtitleFaCode: string;
   subtitleFaSuffix: string;
   subtitleEn: string;
+  sections: readonly ChopraSectionSeed[];
 }
 
 const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
 const toFaNum = (n: number) => String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+
+function buildSectionChapters(
+  durationSec: number,
+  sections: readonly ChopraSectionSeed[]
+): readonly ChopraAudioChapter[] {
+  const total = sections.length;
+  return sections.map((sec, idx) => ({
+    id: `ch${idx + 1}`,
+    index: idx + 1,
+    timeSec: idx === 0 ? 0 : Math.floor((durationSec * idx) / total),
+    sectionRef: sec.sectionRef,
+    titleFa: sec.titleFa,
+    titleEn: sec.titleEn,
+    summaryFa: sec.summaryFa,
+    summaryEn: sec.summaryEn,
+  }));
+}
 
 function createChopraRepoAudioEpisode(spec: ChopraRepoAudioSpec): ChopraAudioEpisode {
   const padded = String(spec.chapterNum).padStart(2, '0');
@@ -1086,7 +1114,8 @@ function createChopraRepoAudioEpisode(spec: ChopraRepoAudioSpec): ChopraAudioEpi
     scrubberAriaEn: `Chopra Chapter ${spec.chapterNum} podcast timeline`,
     playAriaFa: `پخش پادکست فصل ${faNum}`,
     playAriaEn: `Play Chapter ${spec.chapterNum} podcast`,
-    chapters: [],
+    approximateChapters: true,
+    chapters: buildSectionChapters(spec.durationSec, spec.sections),
   };
 }
 
@@ -1101,6 +1130,57 @@ export const CHOPRA_CH09_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا تراکم استاتیکی، پیچش پلان نامتقارن و تحریک چندتکیه‌گاهی.',
   subtitleEn:
     'Two-host educational deep dive into MDOF mass/stiffness matrices, static condensation, torsional coupling, and multi-support seismic excitation.',
+  sections: [
+    {
+      sectionRef: 'Sec. 9.1',
+      titleFa: 'ساختمان برشی دوطبقه و تشکیل ماتریس‌های جرم، میرایی و سختی',
+      titleEn: 'Two-Story Shear Building & $\\mathbf{m}, \\mathbf{c}, \\mathbf{k}$ Matrices',
+      summaryFa: 'تعریف درجات آزادی جانبی و تشکیل معادله ماتریسی تعادل دینامیکی برای قاب برشی ساده.',
+      summaryEn: 'Defining lateral DOFs and assembling the matrix equation of motion for a simple shear frame.',
+    },
+    {
+      sectionRef: 'Sec. 9.2',
+      titleFa: 'رویکرد کلی سیستم‌های خطی و ماتریس جرم متمرکز و سازگار',
+      titleEn: 'General Linear Systems & Stiffness / Mass Formulations',
+      summaryFa: 'تعیین ضرایب سختی و انعطاف‌پذیری و مقایسه جرم متمرکز با ماتریس جرم سازگار.',
+      summaryEn: 'Deriving stiffness and flexibility influence coefficients alongside lumped and consistent mass.',
+    },
+    {
+      sectionRef: 'Sec. 9.3',
+      titleFa: 'تراکم استاتیکی و حذف درجات آزادی بدون جرم',
+      titleEn: 'Static Condensation of Massless DOFs',
+      summaryFa: 'حذف دوران گره‌ها و مختصات فاقد اینرسی برای کاهش ابعاد ماتریس سختی ($\\hat{\\mathbf{k}}_{tt}$).',
+      summaryEn: 'Eliminating rotational and massless DOFs to obtain the condensed stiffness matrix ($\\hat{\\mathbf{k}}_{tt}$).',
+    },
+    {
+      sectionRef: 'Sec. 9.4',
+      titleFa: 'سیستم‌های متقارن تحت حرکت زمین و بردار نفوذ',
+      titleEn: 'Symmetric-Plan Systems Under Ground Motion',
+      summaryFa: 'معادله حرکت لرزه‌ای با بردار نفوذ $\\boldsymbol{\\iota}$ و نیروی مؤثر زلزله $-\\mathbf{m}\\boldsymbol{\\iota}\\ddot{u}_g(t)$.',
+      summaryEn: 'Seismic equation of motion with influence vector $\\boldsymbol{\\iota}$ and effective force $-\\mathbf{m}\\boldsymbol{\\iota}\\ddot{u}_g(t)$.',
+    },
+    {
+      sectionRef: 'Sec. 9.5–9.6',
+      titleFa: 'ساختمان‌های با پلان نامتقارن و کوپلینگ انتقالی–پیچشی',
+      titleEn: 'Unsymmetric-Plan Buildings & Torsional Coupling',
+      summaryFa: 'تشکیل مدل سه‌درجه‌آزادی به ازای هر طبقه صلب در سازه‌های دارای برون‌محوری جرم و سختی.',
+      summaryEn: 'Formulating $3N$-DOF rigid-diaphragm models for eccentric one-story and multistory buildings.',
+    },
+    {
+      sectionRef: 'Sec. 9.7–9.8',
+      titleFa: 'تحریک چندتکیه‌گاهی در پل‌ها و معادلات غیرالاستیک',
+      titleEn: 'Multiple Support Excitation & Inelastic Systems',
+      summaryFa: 'مدل‌سازی حرکت متفاوت تکیه‌گاه‌های پل‌های طویل و جایگزینی $\\mathbf{k}\\mathbf{u}$ با نیروی مقاوم غیرخطی $\\mathbf{f}_S(\\mathbf{u})$.',
+      summaryEn: 'Multi-support seismic input for long bridges and nonlinear resisting forces $\\mathbf{f}_S(\\mathbf{u})$.',
+    },
+    {
+      sectionRef: 'Sec. 9.9–9.11',
+      titleFa: 'صورت‌بندی مسئله، نیروهای داخلی و مرور روش‌های حل',
+      titleEn: 'Problem Statement, Element Forces & Solution Overview',
+      summaryFa: 'استخراج نیروهای اعضا پس از حل تغییرمکان‌ها و نقشه راه تحلیل مودال و عددی در فصل‌های بعدی.',
+      summaryEn: 'Recovering element forces from nodal displacements and previewing modal and numerical solvers.',
+    },
+  ],
 });
 
 export const CHOPRA_CH10_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1114,6 +1194,57 @@ export const CHOPRA_CH10_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا تعامد مودها و حل عددی بردارهای ویژه.',
   subtitleEn:
     'Two-host educational deep dive into the generalized eigenvalue problem, natural frequencies, modal orthogonality, and eigensolvers.',
+  sections: [
+    {
+      sectionRef: 'Sec. 10.1–10.2',
+      titleFa: 'مسئله مقدار ویژه تعمیم‌یافته و فرکانس‌های طبیعی',
+      titleEn: 'Generalized Eigenvalue Problem & Natural Modes',
+      summaryFa: 'تعیین فرکانس‌ها ($\\omega_n$)، دوره‌های تناوب ($T_n$) و شکل مودهای طبیعی سیستم‌های نامیرا.',
+      summaryEn: 'Solving for natural frequencies ($\\omega_n$), periods ($T_n$), and undamped mode shapes.',
+    },
+    {
+      sectionRef: 'Sec. 10.3',
+      titleFa: 'ماتریس مودال $\\boldsymbol{\\Phi}$ و ماتریس طیفی $\\boldsymbol{\\Omega}^2$',
+      titleEn: 'Modal Matrix $\\boldsymbol{\\Phi}$ & Spectral Matrix $\\boldsymbol{\\Omega}^2$',
+      summaryFa: 'تجمیع کل مودهای سازه در رابطه فشرده ماتریسی $\\mathbf{k}\\boldsymbol{\\Phi} = \\mathbf{m}\\boldsymbol{\\Phi}\\boldsymbol{\\Omega}^2$.',
+      summaryEn: 'Collecting all natural modes into the compact matrix identity $\\mathbf{k}\\boldsymbol{\\Phi} = \\mathbf{m}\\boldsymbol{\\Phi}\\boldsymbol{\\Omega}^2$.',
+    },
+    {
+      sectionRef: 'Sec. 10.4–10.5',
+      titleFa: 'تعامد مودهای طبیعی و تفسیر فیزیکی با قضیه بتی',
+      titleEn: 'Modal Orthogonality & Betti’s Reciprocal Theorem',
+      summaryFa: 'اثبات تعامد شکل مودها نسبت به ماتریس‌های $\\mathbf{m}$ و $\\mathbf{k}$ و معنای انرژی کار متقابل.',
+      summaryEn: 'Proving orthogonality with respect to $\\mathbf{m}$ and $\\mathbf{k}$ via Betti’s theorem.',
+    },
+    {
+      sectionRef: 'Sec. 10.6–10.7',
+      titleFa: 'نرمال‌سازی مودها و بسط مودال تغییرمکان‌ها',
+      titleEn: 'Mode Normalization & Modal Expansion',
+      summaryFa: 'نرمال‌سازی جرمی ($\\boldsymbol{\\Phi}^T\\mathbf{m}\\boldsymbol{\\Phi} = \\mathbf{I}$) و نمایش هر حرکت به‌صورت $\\mathbf{u} = \\sum \\boldsymbol{\\phi}_n q_n$.',
+      summaryEn: 'Mass-normalizing modes ($\\boldsymbol{\\Phi}^T\\mathbf{m}\\boldsymbol{\\Phi} = \\mathbf{I}$) and expanding $\\mathbf{u} = \\sum \\boldsymbol{\\phi}_n q_n$.',
+    },
+    {
+      sectionRef: 'Sec. 10.8–10.10',
+      titleFa: 'حل ارتعاش آزاد نامیرا و سیستم‌های با میرایی کلاسیک',
+      titleEn: 'Free Vibration: Undamped & Classically Damped',
+      summaryFa: 'یافتن پاسخ زمانی از شرایط اولیه $\\mathbf{u}(0)$ و $\\dot{\\mathbf{u}}(0)$ در حضور میرایی کلاسیک و غیرکلاسیک.',
+      summaryEn: 'Solving free-vibration histories from initial conditions for undamped and classically damped systems.',
+    },
+    {
+      sectionRef: 'Sec. 10.11–10.12',
+      titleFa: 'مرور روش‌های عددی مقدار ویژه و خارج‌قسمت ریلی',
+      titleEn: 'Numerical Eigensolvers & Rayleigh’s Quotient',
+      summaryFa: 'آشنایی با روش‌های زیرفضا، لانچوس، QR و خاصیت ایستایی خارج‌قسمت ریلی در سیستم‌های MDOF.',
+      summaryEn: 'Overview of subspace iteration, Lanczos, QR, and stationarity of the MDOF Rayleigh quotient.',
+    },
+    {
+      sectionRef: 'Sec. 10.13–10.15',
+      titleFa: 'تکرار بردار معکوس، انتقال فرکانس و تجزیه چولسکی',
+      titleEn: 'Inverse Iteration, Shifts & Cholesky Standard Form',
+      summaryFa: 'تکنیک‌های عملی همگرایی سریع مودهای بالا و تبدیل مسئله تعمیم‌یافته به فرم استاندارد.',
+      summaryEn: 'Accelerating eigensolutions with frequency shifts and transforming via Cholesky factorization.',
+    },
+  ],
 });
 
 export const CHOPRA_CH11_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1127,6 +1258,43 @@ export const CHOPRA_CH11_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'و سری کاگی تا میرایی غیرکلاسیک.',
   subtitleEn:
     'Two-host educational deep dive into experimental damping ratios, classical Rayleigh and Caughey damping matrices, and nonclassical damping.',
+  sections: [
+    {
+      sectionRef: 'Sec. 11.1',
+      titleFa: 'خواص ارتعاشی آزمایشگاهی ساختمان کتابخانه میلیکان',
+      titleEn: 'Vibration Properties of Millikan Library Building',
+      summaryFa: 'مقایسه نسبت میرایی اندازه‌گیری‌شده در آزمایش ارتعاش اجباری با پاسخ در زلزله واقعی.',
+      summaryEn: 'Comparing forced-vibration test damping ratios against real earthquake recordings.',
+    },
+    {
+      sectionRef: 'Sec. 11.2',
+      titleFa: 'برآورد نسبت‌های میرایی مودال توصیه‌شده',
+      titleEn: 'Estimating Modal Damping Ratios',
+      summaryFa: 'انتخاب مقادیر مهندسی $\\zeta_n$ برای سازه‌های فولادی و بتنی در سطوح تنش کاری و نزدیک تسلیم.',
+      summaryEn: 'Selecting practical modal damping ratios ($\\zeta_n$) for steel and concrete buildings.',
+    },
+    {
+      sectionRef: 'Sec. 11.3',
+      titleFa: 'چرایی و اصول تشکیل ماتریس میرایی $\\mathbf{c}$',
+      titleEn: 'Why & How the Damping Matrix $\\mathbf{c}$ Is Formed',
+      summaryFa: 'تفاوت ساخت ماتریس میرایی نسبت به $\\mathbf{m}$ و $\\mathbf{k}$ به‌دلیل تنوع منابع اتلاف انرژی.',
+      summaryEn: 'Why $\\mathbf{c}$ is constructed from modal damping ratios rather than element properties alone.',
+    },
+    {
+      sectionRef: 'Sec. 11.4',
+      titleFa: 'ماتریس میرایی کلاسیک: ریلی، سری کاگی و برهم‌نهی مودال',
+      titleEn: 'Classical Damping: Rayleigh, Caughey & Modal Superposition',
+      summaryFa: 'محاسبه ضرایب $a_0$ و $a_1$ در میرایی ریلی ($\\mathbf{c} = a_0\\mathbf{m} + a_1\\mathbf{k}$) و تعمیم آن به کاگی.',
+      summaryEn: 'Calibrating Rayleigh coefficients ($a_0, a_1$), Caughey series, and modal damping superposition.',
+    },
+    {
+      sectionRef: 'Sec. 11.5',
+      titleFa: 'ماتریس میرایی غیرکلاسیک در سیستم‌های ترکیبی',
+      titleEn: 'Nonclassical Damping Matrix',
+      summaryFa: 'شرایط بروز میرایی غیرکلاسیک در اندرکنش خاک–سازه، میراگرهای تکمیلی و ساختمان‌های جداسازی‌شده.',
+      summaryEn: 'When damping becomes nonclassical: soil-structure interaction, dampers, and base isolation.',
+    },
+  ],
 });
 
 export const CHOPRA_CH12_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1140,6 +1308,50 @@ export const CHOPRA_CH12_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا TMD، ضریب مشارکت مودال و روش شتاب مود.',
   subtitleEn:
     'Two-host educational deep dive into modal decoupling, tuned mass dampers (TMD), modal contribution factors, and the mode-acceleration method.',
+  sections: [
+    {
+      sectionRef: 'Sec. 12.1–12.2',
+      titleFa: 'سیستم ۲-DOF نامیرا و میراگر جرمی تنظیم‌شده (TMD)',
+      titleEn: 'Two-DOF Harmonic Response & Tuned Mass Dampers',
+      summaryFa: 'تحلیل پاسخ هارمونیک دو جرم کوپل‌شده و اصول طراحی جاذب ارتعاش (TMD) در برج‌ها.',
+      summaryEn: 'Coupled two-DOF harmonic motion and the physics of tuned mass dampers in tall buildings.',
+    },
+    {
+      sectionRef: 'Sec. 12.3–12.4',
+      titleFa: 'معادلات مودال نامتداخل برای سیستم‌های نامیرا و میرا',
+      titleEn: 'Uncoupled Modal Equations (Undamped & Damped)',
+      summaryFa: 'تبدیل سیستم $N$-معادله‌ای کوپل‌شده به $N$ معادله مستقل یک‌درجه‌آزادی با کمک تعامد مودها.',
+      summaryEn: 'Decoupling $N$ coupled equations into independent SDOF modal oscillators.',
+    },
+    {
+      sectionRef: 'Sec. 12.5–12.7',
+      titleFa: 'پاسخ تغییرمکان، نیروهای اعضا و خلاصه روند تحلیل مودال',
+      titleEn: 'Displacement Response, Element Forces & Modal Summary',
+      summaryFa: 'ترکیب سهم مودها در جابه‌جایی ($\\mathbf{u} = \\sum \\boldsymbol{\\phi}_n q_n$) و استخراج دقیق لنگر و برش اعضا.',
+      summaryEn: 'Superposing modal displacements and recovering accurate internal member forces.',
+    },
+    {
+      sectionRef: 'Sec. 12.8–12.9',
+      titleFa: 'بسط مودال بردار فضایی نیرو $\\mathbf{s} = \\sum \\mathbf{s}_n$',
+      titleEn: 'Modal Expansion of Spatial Force Vector $\\mathbf{s}$',
+      summaryFa: 'تجزیه توزیع فضایی بار به مؤلفه‌های مودال برای بارهای تفکیک‌پذیر فضایی–زمانی $\\mathbf{p}(t) = \\mathbf{s}\\,p(t)$.',
+      summaryEn: 'Decomposing separable loads $\\mathbf{p}(t) = \\mathbf{s}\\,p(t)$ into modal force distributions.',
+    },
+    {
+      sectionRef: 'Sec. 12.10–12.11',
+      titleFa: 'ضرایب مشارکت مودال و تعیین تعداد مود لازم',
+      titleEn: 'Modal Contribution Factors & Required Modes',
+      summaryFa: 'چرا تعداد مود لازم برای برش پایه با تغییرمکان بام فرق دارد و تعریف $\\bar{r}_n$.',
+      summaryEn: 'Using response-dependent contribution factors $\\bar{r}_n$ to choose how many modes to retain.',
+    },
+    {
+      sectionRef: 'Sec. 12.12–12.14',
+      titleFa: 'تصحیح استاتیکی و روش برهم‌نهی شتاب مود',
+      titleEn: 'Static Correction & Mode Acceleration Method',
+      summaryFa: 'جبران سریع خطای مودهای بالای حذف‌شده در نیروهای داخلی و بارگذاری دلخواه سازه‌ها.',
+      summaryEn: 'Recovering missing higher-mode flexibility via static correction and mode acceleration.',
+    },
+  ],
 });
 
 export const CHOPRA_CH13_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1153,6 +1365,50 @@ export const CHOPRA_CH13_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا تحریک چندمؤلفه‌ای زلزله و خطای مودهای نزدیک.',
   subtitleEn:
     'Two-host educational deep dive into modal response history and response spectrum analysis, SRSS and CQC rules, and multicomponent excitation.',
+  sections: [
+    {
+      sectionRef: 'Sec. 13.1',
+      titleFa: 'تحلیل تاریخچه پاسخ زلزله به روش مودال (RHA)',
+      titleEn: 'Modal Earthquake Response History Analysis',
+      summaryFa: 'تعریف پارامترهای کلیدی $\\Gamma_n$، $L_n$، جرم مؤثر مودال $M_n^*$ و ارتفاع مؤثر $h_n^*$.',
+      summaryEn: 'Defining modal participation $\\Gamma_n$, effective modal mass $M_n^*$, and effective height $h_n^*$.',
+    },
+    {
+      sectionRef: 'Sec. 13.2–13.3',
+      titleFa: 'تاریخچه پاسخ ساختمان‌های متقارن و نامتقارن',
+      titleEn: 'Symmetric vs. Unsymmetric-Plan Buildings (RHA)',
+      summaryFa: 'بررسی دریفت، برش و لنگر طبقات و رفتار کوپل‌شده انتقالی–پیچشی در پلان‌های نامتقارن.',
+      summaryEn: 'Evaluating drifts, shears, moments, and coupled translational–torsional response.',
+    },
+    {
+      sectionRef: 'Sec. 13.4–13.6',
+      titleFa: 'تحریک چرخشی، چندتکیه‌گاهی و اثر فرضیات مدل‌سازی',
+      titleEn: 'Multiple Support Input & Idealization Effects',
+      summaryFa: 'تحلیل پل‌ها تحت حرکت متفاوت پایه‌ها و اثر صلبیت تیرها و تغییرشکل محوری و برشی.',
+      summaryEn: 'Multi-support excitation in bridges and sensitivity to beam rigidity and axial/shear deformations.',
+    },
+    {
+      sectionRef: 'Sec. 13.7',
+      titleFa: 'تحلیل طیف پاسخ (RSA) و قواعد ABSSUM، SRSS و CQC',
+      titleEn: 'Modal Combination Rules: ABSSUM, SRSS & CQC',
+      summaryFa: 'مقایسه ترکیب‌های بیشینه مودال و نقش ضریب همبستگی درکیورقیان ($\\rho_{in}$) در مودهای نزدیک.',
+      summaryEn: 'Comparing peak modal combination rules and Der Kiureghian correlation factors ($\\rho_{in}$).',
+    },
+    {
+      sectionRef: 'Sec. 13.8–13.9',
+      titleFa: 'تحلیل طیف پاسخ ساختمان‌های متقارن و نامتقارن',
+      titleEn: 'RSA for Symmetric & Unsymmetric Buildings',
+      summaryFa: 'هشدار درباره خطای ترکیب مستقیم نیروهای مودال و ضرورت قاعده CQC در سازه‌های پیچشی.',
+      summaryEn: 'Avoiding errors when combining modal forces and why CQC is essential for torsional modes.',
+    },
+    {
+      sectionRef: 'Sec. 13.10–13.11',
+      titleFa: 'پوش پاسخ‌های هم‌زمان و زلزله چندمؤلفه‌ای',
+      titleEn: 'Simultaneous Response Envelopes & Multicomponent Input',
+      summaryFa: 'بیضی برهم‌کنش $P\\text{–}M$ و قواعد SRSS، ۳۰٪/۴۰٪ و CQC3 برای زلزله در چند جهت.',
+      summaryEn: 'Elliptical interaction envelopes and SRSS, 30%/40%, and CQC3 rules for multicomponent shaking.',
+    },
+  ],
 });
 
 export const CHOPRA_CH14_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1166,6 +1422,50 @@ export const CHOPRA_CH14_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا مودهای مختلط در میراگرهای تکمیلی و اندرکنش خاک و سازه.',
   subtitleEn:
     'Two-host educational deep dive into state-space formulation, complex eigenvalues and modes, supplemental dampers, and soil-structure interaction.',
+  sections: [
+    {
+      sectionRef: 'Sec. 14.1–14.4',
+      titleFa: 'بازفرمول‌بندی سیستم‌های با میرایی کلاسیک',
+      titleEn: 'Reformulation of Classically Damped Systems',
+      summaryFa: 'آماده‌سازی روابط فرکانس، ارتعاش آزاد، ضربه واحد و زلزله برای ورود به نمایش فضای حالت.',
+      summaryEn: 'Recasting classical modal solutions as a bridge into first-order state-space form.',
+    },
+    {
+      sectionRef: 'Sec. 14.5',
+      titleFa: 'معادله فضای حالت $2N \\times 2N$ و مودهای مختلط',
+      titleEn: 'State-Space Eigenproblem & Complex Modes',
+      summaryFa: 'تولید مقادیر ویژه ($\\lambda_n$) و بردارهای ویژه مختلط ($\\boldsymbol{\\psi}_n$) و معنای اختلاف فاز بین طبقات.',
+      summaryEn: 'Complex eigenvalues ($\\lambda_n$) and eigenvectors ($\\boldsymbol{\\psi}_n$) introducing inter-floor phase lags.',
+    },
+    {
+      sectionRef: 'Sec. 14.6–14.7',
+      titleFa: 'تعامد مودهای مختلط و ارتعاش آزاد غیرکلاسیک',
+      titleEn: 'State-Space Orthogonality & Free Vibration',
+      summaryFa: 'تعامد نسبت به ماتریس‌های $\\mathbf{A}$ و $\\mathbf{B}$ و رفتار امواج رونده در مودهای غیرایستا.',
+      summaryEn: 'Orthogonality with respect to $\\mathbf{A}, \\mathbf{B}$ and traveling-wave free vibration.',
+    },
+    {
+      sectionRef: 'Sec. 14.8–14.9',
+      titleFa: 'پاسخ به ضربه واحد و تاریخچه زمانی زلزله (RHA)',
+      titleEn: 'Unit Impulse & Earthquake Response History',
+      summaryFa: 'محاسبه دقیق پاسخ زلزله در سیستم‌های دارای میراگر ویسکوز با ضرایب مودال $D_n$ و $V_n$.',
+      summaryEn: 'Exact seismic response history using complex modal factors $D_n$ and $V_n$.',
+    },
+    {
+      sectionRef: 'Sec. 14.10–14.11',
+      titleFa: 'مقادیر ویژه حقیقی و تحلیل طیفی غیرکلاسیک (CCQC)',
+      titleEn: 'Real Eigenvalues & Nonclassical RSA (CCQC)',
+      summaryFa: 'حالت فوق‌بحرانی در میراگرهای سنگین و تعمیم قاعده ترکیب طیفی برای مودهای مختلط.',
+      summaryEn: 'Overdamped real eigenvalues and complex CQC response-spectrum combination.',
+    },
+    {
+      sectionRef: 'Sec. 14.12 & App. 14',
+      titleFa: 'مقایسه میرایی کلاسیک و غیرکلاسیک و اثبات‌های ریاضی',
+      titleEn: 'Classical vs. Nonclassical Summary & Proofs',
+      summaryFa: 'جمع‌بندی مهندسی کاربرد روش و مرور اثبات‌های تحلیلی ضمیمه ۱۴ (A14.1 تا A14.7).',
+      summaryEn: 'Practical comparison summary and analytical derivations A14.1–A14.7.',
+    },
+  ],
 });
 
 export const CHOPRA_CH15_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1179,6 +1479,43 @@ export const CHOPRA_CH15_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا قیود سینماتیکی، روش ریلی–ریتز و بردارهای ریتز وابسته به بار.',
   subtitleEn:
     'Two-host educational deep dive into kinematic constraints, Rayleigh–Ritz reduction, and load-dependent Ritz vectors.',
+  sections: [
+    {
+      sectionRef: 'Sec. 15.1',
+      titleFa: 'قیود سینماتیکی (دیافراگم صلب، ستون محوری صلب و برشی)',
+      titleEn: 'Kinematic Constraints in Structural Models',
+      summaryFa: 'کاهش سریع متغیرهای مسئله با فرض صلبیت درون‌صفحه دیافراگم و بی‌تغییرطول بودن اعضای محوری.',
+      summaryEn: 'Eliminating redundant DOFs via rigid-diaphragm and inextensible-column constraints.',
+    },
+    {
+      sectionRef: 'Sec. 15.2',
+      titleFa: 'تمرکز جرم در درجات آزادی منتخب و تراکم استاتیکی',
+      titleEn: 'Mass Lumping & Static Condensation',
+      summaryFa: 'انتقال جرم به درجات آزادی اصلی و حفظ تعادل سختی سازه بدون افت محسوس دقت.',
+      summaryEn: 'Lumping mass at master DOFs while preserving static stiffness behavior.',
+    },
+    {
+      sectionRef: 'Sec. 15.3',
+      titleFa: 'روش ریلی–ریتز و تقلیل مسئله $N \\times N$ به $J \\times J$',
+      titleEn: 'Rayleigh–Ritz Method ($\\mathbf{u} = \\boldsymbol{\\Psi}\\mathbf{z}$)',
+      summaryFa: 'تصویر کردن ماتریس‌های جرم و سختی روی زیرفضای کوچک بردارهای ریتز برای یافتن سریع‌ترین مودها.',
+      summaryEn: 'Projecting $\\mathbf{m}$ and $\\mathbf{k}$ onto a compact Ritz basis of size $J \\ll N$.',
+    },
+    {
+      sectionRef: 'Sec. 15.4',
+      titleFa: 'انتخاب بردارهای ریتز وابسته به بار (LDR)',
+      titleEn: 'Load-Dependent Ritz (LDR) Vectors',
+      summaryFa: 'الگوریتم هوشمند تولید بردارهای متعامد با الهام از الگوی فضایی بار اعمالی.',
+      summaryEn: 'Generating orthogonal Ritz vectors directly seeded by the spatial loading pattern.',
+    },
+    {
+      sectionRef: 'Sec. 15.5',
+      titleFa: 'تحلیل دینامیکی با بردارهای ریتز و تصحیح استاتیکی خودکار',
+      titleEn: 'Dynamic Analysis Using Ritz Vectors',
+      summaryFa: 'چرا بردارهای LDR در نرم‌افزارهای سازه‌ای با تعداد بردار کمتر دقت بالاتری از مودهای ویژه می‌دهند.',
+      summaryEn: 'Why LDR vectors capture static flexibility and higher-mode effects with fewer vectors.',
+    },
+  ],
 });
 
 export const CHOPRA_CH16_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1192,6 +1529,36 @@ export const CHOPRA_CH16_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا الگوریتم‌های عددی سیستم‌های چنددرجه‌آزادی غیرالاستیک.',
   subtitleEn:
     'Two-host educational deep dive into direct time-stepping integration for nonclassically damped and inelastic MDOF systems.',
+  sections: [
+    {
+      sectionRef: 'Sec. 16.1',
+      titleFa: 'تعمیم روش‌های گام‌زمانی به سیستم‌های MDOF',
+      titleEn: 'Extending Time-Stepping Methods to MDOF',
+      summaryFa: 'ضرورت انتگرال‌گیری مستقیم زمانی در حضور میرایی غیرکلاسیک، تغییر هندسه یا رفتار غیرخطی مصالح.',
+      summaryEn: 'When direct matrix integration replaces modal superposition in practical dynamic analysis.',
+    },
+    {
+      sectionRef: 'Sec. 16.2',
+      titleFa: 'تفاضل مرکزی و نیومارک ماتریسی (میرایی غیرکلاسیک خطی)',
+      titleEn: 'Central Difference & Newmark for Linear MDOF',
+      summaryFa: 'شرط پایداری بر اساس کوتاه‌ترین دوره تناوب ($T_N$) و تشکیل ماتریس سختی مؤثر $\\hat{\\mathbf{k}}$.',
+      summaryEn: 'Stability limits controlled by the highest mode ($T_N$) and forming $\\hat{\\mathbf{k}}$.',
+    },
+    {
+      sectionRef: 'Sec. 16.3a',
+      titleFa: 'سیستم‌های MDOF غیرخطی: تفاضل مرکزی و نیومارک–نیوتن رافسون',
+      titleEn: 'Nonlinear MDOF: Explicit CD & Newmark–Newton–Raphson',
+      summaryFa: 'حفظ تعادل درون هر گام زمانی با ماتریس سختی مماسی $\\mathbf{k}_T$ و بردار نیروی نامتعادل.',
+      summaryEn: 'Iterating to equilibrium within each time step using tangent stiffness $\\mathbf{k}_T$.',
+    },
+    {
+      sectionRef: 'Sec. 16.3b',
+      titleFa: 'تحلیل استاتیکی غیرخطی (پوش‌آور) و انتخاب گام زمانی',
+      titleEn: 'Pushover Analysis & Practical Step-Size Selection',
+      summaryFa: 'ارتباط رفتار چرخه‌ای تاریخچه زمانی با منحنی ظرفیت استاتیکی و توصیه‌های پایداری عددی.',
+      summaryEn: 'Linking incremental nonlinear history analysis to pushover curves and numerical stability.',
+    },
+  ],
 });
 
 export const CHOPRA_CH17_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1205,6 +1572,50 @@ export const CHOPRA_CH17_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا بی‌نهایت مود طبیعی و پاسخ دینامیکی المان‌های پیوسته.',
   subtitleEn:
     'Two-host educational deep dive into Euler–Bernoulli continuous beams, distributed mass and stiffness, and infinite natural modes.',
+  sections: [
+    {
+      sectionRef: 'Sec. 17.1–17.2',
+      titleFa: 'معادله دیفرانسیل جزئی (PDE) حرکت تیر پیوسته',
+      titleEn: 'PDE of Motion: Applied Load & Support Excitation',
+      summaryFa: 'استخراج معادله اویلر–برنولی با جرم و سختی توزیع‌شده تحت بار خارجی و حرکت زمین.',
+      summaryEn: 'Deriving the Euler–Bernoulli PDE under external loads and seismic base motion.',
+    },
+    {
+      sectionRef: 'Sec. 17.3',
+      titleFa: 'فرکانس‌ها و مودهای طبیعی تیرهای یکنواخت',
+      titleEn: 'Natural Frequencies & Modes of Uniform Beams',
+      summaryFa: 'حل تحلیلی معادله مشخصه برای تیرهای دوسرمفصل، طره‌ای و دوسرگیردار و بی‌نهایت مود طبیعی.',
+      summaryEn: 'Closed-form frequencies and mode shapes for simply supported, cantilever, and fixed beams.',
+    },
+    {
+      sectionRef: 'Sec. 17.4',
+      titleFa: 'تعامد انتگرالی مودهای پیوسته',
+      titleEn: 'Integral Orthogonality of Continuous Modes',
+      summaryFa: 'جایگزینی جمع‌های ماتریسی با انتگرال $\\int m\\,\\phi_n(x)\\phi_r(x)\\,dx = 0$ در امتداد دهانه.',
+      summaryEn: 'Replacing matrix orthogonality with integral identities $\\int m\\,\\phi_n\\phi_r\\,dx = 0$.',
+    },
+    {
+      sectionRef: 'Sec. 17.5',
+      titleFa: 'تحلیل مودال پاسخ اجباری تیرهای پیوسته',
+      titleEn: 'Modal Analysis of Forced Continuous Response',
+      summaryFa: 'محاسبه سری زمانی تغییرمکان، لنگر خمشی و برش از ترکیب بی‌نهایت مود مستقل.',
+      summaryEn: 'Superposing continuous modal coordinates for deflection, bending moment, and shear.',
+    },
+    {
+      sectionRef: 'Sec. 17.6–17.7',
+      titleFa: 'تحلیل تاریخچه پاسخ و طیف پاسخ سازه‌های پیوسته',
+      titleEn: 'Earthquake RHA & RSA of Distributed Systems',
+      summaryFa: 'کاربرد عملی در دودکش‌های صنعتی بلند و برج‌های طره‌ای با جرم توزیع‌شده.',
+      summaryEn: 'Earthquake response history and spectrum analysis of chimneys and cantilever towers.',
+    },
+    {
+      sectionRef: 'Sec. 17.8',
+      titleFa: 'محدودیت حل تحلیلی PDE و پل ورود به اجزای محدود',
+      titleEn: 'Limits of Analytical PDEs & Bridge to FEM (Ch. 18)',
+      summaryFa: 'چرا سازه‌های واقعی با مقطع متغیر نیازمند گسسته‌سازی اجزای محدود در فصل ۱۸ هستند.',
+      summaryEn: 'Why non-uniform real structures demand finite element discretization in Chapter 18.',
+    },
+  ],
 });
 
 export const CHOPRA_CH18_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1218,6 +1629,50 @@ export const CHOPRA_CH18_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'در برابر جرم متمرکز و همگرایی مش اجزای محدود.',
   subtitleEn:
     'Two-host educational deep dive into dynamic FEM discretization, consistent versus lumped mass matrices, and mesh convergence.',
+  sections: [
+    {
+      sectionRef: 'Sec. 18.1–18.3',
+      titleFa: 'روش ریلی–ریتز با پایستگی انرژی و محدودیت توابع سراسری',
+      titleEn: 'Rayleigh–Ritz Energy Form & Global-Shape Limits',
+      summaryFa: 'بررسی کار مجازی در سازه‌های پیوسته و چرایی دشواری انتخاب یک تابع شکل برای هندسه‌های پیچیده.',
+      summaryEn: 'Virtual work in continua and why piecewise element shapes outperform global trial functions.',
+    },
+    {
+      sectionRef: 'Sec. 18.4–18.5',
+      titleFa: 'تقریب اجزای محدود و روند تحلیل دینامیکی FEM',
+      titleEn: 'Finite Element Approximation & Workflow',
+      summaryFa: 'گسسته‌سازی سازه به المان‌های محلی، مونتاژ ماتریس‌های سراسری و اعمال شرایط مرزی.',
+      summaryEn: 'Discretizing into local elements, assembling global matrices, and applying boundary conditions.',
+    },
+    {
+      sectionRef: 'Sec. 18.6–18.7',
+      titleFa: 'توابع شکل هرمیت و ماتریس سختی المان تیر',
+      titleEn: 'Hermite Shape Functions & Beam Stiffness Matrix',
+      summaryFa: 'استخراج دقیق سختی خمشی المان تیر با چهار درجه آزادی انتهایی (جابه‌جایی و دوران).',
+      summaryEn: 'Deriving the cubic Hermite interpolation functions and $4 \\times 4$ beam stiffness matrix.',
+    },
+    {
+      sectionRef: 'Sec. 18.8',
+      titleFa: 'ماتریس جرم سازگار در برابر جرم متمرکز',
+      titleEn: 'Consistent vs. Lumped Element Mass Matrix',
+      summaryFa: 'مقایسه دقت فرکانسی ماتریس جرم سازگار ($\\mathbf{m}_e$) با سادگی محاسباتی ماتریس قطری متمرکز.',
+      summaryEn: 'Comparing consistent mass accuracy against diagonal lumped mass computational efficiency.',
+    },
+    {
+      sectionRef: 'Sec. 18.9',
+      titleFa: 'بردار نیروی گره‌ای سازگار و تحریک زلزله',
+      titleEn: 'Consistent Nodal Force Vector & Seismic Input',
+      summaryFa: 'تبدیل بارهای گسترده دینامیکی به نیروهای معادل گره‌ای بدون از دست رفتن کار مجازی.',
+      summaryEn: 'Mapping distributed dynamic loads into work-equivalent nodal force vectors.',
+    },
+    {
+      sectionRef: 'Sec. 18.10–18.11',
+      titleFa: 'همگرایی FEM با حل دقیق و تحلیل محیط‌های پیوسته',
+      titleEn: 'FEM Convergence & 2D/3D Structural Continua',
+      summaryFa: 'مقایسه خطای فرکانس‌های طبیعی تیر طره‌ای با فصل ۱۷ و کاربرد در سدها، دیوارها و خاک.',
+      summaryEn: 'Benchmarking FEM convergence against exact Chapter 17 beams and extending to dams and soils.',
+    },
+  ],
 });
 
 export const CHOPRA_CH19_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1231,6 +1686,36 @@ export const CHOPRA_CH19_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا اثر دوره تناوب و مشارکت مودهای بالاتر در ساختمان‌های بلند.',
   subtitleEn:
     'Two-host educational deep dive into fundamental period, beam-to-column stiffness ratio ($\\rho$), and higher-mode contributions in tall buildings.',
+  sections: [
+    {
+      sectionRef: 'Sec. 19.1–19.2',
+      titleFa: 'خانواده قاب‌های ۵طبقه و تعریف پارامترهای $T_1$ و $\\rho$',
+      titleEn: '5-Story Frame Family, Period $T_1$ & Ratio $\\rho$',
+      summaryFa: 'تفاوت رفتار ساختمان برشی ($\\rho = \\infty$) با قاب خمشی انعطاف‌پذیر ($\\rho = 0$) در طیف طرح.',
+      summaryEn: 'Contrasting shear-beam ($\\rho = \\infty$) and flexible-girder ($\\rho = 0$) building behavior.',
+    },
+    {
+      sectionRef: 'Sec. 19.3',
+      titleFa: 'اثر دوره تناوب و نسبت سختی بر ضرایب مشارکت مودال',
+      titleEn: 'Influence of $T_1$ & $\\rho$ on Modal Contributions',
+      summaryFa: 'نحوه افزایش سهم مودهای دوم و سوم در برش پایه و لنگر واژگونی ساختمان‌های بلند.',
+      summaryEn: 'How higher-mode contributions grow in base shear and overturning moment for taller frames.',
+    },
+    {
+      sectionRef: 'Sec. 19.4–19.6',
+      titleFa: 'پاسخ مودهای بالاتر و توزیع ارتفاعی برش و لنگر طبقات',
+      titleEn: 'Heightwise Variation of Shears & Moments',
+      summaryFa: 'چرا نیروی طبقات بالایی در ساختمان‌های بلند بسیار فراتر از توزیع مثلثی ساده است.',
+      summaryEn: 'Why upper-story shears exceed simple triangular distributions in long-period buildings.',
+    },
+    {
+      sectionRef: 'Sec. 19.7',
+      titleFa: 'معیار مهندسی انتخاب تعداد مودهای لازم در تحلیل',
+      titleEn: 'How Many Modes to Include in Analysis',
+      summaryFa: 'جمع‌بندی عملی برای رسیدن به دقت مطلوب در دریفت، برش و لنگر طبقات ساختمان‌های چندطبقه.',
+      summaryEn: 'Practical criteria for modal truncation across drift, shear, and overturning demands.',
+    },
+  ],
 });
 
 export const CHOPRA_CH20_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1244,6 +1729,43 @@ export const CHOPRA_CH20_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا توزیع تقاضای شکل‌پذیری در ارتفاع ساختمان.',
   subtitleEn:
     'Two-host educational deep dive into nonlinear response history analysis (NRHA), heightwise ductility demand, and modal pushover analysis (MPA).',
+  sections: [
+    {
+      sectionRef: 'Sec. 20.1–20.2',
+      titleFa: 'تاریخچه پاسخ غیرخطی (NRHA) و عوامل مؤثر بر تقاضا',
+      titleEn: 'NRHA Equations & Factors Affecting Demands',
+      summaryFa: 'نقش اثر $P\\text{–}\\Delta$، مدل هیسترزیس، میرایی و تشکیل مفاصل پلاستیک در پاسخ واقعی.',
+      summaryEn: 'Effects of $P\\text{–}\\Delta$, hysteresis rules, damping, and hinge modeling in NRHA.',
+    },
+    {
+      sectionRef: 'Sec. 20.3–20.4',
+      titleFa: 'تقاضای دریفت طبقات، طبقه نرم و مقایسه SDF با MDF',
+      titleEn: 'Story Drift Demands & Soft-Story Mechanisms',
+      summaryFa: 'تمرکز تغییرشکل غیرخطی در طبقات پایین و تفاوت نیاز مقاومت ساختمان چندطبقه با معادل SDOF.',
+      summaryEn: 'Concentration of inelastic drift and strength-demand differences between SDF and MDF.',
+    },
+    {
+      sectionRef: 'Sec. 20.5–20.6',
+      titleFa: 'انگیزه روش‌های تقریبی و تحلیل تاریخچه مودال نامتداخل (UMRHA)',
+      titleEn: 'Approximate Methods & Uncoupled Modal RHA',
+      summaryFa: 'تلاش برای حفظ شهود مودال و سرعت محاسباتی هنگام ورود سازه به ناحیه غیرالاستیک.',
+      summaryEn: 'Retaining modal intuition while estimating inelastic seismic demands efficiently.',
+    },
+    {
+      sectionRef: 'Sec. 20.7–20.8',
+      titleFa: 'تحلیل پوش‌آور مودال (MPA) و ارزیابی دقت در برج‌ها',
+      titleEn: 'Modal Pushover Analysis (MPA) & Evaluation',
+      summaryFa: 'اجرای پوش‌آور مجزا برای هر مود و ترکیب پاسخ‌ها برای ثبت اثر مودهای بالاتر.',
+      summaryEn: 'Combining individual-mode pushover responses to capture higher-mode inelastic effects.',
+    },
+    {
+      sectionRef: 'Sec. 20.9',
+      titleFa: 'روش MPA ساده‌شده و جمع‌بندی کاربرد طراحی',
+      titleEn: 'Simplified MPA & Design Takeaways',
+      summaryFa: 'تخمین سریع‌تر تغییرشکل بام و دریفت طبقات با محدودیت‌های کاربردی آن در مهندسی عمل.',
+      summaryEn: 'Streamlined MPA estimation and practical limits for design-office workflows.',
+    },
+  ],
 });
 
 export const CHOPRA_CH21_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1257,6 +1779,43 @@ export const CHOPRA_CH21_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا کاهش برش و شتاب طبقات و کنترل جابه‌جایی جداساز.',
   subtitleEn:
     'Two-host educational deep dive into seismic base isolation, period elongation, superstructure force reduction, and isolator drift control.',
+  sections: [
+    {
+      sectionRef: 'Sec. 21.1',
+      titleFa: 'سیستم‌های جداسازی پایه (الاستومری، LRB و FPS)',
+      titleEn: 'Seismic Isolation Systems: Elastomeric, LRB & FPS',
+      summaryFa: 'معرفی سخت‌افزارهای متداول جداسازی لرزه‌ای و سازوکار انعطاف‌پذیری و اتلاف انرژی آن‌ها.',
+      summaryEn: 'Overview of lead-rubber bearings (LRB), elastomeric pads, and friction pendulum sliders.',
+    },
+    {
+      sectionRef: 'Sec. 21.2',
+      titleFa: 'دینامیک ساختمان یک‌طبقه جداسازی‌شده (مدل ۲-DOF)',
+      titleEn: 'Base-Isolated One-Story Building (2-DOF Model)',
+      summaryFa: 'تغییر دوره تناوب اصلی ($T_b \\gg T_f$) و غالب شدن مود جسم صلب با تمرکز دریفت در تراز جداساز.',
+      summaryEn: 'Period elongation ($T_b \\gg T_f$) and rigid-body superstructure motion across the isolator.',
+    },
+    {
+      sectionRef: 'Sec. 21.3',
+      titleFa: 'شرایط اثربخشی و محدودیت‌های جداسازی پایه',
+      titleEn: 'Effectiveness & Limitations of Base Isolation',
+      summaryFa: 'چرا جداسازی برای ساختمان‌های کوتاه روی خاک سخت عالی است و روی خاک نرم یا برج‌ها محدود می‌شود.',
+      summaryEn: 'Why isolation excels for stiff low-rises on firm soil but loses effectiveness on soft soils.',
+    },
+    {
+      sectionRef: 'Sec. 21.4',
+      titleFa: 'ساختمان‌های چندطبقه جداسازی‌شده و میرایی غیرکلاسیک',
+      titleEn: 'Multistory Isolated Buildings & Nonclassical Damping',
+      summaryFa: 'تحلیل مودال و غیرکلاسیک ساختمان‌های واقعی دارای جداساز با اختلاف شدید میرایی پایه و روسازه.',
+      summaryEn: 'Modal and nonclassical damping coupling between high-damping isolators and superstructure.',
+    },
+    {
+      sectionRef: 'Sec. 21.5',
+      titleFa: 'کاربردهای واقعی و ملاحظات جابه‌جایی درز انقطاع',
+      titleEn: 'Real-World Applications & Moat Clearance',
+      summaryFa: 'حفاظت از بیمارستان‌ها، موزه‌ها و ساختمان‌های حیاتی و اهمیت کنترل جابه‌جایی کل جداساز.',
+      summaryEn: 'Protecting critical facilities and detailing seismic gaps for peak isolator displacement.',
+    },
+  ],
 });
 
 export const CHOPRA_CH22_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1270,6 +1829,36 @@ export const CHOPRA_CH22_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا مقایسه مبانی دینامیکی آیین‌نامه‌های بین‌المللی زلزله.',
   subtitleEn:
     'Two-host educational deep dive comparing the dynamic foundations of IBC, NBCC, Mexico, and Eurocode 8 seismic base shear provisions.',
+  sections: [
+    {
+      sectionRef: 'Sec. 22.1–22.4',
+      titleFa: 'ضوابط نیروی لرزه‌ای در IBC، NBCC، مکزیک و یوروکد ۸',
+      titleEn: 'Code Provisions: IBC, NBCC, Mexico & Eurocode 8',
+      summaryFa: 'مرور ساختار طیف طرح، ضریب رفتار و فرمول‌های برش پایه در چهار آیین‌نامه معتبر بین‌المللی.',
+      summaryEn: 'Comparing design spectra, reduction factors, and base shear formulas across four major codes.',
+    },
+    {
+      sectionRef: 'Sec. 22.5a',
+      titleFa: 'ریشه دینامیک سازه‌ای برش پایه ($V_b = C_s W$)',
+      titleEn: 'Dynamic Basis of Code Base Shear',
+      summaryFa: 'پیوند میان ضریب لرزه‌ای آیین‌نامه، طیف شبه شتاب، جرم مؤثر مود اول و شکل‌پذیری سازه.',
+      summaryEn: 'Connecting code seismic coefficients to pseudo-acceleration spectra and first-mode mass.',
+    },
+    {
+      sectionRef: 'Sec. 22.5b',
+      titleFa: 'توزیع ارتفاعی نیروی جانبی و لنگر واژگونی',
+      titleEn: 'Lateral Force Distribution & Overturning Moments',
+      summaryFa: 'چرایی افزودن نیروی متمرکز تراز بام ($F_t$) برای جبران اثر مودهای بالاتر در ساختمان‌های بلند.',
+      summaryEn: 'Why codes add top concentrated forces ($F_t$) to represent higher-mode shear effects.',
+    },
+    {
+      sectionRef: 'Sec. 22.6–22.9',
+      titleFa: 'ارزیابی انتقادی آیین‌نامه‌ها در برابر تحلیل دقیق',
+      titleEn: 'Critical Evaluation vs. Exact Dynamic Analysis',
+      summaryFa: 'مقایسه دقت برش پایه، برش طبقات و لنگر واژگونی آیین‌نامه‌ها در برابر تحلیل طیفی دقیق.',
+      summaryEn: 'Benchmarking code shears and overturning moments against exact dynamic modal analysis.',
+    },
+  ],
 });
 
 export const CHOPRA_CH23_AUDIO_EPISODE = createChopraRepoAudioEpisode({
@@ -1283,6 +1872,36 @@ export const CHOPRA_CH23_AUDIO_EPISODE = createChopraRepoAudioEpisode({
   subtitleFaSuffix: 'تا ارزیابی عملکردی ساختمان‌های موجود و روش‌های بهسازی.',
   subtitleEn:
     'Two-host educational deep dive into performance-based seismic evaluation, target displacement, ATC-40, FEMA 356, and ASCE 41 guidelines.',
+  sections: [
+    {
+      sectionRef: 'Sec. 23.1–23.2',
+      titleFa: 'روش دینامیکی غیرخطی (NDP) و تخمین تغییرمکان بام',
+      titleEn: 'Nonlinear Dynamic Procedure & Roof Displacement',
+      summaryFa: 'جایگاه تحلیل غیرخطی در بهسازی ساختمان‌های موجود و برآورد تغییرمکان بام از مدل SDOF معادل.',
+      summaryEn: 'Applying NDP in retrofit assessments and estimating roof drift from an equivalent SDF model.',
+    },
+    {
+      sectionRef: 'Sec. 23.3a',
+      titleFa: 'روش طیف ظرفیت در دستورالعمل ATC-40',
+      titleEn: 'Capacity Spectrum Method (ATC-40)',
+      summaryFa: 'تقاطع منحنی ظرفیت با طیف کاهش‌یافته بر پایه خطی‌سازی معادل و میرایی ویسکوز مؤثر.',
+      summaryEn: 'Finding the performance point via equivalent linearization and effective viscous damping.',
+    },
+    {
+      sectionRef: 'Sec. 23.3b',
+      titleFa: 'روش ضرایب جابه‌جایی هدف در FEMA 356 و ASCE 41',
+      titleEn: 'Displacement Coefficient Method (FEMA 356 / ASCE 41)',
+      summaryFa: 'تفسیر فیزیکی ضرایب اصلاح $C_0, C_1, C_2$ برای محاسبه مستقیم جابه‌جایی هدف $\\delta_t$.',
+      summaryEn: 'Physical meaning of modification factors $C_0, C_1, C_2$ for target displacement $\\delta_t$.',
+    },
+    {
+      sectionRef: 'Sec. 23.4–23.5',
+      titleFa: 'روش‌های استاتیکی غیرخطی (NSP) در برابر NRHA و MPA',
+      titleEn: 'NSP Lateral Load Patterns vs. NRHA & MPA',
+      summaryFa: 'انتخاب الگوهای بار جانبی پوش‌آور، محدودیت‌های روش‌های تک‌مودی و جمع‌بندی نهایی کتاب چوپرا.',
+      summaryEn: 'Comparing NSP load patterns against NRHA and MPA to close out Chopra’s structural dynamics arc.',
+    },
+  ],
 });
 
 export const CHOPRA_ALL_AUDIO_EPISODES: readonly ChopraAudioEpisode[] = [

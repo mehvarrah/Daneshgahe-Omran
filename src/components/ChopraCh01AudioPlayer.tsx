@@ -651,7 +651,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                 className="pointer-events-none absolute -top-7 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-[#0F273B]/92 dark:bg-slate-900/95 text-white px-2.5 py-0.5 text-[10px] font-mono-tabular shadow-md border border-white/20"
               >
                 {hoverChapter
-                  ? `${formatAudioTime(hoverTime)} · ${hoverChapter.sectionRef}`
+                  ? `${formatAudioTime(hoverTime)} · ${episode.approximateChapters ? '~' : ''}${hoverChapter.sectionRef}`
                   : formatAudioTime(hoverTime)}
               </div>
             )}
@@ -910,14 +910,24 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
         {hasChapters && activeChapter && chaptersOpen && (
           <div className="pt-4 border-t border-slate-200/75 dark:border-white/10 space-y-2.5">
             {studyLayout && episodeDescription}
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#173B59] dark:text-slate-200">
-                {isFa
-                  ? 'پرش سریع به سرفصل‌های پادکست (همگام با بخش‌های کتاب چوپرا)'
-                  : 'Quick Chapter Jump (Synced to Chopra 4th Ed. Sections)'}
+                {episode.approximateChapters
+                  ? isFa
+                    ? 'فهرست سرفصل‌های فصل (پرش تقریبی همگام با بخش‌های کتاب چوپرا)'
+                    : 'Chapter Section Guide (Estimated jumps aligned to Chopra 4e sections)'
+                  : isFa
+                    ? 'پرش سریع به سرفصل‌های پادکست (همگام با بخش‌های کتاب چوپرا)'
+                    : 'Quick Chapter Jump (Synced to Chopra 4th Ed. Sections)'}
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                {isFa ? 'روی هر بخش کلیک کنید' : 'Tap any chapter to jump'}
+                {episode.approximateChapters
+                  ? isFa
+                    ? 'زمان‌های تقریبی (~) · کلیک برای پرش'
+                    : 'Approx. times (~) · Tap to jump'
+                  : isFa
+                    ? 'روی هر بخش کلیک کنید'
+                    : 'Tap any chapter to jump'}
               </span>
             </div>
 
@@ -951,7 +961,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                             : 'bg-slate-200/75 dark:bg-white/10 text-[#173B59] dark:text-slate-200'
                         }`}
                       >
-                        {formatAudioTime(ch.timeSec)}
+                        {episode.approximateChapters ? `~${formatAudioTime(ch.timeSec)}` : formatAudioTime(ch.timeSec)}
                       </span>
                       <span
                         dir="ltr"
