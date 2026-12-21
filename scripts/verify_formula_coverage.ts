@@ -72,7 +72,22 @@ for (const { facultyId, tex } of examples.values()) {
       console.error('DEFAULT', calc.equationTex);
     }
   }
-  for (const s of parsed.uniqueSymbols) count(resolveSymbolExplanation(s, parsed, ctx).verificationStatus);
+  let hasUnit = false,
+    hasTerm = false;
+  for (const s of parsed.uniqueSymbols) {
+    const explanation = resolveSymbolExplanation(s, parsed, ctx);
+    count(explanation.verificationStatus);
+    if (explanation.reference === 'unit') {
+      count('unitLabels');
+      hasUnit = true;
+    }
+    if (explanation.reference === 'course') {
+      count('courseTerms');
+      hasTerm = true;
+    }
+  }
+  if (hasUnit) count('withUnitLabels');
+  if (hasTerm) count('withCourseTerms');
   if (process.env.DETAIL)
     console.log(
       JSON.stringify([
@@ -102,4 +117,5 @@ const missing = Array.from({ length: 13 }, (_, i) => 'fac' + String(i + 1).padSt
   (id) => !counters[id]
 );
 if (missing.length) console.error('Missing faculties', missing);
-if (missing.length || counters.unrendered || counters.highlightErrors || counters.invalidDefault) process.exitCode = 1;
+if (missing.length || counters.unrendered || counters.highlightErrors || counters.invalidDefault)
+  process.exitCode = 1;

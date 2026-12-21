@@ -10,6 +10,8 @@
  *  - Safe client-side Web Speech API pronunciation helper (zero paid APIs).
  */
 
+import { ENGINEERING_UNITS, unitName } from './engineering_units';
+import { courseTerm } from './course_glossary';
 import { generalizedMeaning } from './generalized_coordinates';
 import { FORMULA_OVERVIEW_CATALOG, lookupSymbolKnowledge } from './symbol_knowledge_base';
 import type {
@@ -324,6 +326,45 @@ export function resolveSymbolExplanation(
   const detectedDomain = detectFormulaDomain(parsed, ctx);
   const domainMeta = DOMAIN_LABELS[detectedDomain];
   const structural = buildStructuralAnnotation(token);
+  const unit = token.tokenKind === 'unit' ? ENGINEERING_UNITS.get(token.baseSymbol.slice(5)) : undefined;
+  const term = unit
+    ? {
+        titleFa: unitName(unit.symbol, false),
+        titleEn: unitName(unit.symbol, true),
+        fa: 'این واحد برای بیان ' + unit.fa + ' به کار می‌رود.',
+        en: 'A unit of ' + unit.en.toLowerCase() + '.',
+        unit,
+      }
+    : courseTerm(ctx.facultyId, token, parsed, ctx.surroundingText ?? '');
+  if (term) {
+    const domain = FACULTY_TO_DOMAIN[ctx.facultyId ?? ''] ?? detectedDomain;
+    const { titleFa, titleEn } = term;
+    return {
+      token,
+      entry: null,
+      reference: unit ? 'unit' : 'course',
+      primaryContext: {
+        domain,
+        domainLabelFa: DOMAIN_LABELS[domain].fa,
+        domainLabelEn: DOMAIN_LABELS[domain].en,
+        titleFa, titleEn,
+        engineering_meaning_fa: term.fa,
+        engineering_meaning_en: term.en,
+        units: term.unit?.symbol,
+        dimensions: term.unit?.dimension,
+      },
+      alternativeContexts: [],
+      detectedDomain: domain,
+      detectedDomainLabelFa: DOMAIN_LABELS[domain].fa,
+      detectedDomainLabelEn: DOMAIN_LABELS[domain].en,
+      verificationStatus: unit ? 'verified' : 'context_dependent',
+      confidence: unit ? 'high' : 'medium',
+      structural, titleFa, titleEn,
+      pronunciationFa: null,
+      pronunciationEn: null,
+      speechText: null,
+    };
+  }
   const entry = lookupSymbolKnowledge(token.canonicalKey, token.baseSymbol);
 
   if (!entry) {

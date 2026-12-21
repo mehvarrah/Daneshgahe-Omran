@@ -24,6 +24,7 @@ export type SymbolTokenKind =
   | 'function'
   | 'delimiter'
   | 'constant'
+  | 'unit'
   | 'differential'
   | 'number'
   | 'chemical';
@@ -221,10 +222,17 @@ export interface StructuralAnnotation {
   constructNoteEn?: string;
 }
 
+// A course glossary record can supply a precise meaning and unit without
+// pretending there is a separate worked example or pronunciation for it.
+export type GlossaryContext = Pick<SymbolContextMeaning,
+  'domain' | 'domainLabelFa' | 'domainLabelEn' | 'engineering_meaning_fa' | 'engineering_meaning_en'
+> & Partial<SymbolContextMeaning>;
+
 export interface ResolvedSymbolExplanation {
   token: ParsedFormulaToken;
   entry: SymbolKnowledgeEntry | null;
-  primaryContext: SymbolContextMeaning | null;
+  primaryContext: GlossaryContext | null;
+  reference?: 'course' | 'unit';
   alternativeContexts: SymbolContextMeaning[];
   detectedDomain: KnowledgeDomainId;
   detectedDomainLabelFa: string;

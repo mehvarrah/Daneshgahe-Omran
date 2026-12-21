@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { parseFormulaAst, buildHighlightedFormulaTex } from './formula_ast_parser';
+import { analyzeFormulaDimensions, parseDimensionString } from './dimensional_analysis';
+import { resolveSymbolExplanation } from './context_and_explanation';
+import { renderSafeStaticKatex } from './prose_math_formatter';
+import {
+  ENGINEERING_UNITS,
+  compatibleUnits,
+  convertEngineeringUnit,
+  unitForLabel,
+  unitName,
+} from './engineering_units';
+import { resolveQuickCalculator } from './quick_calculator';
+import { COURSE_TERM_COUNT } from './course_glossary';
+
+function explain(facultyId: string, fullTex: string, key: string) {
+  const parsed = parseFormulaAst(fullTex);
+  const token = parsed.uniqueSymbols.find((t) => t.groupKey === key || t.tex === key);
+  assert.ok(token, key + ' missing in ' + fullTex);
+  return resolveSymbolExplanation(token, parsed, { facultyId, fullTex });
+}
+describe('Course glossary', () => {
+  it('uses the entire symbol and course to disambiguate quantities across 13 faculties', () => {
+    assert.ok(COURSE_TERM_COUNT >= 250);
+    const cases: [string, string, string, string | undefined, string][] = [
+      ['01', '\\sum F_y=0', 'F_y', 'kN', 'مؤلفه'],
+      ['02', 'm+r=2j', 'j', '1', 'گره'],
+      ['03', 'S_r e=w G_s', 'S_r', '%', 'اشباع'],
+      ['04', 'V_a=4\\%', 'V_a', '%', 'آسفالت'],
+      ['05', 'V_s=A_v f_{yt} d/s', 'V_s', 'kN', 'برشی'],
+      ['06', '0.8\\tau_b EI', '\\tau_b', '1', 'کاهش'],
+      ['07', 'f_S=ku', 'f_S', 'N', 'بازگرداننده'],
+      ['08', 'p_{\\text{atm}}=101.325\\;\\text{kPa}', 'p_{\\text{atm}}', 'kPa', 'جو'],
+      ['09', '\\Delta N=D\\cos\\alpha', 'N', 'm', 'شمال'],
+      ['10', 'Q_{\\text{LCM}}=168.75', 'Q_{\\text{LCM}}', 'm³/h', 'سست'],
+      ['11', 'N_\\phi=R q/2', 'N_\\phi', 'kN/m', 'غشایی'],
+      ['12', '\\kappa_2=3', '\\kappa_2', '1', 'وضعیت'],
+      ['13', '\\text{Passive}=\\text{be}+V_3', 'V_3', undefined, 'فعل'],
+    ];
+    for (const [fac, tex, key, unit, title] of cases) {
+      const result = explain('fac' + fac, tex, key);
+      assert.equal(result.reference, 'course', tex);
+      assert.ok(result.titleFa.includes(title), tex);
+      assert.equal(result.primaryContext?.units, unit, tex);
+      assert.ok(result.primaryContext?.engineering_meaning_en, tex);
+    }
+  });
+  it('keeps strength, frequency, pressure and recurrence intervals distinct from similarly named quantities', () => {
+    assert.match(explain('fac06', 'F_y=345', 'F_y').primaryContext!.units!, /MPa/);
+    assert.equal(explain('fac07', 'f_n=2', 'f_n').primaryContext?.units, 'Hz');
+    assert.equal(explain('fac03', 'Q_{all}=200', 'Q_{all}').primaryContext?.units, 'kN');
+    assert.equal(explain('fac03', 'q_{all}=100', 'q_{all}').primaryContext?.units, 'kPa');
+    assert.match(explain('fac08', 'R=1-(1-1/T_R)^N', 'T_R').titleFa, /بازگشت/);
+    assert.equal(explain('fac07', 'T_R=2\\pi/\\omega_R', 'T_R').primaryContext?.units, 's');
+    assert.equal(explain('fac09', 'H=h-N', 'N').titleEn, 'Geoid undulation');
+    assert.equal(explain('fac02', 'j=m k', 'j').verificationStatus, 'unverified');
+  });
+  it('propagates the correct dimension for each index without overwriting the base', () => {
+    for (const [facultyId, fullTex] of [
+      ['fac03', 'C_c=\\frac{D_{30}^2}{D_{10}D_{60}}'],
+      ['fac03', 'S_r e=w G_s'],
+      ['fac02', 'm+r=2j'],
+      ['fac09', '\\Delta E=D\\sin\\alpha'],
+      ['fac07', 'f_S=ku'],
+      ['fac11', 'N_\\phi=R q/2'],
+    ])
+      assert.equal(
+        analyzeFormulaDimensions(parseFormulaAst(fullTex), { facultyId, fullTex }).status,
+        'consistent',
+        fullTex
+      );
+  });
+});
+
+describe('Unit labels and conversion', () => {
+  it('round-trips all scales and validates each dimension and unit name', () => {
+    assert.ok(ENGINEERING_UNITS.size >= 140);
+    for (const [key, u] of ENGINEERING_UNITS) {
+      assert.ok(parseDimensionString(u.dimension), key);
+      assert.ok(/[آ-ی]/.test(unitName(key, false)), key);
+      assert.equal(unitForLabel(key)?.symbol, key, key);
+      for (const to of compatibleUnits(key)) {
+        const answer = convertEngineeringUnit(29.5, key, to.symbol);
+        assert.ok(answer !== null);
+        assert.ok(Math.abs(convertEngineeringUnit(answer, to.symbol, key)! - 29.5) < 1e-10);
+      }
+    }
+  });
+  it('converts real engineering scales with powers and frequency conventions', () => {
+    for (const [n, a, b, expected] of [
+      [1, 'MPa', 'N/mm²', 1],
+      [1, 'MPa', 'kPa', 1000],
+      [1, 'N/mm', 'kN/m', 1],
+      [1, 'kN·m', 'N·mm', 1e6],
+      [1, 'm⁴', 'mm⁴', 1e12],
+      [1, 'm³/s', 'L/s', 1000],
+      [1, 'g/cm³', 'kg/m³', 1000],
+      [18, 'kN/m³', 'N/m³', 18000],
+      [72, 'km/h', 'm/s', 20],
+      [1, 'Hz', 'rad/s', 2 * Math.PI],
+      [5, '%', '1', 0.05],
+      [180, '°', 'rad', Math.PI],
+    ] as const)
+      assert.ok(Math.abs(convertEngineeringUnit(n, a, b)! / expected - 1) < 1e-12, a + ' to ' + b);
+  });
+  it('blocks invalid numbers and unrelated quantities even with identical dimensions', () => {
+    for (const [a, b] of [
+      ['N·m', 'J'],
+      ['kg', 'kN'],
+      ['kPa', 'kN'],
+      ['m²', 'm³'],
+      ['invented', 'm'],
+    ])
+      assert.equal(convertEngineeringUnit(1, a, b), null);
+    assert.equal(convertEngineeringUnit(Infinity, 'm', 'cm'), null);
+    assert.equal(convertEngineeringUnit(Number.MAX_VALUE, 'm', 'mm'), null);
+    assert.equal(convertEngineeringUnit(0, 'kPa', 'MPa'), 0);
+  });
+  it('keeps compound factors together and highlights complete TeX safely', () => {
+    for (const [tex, unit] of [
+      ['20 kN/m^3', 'kN/m³'],
+      ['2.5 MPa', 'MPa'],
+      ['3kN', 'kN'],
+      ['20\\;\\text{kN/m}^3', 'kN/m³'],
+      ['4\\text{m}^{3}/\\text{s}', 'm³/s'],
+      ['15\\,\\text{kN}\\cdot\\text{m}', 'kN·m'],
+      ['2\\,\\mathrm{N/mm}^{2}', 'N/mm²'],
+      ['1\\,\\text{kg/m}^3', 'kg/m³'],
+      ['2\\,\\text{کیلوپاسکال}', 'kPa'],
+      ['5\\%', '%'],
+    ]) {
+      const p = parseFormulaAst(tex);
+      assert.deepEqual(
+        p.uniqueSymbols.map((s) => s.groupKey),
+        ['unit:' + unit],
+        tex
+      );
+      const marked = buildHighlightedFormulaTex(p, 'unit:' + unit);
+      assert.ok(marked.includes('underline') && renderSafeStaticKatex(marked), marked);
+      const report = analyzeFormulaDimensions(p, { fullTex: tex });
+      assert.equal(report.lhsFormatted, ENGINEERING_UNITS.get(unit)?.dimension, tex);
+    }
+  });
+  it('keeps force and pressure labels out of the algebraic evaluator', () => {
+    for (const fullTex of ['F=3 kN', 'p=15 MPa', 'F=3\\;\\text{kN}']) {
+      assert.equal(resolveQuickCalculator(parseFormulaAst(fullTex), 'general_math', { fullTex }), null);
+    }
+  });
+  it('does not turn a mass, force symbol, chemical or prose into a unit', () => {
+    for (const fullTex of [
+      'F=m a',
+      'N=2m',
+      '\\text{PI}=LL-PL',
+      '\\text{H}_2\\text{O}',
+      '\\text{in this case}',
+      'V_{\\text{m}}',
+      '\\mathrm{N}=m g',
+    ])
+      assert.ok(
+        parseFormulaAst(fullTex).tokens.every((t) => t.tokenKind !== 'unit'),
+        fullTex
+      );
+    const p = parseFormulaAst('m=50\\,\\text{kg},\\quad L=2\\,\\text{m}');
+    assert.ok(p.uniqueSymbols.some((t) => t.groupKey === 'unit:m'));
+    assert.ok(p.uniqueSymbols.some((t) => t.groupKey === 'm'));
+  });
+});

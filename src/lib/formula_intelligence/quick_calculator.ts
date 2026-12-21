@@ -3015,6 +3015,7 @@ for (const [id, tex] of Object.entries(worked)) {
 
 function buildGenericQuickCalculator(parsed: ParsedFormulaResult): QuickCalcDefinition | null {
   if (
+    parsed.tokens.some(t => t.tokenKind === 'unit' && t.baseSymbol !== 'unit:%') ||
     parsed.features.hasIntegral ||
     parsed.features.hasSummation ||
     parsed.features.hasMatrix ||

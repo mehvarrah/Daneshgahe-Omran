@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-21 — Lane B — Interactive Formula Intelligence, Phase 2 (Codex)
+- **Completed** — Extended the glossary with 266 faculty/symbol keys across 13 faculties, scoped interpretation of indexed symbols, and 141 unit scales in 29 groups. The explorer now recognizes explicit unit labels, highlights their complete TeX, and provides a Persian/Arabic/Latin numeric converter. The scalar evaluator skips unit-bearing substitutions.
+- **Scope** — `src/lib/formula_intelligence`, `src/components/formula_intelligence` and `scripts/verify_formula_coverage.ts`. Conversion requires compatible quantity groups. No dependencies, storage or backend changes.
+- **Evidence** — The same 35,420 static faculty/TeX pairs yielded 13,148 expressions with selectable units and 3,449 with course definitions. Expressions with no selectable token dropped from 5,071 to 1,875. No KaTeX or highlighting failures. This audit cannot verify the scientific meaning of every symbol or cover runtime-only JSX.
+- **Verification** — 58 focused tests, `npm run check`, `npm run build`, `git diff --check` and Chromium checks of unit input, selection, swapping, invalid input and the Chapter 8 Rayleigh card in Persian and English. Remaining ambiguous symbols need lesson context.
+
 ### 2026-12-21 — Lane B — Interactive Formula Intelligence (Codex)
 - **Completed** — Reworked the mobile sheet and desktop dialog, kept calculators lazy, and added accessible symbol navigation, LaTeX copying, localized numeric entry, validation, and separate state per equation. Exact formula matching prevents an axial-only calculation for combined stress. Added two Rayleigh calculators and corrected Chapter 8 mass definitions.
 - **Scope** — Formula components and pure math modules, escaped PERT/LCM text in fac10, KaTeX normalization, regression tests and the coverage audit. Synced through `af5362e`. No backend, dashboard, podcast, routing or database changes.

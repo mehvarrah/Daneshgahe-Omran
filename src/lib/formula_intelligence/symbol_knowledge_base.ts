@@ -1207,6 +1207,7 @@ export const SYMBOL_KNOWLEDGE_MAP: ReadonlyMap<string, SymbolKnowledgeEntry> = (
     ['\\phi', '\\varphi'],
     ['\\leq', '\\le'],
     ['\\geq', '\\ge'],
+    ['\\simeq', '\\approx'],
     ['\\neq', '\\ne'],
     ['\\rightarrow', '\\to'],
     ['\\longrightarrow', '\\to'],

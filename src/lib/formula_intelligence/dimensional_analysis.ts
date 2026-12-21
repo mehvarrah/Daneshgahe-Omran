@@ -11,6 +11,7 @@
  *    and explicitly reports which symbols lack verified dimensional metadata.
  */
 
+import { unitAt } from './engineering_units';
 import { resolveSymbolExplanation } from './context_and_explanation';
 import { parseFormulaAst } from './formula_ast_parser';
 import type { FormulaContextInput, ParsedFormulaResult, ParsedFormulaToken } from './types';
@@ -744,6 +745,13 @@ function evaluateProductTermDim(
       continue;
     }
 
+    const unit = unitAt(s, i);
+    if (unit && symbolDimMap.has('unit:' + unit.symbol)) {
+      combine(symbolDimMap.get('unit:' + unit.symbol) ?? null);
+      i = unit.end;
+      continue;
+    }
+
     // LaTeX commands
     if (s[i] === '\\') {
       let j = i + 1;
@@ -1086,7 +1094,13 @@ export function analyzeFormulaDimensions(
     const exp = resolveSymbolExplanation(tok, parsed, ctx);
     const dim = exp.primaryContext ? parseDimensionString(exp.primaryContext.dimensions) : null;
     const verified = Boolean(exp.primaryContext && dim !== null);
-    symbolDimMap.set(tok.canonicalKey, dim);
+    // A subscript can change the quantity entirely. S_r and S cannot
+    // overwrite one another merely because the parser knows the base letter.
+    const normalized = tok.groupKey.replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1');
+    const withBraces = normalized.replace(/_([^{}]{2,})$/, '_{$1}');
+    symbolDimMap.set(withBraces, dim);
+    symbolDimMap.set(tok.groupKey, dim);
+    if (!tok.subscript || tok.canonicalKey.includes('_')) symbolDimMap.set(tok.canonicalKey, dim);
     if (!symbolDimMap.has(tok.tex)) symbolDimMap.set(tok.tex, dim);
     if (!symbolDimMap.has(tok.baseSymbol) && !tok.subscript && tok.accentKind === 'none') {
       symbolDimMap.set(tok.baseSymbol, dim);
@@ -1193,7 +1207,10 @@ export function analyzeFormulaDimensions(
   // A scalar product of symbol dimensions cannot account for integration
   // measures, array entries or numerical substitutions with explicit units.
   const requiresModel = /\\(?:int|oint|iint|iiint|partial|begin|nabla|prod|sum)(?![a-zA-Z])/.test(sides.lhs + ' ' + sides.rhs);
-  const hasUnits = /\\(?:text|mathrm)\s*\{\s*(?:[kMGmcµu]?N|[kmcµu]?m|[kMG]?Pa|kg|s|Hz|J|W|rad|kips?|psi|ft|in|lb|ton|[آ-ی])(?:[^a-zA-Z]|$)/.test(sides.rhs);
+  const hasUnits = parsed.tokens.some(t =>
+    t.tokenKind === 'unit' && t.baseSymbol !== 'unit:%' &&
+    (sides.lhs.includes(t.tex) || sides.rhs.includes(t.tex))
+  ) || /\\(?:text|mathrm)\s*\{\s*(?:[kMGmcµu]?N|[kmcµu]?m|[kMG]?Pa|kg|s|Hz|J|W|rad|kips?|psi|ft|in|lb|ton|[آ-ی])(?:[^a-zA-Z]|$)/.test(sides.rhs);
   const isSubstitution = /^[\s+\-−.\d,×·*/^(){}]+$/.test(sides.rhs) && !/^\s*0(?:\.0+)?\s*$/.test(sides.rhs);
   if (requiresModel || hasUnits || isSubstitution) {
     return {

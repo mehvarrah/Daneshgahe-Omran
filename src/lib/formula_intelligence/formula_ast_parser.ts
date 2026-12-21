@@ -13,6 +13,7 @@
  *  - Exact source offsets for safe KaTeX highlight rendering
  */
 
+import { unitAt } from './engineering_units';
 import { BoundedCache } from '../../platform/math_cache';
 import type {
   ParentConstructKind,
@@ -618,6 +619,23 @@ class StructuredLatexParser {
       const start = this.pos;
       const ch = this.src[this.pos];
 
+      if (ch === '\\' || /[a-zA-Z]/.test(ch)) {
+        const unit = unitAt(this.src, start);
+        if (unit) {
+          this.pos = unit.end;
+          this.rawTokens.push({
+            tex: this.src.slice(start, unit.end),
+            baseSymbol: 'unit:' + unit.symbol,
+            accentKind: 'none',
+            tokenKind: 'unit',
+            parentConstruct: construct,
+            startOffset: start,
+            endOffset: unit.end,
+          });
+          continue;
+        }
+      }
+
       // Attempt atomic chemical compound/phase/ion parsing before splitting into single variables
       if (this.tryParseChemicalSpecies(construct)) {
         continue;
@@ -710,6 +728,11 @@ class StructuredLatexParser {
             const innerOffset = arg.raw.startsWith('{') ? arg.start + 1 : arg.start;
             this.parseSubRange(arg.inner, innerOffset, 'radical');
           }
+          continue;
+        }
+
+        if (cmd === '\\texttt') {
+          this.readBraceGroup();
           continue;
         }
 
@@ -1319,6 +1342,11 @@ export function matchDomGlyphToToken(
 ): ParsedFormulaToken | null {
   const clean = clickedText.trim();
   if (!clean || parsed.uniqueSymbols.length === 0) return null;
+
+  const unit = parsed.uniqueSymbols.find(t =>
+    t.tokenKind === 'unit' && t.baseSymbol.slice(5) === clean
+  );
+  if (unit && !parsed.uniqueSymbols.some(t => t.baseSymbol === clean)) return unit;
 
   // A rendered index is inline text (e.g. σ2), without TeX's underscore.
   const compact = (value: string) => value.replace(/\\(?:text|mathrm)|[{}_\s]/g, '');

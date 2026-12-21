@@ -393,3 +393,75 @@ html[data-reader-theme='sepia'] .ifi-modal {
     min-height: 42px;
   }
 }
+
+.ifi-unit-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--muted);
+}
+.ifi-unit-summary bdi {
+  font-weight: 750;
+  color: var(--ink);
+  margin-inline: 4px;
+}
+.ifi-converter {
+  background: var(--haze);
+  border-radius: 16px;
+  padding: 4px 12px;
+}
+.ifi-converter summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 44px;
+}
+.ifi-convert-fields {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+.ifi-convert-fields .ifi-field {
+  flex: 1;
+  padding: 0 6px 0 12px;
+}
+.ifi-convert-fields select {
+  cursor: pointer;
+  min-height: 44px;
+  max-width: 48%;
+  color: var(--ink);
+  font-size: 1rem;
+  background: transparent;
+}
+.ifi-convert-fields option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.ifi-convert-fields output {
+  color: var(--accent);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  padding-block: 10px;
+  min-width: 0;
+}
+.ifi-converter p {
+  padding-bottom: 6px;
+}
+@media (width < 620px) {
+  .ifi-convert-fields {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ifi-convert-fields .ifi-field {
+    width: 100%;
+    flex: none;
+  }
+  .ifi-convert-fields .ifi-tool {
+    background: transparent;
+    border: 0;
+    color: var(--accent);
+    transform: rotate(90deg);
+  }
+}

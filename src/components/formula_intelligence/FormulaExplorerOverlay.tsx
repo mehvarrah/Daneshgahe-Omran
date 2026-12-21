@@ -27,6 +27,7 @@ import {
 import { analyzeFormulaDimensions } from '../../lib/formula_intelligence/dimensional_analysis';
 import type { resolveQuickCalculators as ResolveQuickCalculatorFn } from '../../lib/formula_intelligence/quick_calculator';
 import { StaticKatex, PopupMathText } from './FormulaMarkup';
+import { UnitConverter } from './UnitConverter';
 import { FormulaValues } from './FormulaValues';
 import { FormulaCanvas, ExplorerTabs, SymbolBar, type ExplorerTab } from './ExplorerNavigation';
 import './formula-explorer.css';
@@ -500,7 +501,7 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                   <h3 className="ifi-title font-extrabold text-slate-900 dark:text-white leading-snug">
                     <PopupMathText text={isEn ? explanation.titleEn : explanation.titleFa} />
                   </h3>
-                  {(isBi || !isEn) && explanation.entry && (
+                  {(isBi || !isEn) && (explanation.entry || explanation.reference) && (
                     <div className="text-xs font-medium text-slate-500 dark:text-slate-400" dir="ltr">
                       <PopupMathText text={explanation.titleEn} />
                     </div>
@@ -542,7 +543,34 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
               </div>
 
               {/* Verified Explanation OR Honest Unverified Fallback (Zero Hallucination) */}
-              {explanation.primaryContext && explanation.entry ? (
+              {explanation.reference && explanation.primaryContext ? (
+                <div className="space-y-3" data-testid="ifi-reference">
+                  <p>
+                    {isEn
+                      ? explanation.primaryContext.engineering_meaning_en
+                      : explanation.primaryContext.engineering_meaning_fa}
+                  </p>
+                  {explanation.primaryContext.units && (
+                    <div className="ifi-unit-summary">
+                      <span>
+                        {isEn ? 'Unit' : 'واحد'}{' '}
+                        <bdi dir="ltr">
+                          {explanation.primaryContext.units === '1'
+                            ? isEn
+                              ? 'Dimensionless'
+                              : 'بی‌بعد'
+                            : explanation.primaryContext.units}
+                        </bdi>
+                      </span>
+                      <span>
+                        {isEn ? 'Dimension' : 'بُعد فیزیکی'}{' '}
+                        <bdi dir="ltr">{explanation.primaryContext.dimensions}</bdi>
+                      </span>
+                    </div>
+                  )}
+                  <UnitConverter item={explanation} tex={parsed.rawTex} en={isEn} />
+                </div>
+              ) : explanation.primaryContext && explanation.entry ? (
                 <div className="space-y-2.5">
                   <div>
                     <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">
@@ -583,13 +611,14 @@ const FormulaExplorerOverlay: React.FC<FormulaExplorerOverlayProps> = ({ session
                     </p>
                   </div>
 
+                  <UnitConverter item={explanation} tex={parsed.rawTex} en={isEn} />
                   {/* Units & Dimensions (Clean unboxed typography, zero static pills) */}
                   {(explanation.primaryContext.units || explanation.primaryContext.dimensions) && (
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-y border-slate-200/70 dark:border-slate-800 text-xs">
                       {explanation.primaryContext.units && (
                         <span>
                           <strong className="text-slate-500 dark:text-slate-400">
-                            {isEn ? 'SI Unit:' : 'واحد SI:'}
+                            {isEn ? 'Unit' : 'واحد'}
                           </strong>{' '}
                           <span className="font-bold text-slate-900 dark:text-white" dir="ltr">
                             {explanation.primaryContext.units}
