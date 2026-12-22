@@ -1,0 +1,108 @@
+import type { StandardUniversityLesson } from '../../data/university_lessons_types';
+import { specialties, stagesFor, type Specialty, type Goal, type Pair } from '../../data/journey';
+import { drills, vocabulary } from '../../data/journey_drills';
+import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
+import { loadFacultyLessonChunk } from '../faculty_lessons_loader';
+import { getPracticeGroups } from '../lesson_practice';
+import { buildCleanPath } from '../hash_route';
+
+const lessons = new Map(UNIVERSITY_FACULTIES.flatMap(f => f.subtopics.map(s => [s.id, { ...s, facultyId: f.id }] as const)));
+export const trackIds = (goal: Goal, specialty?: Specialty) => stagesFor(goal, specialty).flatMap(stage => stage.ids);
+export const missionIds = [...new Set([
+  ...trackIds('exam'), ...trackIds('engineer'),
+  ...(Object.keys(specialties) as Specialty[]).flatMap(branch => trackIds('graduate', branch)),
+])];
+
+export function missionTitle(id: string): Pair {
+  const sub = lessons.get(id);
+  return drills[id]?.title ?? vocabulary[id]?.title ?? [sub!.titleFa, sub!.titleEn];
+}
+
+export interface Question {
+  prompt: string;
+  options?: string[];
+  // zero-based option for choice questions, exact SI value for calculations
+  answer: number;
+  solution: string;
+  english?: boolean;
+}
+
+export type Slot = 0 | 1;
+export type Item = { id: string; slot: Slot };
+export interface Mission {
+  title: Pair;
+  notes: string[];
+  example?: string;
+  worked?: StandardUniversityLesson['workedExample'];
+  hint?: string;
+  lessonUrl: string;
+  questions: [Question, Question];
+}
+
+export function parseNumber(value: string): number | undefined {
+  const normalized = value.trim().replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) & 15)).replace('٫', '.');
+  if (!/^\d+(\.\d+)?$/.test(normalized)) return;
+  const n = Number(normalized);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+export function shuffled<T>(items: T[]): T[] {
+  const result = items.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+// Fetch only the requested lesson bank. No model calls, generated answer keys or cached translations.
+export async function loadMission(id: string, fa: boolean): Promise<Mission> {
+  const lang = fa ? 0 : 1;
+  const title = missionTitle(id);
+  const vocab = vocabulary[id];
+  if (vocab) {
+    const question = (i: number): Question => ({
+      prompt: vocab.words[i][2], options: vocab.words.map(([w]) => w), answer: i, english: true,
+      solution: vocab.words[i][2].replace('___', vocab.words[i][0]),
+    });
+    return { title, notes: vocab.words.map(([en, meaning, sentence]) => fa ? meaning + ' · ' + en : sentence.replace('___', en)),
+      lessonUrl: buildCleanPath({ view: 'faculties', facultyId: 'fac13' }), questions: [question(0), question(1)] };
+  }
+
+  const drill = drills[id];
+  const lessonId = drill?.lesson ?? id;
+  const facultyId = lessons.get(lessonId)?.facultyId;
+  const lessonUrl = lessonId.startsWith('ch')
+    ? buildCleanPath({ view: 'chapter', chapterId: lessonId })
+    : buildCleanPath({ view: 'faculties', facultyId, lessonId });
+  if (drill) {
+    const question = (i: Slot): Question => ({
+      prompt: drill.prompts[i][lang], answer: drill.answers[i], solution: drill.workings[i],
+    });
+    return { title, notes: [drill.guide[lang]], example: drill.example, lessonUrl, questions: [question(0), question(1)] };
+  }
+
+  const lesson = (await loadFacultyLessonChunk(facultyId, lessonId))[lessonId];
+  const { quiz } = getPracticeGroups({ exercises: [], tiered: lesson.academicExt?.tieredExercises }, fa);
+  const definitions = lesson.definitions.slice(0, 4).map(d => ({
+    term: fa ? d.termFa : d.termEn, definition: fa ? d.defFa : d.defEn,
+  }));
+  const recall = (index: number): Question => ({
+    prompt: (fa ? 'این تعریف مربوط به کدام اصطلاح است؟ ' : 'Which term does this describe? ') + definitions[index].definition,
+    options: definitions.map(d => d.term), answer: index,
+    solution: definitions[index].term + ' — ' + definitions[index].definition,
+  });
+  const challenge = quiz.find(q => q.choices && q.choices.options.length >= 2 && q.solution);
+  return {
+    title, lessonUrl, worked: lesson.workedExample,
+    hint: fa ? lesson.summaryFa : lesson.summaryEn,
+    notes: [
+      fa ? lesson.introductionFa : lesson.introductionEn,
+      ...definitions.slice(0, challenge ? 1 : 2).map(d => d.term + ' — ' + d.definition),
+    ],
+    questions: [recall(0), challenge ? {
+      prompt: challenge.question, options: challenge.choices!.options,
+      answer: challenge.choices!.correct, solution: challenge.solution,
+    } : recall(1)],
+  };
+}

@@ -86,6 +86,7 @@ import {
   NativeAssignmentsView,
   NativeModulePlayer,
   StudyDeskDashboardView,
+  JourneyView,
   importFacultiesPortalView,
   lazyWithRetry,
 } from './app/lazy_views';
@@ -262,7 +263,7 @@ function AppShell() {
   // Lazily load the full catalog bundle whenever leaving Home/Dashboard or opening Search
   useEffect(() => {
     if (fullCatalog) return;
-    if ((activeView === 'home' || activeView === 'dashboard') && !isSearchOpen) return;
+    if ((activeView === 'home' || activeView === 'dashboard' || activeView === 'journey') && !isSearchOpen) return;
     let active = true;
     void loadFullCatalog()
       .then((bundle) => {
@@ -549,6 +550,8 @@ function AppShell() {
         langMode === 'en'
           ? 'Saved Modules · Civil Engineering University'
           : 'نشان‌شده‌ها · دانشگاه عمران';
+    } else if (activeView === 'journey') {
+      document.title = langMode === 'en' ? 'My learning journey · Civil Engineering University' : 'مسیر یادگیری من · دانشگاه عمران';
     } else if (activeView === 'dashboard') {
       document.title =
         langMode === 'en'
@@ -745,6 +748,11 @@ function AppShell() {
   const openSaved = useCallback(() => {
     setActiveView('saved');
     resetPlayerAndScroll(buildCleanPath({ view: 'saved' }));
+  }, [resetPlayerAndScroll]);
+
+  const openJourney = useCallback(() => {
+    setActiveView('journey');
+    resetPlayerAndScroll(buildCleanPath({ view: 'journey' }));
   }, [resetPlayerAndScroll]);
 
   const openDashboard = useCallback(() => {
@@ -956,6 +964,7 @@ function AppShell() {
     const currentLastLesson = readLastStudiedLessonLite();
     const mathMastery = parseOptionalJson<Record<string, unknown>>('daneshkade_math_mastery_v1');
     const readerBookmarks = parseOptionalJson<unknown[]>('omran_reader_bookmarks_v1');
+    const journey = parseOptionalJson<unknown>('omran_journey_v1');
     const englishState = parseOptionalJson<unknown>('daneshkade_english_state_v1');
 
     const payload = {
@@ -971,6 +980,7 @@ function AppShell() {
       lastLesson: currentLastLesson,
       ...(mathMastery ? { mathMastery } : {}),
       ...(Array.isArray(readerBookmarks) && readerBookmarks.length > 0 ? { readerBookmarks } : {}),
+      ...(journey ? { journey } : {}),
       ...(englishState ? { englishState } : {}),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1013,6 +1023,8 @@ function AppShell() {
           );
           return;
         }
+        const journey = parsed.journey && (await import('./lib/journey/progress')).validateJourney(parsed.journey);
+        if (journey) saveValidatedJson('omran_journey_v1', journey);
         setCompletedIds(parsed.completedIds);
         setSavedIds(parsed.savedIds);
         saveValidatedJson('mecmovies_solved_problems_v1', parsed.solvedProblems);
@@ -1267,6 +1279,7 @@ function AppShell() {
               onOpenAdvanced={openAdvanced}
               onOpenSaved={openSaved}
               onOpenDashboard={openDashboard}
+              onOpenJourney={openJourney}
             />
 
             <div
@@ -1297,6 +1310,7 @@ function AppShell() {
                     {activeView === 'home' && (
                       <div key="home">
                         <UniversityHomeView
+                          onOpenJourney={openJourney}
                           langMode={langMode}
                           theme={theme}
                           chapters={homeChapters}
@@ -1534,6 +1548,7 @@ function AppShell() {
                       ) : (
                         viewLoadingFallback
                       ))}
+                    {activeView === 'journey' && <JourneyView langMode={langMode} />}
                     {activeView === 'dashboard' && (
                       <div key="dashboard">
                         <StudyDeskDashboardView
@@ -1601,6 +1616,7 @@ function AppShell() {
               onOpenAdvanced={openAdvanced}
               onOpenSaved={openSaved}
               onOpenDashboard={openDashboard}
+              onOpenJourney={openJourney}
             />
 
             {isSearchOpen && fullCatalog && (

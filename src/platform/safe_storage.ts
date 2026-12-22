@@ -28,6 +28,7 @@ export interface ProgressBackupPayload {
   mathMastery?: Record<string, unknown>;
   readerBookmarks?: unknown[];
   englishState?: unknown;
+  journey?: unknown;
 }
 
 const FORBIDDEN_RECORD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -247,6 +248,8 @@ export function validateProgressBackup(rawJson: string): ProgressBackupPayload |
       ...(lastLesson !== undefined ? { lastLesson } : {}),
       ...(mathMastery !== undefined ? { mathMastery } : {}),
       ...(readerBookmarks !== undefined ? { readerBookmarks } : {}),
+      ...(o.journey && typeof o.journey === 'object' && !Array.isArray(o.journey)
+        ? { journey: o.journey } : {}),
       ...(o.englishState && typeof o.englishState === 'object' && !Array.isArray(o.englishState)
         ? { englishState: o.englishState }
         : {}),

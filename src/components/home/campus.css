@@ -437,3 +437,22 @@
   .campus-code { font-size: 11px; }
   .campus-unit h3 { font-size: 15px; }
 }
+
+.campus-journey {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 12px;
+  padding: 8px 12px;
+  max-width: 100%;
+  margin-top: 20px;
+  border-radius: 21px;
+  border: 1px solid var(--obs-border);
+  background: color-mix(in srgb, var(--campus-paper) 96%, #23bfb2);
+  box-shadow: 0 3px 0 var(--obs-border);
+  font-size: 13px;
+  color: var(--obs-ink-muted);
+}
+.campus-journey:is(:hover, :focus-visible) { border-color: var(--campus-blue); }
+.campus-journey strong { display: block; font-size: 16px; color: var(--campus-blue); }
+.campus-journey svg { flex: none; margin-inline-start: auto; color: var(--campus-blue); }

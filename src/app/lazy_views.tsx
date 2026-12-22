@@ -88,3 +88,7 @@ export const DeferredMount: React.FC<{
   }, [delayMs]);
   return ready ? <>{children}</> : <>{fallback}</>;
 };
+
+export const importJourneyView = () =>
+  import('../components/journey/JourneyView').then(m => ({ default: m.JourneyView }));
+export const JourneyView = lazyWithRetry(importJourneyView);

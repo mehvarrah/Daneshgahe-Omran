@@ -19,6 +19,7 @@ export type ActiveView =
   | 'advanced'
   | 'animations'
   | 'saved'
+  | 'journey'
   | 'dashboard'
   | 'player';
 
@@ -75,6 +76,7 @@ export type CleanRouteTarget =
   | { view: 'advanced' }
   | { view: 'animations' }
   | { view: 'saved' }
+  | { view: 'journey' }
   | { view: 'dashboard' }
   | { view: 'player'; chapterId: string; file: string; idx?: number };
 
@@ -275,6 +277,9 @@ function parseNormalizedRoute(
     return { route: { ...base, activeView: 'saved' }, recognized: true };
   }
 
+  if (normalizedPath === 'journey') {
+    return { route: { ...base, activeView: 'journey' }, recognized: true };
+  }
   if (normalizedPath === 'dashboard') {
     return { route: { ...base, activeView: 'dashboard' }, recognized: true };
   }
@@ -330,6 +335,8 @@ export function buildCleanPath(target: CleanRouteTarget): string {
       return '/animations';
     case 'saved':
       return '/saved';
+    case 'journey':
+      return '/journey';
     case 'dashboard':
       return '/dashboard';
     case 'player':
@@ -373,6 +380,8 @@ function buildCanonicalPathFromParsed(
       return buildCleanPath({ view: 'animations' });
     case 'saved':
       return buildCleanPath({ view: 'saved' });
+    case 'journey':
+      return buildCleanPath({ view: 'journey' });
     case 'dashboard':
       return buildCleanPath({ view: 'dashboard' });
     case 'player': {

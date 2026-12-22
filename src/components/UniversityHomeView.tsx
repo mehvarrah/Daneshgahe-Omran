@@ -80,6 +80,7 @@ interface UniversityHomeViewProps extends LiveObservatoryProps {
   totalModulesCount: number;
   onPrefetchFaculty?: (facId: string) => void;
   onOpenCivilIntro: () => void;
+  onOpenJourney: () => void;
   onOpenIntro: () => void;
   onOpenChaptersOverview: () => void;
   onOpenChapter: (chId: string) => void;
@@ -96,6 +97,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   onOpenFaculties,
   onPrefetchFaculty,
   onOpenCivilIntro,
+  onOpenJourney,
   onOpenIntro,
   onOpenChaptersOverview,
   onOpenChapter,
@@ -317,6 +319,12 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 {text('شروع از صفر', 'Start here')}
               </UniversityGlassButton>
             </div>
+            <button type="button" className="campus-journey" onClick={onOpenJourney}>
+              <img src="/images/omran-c/avatar.webp" alt="" width={50} height={50}/>
+              <span><strong>{text('مسیر یادگیری من', 'My learning journey')}</strong>
+                {text('با عمران‌سی برای کنکور، کار یا ارشد تمرین کن', 'Train for exams, work or graduate study with Omran-C')}</span>
+              <Arrow size={19}/>
+            </button>
             {lastStudied && lastStudiedFaculty ? (
               <button type="button" className="campus-resume" onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}>
                 <Play size={15}/>

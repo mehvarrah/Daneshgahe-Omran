@@ -76,6 +76,13 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-22 — Lane B — Omran-C learning journey after b2a432a (Codex)
+- Phase 1 adds lazy `/journey` from Home and Resources. Learners can start from zero, place out of three foundation tasks or choose a chapter. The exam, civil engineering and graduate paths share skills. Graduate branches cover structures, geotechnics, water, transportation and construction management.
+- Phase 2 adds 151 distinct missions with two scored questions each. 138 draw on existing lesson banks and step-by-step examples. The rest are numerical drills or engineering English. Bridge panels, badges, daily goals and streaks reward progress. Completing a mission never marks a full university lesson complete.
+- Phase 3 adds timed five-question practice, mistake repair and per-question FSRS review. MIT adaptations from Sprigo at 234e988 are documented in ATTRIBUTION_AND_LICENSES.md. No model or remote account is required. `omran_journey_v1` is browser-local and included in JSON transfer. Keep mission IDs and question slots stable when changing the curriculum.
+- Pinned ts-fsrs 5.4.2 for Node 20+ and updated bun.lock. Added package-lock.json for the repository’s npm ci workflow. Also passed check and build in a fresh npm installation.
+- Verified lint, build, npm run check (556 unit, 15 backend, 841 SSR views) and 93 browser assertions. Checked narrow screens, Persian numerals, dark and bilingual modes, review, timed expiry and chapter selection. These are practice items. A reviewed past-paper bank, official exam weighting and assessed project submissions remain future work.
+
 ### 2026-12-22 — Lane B — Interactive engineering bench after fc63de8 (Codex)
 - Replaced the shared multiplier and illustrative motion with six two-input experiments. The two-bay frame uses the existing FEM solver and station results. Other experiments cover forced vibration, effective stress, Manning flow, moving bridge loads and the normal reliability margin.
 - The mobile bench supports fullscreen, input sweeps, local comparisons, Persian digit entry and contextual formulas. Five experiments open the corresponding calculator with the current model or equivalent inputs. Reliability opens lesson f12_h6. The frame initializes from the supplied model without writing over a saved draft on entry.

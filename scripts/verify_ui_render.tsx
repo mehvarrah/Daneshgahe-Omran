@@ -934,6 +934,7 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
   checkRender(
     `UniversityHomeView (${lm})`,
     <UniversityHomeView
+      onOpenJourney={noop}
       langMode={lm}
       heroAnimPhase={0.35}
       chapters={[

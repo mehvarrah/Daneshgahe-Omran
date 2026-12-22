@@ -4,6 +4,7 @@ import {
   Box,
   GraduationCap,
   LayoutDashboard,
+  Map,
   Sparkles,
   TableProperties,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ import {
   importAdvancedTopicsView,
   importAppendicesReference,
   importCivilIntroView,
+  importJourneyView,
   importNativeAssignmentsView,
   importStudyDeskDashboardView,
 } from './lazy_views';
@@ -23,6 +25,7 @@ export interface ResourceActions {
   activeView: ActiveView;
   uiLang: 'fa' | 'en';
   savedCount: number;
+  onOpenJourney: () => void;
   onOpenDashboard: () => void;
   onOpenCivilIntro: () => void;
   onOpenAnimations: (scene?: AnimationSceneId) => void;
@@ -35,6 +38,13 @@ export interface ResourceActions {
 export function resourceItems(actions: ResourceActions, mobile = false): UniversityGlassDropdownItem[] {
   const fa = actions.uiLang === 'fa';
   const items: UniversityGlassDropdownItem[] = [
+    {
+      id: 'journey', icon: <Map/>,
+      title: fa ? 'مسیر یادگیری من' : 'My learning journey',
+      subtitle: fa ? 'تمرین روزانه، مرور و چالش زمان‌دار' : 'Daily practice, review and timed challenges',
+      onSelect: actions.onOpenJourney,
+      onPrefetch: () => prefetchOnce('view:journey', importJourneyView),
+    },
     {
       id: 'dashboard', icon: <LayoutDashboard/>,
       title: fa ? 'میز مطالعهٔ من' : 'My Study Desk',

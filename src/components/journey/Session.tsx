@@ -1,0 +1,224 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, CircleCheckBig, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
+import type { LangMode } from '../../contracts/app';
+import { loadMission, missionTitle, parseNumber, shuffled, type Item, type Mission, type Question } from '../../lib/journey/missions';
+import { plan, recordAnswer, type Mode, type Progress } from '../../lib/journey/progress';
+import { BilingualSubtitle } from '../BilingualSubtitle';
+import { RichMathText, TextbookMath } from '../TextbookMath';
+
+export type Run = { mode: Mode; items: Item[] };
+type SessionProps = { run: Run; p: Progress; commit: (progress: Progress) => void; langMode: LangMode; close: () => void };
+type Response = { value: number; correct: boolean; gain: number };
+
+function Answer({ q, fa, result, submit }: {
+  q: Question; fa: boolean; result?: Response; submit: (value: number) => void;
+}) {
+  const [text, setText] = useState(result ? String(result.value) : '');
+  const [choice, setChoice] = useState<number | undefined>(result?.value);
+  const input = q.options ? choice : parseNumber(text);
+  const order = useMemo(() => shuffled(q.options?.map((_, i) => i) ?? []), [q]);
+  return <form className="trip-answer" onSubmit={event => {
+    event.preventDefault();
+    if (input !== undefined && !result) submit(input);
+  }}>
+    <h2 dir={q.english ? 'ltr' : undefined}><RichMathText text={q.prompt} disableInteractive/></h2>
+    {q.options ? <div className="trip-options" dir={q.english ? 'ltr' : undefined}>
+      {order.map(idx => <button key={idx} type="button" disabled={!!result}
+        aria-pressed={choice === idx} className={result ? idx === q.answer ? 'correct' : idx === choice ? 'incorrect' : '' : ''}
+        onClick={() => setChoice(idx)}>
+        <span className="trip-radio">{(choice === idx || (result && idx === q.answer)) && <Check size={14}/>}</span>
+        <RichMathText text={q.options![idx]} disableInteractive/>
+      </button>)}
+    </div> : <label>
+      {fa ? 'فقط عدد را وارد کن' : 'Enter a number without units'}
+      <input type="text" inputMode="decimal" dir="ltr" autoComplete="off" value={text} readOnly={!!result}
+        placeholder={fa ? 'پاسخ عددی' : 'Your answer'} onChange={event => setText(event.target.value)} />
+      {text && input === undefined && <span role="alert">{fa ? 'عدد مثبت یا صفر بنویس.' : 'Enter a non-negative number.'}</span>}
+    </label>}
+    {!result && <button className="trip-primary" disabled={input === undefined} type="submit">{fa ? 'ثبت پاسخ' : 'Submit answer'}<Check size={19}/></button>}
+  </form>;
+}
+
+export function Session({ run, p, commit, langMode, close }: SessionProps) {
+  const { mode, items } = run;
+  const timed = mode === 'sprint';
+  const [data, setData] = useState<Mission[]>([]);
+  const [error, fail] = useState(false);
+  const [retry, retryLoad] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [intro, showIntro] = useState(mode !== 'review');
+  const [results, setResults] = useState<Response[]>([]);
+  const [deadline, setDeadline] = useState(0);
+  const [seconds, setSeconds] = useState(300);
+  const [initial] = useState(p);
+  const feedback = useRef<HTMLDivElement>(null);
+  const fa = langMode !== 'en';
+  const i = fa ? 0 : 1;
+  const t = (a: string, b: string) => fa ? a : b;
+  const n = (value: number) => value.toLocaleString(fa ? 'fa-IR' : 'en');
+  const Forward = fa ? ChevronLeft : ChevronRight;
+  const correct = results.filter(r => r.correct).length;
+  const result = results[index];
+  const finished = index >= items.length || seconds === 0;
+  const title = {
+    lesson: t('مأموریت', 'Mission'), sprint: t('چالش زمان‌دار', 'Timed challenge'),
+    placement: t('تعیین سطح', 'Placement'), review: t('مرور', 'Review'),
+  }[mode];
+
+  useEffect(() => {
+    let cancelled = false;
+    fail(false);
+    setData([]);
+    const lessons = new Map([...new Set(items.map(item => item.id))].map(id => [id, loadMission(id, fa)]));
+    Promise.all(items.map(item => lessons.get(item.id)!)).then(missions => {
+      if (!cancelled) setData(missions);
+    }).catch(() => { if (!cancelled) fail(true); });
+    return () => { cancelled = true; };
+  }, [items, fa, retry]);
+
+  useEffect(() => {
+    if (!deadline || finished) return;
+    const update = () => setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    const timer = setInterval(update, 250);
+    return () => clearInterval(timer);
+  }, [deadline, finished]);
+
+  useEffect(() => {
+    if (timed && finished && correct > (p.best[p.goal] ?? -1)) {
+      commit({ ...p, best: { ...p.best, [p.goal]: correct } });
+    }
+  }, [timed, finished, correct, p, commit]);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [index, intro, finished]);
+  useEffect(() => {
+    if (result) feedback.current?.scrollIntoView({ block: 'nearest' });
+  }, [result]);
+
+  const submit = (value: number) => {
+    if (deadline && Date.now() >= deadline) { setSeconds(0); return; }
+    const item = items[index];
+    const ok = data[index].questions[item.slot].answer === value;
+    const next = recordAnswer(p, item, ok, mode, new Date());
+    commit(next);
+    setResults([...results, { value, correct: ok, gain: next.xp - p.xp }]);
+    if (timed) setIndex(index + 1);
+  };
+
+  function content() {
+    if (error) return <div role="alert">{t('درس بارگیری نشد. پیشرفتت حفظ شده.', 'Lesson unavailable. Your progress is safe.')}
+      <button className="trip-primary" onClick={() => retryLoad(retry + 1)}><RotateCcw size={18}/>{t('تلاش دوباره', 'Try again')}</button></div>;
+    if (!data.length) return <p role="status">{t('در حال آماده‌سازی تمرین…', 'Preparing your practice…')}</p>;
+    if (finished) {
+      const after = plan(p, new Date());
+      const before = plan(initial, new Date());
+      const built = after.chapter !== before.chapter || (!after.next && !!before.next);
+      return <div className="trip-result">
+        <img src="/images/omran-c/review.webp" alt="" width="320" height="240"/>
+        <h1>{seconds === 0 ? t('زمان تمام شد', 'Time’s up') : built ? t('یک قطعهٔ پل ساختی!', 'A new bridge panel!') :
+          correct === items.length ? t('عالی بود، مهندس!', 'Great work, engineer!') : t('یک قدم جلوتر رفتی', 'One step further')}</h1>
+        <div className="trip-score"><Trophy size={22}/>{n(correct)} {t('از', 'of')} {n(items.length)} · {n(p.xp - initial.xp)} {t('امتیاز', 'XP')}</div>
+        {mode === 'placement' && <p>{t('برای هر پاسخ درست از همان مأموریت پایه عبور کردی.', 'You placed out of each foundation mission you answered correctly.')}</p>}
+        {results.some(r => !r.correct) && <p>{t('سؤال‌هایی که اشتباه جواب دادی در بخش رفع اشتباه‌ها منتظر تو هستند.',
+          'You can try missed questions again under Fix mistakes.')}</p>}
+        {after.next && <p>{t('قدم بعدی', 'Up next')} · <strong>{missionTitle(after.next)[i]}</strong></p>}
+        <button className="trip-primary" onClick={close}>{t('برگشت به مسیر', 'Back to path')}<Forward size={18}/></button>
+        {timed && items.map(({id, slot}, j) => {
+          const question = data[j].questions[slot];
+          const response = results[j];
+          return <details key={id}><summary>{missionTitle(id)[i]} · {!response ? t('بی‌پاسخ', 'Unanswered') : response.correct ? t('درست', 'Correct') : t('نیاز به مرور', 'Review')}</summary>
+            <p dir={question.english ? 'ltr' : undefined}><RichMathText text={question.prompt} disableInteractive/></p>
+            {response && <p>{t('پاسخ تو', 'Your answer')} · <RichMathText text={question.options?.[response.value] ?? String(response.value)} disableInteractive/></p>}
+            <p>{t('پاسخ درست', 'Correct answer')} · <RichMathText text={question.options?.[question.answer] ?? String(question.answer)} disableInteractive/></p>
+            <p dir="auto"><RichMathText text={question.solution} disableInteractive/></p>
+            <Reading url={data[j].lessonUrl} fa={fa}/>
+          </details>;
+        })}
+      </div>;
+    }
+
+    const mission = data[index];
+    const item = items[index];
+    const question = mission.questions[item.slot];
+    if (intro) return <>
+      <div className="trip-mentor">
+        <img src="/images/omran-c/review.webp" width="320" height="240" alt=""/>
+        <div>
+          <small>{t('عمران‌سی', 'Omran-C')}</small>
+          <h1>{mode === 'lesson' ? mission.title[i] : timed ? t('پنج سؤال در پنج دقیقه', 'Five questions in five minutes') : t('از کجا شروع کنیم؟', 'Where should we start?')}</h1>
+          {mode === 'lesson' && <BilingualSubtitle langMode={langMode} fa={mission.title[0]} en={mission.title[1]}/>}
+        </div>
+      </div>
+      {mode === 'lesson' ? <>
+        {mission.notes.map((note, j) => <p key={j} className="trip-note"><RichMathText text={note} disableInteractive/></p>)}
+        {mission.example && <div dir="ltr" className="trip-example">{mission.example}</div>}
+        {mission.worked && <WorkedExample worked={mission.worked} fa={fa}/>}
+        <Reading url={mission.lessonUrl} fa={fa}/>
+      </> : <p>{timed ? t('از پنج فصل مختلف سؤال می‌پرسم. زمان با دکمهٔ شروع فعال می‌شود. آخر کار می‌توانی راه‌حل‌ها را ببینی. سؤال‌ها تمرینی‌اند و نمرهٔ منفی ندارند.',
+        'Five chapters, five practice questions. The timer starts when you press Start. See solutions at the end. No negative marking.') :
+        t('سه محاسبهٔ کوتاه داریم. هر کدام را درست حل کنی، از همان مأموریت پایه رد می‌شوی. برای بقیه از مثال شروع می‌کنیم.',
+          'Try three calculations. Each correct answer clears that foundation mission. We’ll cover the rest with worked examples.')}</p>}
+      <button className="trip-primary" onClick={() => { showIntro(false); if (timed) setDeadline(Date.now() + 300000); }}>
+        {mode === 'lesson' ? t('بریم تمرین کنیم', 'Try the problems') : t('شروع', 'Start')}<Forward size={18}/>
+      </button>
+    </>;
+
+    return <>
+      <div className="trip-row"><strong>{mission.title[i]}</strong><small>{n(index + 1)} {t('از', 'of')} {n(items.length)}</small></div>
+      <progress value={results.length} max={items.length} aria-label={t('سؤال‌های پاسخ‌داده‌شده', 'Questions answered')}/>
+      <Answer key={index} q={question} fa={fa} result={result} submit={submit}/>
+      {!result && mode === 'lesson' && <details><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
+        <RichMathText text={mission.hint ?? mission.notes[0]} disableInteractive/>
+        {mission.example && <div className="trip-example" dir="ltr">{mission.example}</div>}
+      </details>}
+      {result && <div className={'trip-feedback ' + (result.correct ? 'correct' : 'incorrect')} role="status" ref={feedback}>
+        <div className="trip-mentor">
+          <img src="/images/omran-c/avatar.webp" width="58" height="58" alt=""/>
+          <strong>{result.correct ? t('درست حل کردی!', 'You got it!') : t('بیا راه‌حل را ببینیم', 'Let’s work it out')}</strong>
+          {result.correct && <span><CircleCheckBig size={18}/>{result.gain > 0 && '+' + n(result.gain)}</span>}
+        </div>
+        <p dir={question.options ? 'auto' : 'ltr'}><RichMathText text={question.solution} disableInteractive/></p>
+        <Reading url={mission.lessonUrl} fa={fa}/>
+        <button className="trip-primary" onClick={() => setIndex(index + 1)}>
+          {index + 1 === items.length ? t('دیدن نتیجه', 'Results') : t('سؤال بعدی', 'Next question')}<Forward size={18}/>
+        </button>
+      </div>}
+    </>;
+  }
+  return <section className="trip-panel trip-session">
+    <div className="trip-row trip-session-head">
+      <strong>{title}</strong>
+      {deadline > 0 && !finished && <span dir="ltr"><Timer size={18}/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
+      <button type="button" aria-label={t('خروج و بازگشت به مسیر', 'Exit to path')} onClick={close}><X size={20}/></button>
+    </div>
+    {content()}
+  </section>;
+}
+
+function Reading({ url, fa }: { url: string; fa: boolean }) {
+  return <a className="trip-reading" href={url} target="_blank" rel="noopener noreferrer">
+    {fa ? 'درس کامل در دانشگاه' : 'Open the full lesson'}<ArrowUpRight size={17}/>
+  </a>;
+}
+
+function WorkedExample({ worked, fa }: { worked: NonNullable<Mission['worked']>; fa: boolean }) {
+  const [visible, setVisible] = useState(0);
+  const complete = visible >= worked.steps.length;
+  return <details className="trip-worked">
+    <summary>{fa ? 'مثال حل‌شده، گام‌به‌گام' : 'Step-by-step example'}</summary>
+    <h3>{fa ? worked.titleFa : worked.titleEn}</h3>
+    <p><RichMathText text={fa ? worked.givenFa : worked.givenEn} disableInteractive/></p>
+    <div aria-live="polite">
+      {worked.steps.slice(0, visible).map((step, index) => <div key={index}>
+        <p><RichMathText text={fa ? step.fa : step.en} disableInteractive/></p>
+        {step.latex && <div dir="ltr" className="trip-math"><TextbookMath expr={step.latex} disableInteractive/></div>}
+      </div>)}
+      {complete && <p className="trip-conclusion">
+        <RichMathText text={fa ? worked.answerFa : worked.answerEn} disableInteractive/>
+      </p>}
+    </div>
+    <button className="trip-text" onClick={() => setVisible(complete ? 0 : visible + 1)}>
+      {complete ? (fa ? 'از اول' : 'Restart') :
+        (fa ? 'نمایش گام ' : 'Show step ') + (visible + 1).toLocaleString(fa ? 'fa-IR' : 'en')}
+    </button>
+  </details>;
+}

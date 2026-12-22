@@ -688,6 +688,38 @@ async function main() {
       }
     }
 
+    console.log('=== 7D. Mobile learning journey ===');
+    await cdp.evalExpr("document.querySelector('.campus-journey')?.click()");
+    const setupReady = await waitForSelector(cdp, '.trip-config');
+    assert('Home opens the learning journey on a narrow phone', setupReady);
+    if (setupReady) {
+      assert('Three goals fit without horizontal overflow', await cdp.evalExpr(
+        "document.querySelectorAll('.trip-goals button').length === 3 && document.documentElement.scrollWidth <= innerWidth + 1"
+      ));
+      await cdp.evalExpr("document.querySelector('.trip-config .trip-primary').click()");
+      await waitForSelector(cdp, '.trip-gold');
+      await cdp.evalExpr("document.querySelector('.trip-gold').click()");
+      await waitForSelector(cdp, '.trip-example');
+      await cdp.evalExpr("document.querySelector('.trip-session .trip-primary').click()");
+      for (const value of ['۶', '۸']) {
+        await waitForSelector(cdp, '.trip-answer input:not([readonly])');
+        await cdp.evalExpr(`(() => {
+          const field = document.querySelector('.trip-answer input');
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '${value}');
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`);
+        await waitForSelector(cdp, '.trip-primary:enabled');
+        await cdp.evalExpr("document.querySelector('.trip-primary').click()");
+        assert('Persian input accepted for the concrete exercise ' + value, await waitForSelector(cdp, '.trip-feedback.correct'));
+        await cdp.evalExpr("document.querySelector('.trip-feedback .trip-primary').click()");
+      }
+      await waitForSelector(cdp, '.trip-score');
+      await cdp.send('Page.reload');
+      const resumed = await waitForSelector(cdp, '.trip-node.done');
+      assert('Reload restores earned progress and unlocks the lever mission', resumed &&
+        await cdp.evalExpr("document.querySelector('.trip-node.current')?.textContent.includes('اهرم')"));
+    }
+
     console.log('=== 8. Runtime Console & Uncaught Exception Summary ===');
     assert(`Zero uncaught runtime exceptions (count=${runtimeExceptions.length})`, runtimeExceptions.length === 0, runtimeExceptions.join(' | '));
     assert(`Zero browser console errors (count=${consoleErrors.length})`, consoleErrors.length === 0, consoleErrors.join(' | '));

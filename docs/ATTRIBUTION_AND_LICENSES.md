@@ -14,6 +14,8 @@ All runtime and build dependencies are declared in `package.json`:
 
 | Package / Component | Purpose | License | Upstream / Copyright |
 |---|---|---|---|
+| **[Sprigo](https://github.com/ozerozdas/sprigo/tree/234e988)** | Adaptations of the path connector, local calendar and FSRS scheduling from `src/screens/Learn.tsx`, `src/progress.ts` and `src/srs.ts` in the learning journey | [MIT](licenses/Sprigo-MIT.txt) | Copyright (c) 2026 Mehmet Özer Özdaş |
+| **ts-fsrs** | Spaced repetition for journey questions | [MIT](licenses/ts-fsrs-MIT.txt) | Copyright (c) 2026 Open Spaced Repetition |
 | **React & React DOM** (`react`, `react-dom`) | UI component runtime | MIT | Meta Platforms, Inc. |
 | **TypeScript** (`typescript`) | Static type system | Apache-2.0 | Microsoft Corporation |
 | **Vite** (`vite`, `@vitejs/plugin-react`) | Build tool & dev server | MIT | Evan You & Vite Contributors |
