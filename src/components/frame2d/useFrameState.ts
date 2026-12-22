@@ -15,12 +15,12 @@ import { BASE_SVG_H, BASE_SVG_W, computeFitCamera } from './canvas/geometry';
 import { cloneModel } from './model/model';
 import type { FrameReference } from './results/comparison';
 
-export function useFrameState(langMode: LangMode) {
+export function useFrameState(langMode: LangMode, initialModel: FrameModel = FRAME_2D_PRESETS[0]) {
   const uiLang = langMode === 'en' ? ('en' as const) : ('fa' as const);
 
-  const [presetId, setPresetId] = useState<string>(FRAME_2D_PRESETS[0].id);
+  const [presetId, setPresetId] = useState<string>(initialModel.id);
   const [historyState, setHistoryState] = useState<FrameHistory>(() => ({
-    items: [cloneModel(FRAME_2D_PRESETS[0])],
+    items: [cloneModel(initialModel)],
     idx: 0,
   }));
   const [showGeneratorModal, setShowGeneratorModal] = useState<boolean>(false);
@@ -29,7 +29,7 @@ export function useFrameState(langMode: LangMode) {
   const [savedDraft, setSavedDraft] = useState<{ model: FrameModel; presetId: string; savedAt: number } | null>(
     () => loadFrame2DDraft()
   );
-  const baseline = useRef(FRAME_2D_PRESETS[0]);
+  const baseline = useRef(initialModel);
   const [reference, setReference] = useState<FrameReference | null>(null);
   const historyRef = useRef(historyState);
   const storeHistory = (next: typeof historyState) => {
@@ -52,7 +52,7 @@ export function useFrameState(langMode: LangMode) {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
   };
 
-  const [camera, setCamera] = useState<CameraState>(() => computeFitCamera(FRAME_2D_PRESETS[0].nodes));
+  const [camera, setCamera] = useState<CameraState>(() => computeFitCamera(initialModel.nodes));
   const [snapStep, setSnapStep] = useState<number>(0.5);
   const [activeDiagram, setActiveDiagram] = useState<DiagramOverlay>('none');
   const [showLoads, setShowLoads] = useState<boolean>(true);

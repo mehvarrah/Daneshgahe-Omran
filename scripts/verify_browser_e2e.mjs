@@ -653,6 +653,41 @@ async function main() {
       }
     }
 
+    console.log('=== 7C. Mobile engineering experiments ===');
+    await cdp.send('Page.navigate', { url: BASE_URL });
+    await waitForSelector(cdp, '#start-here .campus-start-heading button');
+    await cdp.evalExpr(`document.querySelector('#start-here .campus-start-heading button')?.click()`);
+    const loaded = await waitForSelector(cdp, '#live-observatory .bench-diagram');
+    assert('Home loads the interactive frame on demand', loaded);
+    if (loaded) {
+      const fits = await cdp.evalExpr(`(() => {
+        const tabs = document.querySelector('.bench-tabs');
+        return tabs.children.length === 6 && tabs.scrollWidth <= tabs.clientWidth + 1 &&
+          [...tabs.children].every(b => b.clientHeight >= 44 && b.scrollWidth <= b.clientWidth + 1);
+      })()`);
+      assert('All six experiments fit at 320px with touch targets', fits);
+      await cdp.evalExpr(`document.querySelector('.bench-focus').click()`);
+      const focused = await waitForSelector(cdp, '.bench-dialog[open] [data-experiment=soil]');
+      assert('Focused mobile bench opens above site navigation', focused);
+      if (focused) {
+        await cdp.evalExpr(`document.querySelector('[data-experiment=soil]').click()`);
+        await waitForSelector(cdp, '.bench-visual[data-model=soil]');
+        await cdp.evalExpr(`document.querySelector('.bench-compare').click()`);
+        await waitForSelector(cdp, '.bench-reference');
+        await cdp.evalExpr(`(() => {
+          const field = document.getElementById('bench-value-0');
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '۴');
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`);
+        const changed = await waitForText(cdp, '112.38', 3000);
+        const delta = await cdp.evalExpr(`document.querySelector('.bench-delta')?.textContent`);
+        assert('Persian input updates effective stress and the pinned difference', changed && delta?.includes('+15.62'), delta);
+        await cdp.evalExpr(`document.querySelector('.bench-focus').click()`);
+        const kept = await waitForSelector(cdp, '#live-observatory > .bench .bench-reference');
+        assert('Leaving fullscreen keeps the soil comparison', kept);
+      }
+    }
+
     console.log('=== 8. Runtime Console & Uncaught Exception Summary ===');
     assert(`Zero uncaught runtime exceptions (count=${runtimeExceptions.length})`, runtimeExceptions.length === 0, runtimeExceptions.join(' | '));
     assert(`Zero browser console errors (count=${consoleErrors.length})`, consoleErrors.length === 0, consoleErrors.join(' | '));

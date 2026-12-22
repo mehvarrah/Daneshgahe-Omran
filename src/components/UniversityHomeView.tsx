@@ -16,7 +16,7 @@ import {
   Sigma,
   TableProperties,
 } from 'lucide-react';
-import type { LangMode } from '../contracts/app';
+import type { LiveObservatoryProps } from './home/LiveEngineeringObservatory';
 import { pickLangText } from '../platform/bilingual';
 import { prefersReducedMotion } from '../platform/motion_preferences';
 import { TrussPreview } from './home/TrussPreview';
@@ -28,7 +28,6 @@ import {
   handleIosCardPointerMove,
 } from './FacultyEmblem';
 import type { FacultyId } from '../data/university_faculties';
-import type { CalculatorId } from '../contracts/calculator_modes';
 import {
   HOME_CALCULATORS_COUNT,
   HOME_FAC12_ACTIVE_VIRTUAL_LABS_COUNT,
@@ -42,10 +41,6 @@ import {
 import { START_HERE_EXPERIENCES, type StartHereTarget } from '../data/home_start_here';
 import type { AnimationSceneId } from './StructuralAnimationStudio';
 import type { AssignmentTab } from './NativeAssignmentsView';
-import type { SpecialStructuresModeId } from '../lib/civil_calculators/special_structures_calculator';
-import type { SeismicModeId } from '../lib/chopra/seismic_calculator';
-import type { WaterEnvModeId } from '../lib/fluids/water_env_calculator';
-
 import studioStructuralLabImg from '../assets/images/studio_structural_lab_1796553684402.webp';
 import studioBridgeViaductImg from '../assets/images/studio_bridge_viaduct_1796553684719.webp';
 import { getImageDeliveryAttrs } from '../platform/image_asset_policy';
@@ -78,26 +73,16 @@ export interface HomeChapterSummary {
   total: number;
 }
 
-interface UniversityHomeViewProps {
-  langMode: LangMode;
+interface UniversityHomeViewProps extends LiveObservatoryProps {
   theme?: 'light' | 'dark';
   heroAnimPhase?: number;
   chapters: HomeChapterSummary[];
   totalModulesCount: number;
-  onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
   onPrefetchFaculty?: (facId: string) => void;
   onOpenCivilIntro: () => void;
   onOpenIntro: () => void;
   onOpenChaptersOverview: () => void;
   onOpenChapter: (chId: string) => void;
-  onOpenCalculators: (
-    calcId?: CalculatorId,
-    opts?: {
-      seismicMode?: SeismicModeId;
-      waterMode?: WaterEnvModeId;
-      specialMode?: SpecialStructuresModeId;
-    }
-  ) => void;
   onOpenAnimations: (sceneId?: AnimationSceneId) => void;
   onOpenAppendices: () => void;
   onOpenAssignments: (tab?: AssignmentTab) => void;
@@ -286,7 +271,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   // Reserve the bench's stacked mobile layout so jumping to the directory stays stable as it loads.
   const observatoryPlaceholder = (
     <section id="live-observatory" aria-busy="true"
-      className="scroll-mt-20 rounded-[28px] lg-card p-5 sm:p-6 lg:p-7 min-h-[830px] max-[380px]:min-h-[860px] min-[440px]:min-h-[760px] lg:min-h-[438px] flex flex-col gap-4">
+      className="scroll-mt-[70px] rounded-[28px] lg-card p-5 sm:p-6 lg:p-7 min-h-[730px] sm:min-h-[875px] lg:min-h-[610px] xl:min-h-[670px] flex flex-col gap-4">
       <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
         <Compass className="w-3.5 h-3.5 shrink-0" />
         <span>{text('میز شبیه‌سازی زنده دانشگاه', 'Live Interactive Engineering Bench')}</span>

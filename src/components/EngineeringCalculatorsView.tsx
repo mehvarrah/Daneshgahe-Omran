@@ -173,6 +173,7 @@ NumberField.displayName = 'NumberField';
 interface EngineeringCalculatorsViewProps {
   langMode: LangMode;
   initialCalcId?: CalculatorId;
+  initialBenchSeed?: import('../lib/engineering_bench').BenchSeed;
   initialStaticsMode?: StaticsModeId;
   initialStructuralMode?: StructuralLabModeId;
   initialGeotechMode?: GeotechModeId;
@@ -189,6 +190,7 @@ interface EngineeringCalculatorsViewProps {
 export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProps> = memo(({
   langMode,
   initialCalcId = 'axial_stress',
+  initialBenchSeed,
   initialStaticsMode,
   initialStructuralMode,
   initialGeotechMode,
@@ -247,7 +249,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     if (initialCalcId === 'special_structures_lab' && initialSpecialMode) {
       base.specialMode = initialSpecialMode;
     }
-    return base;
+    return { ...base, ...initialBenchSeed?.inputs };
   });
 
   const handleSelectCalc = useCallback((id: CalculatorId) => {
@@ -1116,7 +1118,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 </div>
               }
             >
-              <Frame2DAnalyzer langMode={langMode} />
+              <Frame2DAnalyzer langMode={langMode} initialModel={initialBenchSeed?.frame} />
             </Suspense>
           ) : activeId === 'chopra_dynamics' ? (
             <Suspense

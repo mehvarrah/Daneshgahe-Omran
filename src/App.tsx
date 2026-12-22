@@ -6,6 +6,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { AppendixTabId, FacultyAssetTarget } from './data/university_faculties';
+import type { BenchSeed, HomeCalculatorOptions } from './lib/engineering_bench';
 import type { FacultyLessonsMap } from './lib/faculty_lessons_loader';
 import type { AssignmentItem, Chapter, LangMode, Movie } from './contracts/app';
 import type {
@@ -222,6 +223,7 @@ function AppShell() {
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(
     () => initialRoute.selectedLessonId
   );
+  const [benchSeed, setBenchSeed] = useState<BenchSeed>();
   const [calcInitialId, setCalcInitialId] = useState<CalculatorId>(
     () => initialRoute.calcInitialId ?? 'axial_stress'
   );
@@ -463,6 +465,7 @@ function AppShell() {
       } else if (parsed.activeView === 'assignments') {
         setActiveAssignmentTab(parsed.activeAssignmentTab);
       } else if (parsed.activeView === 'calculators' && parsed.calcInitialId) {
+        setBenchSeed(undefined);
         setCalcInitialId(parsed.calcInitialId);
       }
 
@@ -762,8 +765,10 @@ function AppShell() {
       waterMode?: WaterEnvModeId,
       surveyingMode?: SurveyingModeId,
       constructionMode?: ConstructionModeId,
-      specialMode?: SpecialStructuresModeId
+      specialMode?: SpecialStructuresModeId,
+      seed?: BenchSeed
     ) => {
+      setBenchSeed(seed);
       if (calcId) setCalcInitialId(calcId);
       setStaticsInitialMode(staticsMode);
       setStructuralInitialMode(structuralMode);
@@ -786,17 +791,13 @@ function AppShell() {
   const openHomeCalculators = useCallback(
     (
       calcId?: CalculatorId,
-      opts?: {
-        seismicMode?: SeismicModeId;
-        waterMode?: WaterEnvModeId;
-        specialMode?: SpecialStructuresModeId;
-      }
-    ) =>
+      opts?: HomeCalculatorOptions
+    ) => {
       openCalculatorsTo(
         calcId,
         undefined,
         undefined,
-        undefined,
+        opts?.geotechMode,
         undefined,
         undefined,
         undefined,
@@ -804,8 +805,10 @@ function AppShell() {
         opts?.waterMode,
         undefined,
         undefined,
-        opts?.specialMode
-      ),
+        opts?.specialMode,
+        opts?.seed
+      );
+    },
     [openCalculatorsTo]
   );
 
@@ -1446,6 +1449,7 @@ function AppShell() {
                           key={`calc-${calcInitialId}-${staticsInitialMode || 'default'}-${structuralInitialMode || 'default'}-${geotechInitialMode || 'default'}-${highwayInitialMode || 'default'}-${concreteInitialMode || 'default'}-${steelInitialMode || 'default'}-${seismicInitialMode || 'default'}-${waterInitialMode || 'default'}-${surveyingInitialMode || 'default'}-${constructionInitialMode || 'default'}-${specialInitialMode || 'default'}`}
                           langMode={langMode}
                           initialCalcId={calcInitialId}
+                          initialBenchSeed={benchSeed}
                           initialStaticsMode={staticsInitialMode}
                           initialStructuralMode={structuralInitialMode}
                           initialGeotechMode={geotechInitialMode}

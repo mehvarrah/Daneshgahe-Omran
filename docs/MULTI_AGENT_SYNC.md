@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-22 — Lane B — Interactive engineering bench after fc63de8 (Codex)
+- Replaced the shared multiplier and illustrative motion with six two-input experiments. The two-bay frame uses the existing FEM solver and station results. Other experiments cover forced vibration, effective stress, Manning flow, moving bridge loads and the normal reliability margin.
+- The mobile bench supports fullscreen, input sweeps, local comparisons, Persian digit entry and contextual formulas. Five experiments open the corresponding calculator with the current model or equivalent inputs. Reliability opens lesson f12_h6. The frame initializes from the supplied model without writing over a saved draft on entry.
+- Passed lint, build and npm run check (549 unit, 15 backend, 841 SSR views), and 88 browser checks. Verified phone widths 320, 360 and 390, all six destinations, and opening Formula Explorer for effective stress above the fullscreen bench. Vite still warns about large faculty lesson chunks.
+
 ### 2026-12-21 — Lane B — Soil phase weights after 61de47a (Codex)
 - Added separate bilingual definitions, speech and force units for total sample, solids, pore water and pore air weights. Preserved wedge weight in slope analysis and mechanical work in compaction.
 - The GT-301 weight balance supports unit conversion, zero water weight for dry soil and inverse calculation. Checked all three symbols, list, dimensions, dry input and inverse calculation in mobile Chromium.

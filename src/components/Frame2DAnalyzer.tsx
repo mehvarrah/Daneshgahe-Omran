@@ -15,10 +15,11 @@ import { ModelPicker } from './frame2d/ModelPicker';
 interface Frame2DAnalyzerProps {
   langMode: LangMode;
   compact?: boolean;
+  initialModel?: import('../lib/structural/frame2d_engine').FrameModel;
 }
 
-export function Frame2DAnalyzer({ langMode, compact = false }: Frame2DAnalyzerProps) {
-  const workspace = useWorkspace(langMode);
+export function Frame2DAnalyzer({ langMode, compact = false, initialModel }: Frame2DAnalyzerProps) {
+  const workspace = useWorkspace(langMode, initialModel);
   useFrameEvents(workspace);
   const { workspaceRef, fa, page, switchPage, expanded, toggleFullscreen, narrow, savedDraft } = workspace;
   const panelOpen = page === 'edit' || page === 'results';

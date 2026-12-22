@@ -400,10 +400,12 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
   const buildContextInput = useCallback(
     (tex: string, hostEl: HTMLElement): FormulaContextInput => {
       const { pageTitle, surroundingText } = extractSurroundingContext(hostEl);
+      // A local experiment can represent a faculty even on the shared home page.
+      const faculty = hostEl.closest<HTMLElement>('[data-ifi-faculty]')?.dataset.ifiFaculty;
       return {
         fullTex: tex,
-        facultyId: activeFacultyId,
-        lessonId: activeLessonId,
+        facultyId: faculty ?? activeFacultyId,
+        lessonId: faculty ? undefined : activeLessonId,
         pageTitle,
         surroundingText,
         langMode,
