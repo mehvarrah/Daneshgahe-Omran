@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-22 — Lane B — Campus photography and course figures after 8765a38 (Codex)
+- Home and Civil Intro use inset glass frames, cool highlights and dark-mode exposure adjustments. Studio cards reserve space above the text for the subject. Original local assets and delivery priorities are unchanged.
+- Lessons, chapter guides, Mechanics Intro and Chopra share technical plate styling. Lesson and chapter preview controls sit below the image to leave legends visible. Diagrams retain their original colors.
+- Ran npm run check, production build and typecheck. Checked Persian home, Civil Intro and SA-410 in Chromium at mobile and desktop widths across the sample, plus English dark-mode zoom at 360px.
+
 ### 2026-12-22 — Lane B — Omran-C learning journey after b2a432a (Codex)
 - Phase 1 adds lazy `/journey` from Home and Resources. Learners can start from zero, place out of three foundation tasks or choose a chapter. The exam, civil engineering and graduate paths share skills. Graduate branches cover structures, geotechnics, water, transportation and construction management.
 - Phase 2 adds 151 distinct missions with two scored questions each. 138 draw on existing lesson banks and step-by-step examples. The rest are numerical drills or engineering English. Bridge panels, badges, daily goals and streaks reward progress. Completing a mission never marks a full university lesson complete.

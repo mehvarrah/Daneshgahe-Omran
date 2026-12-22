@@ -334,7 +334,7 @@ export const ChopraCh02MasteryStudio: React.FC<ChopraCh02MasteryStudioProps> = m
                     : 'Physical Idealization of a Swaying Building Frame into an Equivalent SDOF Mass–Spring–Damper System'}
                 </figcaption>
               </div>
-              <div className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-800 bg-[#FAF6EC]">
+              <div className="study-plate">
                 <img
                   src={CH02_CONCEPT_PLATE_URL}
                   alt={

@@ -188,7 +188,8 @@
 .day-team > p:first-of-type { font-weight: 650; color: var(--day-blue); }
 .day-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; margin-top: 28px; }
 .day-cards article { display: flex; flex-direction: column; padding: 0 21px 13px; border-radius: 23px; overflow: hidden; }
-.day-cards img { width: calc(100% + 42px); max-width: none; aspect-ratio: 2; object-fit: cover; margin: 0 -21px 18px; }
+.day-photo { position: relative; margin: 7px -14px 15px; overflow: hidden; border-radius: 17px; aspect-ratio: 2; }
+.day-photo img { width: 100%; height: 100%; object-fit: cover; }
 .day-cards h3 { font-weight: 800; font-size: 19px; }
 .day-cards button { width: fit-content; color: var(--day-blue); font-weight: 680; padding: 16px 0 8px; margin-top: auto; }
 .day-cards button:hover { text-decoration: underline; }
@@ -224,7 +225,7 @@
   .day-map-tag .lucide { width: 15px; height: 15px; }
   .day-cards { gap: 12px; }
   .day-cards article { padding-inline: 14px; }
-  .day-cards img { width: calc(100% + 28px); margin-inline: -14px; }
+  .day-photo { margin-inline: -7px; }
   .day-cards h3 { font-size: 17px; }
   .day-switch button { font-size: 14px; }
 }
@@ -276,4 +277,4 @@ html[data-reader-mode="true"] .day-hero > div { margin: 0; width: 100%; padding:
 html[data-reader-mode="true"] .day-hero h1 span { color: var(--day-blue); }
 html[data-reader-mode="true"] .day-hero p { text-shadow: none; }
 html[data-reader-mode="true"] .day-clock { background: #0c4069; }
-html[data-reader-mode="true"] .day-cards img { margin-inline: auto; }
+html[data-reader-mode="true"] .day-photo { margin-inline: 0; aspect-ratio: auto; }

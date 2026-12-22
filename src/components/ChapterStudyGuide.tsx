@@ -156,8 +156,8 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                   {/* Real Engineering Photo Card */}
-                  <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] overflow-hidden flex flex-col">
-                    <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+                  <figure className="lg:col-span-5 study-figure flex flex-col">
+                    <div className="study-plate study-preview">
                       {!failedImages[visualPack.photo.src] ? (
                         <button
  type="button"
@@ -167,7 +167,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
  ? `بزرگ‌نمایی: ${visualPack.photo.titleFa}`
  : `Inspect: ${visualPack.photo.titleEn}`
  }
- className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+ className="block w-full cursor-zoom-in"
  >
                           <img
                             src={visualPack.photo.src}
@@ -177,9 +177,9 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
                             onError={() =>
                               setFailedImages((prev) => ({ ...prev, [visualPack.photo.src]: true }))
                             }
-                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                            className="w-full aspect-[4/3] object-contain"
                           />
-                          <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                          <span className="plate-inspect">
                             <Maximize2 className="w-3 h-3" />
                             <span>{uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Inspect'}</span>
                           </span>

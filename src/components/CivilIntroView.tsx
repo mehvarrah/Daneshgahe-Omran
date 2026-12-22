@@ -106,7 +106,9 @@ export function CivilIntroView({ langMode, onBackHome, onOpenFaculty, onOpenMech
         <div className="day-cards">
           {team.map(member => (
             <article key={member.faculty} className="lg-card">
-              <img src={`/images/lessons/${member.image}.webp`} loading="lazy" decoding="async" alt=""/>
+              <div className="day-photo campus-photo">
+                <img src={`/images/lessons/${member.image}.webp`} loading="lazy" decoding="async" alt=""/>
+              </div>
               <h3>{t(member.fa, member.en)}</h3>
               <BilingualSubtitle langMode={langMode} fa={member.fa} en={member.en}/>
               <p>{t(member.storyFa, member.storyEn)}</p>

@@ -1207,14 +1207,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               const primaryFig = lesson.visualFigures[0];
               const isBroken = !!failedImages[primaryFig.src];
               return (
-                <figure className="lg:col-span-5 rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50 dark:bg-[#0B1722] overflow-hidden">
-                  <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#0B1722] overflow-hidden">
+                <figure className="lg:col-span-5 study-figure">
+                  <div className="study-plate study-preview">
                     {!isBroken ? (
                       <button
  type="button"
  onClick={() => setLightboxFigure(primaryFig)}
  aria-label={uiLang === 'fa' ? `بزرگ‌نمایی: ${primaryFig.titleFa}` : `Zoom: ${primaryFig.titleEn}`}
- className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+ className="block w-full cursor-zoom-in"
  >
                         <img
                           src={primaryFig.src}
@@ -1222,9 +1222,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                           {...getImageDeliveryAttrs('above_fold_figure', 'engineering_4_3')}
                           referrerPolicy="no-referrer"
                           onError={() => setFailedImages((p) => ({ ...p, [primaryFig.src]: true }))}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          className="w-full aspect-[4/3] object-contain"
                         />
-                        <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                        <span className="plate-inspect">
                           <Maximize2 className="w-3 h-3" />
                           <span>{uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Inspect'}</span>
                         </span>
@@ -1521,14 +1521,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 return (
                   <figure
                     key={fig.src}
-                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50 dark:bg-[#0B1722] overflow-hidden"
+                    className="study-figure"
                   >
-                    <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#0B1722] overflow-hidden">
+                    <div className="study-plate study-preview">
                       {!isBroken ? (
                         <button
  type="button"
  onClick={() => setLightboxFigure(fig)}
- className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+ className="block w-full cursor-zoom-in"
  >
                           <img
                             src={fig.src}
@@ -1536,8 +1536,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                             {...getImageDeliveryAttrs('below_fold_figure', 'engineering_4_3')}
                             referrerPolicy="no-referrer"
                             onError={() => setFailedImages((p) => ({ ...p, [fig.src]: true }))}
-                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                            className="w-full aspect-[4/3] object-contain"
                           />
+                          <span className="plate-inspect">
+                            <Maximize2 className="w-3 h-3" />
+                            <span>{uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Inspect'}</span>
+                          </span>
                         </button>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-400">

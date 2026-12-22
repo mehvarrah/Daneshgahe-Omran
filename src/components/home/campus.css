@@ -228,15 +228,21 @@
   position: relative;
   display: block;
   align-self: stretch;
-  margin: 0 -18px 8px;
+  margin: 7px -11px 6px;
+  border-radius: 17px;
   aspect-ratio: 1.88;
   overflow: hidden;
 }
 .campus-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 380ms ease; }
 .campus-cover span {
   position: absolute;
-  top: 13px;
-  inset-inline-start: 13px;
+  bottom: 9px;
+  inset-inline-start: 9px;
+  color: white;
+  background: rgb(6 34 64 / 78%);
+  border: 1px solid rgb(255 255 255 / 35%);
+  box-shadow: inset 0 1px 0 #ffffff26, 0 2px 6px #041e3626;
+  backdrop-filter: blur(12px);
   font-size: 12px;
   font-weight: 650;
   border-radius: 999px;
@@ -267,7 +273,7 @@
     mask-image: linear-gradient(black 80%,transparent);
     object-position: left 44%;
   }
-  .campus-question { bottom: 9%; font-size: 13px; min-height: 42px; gap: 7px; }
+  .campus-question { bottom: 1%; inset-inline: auto 3%; font-size: 13px; min-height: 42px; gap: 7px; }
   .campus-question span { width: 28px; height: 28px; }
   .campus-copy {
     width: 100%;
@@ -306,7 +312,7 @@
   .campus-symbol { width: 35px; border-radius: 12px; }
   .campus-symbol svg { width: 20px; }
   .campus-paths { grid-template-columns: minmax(0,1fr); }
-  .campus-cover { aspect-ratio: 2.3; }
+  .campus-cover { aspect-ratio: 2.1; }
 }
 @container campus (width < 340px) {
   #faculties-directory .campus-start-heading { flex-wrap: wrap; }

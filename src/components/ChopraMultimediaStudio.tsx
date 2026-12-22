@@ -874,7 +874,7 @@ const StudioPlateCard: React.FC<{
 
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden shadow-sm flex flex-col">
-      <div className="relative aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden group">
+      <div className="study-plate aspect-[16/9] group">
         {!imgErr ? (
           <img
             src={plate.src}
@@ -885,7 +885,7 @@ const StudioPlateCard: React.FC<{
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgErr(true)}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            className="w-full h-full object-contain"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center text-slate-500">
@@ -896,7 +896,7 @@ const StudioPlateCard: React.FC<{
         <button
  type="button"
  onClick={() => onZoom(plate)}
- className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/85 hover:bg-slate-900 text-white text-[11px] font-semibold transition-colors"
+ className="plate-inspect"
  >
           <ZoomIn className="w-3.5 h-3.5" />
           <span>{isPersian ? 'بزرگنمایی' : 'Inspect'}</span>
@@ -1241,7 +1241,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
  onClick={() => setLightboxPlate(config.primaryPlate)}
  className="w-full text-start rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden hover:border-blue-500 transition-colors group"
  >
-              <div className="relative aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="study-plate aspect-[16/9]">
                 <img
                   src={config.primaryPlate.src}
                   alt={isPersian ? config.primaryPlate.altFa : config.primaryPlate.altEn}
@@ -1250,9 +1250,9 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  className="w-full h-full object-contain"
                 />
-                <span className="absolute bottom-2 end-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900/85 text-white text-[10px] font-semibold">
+                <span className="plate-inspect">
                   <ZoomIn className="w-3 h-3" />
                   {isPersian ? 'تصویر مهندسی فصل' : 'Inspect Plate'}
                 </span>

@@ -387,9 +387,9 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 }
               }}
               onClick={() => handleOpenStartHere(item.target)}>
-              <span className="campus-cover">
+              <span className="campus-cover campus-photo">
                 <img src={item.image} width={600} height={448} alt="" loading="lazy" decoding="async" fetchPriority="low"/>
-                <span className="lg-mobile-dock">{text(item.audienceFa, item.audienceEn)}</span>
+                <span>{text(item.audienceFa, item.audienceEn)}</span>
               </span>
               <span className="campus-path-title">{text(item.titleFa, item.titleEn)}</span>
               <BilingualSubtitle as="span" langMode={langMode} fa={item.titleFa} en={item.titleEn} />
@@ -518,11 +518,11 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           {/* Marquee Photographic Studio Card 1: Structural & SI Computational Labs */}
           <article
             onPointerMove={handleIosCardPointerMove}
-            className="ios-entry-card relative lg:col-span-7 group rounded-[28px] border border-[#173B59]/16 dark:border-white/16 hover:border-[#007AFF]/80 bg-[#DCE8F4] dark:bg-[#0B1C2C] text-start min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-4 sm:p-5 shadow-sm"
+            className="ios-entry-card relative lg:col-span-7 group rounded-[28px] border border-[#173B59]/16 dark:border-white/16 hover:border-[#007AFF]/80 bg-[#DCE8F4] dark:bg-[#0B1C2C] text-start min-h-[280px] sm:min-h-[320px] flex flex-col justify-end px-3 pb-3 pt-32 sm:px-4 sm:pb-4 sm:pt-36 shadow-sm"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+              className="campus-photo pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
             >
               {!labImgFailed ? (
                 <img
@@ -535,7 +535,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   {...getImageDeliveryAttrs('card', 'panorama_16_9')}
                   referrerPolicy="no-referrer"
                   onError={() => setLabImgFailed(true)}
-                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo brightness-[1.12] dark:brightness-100"
+                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#2B5D87] via-[#173B59] to-[#0B1C2C]" />
@@ -584,11 +584,11 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           {/* Marquee Photographic Studio Card 2: 3D Animation, Fracture & Bridges Studio */}
           <article
             onPointerMove={handleIosCardPointerMove}
-            className="ios-entry-card relative lg:col-span-5 group rounded-[28px] border border-[#173B59]/16 dark:border-white/16 hover:border-[#007AFF]/80 bg-[#DCE8F4] dark:bg-[#0B1C2C] text-start min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-4 sm:p-5 shadow-sm"
+            className="ios-entry-card relative lg:col-span-5 group rounded-[28px] border border-[#173B59]/16 dark:border-white/16 hover:border-[#007AFF]/80 bg-[#DCE8F4] dark:bg-[#0B1C2C] text-start min-h-[280px] sm:min-h-[320px] flex flex-col justify-end px-3 pb-3 pt-32 sm:px-4 sm:pb-4 sm:pt-36 shadow-sm"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+              className="campus-photo pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
             >
               {!bridgeImgFailed ? (
                 <img
@@ -601,7 +601,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   {...getImageDeliveryAttrs('card', 'panorama_16_9')}
                   referrerPolicy="no-referrer"
                   onError={() => setBridgeImgFailed(true)}
-                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo brightness-[1.12] dark:brightness-100"
+                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#2B5D87] via-[#173B59] to-[#0B1C2C]" />

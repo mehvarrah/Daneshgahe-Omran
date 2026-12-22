@@ -217,8 +217,8 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             </p>
           </div>
 
-          <figure className="lg:col-span-5 uni-inset overflow-hidden">
-            <div className="aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+          <figure className="lg:col-span-5 study-figure">
+            <div className="study-plate aspect-[4/3]">
               {!heroImgFailed ? (
                 <img
                   src="/images/mechanics/mech_tensile_utm_specimen.webp"
@@ -234,7 +234,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                   decoding="async"
                   fetchPriority="high"
                   onError={() => setHeroImgFailed(true)}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center text-slate-500 dark:text-slate-400">

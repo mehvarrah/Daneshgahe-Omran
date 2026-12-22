@@ -2536,12 +2536,12 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
               key={plate.id}
               className="lg-card rounded-2xl overflow-hidden flex flex-col"
             >
-              <div className="relative aspect-[16/9] bg-slate-100 dark:bg-[#08101C] overflow-hidden">
+              <div className="study-plate aspect-[16/9]">
                 <img
                   src={plate.src}
                   alt={isFa ? plate.titleFa : plate.titleEn}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
                 <span
                   dir="ltr"
@@ -2553,7 +2553,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
                   type="button"
                   onClick={() => setZoomPlateId(plate.id)}
                   aria-label={isFa ? `بزرگ‌نمایی ${plate.titleFa}` : `Zoom ${plate.titleEn}`}
-                  className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-full border border-white/35 bg-[#0F273B]/85 hover:bg-[#007AFF] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors duration-150 cursor-pointer"
+                  className="plate-inspect"
                 >
                   <Expand className="w-3.5 h-3.5" />
                   <span>{isFa ? 'بزرگ‌نمایی' : 'Expand'}</span>

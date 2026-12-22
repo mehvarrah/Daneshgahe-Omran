@@ -2263,3 +2263,82 @@ html[data-reader-mode="true"][data-reader-theme="dark"] .ifi-surface {
     backdrop-filter: blur(6px) saturate(135%);
   }
 }
+
+/* A cool glass edge for campus photography. Keep technical plates color-accurate. */
+.campus-photo {
+  isolation: isolate;
+  background-color: #163853;
+}
+.campus-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(155deg, #d6f2ff24, transparent 38%, #00468a12 66%, #02234e50);
+  box-shadow: inset 0 0 0 1px #ffffff42, inset 0 1px 0 #ffffff66;
+}
+.campus-photo > img { filter: saturate(.92) contrast(1.05); }
+.dark .campus-photo > img { filter: brightness(.86) saturate(.94); }
+.campus-photo > span { z-index: 1; }
+
+.study-figure {
+  align-self: start;
+  border-radius: 22px;
+  background: var(--lg-surface-bg);
+  border: 1px solid var(--lg-surface-border);
+  box-shadow: inset 0 1px var(--lg-surface-specular), var(--lg-surface-shadow);
+}
+.study-figure figcaption,
+.study-figure figcaption :is(p, div) {
+  font-size: .875rem;
+  line-height: 1.8;
+  border: 0;
+}
+.study-plate {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  margin: 7px 7px 0;
+  background: linear-gradient(135deg, #eef7ff, #d9e8f4);
+  box-shadow: 0 0 0 1px var(--lg-surface-border);
+}
+.dark .study-plate { background: #102539; }
+.study-plate:focus-within { outline: 2px solid var(--campus-blue, #318fff); }
+.plate-inspect {
+  position: absolute;
+  bottom: 8px;
+  inset-inline-end: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #ffffff59;
+  border-radius: 999px;
+  background: rgb(6 34 64 / 80%);
+  color: #fff;
+  backdrop-filter: blur(10px);
+  font-size: .75rem;
+  font-weight: 600;
+  padding: 5px 11px;
+}
+button.plate-inspect { min-height: 40px; cursor: zoom-in; }
+.plate-inspect:hover, button:hover > .plate-inspect { background: #0058bc; }
+
+/* Keep legends and scales visible along the lower edge of lesson diagrams. */
+.study-preview .plate-inspect {
+  position: static;
+  display: flex;
+  justify-content: center;
+  border-radius: 0;
+  border: 0;
+  padding: 7px;
+  color: #0058bc;
+  background: #e4f1ff;
+  backdrop-filter: none;
+}
+.dark .study-preview .plate-inspect { color: #a6d5ff; background: #153658; }
+.study-preview button:is(:hover, :focus-visible) .plate-inspect {
+  color: white;
+  background: #0058bc;
+}
