@@ -59,6 +59,7 @@ import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
 import { getGeotech1405OptionDiagram } from './Geotech1405Diagrams';
+import { getMathSolids1405OptionDiagram } from './MathSolids1405Diagrams';
 
 type ExamCenterMode = 'bank' | 'timed';
 
@@ -909,7 +910,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                             <span>
                               <RichMathText text={options[idx]} disableInteractive />
                             </span>
-                            {getGeotech1405OptionDiagram(q.id, choiceNum)}
+                            {getGeotech1405OptionDiagram(q.id, choiceNum) ??
+                              getMathSolids1405OptionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );
@@ -1450,7 +1452,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                             <span>
                               <RichMathText text={options[idx]} disableInteractive />
                             </span>
-                            {getGeotech1405OptionDiagram(q.id, choiceNum)}
+                            {getGeotech1405OptionDiagram(q.id, choiceNum) ??
+                              getMathSolids1405OptionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );

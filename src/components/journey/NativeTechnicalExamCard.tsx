@@ -5,6 +5,8 @@ import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import { RichMathText } from '../TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { renderGeotech1405Diagram } from './Geotech1405Diagrams';
+import { renderMathSolids1405Diagram } from './MathSolids1405Diagrams';
+import { renderFluidsDesign1405Diagram } from './FluidsDesign1405Diagrams';
 
 interface NativeTechnicalExamCardProps {
   q: ArshadExtractedQuestion;
@@ -23,7 +25,10 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
   fa,
 }) => {
   const num = (val: number | string) => toLocaleDigits(val, fa);
-  const customDiagram = renderGeotech1405Diagram(q.nativeDiagramId, fa);
+  const customDiagram =
+    renderGeotech1405Diagram(q.nativeDiagramId, fa) ??
+    renderMathSolids1405Diagram(q.nativeDiagramId, fa) ??
+    renderFluidsDesign1405Diagram(q.nativeDiagramId, fa);
 
   return (
     <div className="mt-3.5 space-y-3" data-testid={`native-tech-card-${q.id}`}>
@@ -33,7 +38,7 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#173B59] dark:text-[#9ACFFF]">
               <Layers className="h-3.5 w-3.5 text-[#0066D6] dark:text-[#64B5FF]" />
-              <span>{q.techTopic ?? (fa ? 'مکانیک خاک و پی‌سازی' : 'Soil Mechanics & Foundation')}</span>
+              <span>{q.techTopic ?? (fa ? 'آزمون ارشد عمران ۱۴۰۵' : 'Civil Engineering 1405')}</span>
             </span>
             {customDiagram && (
               <span className="inline-flex items-center gap-1 rounded-md bg-[#E5F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#0066D6] dark:bg-[#1D4669] dark:text-[#9ACFFF]">
