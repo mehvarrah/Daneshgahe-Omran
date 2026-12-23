@@ -183,13 +183,14 @@ function Roadmap({ p, langMode, configure, start, move, examTab, setExamTab, sel
 
       {isExamGoal && (
         <section className="trip-panel trip-arshad-strip" aria-label={t('آزمون‌های رسمی کنکور ارشد عمران ۱۴۰۰ تا ۱۴۰۵', 'Official 1400-1405 Civil M.Sc. Exams')}>
-          <div className="trip-row">
+          <div className="trip-arshad-head">
             <div>
               <h2>{t('بانک کامل سؤالات تشریحی و شبیه‌ساز کنکور ارشد (۱۴۰۰ تا ۱۴۰۵)', 'Complete 750-Question Konkoor Bank & Timed Simulator (1400–1405)')}</h2>
               <small>{t('پوشش ۱۰۰٪ تمام ۷۵۰ سؤال ۶ دورهٔ رسمی سنجش با پاسخ تشریحی گام‌به‌گام، شکل‌ها و متون رسمی دفترچه، اتصال مستقیم به دروس دانشکده‌ها و آزمون زمان‌دار ۳:۱', '100% coverage of all 750 official Sanjesh questions across 6 years with step-by-step solutions, inline booklet figures/passages, university links, and 3:1 timed exam mode')}</small>
             </div>
-            <button type="button" className="trip-text" onClick={() => openArshadYear(1405)}>
-              {t('ورود به بانک سؤالات', 'Open Question Bank')}<Forward size={16}/>
+            <button type="button" className="trip-arshad-cta" onClick={() => openArshadYear(1405)}>
+              <span>{t('ورود به بانک سؤالات', 'Open Question Bank')}</span>
+              <Forward size={16}/>
             </button>
           </div>
           <div className="trip-arshad-grid">

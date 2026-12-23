@@ -138,7 +138,7 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
 
   if (failed) {
     return (
-      <div className="my-3 flex items-center justify-between gap-2 rounded-xl border border-[#dce7ed] bg-[#f8fbfc] px-3 py-2 text-xs font-semibold text-[#516b7e] dark:border-[#2a435a] dark:bg-[#132940] dark:text-[#afc7d7]">
+      <div className="my-3 flex items-center justify-between gap-2 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-2 text-xs font-semibold text-[#516B7E] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]">
         <span className="inline-flex items-center gap-1.5">
           <FileImage className="h-4 w-4" />
           {caption}
@@ -147,7 +147,7 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
           href={`${pdfUrl}#page=${pdfPage}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-bold text-[#00716d] underline dark:text-[#79ebcf]"
+          className="font-bold text-[#0066D6] underline dark:text-[#64B5FF]"
         >
           {fa ? 'باز کردن شکل در دفترچه' : 'Open figure in PDF'}
         </a>
@@ -156,16 +156,16 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
   }
 
   return (
-    <figure className="my-3 overflow-hidden rounded-2xl border border-[#dce7ed] bg-white dark:border-[#2a435a] dark:bg-[#0e1e30]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] bg-[#f3f8fa] px-3 py-1.5 text-[11px] font-bold text-[#516b7e] dark:border-[#1e3952] dark:bg-[#162f47] dark:text-[#afc7d7]">
+    <figure className="my-3 overflow-hidden rounded-2xl border border-[#D5E3EE] bg-white dark:border-[#244766] dark:bg-[#102B42]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EFF6] bg-[#F2F6FA] px-3 py-1.5 text-[11px] font-bold text-[#516B7E] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]">
         <span className="inline-flex items-center gap-1.5">
-          <FileImage className="h-3.5 w-3.5 text-[#00716d] dark:text-[#79ebcf]" />
+          <FileImage className="h-3.5 w-3.5 text-[#0066D6] dark:text-[#64B5FF]" />
           <span>{caption}</span>
         </span>
         <button
           type="button"
           onClick={() => setFullPage((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-lg border border-[#dce7ed] bg-white px-2 py-0.5 text-[11px] font-bold text-[#14324b] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#eaf5fc]"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#D5E3EE] bg-white px-2 py-0.5 text-[11px] font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
         >
           {fullPage ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
           <span>{fullPage ? (fa ? 'فقط شکل سؤال' : 'Crop to figure') : (fa ? 'نمایش کامل صفحه' : 'Full page')}</span>
@@ -173,8 +173,8 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
       </div>
       <div className="relative flex min-h-[96px] items-center justify-center bg-white p-2">
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-bold text-[#516b7e]">
-            <Loader2 className="me-1.5 h-4 w-4 animate-spin text-[#00716d]" />
+          <div className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-bold text-[#516B7E]">
+            <Loader2 className="me-1.5 h-4 w-4 animate-spin text-[#0066D6]" />
             <span>{fa ? 'در حال نمایش شکل رسمی دفترچه…' : 'Rendering official booklet diagram…'}</span>
           </div>
         )}

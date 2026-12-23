@@ -344,8 +344,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   const renderPassageAndFigure = (q: ArshadExtractedQuestion) => (
     <>
       {q.passageCrop && (
-        <details className="mt-3 rounded-2xl border border-[#dce7ed] bg-[#f8fbfc] p-3 dark:border-[#2a435a] dark:bg-[#132940]">
-          <summary className="flex cursor-pointer items-center gap-2 text-xs font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+        <details className="mt-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-3 dark:border-[#244766] dark:bg-[#13314B]">
+          <summary className="flex cursor-pointer items-center gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
             <BookOpen className="h-3.5 w-3.5 shrink-0" />
             <span>
               {fa
@@ -354,7 +354,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
             </span>
           </summary>
           {q.passageSummaryFa && (
-            <p className="mt-2 text-xs font-medium leading-6 text-[#516b7e] dark:text-[#afc7d7]">
+            <p className="mt-2 text-xs font-medium leading-6 text-[#516b7e] dark:text-[#9AC0DC]">
               {q.passageSummaryFa}
             </p>
           )}
@@ -403,10 +403,10 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
     const toItem = Math.min(pageStart + PAGE_SIZE, filteredQuestions.length);
     return (
       <div
-        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#dce7ed] bg-white px-3.5 py-2.5 text-xs font-bold dark:border-[#2a435a] dark:bg-[#102338]"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D5E3EE] bg-white px-3.5 py-2.5 text-xs font-bold dark:border-[#244766] dark:bg-[#102B42]"
         data-testid={`arshad-pagination-${position}`}
       >
-        <span className="text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+        <span className="text-[#516b7e] tabular-nums dark:text-[#9AC0DC]">
           {t(
             `نمایش سؤالات ${num(fromItem)} تا ${num(toItem)} از ${num(filteredQuestions.length)} (صفحه ${num(safePage)} از ${num(totalPages)})`,
             `Showing ${fromItem}–${toItem} of ${filteredQuestions.length} (Page ${safePage}/${totalPages})`
@@ -417,7 +417,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
             type="button"
             disabled={safePage <= 1}
             onClick={() => changePage(safePage - 1)}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-1.5 font-bold text-[#14324b] transition-colors hover:border-[#00716d] disabled:opacity-40 dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-1.5 font-bold text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
           >
             <PrevIcon className="h-3.5 w-3.5" />
             <span>{t('صفحه قبل', 'Prev')}</span>
@@ -426,7 +426,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => changePage(safePage + 1)}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-1.5 font-bold text-[#14324b] transition-colors hover:border-[#00716d] disabled:opacity-40 dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-1.5 font-bold text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
           >
             <span>{t('صفحه بعد', 'Next')}</span>
             <NextIcon className="h-3.5 w-3.5" />
@@ -438,11 +438,11 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
   const renderQuickJumpStrip = () => (
     <div
-      className="rounded-2xl border border-[#dce7ed] bg-white p-3.5 dark:border-[#2a435a] dark:bg-[#102338]"
+      className="rounded-2xl border border-[#D5E3EE] bg-white p-3.5 dark:border-[#244766] dark:bg-[#102B42]"
       data-testid="arshad-jump-strip"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-extrabold text-[#14324b] dark:text-white">
+        <span className="text-xs font-extrabold text-[#102B42] dark:text-white">
           {t(
             `ناوبری سریع شماره‌سؤال‌ها (${num(filteredQuestions.length)} سؤال کامل دفترچه)`,
             `Quick Question Jump (${filteredQuestions.length} booklet questions)`
@@ -451,7 +451,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
         <button
           type="button"
           onClick={() => setJumpOpen((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-lg border border-[#dce7ed] bg-[#f3f8fa] px-2.5 py-1 text-[11px] font-bold text-[#516b7e] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#afc7d7]"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#D5E3EE] bg-[#F2F6FA] px-2.5 py-1 text-[11px] font-bold text-[#516b7e] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]"
         >
           {jumpOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           <span>{jumpOpen ? t('بستن جدول شماره‌ها', 'Hide grid') : t('نمایش جدول شماره‌ها', 'Show grid')}</span>
@@ -462,7 +462,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
           {filteredQuestions.map((q, idx) => {
             const onCurrentPage = idx >= pageStart && idx < pageStart + PAGE_SIZE;
             let tone =
-              'border-[#dce7ed] bg-[#f8fbfc] text-[#516b7e] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#132940] dark:text-[#afc7d7]';
+              'border-[#D5E3EE] bg-[#F8FAFC] text-[#516b7e] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#9AC0DC]';
 
             if (mode === 'bank') {
               if (bankChecked[q.id]) {
@@ -472,7 +472,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     : 'border-rose-500 bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300';
               } else if (bankSelections[q.id]) {
                 tone =
-                  'border-[#00716d] bg-[#e5f8f2] text-[#00716d] dark:bg-[#0c403f] dark:text-[#79ebcf]';
+                  'border-[#0066D6] bg-[#E5F2FF] text-[#0066D6] dark:bg-[#173B59] dark:text-[#64B5FF]';
               }
             } else {
               const graded = timedResultById.get(q.id);
@@ -485,7 +485,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       : 'border-slate-400 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
               } else if (timedAnswers[q.id]) {
                 tone =
-                  'border-[#00716d] bg-[#0b3954] text-white dark:border-[#79ebcf] dark:bg-[#0e4d64]';
+                  'border-[#0066D6] bg-[#173B59] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75]';
               }
             }
 
@@ -496,7 +496,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 onClick={() => jumpToQuestion(idx, q.id)}
                 aria-label={t(`سؤال ${num(q.questionNumber)}`, `Question ${q.questionNumber}`)}
                 className={`h-7 min-w-[2.1rem] rounded-lg border px-1 text-[11px] font-extrabold tabular-nums transition-colors ${tone} ${
-                  onCurrentPage ? 'ring-1 ring-[#00716d]/50 dark:ring-[#79ebcf]/50' : ''
+                  onCurrentPage ? 'ring-1 ring-[#0066D6]/50 dark:ring-[#64B5FF]/50' : ''
                 }`}
               >
                 {num(q.questionNumber)}
@@ -510,15 +510,15 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
   return (
     <div
-      className="mx-auto w-full max-w-[1340px] space-y-5 text-[#14324b] dark:text-[#eaf5fc]"
+      className="mx-auto w-full max-w-[1340px] space-y-5 text-[#102B42] dark:text-[#E6EDF3]"
       dir={fa ? 'rtl' : 'ltr'}
       data-testid="arshad-1264-exam-center"
     >
       {/* Top Academic Control Header */}
-      <div className="rounded-[24px] border border-[#dce7ed] bg-white p-4 shadow-[0_7px_22px_rgba(20,50,75,0.04)] dark:border-[#2a435a] dark:bg-[#102338] sm:p-5">
+      <div className="rounded-[24px] border border-[#D5E3EE] bg-white p-4 shadow-[0_7px_22px_rgba(20,50,75,0.04)] dark:border-[#244766] dark:bg-[#102B42] sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="flex items-start gap-2 text-xs font-bold leading-5 text-[#00716d] dark:text-[#79ebcf]">
+            <div className="flex items-start gap-2 text-xs font-bold leading-5 text-[#0066D6] dark:text-[#64B5FF]">
               <GraduationCap className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 {t(
@@ -527,13 +527,13 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 )}
               </span>
             </div>
-            <h2 className="text-xl font-extrabold tracking-tight text-[#14324b] dark:text-white sm:text-2xl">
+            <h2 className="text-xl font-extrabold tracking-tight text-[#102B42] dark:text-white sm:text-2xl">
               {t(
                 `تمام ${num(yearQuestions.length)} سؤال کنکور ${num(exam.year)} با پاسخ تشریحی، شکل رسمی و پیوند به دروس دانشگاه`,
                 `All ${yearQuestions.length} Questions of ${exam.year} Konkoor · Step-by-Step Solutions & University Links`
               )}
             </h2>
-            <p className="text-xs font-medium text-[#516b7e] dark:text-[#afc7d7] sm:text-sm">
+            <p className="text-xs font-medium text-[#516b7e] dark:text-[#9AC0DC] sm:text-sm">
               {t(
                 `دفترچه رسمی ${exam.bookletCode} · ${exam.dateFa} · زمان رسمی ${num(exam.durationMinutes)} دقیقه · تطبیق ۱۰۰٪ با کلید سنجش`,
                 `Official Booklet ${exam.bookletCode} · ${exam.dateEn} · Official ${exam.durationMinutes} min · 100% Sanjesh Key Verified`
@@ -546,7 +546,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               <button
                 type="button"
                 onClick={onBackToRoadmap}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-2 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] hover:text-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc] dark:hover:border-[#79ebcf] dark:hover:text-[#79ebcf]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-2 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF] dark:hover:text-[#64B5FF]"
               >
                 <BackArrow className="h-3.5 w-3.5" />
                 <span>{t('بازگشت به نقشهٔ مسیر', 'Back to Roadmap')}</span>
@@ -556,7 +556,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               href={exam.bookletPdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-white px-3 py-2 text-xs font-bold text-[#516b7e] transition-colors hover:border-[#00716d] hover:text-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#afc7d7] dark:hover:border-[#79ebcf]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-white px-3 py-2 text-xs font-bold text-[#516b7e] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC] dark:hover:border-[#64B5FF]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{t('دفترچه PDF', 'Booklet PDF')}</span>
@@ -566,7 +566,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               href={exam.keyPdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-white px-3 py-2 text-xs font-bold text-[#516b7e] transition-colors hover:border-[#00716d] hover:text-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#afc7d7] dark:hover:border-[#79ebcf]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-white px-3 py-2 text-xs font-bold text-[#516b7e] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC] dark:hover:border-[#64B5FF]"
             >
               <FileCheck2 className="h-3.5 w-3.5" />
               <span>{t('کلید سنجش PDF', 'Sanjesh Key PDF')}</span>
@@ -595,8 +595,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 onClick={() => setSelectedYear(item.year)}
                 className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-colors ${
                   active
-                    ? 'border-[#00716d] bg-[#0b3954] text-white shadow-sm dark:border-[#79ebcf] dark:bg-[#0e4d64]'
-                    : 'border-[#dce7ed] bg-[#f3f8fa] text-[#14324b] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc] dark:hover:border-[#79ebcf]'
+                    ? 'border-[#0066D6] bg-[#173B59] text-white shadow-sm dark:border-[#64B5FF] dark:bg-[#1F4E75]'
+                    : 'border-[#D5E3EE] bg-[#F2F6FA] text-[#102B42] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]'
                 }`}
               >
                 <span className="text-base font-extrabold tabular-nums">
@@ -604,7 +604,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 </span>
                 <span
                   className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
-                    active ? 'text-[#a3f6e5]' : 'text-[#516b7e] dark:text-[#afc7d7]'
+                    active ? 'text-[#9AC0DC]' : 'text-[#516b7e] dark:text-[#9AC0DC]'
                   }`}
                 >
                   {best
@@ -617,10 +617,10 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
         </div>
 
         {/* Mode Switcher + Subject Filters */}
-        <div className="mt-4 flex flex-col gap-3 border-t border-[#dce7ed] pt-4 dark:border-[#2a435a]">
+        <div className="mt-4 flex flex-col gap-3 border-t border-[#D5E3EE] pt-4 dark:border-[#244766]">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div
-              className="inline-grid grid-cols-2 gap-1.5 rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-1 dark:border-[#2a435a] dark:bg-[#162f47]"
+              className="inline-grid grid-cols-2 gap-1.5 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-1 dark:border-[#244766] dark:bg-[#173B59]"
               role="tablist"
               aria-label={t('حالت تمرین کنکور', 'Exam practice mode')}
             >
@@ -632,8 +632,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 onClick={() => setMode('bank')}
                 className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
                   mode === 'bank'
-                    ? 'bg-white text-[#00716d] shadow-sm dark:bg-[#102338] dark:text-[#79ebcf]'
-                    : 'text-[#516b7e] hover:text-[#14324b] dark:text-[#afc7d7] dark:hover:text-white'
+                    ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#102B42] dark:text-[#64B5FF]'
+                    : 'text-[#516b7e] hover:text-[#102B42] dark:text-[#9AC0DC] dark:hover:text-white'
                 }`}
               >
                 <BookOpen className="h-4 w-4 shrink-0" />
@@ -647,8 +647,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 onClick={() => setMode('timed')}
                 className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
                   mode === 'timed'
-                    ? 'bg-white text-[#00716d] shadow-sm dark:bg-[#102338] dark:text-[#79ebcf]'
-                    : 'text-[#516b7e] hover:text-[#14324b] dark:text-[#afc7d7] dark:hover:text-white'
+                    ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#102B42] dark:text-[#64B5FF]'
+                    : 'text-[#516b7e] hover:text-[#102B42] dark:text-[#9AC0DC] dark:hover:text-white'
                 }`}
               >
                 <Clock className="h-4 w-4 shrink-0" />
@@ -656,7 +656,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               </button>
             </div>
 
-            <span className="text-xs font-semibold text-[#516b7e] dark:text-[#afc7d7]">
+            <span className="text-xs font-semibold text-[#516b7e] dark:text-[#9AC0DC]">
               {mode === 'bank'
                 ? t('حل تعاملی تک‌تک سؤالات با پاسخ تشریحی، شکل رسمی دفترچه و لینک درس دانشگاه', 'Interactive solve with full solutions, inline PDF figures & university links')
                 : t('شبیه‌سازی زمان واقعی سنجش با نمره منفی ۳:۱ و کارنامهٔ وزنی ۷ گرایش', 'Official Sanjesh timer with 3:1 negative marking & 7-track weighted report')}
@@ -671,8 +671,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               data-testid="arshad-scope-all"
               className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
                 subjectFilter === 'all'
-                  ? 'border-[#00716d] bg-[#e5f8f2] text-[#00716d] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#79ebcf]'
-                  : 'border-[#dce7ed] bg-white text-[#516b7e] hover:border-[#00716d] hover:text-[#14324b] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]'
+                  ? 'border-[#0066D6] bg-[#E5F2FF] text-[#0066D6] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#64B5FF]'
+                  : 'border-[#D5E3EE] bg-white text-[#516b7e] hover:border-[#0066D6] hover:text-[#102B42] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
               }`}
             >
               {t(`همه دروس (${num(yearQuestions.length)})`, `All Subjects (${yearQuestions.length})`)}
@@ -688,8 +688,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   data-testid={`arshad-scope-${subj.id}`}
                   className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors ${
                     active
-                      ? 'border-[#00716d] bg-[#e5f8f2] text-[#00716d] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#79ebcf]'
-                      : 'border-[#dce7ed] bg-white text-[#516b7e] hover:border-[#00716d] hover:text-[#14324b] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]'
+                      ? 'border-[#0066D6] bg-[#E5F2FF] text-[#0066D6] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#64B5FF]'
+                      : 'border-[#D5E3EE] bg-white text-[#516b7e] hover:border-[#0066D6] hover:text-[#102B42] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
                   }`}
                 >
                   {fa ? subj.shortFa : subj.shortEn}{' '}
@@ -706,10 +706,10 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
          ============================================================ */}
       {mode === 'bank' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] px-4 py-3 dark:border-[#2a435a] dark:bg-[#162f47]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] px-4 py-3 dark:border-[#244766] dark:bg-[#173B59]">
             <div className="flex flex-wrap items-center gap-4 text-xs font-bold sm:text-sm">
-              <span className="inline-flex items-center gap-1.5 text-[#14324b] dark:text-white">
-                <Target className="h-4 w-4 text-[#00716d] dark:text-[#79ebcf]" />
+              <span className="inline-flex items-center gap-1.5 text-[#102B42] dark:text-white">
+                <Target className="h-4 w-4 text-[#0066D6] dark:text-[#64B5FF]" />
                 {t(
                   `پاسخ‌داده‌شده: ${num(bankStats.checked)} از ${num(bankStats.total)}`,
                   `Checked: ${bankStats.checked} / ${bankStats.total}`
@@ -722,7 +722,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 </span>
               )}
               {bankStats.curriculumAddedCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-[#00716d] dark:text-[#79ebcf]">
+                <span className="inline-flex items-center gap-1.5 text-[#0066D6] dark:text-[#64B5FF]">
                   <Sparkles className="h-4 w-4" />
                   {t(
                     `${num(bankStats.curriculumAddedCount)} مبحث کنکوری تکمیل‌شده در دروس دانشگاه`,
@@ -743,7 +743,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   }
                   setOpenSolutions(next);
                 }}
-                className="rounded-xl border border-[#dce7ed] bg-white px-3 py-1.5 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#eaf5fc]"
+                className="rounded-xl border border-[#D5E3EE] bg-white px-3 py-1.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
               >
                 {visibleQuestions.every((q) => openSolutions[q.id])
                   ? t('بستن پاسخ‌های این صفحه', 'Collapse Page Solutions')
@@ -772,24 +772,24 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   key={q.id}
                   data-testid={`arshad-qcard-${q.id}`}
                   data-q-anchor={q.id}
-                  className="scroll-mt-20 rounded-[22px] border border-[#dce7ed] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#2a435a] dark:bg-[#102338] sm:p-5"
+                  className="scroll-mt-20 rounded-[22px] border border-[#D5E3EE] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42] sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] pb-3 dark:border-[#1e3952]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-[#0b3954] px-2.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-[#0e4d64]">
+                      <span className="rounded-lg bg-[#173B59] px-2.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-[#1F4E75]">
                         {t(
                           `کنکور ${num(q.year)} · سؤال ${num(q.questionNumber)}`,
                           `${q.year} · Q${q.questionNumber}`
                         )}
                       </span>
-                      <span className="rounded-lg border border-[#dce7ed] bg-[#f3f8fa] px-2.5 py-1 text-xs font-bold text-[#14324b] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]">
+                      <span className="rounded-lg border border-[#D5E3EE] bg-[#F2F6FA] px-2.5 py-1 text-xs font-bold text-[#102B42] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]">
                         {fa ? subjMeta.shortFa : subjMeta.shortEn}
                       </span>
-                      <span className="text-[11px] font-semibold text-[#516b7e] dark:text-[#afc7d7]">
+                      <span className="text-[11px] font-semibold text-[#516b7e] dark:text-[#9AC0DC]">
                         {t(`کد ${q.bookletCode} · ص ${num(q.pdfPage)}`, `${q.bookletCode} · p.${q.pdfPage}`)}
                       </span>
                       {q.curriculumAdded && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#e5f8f2] px-2.5 py-1 text-[11px] font-extrabold text-[#00716d] dark:bg-[#0c403f] dark:text-[#79ebcf]">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#E5F2FF] px-2.5 py-1 text-[11px] font-extrabold text-[#0066D6] dark:bg-[#173B59] dark:text-[#64B5FF]">
                           <Sparkles className="h-3 w-3" />
                           <span>{t('مبحث تکمیل‌شده در دروس دانشگاه', 'Added to Curriculum')}</span>
                         </span>
@@ -826,7 +826,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
                   {/* Prompt + Inline Passage / Official Figure */}
                   <div
-                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#14324b] dark:text-white sm:text-base"
+                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
                     dir={q.english ? 'ltr' : undefined}
                   >
                     <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
@@ -844,7 +844,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       const isRightOption = choiceNum === q.correctChoice;
 
                       let tone =
-                        'border-[#dce7ed] bg-[#f8fbfc] text-[#14324b] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#132940] dark:text-[#eaf5fc] dark:hover:border-[#79ebcf]';
+                        'border-[#D5E3EE] bg-[#F8FAFC] text-[#102B42] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]';
 
                       if (isChecked) {
                         if (isRightOption) {
@@ -855,11 +855,11 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                             'border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-400 dark:bg-rose-950/40 dark:text-rose-100';
                         } else {
                           tone =
-                            'border-[#dce7ed] bg-white/60 text-[#516b7e] opacity-75 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]';
+                            'border-[#D5E3EE] bg-white/60 text-[#516b7e] opacity-75 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]';
                         }
                       } else if (isSelected) {
                         tone =
-                          'border-[#00716d] bg-[#e5f8f2] text-[#004f4c] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#d5fff4]';
+                          'border-[#0066D6] bg-[#E5F2FF] text-[#02458F] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#E5F2FF]';
                       }
 
                       return (
@@ -878,8 +878,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                                 : isChecked && isSelected && !isRightOption
                                   ? 'border-rose-600 bg-rose-600 text-white'
                                   : isSelected
-                                    ? 'border-[#00716d] bg-[#00716d] text-white dark:border-[#79ebcf] dark:bg-[#79ebcf] dark:text-[#0b2738]'
-                                    : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102338] dark:text-[#afc7d7]'
+                                    ? 'border-[#0066D6] bg-[#0066D6] text-white dark:border-[#64B5FF] dark:bg-[#64B5FF] dark:text-[#0C2133]'
+                                    : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102B42] dark:text-[#9AC0DC]'
                             }`}
                           >
                             {isChecked && isRightOption ? <Check className="h-3.5 w-3.5" /> : num(choiceNum)}
@@ -900,7 +900,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                           type="button"
                           disabled={!selected}
                           onClick={() => handleBankCheck(q)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#007770] px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#00615b] disabled:opacity-45"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#02458F] disabled:opacity-45"
                         >
                           <Check className="h-3.5 w-3.5" />
                           <span>{t('بررسی پاسخ', 'Check Answer')}</span>
@@ -909,7 +909,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         <button
                           type="button"
                           onClick={() => handleBankResetQuestion(q.id)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-2 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-2 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           <span>{t('تلاش مجدد', 'Try Again')}</span>
@@ -920,7 +920,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         type="button"
                         aria-expanded={solutionOpen}
                         onClick={() => handleToggleSolution(q.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-white px-3 py-2 text-xs font-bold text-[#155caf] transition-colors hover:border-[#155caf] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#9acaff]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-white px-3 py-2 text-xs font-bold text-[#155caf] transition-colors hover:border-[#155caf] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9acaff]"
                       >
                         {solutionOpen ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -949,7 +949,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
                       <a
                         href={lessonUrl}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#00716d]/35 bg-[#e5f8f2] px-3 py-2 text-xs font-extrabold text-[#00716d] transition-colors hover:bg-[#d1f3e9] dark:border-[#79ebcf]/35 dark:bg-[#0c403f] dark:text-[#79ebcf]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#0066D6]/35 bg-[#E5F2FF] px-3 py-2 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:border-[#64B5FF]/35 dark:bg-[#173B59] dark:text-[#64B5FF]"
                       >
                         <BookOpen className="h-3.5 w-3.5" />
                         <span>
@@ -964,8 +964,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
                   {/* Expandable Descriptive Solution & Exam Tip */}
                   {solutionOpen && (
-                    <div className="mt-4 space-y-3 rounded-2xl border border-[#dce7ed] bg-[#f8fbfc] p-4 dark:border-[#2a435a] dark:bg-[#132940]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+                    <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
                         <span>
                           {t(
                             `پاسخ تشریحی کامل (کلید رسمی سنجش: گزینه ${num(q.correctChoice)})`,
@@ -974,7 +974,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         </span>
                       </div>
 
-                      <div className="whitespace-pre-line text-sm leading-8 text-[#14324b] dark:text-[#eaf5fc]">
+                      <div className="whitespace-pre-line text-sm leading-8 text-[#102B42] dark:text-[#E6EDF3]">
                         <RichMathText text={fa ? q.solutionFa : q.solutionEn} disableInteractive />
                       </div>
 
@@ -1002,28 +1002,28 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
       {mode === 'timed' && (
         <div className="space-y-5">
           {/* Sticky Exam Control Bar */}
-          <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#dce7ed] bg-white/95 px-4 py-3 shadow-md backdrop-blur dark:border-[#2a435a] dark:bg-[#102338]/95">
+          <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#D5E3EE] bg-white/95 px-4 py-3 shadow-md backdrop-blur dark:border-[#244766] dark:bg-[#102B42]/95">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
                 <Clock
                   className={`h-5 w-5 ${
                     isLowTime
                       ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-[#00716d] dark:text-[#79ebcf]'
+                      : 'text-[#0066D6] dark:text-[#64B5FF]'
                   }`}
                 />
                 <span
                   dir="ltr"
                   data-testid="arshad-timer-display"
                   className={`text-xl font-black tabular-nums ${
-                    isLowTime ? 'text-rose-600 dark:text-rose-400' : 'text-[#14324b] dark:text-white'
+                    isLowTime ? 'text-rose-600 dark:text-rose-400' : 'text-[#102B42] dark:text-white'
                   }`}
                 >
                   {formatCountdown(remainingSeconds, fa)}
                 </span>
               </div>
 
-              <span className="text-xs font-bold text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+              <span className="text-xs font-bold text-[#516b7e] tabular-nums dark:text-[#9AC0DC]">
                 {t(
                   `پاسخ داده‌شده: ${num(timedAnsweredCount)} از ${num(filteredQuestions.length)} · نمره منفی ۳:۱`,
                   `Answered: ${timedAnsweredCount}/${filteredQuestions.length} · 3:1 Negative Marking`
@@ -1037,7 +1037,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   <button
                     type="button"
                     onClick={() => setTimerRunning((r) => !r)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-2 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-2 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
                   >
                     {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                     <span>{timerRunning ? t('توقف زمان', 'Pause') : t('شروع زمان‌سنج', 'Start Timer')}</span>
@@ -1047,7 +1047,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     type="button"
                     data-testid="arshad-grade-submit"
                     onClick={handleGradeTimedExam}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#007770] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#00615b]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#02458F]"
                   >
                     <Award className="h-4 w-4" />
                     <span>{t('ثبت و تصحیح آزمون', 'Submit & Grade (3:1)')}</span>
@@ -1059,7 +1059,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 <button
                   type="button"
                   onClick={() => resetTimedSession(exam, subjectFilter)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#007770] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#00615b]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#02458F]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>{t('آزمون مجدد', 'Retake Timed Exam')}</span>
@@ -1074,11 +1074,11 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               ref={reportRef}
               data-testid="arshad-grade-report"
               aria-label={t('کارنامه تحلیلی آزمون', 'Analytical Exam Score Report')}
-              className="scroll-mt-24 rounded-[24px] border-2 border-[#00716d]/40 bg-white p-5 shadow-[0_10px_28px_rgba(0,113,109,0.08)] dark:border-[#79ebcf]/40 dark:bg-[#102338]"
+              className="scroll-mt-24 rounded-[24px] border-2 border-[#0066D6]/40 bg-white p-5 shadow-[0_10px_28px_rgba(0,102,214,0.10)] dark:border-[#64B5FF]/40 dark:bg-[#102B42]"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce7ed] pb-4 dark:border-[#2a435a]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5E3EE] pb-4 dark:border-[#244766]">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#00716d] dark:text-[#79ebcf]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#0066D6] dark:text-[#64B5FF]">
                     <Award className="h-4 w-4" />
                     <span>
                       {t(
@@ -1096,30 +1096,30 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         )}
                   </h3>
                   {accountSyncNote && (
-                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#00716d] dark:text-[#79ebcf]">
+                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>{accountSyncNote}</span>
                     </p>
                   )}
                 </div>
 
-                <div className="text-xs font-semibold text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+                <div className="text-xs font-semibold text-[#516b7e] tabular-nums dark:text-[#9AC0DC]">
                   {t('زمان صرف‌شده:', 'Elapsed:')}{' '}
-                  <span dir="ltr" className="font-extrabold text-[#14324b] dark:text-white">
+                  <span dir="ltr" className="font-extrabold text-[#102B42] dark:text-white">
                     {formatCountdown(elapsedSeconds, fa)} / {formatCountdown(totalBudgetSeconds, fa)}
                   </span>
                 </div>
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-4 dark:border-[#2a435a] dark:bg-[#162f47]">
-                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#afc7d7]">
+                <div className="rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-4 dark:border-[#244766] dark:bg-[#173B59]">
+                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#9AC0DC]">
                     {t('درصد کل (با نمره منفی ۳:۱)', 'Overall Score (3:1 Negative Marking)')}
                   </span>
                   <div
                     className={`mt-1 text-3xl font-black tabular-nums ${
                       timedReport.overallPercent >= 40
-                        ? 'text-[#00716d] dark:text-[#79ebcf]'
+                        ? 'text-[#0066D6] dark:text-[#64B5FF]'
                         : timedReport.overallPercent >= 0
                           ? 'text-[#155caf] dark:text-[#9acaff]'
                           : 'text-rose-600 dark:text-rose-400'
@@ -1129,13 +1129,13 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   >
                     {num(timedReport.overallPercent.toFixed(2))}%
                   </div>
-                  <span className="mt-1 block text-[11px] text-[#516b7e] dark:text-[#afc7d7]">
+                  <span className="mt-1 block text-[11px] text-[#516b7e] dark:text-[#9AC0DC]">
                     {t('فرمول رسمی سنجش: (۳×درست − غلط) ÷ (۳×کل)', 'Formula: (3×Correct − Wrong) ÷ (3×Total)')}
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-4 dark:border-[#2a435a] dark:bg-[#162f47]">
-                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#afc7d7]">
+                <div className="rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-4 dark:border-[#244766] dark:bg-[#173B59]">
+                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#9AC0DC]">
                     {t('تفکیک پاسخ‌ها', 'Answer Breakdown')}
                   </span>
                   <div className="mt-2 grid grid-cols-3 gap-2 text-center">
@@ -1166,15 +1166,15 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-4 dark:border-[#2a435a] dark:bg-[#162f47]">
-                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#afc7d7]">
+                <div className="rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-4 dark:border-[#244766] dark:bg-[#173B59]">
+                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#9AC0DC]">
                     {t('سوابق همین سال', 'Recent Attempts (This Year)')}
                   </span>
                   {yearHistory.length > 0 ? (
                     <ul className="mt-2 space-y-1 text-xs font-semibold tabular-nums">
                       {yearHistory.map((item) => (
                         <li key={item.id} className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1 text-[#516b7e] dark:text-[#afc7d7]">
+                          <span className="flex items-center gap-1 text-[#516b7e] dark:text-[#9AC0DC]">
                             <History className="h-3 w-3" />
                             {item.scopeSubjectId === 'all'
                               ? t('کل آزمون', 'Full')
@@ -1182,14 +1182,14 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                                 ? ARSHAD_1264_SUBJECT_MAP[item.scopeSubjectId].shortFa
                                 : ARSHAD_1264_SUBJECT_MAP[item.scopeSubjectId].shortEn}
                           </span>
-                          <span dir="ltr" className="font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+                          <span dir="ltr" className="font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
                             {num(item.overallPercent.toFixed(1))}%
                           </span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-xs text-[#516b7e] dark:text-[#afc7d7]">
+                    <p className="mt-2 text-xs text-[#516b7e] dark:text-[#9AC0DC]">
                       {t('اولین ثبت کارنامه در این سال.', 'First recorded attempt for this year.')}
                     </p>
                   )}
@@ -1198,15 +1198,15 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
               <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
                 <div className="space-y-2.5 lg:col-span-7">
-                  <h4 className="text-sm font-extrabold text-[#14324b] dark:text-white">
+                  <h4 className="text-sm font-extrabold text-[#102B42] dark:text-white">
                     {t('درصد تفکیکی دروس امتحانی', 'Subject-by-Subject Scores')}
                   </h4>
-                  <div className="divide-y divide-[#dce7ed] overflow-hidden rounded-2xl border border-[#dce7ed] dark:divide-[#2a435a] dark:border-[#2a435a]">
+                  <div className="divide-y divide-[#D5E3EE] overflow-hidden rounded-2xl border border-[#D5E3EE] dark:divide-[#244766] dark:border-[#244766]">
                     {timedReport.subjects.map((sub) => {
                       const meta = ARSHAD_1264_SUBJECT_MAP[sub.subjectId];
                       const barWidth = Math.max(0, Math.min(100, sub.percent));
                       return (
-                        <div key={sub.subjectId} className="bg-white p-3.5 dark:bg-[#102338]">
+                        <div key={sub.subjectId} className="bg-white p-3.5 dark:bg-[#102B42]">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-bold">
                               {fa ? meta.shortFa : meta.shortEn}
@@ -1215,9 +1215,9 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                               dir="ltr"
                               className={`text-sm font-extrabold tabular-nums ${
                                 sub.percent >= 40
-                                  ? 'text-[#00716d] dark:text-[#79ebcf]'
+                                  ? 'text-[#0066D6] dark:text-[#64B5FF]'
                                   : sub.percent >= 0
-                                    ? 'text-[#14324b] dark:text-[#eaf5fc]'
+                                    ? 'text-[#102B42] dark:text-[#E6EDF3]'
                                     : 'text-rose-600 dark:text-rose-400'
                               }`}
                             >
@@ -1228,7 +1228,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                             <div
                               className={`h-full rounded-full ${
                                 sub.percent >= 40
-                                  ? 'bg-[#008f82]'
+                                  ? 'bg-[#007AFF]'
                                   : sub.percent >= 0
                                     ? 'bg-[#155caf]'
                                     : 'bg-rose-500'
@@ -1236,7 +1236,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                               style={{ width: `${barWidth}%` }}
                             />
                           </div>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#516b7e] tabular-nums dark:text-[#9AC0DC]">
                             <span className="text-emerald-700 dark:text-emerald-300">
                               {t(`درست: ${num(sub.correct)}`, `Right: ${sub.correct}`)}
                             </span>
@@ -1252,10 +1252,10 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 </div>
 
                 <div className="space-y-2.5 lg:col-span-5">
-                  <h4 className="text-sm font-extrabold text-[#14324b] dark:text-white">
+                  <h4 className="text-sm font-extrabold text-[#102B42] dark:text-white">
                     {t('میانگین وزنی ۷ گرایش ارشد (کد ۱۲۶۴)', 'Weighted 7 M.Sc. Track Averages')}
                   </h4>
-                  <div className="divide-y divide-[#dce7ed] overflow-hidden rounded-2xl border border-[#dce7ed] dark:divide-[#2a435a] dark:border-[#2a435a]">
+                  <div className="divide-y divide-[#D5E3EE] overflow-hidden rounded-2xl border border-[#D5E3EE] dark:divide-[#244766] dark:border-[#244766]">
                     {[...timedReport.subdisciplines]
                       .sort((a, b) => b.weightedPercent - a.weightedPercent)
                       .map((track) => {
@@ -1268,13 +1268,13 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         return (
                           <div
                             key={track.id}
-                            className="flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 dark:bg-[#102338]"
+                            className="flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 dark:bg-[#102B42]"
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-extrabold sm:text-sm">
                                 {fa ? track.titleFa : track.titleEn}
                               </div>
-                              <div className="truncate text-[10px] text-[#516b7e] dark:text-[#afc7d7]">
+                              <div className="truncate text-[10px] text-[#516b7e] dark:text-[#9AC0DC]">
                                 {weightSummary}
                               </div>
                             </div>
@@ -1282,7 +1282,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                               dir="ltr"
                               className={`shrink-0 text-sm font-black tabular-nums ${
                                 track.weightedPercent >= 40
-                                  ? 'text-[#00716d] dark:text-[#79ebcf]'
+                                  ? 'text-[#0066D6] dark:text-[#64B5FF]'
                                   : track.weightedPercent >= 0
                                     ? 'text-[#155caf] dark:text-[#9acaff]'
                                     : 'text-rose-600 dark:text-rose-400'
@@ -1318,17 +1318,17 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   key={q.id}
                   data-testid={`arshad-timed-q-${q.id}`}
                   data-q-anchor={q.id}
-                  className="scroll-mt-24 rounded-[22px] border border-[#dce7ed] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#2a435a] dark:bg-[#102338] sm:p-5"
+                  className="scroll-mt-24 rounded-[22px] border border-[#D5E3EE] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42] sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] pb-3 dark:border-[#1e3952]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-[#0b3954] px-2.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-[#0e4d64]">
+                      <span className="rounded-lg bg-[#173B59] px-2.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-[#1F4E75]">
                         {t(
                           `سؤال ${num(globalIdx + 1)} از ${num(filteredQuestions.length)} (شماره ${num(q.questionNumber)} دفترچه)`,
                           `Item ${globalIdx + 1}/${filteredQuestions.length} (Booklet Q${q.questionNumber})`
                         )}
                       </span>
-                      <span className="rounded-lg border border-[#dce7ed] bg-[#f3f8fa] px-2.5 py-1 text-xs font-bold text-[#14324b] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]">
+                      <span className="rounded-lg border border-[#D5E3EE] bg-[#F2F6FA] px-2.5 py-1 text-xs font-bold text-[#102B42] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]">
                         {fa ? subjMeta.shortFa : subjMeta.shortEn}
                       </span>
                     </div>
@@ -1353,7 +1353,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   </div>
 
                   <div
-                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#14324b] dark:text-white sm:text-base"
+                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
                     dir={q.english ? 'ltr' : undefined}
                   >
                     <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
@@ -1370,7 +1370,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       const isRight = choiceNum === q.correctChoice;
 
                       let tone =
-                        'border-[#dce7ed] bg-[#f8fbfc] text-[#14324b] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#132940] dark:text-[#eaf5fc]';
+                        'border-[#D5E3EE] bg-[#F8FAFC] text-[#102B42] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3]';
 
                       if (graded) {
                         if (isRight) {
@@ -1381,11 +1381,11 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                             'border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-400 dark:bg-rose-950/40 dark:text-rose-100';
                         } else {
                           tone =
-                            'border-[#dce7ed] bg-white/60 text-[#516b7e] opacity-75 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]';
+                            'border-[#D5E3EE] bg-white/60 text-[#516b7e] opacity-75 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]';
                         }
                       } else if (isSelected) {
                         tone =
-                          'border-[#00716d] bg-[#e5f8f2] text-[#004f4c] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#d5fff4]';
+                          'border-[#0066D6] bg-[#E5F2FF] text-[#02458F] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#E5F2FF]';
                       }
 
                       return (
@@ -1404,8 +1404,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                                 : graded && isSelected && !isRight
                                   ? 'border-rose-600 bg-rose-600 text-white'
                                   : isSelected
-                                    ? 'border-[#00716d] bg-[#00716d] text-white dark:border-[#79ebcf] dark:bg-[#79ebcf] dark:text-[#0b2738]'
-                                    : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102338] dark:text-[#afc7d7]'
+                                    ? 'border-[#0066D6] bg-[#0066D6] text-white dark:border-[#64B5FF] dark:bg-[#64B5FF] dark:text-[#0C2133]'
+                                    : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102B42] dark:text-[#9AC0DC]'
                             }`}
                           >
                             {num(choiceNum)}
@@ -1419,8 +1419,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   </div>
 
                   {graded && (
-                    <div className="mt-4 space-y-3 rounded-2xl border border-[#dce7ed] bg-[#f8fbfc] p-4 dark:border-[#2a435a] dark:bg-[#132940]">
-                      <div className="whitespace-pre-line text-sm leading-8 text-[#14324b] dark:text-[#eaf5fc]">
+                    <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
+                      <div className="whitespace-pre-line text-sm leading-8 text-[#102B42] dark:text-[#E6EDF3]">
                         <RichMathText text={fa ? q.solutionFa : q.solutionEn} disableInteractive />
                       </div>
                       <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">
@@ -1442,7 +1442,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         )}
                         <a
                           href={lessonUrl}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#00716d]/35 bg-[#e5f8f2] px-3 py-1.5 text-xs font-extrabold text-[#00716d] transition-colors hover:bg-[#d1f3e9] dark:border-[#79ebcf]/35 dark:bg-[#0c403f] dark:text-[#79ebcf]"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#0066D6]/35 bg-[#E5F2FF] px-3 py-1.5 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:border-[#64B5FF]/35 dark:bg-[#173B59] dark:text-[#64B5FF]"
                         >
                           <BookOpen className="h-3.5 w-3.5" />
                           <span>

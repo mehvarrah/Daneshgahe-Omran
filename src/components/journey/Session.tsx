@@ -30,10 +30,10 @@ function Answer({ q, fa, result, submit }: {
     if (input !== undefined && !result) submit(input);
   }}>
     {q.examBadge && (
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
         <span>{q.examBadge}</span>
         {q.curriculumAdded && (
-          <span className="rounded-md bg-[#e5f8f2] px-2 py-0.5 text-[11px] font-bold text-[#00716d] dark:bg-[#0c403f] dark:text-[#79ebcf]">
+          <span className="rounded-md bg-[#E5F2FF] px-2 py-0.5 text-[11px] font-bold text-[#0066D6] dark:bg-[#173B59] dark:text-[#64B5FF]">
             {fa ? 'مبحث به دروس دانشگاه اضافه شد' : 'Topic added to university lesson'}
           </span>
         )}
@@ -43,9 +43,9 @@ function Answer({ q, fa, result, submit }: {
     {q.passageCrop && q.pdfUrl && (
       <details
         open
-        className="mb-3 rounded-2xl border border-[#dce7ed] bg-[#f8fbfc] p-3 dark:border-[#2a435a] dark:bg-[#132940]"
+        className="mb-3 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-3 dark:border-[#244766] dark:bg-[#173B59]"
       >
-        <summary className="flex cursor-pointer items-center gap-2 text-xs font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+        <summary className="flex cursor-pointer items-center gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
           <BookOpen size={15} />
           <span>
             {fa
@@ -54,7 +54,7 @@ function Answer({ q, fa, result, submit }: {
           </span>
         </summary>
         {q.passageSummary && (
-          <p className="mt-2 text-xs font-medium leading-6 text-[#516b7e] dark:text-[#afc7d7]">
+          <p className="mt-2 text-xs font-medium leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
             {q.passageSummary}
           </p>
         )}
@@ -280,12 +280,12 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
                 aria-label={t(`سؤال ${n(qNum)}`, `Question ${qNum}`)}
                 className={`h-7 min-w-[2rem] rounded-lg border px-1.5 text-xs font-extrabold tabular-nums transition-colors ${
                   active
-                    ? 'border-[#00716d] bg-[#0b3954] text-white dark:border-[#79ebcf] dark:bg-[#0e4d64]'
+                    ? 'border-[#0066D6] bg-[#173B59] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75]'
                     : res
                       ? res.correct
                         ? 'border-emerald-500/60 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
                         : 'border-rose-500/60 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
-                      : 'border-[#dce7ed] bg-white text-[#516b7e] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]'
+                      : 'border-[#D5E3EE] bg-white text-[#516B7E] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
                 }`}
               >
                 {n(qNum)}
@@ -296,7 +296,7 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
             <button
               type="button"
               onClick={() => setIndex(items.length)}
-              className="ms-auto rounded-lg border border-[#00716d]/40 bg-[#e5f8f2] px-2.5 py-1 text-xs font-extrabold text-[#00716d] transition-colors hover:bg-[#d1f3e9] dark:bg-[#0c403f] dark:text-[#79ebcf]"
+              className="ms-auto rounded-lg border border-[#0066D6]/35 bg-[#E5F2FF] px-2.5 py-1 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:bg-[#173B59] dark:text-[#64B5FF]"
             >
               {t('دیدن خلاصه نتیجه', 'Finish & Summary')}
             </button>

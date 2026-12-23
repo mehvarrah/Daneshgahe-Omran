@@ -226,7 +226,7 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
   return (
     <div className="flex flex-1 flex-col">
       {/* Page & Zoom Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dce7ed] bg-[#f8fbfc] px-3 py-2 dark:border-[#2a435a] dark:bg-[#132940]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5E3EE] bg-[#F2F6FA] px-3 py-2 dark:border-[#244766] dark:bg-[#173B59]">
         {/* Page Navigation */}
         <div className="flex items-center gap-1.5">
           <button
@@ -235,19 +235,19 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
             onClick={() => onPageChange(safePage - 1)}
             aria-label={t('صفحه قبل', 'Previous page')}
             data-testid="pdf-prev-page"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce7ed] bg-white text-[#14324b] transition-colors hover:border-[#00716d] disabled:opacity-40 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#eaf5fc]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D5E3EE] bg-white text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
           >
             <PrevIcon className="h-4 w-4" />
           </button>
 
-          <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14324b] dark:text-[#eaf5fc]">
+          <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#102B42] dark:text-[#E6EDF3]">
             <span>{t('صفحه', 'Page')}</span>
             <select
               value={safePage}
               onChange={(e) => onPageChange(Number(e.target.value))}
               aria-label={t('انتخاب شماره صفحه', 'Select page number')}
               data-testid="pdf-page-select"
-              className="h-8 rounded-lg border border-[#dce7ed] bg-white px-2 text-xs font-extrabold tabular-nums text-[#00716d] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#79ebcf]"
+              className="h-8 rounded-lg border border-[#D5E3EE] bg-white px-2 text-xs font-extrabold tabular-nums text-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#64B5FF]"
             >
               {Array.from({ length: Math.max(1, numPages) }, (_, idx) => idx + 1).map((p) => (
                 <option key={p} value={p}>
@@ -255,7 +255,7 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
                 </option>
               ))}
             </select>
-            <span className="text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+            <span className="text-[#516B7E] tabular-nums dark:text-[#9AC0DC]">
               {t(`از ${num(numPages)}`, `/ ${numPages}`)}
             </span>
           </label>
@@ -266,7 +266,7 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
             onClick={() => onPageChange(safePage + 1)}
             aria-label={t('صفحه بعد', 'Next page')}
             data-testid="pdf-next-page"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce7ed] bg-white text-[#14324b] transition-colors hover:border-[#00716d] disabled:opacity-40 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#eaf5fc]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D5E3EE] bg-white text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
           >
             <NextIcon className="h-4 w-4" />
           </button>
@@ -279,11 +279,11 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
             disabled={zoomIdx <= 0}
             onClick={() => setZoomIdx((i) => Math.max(0, i - 1))}
             aria-label={t('کوچک‌نمایی', 'Zoom out')}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce7ed] bg-white text-[#14324b] transition-colors hover:border-[#00716d] disabled:opacity-40 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#eaf5fc]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D5E3EE] bg-white text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
-          <span className="min-w-[44px] text-center text-xs font-extrabold tabular-nums text-[#516b7e] dark:text-[#afc7d7]">
+          <span className="min-w-[44px] text-center text-xs font-extrabold tabular-nums text-[#516B7E] dark:text-[#9AC0DC]">
             {num(Math.round(zoom * 100))}%
           </span>
           <button
@@ -291,7 +291,7 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
             disabled={zoomIdx >= ZOOM_STEPS.length - 1}
             onClick={() => setZoomIdx((i) => Math.min(ZOOM_STEPS.length - 1, i + 1))}
             aria-label={t('بزرگ‌نمایی', 'Zoom in')}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce7ed] bg-white text-[#14324b] transition-colors hover:border-[#00716d] disabled:opacity-40 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#eaf5fc]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D5E3EE] bg-white text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
           >
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
@@ -301,18 +301,18 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
       {/* Scrollable High-DPI Canvas Stage */}
       <div
         ref={containerRef}
-        className="relative flex h-[560px] w-full flex-col items-center overflow-auto bg-[#e8eff4] p-3 dark:bg-[#0b1929] lg:h-[690px]"
+        className="relative flex h-[560px] w-full flex-col items-center overflow-auto bg-[#E5EFF6] p-3 dark:bg-[#0C2133] lg:h-[690px]"
         data-testid="pdf-canvas-stage"
       >
         {errorMsg ? (
-          <div className="m-auto max-w-sm space-y-3 rounded-2xl border border-[#dce7ed] bg-white p-5 text-center dark:border-[#2a435a] dark:bg-[#102338]">
-            <p className="text-sm font-bold text-[#14324b] dark:text-[#eaf5fc]">{errorMsg}</p>
+          <div className="m-auto max-w-sm space-y-3 rounded-2xl border border-[#D5E3EE] bg-white p-5 text-center dark:border-[#244766] dark:bg-[#102B42]">
+            <p className="text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">{errorMsg}</p>
             <div className="flex flex-wrap justify-center gap-2">
               <a
                 href={pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#007770] px-3.5 py-2 text-xs font-bold text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] px-3.5 py-2 text-xs font-bold text-white"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>{t('باز کردن PDF', 'Open PDF')}</span>
@@ -320,7 +320,7 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
               <a
                 href={pdfUrl}
                 download={downloadName}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-white px-3.5 py-2 text-xs font-bold text-[#14324b]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-white px-3.5 py-2 text-xs font-bold text-[#102B42]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>{t('دانلود فایل', 'Download')}</span>
@@ -330,7 +330,7 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
         ) : (
           <>
             {(loadingDoc || renderingPage) && (
-              <div className="pointer-events-none sticky top-2 z-20 inline-flex items-center gap-2 rounded-xl bg-[#0b3954]/90 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+              <div className="pointer-events-none sticky top-2 z-20 inline-flex items-center gap-2 rounded-xl bg-[#173B59]/92 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 <span>
                   {loadingDoc
@@ -349,12 +349,12 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
       </div>
 
       {/* Bottom Quick Pager for Smooth Study Reading */}
-      <div className="flex items-center justify-between border-t border-[#dce7ed] bg-[#f8fbfc] px-4 py-2 text-xs font-bold text-[#516b7e] dark:border-[#2a435a] dark:bg-[#132940] dark:text-[#afc7d7]">
+      <div className="flex items-center justify-between border-t border-[#D5E3EE] bg-[#F2F6FA] px-4 py-2 text-xs font-bold text-[#516B7E] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]">
         <button
           type="button"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:text-[#00716d] disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:text-[#0066D6] disabled:opacity-40"
         >
           <PrevIcon className="h-4 w-4" />
           <span>{t('صفحهٔ قبل', 'Previous')}</span>
@@ -366,7 +366,7 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
           type="button"
           disabled={safePage >= numPages}
           onClick={() => onPageChange(safePage + 1)}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:text-[#00716d] disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:text-[#0066D6] disabled:opacity-40"
         >
           <span>{t('صفحهٔ بعد', 'Next')}</span>
           <NextIcon className="h-4 w-4" />
