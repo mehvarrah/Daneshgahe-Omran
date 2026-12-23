@@ -44,7 +44,7 @@ test('All journey missions load bilingual content with complete scorable questio
         assert.ok(mission.worked?.steps.length && mission.hint?.trim(), id);
         assert.ok(fa ? mission.worked.titleFa : mission.worked.titleEn, id);
       }
-      assert.equal(mission.questions.length, 2);
+      assert.equal(mission.questions.length, missionItems(id).length, id);
       for (const q of mission.questions) {
         assert.ok(q.prompt.trim() && q.solution.trim(), id);
         assert.ok(Number.isFinite(q.answer), id);

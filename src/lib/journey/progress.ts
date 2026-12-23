@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { type Goal, type Specialty, paths, stagesFor, specialties } from '../../data/journey';
 import { dueToday, newCard, review, addDays, today, fromSql, endOfDay } from './scheduler';
-import { type Item, missionIds, shuffled, trackIds } from './missions';
+import { type Item, missionIds, missionSlotCount, shuffled, trackIds } from './missions';
 import { getSafe } from '../../platform/safe_storage';
 
 const dateTime = z.string().regex(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/).refine(s => Number.isFinite(fromSql(s).getTime()));
@@ -15,7 +15,9 @@ const recordSchema = z.object({
   }),
 });
 const itemKey = ({id, slot}: Item) => id + '.' + slot;
-const keys = new Set(missionIds.flatMap(id => [id + '.0', id + '.1']));
+const keys = new Set(
+  missionIds.flatMap(id => Array.from({ length: missionSlotCount(id) }, (_, slot) => `${id}.${slot}`))
+);
 const progressSchema = z.object({
   startAt: z.string().refine(id => missionIds.includes(id)).optional(),
   bestStreak: count.default(0),
@@ -47,7 +49,8 @@ export function readProgress(): Progress | null {
   }
 }
 
-export const missionItems = (id: string): Item[] => [{ id, slot: 0 }, { id, slot: 1 }];
+export const missionItems = (id: string): Item[] =>
+  Array.from({ length: missionSlotCount(id) }, (_, slot) => ({ id, slot }));
 export const completed = (p: Progress, id: string) =>
   p.placed.includes(id) || missionItems(id).every(item => p.records[itemKey(item)]?.passed);
 
@@ -95,5 +98,10 @@ export function recordAnswer(p: Progress, item: Item, ok: boolean, mode: Mode, n
 
 export function sprintItems(goal: Goal, specialty?: Specialty): Item[] {
   // One challenge per chapter across five distinct subject areas.
-  return shuffled(stagesFor(goal, specialty)).slice(0, 5).map(stage => ({ id: shuffled(stage.ids)[0], slot: 1 }));
+  return shuffled(stagesFor(goal, specialty)).slice(0, 5).map(stage => {
+    const id = shuffled(stage.ids)[0];
+    const count = missionSlotCount(id);
+    const slot = count > 2 ? Math.floor(Math.random() * count) : 1;
+    return { id, slot };
+  });
 }

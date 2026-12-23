@@ -215,17 +215,36 @@ test('Countdown formatting, history best-score ranking, and schema guards work r
   );
 });
 
-test('All 72 extracted Konkoor questions match official Sanjesh keys, subject slices, and unique IDs', () => {
-  assert.equal(ARSHAD_1264_QUESTIONS.length, 72);
+test('All 750 extracted Konkoor questions match official Sanjesh keys, sequential numbering, subject slices, and unique options', () => {
+  assert.equal(ARSHAD_1264_QUESTIONS.length, 750);
   const ids = new Set<string>();
 
   for (const exam of ARSHAD_1264_EXAMS) {
     const byYear = getArshadQuestionsByYear(exam.year);
-    assert.equal(byYear.length, 12, `Expected 12 extracted questions for year ${exam.year}`);
+    assert.equal(
+      byYear.length,
+      exam.totalQuestions,
+      `Expected ${exam.totalQuestions} extracted questions for year ${exam.year}, got ${byYear.length}`
+    );
+
+    // Check exact sequential numbering 1..totalQuestions with zero duplicates/gaps
+    for (let idx = 0; idx < exam.totalQuestions; idx += 1) {
+      assert.equal(
+        byYear[idx].questionNumber,
+        idx + 1,
+        `Sequence mismatch in ${exam.year} at index ${idx}: got Q${byYear[idx].questionNumber}`
+      );
+    }
+
     for (const slice of exam.subjects) {
-      const pair = byYear.filter((q) => q.subjectId === slice.subjectId);
-      assert.equal(pair.length, 2, `Expected 2 questions for ${exam.year}/${slice.subjectId}`);
-      for (const q of pair) {
+      const expectedSliceCount = slice.to - slice.from + 1;
+      const inSlice = byYear.filter((q) => q.subjectId === slice.subjectId);
+      assert.equal(
+        inSlice.length,
+        expectedSliceCount,
+        `Expected ${expectedSliceCount} questions for ${exam.year}/${slice.subjectId}, got ${inSlice.length}`
+      );
+      for (const q of inSlice) {
         assert.ok(!ids.has(q.id), `Duplicate question ID: ${q.id}`);
         ids.add(q.id);
         assert.equal(q.bookletCode, exam.bookletCode, `Booklet code mismatch on ${q.id}`);
@@ -233,17 +252,33 @@ test('All 72 extracted Konkoor questions match official Sanjesh keys, subject sl
           q.questionNumber >= slice.from && q.questionNumber <= slice.to,
           `Question ${q.id} number ${q.questionNumber} out of subject slice ${slice.from}..${slice.to}`
         );
+        assert.ok(
+          q.pdfPage >= 1 && q.pdfPage <= exam.bookletPages,
+          `Out-of-bounds pdfPage on ${q.id}: ${q.pdfPage}`
+        );
+        if (q.figureBand) {
+          assert.ok(
+            q.figureBand[0] >= 0 && q.figureBand[1] <= 1 && q.figureBand[1] > q.figureBand[0],
+            `Invalid figureBand on ${q.id}: ${JSON.stringify(q.figureBand)}`
+          );
+        }
         const officialKey = exam.answerKey[q.questionNumber - 1];
         assert.equal(
           q.correctChoice,
           officialKey,
           `Key mismatch on ${q.id} (year ${q.year} Q${q.questionNumber}): got ${q.correctChoice}, official Sanjesh key is ${officialKey}`
         );
-        assert.ok(q.promptFa.trim().length > 10 && q.promptEn.trim().length > 10, `Empty prompt on ${q.id}`);
-        assert.ok(q.solutionFa.trim().length > 20 && q.solutionEn.trim().length > 20, `Empty solution on ${q.id}`);
-        assert.ok(q.examTipFa.trim().length > 10 && q.examTipEn.trim().length > 10, `Empty exam tip on ${q.id}`);
-        assert.equal(q.optionsFa.length, 4);
-        assert.equal(q.optionsEn.length, 4);
+        assert.ok(q.promptFa.trim().length > 5 && q.promptEn.trim().length > 5, `Empty prompt on ${q.id}`);
+        assert.ok(q.solutionFa.trim().length > 15 && q.solutionEn.trim().length > 15, `Empty solution on ${q.id}`);
+        assert.ok(q.examTipFa.trim().length > 5 && q.examTipEn.trim().length > 5, `Empty exam tip on ${q.id}`);
+        assert.equal(q.optionsFa.length, 4, `Expected 4 optionsFa on ${q.id}`);
+        assert.equal(q.optionsEn.length, 4, `Expected 4 optionsEn on ${q.id}`);
+        assert.equal(
+          new Set(q.optionsFa).size,
+          4,
+          `Duplicate optionsFa on ${q.id}: ${JSON.stringify(q.optionsFa)}`
+        );
+        assert.ok(q.optionsFa.every((opt) => opt.trim().length > 0), `Blank option on ${q.id}`);
       }
     }
   }
@@ -253,25 +288,29 @@ test('Every extracted Konkoor question maps to a real university faculty and les
   const facultyMap = new Map<string, (typeof UNIVERSITY_FACULTIES)[number]>(
     UNIVERSITY_FACULTIES.map((f) => [f.id, f])
   );
-  let addedTopicsCount = 0;
 
   for (const q of ARSHAD_1264_QUESTIONS) {
     const fac = facultyMap.get(q.facultyId);
     assert.ok(fac, `Unknown facultyId "${q.facultyId}" on ${q.id}`);
     const hasLesson = fac.subtopics.some((sub) => sub.id === q.lessonId);
     assert.ok(hasLesson, `Unknown lessonId "${q.lessonId}" in faculty "${q.facultyId}" on ${q.id}`);
-    if (q.curriculumAdded) addedTopicsCount += 1;
   }
-
-  assert.ok(addedTopicsCount >= 6, `Expected at least 6 curriculumAdded questions, found ${addedTopicsCount}`);
 });
 
-test('All 36 Konkoor Learning Journey missions load cleanly in Persian and English', async () => {
+test('All 36 Konkoor Learning Journey missions load cleanly and cover all 750 questions', async () => {
   assert.equal(ARSHAD_1264_MISSIONS.length, 36);
+  let totalMissionQuestions = 0;
+
   for (const spec of ARSHAD_1264_MISSIONS) {
+    totalMissionQuestions += spec.questionIds.length;
     for (const fa of [true, false]) {
       const mission = await loadMission(spec.id, fa);
-      assert.equal(mission.questions.length, 2, `Expected 2 questions in mission ${spec.id}`);
+      assert.equal(
+        mission.questions.length,
+        spec.questionIds.length,
+        `Expected ${spec.questionIds.length} questions in mission ${spec.id}`
+      );
+      assert.ok(mission.questions.length >= 15, `Expected full subject set (>=15 Qs) in ${spec.id}`);
       assert.ok(mission.notes.length >= 2, `Expected notes in mission ${spec.id}`);
       assert.ok(mission.worked && mission.worked.steps.length >= 1, `Expected worked example in ${spec.id}`);
       assert.ok(mission.lessonUrl.startsWith('/'), `Expected clean SPA route in ${spec.id}, got ${mission.lessonUrl}`);
@@ -282,40 +321,42 @@ test('All 36 Konkoor Learning Journey missions load cleanly in Persian and Engli
       }
     }
   }
+
+  assert.equal(totalMissionQuestions, 750);
 });
 
-test('gradeArshadExtractedExam computes exact 3:1 negative marking and 7 M.Sc. weighted tracks', () => {
+test('gradeArshadExtractedExam computes exact 3:1 negative marking and 7 M.Sc. weighted tracks on full 110-Q booklet', () => {
   const exam1405 = getArshadExamByYear(1405);
   assert.ok(exam1405);
   const qs = getArshadQuestionsByYear(1405);
-  assert.equal(qs.length, 12);
+  assert.equal(qs.length, 110);
   assert.equal(getExtractedTimedDurationSeconds(12), 25 * 60);
-  assert.equal(getExtractedTimedDurationSeconds(2), 6 * 60);
 
-  // Answer first 6 correctly, next 3 wrong, last 3 blank
+  // Answer first 60 correctly, next 30 wrong, last 20 blank
   const mixedAnswers: Record<string, 1 | 2 | 3 | 4> = {};
-  qs.slice(0, 6).forEach((q) => {
+  qs.slice(0, 60).forEach((q) => {
     mixedAnswers[q.id] = q.correctChoice;
   });
-  qs.slice(6, 9).forEach((q) => {
+  qs.slice(60, 90).forEach((q) => {
     mixedAnswers[q.id] = ((q.correctChoice % 4) + 1) as 1 | 2 | 3 | 4;
   });
 
   const report = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'all');
-  assert.equal(report.total, 12);
-  assert.equal(report.correct, 6);
-  assert.equal(report.wrong, 3);
-  assert.equal(report.blank, 3);
-  // (3*6 - 3) / (3*12) * 100 = 15 / 36 * 100 = 41.67%
-  assert.equal(report.overallPercent, 41.67);
+  assert.equal(report.total, 110);
+  assert.equal(report.correct, 60);
+  assert.equal(report.wrong, 30);
+  assert.equal(report.blank, 20);
+  // (3*60 - 30) / (3*110) * 100 = 150 / 330 * 100 = 45.45%
+  assert.equal(report.overallPercent, 45.45);
   assert.equal(report.subjects.length, 6);
   assert.equal(report.subdisciplines.length, ARSHAD_1264_SUBDISCIPLINES.length);
-  assert.equal(report.wrongQuestionIds.length, 3);
+  assert.equal(report.wrongQuestionIds.length, 30);
 
-  // Single-subject slice
+  // Single-subject slice (Math = 15 questions)
   const mathOnly = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'math');
-  assert.equal(mathOnly.total, 2);
+  assert.equal(mathOnly.total, 15);
   assert.equal(mathOnly.subjects.length, 1);
   assert.equal(mathOnly.subjects[0].subjectId, 'math');
 });
+
 

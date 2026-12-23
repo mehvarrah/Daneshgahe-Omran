@@ -169,7 +169,9 @@ function Roadmap({ p, langMode, configure, start, move, examTab, setExamTab, sel
               next ? missionTitle(next)[i] : t('پل تو کامل شد!', 'Your bridge is complete!')}</h1>
           <p>{focus.length ? t(n(focus.length) + ' سؤال منتظرته. هر بار تا ۵ تا حل می‌کنیم.', n(focus.length) + ' waiting. Let’s tackle up to 5 at a time.') :
             daily >= p.target ? t('به هدف امروزت رسیدی. فردا هم منتظرتم!', 'Daily goal met. See you tomorrow!') :
-            next ? t('با من یک مثال ببین و دو مسئله حل کن.', 'Learn with me, then solve two problems.') :
+            next ? (next.startsWith('k14')
+              ? t(`با هم تمام ${n(missionItems(next).length)} سؤال واقعی این درس کنکور را گام‌به‌گام حل کنیم.`, `Solve all ${missionItems(next).length} official exam questions step by step.`)
+              : t('با من یک مثال ببین و دو مسئله حل کن.', 'Learn with me, then solve two problems.')) :
             t('حالا مهارتت را در یک چالش بسنج.', 'Put your skills to the test.')}</p>
           <button className="trip-gold" onClick={() => focus.length ? review(focus) : next ? lesson(next) : sprint()}>
             <Play size={16} fill="currentColor"/>{focus.length ? t('شروع مرور', 'Start review') : next ? t('شروع مأموریت', 'Start mission') : t('چالش زمان‌دار', 'Timed challenge')}
@@ -183,8 +185,8 @@ function Roadmap({ p, langMode, configure, start, move, examTab, setExamTab, sel
         <section className="trip-panel trip-arshad-strip" aria-label={t('آزمون‌های رسمی کنکور ارشد عمران ۱۴۰۰ تا ۱۴۰۵', 'Official 1400-1405 Civil M.Sc. Exams')}>
           <div className="trip-row">
             <div>
-              <h2>{t('بانک سؤالات تشریحی و شبیه‌ساز کنکور ارشد (۱۴۰۰ تا ۱۴۰۵)', 'Extracted Konkoor Question Bank & Timed Simulator (1400–1405)')}</h2>
-              <small>{t('۷۲ سؤال استخراج‌شده از ۶ دورهٔ رسمی سنجش با پاسخ تشریحی گام‌به‌گام، اتصال مستقیم به دروس دانشکده‌ها، گام‌های یادگیری و آزمون زمان‌دار ۳:۱', '72 extracted official Sanjesh questions with step-by-step solutions, direct university lesson links, roadmap missions, and 3:1 timed exam mode')}</small>
+              <h2>{t('بانک کامل سؤالات تشریحی و شبیه‌ساز کنکور ارشد (۱۴۰۰ تا ۱۴۰۵)', 'Complete 750-Question Konkoor Bank & Timed Simulator (1400–1405)')}</h2>
+              <small>{t('پوشش ۱۰۰٪ تمام ۷۵۰ سؤال ۶ دورهٔ رسمی سنجش با پاسخ تشریحی گام‌به‌گام، شکل‌ها و متون رسمی دفترچه، اتصال مستقیم به دروس دانشکده‌ها و آزمون زمان‌دار ۳:۱', '100% coverage of all 750 official Sanjesh questions across 6 years with step-by-step solutions, inline booklet figures/passages, university links, and 3:1 timed exam mode')}</small>
             </div>
             <button type="button" className="trip-text" onClick={() => openArshadYear(1405)}>
               {t('ورود به بانک سؤالات', 'Open Question Bank')}<Forward size={16}/>
@@ -204,8 +206,8 @@ function Roadmap({ p, langMode, configure, start, move, examTab, setExamTab, sel
                   <strong>{t(`کنکور ${toLocaleDigits(examItem.year, fa)}`, `Exam ${examItem.year}`)}</strong>
                   <span>
                     {t(
-                      `کد ${examItem.bookletCode} · ۱۲ سؤال تشریحی + آزمون ۳:۱`,
-                      `Code ${examItem.bookletCode} · 12 solved Qs + 3:1 exam`
+                      `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
+                      `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
                     )}
                   </span>
                   <em>

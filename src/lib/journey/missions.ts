@@ -1,8 +1,10 @@
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
+import { getArshadExamByYear } from '../../data/arshad_1264_exams';
 import {
   ARSHAD_1264_MISSION_MAP,
   ARSHAD_1264_QUESTION_MAP,
   type ArshadExtractedQuestion,
+  type ArshadPassageCrop,
 } from '../../data/arshad_1264_questions';
 import { specialties, stagesFor, type Specialty, type Goal, type Pair } from '../../data/journey';
 import { drills, vocabulary } from '../../data/journey_drills';
@@ -17,6 +19,10 @@ export const missionIds = [...new Set([
   ...trackIds('exam'), ...trackIds('engineer'),
   ...(Object.keys(specialties) as Specialty[]).flatMap(branch => trackIds('graduate', branch)),
 ])];
+
+export function missionSlotCount(id: string): number {
+  return ARSHAD_1264_MISSION_MAP[id]?.questionIds.length ?? 2;
+}
 
 export function missionTitle(id: string): Pair {
   const konkoor = ARSHAD_1264_MISSION_MAP[id];
@@ -46,9 +52,16 @@ export interface Question {
   lessonUrl?: string;
   lessonLabel?: string;
   curriculumAdded?: boolean;
+  questionNumber?: number;
+  pdfUrl?: string;
+  pdfPage?: number;
+  figureBand?: readonly [number, number];
+  passageTitle?: string;
+  passageSummary?: string;
+  passageCrop?: ArshadPassageCrop;
 }
 
-export type Slot = 0 | 1;
+export type Slot = number;
 export type Item = { id: string; slot: Slot };
 export interface Mission {
   title: Pair;
@@ -58,7 +71,7 @@ export interface Mission {
   hint?: string;
   lessonUrl: string;
   lessonLabel?: string;
-  questions: [Question, Question];
+  questions: Question[];
 }
 
 export function parseNumber(value: string): number | undefined {
@@ -84,7 +97,9 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
 
   const konkoor = ARSHAD_1264_MISSION_MAP[id];
   if (konkoor) {
-    const [q1, q2] = konkoor.questionIds.map((qid) => ARSHAD_1264_QUESTION_MAP[qid]);
+    const exam = getArshadExamByYear(konkoor.year);
+    const allQs = konkoor.questionIds.map((qid) => ARSHAD_1264_QUESTION_MAP[qid]).filter(Boolean);
+    const firstQ = allQs[0];
     const toQuestion = (q: ArshadExtractedQuestion): Question => {
       const yearStr = fa ? q.year.toLocaleString('fa-IR', { useGrouping: false }) : String(q.year);
       const qNumStr = fa ? q.questionNumber.toLocaleString('fa-IR', { useGrouping: false }) : String(q.questionNumber);
@@ -103,6 +118,13 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
           ? `آموزش این مبحث در ${q.facultyNameFa}: ${q.lessonTitleFa}`
           : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`,
         curriculumAdded: q.curriculumAdded,
+        questionNumber: q.questionNumber,
+        pdfUrl: exam?.bookletPdfUrl,
+        pdfPage: q.pdfPage,
+        figureBand: q.figureBand,
+        passageTitle: fa ? q.passageTitleFa : q.passageTitleEn,
+        passageSummary: q.passageSummaryFa,
+        passageCrop: q.passageCrop,
       };
     };
     const missionLessonUrl = buildArshadQuestionLessonUrl(konkoor);
@@ -112,10 +134,12 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
       worked: konkoor.worked,
       hint: fa ? konkoor.hintFa : konkoor.hintEn,
       lessonUrl: missionLessonUrl,
-      lessonLabel: fa
-        ? `آموزش مبحث در ${q1.facultyNameFa}`
-        : `Study lesson in ${q1.facultyNameEn}`,
-      questions: [toQuestion(q1), toQuestion(q2)],
+      lessonLabel: firstQ
+        ? fa
+          ? `آموزش مبحث در ${firstQ.facultyNameFa}`
+          : `Study lesson in ${firstQ.facultyNameEn}`
+        : undefined,
+      questions: allQs.map(toQuestion),
     };
   }
 
@@ -136,7 +160,7 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
     ? buildCleanPath({ view: 'chapter', chapterId: lessonId })
     : buildCleanPath({ view: 'faculties', facultyId, lessonId });
   if (drill) {
-    const question = (i: Slot): Question => ({
+    const question = (i: 0 | 1): Question => ({
       prompt: drill.prompts[i][lang], answer: drill.answers[i], solution: drill.workings[i],
     });
     return { title, notes: [drill.guide[lang]], example: drill.example, lessonUrl, questions: [question(0), question(1)] };

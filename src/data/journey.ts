@@ -6,8 +6,8 @@ export const goals: Record<Goal, { title: Pair; description: Pair }> = {
   exam: {
     title: ['کنکور ارشد عمران', 'Master’s entrance exam'],
     description: [
-      'مسیر درس‌به‌درس + ۷۲ سؤال واقعی استخراج‌شدهٔ کنکور ۱۴۰۰–۱۴۰۵ با پاسخ تشریحی و پیوند مستقیم به دروس دانشگاه',
-      'Guided subjects + 72 extracted 1400–1405 Code 1264 exam questions with step-by-step solutions & faculty lesson links',
+      'مسیر درس‌به‌درس + تمام ۷۵۰ سؤال واقعی دفترچه‌های کنکور ۱۴۰۰–۱۴۰۵ با پاسخ تشریحی، شکل رسمی و پیوند به دروس دانشگاه',
+      'Guided subjects + all 750 official 1400–1405 Code 1264 exam questions with step-by-step solutions, figures & lesson links',
     ],
   },
   engineer: {

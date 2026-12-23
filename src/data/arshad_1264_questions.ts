@@ -4,20 +4,164 @@ import {
   type ArshadExamYear,
   type ArshadSubjectId,
 } from './arshad_1264_exams';
-import { ARSHAD_1264_QUESTIONS_RECENT } from './arshad_1264_q_recent';
-import { ARSHAD_1264_QUESTIONS_ARCHIVE } from './arshad_1264_q_archive';
-import type { ArshadExtractedQuestion, ArshadMissionSpec } from './arshad_1264_q_types';
+import type {
+  ArshadExtractedQuestion,
+  ArshadMissionSpec,
+  ArshadYearBankSpec,
+} from './arshad_1264_q_types';
+import { UNIVERSITY_FACULTIES } from './university_faculties';
+import { Y1405_ITEMS_A, Y1405_PASSAGES } from './arshad_1264_y1405_a';
+import { Y1405_ITEMS_B } from './arshad_1264_y1405_b';
+import { Y1404_ITEMS_A, Y1404_PASSAGES } from './arshad_1264_y1404_a';
+import { Y1404_ITEMS_B } from './arshad_1264_y1404_b';
+import { Y1403_ITEMS_A, Y1403_PASSAGES } from './arshad_1264_y1403_a';
+import { Y1403_ITEMS_B } from './arshad_1264_y1403_b';
+import { Y1402_ITEMS_A, Y1402_PASSAGES } from './arshad_1264_y1402_a';
+import { Y1402_ITEMS_B } from './arshad_1264_y1402_b';
+import { Y1401_ITEMS_A, Y1401_PASSAGES } from './arshad_1264_y1401_a';
+import { Y1401_ITEMS_B } from './arshad_1264_y1401_b';
+import { Y1400_ITEMS_A, Y1400_PASSAGES } from './arshad_1264_y1400_a';
+import { Y1400_ITEMS_B } from './arshad_1264_y1400_b';
 
-export type { ArshadExtractedQuestion, ArshadMissionSpec } from './arshad_1264_q_types';
+export type {
+  ArshadExtractedQuestion,
+  ArshadMissionSpec,
+  ArshadPassage,
+  ArshadPassageCrop,
+} from './arshad_1264_q_types';
+
+interface LessonMeta {
+  readonly facultyId: string;
+  readonly facultyNameFa: string;
+  readonly facultyNameEn: string;
+  readonly lessonId: string;
+  readonly lessonTitleFa: string;
+  readonly lessonTitleEn: string;
+}
+
+const LESSON_LOOKUP = new Map<string, LessonMeta>();
+const FACULTY_FIRST_LESSON = new Map<string, LessonMeta>();
+
+for (const faculty of UNIVERSITY_FACULTIES) {
+  for (const sub of faculty.subtopics) {
+    const meta: LessonMeta = {
+      facultyId: faculty.id,
+      facultyNameFa: faculty.titleFa,
+      facultyNameEn: faculty.titleEn,
+      lessonId: sub.id,
+      lessonTitleFa: sub.titleFa,
+      lessonTitleEn: sub.titleEn,
+    };
+    LESSON_LOOKUP.set(sub.id, meta);
+    if (!FACULTY_FIRST_LESSON.has(faculty.id)) {
+      FACULTY_FIRST_LESSON.set(faculty.id, meta);
+    }
+  }
+}
+
+const YEAR_BANKS: readonly ArshadYearBankSpec[] = [
+  {
+    year: 1405,
+    bookletCode: '132A',
+    passages: Y1405_PASSAGES,
+    items: [...Y1405_ITEMS_A, ...Y1405_ITEMS_B],
+  },
+  {
+    year: 1404,
+    bookletCode: '332C',
+    passages: Y1404_PASSAGES,
+    items: [...Y1404_ITEMS_A, ...Y1404_ITEMS_B],
+  },
+  {
+    year: 1403,
+    bookletCode: '165C',
+    passages: Y1403_PASSAGES,
+    items: [...Y1403_ITEMS_A, ...Y1403_ITEMS_B],
+  },
+  {
+    year: 1402,
+    bookletCode: '935D',
+    passages: Y1402_PASSAGES,
+    items: [...Y1402_ITEMS_A, ...Y1402_ITEMS_B],
+  },
+  {
+    year: 1401,
+    bookletCode: '665C',
+    passages: Y1401_PASSAGES,
+    items: [...Y1401_ITEMS_A, ...Y1401_ITEMS_B],
+  },
+  {
+    year: 1400,
+    bookletCode: '834C',
+    passages: Y1400_PASSAGES,
+    items: [...Y1400_ITEMS_A, ...Y1400_ITEMS_B],
+  },
+];
+
+const LESSON_ALIAS_MAP: Readonly<Record<string, string>> = {
+  f13_lab_msc1264: 'eng_msc_1264',
+  f13_lab_glossary: 'eng_gen_c1_c2',
+};
+
+function expandYearBank(spec: ArshadYearBankSpec): ArshadExtractedQuestion[] {
+  return spec.items.map((row) => {
+    const [qNum, subjectId, pdfPage, correctChoice, promptFa, optionsFa, solutionFa, examTipFa, rawLessonId, flags] = row;
+    const passage = flags?.passage ? spec.passages[flags.passage] : undefined;
+    const subjectMeta = ARSHAD_1264_SUBJECT_MAP[subjectId];
+    const resolvedLessonId = LESSON_ALIAS_MAP[rawLessonId] ?? rawLessonId;
+    const lessonMeta =
+      LESSON_LOOKUP.get(resolvedLessonId) ??
+      FACULTY_FIRST_LESSON.get(subjectMeta.primaryFacultyId)!;
+
+    const english = Boolean(flags?.en);
+    const promptEn = english
+      ? promptFa
+      : `[${spec.year} · ${spec.bookletCode} · Q${qNum}] ${promptFa}`;
+
+    return {
+      id: `q_${spec.year}_${qNum}`,
+      missionId: `k${spec.year}_${subjectId}`,
+      year: spec.year,
+      bookletCode: spec.bookletCode,
+      questionNumber: qNum,
+      subjectId,
+      pdfPage,
+      figureBand: flags?.fig,
+      passageId: passage?.id,
+      passageTitleFa: passage?.titleFa,
+      passageTitleEn: passage?.titleEn,
+      passageSummaryFa: passage?.summaryFa,
+      passageCrop: passage?.crop,
+      promptFa,
+      promptEn,
+      english,
+      optionsFa,
+      optionsEn: optionsFa,
+      correctChoice,
+      solutionFa,
+      solutionEn: solutionFa,
+      examTipFa,
+      examTipEn: examTipFa,
+      facultyId: lessonMeta.facultyId,
+      lessonId: lessonMeta.lessonId,
+      chapterId: flags?.ch,
+      facultyNameFa: lessonMeta.facultyNameFa,
+      facultyNameEn: lessonMeta.facultyNameEn,
+      lessonTitleFa: lessonMeta.lessonTitleFa,
+      lessonTitleEn: lessonMeta.lessonTitleEn,
+      curriculumAdded: flags?.added,
+    };
+  });
+}
 
 /**
- * All 72 verbatim extracted Civil Engineering M.Sc. (Code 1264) questions
- * spanning 6 official years (1405–1400) × 6 exam subjects × 2 questions each.
+ * Complete 750-question archive of Civil Engineering M.Sc. (Code 1264) official
+ * Sanjesh booklets spanning all 6 years (1405–1400):
+ * 1405 (110) + 1404 (110) + 1403 (130) + 1402 (130) + 1401 (135) + 1400 (135) = 750.
  */
-export const ARSHAD_1264_QUESTIONS: readonly ArshadExtractedQuestion[] = [
-  ...ARSHAD_1264_QUESTIONS_RECENT,
-  ...ARSHAD_1264_QUESTIONS_ARCHIVE,
-];
+export const ARSHAD_1264_QUESTIONS: readonly ArshadExtractedQuestion[] = YEAR_BANKS.flatMap(
+  expandYearBank
+);
 
 export const ARSHAD_1264_QUESTION_MAP: Readonly<Record<string, ArshadExtractedQuestion>> =
   Object.fromEntries(ARSHAD_1264_QUESTIONS.map((q) => [q.id, q]));
@@ -47,48 +191,48 @@ const SUBJECT_PLAYBOOK: Readonly<
   >
 > = {
   english: {
-    introFa: 'سؤالات واژگان و درک ساختار دفترچهٔ رسمی زبان ارشد عمران با تمرکز بر همایندها و بافت جملات علمی-مهندسی.',
-    introEn: 'Official Code 1264 vocabulary & collocation items focused on academic and civil engineering prose.',
-    strategyFa: 'قبل از ترجمهٔ تک‌واژه‌ای، حرف اضافهٔ پس از جای خالی و بار معنایی مثبت/منفی جمله را بررسی کنید.',
-    strategyEn: 'Check the preposition after the blank and sentence polarity before translating individual options.',
-    hintFa: 'به همایندهای ثابت آکادمیک و حروف اضافهٔ متصل به جای خالی دقت کنید.',
-    hintEn: 'Look closely at academic collocations and prepositions adjacent to the blank.',
+    introFa: 'پوشش کامل تمام سؤالات واژگان، کلوزتست و ۳ متن درک مطلب دفترچهٔ رسمی زبان ارشد عمران با نمایش متن اصلی دفترچه و ترجمه و تحلیل تشریحی.',
+    introEn: 'Complete official Code 1264 vocabulary, cloze test, and 3 civil-engineering reading passages with PDF excerpts & step-by-step explanations.',
+    strategyFa: 'در واژگان به حرف اضافهٔ پس از جای خالی و بار معنایی جمله، و در درک مطلب به کلمات کلیدی و ارجاع ضمایر دقت کنید.',
+    strategyEn: 'Check adjacent prepositions and sentence polarity in vocabulary, and anchor reading answers on paragraph keywords.',
+    hintFa: 'برای سؤالات کلوزتست و درک مطلب، باکس «متن رسمی دفترچه» را باز کنید تا دقیقاً متن و کلمات خط‌کشی‌شدهٔ سنجش را ببینید.',
+    hintEn: 'Expand the official booklet passage box on cloze and reading items to inspect underlined words and markers.',
   },
   math: {
-    introFa: 'سؤالات منتخب ریاضی عمومی ۱ و ۲ و معادلات دیفرانسیل از دفترچهٔ رسمی همین سال؛ حل سریع با روش‌های میانبر کنکوری.',
-    introEn: 'Selected Calculus I/II and Differential Equations items from this official booklet with exam-speed methods.',
+    introFa: 'پوشش کامل تمام ۱۵ سؤال ریاضی عمومی ۱ و ۲ و معادلات دیفرانسیل همین دوره؛ حل سریع با روش‌های میانبر کنکوری.',
+    introEn: 'Complete coverage of all 15 Calculus I/II and Differential Equations items from this official booklet.',
     strategyFa: 'از تقریب‌های تیلور، استرلینگ، قضایای دیورژانس/گرین و خواص مشتق‌گیری لاپلاس برای حل زیر ۹۰ ثانیه استفاده کنید.',
     strategyEn: 'Use Taylor/Stirling expansions, Divergence/Green theorems, and Laplace properties for sub-90s solutions.',
-    hintFa: 'پیش از محاسبهٔ مستقیم، تقارن دامنه، حالت خاص $z=0$ و خواص لاپلاس را بسنجید.',
-    hintEn: 'Check symmetry, trivial roots ($z=0$), and Laplace differentiation rules before brute-force algebra.',
+    hintFa: 'پیش از محاسبهٔ مستقیم، تقارن دامنه، حالت خاص $z=0$ و خواص تبدیل لاپلاس را بسنجید.',
+    hintEn: 'Check symmetry, trivial roots, and Laplace transform properties before brute-force algebra.',
   },
   solids: {
-    introFa: 'سؤالات منتخب مقاومت مصالح و تحلیل سازه‌های ۱ از دفترچهٔ رسمی کنکور؛ متصل به فصل‌های تعاملی مک‌موویز و تحلیل سازه.',
-    introEn: 'Official Mechanics of Materials & Structural Analysis items linked directly to MecMovies & Structural Analysis lessons.',
-    strategyFa: 'قانون هوک تعمیم‌یافته، دایرهٔ مور سه‌بعدی، کرنش قطر و نسبت $I/A^2$ را در واحدهای SI پایدار بنویسید.',
-    strategyEn: 'Apply generalized Hooke law, 3D Mohr circle checks, diagonal strain, and SI consistency carefully.',
-    hintFa: 'تفاوت تنش برشی داخل صفحه با مطلق سه‌بعدی و تفاوت تغییر طول نسبی با مطلق را بررسی کنید.',
-    hintEn: 'Distinguish in-plane vs. absolute 3D max shear, and relative strain vs. absolute elongation.',
+    introFa: 'پوشش کامل تمام سؤالات مقاومت مصالح و تحلیل سازه‌های ۱ همین دفترچه به همراه شکل‌های رسمی سنجش و اتصال به فصول دانشگاه.',
+    introEn: 'Complete Mechanics of Materials & Structural Analysis items with official booklet figures and university lesson links.',
+    strategyFa: 'قانون هوک تعمیم‌یافته، دایرهٔ مور سه‌بعدی، خط تأثیر مولر–برسلو و سازگاری تغییرشکل‌ها را در واحدهای SI پایدار بنویسید.',
+    strategyEn: 'Apply generalized Hooke law, 3D Mohr circle, Müller-Breslau influence lines, and compatibility consistently.',
+    hintFa: 'در سؤالات شکل‌دار، شکل رسمی دفترچه مستقیماً روی کارت سؤال نمایش داده می‌شود و می‌توانید کل صفحه را هم ببینید.',
+    hintEn: 'Official booklet diagrams render inline on each figure question with a one-click full-page toggle.',
   },
   geotech: {
-    introFa: 'سؤالات منتخب مکانیک خاک و پی‌سازی از دفترچهٔ رسمی همین سال؛ شامل روابط فازی، تحکیم ترزاقی و مقاومت برشی.',
-    introEn: 'Official Soil Mechanics & Foundation Engineering items covering phase relations, consolidation, and shear strength.',
+    introFa: 'پوشش کامل تمام سؤالات مکانیک خاک و پی‌سازی همین دوره؛ شامل روابط فازی، تراوش، تنش مؤثر، تحکیم، مقاومت برشی و پی.',
+    introEn: 'Complete Soil Mechanics & Foundation Engineering items spanning phase relations, seepage, consolidation, shear & footings.',
     strategyFa: 'اتحاد $Se=G_s w$، نسبت $t \\propto H_{dr}^2 / C_v$ و رابطهٔ تنش کل و مؤثر در آزمایش سه‌محوری CU/CD را معیار حل قرار دهید.',
     strategyEn: 'Anchor on $Se=G_s w$, drainage path scaling $t \\propto H_{dr}^2/C_v$, and total vs. effective triaxial stresses.',
     hintFa: 'در تحکیم به یک‌طرفه یا دوطرفه بودن زهکشی و در مقاومت برشی به علامت فشار آب حفره‌ای $u_f$ دقت کنید.',
     hintEn: 'Verify 1-way vs. 2-way drainage in consolidation and the sign of excess pore pressure $u_f$ in CU tests.',
   },
   fluids: {
-    introFa: 'سؤالات منتخب مکانیک سیالات و هیدرولیک از دفترچهٔ رسمی همین سال؛ شامل هیدرواستاتیک، لوله‌ها و کانال‌های روباز.',
-    introEn: 'Official Fluid Mechanics & Hydraulics items spanning hydrostatics, pipe networks, and open channels.',
-    strategyFa: 'در کانال‌ها به شیب کف ($\\cos\\theta$) و نوع جریان زیربحرانی/فوق‌بحرانی و در لوله‌های موازی به $1/\\sqrt{f_e}$ توجه کنید.',
-    strategyEn: 'Account for bed slope ($\\cos\\theta$) in steep channels and $1/\\sqrt{f_e}$ summation in parallel pipes.',
-    hintFa: 'تراز مبدأ برنولی را محل خروج به اتمسفر بگیرید و بی‌بعد بودن ضریب دارسی را فراموش نکنید.',
+    introFa: 'پوشش کامل تمام سؤالات مکانیک سیالات و هیدرولیک همین دوره؛ شامل هیدرواستاتیک، سینماتیک، مومنتوم، لوله و کانال باز.',
+    introEn: 'Complete Fluid Mechanics & Hydraulics items spanning hydrostatics, kinematics, momentum, pipes & open channels.',
+    strategyFa: 'در کانال‌ها به شیب کف ($\\cos\\theta$) و نوع جریان زیربحرانی/فوق‌بحرانی و در هیدرواستاتیک به فشار نسبی سطح آزاد توجه کنید.',
+    strategyEn: 'Account for bed slope ($\\cos\\theta$) in steep channels, subcritical/supercritical controls, and free-surface datum.',
+    hintFa: 'تراز مبدأ برنولی را محل خروج به اتمسفر بگیرید و بی‌بعد بودن ضریب دارسی و عدد فرود را فراموش نکنید.',
     hintEn: 'Measure Bernoulli head to the atmospheric exit and check dimensional consistency.',
   },
   design: {
-    introFa: 'سؤالات منتخب طراحی سازه‌های فولادی (مبحث دهم)، بتنی (مبحث نهم) و راه‌سازی (نشریه ۴۱۵) از دفترچهٔ رسمی کنکور.',
-    introEn: 'Official Steel (INBC Ch. 10), Concrete (INBC Ch. 9), and Highway Design (Pub. 415) exam questions.',
+    introFa: 'پوشش کامل تمام سؤالات طراحی سازه‌های فولادی (مبحث دهم)، بتنی (مبحث نهم) و راه‌سازی و روسازی (نشریه ۴۱۵) همین دوره.',
+    introEn: 'Complete Steel (INBC Ch. 10), Concrete (INBC Ch. 9), and Highway/Pavement Design (Pub. 415) questions for this year.',
     strategyFa: 'بندهای سقف آیین‌نامه‌ای (مانند $F\'_{nt} \\le F_{nt}$، $\\sqrt{A_2/A_1} \\le 2$ و $L_s = V^3/(27.5 R_c)$) تعیین‌کنندهٔ پاسخ دقیق هستند.',
     strategyEn: 'Code caps ($F\'_{nt}\\le F_{nt}$, $\\sqrt{A_2/A_1}\\le 2$, $L_s=V^3/(27.5R_c)$) decide the exact answer.',
     hintFa: 'سقف‌های آیین‌نامه‌ای، واحد سرعت ($\\text{km/h}$) و تفاوت ضریب $K$ طراحی با تئوری را کنترل کنید.',
@@ -101,23 +245,25 @@ function buildMissions(): readonly ArshadMissionSpec[] {
 
   for (const exam of ARSHAD_1264_EXAMS) {
     for (const slice of exam.subjects) {
-      const pair = ARSHAD_1264_QUESTIONS.filter(
+      const qs = ARSHAD_1264_QUESTIONS.filter(
         (q) => q.year === exam.year && q.subjectId === slice.subjectId
       );
-      if (pair.length < 2) continue;
-      const [q1, q2] = pair;
+      if (qs.length === 0) continue;
+
+      // Prefer a text-self-contained question (no diagram required) for the worked example intro
+      const sample = qs.find((q) => !q.figureBand && !q.passageCrop) ?? qs[0];
       const subj = ARSHAD_1264_SUBJECT_MAP[slice.subjectId];
       const book = SUBJECT_PLAYBOOK[slice.subjectId];
       const missionId = `k${exam.year}_${slice.subjectId}`;
 
-      const faSteps = q1.solutionFa
-        .split('\n')
+      const faSteps = sample.solutionFa
+        .split(/(?<=[.!؟])\s+|\n+/)
         .map((line) => line.trim())
         .filter(Boolean);
-      const enSteps = q1.solutionEn
-        .split(/(?<=\.)\s+/)
-        .map((line) => line.trim())
-        .filter(Boolean);
+      const steps = (faSteps.length ? faSteps : [sample.solutionFa]).slice(0, 3).map((line) => ({
+        fa: line,
+        en: line,
+      }));
 
       missions.push({
         id: missionId,
@@ -125,35 +271,32 @@ function buildMissions(): readonly ArshadMissionSpec[] {
         bookletCode: exam.bookletCode,
         subjectId: slice.subjectId,
         title: [
-          `${subj.shortFa} کنکور ${toFaNum(exam.year)}`,
-          `${exam.year} Konkoor · ${subj.shortEn}`,
+          `${subj.shortFa} کنکور ${toFaNum(exam.year)} (${toFaNum(qs.length)} سؤال)`,
+          `${exam.year} Konkoor · ${subj.shortEn} (${qs.length} Qs)`,
         ],
-        facultyId: q1.facultyId,
-        lessonId: q1.lessonId,
-        chapterId: q1.chapterId,
+        facultyId: sample.facultyId,
+        lessonId: sample.lessonId,
+        chapterId: sample.chapterId,
         notesFa: [
-          `دفترچهٔ رسمی ${exam.bookletCode} (سؤالات شمارهٔ ${toFaNum(q1.questionNumber)} و ${toFaNum(q2.questionNumber)}) — ${book.introFa}`,
+          `دفترچهٔ رسمی ${exam.bookletCode} — پوشش ۱۰۰٪ سؤالات شمارهٔ ${toFaNum(slice.from)} تا ${toFaNum(slice.to)} (${toFaNum(qs.length)} سؤال کامل) · ${book.introFa}`,
           book.strategyFa,
         ],
         notesEn: [
-          `Official Booklet ${exam.bookletCode} (Q${q1.questionNumber} & Q${q2.questionNumber}) — ${book.introEn}`,
+          `Official Booklet ${exam.bookletCode} — 100% coverage of Q${slice.from}–Q${slice.to} (${qs.length} full questions) · ${book.introEn}`,
           book.strategyEn,
         ],
-        hintFa: `${book.hintFa} · نکتهٔ کلیدی این گام: ${q1.examTipFa}`,
-        hintEn: `${book.hintEn} · Key tip: ${q1.examTipEn}`,
+        hintFa: `${book.hintFa} · نکتهٔ کلیدی نمونه: ${sample.examTipFa}`,
+        hintEn: `${book.hintEn} · Key tip: ${sample.examTipEn}`,
         worked: {
-          titleFa: `مرور تشریحی نمونهٔ واقعی کنکور ${toFaNum(exam.year)} (سؤال ${toFaNum(q1.questionNumber)})`,
-          titleEn: `Worked Example · ${exam.year} Konkoor (Q${q1.questionNumber})`,
-          givenFa: q1.promptFa,
-          givenEn: q1.promptEn,
-          steps: faSteps.slice(0, 3).map((faLine, idx) => ({
-            fa: faLine,
-            en: enSteps[idx] ?? enSteps[enSteps.length - 1] ?? q1.solutionEn,
-          })),
-          answerFa: `پاسخ رسمی سنجش: گزینهٔ ${toFaNum(q1.correctChoice)} (${q1.optionsFa[q1.correctChoice - 1]}) — ${q1.examTipFa}`,
-          answerEn: `Official Sanjesh Key: Choice ${q1.correctChoice} (${q1.optionsEn[q1.correctChoice - 1]}) — ${q1.examTipEn}`,
+          titleFa: `نمونهٔ تشریحی از کنکور ${toFaNum(exam.year)} (سؤال ${toFaNum(sample.questionNumber)})`,
+          titleEn: `Worked Sample · ${exam.year} Konkoor (Q${sample.questionNumber})`,
+          givenFa: sample.promptFa,
+          givenEn: sample.promptEn,
+          steps,
+          answerFa: `پاسخ رسمی سنجش: گزینهٔ ${toFaNum(sample.correctChoice)} (${sample.optionsFa[sample.correctChoice - 1]}) — ${sample.examTipFa}`,
+          answerEn: `Official Sanjesh Key: Choice ${sample.correctChoice} (${sample.optionsEn[sample.correctChoice - 1]}) — ${sample.examTipEn}`,
         },
-        questionIds: [q1.id, q2.id],
+        questionIds: qs.map((q) => q.id),
       });
     }
   }
@@ -162,7 +305,8 @@ function buildMissions(): readonly ArshadMissionSpec[] {
 }
 
 /**
- * 36 guided Konkoor missions (6 years × 6 subjects) wired directly into Learning Journey.
+ * 36 guided Konkoor missions (6 years × 6 subjects) wired directly into Learning Journey,
+ * collectively covering all 750 official questions across 1405–1400.
  */
 export const ARSHAD_1264_MISSIONS: readonly ArshadMissionSpec[] = buildMissions();
 

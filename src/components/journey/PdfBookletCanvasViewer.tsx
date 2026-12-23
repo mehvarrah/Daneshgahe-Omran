@@ -9,7 +9,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 
 interface PdfBookletCanvasViewerProps {
@@ -23,14 +23,19 @@ interface PdfBookletCanvasViewerProps {
 
 const ZOOM_STEPS = [0.75, 1, 1.25, 1.5, 1.85] as const;
 
-let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | null = null;
+let pdfjsPromise: Promise<typeof import('pdfjs-dist/legacy/build/pdf.mjs')> | null = null;
 
 async function getPdfJs() {
   if (!pdfjsPromise) {
-    pdfjsPromise = import('pdfjs-dist').then((mod) => {
-      mod.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-      return mod;
-    });
+    pdfjsPromise = import('pdfjs-dist/legacy/build/pdf.mjs')
+      .then((mod) => {
+        mod.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+        return mod;
+      })
+      .catch((err) => {
+        pdfjsPromise = null;
+        throw err;
+      });
   }
   return pdfjsPromise;
 }

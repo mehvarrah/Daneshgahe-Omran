@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, CircleCheckBig, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { loadMission, missionTitle, parseNumber, shuffled, type Item, type Mission, type Question } from '../../lib/journey/missions';
 import { plan, recordAnswer, type Mode, type Progress } from '../../lib/journey/progress';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { RichMathText, TextbookMath } from '../TextbookMath';
+import { ArshadPdfCrop } from './ArshadPdfCrop';
 
 export type Run = { mode: Mode; items: Item[] };
 type SessionProps = { run: Run; p: Progress; commit: (progress: Progress) => void; langMode: LangMode; close: () => void };
@@ -16,7 +17,14 @@ function Answer({ q, fa, result, submit }: {
   const [text, setText] = useState(result ? String(result.value) : '');
   const [choice, setChoice] = useState<number | undefined>(result?.value);
   const input = q.options ? choice : parseNumber(text);
-  const order = useMemo(() => shuffled(q.options?.map((_, i) => i) ?? []), [q]);
+  const isOfficialExam = Boolean(q.examBadge);
+  // Keep official Sanjesh option order (1..4) for Konkoor items so solutions match choice numbers exactly
+  const order = useMemo(
+    () => (isOfficialExam ? (q.options?.map((_, i) => i) ?? []) : shuffled(q.options?.map((_, i) => i) ?? [])),
+    [q, isOfficialExam]
+  );
+  const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en', { useGrouping: false });
+
   return <form className="trip-answer" onSubmit={event => {
     event.preventDefault();
     if (input !== undefined && !result) submit(input);
@@ -31,12 +39,77 @@ function Answer({ q, fa, result, submit }: {
         )}
       </div>
     )}
+
+    {q.passageCrop && q.pdfUrl && (
+      <details
+        open
+        className="mb-3 rounded-2xl border border-[#dce7ed] bg-[#f8fbfc] p-3 dark:border-[#2a435a] dark:bg-[#132940]"
+      >
+        <summary className="flex cursor-pointer items-center gap-2 text-xs font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+          <BookOpen size={15} />
+          <span>
+            {fa
+              ? `متن رسمی دفترچه: ${q.passageTitle ?? 'درک مطلب / کلوزتست'}`
+              : `Official Booklet Passage: ${q.passageTitle ?? 'Reading / Cloze'}`}
+          </span>
+        </summary>
+        {q.passageSummary && (
+          <p className="mt-2 text-xs font-medium leading-6 text-[#516b7e] dark:text-[#afc7d7]">
+            {q.passageSummary}
+          </p>
+        )}
+        <ArshadPdfCrop
+          pdfUrl={q.pdfUrl}
+          pdfPage={q.passageCrop.pdfPage}
+          figureBand={q.passageCrop.band}
+          caption={
+            fa
+              ? `${q.passageTitle ?? 'متن رسمی'} · صفحه ${n(q.passageCrop.pdfPage)}`
+              : `${q.passageTitle ?? 'Passage'} · Page ${q.passageCrop.pdfPage}`
+          }
+          fa={fa}
+        />
+        {q.passageCrop.pdfPage2 && q.passageCrop.band2 && (
+          <ArshadPdfCrop
+            pdfUrl={q.pdfUrl}
+            pdfPage={q.passageCrop.pdfPage2}
+            figureBand={q.passageCrop.band2}
+            caption={
+              fa
+                ? `ادامهٔ متن رسمی · صفحه ${n(q.passageCrop.pdfPage2)}`
+                : `Passage continued · Page ${q.passageCrop.pdfPage2}`
+            }
+            fa={fa}
+          />
+        )}
+      </details>
+    )}
+
     <h2 dir={q.english ? 'ltr' : undefined}><RichMathText text={q.prompt} disableInteractive/></h2>
+
+    {q.figureBand && q.pdfUrl && q.pdfPage && (
+      <ArshadPdfCrop
+        pdfUrl={q.pdfUrl}
+        pdfPage={q.pdfPage}
+        figureBand={q.figureBand}
+        caption={
+          fa
+            ? `شکل رسمی دفترچه · سؤال ${n(q.questionNumber ?? q.pdfPage)} (صفحه ${n(q.pdfPage)})`
+            : `Official Booklet Diagram · Q${q.questionNumber ?? q.pdfPage} (Page ${q.pdfPage})`
+        }
+        fa={fa}
+      />
+    )}
+
     {q.options ? <div className="trip-options" dir={q.english ? 'ltr' : undefined}>
       {order.map(idx => <button key={idx} type="button" disabled={!!result}
         aria-pressed={choice === idx} className={result ? idx === q.answer ? 'correct' : idx === choice ? 'incorrect' : '' : ''}
         onClick={() => setChoice(idx)}>
-        <span className="trip-radio">{(choice === idx || (result && idx === q.answer)) && <Check size={14}/>}</span>
+        <span className="trip-radio">
+          {(choice === idx || (result && idx === q.answer))
+            ? <Check size={14}/>
+            : isOfficialExam ? <span className="text-[11px] font-extrabold tabular-nums">{n(idx + 1)}</span> : null}
+        </span>
         <RichMathText text={q.options![idx]} disableInteractive/>
       </button>)}
     </div> : <label>
@@ -57,7 +130,7 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
   const [retry, retryLoad] = useState(0);
   const [index, setIndex] = useState(0);
   const [intro, showIntro] = useState(mode !== 'review');
-  const [results, setResults] = useState<Response[]>([]);
+  const [results, setResults] = useState<Record<number, Response>>({});
   const [deadline, setDeadline] = useState(0);
   const [seconds, setSeconds] = useState(300);
   const [initial] = useState(p);
@@ -65,9 +138,11 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => fa ? a : b;
-  const n = (value: number) => value.toLocaleString(fa ? 'fa-IR' : 'en');
+  const n = (value: number) => value.toLocaleString(fa ? 'fa-IR' : 'en', { useGrouping: false });
   const Forward = fa ? ChevronLeft : ChevronRight;
-  const correct = results.filter(r => r.correct).length;
+  const resultEntries = Object.values(results);
+  const answeredCount = resultEntries.length;
+  const correct = resultEntries.filter(r => r.correct).length;
   const result = results[index];
   const finished = index >= items.length || seconds === 0;
   const title = {
@@ -110,7 +185,7 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
     const ok = data[index].questions[item.slot].answer === value;
     const next = recordAnswer(p, item, ok, mode, new Date());
     commit(next);
-    setResults([...results, { value, correct: ok, gain: next.xp - p.xp }]);
+    setResults(prev => ({ ...prev, [index]: { value, correct: ok, gain: next.xp - p.xp } }));
     if (timed) setIndex(index + 1);
   };
 
@@ -128,14 +203,14 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
           correct === items.length ? t('عالی بود، مهندس!', 'Great work, engineer!') : t('یک قدم جلوتر رفتی', 'One step further')}</h1>
         <div className="trip-score"><Trophy size={22}/>{n(correct)} {t('از', 'of')} {n(items.length)} · {n(p.xp - initial.xp)} {t('امتیاز', 'XP')}</div>
         {mode === 'placement' && <p>{t('برای هر پاسخ درست از همان مأموریت پایه عبور کردی.', 'You placed out of each foundation mission you answered correctly.')}</p>}
-        {results.some(r => !r.correct) && <p>{t('سؤال‌هایی که اشتباه جواب دادی در بخش رفع اشتباه‌ها منتظر تو هستند.',
+        {resultEntries.some(r => !r.correct) && <p>{t('سؤال‌هایی که اشتباه جواب دادی در بخش رفع اشتباه‌ها منتظر تو هستند.',
           'You can try missed questions again under Fix mistakes.')}</p>}
         {after.next && <p>{t('قدم بعدی', 'Up next')} · <strong>{missionTitle(after.next)[i]}</strong></p>}
         <button className="trip-primary" onClick={close}>{t('برگشت به مسیر', 'Back to path')}<Forward size={18}/></button>
         {timed && items.map(({id, slot}, j) => {
           const question = data[j].questions[slot];
           const response = results[j];
-          return <details key={id}><summary>{missionTitle(id)[i]} · {!response ? t('بی‌پاسخ', 'Unanswered') : response.correct ? t('درست', 'Correct') : t('نیاز به مرور', 'Review')}</summary>
+          return <details key={`${id}-${slot}-${j}`}><summary>{missionTitle(id)[i]} · {!response ? t('بی‌پاسخ', 'Unanswered') : response.correct ? t('درست', 'Correct') : t('نیاز به مرور', 'Review')}</summary>
             <p dir={question.english ? 'ltr' : undefined}><RichMathText text={question.prompt} disableInteractive/></p>
             {response && <p>{t('پاسخ تو', 'Your answer')} · <RichMathText text={question.options?.[response.value] ?? String(response.value)} disableInteractive/></p>}
             <p>{t('پاسخ درست', 'Correct answer')} · <RichMathText text={question.options?.[question.answer] ?? String(question.answer)} disableInteractive/></p>
@@ -171,13 +246,64 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
         t('سه محاسبهٔ کوتاه داریم. هر کدام را درست حل کنی، از همان مأموریت پایه رد می‌شوی. برای بقیه از مثال شروع می‌کنیم.',
           'Try three calculations. Each correct answer clears that foundation mission. We’ll cover the rest with worked examples.')}</p>}
       <button className="trip-primary" onClick={() => { showIntro(false); if (timed) setDeadline(Date.now() + 300000); }}>
-        {mode === 'lesson' ? t('بریم تمرین کنیم', 'Try the problems') : t('شروع', 'Start')}<Forward size={18}/>
+        {mode === 'lesson'
+          ? items.length > 2
+            ? t(`شروع حل ${n(items.length)} سؤال کامل`, `Start all ${items.length} questions`)
+            : t('بریم تمرین کنیم', 'Try the problems')
+          : t('شروع', 'Start')}
+        <Forward size={18}/>
       </button>
     </>;
 
     return <>
-      <div className="trip-row"><strong>{mission.title[i]}</strong><small>{n(index + 1)} {t('از', 'of')} {n(items.length)}</small></div>
-      <progress value={results.length} max={items.length} aria-label={t('سؤال‌های پاسخ‌داده‌شده', 'Questions answered')}/>
+      <div className="trip-row"><strong>{mission.title[i]}</strong><small data-testid="session-question-counter">{n(index + 1)} {t('از', 'of')} {n(items.length)}</small></div>
+      <progress value={answeredCount} max={items.length} aria-label={t('سؤال‌های پاسخ‌داده‌شده', 'Questions answered')}/>
+
+      {/* Multi-question jump navigator for full Konkoor missions (15–30 Qs) */}
+      {mode === 'lesson' && items.length > 5 && (
+        <div
+          className="my-2 flex flex-wrap items-center gap-1.5"
+          role="navigation"
+          aria-label={t('پرش سریع بین سؤالات این مأموریت', 'Quick question navigator')}
+          data-testid="session-jump-strip"
+        >
+          {items.map((it, idx) => {
+            const qNum = data[idx]?.questions[it.slot]?.questionNumber ?? idx + 1;
+            const res = results[idx];
+            const active = idx === index;
+            return (
+              <button
+                key={`${it.id}-${it.slot}`}
+                type="button"
+                onClick={() => setIndex(idx)}
+                aria-current={active ? 'step' : undefined}
+                aria-label={t(`سؤال ${n(qNum)}`, `Question ${qNum}`)}
+                className={`h-7 min-w-[2rem] rounded-lg border px-1.5 text-xs font-extrabold tabular-nums transition-colors ${
+                  active
+                    ? 'border-[#00716d] bg-[#0b3954] text-white dark:border-[#79ebcf] dark:bg-[#0e4d64]'
+                    : res
+                      ? res.correct
+                        ? 'border-emerald-500/60 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        : 'border-rose-500/60 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+                      : 'border-[#dce7ed] bg-white text-[#516b7e] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]'
+                }`}
+              >
+                {n(qNum)}
+              </button>
+            );
+          })}
+          {answeredCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setIndex(items.length)}
+              className="ms-auto rounded-lg border border-[#00716d]/40 bg-[#e5f8f2] px-2.5 py-1 text-xs font-extrabold text-[#00716d] transition-colors hover:bg-[#d1f3e9] dark:bg-[#0c403f] dark:text-[#79ebcf]"
+            >
+              {t('دیدن خلاصه نتیجه', 'Finish & Summary')}
+            </button>
+          )}
+        </div>
+      )}
+
       <Answer key={index} q={question} fa={fa} result={result} submit={submit}/>
       {!result && mode === 'lesson' && <details><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
         <RichMathText text={mission.hint ?? mission.notes[0]} disableInteractive/>
