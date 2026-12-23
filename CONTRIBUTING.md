@@ -1,6 +1,6 @@
-# Contributing to Daneshkade Omran (دانشگاه عمران)
+# Contributing to Daneshgahe Omran (دانشگاه عمران)
 
-Thank you for contributing to **Daneshkade Omran**. This guide summarizes where new code and content belong, our architectural boundaries, and the verification commands required before merging any change.
+Thank you for contributing to **Daneshgahe Omran**. This guide summarizes where new code and content belong, our architectural boundaries, and the verification commands required before merging any change.
 
 ---
 

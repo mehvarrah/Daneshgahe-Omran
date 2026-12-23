@@ -213,11 +213,11 @@ function buildRequestScopedArdManifest(req: Request, rawManifestBuf: Buffer): { 
         ...entry,
         identifier:
           typeof entry.identifier === 'string'
-            ? entry.identifier.replace('urn:air:daneshkade-omran.org:', `urn:air:${domainId}:`)
+            ? entry.identifier.replace('urn:air:daneshgaheomran.ai.studio:', `urn:air:${domainId}:`)
             : entry.identifier,
         url:
           typeof entry.url === 'string'
-            ? entry.url.replace('https://daneshkade-omran.org', origin)
+            ? entry.url.replace('https://daneshgaheomran.ai.studio', origin)
             : entry.url,
       }));
     }

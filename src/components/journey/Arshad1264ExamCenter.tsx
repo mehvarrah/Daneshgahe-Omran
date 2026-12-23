@@ -56,6 +56,9 @@ import { buildArshadQuestionLessonUrl } from '../../lib/journey/missions';
 import { RichMathText } from '../TextbookMath';
 import { useAccountSession } from '../account/AccountSessionContext';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
+import { NativeEnglishExamCard } from './NativeEnglishExamCard';
+import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
+import { getGeotech1405OptionDiagram } from './Geotech1405Diagrams';
 
 type ExamCenterMode = 'bank' | 'timed';
 
@@ -825,14 +828,22 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   </div>
 
                   {/* Prompt + Inline Passage / Official Figure */}
-                  <div
-                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
-                    dir={q.english ? 'ltr' : undefined}
-                  >
-                    <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
-                  </div>
+                  {q.englishStemEn ? (
+                    <NativeEnglishExamCard q={q} pdfUrl={exam.bookletPdfUrl} fa={fa} />
+                  ) : q.nativeCard ? (
+                    <NativeTechnicalExamCard q={q} pdfUrl={exam.bookletPdfUrl} fa={fa} />
+                  ) : (
+                    <>
+                      <div
+                        className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
+                        dir={fa ? 'rtl' : 'ltr'}
+                      >
+                        <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+                      </div>
 
-                  {renderPassageAndFigure(q)}
+                      {renderPassageAndFigure(q)}
+                    </>
+                  )}
 
                   {/* 4 Interactive Options */}
                   <div
@@ -882,10 +893,23 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                                     : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102B42] dark:text-[#9AC0DC]'
                             }`}
                           >
-                            {isChecked && isRightOption ? <Check className="h-3.5 w-3.5" /> : num(choiceNum)}
+                            {isChecked && isRightOption ? (
+                              <Check className="h-3.5 w-3.5" />
+                            ) : q.englishStemEn ? (
+                              choiceNum
+                            ) : (
+                              num(choiceNum)
+                            )}
                           </span>
-                          <span className="min-w-0 flex-1">
-                            <RichMathText text={options[idx]} disableInteractive />
+                          <span
+                            className={`flex min-w-0 flex-1 items-center justify-between gap-2 ${
+                              q.englishStemEn ? 'font-serif text-[15px]' : ''
+                            }`}
+                          >
+                            <span>
+                              <RichMathText text={options[idx]} disableInteractive />
+                            </span>
+                            {getGeotech1405OptionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );
@@ -1352,14 +1376,22 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     )}
                   </div>
 
-                  <div
-                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
-                    dir={q.english ? 'ltr' : undefined}
-                  >
-                    <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
-                  </div>
+                  {q.englishStemEn ? (
+                    <NativeEnglishExamCard q={q} pdfUrl={exam.bookletPdfUrl} fa={fa} />
+                  ) : q.nativeCard ? (
+                    <NativeTechnicalExamCard q={q} pdfUrl={exam.bookletPdfUrl} fa={fa} />
+                  ) : (
+                    <>
+                      <div
+                        className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
+                        dir={fa ? 'rtl' : 'ltr'}
+                      >
+                        <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+                      </div>
 
-                  {renderPassageAndFigure(q)}
+                      {renderPassageAndFigure(q)}
+                    </>
+                  )}
 
                   <div
                     className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
@@ -1408,10 +1440,17 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                                     : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102B42] dark:text-[#9AC0DC]'
                             }`}
                           >
-                            {num(choiceNum)}
+                            {q.englishStemEn ? choiceNum : num(choiceNum)}
                           </span>
-                          <span className="min-w-0 flex-1">
-                            <RichMathText text={options[idx]} disableInteractive />
+                          <span
+                            className={`flex min-w-0 flex-1 items-center justify-between gap-2 ${
+                              q.englishStemEn ? 'font-serif text-[15px]' : ''
+                            }`}
+                          >
+                            <span>
+                              <RichMathText text={options[idx]} disableInteractive />
+                            </span>
+                            {getGeotech1405OptionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );

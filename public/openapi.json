@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Daneshkade Omran · Civil Engineering Digital University API",
+    "title": "Daneshgahe Omran · Civil Engineering Digital University API",
     "version": "4.1.0",
-    "description": "Machine-readable REST catalog and service status API for Daneshkade Omran (دانشگاه عمران), a trilingual (Persian RTL, Bilingual FA+EN, English LTR) Civil Engineering digital university with 13 faculties, 16 Mechanics of Materials chapters (164 interactive modules), and 28 engineering solvers.",
+    "description": "Machine-readable REST catalog and service status API for Daneshgahe Omran (دانشگاه عمران), a trilingual (Persian RTL, Bilingual FA+EN, English LTR) Civil Engineering digital university with 13 faculties, 16 Mechanics of Materials chapters (164 interactive modules), and 28 engineering solvers.",
     "contact": {
       "name": "Morteza Abdi",
       "email": "morteza.abdi@gmail.com"
@@ -52,7 +52,7 @@
     "/healthz": {
       "get": {
         "operationId": "getHealth",
-        "summary": "Liveness check for the Daneshkade Omran service",
+        "summary": "Liveness check for the Daneshgahe Omran service",
         "responses": {
           "200": {
             "description": "Service is alive",

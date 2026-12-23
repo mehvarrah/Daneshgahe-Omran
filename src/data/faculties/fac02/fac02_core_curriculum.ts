@@ -1,6 +1,6 @@
 /**
  * Phase 1 Educational Roadmap & Curriculum Architecture
- * Faculty 2: Structural Analysis (fac02 / CE-200) — Daneshkade Omran (دانشکده عمران)
+ * Faculty 2: Structural Analysis (fac02 / CE-200) — Daneshgahe Omran (دانشگاه عمران)
  *
  * Covers:
  * 1. Beginner Zero-Prerequisite Orientation (11-point Freshman Bridge)

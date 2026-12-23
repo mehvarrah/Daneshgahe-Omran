@@ -1,10 +1,10 @@
 # Attribution, Open-Source Licenses & Academic References
 
-> **Project:** Daneshkade Omran (دانشگاه عمران — Civil Engineering Digital University)  
+> **Project:** Daneshgahe Omran (دانشگاه عمران — Civil Engineering Digital University)  
 > **Primary Application License:** GNU General Public License v2.0 (`SPDX-License-Identifier: GPL-2.0-only`, see [`../LICENSE`](../LICENSE))  
 > **Maintainer / Developer:** Morteza Abdi (`morteza.abdi@gmail.com`)
 
-This document is the single source of truth for third-party software licenses, typography licenses, visual assets, and academic/code attributions used across **Daneshkade Omran**.
+This document is the single source of truth for third-party software licenses, typography licenses, visual assets, and academic/code attributions used across **Daneshgahe Omran**.
 
 ---
 
@@ -43,7 +43,7 @@ To guarantee fast, privacy-preserving first paint with zero third-party font req
 
 ## 3. Visual, Mascot & Procedural 3D Assets
 
-- **Brand Crest & Hero Imagery** (`public/images/university_crest.webp`, `public/images/omran-c/*.webp`, and WebP campus imagery): Original project assets prepared specifically for Daneshkade Omran and delivered strictly in modern WebP format.
+- **Brand Crest & Hero Imagery** (`public/images/university_crest.webp`, `public/images/omran-c/*.webp`, and WebP campus imagery): Original project assets prepared specifically for Daneshgahe Omran and delivered strictly in modern WebP format.
 - **Procedural 3D Models & Simulation Rigs**: All Three.js geometries in the 3D Soil Mechanics Laboratory (`src/components/soil-lab/`), 3D Steel Connections Studio (`src/lib/steel_connections_3d/`), Structural Animation Studio (`src/components/StructuralAnimationStudio.tsx`), and Chopra 3D Viewport (`src/components/Chopra3DViewport.tsx`) are generated procedurally in TypeScript without unlicensed third-party meshes.
 
 ---
@@ -51,7 +51,7 @@ To guarantee fast, privacy-preserving first paint with zero third-party font req
 ## 4. Academic Textbooks, Open Courseware & Engineering Standards
 
 ### Educational vs. Code-Design Boundary Notice
-All engineering calculators, finite-element solvers, and interactive lessons in Daneshkade Omran are **original educational implementations** written in TypeScript/SI units for academic instruction and conceptual verification. They do **not** reproduce copyrighted building-code text verbatim and do **not** substitute for official building codes or sealed calculations by a licensed professional engineer.
+All engineering calculators, finite-element solvers, and interactive lessons in Daneshgahe Omran are **original educational implementations** written in TypeScript/SI units for academic instruction and conceptual verification. They do **not** reproduce copyrighted building-code text verbatim and do **not** substitute for official building codes or sealed calculations by a licensed professional engineer.
 
 ### Primary Standards & Academic References Cited Across the 13 Faculties
 
@@ -72,7 +72,7 @@ All engineering calculators, finite-element solvers, and interactive lessons in 
 
 ## 5. Trilingual Display Specification (`RM-07`)
 
-Daneshkade Omran translates content across **2 languages** (Persian `fa` and English `en`) and offers **3 standardized display modes** governed by `src/platform/bilingual.ts`:
+Daneshgahe Omran translates content across **2 languages** (Persian `fa` and English `en`) and offers **3 standardized display modes** governed by `src/platform/bilingual.ts`:
 
 1. **`fa` (فارسی):** Full RTL Persian experience.
 2. **`bi` (دوزبانه — Academic Bilingual):** RTL Persian primary layout paired with standardized LTR English (`dir="ltr" lang="en"`) technical headings, faculty/section titles, and key engineering terminology via `<BilingualSubtitle />`, keeping body prose single-language for clean readability.

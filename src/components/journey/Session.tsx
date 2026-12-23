@@ -85,7 +85,7 @@ function Answer({ q, fa, result, submit }: {
       </details>
     )}
 
-    <h2 dir={q.english ? 'ltr' : undefined}><RichMathText text={q.prompt} disableInteractive/></h2>
+    <h2 dir={q.english && !/[\u0600-\u06FF]/.test(q.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={q.prompt} disableInteractive/></h2>
 
     {q.figureBand && q.pdfUrl && q.pdfPage && (
       <ArshadPdfCrop
@@ -211,7 +211,7 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
           const question = data[j].questions[slot];
           const response = results[j];
           return <details key={`${id}-${slot}-${j}`}><summary>{missionTitle(id)[i]} · {!response ? t('بی‌پاسخ', 'Unanswered') : response.correct ? t('درست', 'Correct') : t('نیاز به مرور', 'Review')}</summary>
-            <p dir={question.english ? 'ltr' : undefined}><RichMathText text={question.prompt} disableInteractive/></p>
+            <p dir={question.english && !/[\u0600-\u06FF]/.test(question.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={question.prompt} disableInteractive/></p>
             {response && <p>{t('پاسخ تو', 'Your answer')} · <RichMathText text={question.options?.[response.value] ?? String(response.value)} disableInteractive/></p>}
             <p>{t('پاسخ درست', 'Correct answer')} · <RichMathText text={question.options?.[question.answer] ?? String(question.answer)} disableInteractive/></p>
             <p dir="auto"><RichMathText text={question.solution} disableInteractive/></p>

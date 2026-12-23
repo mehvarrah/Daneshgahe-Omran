@@ -160,12 +160,12 @@ test('buildCleanPath and canonicalizeRouteUrl generate deterministic canonical U
   assert.equal(buildCleanPath({ view: 'dashboard' }), '/dashboard');
 
   assert.equal(
-    canonicalizeRouteUrl('https://daneshkade-omran.org/', '/faculty/fac01/', '?lesson=f1_trusses&utm_source=test'),
-    'https://daneshkade-omran.org/faculty/fac01?lesson=f1_trusses'
+    canonicalizeRouteUrl('https://daneshgaheomran.ai.studio/', '/faculty/fac01/', '?lesson=f1_trusses&utm_source=test'),
+    'https://daneshgaheomran.ai.studio/faculty/fac01?lesson=f1_trusses'
   );
   assert.equal(
-    canonicalizeRouteUrl('https://daneshkade-omran.org', '/', '?ref=share'),
-    'https://daneshkade-omran.org/'
+    canonicalizeRouteUrl('https://daneshgaheomran.ai.studio', '/', '?ref=share'),
+    'https://daneshgaheomran.ai.studio/'
   );
 });
 

@@ -8,7 +8,7 @@
 
 ## Context
 
-Daneshkade Omran grew rapidly into a comprehensive Civil Engineering platform spanning **13 academic faculties**, **28+ computational solvers**, **Three.js 3D labs**, and **164 MecMovies modules**. Before standardization, the repository exhibited common scaling bottlenecks:
+Daneshgahe Omran grew rapidly into a comprehensive Civil Engineering platform spanning **13 academic faculties**, **28+ computational solvers**, **Three.js 3D labs**, and **164 MecMovies modules**. Before standardization, the repository exhibited common scaling bottlenecks:
 
 1. **Flat folder congestion:** Over 115 files sat flat inside `src/data/` and over 100 files sat flat inside `src/lib/`, mixing cross-cutting runtime utilities, shared catalogs, and faculty-specific modules.
 2. **God-file shell:** `src/App.tsx` had grown to nearly 2,900 lines combining routing, lazy boundaries, header/mobile navigation, and multiple full-screen studio views.

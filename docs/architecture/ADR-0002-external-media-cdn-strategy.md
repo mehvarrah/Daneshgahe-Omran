@@ -8,7 +8,7 @@
 
 ## Context
 
-Daneshkade Omran already includes Persian audio study tracks for Chopra Chapter 1 and will expand substantially with additional multi-chapter podcasts and multimedia assets across all 13 faculties.
+Daneshgahe Omran already includes Persian audio study tracks for Chopra Chapter 1 and will expand substantially with additional multi-chapter podcasts and multimedia assets across all 13 faculties.
 
 At the same time, **Google AI Studio Publish enforces a 250 MB project size ceiling**, and storing hundreds of megabytes of binary audio/video directly in the primary application Git repository slows clones, bloats build artifacts, and mixes code history with immutable binary assets.
 

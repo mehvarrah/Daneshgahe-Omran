@@ -4,14 +4,14 @@
  * to Earthquake Engineering", Fourth Edition (Prentice Hall, 2012), Part I (pp. 165–344).
  *
  * Canonical Owner: Faculty 7 (`fac07` / CE-700: Earthquake Engineering & Structural Dynamics)
- * Independently authored educational content for «دانشکده عمران» with zero verbatim textbook copying.
+ * Independently authored educational content for «دانشگاه عمران» with zero verbatim textbook copying.
  */
 
 import type { StandardUniversityLesson } from '../../university_lessons_types';
 import { CHOPRA_COURSE_ARCHITECTURE } from './chopra_tracking_matrix';
 
 const DISCLAIMER_FA =
-  'سرفصل این درس منطبق بر ویرایش چهارم کتاب دینامیک سازه‌های پروفسور آنیل کی. چوپرا (۲۰۱۲) و نگارش تمام درس‌نامه‌ها، مثال‌های عددی و تمرین‌ها به‌صورت مستقل برای «دانشکده عمران» انجام شده است. برای طراحی اجرایی، انطباق با آخرین ویرایش آیین‌نامه‌های رسمی (استاندارد ۲۸۰۰، ASCE 7 و ...) الزامی است.';
+  'سرفصل این درس منطبق بر ویرایش چهارم کتاب دینامیک سازه‌های پروفسور آنیل کی. چوپرا (۲۰۱۲) و نگارش تمام درس‌نامه‌ها، مثال‌های عددی و تمرین‌ها به‌صورت مستقل برای «دانشگاه عمران» انجام شده است. برای طراحی اجرایی، انطباق با آخرین ویرایش آیین‌نامه‌های رسمی (استاندارد ۲۸۰۰، ASCE 7 و ...) الزامی است.';
 const DISCLAIMER_EN =
   'Syllabus aligned with Anil K. Chopra, Dynamics of Structures (4th ed., 2012); all explanatory prose, numerical examples, and exercises are independently authored for Civil Engineering University. Always verify real projects against governing building codes.';
 

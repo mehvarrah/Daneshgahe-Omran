@@ -1,6 +1,6 @@
 /**
  * Stage 1 Educational Core — Faculty of Highway & Transportation Engineering (fac04 / CE-400)
- * Daneshkade Omran (دانشکده عمران)
+ * Daneshgahe Omran (دانشگاه عمران)
  *
  * Includes:
  * 1. 11-Point Zero-Prerequisite Freshman Faculty Orientation & Self-Check Quiz

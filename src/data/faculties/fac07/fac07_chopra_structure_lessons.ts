@@ -272,7 +272,7 @@ function buildChopraStructureLesson(ch: ChopraChapterRegistryItem): StandardUniv
     diagramCaptionFa: `نمودار ساختاری مرجع برای ${ch.titleFa} (نمودارها و انیمیشن‌های اختصاصی این فصل در فاز ۷ تکمیل می‌شوند).`,
     diagramCaptionEn: `Reference structural diagram for ${ch.titleEn} (chapter-specific interactive animations expand in Phase 7).`,
     commonMistakesFa: [
-      'کپی‌کردن محتوای یکسان در دانشکده تحلیل سازه و دانشکده زلزله؛ در «دانشکده عمران» هر مبحث تنها یک مالک اصلی دارد و از طریق پیوندهای دوطرفه زیر متصل است.',
+      'کپی‌کردن محتوای یکسان در دانشکده تحلیل سازه و دانشکده زلزله؛ در «دانشگاه عمران» هر مبحث تنها یک مالک اصلی دارد و از طریق پیوندهای دوطرفه زیر متصل است.',
       'اشتباه در تطبیق واحد جرم (کیلوگرم در برابر تن) و وزن (نیوتن در برابر کیلونیوتن) هنگام محاسبه $\\omega_n = \\sqrt{k/m}$.',
     ],
     commonMistakesEn: [
@@ -306,7 +306,7 @@ function buildChopraStructureLesson(ch: ChopraChapterRegistryItem): StandardUniv
     academicExt: {
       lastReviewedDate: '2026-12-04',
       standardDisclaimerFa:
-        'ساختار درسی مطابق فهرست رسمی چوپرا ویرایش چهارم؛ تمامی توضیحات، مثال‌ها و نمودارها به‌صورت مستقل برای «دانشکده عمران» تولید می‌شوند و جایگزین ضوابط رسمی آیین‌نامه‌های جاری طراحی نیستند.',
+        'ساختار درسی مطابق فهرست رسمی چوپرا ویرایش چهارم؛ تمامی توضیحات، مثال‌ها و نمودارها به‌صورت مستقل برای «دانشگاه عمران» تولید می‌شوند و جایگزین ضوابط رسمی آیین‌نامه‌های جاری طراحی نیستند.',
       standardDisclaimerEn:
         'Curriculum structure aligned with Chopra 4th Edition; independent educational material for Civil Engineering University — not a substitute for official design codes.',
       interactiveSandboxType: sandbox.type,

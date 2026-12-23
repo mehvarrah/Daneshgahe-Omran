@@ -1,33 +1,44 @@
 import type { ArshadPassage, CompactArshadQ } from './arshad_1264_q_types';
 
+const Y1405_EN_DIRS_VOCAB =
+  'Choose the word (1), (2), (3), or (4) that best completes each sentence. Then mark the answer on your answer sheet.';
+const Y1405_EN_DIRS_CLOZE =
+  'Read the following passage and decide which choice (1), (2), (3), or (4) best fits each space. Then mark the correct choice on your answer sheet.';
+const Y1405_EN_DIRS_READING =
+  'Read the following three passages and answer the questions by choosing the best choice (1), (2), (3), or (4). Then mark the correct choice on your answer sheet.';
+
 export const Y1405_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
   cloze: {
     id: 'cloze',
     titleFa: 'متن کلوزتست کنکور ۱۴۰۵ (سؤالات ۸ تا ۱۰)',
     titleEn: '1405 Cloze Passage (Q8–Q10)',
     summaryFa: 'موضوع متن: روان‌شناسی شناختی (Cognitive Psychology)، تمرکز بر فرآیندهای ذهنی درونی در برابر رفتارگرایی و نفوذ آن در پژوهش‌های معاصر.',
-    crop: { pdfPage: 2, band: [0.74, 0.90] },
+    directionsEn: Y1405_EN_DIRS_CLOZE,
+    crop: { pdfPage: 2, band: [0.75, 0.855] },
   },
   p1: {
     id: 'p1',
     titleFa: 'متن درک مطلب ۱ کنکور ۱۴۰۵ — خانهٔ اپرای سیدنی (سؤالات ۱۱ تا ۱۵)',
     titleEn: '1405 Reading Passage 1 — Sydney Opera House (Q11–Q15)',
     summaryFa: 'موضوع متن: طراحی سقف‌های پوسته‌ای خانهٔ اپرای سیدنی توسط یورن اوتزون، محدودیت رایانه‌های آن زمان در تحلیل سطوح با انحنای دوگانه و راه‌حل جایگزینی پوسته‌های نازک با دنده‌های بتنی هم‌شعاع برگرفته از یک کره.',
-    crop: { pdfPage: 3, band: [0.19, 0.50] },
+    directionsEn: Y1405_EN_DIRS_READING,
+    crop: { pdfPage: 3, band: [0.18, 0.50] },
   },
   p2: {
     id: 'p2',
     titleFa: 'متن درک مطلب ۲ کنکور ۱۴۰۵ — تحلیل حدی و مفاصل پلاستیک (سؤالات ۱۶ تا ۲۰)',
     titleEn: '1405 Reading Passage 2 — Limit Analysis & Plastic Hinges (Q16–Q20)',
     summaryFa: 'موضوع متن: تحلیل حدی سازه‌های ساختمانی، مفهوم مکانیزم فروریزش، ضریب بار فروریزش و نظریهٔ پلاستیسیته در تشکیل مفاصل پلاستیک در اعضای میله‌ای.',
-    crop: { pdfPage: 4, band: [0.11, 0.56] },
+    directionsEn: Y1405_EN_DIRS_READING,
+    crop: { pdfPage: 4, band: [0.10, 0.415] },
   },
   p3: {
     id: 'p3',
     titleFa: 'متن درک مطلب ۳ کنکور ۱۴۰۵ — بافت سطحی روسازی بتنی (سؤالات ۲۱ تا ۲۵)',
     titleEn: '1405 Reading Passage 3 — Concrete Pavement Texture (Q21–Q25)',
     summaryFa: 'موضوع متن: نقش میکروبافت (۱ میکرومتر تا ۰/۵ میلی‌متر) و ماکروبافت (۰/۵ تا ۵۰ میلی‌متر) در اصطکاک، صدای تایر، ایمنی رانندگی، سه ناحیهٔ سطح روسازی بتنی و پیشگیری از آب‌سُرخوردگی در سرعت‌های بالای ۸۰ کیلومتر بر ساعت.',
-    crop: { pdfPage: 4, band: [0.85, 0.96], pdfPage2: 5, band2: [0.08, 0.45] },
+    directionsEn: Y1405_EN_DIRS_READING,
+    crop: { pdfPage: 4, band: [0.835, 0.945], pdfPage2: 5, band2: [0.095, 0.44] },
   },
 };
 
@@ -39,7 +50,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['direction', 'context', 'expert', 'interest'],
     'همایند استاندارد آکادمیک «in context» به معنای «در بافت/زمینهٔ کلام» است و با ادامهٔ جمله (درک و تفسیر صحیح) دقیقاً سازگار است.',
     'عبارت ثابت in context یکی از پرتکرارترین همایندهای زبان ارشد است.',
-    'f13_lab_msc1264', { en: true, fig: [0.34, 0.41] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      fig: [0.34, 0.41],
+      partLabel: 'PART A · Vocabulary',
+      directionsEn: Y1405_EN_DIRS_VOCAB,
+      stemEn: 'His words should be understood in ____ in order to be correctly interpreted.',
+    },
   ],
   [
     2, 'english', 2, 1,
@@ -47,7 +65,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['secret', 'familiar', 'final', 'positive'],
     'ساختار «keep something secret» به معنای «محرمانه نگه داشتن» است؛ فرد تصمیم اولیهٔ خود برای مخفی نگه داشتن قصد مهاجرت را تغییر داده و به دوستانش گفته است.',
     'تقابل میان tell her friends و keep it secret کلید معنایی جمله است.',
-    'f13_lab_msc1264', { en: true, fig: [0.40, 0.46] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      fig: [0.40, 0.46],
+      partLabel: 'PART A · Vocabulary',
+      directionsEn: Y1405_EN_DIRS_VOCAB,
+      stemEn: 'She told her friends about her intention to go abroad, changing her first decision to keep it ____.',
+    },
   ],
   [
     3, 'english', 2, 3,
@@ -55,7 +80,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['defended', 'arrived', 'collected', 'caused'],
     'فعل «collected» (گردآوری کرده است) با مفعول «the complete works of many Persian poets» (آثار کامل شاعران) تناسب معنایی و دستوری کامل دارد.',
     'فعل collect به معنای جمع‌آوری و گردآوری مجموعهٔ کتاب یا آثار است.',
-    'f13_lab_msc1264', { en: true, fig: [0.45, 0.52] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      fig: [0.45, 0.52],
+      partLabel: 'PART A · Vocabulary',
+      directionsEn: Y1405_EN_DIRS_VOCAB,
+      stemEn: 'She has ____ in her library the complete works of many Persian poets such as Hafez, Mowlana, Sa’di, Nezami and Ferdowsi.',
+    },
   ],
   [
     4, 'english', 2, 1,
@@ -63,7 +95,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['characteristic', 'inspiration', 'spectator', 'artifact'],
     'همایند «a defining characteristic of ...» به معنای «ویژگی متمایزکننده و شاخصِ ...» است که به قابلیت دیده شدن هنر آنلاین از هر رایانهٔ متصل به اینترنت اشاره دارد.',
     'همایند defining characteristic (ویژگی شاخص) بسیار پرتکرار است.',
-    'f13_lab_msc1264', { en: true, fig: [0.51, 0.57] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      fig: [0.51, 0.57],
+      partLabel: 'PART A · Vocabulary',
+      directionsEn: Y1405_EN_DIRS_VOCAB,
+      stemEn: 'A defining ____ of online art is that it can be seen anywhere by anyone with an Internet-connected computer.',
+    },
   ],
   [
     5, 'english', 2, 4,
@@ -71,7 +110,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['desist', 'prescribe', 'cease', 'prevent'],
     'الگوی ساختاری «prevent someone from doing something» به معنای «بازداشتن/جلوگیری کردن از» است. سایر گزینه‌ها با مفعول مستقیم + from سازگار نیستند.',
     'الگوی prevent + O + from + V-ing را همیشه با حرف اضافهٔ بعد از جای خالی چک کنید.',
-    'f13_lab_msc1264', { en: true, fig: [0.56, 0.62] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      fig: [0.56, 0.62],
+      partLabel: 'PART A · Vocabulary',
+      directionsEn: Y1405_EN_DIRS_VOCAB,
+      stemEn: 'For decades, the hygiene hypothesis has posited that the germs we are exposed to in early childhood can ____ us from developing allergies.',
+    },
   ],
   [
     6, 'english', 2, 4,
@@ -79,7 +125,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['affluent', 'plausible', 'respective', 'apprehensive'],
     'صفت «apprehensive about» به معنای «نگران و مضطرب دربارهٔ چیزی» است. فرد به پول نیاز داشت و هیچ نگرانی دربارهٔ آزمایش نداشت، بنابراین موافقت کرد.',
     'واژگان سطح پیشرفته: apprehensive about (نگران)، affluent (ثروتمند)، plausible (پذیرفتنی).',
-    'f13_lab_msc1264', { en: true, fig: [0.61, 0.67] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      fig: [0.61, 0.67],
+      partLabel: 'PART A · Vocabulary',
+      directionsEn: Y1405_EN_DIRS_VOCAB,
+      stemEn: 'I was in need of money and not at all ____ about experiments, so I concurred and received the new medicine at the local hospital.',
+    },
   ],
   [
     7, 'english', 2, 2,
@@ -87,7 +140,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['exculpate', 'excoriate', 'extrapolate', 'expatiate'],
     '«excoriate» به معنای «به‌شدت انتقاد و سرزنش کردن» است. معنای سایر گزینه‌ها: exculpate (تبرئه کردن)، extrapolate (برون‌یابی کردن)، expatiate (به‌تفصیل شرح دادن).',
     'سؤال شماره ۷ معمولاً واژهٔ سطح GRE است؛ شناخت ریشه‌های لاتین کمک‌کننده است.',
-    'f13_lab_msc1264', { en: true, fig: [0.66, 0.72] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      fig: [0.66, 0.72],
+      partLabel: 'PART A · Vocabulary',
+      directionsEn: Y1405_EN_DIRS_VOCAB,
+      stemEn: 'Some people suffer from a chronic case of rabid chauvinism; they brandish the banners and shields of their own tribe and ____ those of the others.',
+    },
   ],
   [
     8, 'english', 2, 3,
@@ -95,7 +155,16 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['that studies', 'studies', 'studying', 'and study'],
     'پس از جملهٔ کامل و ویرگول، برای توصیف نتیجه یا توضیح تکمیلیِ فاعل (Cognitive psychology) از اسم فاعل «studying» (با مطالعهٔ فرآیندهایی مانند...) استفاده می‌شود.',
     'پس از ویرگول در انتهای جملهٔ کامل، ساختار V-ing (participle clause) جایگزین which studies می‌شود.',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.85, 0.92] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      passage: 'cloze',
+      fig: [0.85, 0.92],
+      partLabel: 'PART B · Cloze Test',
+      directionsEn: Y1405_EN_DIRS_CLOZE,
+      blankNum: 8,
+      stemEn: 'Choose the best choice that fits blank __(8)__ in the passage above.',
+    },
   ],
   [
     9, 'english', 2, 1,
@@ -103,7 +172,16 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['Unlike', 'Although', 'However', 'Even'],
     'پیش از یک اسم (behaviorists) برای بیان تقابل («برخلاف رفتارگرایان») تنها حرف اضافهٔ «Unlike» از نظر دستوری درست است؛ Although و However نیازمند جمله‌واره هستند.',
     'Unlike + Noun، در حالی که Although + Subject + Verb می‌آید.',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.85, 0.92] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      passage: 'cloze',
+      fig: [0.85, 0.92],
+      partLabel: 'PART B · Cloze Test',
+      directionsEn: Y1405_EN_DIRS_CLOZE,
+      blankNum: 9,
+      stemEn: 'Choose the best choice that fits blank __(9)__ in the passage above.',
+    },
   ],
   [
     10, 'english', 2, 3,
@@ -111,7 +189,16 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['is cognitive with nature', 'being in cognitive nature', 'is cognitive in nature', 'being naturally cognitive'],
     'جمله نیازمند فعل اصلی (is) است و اصطلاح صحیح «cognitive in nature» (دارای ماهیت شناختی) می‌باشد؛ بنابراین «is cognitive in nature» کاملاً درست است.',
     'عبارت اصطلاحی «... in nature» به معنای «از نظر ماهیت» همواره با حرف اضافهٔ in می‌آید.',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.85, 0.92] },
+    'f13_lab_msc1264',
+    {
+      en: true,
+      passage: 'cloze',
+      fig: [0.85, 0.92],
+      partLabel: 'PART B · Cloze Test',
+      directionsEn: Y1405_EN_DIRS_CLOZE,
+      blankNum: 10,
+      stemEn: 'Choose the best choice that fits blank __(10)__ in the passage above.',
+    },
   ],
   [
     11, 'english', 3, 2,
@@ -119,7 +206,15 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['estimation', 'intention', 'inclusion', 'formulation'],
     '«aspiration» به معنای «آرزو، هدف یا قصد اولیه» است که نزدیک‌ترین معادل آن در بین گزینه‌ها «intention» (قصد و نیت) است.',
     'در سؤالات واژگان درک مطلب، جایگزینی گزینه در جملهٔ اصلی بهترین محک است.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p1',
+      partLabel: 'PART C · Reading · Passage 1',
+      directionsEn: Y1405_EN_DIRS_READING,
+      targetWord: 'aspiration',
+      stemEn: 'The underlined word “[[aspiration]]” in paragraph 1 is closest in meaning to ____.',
+    },
   ],
   [
     12, 'english', 3, 3,
@@ -127,7 +222,15 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['the stresses', 'the boundaries', 'the shells', 'the loads'],
     'در جملهٔ «the loads required to support them along their boundaries»، آنچه در امتداد مرزها و تکیه‌گاه‌ها نگهداری می‌شود «پوسته‌ها» (the shells) است.',
     'مرجع ضمیر را همیشه با بررسی فعل متصل به آن (support them) تشخیص دهید.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p1',
+      partLabel: 'PART C · Reading · Passage 1',
+      directionsEn: Y1405_EN_DIRS_READING,
+      targetWord: 'them',
+      stemEn: 'The underlined pronoun “[[them]]” in paragraph 2 refers to ____.',
+    },
   ],
   [
     13, 'english', 3, 1,
@@ -140,7 +243,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'متن تصریح می‌کند که به دلیل محدودیت فناوری رایانه در آن زمان، تحلیل سطوح با انحنای دوگانه محدود به اشکال ساده بود؛ بنابراین سطوح پیچیده با انحنای دوگانه با رایانه قابل تحلیل نبودند.',
     'واژهٔ confined to simple shapes معادل ناتوانی در تحلیل سطوح پیچیده است.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p1',
+      partLabel: 'PART C · Reading · Passage 1',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to paragraph 1, which of the following is true about design technology at the time of constructing the Sydney Opera House?',
+    },
   ],
   [
     14, 'english', 3, 2,
@@ -153,7 +263,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در بند دوم صراحتاً آمده است: راه‌حل این بود که پوسته‌های نازک با مجموعه‌ای از دنده‌های بتنی (a series of concrete ribs) جایگزین شوند که هر یک مانند قوس مجزا تحلیل شوند.',
     'جملهٔ «The solution was to replace...» دقیقاً پاسخ مستقیم این سؤال است.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p1',
+      partLabel: 'PART C · Reading · Passage 1',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to paragraph 2, which of the following can be considered as the main solution to the problem of handling excessive stresses in the roof structure?',
+    },
   ],
   [
     15, 'english', 3, 1,
@@ -166,7 +283,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در انتهای بند اول آمده که هدف اولیهٔ اوتزون پوشاندن ساختمان‌های مجموعه با سقف‌های پوسته‌ای بتنی نازک بوده است (گزینه ۱). سایر گزینه‌ها برعکس متن هستند (او تجربهٔ قبلی ساخت چنین سازه‌های پیچیده‌ای نداشت).',
     'در سؤالات True/False، گزینه‌های غلط معمولاً دقیقاً نقیض عبارات متن (had no prior experience) هستند.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p1',
+      partLabel: 'PART C · Reading · Passage 1',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to the passage, which of the following statements is true?',
+    },
   ],
   [
     16, 'english', 4, 4,
@@ -174,7 +298,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['elastic calculation', 'foundation design', 'failure study', 'limit analysis'],
     'جملهٔ نخست بند اول به‌صراحت بیان می‌کند که «Limit analysis» (تحلیل حدی) بر تعیین سطح باری متمرکز است که در آن سازه فروریزش می‌کند.',
     'جملهٔ آغازین هر پاراگراف فنی معمولاً تعریف اصطلاح کلیدی همان بند است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p2',
+      partLabel: 'PART C · Reading · Passage 2',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to paragraph 1, assessing the load capacity at which a building structure collapses is known as ____.',
+    },
   ],
   [
     17, 'english', 4, 3,
@@ -182,7 +313,15 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['damaged', 'remote', 'intense', 'wavering'],
     '«concentrated» به معنای «متمرکز و شدید در یک نقطه» است که در میان گزینه‌ها نزدیک‌ترین هم‌معنی آن «intense» (متمرکز/شدید) می‌باشد.',
     'مفاصل پلاستیک نقاطی هستند که تغییرشکل پلاستیک در آن‌ها تمرکز و شدت می‌یابد.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p2',
+      partLabel: 'PART C · Reading · Passage 2',
+      directionsEn: Y1405_EN_DIRS_READING,
+      targetWord: 'concentrated',
+      stemEn: 'The underlined word “[[concentrated]]” in paragraph 2 is closest in meaning to ____.',
+    },
   ],
   [
     18, 'english', 4, 2,
@@ -190,7 +329,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['Theory of limits', 'Theory of plasticity', 'Theory of essential parameters', 'Theory of deforming figures'],
     'در آغاز بند دوم آمده است که «theory of plasticity» (نظریهٔ پلاستیسیته) رفتار مصالح را فراتر از حد الاستیک مطالعه می‌کند.',
     'عبارت beyond the elastic limit معادل exceed the elastic range در صورت سؤال است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p2',
+      partLabel: 'PART C · Reading · Passage 2',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to the passage, which of the following theories studies material behavior once stresses exceed the elastic range?',
+    },
   ],
   [
     19, 'english', 4, 4,
@@ -203,7 +349,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'بند اول به تحلیل حدی (limit analysis) و بند دوم به محاسبات پلاستیک (plastic calculation) برای یافتن بار فروریزش سازه می‌پردازد؛ بنابراین گزینه ۴ دقیقاً پوشش‌دهندهٔ هر دو بند است.',
     'ایدهٔ اصلی باید کلیدواژه‌های هر دو پاراگراف را بدون کلی‌گویی یا جزئی‌نگری بیش‌ازحد پوشش دهد.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p2',
+      partLabel: 'PART C · Reading · Passage 2',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'Which of the following represents the main idea of the passage?',
+    },
   ],
   [
     20, 'english', 4, 3,
@@ -216,7 +369,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'متن در بند اول بیان می‌کند که مفاصل پلاستیک (plastic hinges) برای مدل‌سازی نواحی رخداد تغییرشکل‌های پلاستیک به کار می‌روند؛ این دقیقاً بازنویسی گزینه ۳ است.',
     'تبدیل جملهٔ مجهول (Plastic hinges are used to model...) به معلوم، شگرد رایج طراحان کنکور است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p2',
+      partLabel: 'PART C · Reading · Passage 2',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to the passage, which of the following statements is true?',
+    },
   ],
   [
     21, 'english', 5, 1,
@@ -229,7 +389,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در بند اول آمده که هر دو مؤلفهٔ میکروبافت و ماکروبافت بر اصطکاک و صدای تایر-روسازی اثر می‌گذارند؛ پس ادعای «فقط میکروبافت» (only affected by micro texture) نادرست است.',
     'قیدهای انحصاری مانند only، always و never در سؤالات NOT true بسیار مشکوک به غلط‌بودن هستند.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p3',
+      partLabel: 'PART C · Reading · Passage 3',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to paragraph 1, which statement is NOT true?',
+    },
   ],
   [
     22, 'english', 5, 3,
@@ -242,7 +409,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'متن بیان می‌کند که دو ناحیهٔ بالایی (ناحیهٔ فوقانی شامل خمیر سیمان و ناحیهٔ میانی شامل خمیر سیمان با ریزدانه) با هم «surface mortar» را تشکیل می‌دهند.',
     'عبارت These two upper zones دقیقاً به ناحیهٔ بالایی و میانی اشاره دارد.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p3',
+      partLabel: 'PART C · Reading · Passage 3',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to paragraph 1, which of the following constitutes the surface mortar?',
+    },
   ],
   [
     23, 'english', 5, 4,
@@ -250,7 +424,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['hardened pavement', 'transportation laws', 'density of the aggregates', 'traffic-induced wear'],
     'در ابتدای بند دوم آمده که در طول عمر بهره‌برداری، خمیر سیمان توسط ترافیک و شرایط محیطی ساییده شده و با آشکار شدن ریزدانه‌ها، زبری افزایش می‌یابد؛ که معادل «سایش ناشی از ترافیک» (traffic-induced wear) است.',
     'حذف خمیر سیمان بر اثر ترافیک همان traffic-induced wear است.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p3',
+      partLabel: 'PART C · Reading · Passage 3',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to paragraph 2, which of the following factors causes increased roughness of the surface mortar?',
+    },
   ],
   [
     24, 'english', 5, 2,
@@ -258,7 +439,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ['compressed micro texture', 'high-quality macro texture', 'dry and rigid texture', 'minimum wavelength texture'],
     'جملهٔ پایانی متن تصریح می‌کند که روسازی‌های بتنی با سرعت طرح بالای ۸۰ کیلومتر بر ساعت برای جلوگیری از hydroplaning نیازمند «good macro texture» هستند.',
     'بخش فنی روسازی: میکروبافت برای سرعت‌های پایین و ماکروبافت برای زهکشی سطحی در سرعت بالا.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p3',
+      partLabel: 'PART C · Reading · Passage 3',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'According to paragraph 2, for a design speed of above eighty kilometers per hour, hydroplaning can be prevented by incorporating ____.',
+    },
   ],
   [
     25, 'english', 5, 3,
@@ -271,7 +459,14 @@ export const Y1405_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'کل متن دربارهٔ بافت سطحی (میکروبافت و ماکروبافت) و اثر آن بر عملکرد روسازی بتنی (ایمنی، اصطکاک، صدا و جلوگیری از آب‌سرخوردگی) است؛ پس گزینه ۳ دقیق‌ترین عنوان است.',
     'جملهٔ اول متن معمولاً مستقیماً حاوی بهترین عنوان (functionality & surface texture) است.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary',
+    {
+      en: true,
+      passage: 'p3',
+      partLabel: 'PART C · Reading · Passage 3',
+      directionsEn: Y1405_EN_DIRS_READING,
+      stemEn: 'What is the best title for the passage?',
+    },
   ],
 
   // ================= MATHEMATICS (Q26–Q40) =================

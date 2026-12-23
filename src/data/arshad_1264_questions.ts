@@ -150,6 +150,16 @@ function expandYearBank(spec: ArshadYearBankSpec): ArshadExtractedQuestion[] {
       lessonTitleFa: lessonMeta.lessonTitleFa,
       lessonTitleEn: lessonMeta.lessonTitleEn,
       curriculumAdded: flags?.added,
+      passageDirectionsEn: passage?.directionsEn,
+      passageBodyEn: passage?.bodyEn,
+      englishPartLabel: flags?.partLabel,
+      englishDirectionsEn: flags?.directionsEn,
+      englishStemEn: flags?.stemEn,
+      englishTargetWord: flags?.targetWord,
+      englishBlankNumber: flags?.blankNum,
+      nativeCard: flags?.nativeCard,
+      techTopic: flags?.techTopic,
+      nativeDiagramId: flags?.diagramId,
     };
   });
 }

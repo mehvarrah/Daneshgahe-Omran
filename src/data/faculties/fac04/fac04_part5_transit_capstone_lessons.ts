@@ -2121,7 +2121,7 @@ export const FAC04_PART5_TRANSIT_CAPSTONE_LESSONS: Record<string, StandardUniver
     code: 'CE-418..420',
     titleFa: 'پروژه جامع راهسازی و حمل‌ونقل: ۸ آزمایشگاه مجازی و ۱۳ پروژه عملی مرحله‌به‌مرحله',
     titleEn: 'Highway & Transportation Capstone: 8 Virtual Labs & 13 Practical Engineering Projects',
-    prerequisitesFa: ['تکمیل دروس هسته‌ای ۱ تا ۱۱ دانشکده عمران (هندسه، ترافیک، روسازی، مصالح، ایمنی، زهکشی، اجرا و اقتصاد)'],
+    prerequisitesFa: ['تکمیل دروس هسته‌ای ۱ تا ۱۱ دانشگاه عمران (هندسه، ترافیک، روسازی، مصالح، ایمنی، زهکشی، اجرا و اقتصاد)'],
     prerequisitesEn: ['Completion of core highway modules (geometry, traffic, pavement, materials, safety, drainage, construction & economics)'],
     learningObjectivesFa: [
       'به‌کارگیری همزمان ۸ آزمایشگاه مجازی دانشکده (طراحی هندسی، جریان ترافیک، تقاطع، روسازی، مصالح، زهکشی، ایمنی و برنامه‌ریزی) با درک محدودیت‌های مدل آموزشی',
@@ -2136,7 +2136,7 @@ export const FAC04_PART5_TRANSIT_CAPSTONE_LESSONS: Record<string, StandardUniver
       'Bridge textbook theory into real-world design office and site execution fluency',
     ],
     introductionFa:
-      'هدف تمام دروس ۱۱ فصل گذشته این نیست که صرفاً چند فرمول را حفظ کنید؛ هدف این است که وقتی پای یک پروژه واقعی می‌نشینید بدانید از کجا شروع کنید، چه داده‌ای لازم دارید و چگونه تمام قطعات (ماشین‌آلات، لایه‌های خاک و روسازی، مصالح، زهکشی، ترافیک، ایمنی و اقتصاد) را مثل یک مهندس کارآزموده به هم وصل کنید. در این درس، نقشه کامل ۸ آزمایشگاه زنده و ۱۳ پروژه عملی دانشکده عمران را در اختیار دارید.',
+      'هدف تمام دروس ۱۱ فصل گذشته این نیست که صرفاً چند فرمول را حفظ کنید؛ هدف این است که وقتی پای یک پروژه واقعی می‌نشینید بدانید از کجا شروع کنید، چه داده‌ای لازم دارید و چگونه تمام قطعات (ماشین‌آلات، لایه‌های خاک و روسازی، مصالح، زهکشی، ترافیک، ایمنی و اقتصاد) را مثل یک مهندس کارآزموده به هم وصل کنید. در این درس، نقشه کامل ۸ آزمایشگاه زنده و ۱۳ پروژه عملی دانشگاه عمران را در اختیار دارید.',
     introductionEn:
       'The ultimate goal of civil engineering education is not memorizing isolated formulas, but integrating geometry, soil/pavement layers, materials, hydraulics, safety, and economics into coherent projects. This capstone chapter brings together all 8 virtual simulators and 13 step-by-step practical projects.',
     conceptualExplanationFa: [
@@ -2225,13 +2225,13 @@ export const FAC04_PART5_TRANSIT_CAPSTONE_LESSONS: Record<string, StandardUniver
       },
     ],
     summaryFa:
-      'با تکمیل درس پایانی دانشکده عمران (CE-418..420)، هر ۱۵ بخش سرفصل رسمی راهسازی و مهندسی حمل‌ونقل، ۱۲ ماژول محاسبه‌گر تعاملی، ۸ آزمایشگاه مجازی، ۱۳ پروژه عملی و کارگاه انیمیشن ماشین‌آلات و لایه‌های راه به‌صورت یکپارچه در دسترس دانشجویان و مهندسان است.',
+      'با تکمیل درس پایانی دانشگاه عمران (CE-418..420)، هر ۱۵ بخش سرفصل رسمی راهسازی و مهندسی حمل‌ونقل، ۱۲ ماژول محاسبه‌گر تعاملی، ۸ آزمایشگاه مجازی، ۱۳ پروژه عملی و کارگاه انیمیشن ماشین‌آلات و لایه‌های راه به‌صورت یکپارچه در دسترس دانشجویان و مهندسان است.',
     summaryEn:
       'Completes all 15 departments of Faculty 4 with 12 solver modes, 8 virtual labs, 13 practical capstone projects, and an animated machinery/pavement/materials studio.',
     references: [
       'AASHTO Green Book, AASHTO Guide for Design of Pavement Structures & TRB Highway Capacity Manual.',
       'FHWA Reference Manuals, MIT OpenCourseWare / NPTEL Highway Engineering & PIARC Road Engineering Portals.',
-      'نشریات ۴۱۵، ۲۳۴، ۱۰۱ و مقررات راه و ترابری — مرور جامع دانشکده عمران (فاز ۱۲).',
+      'نشریات ۴۱۵، ۲۳۴، ۱۰۱ و مقررات راه و ترابری — مرور جامع دانشگاه عمران (فاز ۱۲).',
     ],
     recommendedCalcId: 'highway_lab',
     recommendedHighwayMode: 'horizontal_curve',

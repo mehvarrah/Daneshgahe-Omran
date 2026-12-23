@@ -1051,7 +1051,7 @@ export function buildCapstoneAuditReportMarkdown(
       `## ۳. چک‌لیست کنترل کیفیت مستقل مهندسی (${checkedCount}/${totalQa})`,
       qaLines,
       ``,
-      `> **یادداشت مرز آموزش و طراحی حرفه‌ای:** این گزارش با هدف آموزش و راستی‌آزمایی روش‌های تحلیل سازه در سامانه «دانشکده عمران» تولید شده است و جایگزین محاسبات آیین‌نامه‌ای و تأیید مهندس محاسب دارای صلاحیت برای پروژه‌های اجرایی نیست.`,
+      `> **یادداشت مرز آموزش و طراحی حرفه‌ای:** این گزارش با هدف آموزش و راستی‌آزمایی روش‌های تحلیل سازه در سامانه «دانشگاه عمران» تولید شده است و جایگزین محاسبات آیین‌نامه‌ای و تأیید مهندس محاسب دارای صلاحیت برای پروژه‌های اجرایی نیست.`,
     ].join('\n');
   }
 
@@ -1086,6 +1086,6 @@ export function buildCapstoneAuditReportMarkdown(
     `## 3. Independent Engineering QA Checklist (${checkedCount}/${totalQa})`,
     qaLinesEn,
     ``,
-    `> **Educational vs. Code-Design Boundary:** Generated for educational verification within Daneshkade Omran; does not substitute for code-prescriptive member design or licensed structural engineer sign-off.`,
+    `> **Educational vs. Code-Design Boundary:** Generated for educational verification within Daneshgahe Omran; does not substitute for code-prescriptive member design or licensed structural engineer sign-off.`,
   ].join('\n');
 }

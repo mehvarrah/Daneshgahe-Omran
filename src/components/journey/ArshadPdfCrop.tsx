@@ -10,6 +10,10 @@ interface ArshadPdfCropProps {
   figureBand: readonly [number, number];
   caption: string;
   fa: boolean;
+  /** 'paper' removes outer chrome and adapts colors seamlessly for Light/Dark reading cards */
+  variant?: 'default' | 'paper';
+  /** Optional custom horizontal [leftRatio, rightRatio] crop */
+  horizontalBand?: readonly [number, number];
 }
 
 type PdfJsLegacyModule = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -88,14 +92,19 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
   figureBand,
   caption,
   fa,
+  variant = 'default',
+  horizontalBand,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [fullPage, setFullPage] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
+  const isPaper = variant === 'paper' && !fullPage;
   const topRatio = fullPage ? 0.04 : Math.max(0, Math.min(0.95, figureBand[0]));
   const bottomRatio = fullPage ? 0.96 : Math.max(topRatio + 0.05, Math.min(1, figureBand[1]));
+  const leftRatio = !fullPage && horizontalBand ? Math.max(0, Math.min(0.45, horizontalBand[0])) : 0.04;
+  const rightRatio = !fullPage && horizontalBand ? Math.max(leftRatio + 0.2, Math.min(1, horizontalBand[1])) : 0.96;
 
   useEffect(() => {
     let cancelled = false;
@@ -104,14 +113,14 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
 
     (async () => {
       try {
-        const scale = fullPage ? 1.5 : 1.9;
+        const scale = fullPage ? 1.5 : variant === 'paper' ? 2.2 : 1.9;
         const offscreen = await getRenderedPageCanvas(pdfUrl, pdfPage, scale);
         if (cancelled) return;
 
         const sy = Math.floor(offscreen.height * topRatio);
         const sh = Math.max(40, Math.floor(offscreen.height * (bottomRatio - topRatio)));
-        const sx = Math.floor(offscreen.width * 0.04);
-        const sw = Math.floor(offscreen.width * 0.92);
+        const sx = Math.floor(offscreen.width * leftRatio);
+        const sw = Math.floor(offscreen.width * (rightRatio - leftRatio));
 
         const target = canvasRef.current;
         if (!target) return;
@@ -134,7 +143,7 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [pdfUrl, pdfPage, topRatio, bottomRatio, fullPage]);
+  }, [pdfUrl, pdfPage, topRatio, bottomRatio, leftRatio, rightRatio, fullPage, variant]);
 
   if (failed) {
     return (
@@ -151,6 +160,24 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
         >
           {fa ? 'باز کردن شکل در دفترچه' : 'Open figure in PDF'}
         </a>
+      </div>
+    );
+  }
+
+  if (isPaper) {
+    return (
+      <div className="relative flex min-h-[72px] items-center justify-center overflow-hidden rounded-xl bg-white px-1 py-2 dark:bg-[#0E2438]">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-semibold text-[#516B7E] dark:bg-[#0E2438]/90 dark:text-[#9AC0DC]">
+            <Loader2 className="me-1.5 h-4 w-4 animate-spin text-[#0066D6] dark:text-[#64B5FF]" />
+            <span>{fa ? 'در حال بارگذاری متن…' : 'Loading passage…'}</span>
+          </div>
+        )}
+        <canvas
+          ref={canvasRef}
+          aria-label={caption}
+          className="h-auto w-full max-w-full contrast-[1.06] mix-blend-multiply dark:invert dark:hue-rotate-180 dark:contrast-[0.94] dark:brightness-[1.05] dark:mix-blend-screen"
+        />
       </div>
     );
   }

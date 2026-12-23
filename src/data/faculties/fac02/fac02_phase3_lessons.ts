@@ -303,7 +303,7 @@ export const FAC02_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
           'Connects Statics, Mechanics of Materials, and Geotechnics directly to Concrete Design, Steel Design, Bridges, and Earthquake Engineering.',
         toolsAndSoftwareFa: [
           'آزمایشگاه تعاملی پایه همین صفحه (Lab 1 & Lab 2)',
-          'تحلیلگر قاب و خرپای دوبعدی Frame2D در دانشکده عمران',
+          'تحلیلگر قاب و خرپای دوبعدی Frame2D در دانشگاه عمران',
         ],
         toolsAndSoftwareEn: [
           'Embedded Foundations Lab on this page (Supports/DOF & FBD)',

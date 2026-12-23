@@ -1,6 +1,6 @@
 /**
  * Phase 1 Educational Architecture & Dual-Track Roadmap
- * Faculty 5: Concrete Faculty (دانشکده بتن — fac05 / CE-500) — Daneshkade Omran (دانشکده عمران)
+ * Faculty 5: Concrete Faculty (دانشکده بتن — fac05 / CE-500) — Daneshgahe Omran (دانشگاه عمران)
  * Creator: Morteza Abdi (مرتضی عبدی — morteza.abdi@gmail.com)
  *
  * Core Architectural Mandate:

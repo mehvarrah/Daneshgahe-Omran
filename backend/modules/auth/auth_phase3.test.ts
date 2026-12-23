@@ -146,7 +146,7 @@ test('Phase 3 config defaults, log redaction, Secure cookie flag, and IP minimiz
 
   const prodCfg = loadBackendConfig({
     NODE_ENV: 'production',
-    APP_URL: 'https://daneshkade-omran.ir',
+    APP_URL: 'https://daneshgaheomran.ai.studio',
     AUTH_ENABLED: 'true',
     DATABASE_URL: 'postgresql://omran_app:strong_real_pw@127.0.0.1:5432/omran_prod',
     SMTP_USER: 'mailer',

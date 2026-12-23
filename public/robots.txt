@@ -28,4 +28,4 @@ Allow: /
 # AI-readable structured catalog of all 13 Civil Engineering faculties
 # See https://llmstxt.org/ and https://agenticresourcediscovery.org/
 # ARD manifest: /.well-known/ard.json (exposed via Link header, <link rel="ard">, and /llms.txt)
-Sitemap: https://daneshkade-omran.org/sitemap.xml
+Sitemap: https://daneshgaheomran.ai.studio/sitemap.xml

@@ -4,7 +4,7 @@
  * "Equations of Motion, Problem Statement, and Solution Methods" (Sec. 1.1–1.11 + Appendix 1).
  *
  * All prose, formulations, numerical examples, diagrams, and storyboards are independently
- * crafted for «دانشکده مهندسی عمران» — zero verbatim reproduction of copyrighted text.
+ * crafted for «دانشگاه عمران» — zero verbatim reproduction of copyrighted text.
  */
 
 export type Ch01ContentTier = 'core_chopra' | 'supplementary' | 'advanced';

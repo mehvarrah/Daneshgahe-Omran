@@ -1,0 +1,97 @@
+import React from 'react';
+import { FileCheck2, Layers, Sparkles } from 'lucide-react';
+import type { ArshadExtractedQuestion } from '../../data/arshad_1264_questions';
+import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
+import { RichMathText } from '../TextbookMath';
+import { ArshadPdfCrop } from './ArshadPdfCrop';
+import { renderGeotech1405Diagram } from './Geotech1405Diagrams';
+
+interface NativeTechnicalExamCardProps {
+  q: ArshadExtractedQuestion;
+  pdfUrl: string;
+  fa: boolean;
+}
+
+/**
+ * Clean redesigned Persian technical exam card piloted on 1405 Soil Mechanics & Foundation Engineering (Q56–Q70).
+ * Replaces cluttered raw booklet crops with a crisp topic header, formatted RTL problem statement with KaTeX math,
+ * a mathematically drawn vector SVG diagram (when applicable), and a collapsed official-scan verification toggle.
+ */
+export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = ({
+  q,
+  pdfUrl,
+  fa,
+}) => {
+  const num = (val: number | string) => toLocaleDigits(val, fa);
+  const customDiagram = renderGeotech1405Diagram(q.nativeDiagramId, fa);
+
+  return (
+    <div className="mt-3.5 space-y-3" data-testid={`native-tech-card-${q.id}`}>
+      <div className="overflow-hidden rounded-2xl border border-[#D5E3EE] bg-[#FCFDFF] dark:border-[#244766] dark:bg-[#0E2438]">
+        {/* Top Topic Header Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EFF6] bg-[#F2F6FA] px-4 py-2 dark:border-[#244766] dark:bg-[#173B59]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#173B59] dark:text-[#9ACFFF]">
+              <Layers className="h-3.5 w-3.5 text-[#0066D6] dark:text-[#64B5FF]" />
+              <span>{q.techTopic ?? (fa ? 'مکانیک خاک و پی‌سازی' : 'Soil Mechanics & Foundation')}</span>
+            </span>
+            {customDiagram && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#E5F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#0066D6] dark:bg-[#1D4669] dark:text-[#9ACFFF]">
+                <Sparkles className="h-2.5 w-2.5" />
+                <span>{fa ? 'شکل بازطراحی‌شده' : 'Vector Diagram'}</span>
+              </span>
+            )}
+          </div>
+          <span className="text-[11px] font-bold text-[#516B7E] tabular-nums dark:text-[#9AC0DC]" dir="ltr">
+            {q.bookletCode} · Q{q.questionNumber} · p.{q.pdfPage}
+          </span>
+        </div>
+
+        {/* Problem Statement (RTL Persian + KaTeX Math) */}
+        <div className="px-4 py-4 sm:px-5">
+          <div
+            className="text-[15px] font-bold leading-[2] text-[#102B42] dark:text-[#F1F6FB] sm:text-base"
+            dir={fa ? 'rtl' : 'ltr'}
+          >
+            <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+          </div>
+
+          {/* Crisp Vector SVG Diagram (when question has a redesigned figure) */}
+          {customDiagram && (
+            <figure className="mt-4 overflow-hidden rounded-2xl border border-[#D5E3EE] bg-white p-3 sm:p-4 dark:border-[#244766] dark:bg-[#0B1F30]">
+              {customDiagram}
+              <figcaption className="mt-2 border-t border-[#EEF4F7] pt-2 text-center text-[11px] font-semibold text-[#516B7E] dark:border-[#1E3952] dark:text-[#9AC0DC]">
+                {fa
+                  ? `شکل بازطراحی‌شده مطابق دفترچه رسمی ${q.bookletCode} · سؤال ${num(q.questionNumber)} (صفحه ${num(q.pdfPage)})`
+                  : `Redrawn diagram matching Booklet ${q.bookletCode} · Q${q.questionNumber} (Page ${q.pdfPage})`}
+              </figcaption>
+            </figure>
+          )}
+        </div>
+      </div>
+
+      {/* Collapsed Secondary Verification: Compare with Original Sanjesh Scan */}
+      {q.figureBand && (
+        <details className="rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-2 dark:border-[#244766] dark:bg-[#13314B]">
+          <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#516B7E] dark:text-[#9AC0DC]">
+            <FileCheck2 className="h-3.5 w-3.5 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
+            <span>{fa ? 'تطبیق با نسخهٔ رسمی دفترچه' : 'Compare with official booklet'}</span>
+          </summary>
+          <div className="mt-2">
+            <ArshadPdfCrop
+              pdfUrl={pdfUrl}
+              pdfPage={q.pdfPage}
+              figureBand={q.figureBand}
+              caption={
+                fa
+                  ? `اسکن رسمی دفترچه ${q.bookletCode} · سؤال ${num(q.questionNumber)} (صفحه ${num(q.pdfPage)})`
+                  : `Official Booklet ${q.bookletCode} Scan · Q${q.questionNumber} (Page ${q.pdfPage})`
+              }
+              fa={fa}
+            />
+          </div>
+        </details>
+      )}
+    </div>
+  );
+};

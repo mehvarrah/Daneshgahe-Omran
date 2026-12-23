@@ -79,7 +79,7 @@ test('SEO & AI Crawler Guard: public/robots.txt, public/sitemap.xml, and public/
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.match(robots, /User-agent:\s*\*/);
   assert.match(robots, /Allow:\s*\//);
-  assert.match(robots, /Sitemap:\s*https:\/\/daneshkade-omran\.org\/sitemap\.xml/);
+  assert.match(robots, /Sitemap:\s*https:\/\/daneshgaheomran\.ai\.studio\/sitemap\.xml/);
   for (const rawLine of robots.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
@@ -96,12 +96,12 @@ test('SEO & AI Crawler Guard: public/robots.txt, public/sitemap.xml, and public/
     'ARD manifest must remain linked from index.html'
   );
   assert.match(sitemap, /<urlset\s+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-  assert.match(sitemap, /<loc>https:\/\/daneshkade-omran\.org\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/daneshkade-omran\.org\/llms\.txt<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/daneshgaheomran\.ai\.studio\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/daneshgaheomran\.ai\.studio\/llms\.txt<\/loc>/);
   assert.match(llms, /^#\s+.+/m, 'public/llms.txt must start with an H1 heading');
   assert.match(llms, /^>\s+.+/m, 'public/llms.txt must contain a blockquote summary');
   assert.match(llms, /\[[^\]]+\]\([^)]+\)/, 'public/llms.txt must include valid Markdown links');
-  assert.match(llms, /Daneshkade Omran/);
+  assert.match(llms, /Daneshgahe Omran/);
   assert.match(llms, /CE-801/);
 });
 

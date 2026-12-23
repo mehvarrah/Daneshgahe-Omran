@@ -118,7 +118,7 @@ export interface BidirectionalFacultyLinkSpec {
 // ============================================================================
 
 export const CHOPRA_COURSE_ARCHITECTURE = {
-  universityNameFa: 'دانشکده عمران',
+  universityNameFa: 'دانشگاه عمران',
   ownerFacultyId: 'fac07' as const,
   ownerFacultyCode: 'CE-700',
   ownerFacultyTitleFa: 'مهندسی زلزله و دینامیک سازه',

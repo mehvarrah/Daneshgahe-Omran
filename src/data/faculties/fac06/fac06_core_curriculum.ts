@@ -1,6 +1,6 @@
 /**
  * Phase 1 Educational Roadmap & Curriculum Architecture
- * Faculty 6: Structural Steel Engineering (fac06 / CE-600) — Daneshkade Omran (دانشکده عمران)
+ * Faculty 6: Structural Steel Engineering (fac06 / CE-600) — Daneshgahe Omran (دانشگاه عمران)
  *
  * Covers:
  * 1. Beginner Zero-Prerequisite Orientation (11-point Freshman Bridge)

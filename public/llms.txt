@@ -1,10 +1,10 @@
-# دانشگاه عمران · Daneshkade Omran (Civil Engineering Digital University)
+# دانشگاه عمران · Daneshgahe Omran (Civil Engineering Digital University)
 
-> Daneshkade Omran is a free, trilingual (Persian RTL, Bilingual FA+EN, English LTR) browser-native digital university and computational laboratory for Civil Engineering, featuring 13 specialized academic faculties, 164 interactive Mechanics of Materials modules, 28 engineering SI solvers, 15 Engineering Math virtual labs, an 8-station Three.js 3D Soil Mechanics Lab, 19 Three.js 3D steel connection models, Chopra 4e Structural Dynamics studios with Persian audio lectures, and the CE-801 Civil Engineering Fluid Mechanics course.
+> Daneshgahe Omran is a free, trilingual (Persian RTL, Bilingual FA+EN, English LTR) browser-native digital university and computational laboratory for Civil Engineering, featuring 13 specialized academic faculties, 164 interactive Mechanics of Materials modules, 28 engineering SI solvers, 15 Engineering Math virtual labs, an 8-station Three.js 3D Soil Mechanics Lab, 19 Three.js 3D steel connection models, Chopra 4e Structural Dynamics studios with Persian audio lectures, and the CE-801 Civil Engineering Fluid Mechanics course.
 
 ## Core Navigation & Machine-Readable Endpoints
 
-- [Daneshkade Omran Home](/): Main digital campus portal, bilingual overview, and live engineering observatory bench
+- [Daneshgahe Omran Home](/): Main digital campus portal, bilingual overview, and live engineering observatory bench
 - [13 Academic Faculties Portal](/#faculties): Structured undergraduate and graduate Civil Engineering faculties (`CE-000` through `ENG-000`)
 - [Engineering Solvers & Virtual Labs](/#calculators): 28 browser-native civil engineering calculators and computational simulators
 - [2D Frame & Truss FEM Analyzer](/#calculators/frame_2d): Direct stiffness solver with end releases, rotated springs, settlements, thermal loads, P-Delta stability, and calculation reports

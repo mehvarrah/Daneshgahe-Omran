@@ -1,30 +1,30 @@
 {
   "specVersion": "0.91",
   "host": {
-    "displayName": "دانشگاه عمران · Daneshkade Omran (Civil Engineering Digital University)",
-    "identifier": "daneshkade-omran.org"
+    "displayName": "دانشگاه عمران · Daneshgahe Omran (Civil Engineering Digital University)",
+    "identifier": "daneshgaheomran.ai.studio"
   },
   "entries": [
     {
-      "identifier": "urn:air:daneshkade-omran.org:openapi:catalog",
-      "displayName": "Daneshkade Omran Civil Engineering Catalog API (OpenAPI 3.1)",
-      "description": "OpenAPI 3.1 specification for the Daneshkade Omran Civil Engineering Digital University catalog, health, and readiness endpoints covering 16 Mechanics of Materials chapters and 164 interactive modules.",
+      "identifier": "urn:air:daneshgaheomran.ai.studio:openapi:catalog",
+      "displayName": "Daneshgahe Omran Civil Engineering Catalog API (OpenAPI 3.1)",
+      "description": "OpenAPI 3.1 specification for the Daneshgahe Omran Civil Engineering Digital University catalog, health, and readiness endpoints covering 16 Mechanics of Materials chapters and 164 interactive modules.",
       "type": "application/openapi+json",
-      "url": "https://daneshkade-omran.org/openapi.json",
+      "url": "https://daneshgaheomran.ai.studio/openapi.json",
       "representativeQueries": [
-        "Get the OpenAPI schema for Daneshkade Omran civil engineering chapters and modules",
+        "Get the OpenAPI schema for Daneshgahe Omran civil engineering chapters and modules",
         "List all 16 Mechanics of Materials chapters and 164 interactive modules via REST API",
         "Check health and readiness endpoints for the Civil Engineering Digital University"
       ]
     },
     {
-      "identifier": "urn:air:daneshkade-omran.org:docs:llms-index",
-      "displayName": "Daneshkade Omran LLM & Agent Campus Guide (llms.txt)",
+      "identifier": "urn:air:daneshgaheomran.ai.studio:docs:llms-index",
+      "displayName": "Daneshgahe Omran LLM & Agent Campus Guide (llms.txt)",
       "description": "Structured Markdown directory of all 13 Civil Engineering academic faculties (CE-000 through ENG-000), 28 computational solvers, 2D Frame FEM analyzer, 3D steel connections, Chopra 4e dynamics studios, and CE-801 Fluid Mechanics.",
       "type": "text/markdown",
-      "url": "https://daneshkade-omran.org/llms.txt",
+      "url": "https://daneshgaheomran.ai.studio/llms.txt",
       "representativeQueries": [
-        "Browse the 13 Civil Engineering faculties on Daneshkade Omran",
+        "Browse the 13 Civil Engineering faculties on Daneshgahe Omran",
         "Find interactive ACI 318 concrete, AISC 360 steel, geotechnical, and fluid mechanics labs",
         "Locate Chopra 4e structural dynamics studios and 2D Frame FEM solver links"
       ]

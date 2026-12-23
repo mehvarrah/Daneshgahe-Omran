@@ -6,14 +6,14 @@
  * Canonical Owner: Faculty 7 (`fac07` / CE-700: Earthquake Engineering & Structural Dynamics)
  * Also cross-references all 5 embedded Chapter Appendices (App. 1 in f7_ch01, App. 3 in f7_ch03,
  * App. 6 in f7_ch06, App. 8 in f7_ch08, and App. 14 in f7_ch14).
- * Independently authored educational content for «دانشکده عمران».
+ * Independently authored educational content for «دانشگاه عمران».
  */
 
 import type { StandardUniversityLesson } from '../../university_lessons_types';
 import { CHOPRA_COURSE_ARCHITECTURE } from './chopra_tracking_matrix';
 
 const DISCLAIMER_FA =
-  'سرفصل این درس منطبق بر ویرایش چهارم کتاب دینامیک سازه‌های پروفسور آنیل کی. چوپرا (۲۰۱۲) و نگارش تمام درس‌نامه‌ها، مثال‌های عددی، راهنمای خودآزمایی و نمایه به‌صورت مستقل برای «دانشکده عمران» انجام شده است.';
+  'سرفصل این درس منطبق بر ویرایش چهارم کتاب دینامیک سازه‌های پروفسور آنیل کی. چوپرا (۲۰۱۲) و نگارش تمام درس‌نامه‌ها، مثال‌های عددی، راهنمای خودآزمایی و نمایه به‌صورت مستقل برای «دانشگاه عمران» انجام شده است.';
 const DISCLAIMER_EN =
   'Syllabus aligned with Anil K. Chopra, Dynamics of Structures (4th ed., 2012); all explanatory prose, self-assessment benchmarks, notation tables, and subject index entries are independently authored for Civil Engineering University.';
 

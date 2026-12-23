@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/images/university_crest.webp" alt="Daneshkade Omran — Civil Engineering Digital University Crest" width="104" height="104" />
+<img src="public/images/university_crest.webp" alt="Daneshgahe Omran — Civil Engineering Digital University Crest" width="104" height="104" />
 
-# دانشگاه عمران · Daneshkade Omran
+# دانشگاه عمران · Daneshgahe Omran
 
 ### Civil Engineering Digital University, Interactive 3D Labs & Engineering Simulation Platform
 
@@ -25,7 +25,7 @@
 
 ## Overview
 
-**Daneshkade Omran (دانشگاه عمران)** is an open-source, browser-native digital university and computational laboratory for undergraduate and graduate **Civil Engineering**. It pairs full **Persian (RTL)**, **English (LTR)**, and **Academic Bilingual (`FA+EN`)** reading modes with calibrated **Light / Sepia / Dark** palettes, self-hosted **Vazirmatn** typography, and **KaTeX** math typesetting.
+**Daneshgahe Omran (دانشگاه عمران)** is an open-source, browser-native digital university and computational laboratory for undergraduate and graduate **Civil Engineering**. It pairs full **Persian (RTL)**, **English (LTR)**, and **Academic Bilingual (`FA+EN`)** reading modes with calibrated **Light / Sepia / Dark** palettes, self-hosted **Vazirmatn** typography, and **KaTeX** math typesetting.
 
 Every computational engine—from 2D $P\text{-}\Delta$ Frame Finite Element Analysis and Hazen–Williams / Open-Channel Hydraulics to Structural Dynamics (Chopra 4e), AISC 360-22 Steel Connections 3D CAD, ACI 318 Concrete Design, and an interactive Formula Explorer—is written as **pure, DOM-independent TypeScript** under `src/lib/` and backed by automated regression, dimensional, SSR, and architecture-boundary checks.
 
@@ -78,7 +78,7 @@ Every computational engine—from 2D $P\text{-}\Delta$ Frame Finite Element Anal
 
 ## Repository Architecture
 
-Daneshkade Omran uses a **Hybrid Layered + Domain/Faculty-Oriented Architecture** enforced automatically by `src/contracts/architecture_boundaries.test.ts` (zero circular dependencies, strict unidirectional imports, no `src/utils/`).
+Daneshgahe Omran uses a **Hybrid Layered + Domain/Faculty-Oriented Architecture** enforced automatically by `src/contracts/architecture_boundaries.test.ts` (zero circular dependencies, strict unidirectional imports, no `src/utils/`).
 
 ```text
 .
@@ -217,7 +217,7 @@ FACULTY=1 npx tsx --import ./scripts/node_asset_loader.mjs scripts/verify_formul
 
 ## Engineering Disclaimer
 
-All equations, solvers, virtual laboratory datasets, and simulations in **Daneshkade Omran** are developed strictly for **academic instruction, conceptual understanding, and numerical verification**. Synthetic lab tables are explicitly labeled (`داده آموزشی فرضی` / `Synthetic Educational Data`). This software must **never** replace licensed structural, geotechnical, hydraulic, or transportation engineering design or full compliance with governing codes (**ACI 318 · AISC 360 · AASHTO · Eurocode · Iranian National Building Code / Standard 2800**).
+All equations, solvers, virtual laboratory datasets, and simulations in **Daneshgahe Omran** are developed strictly for **academic instruction, conceptual understanding, and numerical verification**. Synthetic lab tables are explicitly labeled (`داده آموزشی فرضی` / `Synthetic Educational Data`). This software must **never** replace licensed structural, geotechnical, hydraulic, or transportation engineering design or full compliance with governing codes (**ACI 318 · AISC 360 · AASHTO · Eurocode · Iranian National Building Code / Standard 2800**).
 
 ---
 
@@ -233,6 +233,6 @@ Third-party libraries, self-hosted fonts (`Vazirmatn` under `OFL-1.1`), vendored
 
 Maintained by **Morteza Abdi (مرتضی عبدی)** · [morteza.abdi@gmail.com](mailto:morteza.abdi@gmail.com)
 
-[GitHub Repository](https://github.com/mehvarrah/Daneshgahe-Omran) · [Media Repository](https://github.com/mehvarrah/daneshkade-omran-media)
+[Live Website](https://daneshgaheomran.ai.studio/) · [GitHub Repository](https://github.com/mehvarrah/Daneshgahe-Omran) · [Media Repository](https://github.com/mehvarrah/daneshkade-omran-media)
 
 </div>

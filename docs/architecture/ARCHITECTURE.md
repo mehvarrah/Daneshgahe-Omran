@@ -1,6 +1,6 @@
-# System Architecture — Daneshkade Omran (دانشگاه عمران)
+# System Architecture — Daneshgahe Omran (دانشگاه عمران)
 
-This document describes the production software architecture of **Daneshkade Omran**, a browser-native Civil Engineering Digital University, Computational Laboratory, and 3D Interactive Studio built with **React 19, TypeScript, Vite 8, Tailwind CSS 4, Three.js, KaTeX, and Express 4**.
+This document describes the production software architecture of **Daneshgahe Omran**, a browser-native Civil Engineering Digital University, Computational Laboratory, and 3D Interactive Studio built with **React 19, TypeScript, Vite 8, Tailwind CSS 4, Three.js, KaTeX, and Express 4**.
 
 ---
 

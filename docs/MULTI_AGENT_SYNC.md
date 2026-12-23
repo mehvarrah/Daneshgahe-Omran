@@ -1,6 +1,6 @@
 # Multi-Agent Sync & Engineering Handoff Board
 
-> **Purpose:** Single source of truth for coordinating parallel development on **Daneshkade Omran (دانشگاه عمران)** across multiple coding agents (e.g., Platform/Roadmap Agent and 3D Labs/Animations Agent).
+> **Purpose:** Single source of truth for coordinating parallel development on **Daneshgahe Omran (دانشگاه عمران)** across multiple coding agents (e.g., Platform/Roadmap Agent and 3D Labs/Animations Agent).
 >
 > **How to use this file:**
 > 1. Read **Section 1 (Completed Work)** and **Section 2 (Active Queue)** before making changes.

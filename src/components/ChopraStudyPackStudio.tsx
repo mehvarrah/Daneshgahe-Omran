@@ -217,7 +217,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
 
   const handleDownloadNotes = () => {
     const lines = [
-      `دانشکده عمران — بسته یادگیری و جمع‌بندی ${pack.chapterLabelFa} (${pack.chapterLabelEn})`,
+      `دانشگاه عمران — بسته یادگیری و جمع‌بندی ${pack.chapterLabelFa} (${pack.chapterLabelEn})`,
       'تألیف محتوای آموزشی مستقل برای یادگیری عمیق دینامیک سازه‌ها (بدون تضمین نمره امتحانی)',
       '====================================================================',
       '',
@@ -240,7 +240,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
       pack.essayQuestion.questionFa,
       `پاسخ نمونه: ${pack.essayQuestion.modelAnswerFa}`,
     ];
-    downloadTextFile(`daneshkadeh_omran_${pack.lessonId}_summary.txt`, lines.join('\n'));
+    downloadTextFile(`daneshgahe_omran_${pack.lessonId}_summary.txt`, lines.join('\n'));
   };
 
   // --- Flashcards Handlers ---

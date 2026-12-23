@@ -6,7 +6,7 @@
 
 ## 1. Quick Orientation
 
-- **Project:** **دانشگاه عمران (Daneshkade Omran)** — Trilingual (`fa` RTL, `bi`, `en` LTR) Civil Engineering Digital University (React 19 + TypeScript + Tailwind CSS v4 + Vite + Three.js + KaTeX).
+- **Project:** **دانشگاه عمران (Daneshgahe Omran)** — Trilingual (`fa` RTL, `bi`, `en` LTR) Civil Engineering Digital University (React 19 + TypeScript + Tailwind CSS v4 + Vite + Three.js + KaTeX).
 - **Architecture Reference:** [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`docs/architecture/ARCHITECTURE.md`](./docs/architecture/ARCHITECTURE.md).
 - **Live Coordination Board:** [`docs/MULTI_AGENT_SYNC.md`](./docs/MULTI_AGENT_SYNC.md).
 

@@ -1,6 +1,6 @@
 /**
  * Stage 1 Educational Core — Faculty 3: Soil Mechanics & Foundation Engineering (fac03 / GT-300)
- * Daneshkade Omran (دانشکده عمران)
+ * Daneshgahe Omran (دانشگاه عمران)
  *
  * Includes:
  * 1. 11-Point Zero-Prerequisite Freshman Faculty Orientation & Self-Check Quiz

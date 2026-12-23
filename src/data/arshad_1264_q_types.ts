@@ -14,6 +14,10 @@ export interface ArshadPassage {
   readonly titleFa: string;
   readonly summaryFa: string;
   readonly crop: ArshadPassageCrop;
+  /** Optional verbatim English directions shown above the redesigned passage */
+  readonly directionsEn?: string;
+  /** Optional verbatim English paragraphs; use [[word]] for underlined targets and __(8)__ for numbered cloze blanks */
+  readonly bodyEn?: readonly string[];
 }
 
 export interface ArshadExtractedQuestion {
@@ -48,6 +52,18 @@ export interface ArshadExtractedQuestion {
   readonly lessonTitleFa: string;
   readonly lessonTitleEn: string;
   readonly curriculumAdded?: boolean;
+  /** Optional redesigned native English passage & stem metadata (piloted on 1405 English Q1–Q25) */
+  readonly passageDirectionsEn?: string;
+  readonly passageBodyEn?: readonly string[];
+  readonly englishPartLabel?: string;
+  readonly englishDirectionsEn?: string;
+  readonly englishStemEn?: string;
+  readonly englishTargetWord?: string;
+  readonly englishBlankNumber?: number;
+  /** Optional redesigned Persian technical question card metadata (piloted on 1405 Geotech Q56–Q70) */
+  readonly nativeCard?: boolean;
+  readonly techTopic?: string;
+  readonly nativeDiagramId?: string;
 }
 
 export interface CompactArshadFlags {
@@ -57,6 +73,14 @@ export interface CompactArshadFlags {
   readonly passage?: string;
   readonly added?: boolean;
   readonly ch?: string;
+  readonly partLabel?: string;
+  readonly directionsEn?: string;
+  readonly stemEn?: string;
+  readonly targetWord?: string;
+  readonly blankNum?: number;
+  readonly nativeCard?: boolean;
+  readonly techTopic?: string;
+  readonly diagramId?: string;
 }
 
 export type CompactArshadQ = readonly [
