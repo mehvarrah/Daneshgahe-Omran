@@ -1,10 +1,20 @@
 import crypto from 'node:crypto';
+import {
+  computeNextReviewSchedule,
+  resolveLearningAnchorForReview,
+} from './review_scheduler.ts';
 import type {
+  CreateExamAttemptInput,
   DashboardSummaryData,
+  ExamAttemptRecord,
   FacultyProgressCount,
+  FlashcardReviewRecord,
   LearningRepository,
   LessonProgressRecord,
   StudyPositionRecord,
+  TodayReviewQueueData,
+  TodayReviewQueueItem,
+  UpsertFlashcardReviewInput,
   UpsertPositionInput,
   UpsertProgressInput,
 } from './types.ts';
@@ -16,6 +26,8 @@ import type {
 export class InMemoryLearningRepository implements LearningRepository {
   readonly progress = new Map<string, LessonProgressRecord>();
   readonly positions = new Map<string, StudyPositionRecord>();
+  readonly flashcardReviews = new Map<string, FlashcardReviewRecord>();
+  readonly examAttempts = new Map<string, ExamAttemptRecord>();
   private serverSeqCounter = 0;
   private readonly libraryCountsProvider?: (userId: string) => {
     bookmarksCount: number;
@@ -94,6 +106,174 @@ export class InMemoryLearningRepository implements LearningRepository {
     return { ...record };
   }
 
+  async upsertFlashcardReview(
+    userId: string,
+    input: UpsertFlashcardReviewInput
+  ): Promise<FlashcardReviewRecord> {
+    const key = `${userId}:${input.deckId}:${input.cardId}`;
+    const existing = this.flashcardReviews.get(key) ?? null;
+    const now = input.now ?? new Date();
+    const next = computeNextReviewSchedule(
+      existing
+        ? {
+            easeFactor: existing.easeFactor,
+            intervalDays: existing.intervalDays,
+            repetitions: existing.repetitions,
+            lapses: existing.lapses,
+          }
+        : null,
+      input.rating,
+      now
+    );
+
+    const record: FlashcardReviewRecord = {
+      id: existing?.id ?? crypto.randomUUID(),
+      userId,
+      deckId: input.deckId,
+      cardId: input.cardId,
+      easeFactor: next.easeFactor,
+      intervalDays: next.intervalDays,
+      repetitions: next.repetitions,
+      lapses: next.lapses,
+      nextReviewAt: next.nextReviewAt,
+      lastReviewedAt: next.lastReviewedAt,
+      version: existing ? existing.version + 1 : 1,
+    };
+    this.flashcardReviews.set(key, record);
+    return { ...record };
+  }
+
+  async listFlashcardReviews(userId: string): Promise<FlashcardReviewRecord[]> {
+    return [...this.flashcardReviews.values()]
+      .filter((r) => r.userId === userId)
+      .sort((a, b) => a.nextReviewAt.getTime() - b.nextReviewAt.getTime())
+      .map((r) => ({ ...r }));
+  }
+
+  async createExamAttempt(userId: string, input: CreateExamAttemptInput): Promise<ExamAttemptRecord> {
+    const now = new Date();
+    const dedupWrong = [...new Set((input.wrongQuestionIds ?? []).map((q) => q.trim()).filter(Boolean))].slice(
+      0,
+      50
+    );
+    const record: ExamAttemptRecord = {
+      id: crypto.randomUUID(),
+      userId,
+      examKind: input.examKind,
+      examId: input.examId,
+      source: input.source ?? 'live_attempt',
+      score: Math.max(0, Math.min(input.total, Math.floor(input.score))),
+      total: Math.max(1, Math.floor(input.total)),
+      wrongQuestionIds: dedupWrong,
+      fingerprint: input.fingerprint ?? null,
+      attemptedAt: input.attemptedAt ?? now,
+      createdAt: now,
+    };
+    this.examAttempts.set(record.id, record);
+    return { ...record, wrongQuestionIds: [...record.wrongQuestionIds] };
+  }
+
+  async listExamAttempts(userId: string, limit = 30): Promise<ExamAttemptRecord[]> {
+    const safeLimit = Math.max(1, Math.min(100, Math.floor(limit)));
+    return [...this.examAttempts.values()]
+      .filter((r) => r.userId === userId)
+      .sort((a, b) => {
+        const dt = b.attemptedAt.getTime() - a.attemptedAt.getTime();
+        return dt !== 0 ? dt : b.createdAt.getTime() - a.createdAt.getTime();
+      })
+      .slice(0, safeLimit)
+      .map((r) => ({ ...r, wrongQuestionIds: [...r.wrongQuestionIds] }));
+  }
+
+  async getTodayReviewQueue(
+    userId: string,
+    limit = 20,
+    now: Date = new Date()
+  ): Promise<TodayReviewQueueData> {
+    const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+    const allCards = [...this.flashcardReviews.values()].filter((r) => r.userId === userId);
+    const dueCards = allCards
+      .filter((r) => r.nextReviewAt.getTime() <= now.getTime())
+      .sort((a, b) => a.nextReviewAt.getTime() - b.nextReviewAt.getTime());
+
+    // Derive wrong answers strictly from the latest attempt per exam_id
+    const allAttempts = await this.listExamAttempts(userId, 100);
+    const latestByExam = new Map<string, ExamAttemptRecord>();
+    for (const attempt of allAttempts) {
+      if (!latestByExam.has(attempt.examId)) {
+        latestByExam.set(attempt.examId, attempt);
+      }
+    }
+
+    const wrongItems: TodayReviewQueueItem[] = [];
+    for (const attempt of latestByExam.values()) {
+      if (attempt.wrongQuestionIds.length === 0) continue;
+      const anchor = resolveLearningAnchorForReview(attempt.examId);
+      for (const qid of attempt.wrongQuestionIds) {
+        wrongItems.push({
+          itemKind: 'wrong_answer',
+          key: `wrong:${attempt.examId}:${qid}`,
+          reasonCode: 'wrong_exam_answer',
+          reasonFa:
+            attempt.source === 'local_import'
+              ? 'پاسخ اشتباه ثبت‌شده در آزمون منتقل‌شده از پشتیبان'
+              : 'پاسخ اشتباه در آخرین خودآزمایی ثبت‌شده',
+          reasonEn:
+            attempt.source === 'local_import'
+              ? 'Wrong answer recorded in an imported exam attempt'
+              : 'Wrong answer in your latest recorded quiz attempt',
+          facultyId: anchor.facultyId,
+          contentId: anchor.contentId,
+          examKind: attempt.examKind,
+          examId: attempt.examId,
+          questionId: qid,
+          attemptId: attempt.id,
+          attemptSource: attempt.source,
+          attemptedAt: attempt.attemptedAt,
+        });
+      }
+    }
+
+    const flashcardItems: TodayReviewQueueItem[] = dueCards.map((card) => {
+      const anchor = resolveLearningAnchorForReview(card.deckId);
+      return {
+        itemKind: 'flashcard',
+        key: `card:${card.deckId}:${card.cardId}`,
+        reasonCode: 'due_flashcard',
+        reasonFa:
+          card.lapses > 0
+            ? 'سررسید مرور رسیده · نیاز به تثبیت پس از خطای قبلی'
+            : 'مرور زمان‌بندی‌شده — سررسید امروز رسیده است',
+        reasonEn:
+          card.lapses > 0
+            ? 'Due today · Reinforce after previous lapse'
+            : 'Scheduled spaced repetition — due today',
+        facultyId: anchor.facultyId,
+        contentId: anchor.contentId,
+        deckId: card.deckId,
+        cardId: card.cardId,
+        easeFactor: card.easeFactor,
+        intervalDays: card.intervalDays,
+        repetitions: card.repetitions,
+        lapses: card.lapses,
+        nextReviewAt: card.nextReviewAt,
+        lastReviewedAt: card.lastReviewedAt,
+      };
+    });
+
+    const combined = [...wrongItems, ...flashcardItems].slice(0, safeLimit);
+
+    return {
+      items: combined,
+      counts: {
+        dueFlashcards: flashcardItems.length,
+        wrongAnswers: wrongItems.length,
+        totalDue: flashcardItems.length + wrongItems.length,
+        trackedFlashcards: allCards.length,
+      },
+    };
+  }
+
   async getDashboardSummary(userId: string): Promise<DashboardSummaryData> {
     const recentPositions = [...this.positions.values()]
       .filter((p) => p.userId === userId)
@@ -137,6 +317,11 @@ export class InMemoryLearningRepository implements LearningRepository {
       ? this.libraryCountsProvider(userId)
       : { bookmarksCount: 0, notesCount: 0 };
 
+    const reviewQueue = await this.getTodayReviewQueue(userId, 50);
+    const userAttempts = [...this.examAttempts.values()].filter((a) => a.userId === userId);
+    const liveExamsCount = userAttempts.filter((a) => a.source === 'live_attempt').length;
+    const importedExamsCount = userAttempts.filter((a) => a.source === 'local_import').length;
+
     return {
       resume: recentPositions[0] ?? null,
       recentPositions,
@@ -147,6 +332,10 @@ export class InMemoryLearningRepository implements LearningRepository {
         inProgressTotal: completedByFaculty.reduce((acc, f) => acc + f.inProgressCount, 0),
         bookmarksCount: libCounts.bookmarksCount,
         notesCount: libCounts.notesCount,
+        dueFlashcardsCount: reviewQueue.counts.dueFlashcards,
+        wrongAnswersCount: reviewQueue.counts.wrongAnswers,
+        liveExamsCount,
+        importedExamsCount,
       },
     };
   }

@@ -1,0 +1,1255 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Download,
+  ExternalLink,
+  FileCheck2,
+  GraduationCap,
+  History,
+  Lightbulb,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  XCircle,
+} from 'lucide-react';
+import type { LangMode } from '../../contracts/app';
+import {
+  ARSHAD_1264_EXAMS,
+  ARSHAD_1264_SUBDISCIPLINES,
+  ARSHAD_1264_SUBJECTS,
+  ARSHAD_1264_SUBJECT_MAP,
+  type ArshadChoice,
+  type ArshadExamYear,
+  type ArshadSubjectId,
+} from '../../data/arshad_1264_exams';
+import {
+  ARSHAD_1264_QUESTIONS,
+  getArshadQuestionsByYear,
+  type ArshadExtractedQuestion,
+} from '../../data/arshad_1264_questions';
+import {
+  appendArshadAttempt,
+  formatCountdown,
+  getBestAttemptByYear,
+  getExtractedTimedDurationSeconds,
+  gradeArshadExtractedExam,
+  readArshadHistory,
+  toLocaleDigits,
+  type ArshadAttemptRecord,
+  type ArshadExtractedExamReport,
+} from '../../lib/journey/arshad_1264_engine';
+import { buildArshadQuestionLessonUrl } from '../../lib/journey/missions';
+import { RichMathText } from '../TextbookMath';
+import { useAccountSession } from '../account/AccountSessionContext';
+
+type ExamCenterMode = 'bank' | 'timed';
+
+interface Arshad1264ExamCenterProps {
+  langMode: LangMode;
+  initialYear?: ArshadExamYear['year'];
+  onBackToRoadmap?: () => void;
+  onStartMission?: (missionId: string) => void;
+}
+
+const CHOICES: readonly ArshadChoice[] = [1, 2, 3, 4];
+
+export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
+  langMode,
+  initialYear = 1405,
+  onBackToRoadmap,
+  onStartMission,
+}) => {
+  const fa = langMode !== 'en';
+  const t = useCallback((faText: string, enText: string) => (fa ? faText : enText), [fa]);
+  const num = useCallback((val: number | string) => toLocaleDigits(val, fa), [fa]);
+
+  const account = useAccountSession();
+  const reportRef = useRef<HTMLElement | null>(null);
+
+  const [selectedYear, setSelectedYear] = useState<ArshadExamYear['year']>(initialYear);
+  const [mode, setMode] = useState<ExamCenterMode>('bank');
+  const [subjectFilter, setSubjectFilter] = useState<ArshadSubjectId | 'all'>('all');
+
+  // Mode 1: Descriptive Question Bank interactive state (keyed by question.id)
+  const [bankSelections, setBankSelections] = useState<Record<string, ArshadChoice>>({});
+  const [bankChecked, setBankChecked] = useState<Record<string, boolean>>({});
+  const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
+
+  // Mode 2: Timed 3:1 Negative-Marking Exam state
+  const [timedAnswers, setTimedAnswers] = useState<Record<string, ArshadChoice>>({});
+  const [timedReport, setTimedReport] = useState<ArshadExtractedExamReport | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
+    getExtractedTimedDurationSeconds(12)
+  );
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [history, setHistory] = useState<ArshadAttemptRecord[]>(() => readArshadHistory());
+  const [accountSyncNote, setAccountSyncNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedYear(initialYear);
+  }, [initialYear]);
+
+  const exam = useMemo(
+    () => ARSHAD_1264_EXAMS.find((item) => item.year === selectedYear) ?? ARSHAD_1264_EXAMS[0],
+    [selectedYear]
+  );
+
+  const yearQuestions = useMemo(() => getArshadQuestionsByYear(exam.year), [exam.year]);
+
+  const filteredQuestions = useMemo(
+    () =>
+      subjectFilter === 'all'
+        ? yearQuestions
+        : yearQuestions.filter((q) => q.subjectId === subjectFilter),
+    [yearQuestions, subjectFilter]
+  );
+
+  // Reset timed exam session when year or subject scope changes in timed mode
+  const resetTimedSession = useCallback(
+    (questionCount: number) => {
+      setTimedAnswers({});
+      setTimedReport(null);
+      setTimerRunning(false);
+      setRemainingSeconds(getExtractedTimedDurationSeconds(questionCount));
+      setAccountSyncNote(null);
+    },
+    []
+  );
+
+  useEffect(() => {
+    resetTimedSession(filteredQuestions.length);
+  }, [exam.year, subjectFilter, filteredQuestions.length, resetTimedSession]);
+
+  // Countdown tick for Mode 2
+  useEffect(() => {
+    if (mode !== 'timed' || !timerRunning || timedReport) return;
+    const id = window.setInterval(() => {
+      setRemainingSeconds((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [mode, timerRunning, timedReport]);
+
+  const bestByYear = useMemo(() => getBestAttemptByYear(history), [history]);
+
+  const yearHistory = useMemo(
+    () => history.filter((item) => item.year === exam.year).slice(0, 4),
+    [history, exam.year]
+  );
+
+  // Bank statistics for current filtered set
+  const bankStats = useMemo(() => {
+    let checked = 0;
+    let correct = 0;
+    let curriculumAddedCount = 0;
+    for (const q of filteredQuestions) {
+      if (q.curriculumAdded) curriculumAddedCount += 1;
+      if (bankChecked[q.id]) {
+        checked += 1;
+        if (bankSelections[q.id] === q.correctChoice) correct += 1;
+      }
+    }
+    return {
+      total: filteredQuestions.length,
+      checked,
+      correct,
+      curriculumAddedCount,
+    };
+  }, [filteredQuestions, bankChecked, bankSelections]);
+
+  // Timed exam answered count
+  const timedAnsweredCount = useMemo(() => {
+    let count = 0;
+    for (const q of filteredQuestions) {
+      if (timedAnswers[q.id] !== undefined) count += 1;
+    }
+    return count;
+  }, [filteredQuestions, timedAnswers]);
+
+  const handleBankSelect = (q: ArshadExtractedQuestion, choice: ArshadChoice) => {
+    if (bankChecked[q.id]) return;
+    setBankSelections((prev) => ({ ...prev, [q.id]: choice }));
+  };
+
+  const handleBankCheck = (q: ArshadExtractedQuestion) => {
+    if (!bankSelections[q.id]) return;
+    setBankChecked((prev) => ({ ...prev, [q.id]: true }));
+    setOpenSolutions((prev) => ({ ...prev, [q.id]: true }));
+  };
+
+  const handleBankResetQuestion = (qId: string) => {
+    setBankSelections((prev) => {
+      const next = { ...prev };
+      delete next[qId];
+      return next;
+    });
+    setBankChecked((prev) => {
+      const next = { ...prev };
+      delete next[qId];
+      return next;
+    });
+    setOpenSolutions((prev) => {
+      const next = { ...prev };
+      delete next[qId];
+      return next;
+    });
+  };
+
+  const handleToggleSolution = (qId: string) => {
+    setOpenSolutions((prev) => ({ ...prev, [qId]: !prev[qId] }));
+  };
+
+  const handleTimedSelect = (qId: string, choice: ArshadChoice) => {
+    if (timedReport) return;
+    if (!timerRunning && remainingSeconds > 0) {
+      setTimerRunning(true);
+    }
+    setTimedAnswers((prev) => {
+      const next = { ...prev };
+      if (next[qId] === choice) {
+        delete next[qId];
+      } else {
+        next[qId] = choice;
+      }
+      return next;
+    });
+  };
+
+  const handleGradeTimedExam = () => {
+    setTimerRunning(false);
+    const report = gradeArshadExtractedExam(exam, yearQuestions, timedAnswers, subjectFilter);
+    setTimedReport(report);
+
+    const totalBudget = getExtractedTimedDurationSeconds(filteredQuestions.length);
+    const elapsedSeconds = Math.max(0, totalBudget - remainingSeconds);
+
+    const subjectPercents: Partial<Record<ArshadSubjectId, number>> = {};
+    for (const s of report.subjects) {
+      subjectPercents[s.subjectId] = s.percent;
+    }
+
+    const attemptRecord: ArshadAttemptRecord = {
+      id: `arshad-qbank-${exam.year}-${Date.now()}`,
+      year: exam.year,
+      scopeSubjectId: subjectFilter,
+      completedAt: new Date().toISOString(),
+      elapsedSeconds,
+      total: report.total,
+      correct: report.correct,
+      wrong: report.wrong,
+      blank: report.blank,
+      overallPercent: report.overallPercent,
+      subjectPercents,
+    };
+
+    const nextHistory = appendArshadAttempt(attemptRecord);
+    setHistory(nextHistory);
+
+    if (account.status === 'signed_in') {
+      void account
+        .recordExamAttempt({
+          examKind: 'practice',
+          examId:
+            subjectFilter === 'all'
+              ? `arshad-1264-${exam.year}`
+              : `arshad-1264-${exam.year}-${subjectFilter}`,
+          score: report.normalizedScoreForAccount,
+          total: report.total,
+          wrongQuestionIds: [...report.wrongQuestionIds].slice(0, 60),
+        })
+        .then((res) => {
+          if (res.ok) {
+            setAccountSyncNote(
+              t('کارنامه در حساب کاربری شما نیز ثبت شد.', 'Score synced to your account.')
+            );
+          }
+        });
+    }
+
+    window.setTimeout(() => {
+      reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const BackArrow = fa ? ArrowRight : ArrowLeft;
+  const totalBudgetSeconds = getExtractedTimedDurationSeconds(filteredQuestions.length);
+  const elapsedSeconds = Math.max(0, totalBudgetSeconds - remainingSeconds);
+  const isLowTime = remainingSeconds > 0 && remainingSeconds <= 180 && !timedReport;
+
+  const timedResultById = useMemo(() => {
+    const map = new Map<string, ArshadExtractedExamReport['items'][number]>();
+    if (timedReport) {
+      for (const item of timedReport.items) {
+        map.set(item.id, item);
+      }
+    }
+    return map;
+  }, [timedReport]);
+
+  return (
+    <div
+      className="mx-auto w-full max-w-[1340px] space-y-5 text-[#14324b] dark:text-[#eaf5fc]"
+      dir={fa ? 'rtl' : 'ltr'}
+      data-testid="arshad-1264-exam-center"
+    >
+      {/* Top Academic Control Header */}
+      <div className="rounded-[24px] border border-[#dce7ed] bg-white p-4 shadow-[0_7px_22px_rgba(20,50,75,0.04)] dark:border-[#2a435a] dark:bg-[#102338] sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-start gap-2 text-xs font-bold leading-5 text-[#00716d] dark:text-[#79ebcf]">
+              <GraduationCap className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                {t(
+                  `بانک سؤالات استخراج‌شده و شبیه‌ساز آزمون کارشناسی ارشد مهندسی عمران · کد ۱۲۶۴ (${num(ARSHAD_1264_QUESTIONS.length)} سؤال تشریحی)`,
+                  `Extracted Civil Engineering M.Sc. (Code 1264) Question Bank & 3:1 Timed Simulator (${ARSHAD_1264_QUESTIONS.length} Solved Qs)`
+                )}
+              </span>
+            </div>
+            <h2 className="text-xl font-extrabold tracking-tight text-[#14324b] dark:text-white sm:text-2xl">
+              {t(
+                `سؤالات واقعی کنکور ${num(exam.year)} با پاسخ تشریحی و اتصال مستقیم به دروس دانشگاه`,
+                `Real ${exam.year} Konkoor Questions · Step-by-Step Solutions & University Lesson Links`
+              )}
+            </h2>
+            <p className="text-xs font-medium text-[#516b7e] dark:text-[#afc7d7] sm:text-sm">
+              {t(
+                `دفترچه رسمی ${exam.bookletCode} · ${exam.dateFa} · تطبیق ۱۰۰٪ با کلید رسمی سنجش · نمره منفی ۳:۱`,
+                `Official Booklet ${exam.bookletCode} · ${exam.dateEn} · 100% Verified Against Sanjesh Key · 3:1 Negative Marking`
+              )}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {onBackToRoadmap && (
+              <button
+                type="button"
+                onClick={onBackToRoadmap}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-2 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] hover:text-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc] dark:hover:border-[#79ebcf] dark:hover:text-[#79ebcf]"
+              >
+                <BackArrow className="h-3.5 w-3.5" />
+                <span>{t('بازگشت به نقشهٔ مسیر', 'Back to Roadmap')}</span>
+              </button>
+            )}
+            <a
+              href={exam.bookletPdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-white px-3 py-2 text-xs font-bold text-[#516b7e] transition-colors hover:border-[#00716d] hover:text-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#afc7d7] dark:hover:border-[#79ebcf]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{t('دفترچه PDF', 'Booklet PDF')}</span>
+              <ExternalLink className="h-3 w-3 opacity-70" />
+            </a>
+            <a
+              href={exam.keyPdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-white px-3 py-2 text-xs font-bold text-[#516b7e] transition-colors hover:border-[#00716d] hover:text-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#afc7d7] dark:hover:border-[#79ebcf]"
+            >
+              <FileCheck2 className="h-3.5 w-3.5" />
+              <span>{t('کلید سنجش PDF', 'Sanjesh Key PDF')}</span>
+              <ExternalLink className="h-3 w-3 opacity-70" />
+            </a>
+          </div>
+        </div>
+
+        {/* Year Selector Bar (1405 -> 1400) */}
+        <div
+          className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6"
+          role="tablist"
+          aria-label={t('انتخاب سال کنکور ارشد عمران', 'Select exam year')}
+        >
+          {ARSHAD_1264_EXAMS.map((item) => {
+            const active = item.year === exam.year;
+            const best = bestByYear[item.year];
+            const extractedCount = getArshadQuestionsByYear(item.year).length;
+            return (
+              <button
+                key={item.year}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`arshad-year-tab-${item.year}`}
+                onClick={() => setSelectedYear(item.year)}
+                className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-colors ${
+                  active
+                    ? 'border-[#00716d] bg-[#0b3954] text-white shadow-sm dark:border-[#79ebcf] dark:bg-[#0e4d64]'
+                    : 'border-[#dce7ed] bg-[#f3f8fa] text-[#14324b] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc] dark:hover:border-[#79ebcf]'
+                }`}
+              >
+                <span className="text-base font-extrabold tabular-nums">
+                  {t(`کنکور ${num(item.year)}`, String(item.year))}
+                </span>
+                <span
+                  className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
+                    active ? 'text-[#a3f6e5]' : 'text-[#516b7e] dark:text-[#afc7d7]'
+                  }`}
+                >
+                  {best
+                    ? t(`بهترین: ${num(best.overallPercent)}٪`, `Best: ${best.overallPercent}%`)
+                    : t(`${num(extractedCount)} سؤال تشریحی`, `${extractedCount} Solved Qs`)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mode Switcher + Subject Filters */}
+        <div className="mt-4 flex flex-col gap-3 border-t border-[#dce7ed] pt-4 dark:border-[#2a435a]">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Primary Mode Tabs */}
+            <div
+              className="inline-grid grid-cols-2 gap-1.5 rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-1 dark:border-[#2a435a] dark:bg-[#162f47]"
+              role="tablist"
+              aria-label={t('حالت تمرین کنکور', 'Exam practice mode')}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'bank'}
+                data-testid="arshad-mode-bank"
+                onClick={() => setMode('bank')}
+                className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
+                  mode === 'bank'
+                    ? 'bg-white text-[#00716d] shadow-sm dark:bg-[#102338] dark:text-[#79ebcf]'
+                    : 'text-[#516b7e] hover:text-[#14324b] dark:text-[#afc7d7] dark:hover:text-white'
+                }`}
+              >
+                <BookOpen className="h-4 w-4 shrink-0" />
+                <span>{t('بانک سؤالات تشریحی', 'Descriptive Question Bank')}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'timed'}
+                data-testid="arshad-mode-timed"
+                onClick={() => setMode('timed')}
+                className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
+                  mode === 'timed'
+                    ? 'bg-white text-[#00716d] shadow-sm dark:bg-[#102338] dark:text-[#79ebcf]'
+                    : 'text-[#516b7e] hover:text-[#14324b] dark:text-[#afc7d7] dark:hover:text-white'
+                }`}
+              >
+                <Clock className="h-4 w-4 shrink-0" />
+                <span>{t('آزمون زمان‌دار ۳:۱', 'Timed 3:1 Exam')}</span>
+              </button>
+            </div>
+
+            <span className="text-xs font-semibold text-[#516b7e] dark:text-[#afc7d7]">
+              {mode === 'bank'
+                ? t('انتخاب گزینه، مشاهدهٔ راه‌حل گام‌به‌گام و ورود مستقیم به درس دانشگاه', 'Interactive solve, full solutions & direct university lesson links')
+                : t('پاسخ‌گویی تحت زمان و تصحیح رسمی با نمره منفی ۳:۱ و میانگین ۷ گرایش', 'Timed session with 3:1 negative marking & 7-track weighted report')}
+            </span>
+          </div>
+
+          {/* Subject Filter Chips */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSubjectFilter('all')}
+              data-testid="arshad-scope-all"
+              className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                subjectFilter === 'all'
+                  ? 'border-[#00716d] bg-[#e5f8f2] text-[#00716d] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#79ebcf]'
+                  : 'border-[#dce7ed] bg-white text-[#516b7e] hover:border-[#00716d] hover:text-[#14324b] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]'
+              }`}
+            >
+              {t(`همه دروس (${num(yearQuestions.length)})`, `All Subjects (${yearQuestions.length})`)}
+            </button>
+            {ARSHAD_1264_SUBJECTS.map((subj) => {
+              const active = subjectFilter === subj.id;
+              const count = yearQuestions.filter((q) => q.subjectId === subj.id).length;
+              return (
+                <button
+                  key={subj.id}
+                  type="button"
+                  onClick={() => setSubjectFilter(subj.id)}
+                  data-testid={`arshad-scope-${subj.id}`}
+                  className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                    active
+                      ? 'border-[#00716d] bg-[#e5f8f2] text-[#00716d] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#79ebcf]'
+                      : 'border-[#dce7ed] bg-white text-[#516b7e] hover:border-[#00716d] hover:text-[#14324b] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]'
+                  }`}
+                >
+                  {fa ? subj.shortFa : subj.shortEn}{' '}
+                  <span className="opacity-70 tabular-nums">({num(count)})</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* ============================================================
+          MODE 1: INTERACTIVE DESCRIPTIVE QUESTION BANK
+         ============================================================ */}
+      {mode === 'bank' && (
+        <div className="space-y-4">
+          {/* Compact Progress Summary Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] px-4 py-3 dark:border-[#2a435a] dark:bg-[#162f47]">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-bold sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 text-[#14324b] dark:text-white">
+                <Target className="h-4 w-4 text-[#00716d] dark:text-[#79ebcf]" />
+                {t(
+                  `پاسخ‌داده‌شده: ${num(bankStats.checked)} از ${num(bankStats.total)}`,
+                  `Checked: ${bankStats.checked} / ${bankStats.total}`
+                )}
+              </span>
+              {bankStats.checked > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4" />
+                  {t(
+                    `پاسخ درست: ${num(bankStats.correct)}`,
+                    `Correct: ${bankStats.correct}`
+                  )}
+                </span>
+              )}
+              {bankStats.curriculumAddedCount > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-[#00716d] dark:text-[#79ebcf]">
+                  <Sparkles className="h-4 w-4" />
+                  {t(
+                    `${num(bankStats.curriculumAddedCount)} مبحث کنکوری تکمیل‌شده در دروس دانشگاه`,
+                    `${bankStats.curriculumAddedCount} Konkoor topics enriched in university lessons`
+                  )}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const next: Record<string, boolean> = { ...openSolutions };
+                  const allOpen = filteredQuestions.every((q) => openSolutions[q.id]);
+                  for (const q of filteredQuestions) {
+                    next[q.id] = !allOpen;
+                  }
+                  setOpenSolutions(next);
+                }}
+                className="rounded-xl border border-[#dce7ed] bg-white px-3 py-1.5 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#eaf5fc]"
+              >
+                {filteredQuestions.every((q) => openSolutions[q.id])
+                  ? t('بستن همه پاسخ‌های تشریحی', 'Collapse All Solutions')
+                  : t('نمایش همه پاسخ‌های تشریحی', 'Expand All Solutions')}
+              </button>
+            </div>
+          </div>
+
+          {/* Extracted Question Cards */}
+          <div className="grid grid-cols-1 gap-4">
+            {filteredQuestions.map((q) => {
+              const subjMeta = ARSHAD_1264_SUBJECT_MAP[q.subjectId];
+              const selected = bankSelections[q.id];
+              const isChecked = !!bankChecked[q.id];
+              const isCorrect = isChecked && selected === q.correctChoice;
+              const solutionOpen = !!openSolutions[q.id];
+              const options = fa ? q.optionsFa : q.optionsEn;
+              const lessonUrl = buildArshadQuestionLessonUrl(q);
+
+              return (
+                <article
+                  key={q.id}
+                  data-testid={`arshad-qcard-${q.id}`}
+                  className="rounded-[22px] border border-[#dce7ed] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#2a435a] dark:bg-[#102338] sm:p-5"
+                >
+                  {/* Card Meta Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] pb-3 dark:border-[#1e3952]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-lg bg-[#0b3954] px-2.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-[#0e4d64]">
+                        {t(
+                          `کنکور ${num(q.year)} · سؤال ${num(q.questionNumber)}`,
+                          `${q.year} · Q${q.questionNumber}`
+                        )}
+                      </span>
+                      <span className="rounded-lg border border-[#dce7ed] bg-[#f3f8fa] px-2.5 py-1 text-xs font-bold text-[#14324b] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]">
+                        {fa ? subjMeta.shortFa : subjMeta.shortEn}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#516b7e] dark:text-[#afc7d7]">
+                        {t(`کد ${q.bookletCode}`, `Booklet ${q.bookletCode}`)}
+                      </span>
+                      {q.curriculumAdded && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#e5f8f2] px-2.5 py-1 text-[11px] font-extrabold text-[#00716d] dark:bg-[#0c403f] dark:text-[#79ebcf]">
+                          <Sparkles className="h-3 w-3" />
+                          <span>
+                            {t('مبحث تکمیل‌شده در دروس دانشگاه', 'Added to University Curriculum')}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+
+                    {isChecked && (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                          isCorrect
+                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
+                        }`}
+                      >
+                        {isCorrect ? (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>{t('پاسخ درست', 'Correct')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="h-3.5 w-3.5" />
+                            <span>
+                              {t(
+                                `پاسخ صحیح: گزینه ${num(q.correctChoice)}`,
+                                `Correct: Option ${q.correctChoice}`
+                              )}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Prompt */}
+                  <div
+                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#14324b] dark:text-white sm:text-base"
+                    dir={q.english ? 'ltr' : undefined}
+                  >
+                    <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+                  </div>
+
+                  {/* 4 Interactive Options */}
+                  <div
+                    className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                    dir={q.english ? 'ltr' : undefined}
+                  >
+                    {CHOICES.map((choiceNum, idx) => {
+                      const isSelected = selected === choiceNum;
+                      const isRightOption = choiceNum === q.correctChoice;
+
+                      let tone =
+                        'border-[#dce7ed] bg-[#f8fbfc] text-[#14324b] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#132940] dark:text-[#eaf5fc] dark:hover:border-[#79ebcf]';
+
+                      if (isChecked) {
+                        if (isRightOption) {
+                          tone =
+                            'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-950/40 dark:text-emerald-100';
+                        } else if (isSelected && !isRightOption) {
+                          tone =
+                            'border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-400 dark:bg-rose-950/40 dark:text-rose-100';
+                        } else {
+                          tone =
+                            'border-[#dce7ed] bg-white/60 text-[#516b7e] opacity-75 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]';
+                        }
+                      } else if (isSelected) {
+                        tone =
+                          'border-[#00716d] bg-[#e5f8f2] text-[#004f4c] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#d5fff4]';
+                      }
+
+                      return (
+                        <button
+                          key={choiceNum}
+                          type="button"
+                          disabled={isChecked}
+                          aria-pressed={isSelected}
+                          onClick={() => handleBankSelect(q, choiceNum)}
+                          className={`flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-start text-sm font-semibold leading-7 transition-colors ${tone}`}
+                        >
+                          <span
+                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold tabular-nums ${
+                              isChecked && isRightOption
+                                ? 'border-emerald-600 bg-emerald-600 text-white'
+                                : isChecked && isSelected && !isRightOption
+                                  ? 'border-rose-600 bg-rose-600 text-white'
+                                  : isSelected
+                                    ? 'border-[#00716d] bg-[#00716d] text-white dark:border-[#79ebcf] dark:bg-[#79ebcf] dark:text-[#0b2738]'
+                                    : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102338] dark:text-[#afc7d7]'
+                            }`}
+                          >
+                            {isChecked && isRightOption ? <Check className="h-3.5 w-3.5" /> : num(choiceNum)}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <RichMathText text={options[idx]} disableInteractive />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Action Toolbar: Check / Solution Toggle / Mission / University Lesson Link */}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#eef4f7] pt-3.5 dark:border-[#1e3952]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!isChecked ? (
+                        <button
+                          type="button"
+                          disabled={!selected}
+                          onClick={() => handleBankCheck(q)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#007770] px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#00615b] disabled:opacity-45"
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          <span>{t('بررسی پاسخ', 'Check Answer')}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleBankResetQuestion(q.id)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-2 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          <span>{t('تلاش مجدد', 'Try Again')}</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        aria-expanded={solutionOpen}
+                        onClick={() => handleToggleSolution(q.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-white px-3 py-2 text-xs font-bold text-[#155caf] transition-colors hover:border-[#155caf] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#9acaff]"
+                      >
+                        {solutionOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                        <span>
+                          {solutionOpen
+                            ? t('بستن پاسخ تشریحی', 'Hide Solution')
+                            : t('پاسخ تشریحی و نکته کنکوری', 'Step-by-Step Solution')}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {onStartMission && (
+                        <button
+                          type="button"
+                          onClick={() => onStartMission(q.missionId)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#ffcf60] bg-[#fff5df] px-3 py-2 text-xs font-extrabold text-[#98500e] transition-colors hover:bg-[#ffebbd] dark:border-[#805d23] dark:bg-[#45351c] dark:text-[#ffd78b]"
+                        >
+                          <Play className="h-3.5 w-3.5" />
+                          <span>{t('شروع گام یادگیری مرتبط', 'Start Learning Mission')}</span>
+                        </button>
+                      )}
+
+                      <a
+                        href={lessonUrl}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#00716d]/35 bg-[#e5f8f2] px-3 py-2 text-xs font-extrabold text-[#00716d] transition-colors hover:bg-[#d1f3e9] dark:border-[#79ebcf]/35 dark:bg-[#0c403f] dark:text-[#79ebcf]"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" />
+                        <span>
+                          {fa
+                            ? `آموزش در ${q.facultyNameFa}: ${q.lessonTitleFa}`
+                            : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Expandable Descriptive Solution & Exam Tip */}
+                  {solutionOpen && (
+                    <div className="mt-4 space-y-3 rounded-2xl border border-[#dce7ed] bg-[#f8fbfc] p-4 dark:border-[#2a435a] dark:bg-[#132940]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+                        <span>
+                          {t(
+                            `پاسخ تشریحی کامل (کلید رسمی سنجش: گزینه ${num(q.correctChoice)})`,
+                            `Full Step-by-Step Solution (Official Sanjesh Key: Option ${q.correctChoice})`
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="whitespace-pre-line text-sm leading-8 text-[#14324b] dark:text-[#eaf5fc]">
+                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} disableInteractive />
+                      </div>
+
+                      <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">
+                        <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
+                        <span>
+                          <strong className="me-1">{t('نکته کنکوری:', 'Exam Tip:')}</strong>
+                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} disableInteractive />
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================
+          MODE 2: TIMED 3:1 NEGATIVE-MARKING EXAM SIMULATOR
+         ============================================================ */}
+      {mode === 'timed' && (
+        <div className="space-y-5">
+          {/* Sticky Exam Control Bar */}
+          <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#dce7ed] bg-white/95 px-4 py-3 shadow-md backdrop-blur dark:border-[#2a435a] dark:bg-[#102338]/95">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Clock
+                  className={`h-5 w-5 ${
+                    isLowTime
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-[#00716d] dark:text-[#79ebcf]'
+                  }`}
+                />
+                <span
+                  dir="ltr"
+                  data-testid="arshad-timer-display"
+                  className={`text-xl font-black tabular-nums ${
+                    isLowTime ? 'text-rose-600 dark:text-rose-400' : 'text-[#14324b] dark:text-white'
+                  }`}
+                >
+                  {formatCountdown(remainingSeconds, fa)}
+                </span>
+              </div>
+
+              <span className="text-xs font-bold text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+                {t(
+                  `پاسخ داده‌شده: ${num(timedAnsweredCount)} از ${num(filteredQuestions.length)} · نمره منفی ۳:۱`,
+                  `Answered: ${timedAnsweredCount}/${filteredQuestions.length} · 3:1 Negative Marking`
+                )}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {!timedReport && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setTimerRunning((r) => !r)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce7ed] bg-[#f3f8fa] px-3 py-2 text-xs font-bold text-[#14324b] transition-colors hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]"
+                  >
+                    {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                    <span>{timerRunning ? t('توقف زمان', 'Pause') : t('شروع زمان‌سنج', 'Start Timer')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="arshad-grade-submit"
+                    onClick={handleGradeTimedExam}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#007770] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#00615b]"
+                  >
+                    <Award className="h-4 w-4" />
+                    <span>{t('ثبت و تصحیح آزمون', 'Submit & Grade (3:1)')}</span>
+                  </button>
+                </>
+              )}
+
+              {timedReport && (
+                <button
+                  type="button"
+                  onClick={() => resetTimedSession(filteredQuestions.length)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#007770] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#00615b]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>{t('آزمون مجدد', 'Retake Timed Exam')}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Analytical Score Report (Visible after grading) */}
+          {timedReport && (
+            <section
+              ref={reportRef}
+              data-testid="arshad-grade-report"
+              aria-label={t('کارنامه تحلیلی آزمون', 'Analytical Exam Score Report')}
+              className="scroll-mt-24 rounded-[24px] border-2 border-[#00716d]/40 bg-white p-5 shadow-[0_10px_28px_rgba(0,113,109,0.08)] dark:border-[#79ebcf]/40 dark:bg-[#102338]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce7ed] pb-4 dark:border-[#2a435a]">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#00716d] dark:text-[#79ebcf]">
+                    <Award className="h-4 w-4" />
+                    <span>
+                      {t(
+                        `کارنامه تحلیلی کنکور ${num(exam.year)} · دفترچه ${exam.bookletCode}`,
+                        `${exam.year} Konkoor Score Report · Booklet ${exam.bookletCode}`
+                      )}
+                    </span>
+                  </div>
+                  <h3 className="mt-1 text-lg font-extrabold sm:text-xl">
+                    {subjectFilter === 'all'
+                      ? t('درصدهای تفکیکی ۶ درس و میانگین وزنی ۷ گرایش ارشد عمران', '6-Subject Breakdown & 7 M.Sc. Track Weighted Averages')
+                      : t(
+                          `کارنامه تک‌درس: ${ARSHAD_1264_SUBJECT_MAP[subjectFilter].titleFa}`,
+                          `Single-Subject Report: ${ARSHAD_1264_SUBJECT_MAP[subjectFilter].titleEn}`
+                        )}
+                  </h3>
+                  {accountSyncNote && (
+                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#00716d] dark:text-[#79ebcf]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>{accountSyncNote}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="text-xs font-semibold text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+                  {t('زمان صرف‌شده:', 'Elapsed:')}{' '}
+                  <span dir="ltr" className="font-extrabold text-[#14324b] dark:text-white">
+                    {formatCountdown(elapsedSeconds, fa)} / {formatCountdown(totalBudgetSeconds, fa)}
+                  </span>
+                </div>
+              </div>
+
+              {/* KPI Summary Strip */}
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-4 dark:border-[#2a435a] dark:bg-[#162f47]">
+                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#afc7d7]">
+                    {t('درصد کل (با نمره منفی ۳:۱)', 'Overall Score (3:1 Negative Marking)')}
+                  </span>
+                  <div
+                    className={`mt-1 text-3xl font-black tabular-nums ${
+                      timedReport.overallPercent >= 40
+                        ? 'text-[#00716d] dark:text-[#79ebcf]'
+                        : timedReport.overallPercent >= 0
+                          ? 'text-[#155caf] dark:text-[#9acaff]'
+                          : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                    dir="ltr"
+                    data-testid="arshad-overall-percent"
+                  >
+                    {num(timedReport.overallPercent.toFixed(2))}%
+                  </div>
+                  <span className="mt-1 block text-[11px] text-[#516b7e] dark:text-[#afc7d7]">
+                    {t('فرمول رسمی سنجش: (۳×درست − غلط) ÷ (۳×کل)', 'Formula: (3×Correct − Wrong) ÷ (3×Total)')}
+                  </span>
+                </div>
+
+                <div className="rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-4 dark:border-[#2a435a] dark:bg-[#162f47]">
+                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#afc7d7]">
+                    {t('تفکیک پاسخ‌ها', 'Answer Breakdown')}
+                  </span>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl bg-emerald-500/10 py-1.5">
+                      <div className="text-lg font-extrabold text-emerald-700 tabular-nums dark:text-emerald-300">
+                        {num(timedReport.correct)}
+                      </div>
+                      <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                        {t('درست', 'Correct')}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-rose-500/10 py-1.5">
+                      <div className="text-lg font-extrabold text-rose-700 tabular-nums dark:text-rose-300">
+                        {num(timedReport.wrong)}
+                      </div>
+                      <div className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                        {t('غلط', 'Wrong')}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-slate-500/10 py-1.5">
+                      <div className="text-lg font-extrabold text-slate-700 tabular-nums dark:text-slate-300">
+                        {num(timedReport.blank)}
+                      </div>
+                      <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                        {t('نزده', 'Blank')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#dce7ed] bg-[#f3f8fa] p-4 dark:border-[#2a435a] dark:bg-[#162f47]">
+                  <span className="text-xs font-bold text-[#516b7e] dark:text-[#afc7d7]">
+                    {t('سوابق همین سال', 'Recent Attempts (This Year)')}
+                  </span>
+                  {yearHistory.length > 0 ? (
+                    <ul className="mt-2 space-y-1 text-xs font-semibold tabular-nums">
+                      {yearHistory.map((item) => (
+                        <li key={item.id} className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1 text-[#516b7e] dark:text-[#afc7d7]">
+                            <History className="h-3 w-3" />
+                            {item.scopeSubjectId === 'all'
+                              ? t('کل آزمون', 'Full')
+                              : fa
+                                ? ARSHAD_1264_SUBJECT_MAP[item.scopeSubjectId].shortFa
+                                : ARSHAD_1264_SUBJECT_MAP[item.scopeSubjectId].shortEn}
+                          </span>
+                          <span dir="ltr" className="font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+                            {num(item.overallPercent.toFixed(1))}%
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs text-[#516b7e] dark:text-[#afc7d7]">
+                      {t('اولین ثبت کارنامه در این سال.', 'First recorded attempt for this year.')}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Subject Breakdown + 7 M.Sc. Weighted Tracks */}
+              <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+                <div className="space-y-2.5 lg:col-span-7">
+                  <h4 className="text-sm font-extrabold text-[#14324b] dark:text-white">
+                    {t('درصد تفکیکی دروس امتحانی', 'Subject-by-Subject Scores')}
+                  </h4>
+                  <div className="divide-y divide-[#dce7ed] overflow-hidden rounded-2xl border border-[#dce7ed] dark:divide-[#2a435a] dark:border-[#2a435a]">
+                    {timedReport.subjects.map((sub) => {
+                      const meta = ARSHAD_1264_SUBJECT_MAP[sub.subjectId];
+                      const barWidth = Math.max(0, Math.min(100, sub.percent));
+                      return (
+                        <div key={sub.subjectId} className="bg-white p-3.5 dark:bg-[#102338]">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold">
+                              {fa ? meta.shortFa : meta.shortEn}
+                            </span>
+                            <span
+                              dir="ltr"
+                              className={`text-sm font-extrabold tabular-nums ${
+                                sub.percent >= 40
+                                  ? 'text-[#00716d] dark:text-[#79ebcf]'
+                                  : sub.percent >= 0
+                                    ? 'text-[#14324b] dark:text-[#eaf5fc]'
+                                    : 'text-rose-600 dark:text-rose-400'
+                              }`}
+                            >
+                              {num(sub.percent.toFixed(1))}%
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#e6eff4] dark:bg-[#1e3a56]">
+                            <div
+                              className={`h-full rounded-full ${
+                                sub.percent >= 40
+                                  ? 'bg-[#008f82]'
+                                  : sub.percent >= 0
+                                    ? 'bg-[#155caf]'
+                                    : 'bg-rose-500'
+                              }`}
+                              style={{ width: `${barWidth}%` }}
+                            />
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#516b7e] tabular-nums dark:text-[#afc7d7]">
+                            <span className="text-emerald-700 dark:text-emerald-300">
+                              {t(`درست: ${num(sub.correct)}`, `Right: ${sub.correct}`)}
+                            </span>
+                            <span className="text-rose-700 dark:text-rose-300">
+                              {t(`غلط: ${num(sub.wrong)}`, `Wrong: ${sub.wrong}`)}
+                            </span>
+                            <span>{t(`نزده: ${num(sub.blank)}`, `Blank: ${sub.blank}`)}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 lg:col-span-5">
+                  <h4 className="text-sm font-extrabold text-[#14324b] dark:text-white">
+                    {t('میانگین وزنی ۷ گرایش ارشد (کد ۱۲۶۴)', 'Weighted 7 M.Sc. Track Averages')}
+                  </h4>
+                  <div className="divide-y divide-[#dce7ed] overflow-hidden rounded-2xl border border-[#dce7ed] dark:divide-[#2a435a] dark:border-[#2a435a]">
+                    {[...timedReport.subdisciplines]
+                      .sort((a, b) => b.weightedPercent - a.weightedPercent)
+                      .map((track) => {
+                        const spec = ARSHAD_1264_SUBDISCIPLINES.find((s) => s.id === track.id);
+                        const weightSummary = spec
+                          ? ARSHAD_1264_SUBJECTS.filter((subj) => spec.weights[subj.id] > 0)
+                              .map((subj) => `${fa ? subj.shortFa : subj.shortEn} ×${num(spec.weights[subj.id])}`)
+                              .join(' · ')
+                          : '';
+                        return (
+                          <div
+                            key={track.id}
+                            className="flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 dark:bg-[#102338]"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-extrabold sm:text-sm">
+                                {fa ? track.titleFa : track.titleEn}
+                              </div>
+                              <div className="truncate text-[10px] text-[#516b7e] dark:text-[#afc7d7]">
+                                {weightSummary}
+                              </div>
+                            </div>
+                            <span
+                              dir="ltr"
+                              className={`shrink-0 text-sm font-black tabular-nums ${
+                                track.weightedPercent >= 40
+                                  ? 'text-[#00716d] dark:text-[#79ebcf]'
+                                  : track.weightedPercent >= 0
+                                    ? 'text-[#155caf] dark:text-[#9acaff]'
+                                    : 'text-rose-600 dark:text-rose-400'
+                              }`}
+                            >
+                              {num(track.weightedPercent.toFixed(1))}%
+                            </span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Timed Exam Question Sheet (Shows descriptive review right below each card once graded) */}
+          <div className="grid grid-cols-1 gap-4">
+            {filteredQuestions.map((q, index) => {
+              const subjMeta = ARSHAD_1264_SUBJECT_MAP[q.subjectId];
+              const selected = timedAnswers[q.id];
+              const graded = timedResultById.get(q.id);
+              const options = fa ? q.optionsFa : q.optionsEn;
+              const lessonUrl = buildArshadQuestionLessonUrl(q);
+
+              return (
+                <article
+                  key={q.id}
+                  data-testid={`arshad-timed-q-${q.id}`}
+                  className="rounded-[22px] border border-[#dce7ed] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#2a435a] dark:bg-[#102338] sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] pb-3 dark:border-[#1e3952]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-lg bg-[#0b3954] px-2.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-[#0e4d64]">
+                        {t(
+                          `سؤال ${num(index + 1)} از ${num(filteredQuestions.length)} (شماره ${num(q.questionNumber)} دفترچه)`,
+                          `Item ${index + 1}/${filteredQuestions.length} (Booklet Q${q.questionNumber})`
+                        )}
+                      </span>
+                      <span className="rounded-lg border border-[#dce7ed] bg-[#f3f8fa] px-2.5 py-1 text-xs font-bold text-[#14324b] dark:border-[#2a435a] dark:bg-[#162f47] dark:text-[#eaf5fc]">
+                        {fa ? subjMeta.shortFa : subjMeta.shortEn}
+                      </span>
+                    </div>
+
+                    {graded && (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                          graded.status === 'correct'
+                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                            : graded.status === 'wrong'
+                              ? 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
+                              : 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        {graded.status === 'correct'
+                          ? t('درست (+۳)', 'Correct')
+                          : graded.status === 'wrong'
+                            ? t(`غلط (−۱) · صحیح: ${num(q.correctChoice)}`, `Wrong · Key: ${q.correctChoice}`)
+                            : t(`نزده (۰) · صحیح: ${num(q.correctChoice)}`, `Blank · Key: ${q.correctChoice}`)}
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    className="mt-3.5 text-[15px] font-bold leading-8 text-[#14324b] dark:text-white sm:text-base"
+                    dir={q.english ? 'ltr' : undefined}
+                  >
+                    <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+                  </div>
+
+                  <div
+                    className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                    dir={q.english ? 'ltr' : undefined}
+                  >
+                    {CHOICES.map((choiceNum, idx) => {
+                      const isSelected = selected === choiceNum;
+                      const isRight = choiceNum === q.correctChoice;
+
+                      let tone =
+                        'border-[#dce7ed] bg-[#f8fbfc] text-[#14324b] hover:border-[#00716d] dark:border-[#2a435a] dark:bg-[#132940] dark:text-[#eaf5fc]';
+
+                      if (graded) {
+                        if (isRight) {
+                          tone =
+                            'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-950/40 dark:text-emerald-100';
+                        } else if (isSelected && !isRight) {
+                          tone =
+                            'border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-400 dark:bg-rose-950/40 dark:text-rose-100';
+                        } else {
+                          tone =
+                            'border-[#dce7ed] bg-white/60 text-[#516b7e] opacity-75 dark:border-[#2a435a] dark:bg-[#102338] dark:text-[#afc7d7]';
+                        }
+                      } else if (isSelected) {
+                        tone =
+                          'border-[#00716d] bg-[#e5f8f2] text-[#004f4c] dark:border-[#79ebcf] dark:bg-[#0c403f] dark:text-[#d5fff4]';
+                      }
+
+                      return (
+                        <button
+                          key={choiceNum}
+                          type="button"
+                          disabled={!!graded}
+                          aria-pressed={isSelected}
+                          onClick={() => handleTimedSelect(q.id, choiceNum)}
+                          className={`flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-start text-sm font-semibold leading-7 transition-colors ${tone}`}
+                        >
+                          <span
+                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold tabular-nums ${
+                              graded && isRight
+                                ? 'border-emerald-600 bg-emerald-600 text-white'
+                                : graded && isSelected && !isRight
+                                  ? 'border-rose-600 bg-rose-600 text-white'
+                                  : isSelected
+                                    ? 'border-[#00716d] bg-[#00716d] text-white dark:border-[#79ebcf] dark:bg-[#79ebcf] dark:text-[#0b2738]'
+                                    : 'border-[#c5d6e0] bg-white text-[#516b7e] dark:border-[#395570] dark:bg-[#102338] dark:text-[#afc7d7]'
+                            }`}
+                          >
+                            {num(choiceNum)}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <RichMathText text={options[idx]} disableInteractive />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Post-exam descriptive review + direct university lesson link */}
+                  {graded && (
+                    <div className="mt-4 space-y-3 rounded-2xl border border-[#dce7ed] bg-[#f8fbfc] p-4 dark:border-[#2a435a] dark:bg-[#132940]">
+                      <div className="whitespace-pre-line text-sm leading-8 text-[#14324b] dark:text-[#eaf5fc]">
+                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} disableInteractive />
+                      </div>
+                      <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">
+                        <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
+                        <span>
+                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} disableInteractive />
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {onStartMission && (
+                          <button
+                            type="button"
+                            onClick={() => onStartMission(q.missionId)}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#ffcf60] bg-[#fff5df] px-3 py-1.5 text-xs font-extrabold text-[#98500e] transition-colors hover:bg-[#ffebbd] dark:border-[#805d23] dark:bg-[#45351c] dark:text-[#ffd78b]"
+                          >
+                            <Play className="h-3.5 w-3.5" />
+                            <span>{t('تمرین در گام یادگیری', 'Practice Mission')}</span>
+                          </button>
+                        )}
+                        <a
+                          href={lessonUrl}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#00716d]/35 bg-[#e5f8f2] px-3 py-1.5 text-xs font-extrabold text-[#00716d] transition-colors hover:bg-[#d1f3e9] dark:border-[#79ebcf]/35 dark:bg-[#0c403f] dark:text-[#79ebcf]"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" />
+                          <span>
+                            {fa
+                              ? `آموزش در ${q.facultyNameFa}: ${q.lessonTitleFa}`
+                              : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`}
+                          </span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

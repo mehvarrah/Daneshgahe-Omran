@@ -295,6 +295,7 @@ export class AuthService {
     role: string;
     profile: {
       displayName: string;
+      avatarUrl: string | null;
       preferredLang: string;
       preferredTheme: string;
       activeFacultyId: string | null;
@@ -312,6 +313,7 @@ export class AuthService {
       role: user.role,
       profile: {
         displayName: profile.displayName,
+        avatarUrl: profile.avatarUrl ?? null,
         preferredLang: profile.preferredLang,
         preferredTheme: profile.preferredTheme,
         activeFacultyId: profile.activeFacultyId,
@@ -322,6 +324,7 @@ export class AuthService {
 
   async updateMe(userId: string, patch: ProfilePatch): Promise<{
     displayName: string;
+    avatarUrl: string | null;
     preferredLang: string;
     preferredTheme: string;
     activeFacultyId: string | null;
@@ -335,6 +338,7 @@ export class AuthService {
     });
     return {
       displayName: updated.displayName,
+      avatarUrl: updated.avatarUrl ?? null,
       preferredLang: updated.preferredLang,
       preferredTheme: updated.preferredTheme,
       activeFacultyId: updated.activeFacultyId,
@@ -366,5 +370,14 @@ export class AuthService {
       outcome: 'ok',
       metadataRedacted: { targetSessionId },
     });
+  }
+
+  async recordAuditEvent(input: {
+    actorUserId: string | null;
+    action: string;
+    outcome: 'ok' | 'denied' | 'error';
+    metadataRedacted?: Record<string, string | number | boolean | null>;
+  }): Promise<void> {
+    await this.repo.writeAuditLog(input);
   }
 }

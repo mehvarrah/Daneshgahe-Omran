@@ -33,6 +33,7 @@ function mapProfileRow(row: Record<string, unknown>): UserProfileRecord {
   return {
     userId: String(row.user_id),
     displayName: String(row.display_name ?? ''),
+    avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
     preferredLang: row.preferred_lang as PreferredLang,
     preferredTheme: row.preferred_theme as PreferredTheme,
     activeFacultyId: row.active_faculty_id ? String(row.active_faculty_id) : null,
@@ -100,7 +101,7 @@ export class PostgresAuthRepository implements AuthRepository {
       const profileRes = await client.query(
         `INSERT INTO user_profiles (user_id, display_name)
          VALUES ($1, $2)
-         RETURNING user_id, display_name, preferred_lang, preferred_theme, active_faculty_id, updated_at`,
+         RETURNING user_id, display_name, avatar_url, preferred_lang, preferred_theme, active_faculty_id, updated_at`,
         [user.id, input.displayName]
       );
       const profile = mapProfileRow(profileRes.rows[0]);
@@ -139,7 +140,7 @@ export class PostgresAuthRepository implements AuthRepository {
 
   async getProfile(userId: string): Promise<UserProfileRecord | null> {
     const res = await this.pool.query(
-      `SELECT user_id, display_name, preferred_lang, preferred_theme, active_faculty_id, updated_at
+      `SELECT user_id, display_name, avatar_url, preferred_lang, preferred_theme, active_faculty_id, updated_at
        FROM user_profiles
        WHERE user_id = $1`,
       [userId]
@@ -149,10 +150,11 @@ export class PostgresAuthRepository implements AuthRepository {
 
   async updateProfile(userId: string, patch: ProfilePatch): Promise<UserProfileRecord> {
     const res = await this.pool.query(
-      `INSERT INTO user_profiles (user_id, display_name, preferred_lang, preferred_theme, active_faculty_id, updated_at)
+      `INSERT INTO user_profiles (user_id, display_name, avatar_url, preferred_lang, preferred_theme, active_faculty_id, updated_at)
        VALUES (
          $1,
          COALESCE($2, ''),
+         $7,
          COALESCE($3, 'fa'),
          COALESCE($4, 'light'),
          $5,
@@ -160,11 +162,12 @@ export class PostgresAuthRepository implements AuthRepository {
        )
        ON CONFLICT (user_id) DO UPDATE SET
          display_name = COALESCE($2, user_profiles.display_name),
+         avatar_url = CASE WHEN $8 THEN $7 ELSE user_profiles.avatar_url END,
          preferred_lang = COALESCE($3, user_profiles.preferred_lang),
          preferred_theme = COALESCE($4, user_profiles.preferred_theme),
          active_faculty_id = CASE WHEN $6 THEN $5 ELSE user_profiles.active_faculty_id END,
          updated_at = NOW()
-       RETURNING user_id, display_name, preferred_lang, preferred_theme, active_faculty_id, updated_at`,
+       RETURNING user_id, display_name, avatar_url, preferred_lang, preferred_theme, active_faculty_id, updated_at`,
       [
         userId,
         patch.displayName ?? null,
@@ -172,6 +175,8 @@ export class PostgresAuthRepository implements AuthRepository {
         patch.preferredTheme ?? null,
         patch.activeFacultyId ?? null,
         Object.prototype.hasOwnProperty.call(patch, 'activeFacultyId'),
+        patch.avatarUrl ?? null,
+        Object.prototype.hasOwnProperty.call(patch, 'avatarUrl'),
       ]
     );
     return mapProfileRow(res.rows[0]);

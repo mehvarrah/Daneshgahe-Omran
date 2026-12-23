@@ -7,6 +7,7 @@ export interface AccountUserDto {
 
 export interface AccountProfileDto {
   displayName: string;
+  avatarUrl?: string | null;
   preferredLang: 'fa' | 'bi' | 'en';
   preferredTheme: 'light' | 'dark' | 'sepia';
   activeFacultyId: string | null;
@@ -59,6 +60,10 @@ export interface DashboardSummaryDto {
     inProgressTotal: number;
     bookmarksCount: number;
     notesCount: number;
+    dueFlashcardsCount?: number;
+    wrongAnswersCount?: number;
+    liveExamsCount?: number;
+    importedExamsCount?: number;
   };
   transparency: {
     completionRule: 'explicit_completed_only';
@@ -328,6 +333,7 @@ export async function apiResetPassword(input: {
 
 export async function apiPatchProfile(patch: {
   displayName?: string;
+  avatarUrl?: string | null;
   preferredLang?: 'fa' | 'bi' | 'en';
   preferredTheme?: 'light' | 'dark' | 'sepia';
   activeFacultyId?: string | null;
@@ -618,4 +624,490 @@ export async function apiRollbackImportBatch(
     {},
     true
   );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6: Multi-Device Offline Queue Push / Cursor Pull DTOs & APIs
+// ---------------------------------------------------------------------------
+
+export type SyncPushOperationDto =
+  | {
+      opId: string;
+      entityType: 'lesson_progress';
+      opKind: 'set_state';
+      clientUpdatedAt: string;
+      payload: {
+        contentKind: 'lesson' | 'chapter' | 'module' | 'eng_studio';
+        contentId: string;
+        facultyId: string;
+        status: 'not_started' | 'in_progress' | 'completed';
+      };
+    }
+  | {
+      opId: string;
+      entityType: 'study_position';
+      opKind: 'upsert';
+      clientUpdatedAt: string;
+      payload: {
+        contentId: string;
+        facultyId: string;
+        sectionKey: string;
+        sectionIndex: number | null;
+        sectionTotal: number | null;
+        readerProgressPct: number;
+        mediaPositionSec: number;
+        baseServerSeq?: number;
+      };
+    }
+  | {
+      opId: string;
+      entityType: 'lesson_bookmark';
+      opKind: 'set_state' | 'delete';
+      clientUpdatedAt: string;
+      payload: {
+        contentKind: BookmarkContentKindDto;
+        contentId: string;
+        anchorId: string;
+        label: string;
+        saved: boolean;
+      };
+    }
+  | {
+      opId: string;
+      entityType: 'lesson_note';
+      opKind: 'upsert' | 'delete';
+      clientUpdatedAt: string;
+      payload: {
+        contentId: string;
+        noteId?: string;
+        body?: string;
+        expectedVersion?: number;
+      };
+    };
+
+export interface SyncPushResultItemDto {
+  opId: string;
+  entityType: SyncPushOperationDto['entityType'];
+  entityKey: string;
+  opKind: SyncPushOperationDto['opKind'];
+  status: 'applied' | 'conflict' | 'rejected';
+  serverSeq: number;
+  duplicate: boolean;
+  staleIgnored?: boolean;
+  reason?: string;
+  progress?: LessonProgressDto;
+  position?: StudyPositionDto;
+  bookmark?: LibraryBookmarkDto;
+  note?: LibraryNoteDto;
+  conflictCopy?: LibraryNoteDto | null;
+}
+
+export interface SyncPushResponseDto {
+  ok: true;
+  serverSeq: number;
+  results: SyncPushResultItemDto[];
+  serverTime: string;
+}
+
+export interface SyncPullOperationLogDto {
+  opId: string;
+  serverSeq: number;
+  entityType: string;
+  entityKey: string;
+  opKind: 'set_state' | 'upsert' | 'delete';
+  status: 'applied' | 'conflict' | 'rejected';
+  receivedAt: string;
+}
+
+export interface SyncPullResponseDto {
+  cursor: number;
+  nextCursor: number;
+  serverSeq: number;
+  hasMore: boolean;
+  operations: SyncPullOperationLogDto[];
+  snapshot: {
+    progress: LessonProgressDto[];
+    positions: StudyPositionDto[];
+    bookmarks: LibraryBookmarkDto[];
+    notes: LibraryNoteDto[];
+  };
+  serverTime: string;
+}
+
+/**
+ * True when a request failed due to offline browser state or unreachable/transient server error
+ * (safe to enqueue for automatic exponential-backoff retry). Auth (401/403) and validation (400)
+ * errors are NOT transient offline errors.
+ */
+export function isTransientSyncFailure(failure: ApiFailure): boolean {
+  if (failure.status === 0 || failure.code === 'NETWORK_ERROR') return true;
+  return failure.status === 502 || failure.status === 503 || failure.status === 504;
+}
+
+export async function apiSyncPush(
+  operations: SyncPushOperationDto[]
+): Promise<ApiResult<SyncPushResponseDto>> {
+  return fetchJson('POST', '/api/v1/sync/push', { operations }, true);
+}
+
+export async function apiSyncPull(
+  cursor = 0,
+  limit = 50
+): Promise<ApiResult<SyncPullResponseDto>> {
+  const qs = new URLSearchParams({
+    cursor: String(Math.max(0, Math.floor(cursor))),
+    limit: String(Math.max(1, Math.min(100, Math.floor(limit)))),
+  });
+  return fetchJson('GET', `/api/v1/sync/pull?${qs.toString()}`);
+}
+
+// ---------------------------------------------------------------------------
+// Phase 7: Active Sessions, Today's Review Queue & Exam Attempts
+// ---------------------------------------------------------------------------
+
+export interface ActiveSessionDto {
+  id: string;
+  deviceLabel: string;
+  ipPrefix: string | null;
+  expiresAt: string;
+  lastSeenAt: string;
+  createdAt: string;
+  isCurrent: boolean;
+}
+
+export type ReviewRatingDto = 'again' | 'hard' | 'good' | 'easy';
+
+export type ExamKindDto =
+  | 'chopra_quiz'
+  | 'mecmovies_exam'
+  | 'math_placement'
+  | 'fluids'
+  | 'english_1264'
+  | 'practice';
+
+export type ExamAttemptSourceDto = 'live_attempt' | 'local_import';
+
+export interface FlashcardReviewDto {
+  id: string;
+  deckId: string;
+  cardId: string;
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  lapses: number;
+  nextReviewAt: string;
+  lastReviewedAt: string | null;
+  version: number;
+}
+
+export interface TodayReviewFlashcardItemDto {
+  itemKind: 'flashcard';
+  key: string;
+  reasonCode: 'due_flashcard';
+  reasonFa: string;
+  reasonEn: string;
+  facultyId: string | null;
+  contentId: string | null;
+  deckId: string;
+  cardId: string;
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  lapses: number;
+  nextReviewAt: string;
+  lastReviewedAt: string | null;
+}
+
+export interface TodayReviewWrongAnswerItemDto {
+  itemKind: 'wrong_answer';
+  key: string;
+  reasonCode: 'wrong_exam_answer';
+  reasonFa: string;
+  reasonEn: string;
+  facultyId: string | null;
+  contentId: string | null;
+  examKind: ExamKindDto;
+  examId: string;
+  questionId: string;
+  attemptId: string;
+  attemptSource: ExamAttemptSourceDto;
+  attemptedAt: string;
+}
+
+export type TodayReviewQueueItemDto =
+  | TodayReviewFlashcardItemDto
+  | TodayReviewWrongAnswerItemDto;
+
+export interface TodayReviewResponseDto {
+  items: TodayReviewQueueItemDto[];
+  trackedCards: FlashcardReviewDto[];
+  counts: {
+    dueFlashcards: number;
+    wrongAnswers: number;
+    totalDue: number;
+    trackedFlashcards: number;
+  };
+  transparency: {
+    selectionBasis: string;
+    schedulerAlgorithm: string;
+    formulaFa: string;
+    formulaEn: string;
+  };
+  serverTime: string;
+}
+
+export interface ExamAttemptDto {
+  id: string;
+  examKind: ExamKindDto;
+  examId: string;
+  source: ExamAttemptSourceDto;
+  score: number;
+  total: number;
+  percent: number;
+  wrongQuestionIds: string[];
+  attemptedAt: string;
+  createdAt: string;
+}
+
+export interface ExamAttemptsResponseDto {
+  items: ExamAttemptDto[];
+  counts: {
+    total: number;
+    liveAttempts: number;
+    localImports: number;
+  };
+  transparency: {
+    liveVsImportSeparated: boolean;
+  };
+  serverTime: string;
+}
+
+export async function apiListSessions(): Promise<
+  ApiResult<{ sessions: ActiveSessionDto[] }>
+> {
+  return fetchJson('GET', '/api/v1/me/sessions');
+}
+
+export async function apiRevokeSession(
+  sessionId: string
+): Promise<ApiResult<{ ok: true; revokedSessionId: string }>> {
+  return fetchJson(
+    'DELETE',
+    `/api/v1/me/sessions/${encodeURIComponent(sessionId)}`,
+    undefined,
+    true
+  );
+}
+
+export async function apiGetTodayReview(
+  limit = 20
+): Promise<ApiResult<TodayReviewResponseDto>> {
+  const safe = Math.max(1, Math.min(50, Math.floor(limit)));
+  return fetchJson('GET', `/api/v1/learning/reviews/today?limit=${safe}`);
+}
+
+export async function apiSubmitFlashcardReview(
+  deckId: string,
+  cardId: string,
+  rating: ReviewRatingDto
+): Promise<ApiResult<{ ok: true; review: FlashcardReviewDto }>> {
+  return fetchJson(
+    'PUT',
+    `/api/v1/learning/reviews/${encodeURIComponent(deckId)}/${encodeURIComponent(cardId)}`,
+    { rating },
+    true
+  );
+}
+
+export async function apiListExamAttempts(
+  limit = 30
+): Promise<ApiResult<ExamAttemptsResponseDto>> {
+  const safe = Math.max(1, Math.min(100, Math.floor(limit)));
+  return fetchJson('GET', `/api/v1/learning/exams?limit=${safe}`);
+}
+
+export async function apiRecordExamAttempt(input: {
+  examKind: ExamKindDto;
+  examId: string;
+  score: number;
+  total: number;
+  wrongQuestionIds: string[];
+}): Promise<ApiResult<{ ok: true; attempt: ExamAttemptDto }>> {
+  return fetchJson('POST', '/api/v1/learning/exams', input, true);
+}
+
+// ---------- Phase 8: Saved Engineering Projects (Frame 2D First) ----------
+
+export type SavedProjectKindDto = 'frame2d' | 'soil_lab' | 'fac11_capstone';
+
+export interface SavedProjectSummaryDto {
+  nodeCount?: number;
+  memberCount?: number;
+  analysisMode?: 'first_order' | 'p_delta';
+  loadCount?: number;
+}
+
+export interface SavedProjectListItemDto {
+  id: string;
+  userId: string;
+  projectKind: SavedProjectKindDto;
+  title: string;
+  schemaVersion: number;
+  sizeBytes: number;
+  version: number;
+  updatedAt: string;
+  summary: SavedProjectSummaryDto;
+}
+
+export interface SavedProjectRecordDto extends SavedProjectListItemDto {
+  payload: Record<string, unknown>;
+}
+
+export interface SavedProjectsListResponseDto {
+  items: SavedProjectListItemDto[];
+  limits: {
+    maxPayloadBytes: number;
+    maxProjectsPerUser: number;
+  };
+  serverTime: string;
+}
+
+export async function apiListSavedProjects(
+  kind?: SavedProjectKindDto,
+  limit = 50
+): Promise<ApiResult<SavedProjectsListResponseDto>> {
+  const qs = new URLSearchParams();
+  if (kind) qs.set('kind', kind);
+  qs.set('limit', String(Math.max(1, Math.min(100, Math.floor(limit)))));
+  return fetchJson('GET', `/api/v1/projects?${qs.toString()}`);
+}
+
+export async function apiGetSavedProject(
+  projectId: string
+): Promise<ApiResult<{ project: SavedProjectRecordDto }>> {
+  return fetchJson('GET', `/api/v1/projects/${encodeURIComponent(projectId)}`);
+}
+
+export async function apiCreateSavedProject(input: {
+  projectKind: SavedProjectKindDto;
+  title: string;
+  schemaVersion?: 1;
+  payload: Record<string, unknown>;
+}): Promise<ApiResult<{ project: SavedProjectRecordDto }>> {
+  return fetchJson(
+    'POST',
+    '/api/v1/projects',
+    {
+      projectKind: input.projectKind,
+      title: input.title,
+      schemaVersion: input.schemaVersion ?? 1,
+      payload: input.payload,
+    },
+    true
+  );
+}
+
+export async function apiUpdateSavedProject(
+  projectId: string,
+  input: {
+    title: string;
+    schemaVersion?: 1;
+    expectedVersion: number;
+    payload: Record<string, unknown>;
+  }
+): Promise<ApiResult<{ project: SavedProjectRecordDto }>> {
+  return fetchJson(
+    'PUT',
+    `/api/v1/projects/${encodeURIComponent(projectId)}`,
+    {
+      title: input.title,
+      schemaVersion: input.schemaVersion ?? 1,
+      expectedVersion: input.expectedVersion,
+      payload: input.payload,
+    },
+    true
+  );
+}
+
+export async function apiDeleteSavedProject(
+  projectId: string
+): Promise<ApiResult<{ deleted: true; id: string }>> {
+  return fetchJson(
+    'DELETE',
+    `/api/v1/projects/${encodeURIComponent(projectId)}`,
+    undefined,
+    true
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 9: Privacy, Portable Account Export & Confirmed Account Deletion
+// ---------------------------------------------------------------------------
+
+export interface DataRetentionPolicyDto {
+  version: string;
+  sessionsMaxDays: number;
+  verificationTokenHours: number;
+  passwordResetMinutes: number;
+  auditLogsRetentionDays: number;
+  encryptedBackupsRetentionDays: number;
+  tombstoneRetentionPolicy: 'permanent_hashed_only';
+  summaryFa: string;
+  summaryEn: string;
+}
+
+export interface AccountExportDocumentDto {
+  schemaVersion: 1;
+  exportFormat: 'daneshgahe_omran_account_export_v1';
+  exportedAt: string;
+  account: {
+    email: string;
+    emailVerified: boolean;
+    role: 'student' | 'admin';
+    createdAt: string;
+  };
+  profile: {
+    displayName: string;
+    avatarUrl?: string | null;
+    preferredLang: 'fa' | 'bi' | 'en';
+    preferredTheme: 'light' | 'dark' | 'sepia';
+    activeFacultyId: string | null;
+    updatedAt: string;
+  };
+  progress: Array<Record<string, unknown>>;
+  studyPositions: Array<Record<string, unknown>>;
+  bookmarks: Array<Record<string, unknown>>;
+  notes: Array<Record<string, unknown>>;
+  flashcardReviews: Array<Record<string, unknown>>;
+  examAttempts: Array<Record<string, unknown>>;
+  savedProjects: Array<Record<string, unknown>>;
+  counts: {
+    completedLessons: number;
+    completedModules: number;
+    studyPositions: number;
+    bookmarks: number;
+    notes: number;
+    flashcardReviews: number;
+    examAttempts: number;
+    savedProjects: number;
+  };
+  retentionPolicy: DataRetentionPolicyDto;
+}
+
+export interface DeleteAccountResponseDto {
+  ok: true;
+  deleted: boolean;
+  tombstoneRecorded: boolean;
+  deletedAt: string;
+}
+
+export async function apiExportAccountData(): Promise<ApiResult<AccountExportDocumentDto>> {
+  return fetchJson('GET', '/api/v1/me/export');
+}
+
+export async function apiDeleteAccount(input: {
+  password: string;
+  confirmationText: string;
+}): Promise<ApiResult<DeleteAccountResponseDto>> {
+  return fetchJson('POST', '/api/v1/me/delete', input, true);
 }

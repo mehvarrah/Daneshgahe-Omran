@@ -174,6 +174,7 @@ interface EngineeringCalculatorsViewProps {
   langMode: LangMode;
   initialCalcId?: CalculatorId;
   initialBenchSeed?: import('../lib/engineering_bench').BenchSeed;
+  initialFrameProjectId?: string | null;
   initialStaticsMode?: StaticsModeId;
   initialStructuralMode?: StructuralLabModeId;
   initialGeotechMode?: GeotechModeId;
@@ -191,6 +192,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
   langMode,
   initialCalcId = 'axial_stress',
   initialBenchSeed,
+  initialFrameProjectId,
   initialStaticsMode,
   initialStructuralMode,
   initialGeotechMode,
@@ -1118,7 +1120,11 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 </div>
               }
             >
-              <Frame2DAnalyzer langMode={langMode} initialModel={initialBenchSeed?.frame} />
+              <Frame2DAnalyzer
+                langMode={langMode}
+                initialModel={initialBenchSeed?.frame}
+                initialCloudProjectId={initialFrameProjectId}
+              />
             </Suspense>
           ) : activeId === 'chopra_dynamics' ? (
             <Suspense

@@ -5,7 +5,10 @@ export type Stage = { title: Pair; ids: string[] };
 export const goals: Record<Goal, { title: Pair; description: Pair }> = {
   exam: {
     title: ['کنکور ارشد عمران', 'Master’s entrance exam'],
-    description: ['از ریاضی و زبان تا تست تخصصی و آزمون زمان‌دار', 'Math, English and timed civil engineering practice'],
+    description: [
+      'مسیر درس‌به‌درس + ۷۲ سؤال واقعی استخراج‌شدهٔ کنکور ۱۴۰۰–۱۴۰۵ با پاسخ تشریحی و پیوند مستقیم به دروس دانشگاه',
+      'Guided subjects + 72 extracted 1400–1405 Code 1264 exam questions with step-by-step solutions & faculty lesson links',
+    ],
   },
   engineer: {
     title: ['از صفر تا مهندسی عمران', 'Civil engineering from scratch'],
@@ -33,6 +36,15 @@ const steel = stage('برپایی اسکلت فولادی', 'Steel frame', 'f6_p
 const road = stage('راه و روسازی', 'Roads & pavement', 'f4_geometric', 'f4_curves', 'f4_sight', 'f4_flex_pave', 'f4_rigid_pave');
 const dynamics = stage('سازه در زلزله', 'Seismic response', 'f7_seismology', 'f7_dynamics', 'f7_mdof', 'f7_spectrum', 'f7_modal_spec');
 const advanced = stage('تحلیل پیشرفته', 'Advanced analysis', 'f2_matrix', 'f2_stiffness', 'f2_stability_buckling', 'f2_fem_basics', 'f2_nonlinear_analysis');
+
+const konkoorStages: Stage[] = [
+  stage('آزمون کنکور ۱۴۰۵ (کد 132A)', 'Konkoor 1405 (132A)', 'k1405_english', 'k1405_math', 'k1405_solids', 'k1405_geotech', 'k1405_fluids', 'k1405_design'),
+  stage('آزمون کنکور ۱۴۰۴ (کد 332C)', 'Konkoor 1404 (332C)', 'k1404_english', 'k1404_math', 'k1404_solids', 'k1404_geotech', 'k1404_fluids', 'k1404_design'),
+  stage('آزمون کنکور ۱۴۰۳ (کد 165C)', 'Konkoor 1403 (165C)', 'k1403_english', 'k1403_math', 'k1403_solids', 'k1403_geotech', 'k1403_fluids', 'k1403_design'),
+  stage('آزمون کنکور ۱۴۰۲ (کد 935D)', 'Konkoor 1402 (935D)', 'k1402_english', 'k1402_math', 'k1402_solids', 'k1402_geotech', 'k1402_fluids', 'k1402_design'),
+  stage('آزمون کنکور ۱۴۰۱ (کد 665C)', 'Konkoor 1401 (665C)', 'k1401_english', 'k1401_math', 'k1401_solids', 'k1401_geotech', 'k1401_fluids', 'k1401_design'),
+  stage('آزمون کنکور ۱۴۰۰ (کد 834C)', 'Konkoor 1400 (834C)', 'k1400_english', 'k1400_math', 'k1400_solids', 'k1400_geotech', 'k1400_fluids', 'k1400_design'),
+];
 
 export const specialties = {
   structures: ['سازه و زلزله', 'Structures & earthquakes'],
@@ -74,7 +86,8 @@ export const paths: Record<Goal, Stage[]> = {
   exam: [start, math, calculus, english, statics, mechanics, structures,
     stage('روش‌های تحلیل', 'Analysis methods', 'f2_det_indet', 'f2_force_method', 'f2_disp_method', 'f2_moment_dist', 'f2_influence_lines'),
     soil, foundation, water, concrete, steel, road,
-    stage('جمع‌بندی محاسبات', 'Mixed calculations', 'reaction', 'pressure', 'flow')],
+    stage('جمع‌بندی محاسبات', 'Mixed calculations', 'reaction', 'pressure', 'flow'),
+    ...konkoorStages],
   engineer: [start, math, statics, mechanics, structures,
     stage('برداشت زمین', 'Site survey', 'f9_basics', 'f9_leveling', 'f9_traversing', 'f9_volumes'),
     soil, foundation, concrete, steel, dynamics, water, road,

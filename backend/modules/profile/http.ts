@@ -13,10 +13,23 @@ import type { AuthService } from '../auth/service.ts';
 
 const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-3])$/, 'Invalid faculty identifier');
 const UuidSchema = z.string().uuid('Invalid session identifier');
+const PRESET_AVATAR_RE = /^\/images\/avatars\/[a-z0-9_-]{1,64}\.webp$/;
+const RASTER_DATA_URL_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+const MAX_AVATAR_DATA_URL_LEN = 90_000;
+
+const AvatarUrlSchema = z
+  .string()
+  .trim()
+  .max(MAX_AVATAR_DATA_URL_LEN, 'Avatar image payload is too large')
+  .refine(
+    (val) => PRESET_AVATAR_RE.test(val) || RASTER_DATA_URL_RE.test(val),
+    'Avatar must be a built-in preset or a compact WebP/JPEG/PNG image'
+  );
 
 const ProfilePatchSchema = z
   .object({
     displayName: z.string().trim().max(80).optional(),
+    avatarUrl: AvatarUrlSchema.nullable().optional(),
     preferredLang: z.enum(['fa', 'bi', 'en']).optional(),
     preferredTheme: z.enum(['light', 'dark', 'sepia']).optional(),
     activeFacultyId: FacultyIdSchema.nullable().optional(),
@@ -91,7 +104,7 @@ export function createProfileRouter(deps: {
         const auth = res.locals.auth as AuthContext;
         await deps.authService.revokeOwnSession(auth.user.id, parsedId.data);
         if (parsedId.data === auth.session.id) {
-          clearSessionCookie(res, deps.config);
+          clearSessionCookie(res, deps.config, req);
         }
         res.status(200).json({ ok: true, revokedSessionId: parsedId.data });
       } catch (err) {

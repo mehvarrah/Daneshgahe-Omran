@@ -86,3 +86,22 @@ jobs:
           TEST_DATABASE_MIGRATOR_URL: postgresql://omran_migrator:ci_migrator_password@127.0.0.1:5432/omran_ci
           TEST_DATABASE_URL: postgresql://omran_app:ci_app_password@127.0.0.1:5432/omran_ci
         run: npm run test:backend:pg
+
+      - name: Run Phase 10 real PostgreSQL 16 encrypted backup & blank-DB restore drill (anti-resurrection)
+        env:
+          PGPASSWORD: ci_admin_password
+          DRILL_SOURCE_DATABASE_URL: postgresql://omran_migrator:ci_migrator_password@127.0.0.1:5432/omran_ci
+          DRILL_BLANK_TARGET_DATABASE_URL: postgresql://omran_migrator:ci_migrator_password@127.0.0.1:5432/omran_restore_drill
+        run: |
+          psql -h 127.0.0.1 -U omran_admin -d postgres -v ON_ERROR_STOP=1 <<'EOSQL'
+          DROP DATABASE IF EXISTS omran_restore_drill;
+          CREATE DATABASE omran_restore_drill OWNER omran_migrator;
+          EOSQL
+          npm run backend:restore-drill
+
+      - name: Run Phase 11 PostgreSQL 16 EXPLAIN ANALYZE index & latency audit
+        env:
+          TEST_DATABASE_URL: postgresql://omran_app:ci_app_password@127.0.0.1:5432/omran_ci
+        run: npm run backend:explain-check
+
+

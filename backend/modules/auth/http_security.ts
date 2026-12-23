@@ -32,18 +32,103 @@ export function parseCookieHeader(cookieHeader: string | undefined): Record<stri
   return out;
 }
 
-export function shouldUseSecureCookie(config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>): boolean {
-  return config.NODE_ENV === 'production' || config.APP_URL.startsWith('https://');
+const VALID_HOST_RE = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
+
+function getRequestProtocol(req: Request | undefined): 'http' | 'https' | null {
+  if (!req) return null;
+  const forwardedProto = req.header('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  if (forwardedProto === 'https' || forwardedProto === 'http') {
+    return forwardedProto;
+  }
+  const proto = req.protocol?.toLowerCase();
+  if (proto === 'https' || proto === 'http') {
+    return proto;
+  }
+  return req.secure ? 'https' : null;
+}
+
+function getRequestHost(req: Request | undefined): string | null {
+  if (!req) return null;
+  const rawHost =
+    req.header('x-forwarded-host')?.split(',')[0]?.trim() || req.get('host')?.trim() || '';
+  if (!rawHost || !VALID_HOST_RE.test(rawHost)) {
+    return null;
+  }
+  return rawHost.toLowerCase();
+}
+
+export function resolveRequestOrigin(req: Request | undefined): string | null {
+  const proto = getRequestProtocol(req);
+  const host = getRequestHost(req);
+  if (!proto || !host) return null;
+  try {
+    return new URL(`${proto}://${host}`).origin;
+  } catch {
+    return null;
+  }
+}
+
+export function shouldUseSecureCookie(
+  config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>,
+  req?: Request
+): boolean {
+  return (
+    config.NODE_ENV === 'production' ||
+    config.APP_URL.startsWith('https://') ||
+    getRequestProtocol(req) === 'https'
+  );
+}
+
+export function shouldUsePartitionedCrossSiteCookie(
+  req: Request | undefined,
+  config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>
+): boolean {
+  if (!req) return false;
+  const isHttps = getRequestProtocol(req) === 'https' || config.APP_URL.startsWith('https://');
+  if (!isHttps) return false;
+  const host = getRequestHost(req) ?? '';
+  const hostname = host.split(':')[0] ?? '';
+  const isPreviewHost = /(?:^|\.)run\.app$/i.test(hostname);
+  const secFetchDest = req.header('sec-fetch-dest')?.toLowerCase();
+  const secFetchSite = req.header('sec-fetch-site')?.toLowerCase();
+  return isPreviewHost || secFetchDest === 'iframe' || secFetchSite === 'cross-site';
+}
+
+function appendPartitionedCookie(
+  res: Response,
+  name: string,
+  value: string,
+  opts: { httpOnly: boolean; maxAgeSec: number; expiresEpoch?: boolean }
+): void {
+  const parts = [
+    `${name}=${encodeURIComponent(value)}`,
+    `Max-Age=${opts.maxAgeSec}`,
+    ...(opts.expiresEpoch ? ['Expires=Thu, 01 Jan 1970 00:00:00 GMT'] : []),
+    'Path=/',
+    ...(opts.httpOnly ? ['HttpOnly'] : []),
+    'Secure',
+    'SameSite=None',
+    'Partitioned',
+  ];
+  res.append('Set-Cookie', parts.join('; '));
 }
 
 export function setSessionCookie(
   res: Response,
   rawSessionToken: string,
-  config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>
+  config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>,
+  req?: Request
 ): void {
+  if (shouldUsePartitionedCrossSiteCookie(req, config)) {
+    appendPartitionedCookie(res, SESSION_COOKIE_NAME, rawSessionToken, {
+      httpOnly: true,
+      maxAgeSec: SESSION_MAX_AGE_SEC,
+    });
+    return;
+  }
   res.cookie(SESSION_COOKIE_NAME, rawSessionToken, {
     httpOnly: true,
-    secure: shouldUseSecureCookie(config),
+    secure: shouldUseSecureCookie(config, req),
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_MAX_AGE_SEC * 1000,
@@ -52,11 +137,20 @@ export function setSessionCookie(
 
 export function clearSessionCookie(
   res: Response,
-  config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>
+  config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>,
+  req?: Request
 ): void {
+  if (shouldUsePartitionedCrossSiteCookie(req, config)) {
+    appendPartitionedCookie(res, SESSION_COOKIE_NAME, '', {
+      httpOnly: true,
+      maxAgeSec: 0,
+      expiresEpoch: true,
+    });
+    return;
+  }
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
-    secure: shouldUseSecureCookie(config),
+    secure: shouldUseSecureCookie(config, req),
     sameSite: 'lax',
     path: '/',
   });
@@ -72,13 +166,20 @@ export function ensureCsrfCookie(
   const existing = cookies[CSRF_COOKIE_NAME];
   const token = !rotate && existing && existing.length >= 24 ? existing : generateOpaqueToken(24);
   if (rotate || existing !== token) {
-    res.cookie(CSRF_COOKIE_NAME, token, {
-      httpOnly: false, // Readable by same-origin browser JS for X-CSRF-Token double-submit
-      secure: shouldUseSecureCookie(config),
-      sameSite: 'lax',
-      path: '/',
-      maxAge: SESSION_MAX_AGE_SEC * 1000,
-    });
+    if (shouldUsePartitionedCrossSiteCookie(req, config)) {
+      appendPartitionedCookie(res, CSRF_COOKIE_NAME, token, {
+        httpOnly: false, // Readable by same-origin browser JS for X-CSRF-Token double-submit
+        maxAgeSec: SESSION_MAX_AGE_SEC,
+      });
+    } else {
+      res.cookie(CSRF_COOKIE_NAME, token, {
+        httpOnly: false, // Readable by same-origin browser JS for X-CSRF-Token double-submit
+        secure: shouldUseSecureCookie(config, req),
+        sameSite: 'lax',
+        path: '/',
+        maxAge: SESSION_MAX_AGE_SEC * 1000,
+      });
+    }
   }
   return token;
 }
@@ -109,7 +210,15 @@ export function createCsrfAndOriginMiddleware(
       return;
     }
 
-    // 1. Strict Origin / Referer allowlist check
+    const requestOrigin = resolveRequestOrigin(req);
+    const isOriginAllowed = (candidate: string | null): boolean =>
+      Boolean(
+        candidate &&
+          (allowedOrigins.has(candidate) ||
+            (requestOrigin !== null && candidate === requestOrigin))
+      );
+
+    // 1. Strict Origin / Referer allowlist check (configured APP_URL or exact same-host origin)
     const originHeader = req.header('origin');
     const refererHeader = req.header('referer');
     if (originHeader) {
@@ -119,7 +228,7 @@ export function createCsrfAndOriginMiddleware(
       } catch {
         parsedOrigin = null;
       }
-      if (!parsedOrigin || !allowedOrigins.has(parsedOrigin)) {
+      if (!isOriginAllowed(parsedOrigin)) {
         sendApiError(res, 403, 'FORBIDDEN', 'Origin not allowed');
         return;
       }
@@ -130,7 +239,7 @@ export function createCsrfAndOriginMiddleware(
       } catch {
         parsedRefererOrigin = null;
       }
-      if (!parsedRefererOrigin || !allowedOrigins.has(parsedRefererOrigin)) {
+      if (!isOriginAllowed(parsedRefererOrigin)) {
         sendApiError(res, 403, 'FORBIDDEN', 'Referer origin not allowed');
         return;
       }

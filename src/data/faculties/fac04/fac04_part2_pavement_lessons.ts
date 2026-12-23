@@ -1689,11 +1689,13 @@ export const FAC04_PART2_PAVEMENT_LESSONS: Record<string, StandardUniversityLess
       '**آزمایش ۴ — هم‌ارز ماسه (`Sand Equivalent`, `ASTM D2419`)، تطاول/تورق و شکستگی (`ASTM D4791/D5821`)**: هدف `SE`: جداسازی ذرات رس مضر چسبنده از ماسه مفید؛ رس مانع چسبیدن قیر به سنگ و عامل اصلی عریانشدگی (`Stripping`) است. تجهیزات: استوانه مدرج، محلول لخته‌ساز کلرید کلسیم و میله وزنه‌دار. تفسیر: $SE \\ge 45\\text{–}50\\%$ برای آسفالت ضروری است. همچنین دانه‌های سوزنی/پولکی (`Flakiness & Elongation`) زیر غلتک خرد می‌شوند و درصد شکستگی دووجهی بالا ($\\ge 85\\text{–}95\\%$) قفل‌وبست اصطکاکی رویه در برابر شیارشدگی را تأمین می‌کند.',
       '**آزمایش ۵ — درجه نفوذ (`ASTM D5`)، نقطه نرمی حلقه و گلوله (`ASTM D36`) و شاخص `PI`**: هدف: اندازه‌گیری قوام قیر در دمای سرویس ($25^\\circ\\text{C}$) و دمای آغاز تغییر شکل پلاستیک، و استخراج حساسیت حرارتی قیر (`Penetration Index`). تجهیزات: سوزن استاندارد $100\\;\\text{g}$ به مدت $5\\;\\text{s}$ در حمام آب $25^\\circ\\text{C}$؛ دو حلقه برنجی و ساچمه فولادی $3.5\\;\\text{g}$ در حمام گلیسیرین/آب با نرخ گرم‌شدن $5^\\circ\\text{C/min}$. تفسیر: قیرهای جاده‌ای خالص معمولاً دارای $-1 \\le PI \\le +1$ هستند؛ قیر با $PI < -2$ در زمستان شکننده و در تابستان بیش‌ازحد نرم می‌شود، و قیر با $PI > +2$ خاصیت الاستیک/دمیده یا اصلاح‌پلیمری قوی دارد.',
       '**آزمایش ۶ — ویسکوزیته چرخشی بروکفیلد (`AASHTO T 316`)، پیرشدگی (`RTFOT/PAV`) و رئولوژی سوپرپیو (`DSR/BBR`)**: هدف: تعیین مستقیم رفتار مکانیکی قیر در سه مرحله زندگی (نو، بلافاصله بعد از کارخانه/پخش با `RTFOT` در $163^\\circ\\text{C}$ به مدت $85\\;\\text{min}$، و پس از ۷–۱۰ سال سرویس با `PAV` تحت فشار هوای $2.1\\;\\text{MPa}$ و دمای $90\\text{–}110^\\circ\\text{C}$). دستگاه `DSR` مدول برشی مختلط $|G^*|$ و زاویه فاز $\\delta$ (سهم کشسان در برابر ویسکوز) را می‌سنجد تا شیارشدگی ($G^*/\\sin\\delta$) و خستگی ($G^*\\sin\\delta$) را کنترل کند، و دستگاه `BBR` خزش تیرچه قیری در سرمای شدید را برای کنترل ترک حرارتی ($S \\le 300\\;\\text{MPa}$ و $m \\ge 0.30$) می‌سنجد.',
+      '**روابط حجمی طرح اختلاط آسفالت مارشال (`VMA`, `Va`, `VFA` — مبحث پرتکرار کنکور ارشد عمران)**: در مخلوط آسفالت داغ (HMA)، همواره ترتیب چگالی‌های سنگدانه برابر $G_{sb} < G_{se} < G_{sa}$ است (زیرا قیر فقط بخشی از منافذ آب‌پذیر سنگدانه را پر می‌کند). فضای خالی مصالح سنگی ($VMA$) با چگالی توده‌ای $G_{sb}$ محاسبه می‌شود: $VMA = 100 - \\frac{G_{mb}}{G_{sb}} P_s$ که $P_s = 100 - P_b$ درصد وزنی سنگدانه است. درصد هوای مخلوط $V_a = 100\\frac{G_{mm}-G_{mb}}{G_{mm}}$ و درصد فضای خالی پرشده با قیر $VFA = 100\\frac{VMA - V_a}{VMA}$ است. برای دوام مخلوط، $VMA$ باید بزرگ‌تر یا مساوی حداقل مجاز آیین‌نامه (مثلاً ۱۴٪ برای رویه با $NMAS=12.5\\;\\text{mm}$) باشد.',
     ],
     conceptualExplanationEn: [
       '**Aggregate Protocols (`ASTM C136, C127/C128, C131, C88, D2419, D4791`)**: Cover full 0.45-power gradation, bulk/apparent gravity separation (`Gsb` vs `Gsa`) and absorption, Los Angeles impact/abrasion resistance ($\\le 30\\%$ wearing course), 5-cycle sulfate soundness ($\\le 12\\%$), Sand Equivalent clay-cleanliness ($SE \\ge 45\\text{–}50\\%$), and crushed-face angularity/flatness controls.',
       '**Empirical Bitumen Tests (`ASTM D5, D36, D113`)**: Penetration at $25^\\circ\\text{C}$ ($100\\;\\text{g}, 5\\;\\text{s}$) and Ring & Ball Softening Point ($5^\\circ\\text{C/min}$) yield Pfeiffer Penetration Index ($PI$), measuring temperature susceptibility where standard paving bitumens stay within $-1 \\le PI \\le +1$.',
       '**Superpave Performance Grading (`AASHTO M 320, T 316, T 240, R 28, T 315, T 313`)**: Rotational viscometer establishes plant mixing ($0.17\\;\\text{Pa}\\cdot\\text{s}$) and field compaction ($0.28\\;\\text{Pa}\\cdot\\text{s}$) temperatures; `RTFOT` simulates mixing/laydown oxidation, `PAV` simulates 7–10 year service aging, `DSR` measures complex modulus $|G^*|$ and phase angle $\\delta$ against rutting/fatigue, and `BBR` tests low-temperature creep stiffness $S(60\\text{s})$ and $m$-value against thermal cracking.',
+      '**HMA Marshall Volumetric Identities (Code 1264 Exam Topic)**: Always satisfy $G_{sb} < G_{se} < G_{sa}$. Compute Voids in Mineral Aggregate as $VMA = 100 - \\frac{G_{mb}}{G_{sb}}P_s$ ($P_s=100-P_b$), air voids $V_a = 100(G_{mm}-G_{mb})/G_{mm}$, and Voids Filled with Asphalt $VFA = 100(VMA-V_a)/VMA$.',
     ],
     definitions: [
       {
@@ -1749,6 +1751,13 @@ export const FAC04_PART2_PAVEMENT_LESSONS: Record<string, StandardUniversityLess
         latex: 'P(\\%) = \\left(\\frac{d}{D_{\\max}}\\right)^{0.45} \\times 100',
         symbolsFa: '$d$: قطر چشمه الک موردنظر ($\\text{mm}$)، $D_{\\max}$: بزرگ‌ترین اندازه الک عبوردهنده ۱۰۰٪ سنگدانه ($\\text{mm}$).',
         symbolsEn: '$d$: sieve opening ($\\text{mm}$), $D_{\\max}$: maximum aggregate sieve size ($\\text{mm}$).',
+      },
+      {
+        nameFa: 'روابط حجمی آسفالت داغ (VMA، Va، VFA و ترتیب چگالی‌ها — کنکور ۱۲۶۴)',
+        nameEn: 'HMA Volumetric Identities (VMA, Va, VFA & Specific Gravity Order)',
+        latex: 'G_{sb} < G_{se} < G_{sa},\\qquad VMA = 100 - \\frac{G_{mb}}{G_{sb}}P_s,\\qquad V_a = 100\\frac{G_{mm}-G_{mb}}{G_{mm}},\\qquad VFA = 100\\frac{VMA - V_a}{VMA}',
+        symbolsFa: '$G_{mb}$: چگالی واقعی آسفالت متراکم‌شده، $G_{sb}$: چگالی توده‌ای سنگدانه، $P_s = 100 - P_b$: درصد وزنی سنگدانه در کل مخلوط.',
+        symbolsEn: '$G_{mb}$: compacted bulk gravity, $G_{sb}$: aggregate bulk gravity, $P_s = 100 - P_b$: aggregate % by total mix weight.',
       },
     ],
     units: [

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'lucide-react';
+import { Check, KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
+import { DEFAULT_PROFILE_AVATARS } from '../../platform/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
 
 type AuthTab = 'login' | 'register' | 'verify' | 'reset';
@@ -18,13 +19,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onLoginSuccess,
 }) => {
-  const { login, register, verifyEmail, forgotPassword, resetPassword } = useAccountSession();
+  const { login, register, updateProfile, verifyEmail, forgotPassword, resetPassword } =
+    useAccountSession();
   const isFa = langMode !== 'en';
 
   const [tab, setTab] = useState<AuthTab>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [selectedAvatarUrl, setSelectedAvatarUrl] = useState<string | null>(
+    DEFAULT_PROFILE_AVATARS[0]?.url ?? null
+  );
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -67,8 +72,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       }
 
       if (tab === 'register') {
+        const trimmedEmail = email.trim();
         const res = await register({
-          email: email.trim(),
+          email: trimmedEmail,
           password,
           displayName: displayName.trim() || undefined,
         });
@@ -76,7 +82,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           setErrorMsg(res.message);
           return;
         }
+        // Attempt instant sign-in right after registration when email verification is not enforced
+        const autoLogin = await login(trimmedEmail, password);
         setPassword('');
+        if (autoLogin.ok) {
+          if (selectedAvatarUrl) {
+            await updateProfile({ avatarUrl: selectedAvatarUrl });
+          }
+          onClose();
+          onLoginSuccess?.();
+          return;
+        }
         setInfoMsg(
           isFa
             ? 'درخواست ثبت‌نام دریافت شد. اگر ایمیل قابل ثبت باشد، لینک/توکن تأیید ارسال شده است.'
@@ -149,12 +165,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#173B59]/10 dark:border-white/10">
           <div className="min-w-0">
             <h2 id="omran-auth-modal-title" className="text-lg font-bold">
-              {isFa ? 'حساب مستقل دانشجویی' : 'Independent Student Account'}
+              {isFa ? 'حساب کاربری دانشگاه عمران' : 'Student Account'}
             </h2>
             <p className="text-xs text-[#4B6170] dark:text-[#9BB2C4] mt-0.5">
               {isFa
-                ? 'ایمیل و گذرواژهٔ مستقل · بدون نیاز به سرویس گوگل'
-                : 'Self-hosted email & password · Zero third-party lock-in'}
+                ? 'پیشرفت مطالعه، یادداشت‌ها و پروژه‌های شما در همهٔ دستگاه‌ها ذخیره می‌شود'
+                : 'Save your study progress, notes & projects across devices'}
             </p>
           </div>
           <button
@@ -219,22 +235,76 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
 
           {tab === 'register' && (
-            <div>
-              <label
-                htmlFor="auth-display-name"
-                className="block text-sm font-medium mb-1.5 text-[#173B59] dark:text-[#CBE0F2]"
-              >
-                {isFa ? 'نام نمایشی (اختیاری)' : 'Display name (optional)'}
-              </label>
-              <input
-                id="auth-display-name"
-                type="text"
-                maxLength={80}
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder={isFa ? 'مثلاً: سارا محمدی' : 'e.g. Sara Mohammadi'}
-                className="w-full min-h-[44px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] px-3.5 text-base focus-visible:outline-2 focus-visible:outline-[#0066D6]"
-              />
+            <div className="space-y-3.5">
+              <div>
+                <label
+                  htmlFor="auth-display-name"
+                  className="block text-sm font-medium mb-1.5 text-[#173B59] dark:text-[#CBE0F2]"
+                >
+                  {isFa ? 'نام کاربری / نام نمایشی (اختیاری)' : 'Username / Display name (optional)'}
+                </label>
+                <input
+                  id="auth-display-name"
+                  data-testid="auth-display-name-input"
+                  type="text"
+                  maxLength={80}
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder={isFa ? 'مثلاً: سارا محمدی' : 'e.g. Sara Mohammadi'}
+                  className="w-full min-h-[44px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] px-3.5 text-base focus-visible:outline-2 focus-visible:outline-[#0066D6]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[#173B59] dark:text-[#CBE0F2]">
+                    {isFa ? 'تصویر پروفایل پیش‌فرض (قابل تغییر در تنظیمات)' : 'Profile avatar (changeable anytime)'}
+                  </span>
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-label={isFa ? 'انتخاب تصویر پروفایل هنگام ثبت‌نام' : 'Choose profile avatar'}
+                  className="grid grid-cols-6 gap-2"
+                >
+                  {DEFAULT_PROFILE_AVATARS.map((preset) => {
+                    const active = selectedAvatarUrl === preset.url;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        data-testid={`auth-avatar-preset-${preset.id}`}
+                        title={isFa ? `${preset.labelFa} — ${preset.roleFa}` : `${preset.labelEn} — ${preset.roleEn}`}
+                        onClick={() => setSelectedAvatarUrl(preset.url)}
+                        className={`relative rounded-full p-0.5 transition-transform cursor-pointer hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-[#0066D6] ${
+                          active
+                            ? 'ring-2 ring-[#0066D6] dark:ring-[#7CC4FF]'
+                            : 'ring-1 ring-[#173B59]/15 dark:ring-white/15 opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={preset.url}
+                          alt={isFa ? preset.labelFa : preset.labelEn}
+                          width={44}
+                          height={44}
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="w-full aspect-square rounded-full object-cover"
+                        />
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -bottom-0.5 -end-0.5 w-4 h-4 rounded-full bg-[#0066D6] text-white grid place-items-center ring-2 ring-white dark:ring-[#102233]"
+                          >
+                            <Check className="w-2.5 h-2.5" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 

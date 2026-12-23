@@ -16,12 +16,23 @@ import {
   privateNoStoreMiddleware,
   requestIdMiddleware,
 } from './http/middleware.ts';
-import { SmtpMailTransport } from './infra/mail/transport.ts';
+import { createLocalFileBackendStore, type LocalFileBackendStore } from './infra/local_store.ts';
+import { InMemoryMailTransport, SmtpMailTransport } from './infra/mail/transport.ts';
 import { PostgresAuthRepository, PostgresRateLimiter } from './modules/auth/postgres_repo.ts';
 import { AuthService } from './modules/auth/service.ts';
+import type { RateLimiter } from './modules/auth/types.ts';
 import { PostgresImportsRepository } from './modules/imports/postgres_repo.ts';
+import type { ImportsRepository } from './modules/imports/types.ts';
 import { PostgresLearningRepository } from './modules/learning/postgres_repo.ts';
+import type { LearningRepository } from './modules/learning/types.ts';
 import { PostgresLibraryRepository } from './modules/library/postgres_repo.ts';
+import type { LibraryRepository } from './modules/library/types.ts';
+import { PostgresPrivacyRepository } from './modules/privacy/postgres_repo.ts';
+import type { PrivacyRepository } from './modules/privacy/types.ts';
+import { PostgresProjectsRepository } from './modules/projects/postgres_repo.ts';
+import type { ProjectsRepository } from './modules/projects/types.ts';
+import { PostgresSyncRepository } from './modules/sync/postgres_repo.ts';
+import type { SyncRepository } from './modules/sync/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +40,7 @@ const __dirname = path.dirname(__filename);
 export interface BackendRuntime {
   config: BackendConfig;
   pool: Pool | null;
+  localStore: LocalFileBackendStore | null;
   expectedMigrations: number;
   checkReadiness: () => Promise<DatabaseReadinessReport>;
   shutdown: () => Promise<void>;
@@ -47,18 +59,37 @@ export function mountBackendOnExpress(
   }
 
   let pool: Pool | null = null;
+  let localStore: LocalFileBackendStore | null = null;
   let authService: AuthService | undefined;
-  let rateLimiter: PostgresRateLimiter | undefined;
-  let learningRepo: PostgresLearningRepository | undefined;
-  let libraryRepo: PostgresLibraryRepository | undefined;
-  let importsRepo: PostgresImportsRepository | undefined;
-  if (config.AUTH_ENABLED && config.DATABASE_URL) {
+  let rateLimiter: RateLimiter | undefined;
+  let learningRepo: LearningRepository | undefined;
+  let libraryRepo: LibraryRepository | undefined;
+  let importsRepo: ImportsRepository | undefined;
+  let syncRepo: SyncRepository | undefined;
+  let projectsRepo: ProjectsRepository | undefined;
+  let privacyRepo: PrivacyRepository | undefined;
+
+  if (config.AUTH_ENABLED && config.STORAGE_MODE === 'local_file') {
+    localStore = createLocalFileBackendStore(config.LOCAL_DATA_DIR);
+    rateLimiter = localStore.rateLimiter;
+    learningRepo = localStore.learningRepo;
+    libraryRepo = localStore.libraryRepo;
+    importsRepo = localStore.importsRepo;
+    syncRepo = localStore.syncRepo;
+    projectsRepo = localStore.projectsRepo;
+    privacyRepo = localStore.privacyRepo;
+    const mail = new InMemoryMailTransport();
+    authService = new AuthService({ repo: localStore.authRepo, mail, config });
+  } else if (config.AUTH_ENABLED && config.DATABASE_URL) {
     pool = createDatabasePool(config);
     const repo = new PostgresAuthRepository(pool);
     rateLimiter = new PostgresRateLimiter(pool);
     learningRepo = new PostgresLearningRepository(pool);
     libraryRepo = new PostgresLibraryRepository(pool);
     importsRepo = new PostgresImportsRepository(pool);
+    syncRepo = new PostgresSyncRepository(pool);
+    projectsRepo = new PostgresProjectsRepository(pool);
+    privacyRepo = new PostgresPrivacyRepository(pool);
     const mail = new SmtpMailTransport(config);
     authService = new AuthService({ repo, mail, config });
   }
@@ -66,6 +97,9 @@ export function mountBackendOnExpress(
   const checkReadiness = async (): Promise<DatabaseReadinessReport> => {
     if (!config.AUTH_ENABLED) {
       return { ready: true, mode: 'guest_only' };
+    }
+    if (localStore) {
+      return { ready: true, mode: 'local_file' };
     }
     if (!pool) {
       return {
@@ -86,6 +120,10 @@ export function mountBackendOnExpress(
     learningRepo,
     libraryRepo,
     importsRepo,
+    syncRepo,
+    projectsRepo,
+    privacyRepo,
+    onAfterMutation: localStore ? () => localStore?.persistNow() : undefined,
   });
   app.use('/api/v1', apiV1);
 
@@ -99,9 +137,17 @@ export function mountBackendOnExpress(
   return {
     config,
     pool,
+    localStore,
     expectedMigrations,
     checkReadiness,
     shutdown: async () => {
+      if (localStore) {
+        try {
+          localStore.persistNow();
+        } catch {
+          // Best-effort final flush on shutdown
+        }
+      }
       if (pool) {
         await pool.end();
         pool = null;

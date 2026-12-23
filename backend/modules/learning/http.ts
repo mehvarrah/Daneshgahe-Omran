@@ -9,7 +9,14 @@ import {
   type AuthContext,
 } from '../auth/http_security.ts';
 import type { AuthService } from '../auth/service.ts';
-import type { LearningRepository, LessonProgressRecord, StudyPositionRecord } from './types.ts';
+import type {
+  ExamAttemptRecord,
+  FlashcardReviewRecord,
+  LearningRepository,
+  LessonProgressRecord,
+  StudyPositionRecord,
+  TodayReviewQueueItem,
+} from './types.ts';
 
 const ContentIdParamSchema = z
   .string()
@@ -17,6 +24,13 @@ const ContentIdParamSchema = z
   .min(1)
   .max(120)
   .regex(/^[A-Za-z0-9_.:/-]+$/, 'Invalid content identifier');
+
+const ReviewKeyParamSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(80)
+  .regex(/^[A-Za-z0-9_.:-]+$/, 'Invalid review identifier');
 
 const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-3])$/, 'Invalid faculty identifier');
 
@@ -48,6 +62,46 @@ const PutPositionBodySchema = z
     { message: 'sectionIndex cannot exceed sectionTotal', path: ['sectionIndex'] }
   );
 
+const PutFlashcardReviewBodySchema = z
+  .object({
+    rating: z.enum(['again', 'hard', 'good', 'easy']),
+  })
+  .strict();
+
+const PostExamAttemptBodySchema = z
+  .object({
+    examKind: z.enum([
+      'chopra_quiz',
+      'mecmovies_exam',
+      'math_placement',
+      'fluids',
+      'english_1264',
+      'practice',
+    ]),
+    examId: ContentIdParamSchema,
+    score: z.number().int().min(0).max(500),
+    total: z.number().int().min(1).max(500),
+    wrongQuestionIds: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(80)
+          .regex(/^[A-Za-z0-9_.:/-]+$/, 'Invalid question identifier')
+      )
+      .max(50)
+      .default([]),
+    attemptedAt: z.string().datetime().optional(),
+  })
+  .strict()
+  .refine((v) => v.score <= v.total, {
+    message: 'score cannot exceed total',
+    path: ['score'],
+  });
+
+const LimitQuerySchema = z.coerce.number().int().min(1).max(100).default(30);
+
 function serializeProgress(row: LessonProgressRecord) {
   return {
     id: row.id,
@@ -76,6 +130,73 @@ function serializePosition(row: StudyPositionRecord) {
     contentVersion: row.contentVersion,
     serverSeq: row.serverSeq,
     lastStudiedAt: row.lastStudiedAt.toISOString(),
+  };
+}
+
+function serializeFlashcardReview(row: FlashcardReviewRecord) {
+  return {
+    id: row.id,
+    deckId: row.deckId,
+    cardId: row.cardId,
+    easeFactor: row.easeFactor,
+    intervalDays: row.intervalDays,
+    repetitions: row.repetitions,
+    lapses: row.lapses,
+    nextReviewAt: row.nextReviewAt.toISOString(),
+    lastReviewedAt: row.lastReviewedAt ? row.lastReviewedAt.toISOString() : null,
+    version: row.version,
+  };
+}
+
+function serializeExamAttempt(row: ExamAttemptRecord) {
+  return {
+    id: row.id,
+    examKind: row.examKind,
+    examId: row.examId,
+    source: row.source,
+    score: row.score,
+    total: row.total,
+    percent: row.total > 0 ? Math.round((row.score / row.total) * 100) : 0,
+    wrongQuestionIds: row.wrongQuestionIds,
+    attemptedAt: row.attemptedAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function serializeTodayReviewItem(item: TodayReviewQueueItem) {
+  if (item.itemKind === 'flashcard') {
+    return {
+      itemKind: item.itemKind,
+      key: item.key,
+      reasonCode: item.reasonCode,
+      reasonFa: item.reasonFa,
+      reasonEn: item.reasonEn,
+      facultyId: item.facultyId,
+      contentId: item.contentId,
+      deckId: item.deckId,
+      cardId: item.cardId,
+      easeFactor: item.easeFactor,
+      intervalDays: item.intervalDays,
+      repetitions: item.repetitions,
+      lapses: item.lapses,
+      nextReviewAt: item.nextReviewAt.toISOString(),
+      lastReviewedAt: item.lastReviewedAt ? item.lastReviewedAt.toISOString() : null,
+    };
+  }
+  return {
+    itemKind: item.itemKind,
+    key: item.key,
+    reasonCode: item.reasonCode,
+    reasonFa: item.reasonFa,
+    reasonEn: item.reasonEn,
+    facultyId: item.facultyId,
+    contentId: item.contentId,
+    examKind: item.examKind,
+    examId: item.examId,
+    questionId: item.questionId,
+    attemptId: item.attemptId,
+    attemptSource: item.attemptSource,
+    attemptedAt: item.attemptedAt.toISOString(),
   };
 }
 
@@ -190,6 +311,146 @@ export function createLearningRouter(deps: {
       }
     }
   );
+
+  // Phase 7: Today's Review Queue (due flashcards + real wrong exam questions with explicit reasons)
+  router.get('/reviews/today', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsedLimit = LimitQuerySchema.safeParse(req.query.limit ?? 20);
+      const limit = parsedLimit.success ? Math.min(50, parsedLimit.data) : 20;
+      const auth = res.locals.auth as AuthContext;
+      const [queue, allCards] = await Promise.all([
+        deps.learningRepo.getTodayReviewQueue(auth.user.id, limit),
+        deps.learningRepo.listFlashcardReviews(auth.user.id),
+      ]);
+
+      res.status(200).json({
+        items: queue.items.map(serializeTodayReviewItem),
+        trackedCards: allCards.map(serializeFlashcardReview),
+        counts: queue.counts,
+        transparency: {
+          selectionBasis: 'sql_due_flashcards_and_exam_wrong_questions',
+          schedulerAlgorithm: 'sm2_bounded_ease_1_3',
+          formulaFa:
+            'فقط فلش‌کارت‌هایی که سررسید مرورشان رسیده (next_review_at <= اکنون) و پرسش‌های اشتباه آخرین آزمون ثبت‌شده در این صف قرار می‌گیرند.',
+          formulaEn:
+            'Only flashcards due now (next_review_at <= NOW()) and wrong questions from your latest recorded exam attempt per quiz appear here.',
+        },
+        serverTime: new Date().toISOString(),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Phase 7: Record a spaced-repetition flashcard review rating
+  router.put(
+    '/reviews/:deckId/:cardId',
+    csrfGuard,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const parsedDeck = ReviewKeyParamSchema.safeParse(req.params.deckId);
+        const parsedCard = ReviewKeyParamSchema.safeParse(req.params.cardId);
+        if (!parsedDeck.success || !parsedCard.success) {
+          sendApiError(res, 400, 'VALIDATION_ERROR', 'Invalid deckId or cardId');
+          return;
+        }
+        const parsedBody = PutFlashcardReviewBodySchema.safeParse(req.body);
+        if (!parsedBody.success) {
+          sendApiError(
+            res,
+            400,
+            'VALIDATION_ERROR',
+            'Invalid flashcard review rating',
+            parsedBody.error.issues.map((issue) => ({
+              field: issue.path.join('.') || undefined,
+              reason: issue.message,
+            }))
+          );
+          return;
+        }
+
+        const auth = res.locals.auth as AuthContext;
+        const saved = await deps.learningRepo.upsertFlashcardReview(auth.user.id, {
+          deckId: parsedDeck.data,
+          cardId: parsedCard.data,
+          rating: parsedBody.data.rating,
+        });
+
+        res.status(200).json({
+          ok: true,
+          review: serializeFlashcardReview(saved),
+        });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // Phase 7: Exam Attempt History (explicitly separating live_attempt vs local_import)
+  router.get('/exams', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsedLimit = LimitQuerySchema.safeParse(req.query.limit ?? 30);
+      const limit = parsedLimit.success ? parsedLimit.data : 30;
+      const auth = res.locals.auth as AuthContext;
+      const attempts = await deps.learningRepo.listExamAttempts(auth.user.id, limit);
+
+      const liveAttempts = attempts.filter((a) => a.source === 'live_attempt').length;
+      const localImports = attempts.filter((a) => a.source === 'local_import').length;
+
+      res.status(200).json({
+        items: attempts.map(serializeExamAttempt),
+        counts: {
+          total: attempts.length,
+          liveAttempts,
+          localImports,
+        },
+        transparency: {
+          liveVsImportSeparated: true,
+        },
+        serverTime: new Date().toISOString(),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Phase 7: Record a verified live exam/checkpoint attempt (server always enforces source='live_attempt')
+  router.post('/exams', csrfGuard, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsedBody = PostExamAttemptBodySchema.safeParse(req.body);
+      if (!parsedBody.success) {
+        sendApiError(
+          res,
+          400,
+          'VALIDATION_ERROR',
+          'Invalid exam attempt payload',
+          parsedBody.error.issues.map((issue) => ({
+            field: issue.path.join('.') || undefined,
+            reason: issue.message,
+          }))
+        );
+        return;
+      }
+
+      const auth = res.locals.auth as AuthContext;
+      const saved = await deps.learningRepo.createExamAttempt(auth.user.id, {
+        examKind: parsedBody.data.examKind,
+        examId: parsedBody.data.examId,
+        source: 'live_attempt',
+        score: parsedBody.data.score,
+        total: parsedBody.data.total,
+        wrongQuestionIds: parsedBody.data.wrongQuestionIds,
+        attemptedAt: parsedBody.data.attemptedAt ? new Date(parsedBody.data.attemptedAt) : undefined,
+      });
+
+      res.status(201).json({
+        ok: true,
+        attempt: serializeExamAttempt(saved),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   return router;
 }

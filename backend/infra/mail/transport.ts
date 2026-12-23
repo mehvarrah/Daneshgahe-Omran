@@ -5,7 +5,7 @@ export interface OutboundEmail {
   to: string;
   subject: string;
   text: string;
-  category: 'email_verify' | 'password_reset';
+  category: 'email_verify' | 'password_reset' | 'ops_alert';
 }
 
 export interface MailTransport {

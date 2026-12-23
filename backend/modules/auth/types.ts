@@ -18,6 +18,7 @@ export interface UserRecord {
 export interface UserProfileRecord {
   userId: string;
   displayName: string;
+  avatarUrl: string | null;
   preferredLang: PreferredLang;
   preferredTheme: PreferredTheme;
   activeFacultyId: string | null;
@@ -58,6 +59,7 @@ export interface AuthTokenRecord {
 
 export interface ProfilePatch {
   displayName?: string;
+  avatarUrl?: string | null;
   preferredLang?: PreferredLang;
   preferredTheme?: PreferredTheme;
   activeFacultyId?: string | null;

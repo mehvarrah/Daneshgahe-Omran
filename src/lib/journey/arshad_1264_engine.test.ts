@@ -1,0 +1,321 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  ARSHAD_1264_EXAMS,
+  ARSHAD_1264_SUBDISCIPLINES,
+  ARSHAD_1264_SUBJECTS,
+  getArshadExamByYear,
+} from '../../data/arshad_1264_exams';
+import {
+  ARSHAD_1264_MISSIONS,
+  ARSHAD_1264_QUESTIONS,
+  getArshadQuestionsByYear,
+} from '../../data/arshad_1264_questions';
+import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
+import { loadMission } from './missions';
+import {
+  computeSanjeshPercent,
+  formatCountdown,
+  getArchiveSummaryStats,
+  getBestAttemptByYear,
+  getExtractedTimedDurationSeconds,
+  getRecommendedDurationSeconds,
+  gradeArshadExam,
+  gradeArshadExtractedExam,
+  validateArshadDraft,
+  validateArshadHistory,
+  type ArshadAnswerMap,
+  type ArshadAttemptRecord,
+} from './arshad_1264_engine';
+
+test('Arshad 1264 archive includes all 6 years (1405 down to 1400) with verified keys and contiguous subject ranges', () => {
+  assert.deepEqual(
+    ARSHAD_1264_EXAMS.map((e) => e.year),
+    [1405, 1404, 1403, 1402, 1401, 1400]
+  );
+
+  const summary = getArchiveSummaryStats();
+  assert.equal(summary.totalBooklets, 6);
+  assert.equal(summary.totalQuestions, 110 + 110 + 130 + 130 + 135 + 135);
+
+  for (const exam of ARSHAD_1264_EXAMS) {
+    assert.equal(
+      exam.answerKey.length,
+      exam.totalQuestions,
+      `Answer key length mismatch for year ${exam.year}`
+    );
+
+    for (let i = 0; i < exam.answerKey.length; i += 1) {
+      const k = exam.answerKey[i];
+      assert.ok(k === 1 || k === 2 || k === 3 || k === 4, `Invalid key at ${exam.year} Q${i + 1}: ${k}`);
+    }
+
+    assert.equal(exam.subjects.length, ARSHAD_1264_SUBJECTS.length, `Expected 6 subjects for ${exam.year}`);
+    let expectedNext = 1;
+    for (const slice of exam.subjects) {
+      assert.equal(slice.from, expectedNext, `Gap/overlap in ${exam.year} at ${slice.subjectId}`);
+      assert.ok(slice.to >= slice.from, `Invalid range in ${exam.year} for ${slice.subjectId}`);
+      assert.ok(
+        slice.pdfPage >= 1 && slice.pdfPage <= exam.bookletPages,
+        `Out-of-bounds pdfPage in ${exam.year} for ${slice.subjectId}: ${slice.pdfPage}`
+      );
+      expectedNext = slice.to + 1;
+    }
+    assert.equal(expectedNext - 1, exam.totalQuestions, `Subject ranges do not sum to total for ${exam.year}`);
+  }
+});
+
+test('All 12 official Sanjesh booklet and answer-key PDFs exist on disk with non-zero bytes', () => {
+  const publicDir = path.join(process.cwd(), 'public');
+  for (const exam of ARSHAD_1264_EXAMS) {
+    for (const url of [exam.bookletPdfUrl, exam.keyPdfUrl]) {
+      assert.ok(url.startsWith('/assets/aistudio/') && url.endsWith('.pdf'), `Unexpected asset path: ${url}`);
+      const diskPath = path.join(publicDir, url.replace(/^\//, ''));
+      assert.equal(fs.existsSync(diskPath), true, `Missing PDF on disk: ${diskPath}`);
+      const stat = fs.statSync(diskPath);
+      assert.ok(stat.size > 10_000, `PDF file unexpectedly tiny (${stat.size} bytes): ${diskPath}`);
+    }
+  }
+});
+
+test('Sanjesh 3:1 negative marking formula handles perfect, blank, all-wrong, and mixed cases accurately', () => {
+  assert.equal(computeSanjeshPercent(10, 0, 10), 100);
+  assert.equal(computeSanjeshPercent(0, 0, 10), 0);
+  assert.equal(computeSanjeshPercent(0, 10, 10), -33.33);
+  assert.equal(computeSanjeshPercent(1, 3, 10), 0);
+  assert.equal(computeSanjeshPercent(3, 3, 10), 20);
+  assert.equal(computeSanjeshPercent(10, 6, 20), 40);
+});
+
+test('Full-exam grading computes exact subject percentages, weighted sub-discipline averages, and wrong IDs', () => {
+  const exam1405 = getArshadExamByYear(1405);
+  assert.ok(exam1405);
+
+  // Perfect score test
+  const perfectAnswers: ArshadAnswerMap = {};
+  exam1405.answerKey.forEach((choice, idx) => {
+    perfectAnswers[idx + 1] = choice;
+  });
+  const perfectReport = gradeArshadExam(exam1405, perfectAnswers, 'all');
+  assert.equal(perfectReport.overallPercent, 100);
+  assert.equal(perfectReport.correct, 110);
+  assert.equal(perfectReport.wrong, 0);
+  assert.equal(perfectReport.blank, 0);
+  assert.equal(perfectReport.wrongQuestionIds.length, 0);
+  assert.equal(perfectReport.subdisciplines.length, ARSHAD_1264_SUBDISCIPLINES.length);
+  for (const sub of perfectReport.subdisciplines) {
+    assert.equal(sub.weightedPercent, 100);
+  }
+
+  // Mixed score test: English 100% (Q1-25), Solids 100% (Q41-55), 3 wrong in Math (Q26-28), rest blank
+  const mixed: ArshadAnswerMap = {};
+  for (let q = 1; q <= 25; q += 1) mixed[q] = exam1405.answerKey[q - 1];
+  for (let q = 41; q <= 55; q += 1) mixed[q] = exam1405.answerKey[q - 1];
+  for (let q = 26; q <= 28; q += 1) {
+    const key = exam1405.answerKey[q - 1];
+    mixed[q] = (key === 4 ? 1 : key + 1) as 1 | 2 | 3 | 4;
+  }
+
+  const mixedReport = gradeArshadExam(exam1405, mixed, 'all');
+  assert.equal(mixedReport.correct, 40);
+  assert.equal(mixedReport.wrong, 3);
+  assert.equal(mixedReport.blank, 67);
+  // (3 * 40 - 3) / (3 * 110) * 100 = 117 / 330 * 100 = 35.45%
+  assert.equal(mixedReport.overallPercent, 35.45);
+  assert.deepEqual(mixedReport.wrongQuestionIds, ['arshad-1405-q26', 'arshad-1405-q27', 'arshad-1405-q28']);
+
+  const mathScore = mixedReport.subjects.find((s) => s.subjectId === 'math');
+  assert.ok(mathScore);
+  // 0 correct, 3 wrong out of 15 -> -3 / 45 * 100 = -6.67%
+  assert.equal(mathScore.percent, -6.67);
+
+  // Structures weights: english=1 (100), math=2 (-6.67), solids=3 (100), geotech=1 (0), fluids=1 (0), design=4 (0)
+  // Weighted avg = (100 - 13.34 + 300) / 12 = 386.66 / 12 = 32.22%
+  const structures = mixedReport.subdisciplines.find((s) => s.id === 'structures');
+  assert.ok(structures);
+  assert.equal(structures.weightedPercent, 32.22);
+});
+
+test('Single-subject practice mode grades only the selected subject slice and computes proportional duration', () => {
+  const exam1404 = getArshadExamByYear(1404);
+  assert.ok(exam1404);
+
+  const answers: ArshadAnswerMap = {
+    1: exam1404.answerKey[0], // Outside 'geotech', must be ignored
+    56: exam1404.answerKey[55], // Correct in geotech (56..70)
+    57: exam1404.answerKey[56], // Correct in geotech
+    58: ((exam1404.answerKey[57] % 4) + 1) as 1 | 2 | 3 | 4, // Wrong in geotech
+  };
+
+  const report = gradeArshadExam(exam1404, answers, 'geotech');
+  assert.equal(report.total, 15);
+  assert.equal(report.correct, 2);
+  assert.equal(report.wrong, 1);
+  assert.equal(report.blank, 12);
+  // (6 - 1) / 45 * 100 = 11.11%
+  assert.equal(report.overallPercent, 11.11);
+  assert.equal(report.subjects.length, 1);
+  assert.equal(getRecommendedDurationSeconds(exam1404, 'all'), 220 * 60);
+  assert.equal(getRecommendedDurationSeconds(exam1404, 'geotech'), 30 * 60);
+});
+
+test('Countdown formatting, history best-score ranking, and schema guards work reliably', () => {
+  assert.equal(formatCountdown(220 * 60, false), '03:40:00');
+  assert.equal(formatCountdown(220 * 60, true), '۰۳:۴۰:۰۰');
+  assert.equal(formatCountdown(65, false), '01:05');
+  assert.equal(formatCountdown(-10, false), '00:00');
+
+  const sampleHistory: ArshadAttemptRecord[] = [
+    {
+      id: 'a1',
+      year: 1405,
+      scopeSubjectId: 'math',
+      completedAt: '2026-12-23T01:00:00Z',
+      elapsedSeconds: 600,
+      total: 15,
+      correct: 12,
+      wrong: 0,
+      blank: 3,
+      overallPercent: 80,
+      subjectPercents: { math: 80 },
+    },
+    {
+      id: 'a2',
+      year: 1405,
+      scopeSubjectId: 'all',
+      completedAt: '2026-12-23T02:00:00Z',
+      elapsedSeconds: 5000,
+      total: 110,
+      correct: 55,
+      wrong: 9,
+      blank: 46,
+      overallPercent: 47.27,
+      subjectPercents: { english: 50, math: 40 },
+    },
+  ];
+  assert.equal(validateArshadHistory(sampleHistory).length, 2);
+  assert.equal(validateArshadHistory([{ broken: true }]).length, 0);
+
+  // Full exam attempt takes precedence over single-subject attempt in best-by-year summary
+  const best = getBestAttemptByYear(sampleHistory);
+  assert.equal(best[1405]?.id, 'a2');
+
+  assert.equal(validateArshadDraft({ year: 1399, answers: {} }), null);
+  assert.ok(
+    validateArshadDraft({
+      year: 1405,
+      scopeSubjectId: 'all',
+      answers: { '1': 2 },
+      flagged: [1],
+      remainingSeconds: 13200,
+      updatedAt: '2026-12-23T02:00:00Z',
+    })
+  );
+});
+
+test('All 72 extracted Konkoor questions match official Sanjesh keys, subject slices, and unique IDs', () => {
+  assert.equal(ARSHAD_1264_QUESTIONS.length, 72);
+  const ids = new Set<string>();
+
+  for (const exam of ARSHAD_1264_EXAMS) {
+    const byYear = getArshadQuestionsByYear(exam.year);
+    assert.equal(byYear.length, 12, `Expected 12 extracted questions for year ${exam.year}`);
+    for (const slice of exam.subjects) {
+      const pair = byYear.filter((q) => q.subjectId === slice.subjectId);
+      assert.equal(pair.length, 2, `Expected 2 questions for ${exam.year}/${slice.subjectId}`);
+      for (const q of pair) {
+        assert.ok(!ids.has(q.id), `Duplicate question ID: ${q.id}`);
+        ids.add(q.id);
+        assert.equal(q.bookletCode, exam.bookletCode, `Booklet code mismatch on ${q.id}`);
+        assert.ok(
+          q.questionNumber >= slice.from && q.questionNumber <= slice.to,
+          `Question ${q.id} number ${q.questionNumber} out of subject slice ${slice.from}..${slice.to}`
+        );
+        const officialKey = exam.answerKey[q.questionNumber - 1];
+        assert.equal(
+          q.correctChoice,
+          officialKey,
+          `Key mismatch on ${q.id} (year ${q.year} Q${q.questionNumber}): got ${q.correctChoice}, official Sanjesh key is ${officialKey}`
+        );
+        assert.ok(q.promptFa.trim().length > 10 && q.promptEn.trim().length > 10, `Empty prompt on ${q.id}`);
+        assert.ok(q.solutionFa.trim().length > 20 && q.solutionEn.trim().length > 20, `Empty solution on ${q.id}`);
+        assert.ok(q.examTipFa.trim().length > 10 && q.examTipEn.trim().length > 10, `Empty exam tip on ${q.id}`);
+        assert.equal(q.optionsFa.length, 4);
+        assert.equal(q.optionsEn.length, 4);
+      }
+    }
+  }
+});
+
+test('Every extracted Konkoor question maps to a real university faculty and lesson', () => {
+  const facultyMap = new Map<string, (typeof UNIVERSITY_FACULTIES)[number]>(
+    UNIVERSITY_FACULTIES.map((f) => [f.id, f])
+  );
+  let addedTopicsCount = 0;
+
+  for (const q of ARSHAD_1264_QUESTIONS) {
+    const fac = facultyMap.get(q.facultyId);
+    assert.ok(fac, `Unknown facultyId "${q.facultyId}" on ${q.id}`);
+    const hasLesson = fac.subtopics.some((sub) => sub.id === q.lessonId);
+    assert.ok(hasLesson, `Unknown lessonId "${q.lessonId}" in faculty "${q.facultyId}" on ${q.id}`);
+    if (q.curriculumAdded) addedTopicsCount += 1;
+  }
+
+  assert.ok(addedTopicsCount >= 6, `Expected at least 6 curriculumAdded questions, found ${addedTopicsCount}`);
+});
+
+test('All 36 Konkoor Learning Journey missions load cleanly in Persian and English', async () => {
+  assert.equal(ARSHAD_1264_MISSIONS.length, 36);
+  for (const spec of ARSHAD_1264_MISSIONS) {
+    for (const fa of [true, false]) {
+      const mission = await loadMission(spec.id, fa);
+      assert.equal(mission.questions.length, 2, `Expected 2 questions in mission ${spec.id}`);
+      assert.ok(mission.notes.length >= 2, `Expected notes in mission ${spec.id}`);
+      assert.ok(mission.worked && mission.worked.steps.length >= 1, `Expected worked example in ${spec.id}`);
+      assert.ok(mission.lessonUrl.startsWith('/'), `Expected clean SPA route in ${spec.id}, got ${mission.lessonUrl}`);
+      for (const q of mission.questions) {
+        assert.ok(q.options && q.options.length === 4, `Expected 4 options in ${spec.id}`);
+        assert.ok(q.answer >= 0 && q.answer <= 3, `Invalid zero-based answer index in ${spec.id}`);
+        assert.ok(q.examBadge && q.examTip && q.lessonUrl && q.lessonLabel, `Missing metadata in ${spec.id}`);
+      }
+    }
+  }
+});
+
+test('gradeArshadExtractedExam computes exact 3:1 negative marking and 7 M.Sc. weighted tracks', () => {
+  const exam1405 = getArshadExamByYear(1405);
+  assert.ok(exam1405);
+  const qs = getArshadQuestionsByYear(1405);
+  assert.equal(qs.length, 12);
+  assert.equal(getExtractedTimedDurationSeconds(12), 25 * 60);
+  assert.equal(getExtractedTimedDurationSeconds(2), 6 * 60);
+
+  // Answer first 6 correctly, next 3 wrong, last 3 blank
+  const mixedAnswers: Record<string, 1 | 2 | 3 | 4> = {};
+  qs.slice(0, 6).forEach((q) => {
+    mixedAnswers[q.id] = q.correctChoice;
+  });
+  qs.slice(6, 9).forEach((q) => {
+    mixedAnswers[q.id] = ((q.correctChoice % 4) + 1) as 1 | 2 | 3 | 4;
+  });
+
+  const report = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'all');
+  assert.equal(report.total, 12);
+  assert.equal(report.correct, 6);
+  assert.equal(report.wrong, 3);
+  assert.equal(report.blank, 3);
+  // (3*6 - 3) / (3*12) * 100 = 15 / 36 * 100 = 41.67%
+  assert.equal(report.overallPercent, 41.67);
+  assert.equal(report.subjects.length, 6);
+  assert.equal(report.subdisciplines.length, ARSHAD_1264_SUBDISCIPLINES.length);
+  assert.equal(report.wrongQuestionIds.length, 3);
+
+  // Single-subject slice
+  const mathOnly = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'math');
+  assert.equal(mathOnly.total, 2);
+  assert.equal(mathOnly.subjects.length, 1);
+  assert.equal(mathOnly.subjects[0].subjectId, 'math');
+});
+

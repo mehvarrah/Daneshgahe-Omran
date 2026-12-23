@@ -21,6 +21,16 @@ function Answer({ q, fa, result, submit }: {
     event.preventDefault();
     if (input !== undefined && !result) submit(input);
   }}>
+    {q.examBadge && (
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#00716d] dark:text-[#79ebcf]">
+        <span>{q.examBadge}</span>
+        {q.curriculumAdded && (
+          <span className="rounded-md bg-[#e5f8f2] px-2 py-0.5 text-[11px] font-bold text-[#00716d] dark:bg-[#0c403f] dark:text-[#79ebcf]">
+            {fa ? 'مبحث به دروس دانشگاه اضافه شد' : 'Topic added to university lesson'}
+          </span>
+        )}
+      </div>
+    )}
     <h2 dir={q.english ? 'ltr' : undefined}><RichMathText text={q.prompt} disableInteractive/></h2>
     {q.options ? <div className="trip-options" dir={q.english ? 'ltr' : undefined}>
       {order.map(idx => <button key={idx} type="button" disabled={!!result}
@@ -130,7 +140,10 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
             {response && <p>{t('پاسخ تو', 'Your answer')} · <RichMathText text={question.options?.[response.value] ?? String(response.value)} disableInteractive/></p>}
             <p>{t('پاسخ درست', 'Correct answer')} · <RichMathText text={question.options?.[question.answer] ?? String(question.answer)} disableInteractive/></p>
             <p dir="auto"><RichMathText text={question.solution} disableInteractive/></p>
-            <Reading url={data[j].lessonUrl} fa={fa}/>
+            {question.examTip && (
+              <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip} disableInteractive/></span></p>
+            )}
+            <Reading url={question.lessonUrl ?? data[j].lessonUrl} label={question.lessonLabel ?? data[j].lessonLabel} fa={fa}/>
           </details>;
         })}
       </div>;
@@ -152,7 +165,7 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
         {mission.notes.map((note, j) => <p key={j} className="trip-note"><RichMathText text={note} disableInteractive/></p>)}
         {mission.example && <div dir="ltr" className="trip-example">{mission.example}</div>}
         {mission.worked && <WorkedExample worked={mission.worked} fa={fa}/>}
-        <Reading url={mission.lessonUrl} fa={fa}/>
+        <Reading url={mission.lessonUrl} label={mission.lessonLabel} fa={fa}/>
       </> : <p>{timed ? t('از پنج فصل مختلف سؤال می‌پرسم. زمان با دکمهٔ شروع فعال می‌شود. آخر کار می‌توانی راه‌حل‌ها را ببینی. سؤال‌ها تمرینی‌اند و نمرهٔ منفی ندارند.',
         'Five chapters, five practice questions. The timer starts when you press Start. See solutions at the end. No negative marking.') :
         t('سه محاسبهٔ کوتاه داریم. هر کدام را درست حل کنی، از همان مأموریت پایه رد می‌شوی. برای بقیه از مثال شروع می‌کنیم.',
@@ -176,8 +189,11 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
           <strong>{result.correct ? t('درست حل کردی!', 'You got it!') : t('بیا راه‌حل را ببینیم', 'Let’s work it out')}</strong>
           {result.correct && <span><CircleCheckBig size={18}/>{result.gain > 0 && '+' + n(result.gain)}</span>}
         </div>
-        <p dir={question.options ? 'auto' : 'ltr'}><RichMathText text={question.solution} disableInteractive/></p>
-        <Reading url={mission.lessonUrl} fa={fa}/>
+        <p dir={question.options ? 'auto' : 'ltr'} className="whitespace-pre-line"><RichMathText text={question.solution} disableInteractive/></p>
+        {question.examTip && (
+          <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip} disableInteractive/></span></p>
+        )}
+        <Reading url={question.lessonUrl ?? mission.lessonUrl} label={question.lessonLabel ?? mission.lessonLabel} fa={fa}/>
         <button className="trip-primary" onClick={() => setIndex(index + 1)}>
           {index + 1 === items.length ? t('دیدن نتیجه', 'Results') : t('سؤال بعدی', 'Next question')}<Forward size={18}/>
         </button>
@@ -194,9 +210,9 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
   </section>;
 }
 
-function Reading({ url, fa }: { url: string; fa: boolean }) {
-  return <a className="trip-reading" href={url} target="_blank" rel="noopener noreferrer">
-    {fa ? 'درس کامل در دانشگاه' : 'Open the full lesson'}<ArrowUpRight size={17}/>
+function Reading({ url, label, fa }: { url: string; label?: string; fa: boolean }) {
+  return <a className="trip-reading" href={url}>
+    <span>{label ?? (fa ? 'درس کامل در دانشگاه' : 'Open the full lesson')}</span><ArrowUpRight size={17}/>
   </a>;
 }
 

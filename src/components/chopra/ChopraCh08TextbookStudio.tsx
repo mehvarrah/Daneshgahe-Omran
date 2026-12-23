@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import type { LangMode } from '../../contracts/app';
 import { createTowerStudio, initialTower } from '../../lib/chopra/chopra_ch08_rayleigh';
 import { TextbookMath } from '../TextbookMath';
+import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { ChapterPages, ChapterTabs, useChapterTab } from './ChapterReading';
 import { Checkpoint, type CheckQuestion } from './Checkpoint';
 import { RayleighLab, TowerControls } from './RayleighLab';
@@ -296,6 +297,7 @@ export default function ChopraCh08TextbookStudio({ langMode }: { langMode: LangM
   const tower = { model, change, fa };
   const recordStudio = useMemo(() => createTowerStudio(model), [model]);
   const { activeTab, select } = useChapterTab();
+  const account = useOptionalAccountSession();
   return (
     <section
       className="chopra-studio space-y-3 text-base leading-8"
@@ -333,7 +335,24 @@ export default function ChopraCh08TextbookStudio({ langMode }: { langMode: LangM
       )}
       {activeTab === 'diagrams_tables' && <Formulas fa={fa} />}
       {activeTab === 'seismic_clinic' && <ChapterExamples fa={fa} />}
-      {activeTab === 'synthesis' && <Checkpoint checks={checks} fa={fa} />}
+      {activeTab === 'synthesis' && (
+        <Checkpoint
+          checks={checks}
+          fa={fa}
+          questionIds={['ch08_q1', 'ch08_q2', 'ch08_q3']}
+          onAttemptComplete={(result) => {
+            if (account?.status === 'signed_in') {
+              void account.recordExamAttempt({
+                examKind: 'chopra_quiz',
+                examId: 'chopra_ch08_checkpoint',
+                score: result.score,
+                total: result.total,
+                wrongQuestionIds: result.wrongQuestionIds,
+              });
+            }
+          }}
+        />
+      )}
     </section>
   );
 }

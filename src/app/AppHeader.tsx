@@ -3,10 +3,13 @@ import {
   Moon,
   Search,
   Sun,
+  User,
 } from 'lucide-react';
 import type { LangMode } from '../contracts/app';
 import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../platform/bilingual';
 import { resourceItems, type ResourceActions } from './resourceItems';
+import { useOptionalAccountSession } from '../components/account/AccountSessionContext';
+import { ProfileAvatar } from '../components/account/ProfileAvatar';
 import { prefetchOnce } from '../lib/route_prefetch';
 import {
   UniversityGlassButton,
@@ -45,7 +48,17 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
     onOpenFaculties,
     onOpenCalculators,
     onOpenAnimations,
+    onOpenDashboard,
   } = props;
+  const account = useOptionalAccountSession();
+  const isSignedIn = account?.status === 'signed_in';
+  const accountLabel = isSignedIn
+    ? account?.profile?.displayName?.trim() ||
+      account?.user?.email?.split('@')[0] ||
+      (uiLang === 'fa' ? 'حساب من' : 'Account')
+    : uiLang === 'fa'
+      ? 'ورود'
+      : 'Sign in';
   const items = resourceItems(props);
   const maxWidthClass =
     activeView === 'calculators'
@@ -247,6 +260,53 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             iconPosition="start"
           >
             <span className="hidden xl:inline">{uiLang === 'fa' ? 'جستجو' : 'Search'}</span>
+          </UniversityGlassButton>
+
+          <UniversityGlassButton
+            size="md"
+            material="clear"
+            cssOnly
+            tint={isSignedIn ? 0.48 : 0.38}
+            onClick={onOpenDashboard}
+            data-testid="header-account-btn"
+            aria-label={
+              isSignedIn
+                ? uiLang === 'fa'
+                  ? `حساب کاربری (${accountLabel}) — میز مطالعه`
+                  : `Account (${accountLabel}) — Study Desk`
+                : uiLang === 'fa'
+                  ? 'ورود یا ساخت حساب کاربری'
+                  : 'Sign in or create account'
+            }
+            title={
+              isSignedIn
+                ? uiLang === 'fa'
+                  ? `وارد شده با ${accountLabel} — باز کردن میز مطالعه و خروج`
+                  : `Signed in as ${accountLabel} — open Study Desk`
+                : uiLang === 'fa'
+                  ? 'ورود / ثبت‌نام در میز مطالعه'
+                  : 'Sign in / Sign up on Study Desk'
+            }
+            className={`w-10 !px-0 sm:w-auto sm:!px-3.5 font-semibold ${
+              activeView === 'dashboard'
+                ? 'text-[#0066D6] dark:text-[#7CC4FF]'
+                : 'text-[#0F273B] dark:text-white'
+            }`}
+            icon={
+              isSignedIn ? (
+                <ProfileAvatar
+                  size="xs"
+                  avatarUrl={account?.profile?.avatarUrl ?? null}
+                  displayName={account?.profile?.displayName}
+                  email={account?.user?.email}
+                />
+              ) : (
+                <User className="w-4 h-4 text-[#173B59] dark:text-[#7CC4FF]" />
+              )
+            }
+            iconPosition="start"
+          >
+            <span className="hidden sm:inline max-w-[104px] truncate">{accountLabel}</span>
           </UniversityGlassButton>
         </div>
       </div>

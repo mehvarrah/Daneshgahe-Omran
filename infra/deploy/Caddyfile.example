@@ -1,23 +1,38 @@
-# Single-Domain HTTPS Reverse Proxy Reference (Caddy)
-# Replace daneshkade-omran.example with your production domain.
-# Caddy terminates TLS automatically and proxies to local Node 22 Express server (127.0.0.1:3000).
+# Single-Domain HTTPS Reverse Proxy Reference (Caddy — Portable VPS / Bare Metal)
+# Replace daneshkade-omran.example with your staging or production domain.
+# Caddy terminates TLS automatically (Let's Encrypt) and proxies to local Node 22 Express server (127.0.0.1:3000).
+# Set TRUST_PROXY=true and APP_URL=https://daneshkade-omran.example in /etc/daneshgahe-omran/server.env.
 
 daneshkade-omran.example {
   encode zstd gzip
 
+  request_body {
+    max_size 2MB
+  }
+
   header {
     Strict-Transport-Security "max-age=31536000; includeSubDomains"
     X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
     Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    -Server
   }
 
-  # Private API: never cached at proxy/CDN
+  # Private API: strictly never cached at proxy/CDN
   handle /api/v1/* {
     header Cache-Control "private, no-store"
+    header Pragma "no-cache"
     reverse_proxy 127.0.0.1:3000
   }
 
-  # Public SPA, assets, fonts, /api/chapters, /healthz, /readyz
+  # Immutable hashed build assets
+  handle /assets/* {
+    header Cache-Control "public, max-age=31536000, immutable"
+    reverse_proxy 127.0.0.1:3000
+  }
+
+  # Public SPA, self-hosted fonts, /api/chapters, /sitemap.xml, /healthz, /readyz
   handle {
     reverse_proxy 127.0.0.1:3000
   }

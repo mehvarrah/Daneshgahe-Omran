@@ -1,0 +1,11 @@
+# Optional Tier-2 Point-in-Time Recovery (PITR) PostgreSQL 16 WAL Archiving Snippet
+# Target: RPO <= 5 minutes | RTO <= 20 minutes
+# Place in /etc/postgresql/16/main/conf.d/99-omran-pitr.conf (or mount into Docker postgres:16-alpine)
+# Requires encrypted off-host WAL sync (e.g., pgBackRest or WAL-G targeting ArvanCloud S3 / R2 / Hetzner / MinIO).
+
+wal_level = replica
+archive_mode = on
+archive_timeout = 300
+max_wal_senders = 4
+# Example with WAL-G (zero Google lock-in; S3-compatible off-host bucket + client-side encryption):
+# archive_command = 'envdir /etc/wal-g.d/env /usr/local/bin/wal-g wal-push %p'

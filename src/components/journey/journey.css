@@ -13,6 +13,46 @@
   --sea: #79ebcf; --foam: #0c403f; --orange: #ffd78b; --sand: #45351c;
   --blue: #9acaff; --ice: #18395c;
 }
+.trip.trip-wide { max-width: 1340px; }
+.trip-subtabs {
+  display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px;
+  border-radius: 18px; background: var(--tint); border: 1px solid var(--edge);
+  margin-bottom: 16px;
+}
+.trip-subtabs button {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 15px; border-radius: 13px; font-size: 14px; font-weight: 800;
+  color: var(--sub); background: transparent;
+}
+.trip-subtabs button:hover { color: var(--ink); }
+.trip-subtabs button[aria-selected="true"] {
+  background: var(--card); color: var(--sea);
+  box-shadow: 0 3px 10px #14324b12;
+}
+.trip-arshad-strip {
+  margin-top: 20px;
+}
+.trip-arshad-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.trip-arshad-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  text-align: start; padding: 14px; border-radius: 17px;
+  border: 1.5px solid var(--edge); background: var(--tint);
+}
+.trip-arshad-card:hover { border-color: var(--sea); background: var(--foam); }
+.trip-arshad-card strong { font-size: 16px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.trip-arshad-card span { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.trip-arshad-card em {
+  font-style: normal; font-size: 12px; font-weight: 800; color: var(--sea);
+  margin-top: 2px; font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .trip-arshad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trip-subtabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .trip-subtabs button { justify-content: center; padding: 9px 10px; font-size: 13px; }
+}
 .trip :is(button,select,summary) { cursor:pointer; }
 .trip button:disabled { cursor: default; }
 .trip :is(button,select,summary,a,input):focus-visible { outline: 3px solid #ee9f32; outline-offset: 3px; }
@@ -232,3 +272,11 @@
 .trip-worked h3 { margin-top:12px; }
 .trip-worked .trip-math { max-width:100%; overflow-x:auto; }
 .trip-conclusion { color:var(--sea); font-weight:750; }
+.trip-tip {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 13px; border-radius: 13px;
+  background: var(--sand); color: var(--orange);
+  font-size: 14px; font-weight: 700; line-height: 1.7;
+}
+.trip-tip svg { margin-top: 4px; flex: none; }
+

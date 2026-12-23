@@ -67,6 +67,7 @@ export class InMemoryAuthRepository implements AuthRepository {
     const profile: UserProfileRecord = {
       userId: id,
       displayName: input.displayName,
+      avatarUrl: null,
       preferredLang: 'fa',
       preferredTheme: 'light',
       activeFacultyId: null,
@@ -107,6 +108,7 @@ export class InMemoryAuthRepository implements AuthRepository {
     const current: UserProfileRecord = this.profiles.get(userId) ?? {
       userId,
       displayName: '',
+      avatarUrl: null,
       preferredLang: 'fa',
       preferredTheme: 'light',
       activeFacultyId: null,
@@ -115,6 +117,9 @@ export class InMemoryAuthRepository implements AuthRepository {
     const updated: UserProfileRecord = {
       ...current,
       ...(patch.displayName !== undefined ? { displayName: patch.displayName } : {}),
+      ...(Object.prototype.hasOwnProperty.call(patch, 'avatarUrl')
+        ? { avatarUrl: patch.avatarUrl ?? null }
+        : {}),
       ...(patch.preferredLang !== undefined ? { preferredLang: patch.preferredLang } : {}),
       ...(patch.preferredTheme !== undefined ? { preferredTheme: patch.preferredTheme } : {}),
       ...(Object.prototype.hasOwnProperty.call(patch, 'activeFacultyId')
@@ -247,6 +252,59 @@ export class InMemoryAuthRepository implements AuthRepository {
       metadataRedacted: { ...(input.metadataRedacted ?? {}) },
       createdAt: new Date(),
     });
+  }
+
+  async purgeUserAccount(userId: string): Promise<boolean> {
+    if (!this.users.has(userId)) return false;
+    this.users.delete(userId);
+    this.profiles.delete(userId);
+    for (const [id, session] of this.sessions.entries()) {
+      if (session.userId === userId) this.sessions.delete(id);
+    }
+    for (const [hash, token] of this.tokens.entries()) {
+      if (token.userId === userId) this.tokens.delete(hash);
+    }
+    for (const entry of this.auditLogs) {
+      if (entry.actorUserId === userId) entry.actorUserId = null;
+    }
+    return true;
+  }
+
+  exportSnapshot(): {
+    users: Array<[string, UserRecord]>;
+    profiles: Array<[string, UserProfileRecord]>;
+    sessions: Array<[string, SessionRecord]>;
+    tokens: Array<[string, AuthTokenRecord]>;
+    auditLogs: InMemoryAuthRepository['auditLogs'];
+  } {
+    return {
+      users: Array.from(this.users.entries()),
+      profiles: Array.from(this.profiles.entries()),
+      sessions: Array.from(this.sessions.entries()),
+      tokens: Array.from(this.tokens.entries()),
+      auditLogs: this.auditLogs.slice(-500),
+    };
+  }
+
+  importSnapshot(snap: {
+    users?: Array<[string, UserRecord]>;
+    profiles?: Array<[string, UserProfileRecord]>;
+    sessions?: Array<[string, SessionRecord]>;
+    tokens?: Array<[string, AuthTokenRecord]>;
+    auditLogs?: InMemoryAuthRepository['auditLogs'];
+  }): void {
+    this.users.clear();
+    this.profiles.clear();
+    this.sessions.clear();
+    this.tokens.clear();
+    this.auditLogs.length = 0;
+    for (const [k, v] of snap.users ?? []) this.users.set(k, v);
+    for (const [k, v] of snap.profiles ?? []) {
+      this.profiles.set(k, { ...v, avatarUrl: v.avatarUrl ?? null });
+    }
+    for (const [k, v] of snap.sessions ?? []) this.sessions.set(k, v);
+    for (const [k, v] of snap.tokens ?? []) this.tokens.set(k, v);
+    for (const entry of snap.auditLogs ?? []) this.auditLogs.push(entry);
   }
 }
 

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import type { OpeningChapter } from '../../lib/chopra/chopra_opening_experiments';
 import { getSafe, setSafe } from '../../platform/safe_storage';
+import { readStudyPreferences } from '../../platform/study_preferences';
+import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { useAcademicReader } from '../reader/AcademicReaderContext';
 import { RichMathText } from '../TextbookMath';
 import { ChapterExperiment } from './ChapterExperiment';
@@ -104,6 +106,8 @@ export function ChapterPages({
   children: ReactNode;
 }) {
   const { isReaderActive } = useAcademicReader();
+  const account = useOptionalAccountSession();
+  const lessonId = `f7_ch${String(chapter).padStart(2, '0')}`;
   const storageKey = 'chopra:reading-part:v1:' + chapter;
   const [page, setPage] = useState(() => {
     const saved = Number(getSafe(storageKey));
@@ -112,8 +116,29 @@ export function ChapterPages({
   const [open, setOpen] = useState(false);
   const control = useRef<HTMLDivElement>(null);
   const indexButton = useRef<HTMLButtonElement>(null);
+  const restoredServerSeqRef = useRef<number>(-1);
   const id = useId();
   const [printing, setPrinting] = useState(false);
+
+  // Restore exact saved reading part from PostgreSQL when signed in and preference allows
+  useEffect(() => {
+    if (account?.status !== 'signed_in' || !account.summary) return;
+    const prefs = readStudyPreferences();
+    if (!prefs.autoJumpReadingPart) return;
+    const savedPos =
+      (account.summary.resume?.contentId === lessonId ? account.summary.resume : null) ??
+      account.summary.recentPositions.find((p) => p.contentId === lessonId) ??
+      null;
+    if (!savedPos || savedPos.sectionIndex == null) return;
+    if (restoredServerSeqRef.current === savedPos.serverSeq) return;
+    const targetIdx = savedPos.sectionIndex - 1;
+    if (targetIdx >= 0 && targetIdx < parts.length) {
+      restoredServerSeqRef.current = savedPos.serverSeq;
+      setPage(targetIdx);
+      setSafe(storageKey, String(targetIdx));
+    }
+  }, [account?.status, account?.summary, lessonId, parts.length, storageKey]);
+
   useEffect(() => {
     const before = () => flushSync(() => setPrinting(true));
     const after = () => setPrinting(false);
@@ -134,6 +159,15 @@ export function ChapterPages({
     setOpen(false);
     setPage(i);
     setSafe(storageKey, String(i));
+    if (account?.status === 'signed_in') {
+      const targetPart = parts[i];
+      void account.saveStudyPosition('fac07', lessonId, {
+        sectionKey: targetPart.sec,
+        sectionIndex: i + 1,
+        sectionTotal: parts.length,
+        readerProgressPct: Math.round(((i + 1) / parts.length) * 100),
+      });
+    }
     requestAnimationFrame(() => {
       indexButton.current?.focus({ preventScroll: true });
       control.current?.scrollIntoView({ block: 'start', behavior: 'instant' });

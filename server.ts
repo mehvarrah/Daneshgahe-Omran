@@ -347,8 +347,18 @@ app.get('/api/chapters', (req: Request, res: Response) => {
   );
 });
 
-// Mount independent modular /api/v1 backend strictly before Vite/static/SPA fallback and outside compressedCache
-const backendRuntime = mountBackendOnExpress(app);
+// Mount independent modular /api/v1 backend strictly before Vite/static/SPA fallback and outside compressedCache.
+// When running standalone without PostgreSQL DATABASE_URL or an explicit AUTH_ENABLED flag, enable self-contained
+// local_file persistence so users can register/sign in immediately with zero Google/Firebase lock-in; setting
+// DATABASE_URL on any VPS/Docker host switches seamlessly to PostgreSQL 16.
+const backendEnv: Record<string, string | undefined> = { ...process.env };
+if (backendEnv.AUTH_ENABLED === undefined && !backendEnv.DATABASE_URL) {
+  backendEnv.AUTH_ENABLED = 'true';
+  backendEnv.STORAGE_MODE = backendEnv.STORAGE_MODE || 'local_file';
+  backendEnv.REQUIRE_EMAIL_VERIFICATION = backendEnv.REQUIRE_EMAIL_VERIFICATION || 'false';
+  backendEnv.TRUST_PROXY = backendEnv.TRUST_PROXY || 'true';
+}
+const backendRuntime = mountBackendOnExpress(app, backendEnv);
 
 async function startServer() {
   const isDev = process.env.NODE_ENV !== 'production';

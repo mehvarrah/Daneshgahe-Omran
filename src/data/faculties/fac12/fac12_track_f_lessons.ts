@@ -47,11 +47,13 @@ export const FAC12_TRACK_F_LESSONS: Record<string, StandardUniversityLesson> = {
       '۱. فرمول اویلر ($e^{i\\theta} = \\cos\\theta + i\\sin\\theta$): هر عدد مختلط $z = x + iy$ را می‌توان به‌صورت برداری با طول $r=\\sqrt{x^2+y^2}$ و زاویه $\\theta=\\operatorname{atan2}(y,x)$ نوشت: $z = r e^{i\\theta}$. ضرب دو عدد مختلط یعنی ضرب اندازه‌ها و جمع زاویه‌ها!',
       '۲. فازور و تابع پاسخ فرکانسی سازه: اگر بار هارمونیک را به‌صورت $p_0 e^{i\\omega t}$ بنویسیم و پاسخ پایدار را $U e^{i\\omega t}$ بگیریم، معادله دیفرانسیل بلافاصله به جبر مختلط تبدیل می‌شود: $H(\\omega) = \\frac{1}{(k - m\\omega^2) + i c\\omega}$. اندازه $|H(\\omega)|$ همان دامنه بزرگ‌نمایی و زاویه آن تأخیر فاز سازه نسبت به بار است.',
       '۳. توابع تحلیلی مختلط و معادلات کوشی-ریمان: اگر تابع $f(z) = \\phi(x,y) + i\\psi(x,y)$ در صفحه مختلط مشتق‌پذیر (تحلیلی) باشد، قسمت حقیقی و موهومی آن در معادلات کوشی-ریمان صدق می‌کنند: $\\phi_x = \\psi_y$ و $\\phi_y = -\\psi_x$. نتیجه مستقیم؟ هر دو در معادله لاپلاس $\\nabla^2\\phi = 0, \\nabla^2\\psi = 0$ صدق می‌کنند و منحنی‌های هم‌پتانسیل و خطوط جریان دقیقاً بر هم عمودند ($\\nabla\\phi\\cdot\\nabla\\psi = 0$)!',
+      '۴. مکان هندسی دایره آپولونیوس و شمارش ریشه‌های مختلط (مبحث پرتکرار کنکور ارشد عمران): نامساوی $\\left|\\frac{z-a}{z-b}\\right| < k$ ($k\\neq 1$) با به توان دو رساندن و کامل‌کردن مربع، ناحیهٔ داخل یا خارج دایره‌ای به نام **دایره آپولونیوس** می‌سازد (مثلاً برای $k>1$ و $a=3i, b=-3i$، نامساوی $|z-3i| < 2|z+3i|$ به خارج دایره‌ای به مرکز $(0,-5)$ و شعاع $4$ منجر می‌شود). در معادلات مختلط شامل مزدوج و اندازه مانند $\\bar{z}^m = z^n |z|^p$، ابتدا باید ریشهٔ بدیهی $z=0$ را جداگانه بررسی کرد و سپس برای $z = r e^{i\\theta}$ ($r>0$) با تساوی اندازه‌ها ($r^m = r^{n+p}$) و زاویه‌ها ($e^{i(m+n)\\theta} = 1$) مجموع ریشه‌های متمایز را برابر $1 + (m+n)$ به دست آورد.',
     ],
     conceptualExplanationEn: [
       '1. Euler’s identity $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ turns complex multiplication into scaling radii and adding angles.',
       '2. Frequency response $H(\\omega)=[(k-m\\omega^2)+ic\\omega]^{-1}$ gives steady amplitude $|H(\\omega)|$ and phase lag $\\arg H(\\omega)$ in one line.',
       '3. Cauchy-Riemann equations ($\\phi_x=\\psi_y, \\phi_y=-\\psi_x$) ensure harmonic potentials and orthogonal streamlines ($\\nabla\\phi\\cdot\\nabla\\psi=0$) for 2D seepage.',
+      '4. Apollonius Circle Loci & Complex Root Counting (Code 1264 Exam Topic): Squaring $\\left|\\frac{z-a}{z-b}\\right| < k$ ($k\\neq 1$) defines the interior or exterior of an Apollonius circle. For conjugate-modulus equations $\\bar{z}^m = z^n |z|^p$, always count the trivial root $z=0$ first before setting $z=re^{i\\theta}$ ($r>0$) to obtain $m+n$ unit-circle roots (total $1+m+n$).',
     ],
     definitions: [
       {
@@ -81,6 +83,13 @@ export const FAC12_TRACK_F_LESSONS: Record<string, StandardUniversityLesson> = {
         latex: 'W(z) = \\phi(x,y) + i\\psi(x,y), \\qquad \\frac{\\partial\\phi}{\\partial x} = \\frac{\\partial\\psi}{\\partial y}, \\quad \\frac{\\partial\\phi}{\\partial y} = -\\frac{\\partial\\psi}{\\partial x}',
         symbolsFa: '$\\phi$: پتانسیل سرعت/هد هیدرولیکی؛ $\\psi$: تابع جریان (خطوط $\\psi=\\text{const}$ مسیر حرکت آب در خاک).',
         symbolsEn: '$\\phi$: velocity/hydraulic potential; $\\psi$: stream function.',
+      },
+      {
+        nameFa: 'دایره آپولونیوس و شمارش ریشه‌های مختلط (کنکور ارشد ۱۲۶۴)',
+        nameEn: 'Apollonius Circle Locus & Conjugate-Power Root Counting',
+        latex: '\\left|\\frac{z-a}{z-b}\\right| < k \\;(k>1) \\iff |z-c| > R,\\qquad \\bar{z}^m = z^n |z|^p \\;(m=n+p+1) \\implies N_{\\text{roots}} = 1 + (m+n)',
+        symbolsFa: 'در معادلهٔ $\\bar{z}^m = z^n|z|^p$ یک ریشه $z=0$ و $(m+n)$ ریشه روی دایرهٔ واحد ($r=1$) وجود دارد.',
+        symbolsEn: 'Always include $z=0$ plus the $(m+n)$ unit-circle roots when $r^m = r^{n+p}$ reduces to $r=1$.',
       },
     ],
     units: [

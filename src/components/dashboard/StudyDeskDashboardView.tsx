@@ -1,17 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Bookmark,
   BookOpen,
-  CheckCircle2,
+  ClipboardCheck,
+  Cloud,
+  CloudOff,
+  Download,
+  FolderOpen,
   HardDrive,
+  Headphones,
+  LayoutGrid,
   LogIn,
   LogOut,
   RefreshCw,
+  Settings,
   ShieldAlert,
-  User,
+  Trash2,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import {
@@ -29,21 +36,42 @@ import {
   type FacultyCompletedCountDto,
 } from '../../platform/account_api';
 import { scanLocalGuestData } from '../../platform/migration_scanner';
+import {
+  findExamQuestionDescriptor,
+  findFlashcardDescriptor,
+  formatMediaTimestamp,
+  readStudyPreferences,
+  writeStudyPreferences,
+  type DeskSurfacePreference,
+  type StudyDeskPreferences,
+} from '../../platform/study_preferences';
+import {
+  readGuestAvatarUrl,
+  writeGuestAvatarUrl,
+} from '../../platform/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
+import { ProfileAvatar } from '../account/ProfileAvatar';
 import { AuthModal } from './AuthModal';
 import { MigrationWizardModal } from './MigrationWizardModal';
+import { SharedDeviceSignOutModal } from './SharedDeviceSignOutModal';
 import { StudyDeskLibraryPanel } from './StudyDeskLibraryPanel';
+import { StudyDeskReviewPanel } from './StudyDeskReviewPanel';
+import { StudyDeskSettingsPanel } from './StudyDeskSettingsPanel';
 
 export interface StudyDeskDashboardViewProps {
   langMode: LangMode;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  onSetTheme?: (next: 'light' | 'dark') => void;
+  onLangModeChange?: (next: LangMode) => void;
+  onExportLocalBackup?: () => void;
   onOpenHome: () => void;
   onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
   onOpenSaved: () => void;
+  onOpenFrame2DProject?: (projectId?: string) => void;
 }
 
-type DeskSurface = 'theme' | 'sepia';
+type WorkspaceTab = 'overview' | 'review' | 'library' | 'settings';
 
 function inferFacultyFromLessonId(lessonId: string): string | null {
   const match = lessonId.match(/^f(\d{1,2})_/);
@@ -59,9 +87,13 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
   langMode,
   theme,
   onToggleTheme,
+  onSetTheme,
+  onLangModeChange,
+  onExportLocalBackup,
   onOpenHome,
   onOpenFaculties,
   onOpenSaved,
+  onOpenFrame2DProject,
 }) => {
   const {
     status,
@@ -69,12 +101,26 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
     user,
     profile,
     summary,
+    todayReview,
+    examAttempts,
+    savedProjects,
+    savedProjectsLoading,
+    deleteSavedProject,
+    serverCompletedSet,
+    libraryItems,
+    syncState,
+    pendingCount,
+    conflictNotesCount,
+    isOnline,
     syncError,
     clearSyncError,
     refreshSummary,
+    flushPendingSync,
+    exportPendingSyncBackup,
     logout,
     logoutAll,
-    updateProfile,
+    accountDeletedNotice,
+    clearAccountDeletedNotice,
   } = useAccountSession();
 
   const isFa = langMode !== 'en';
@@ -83,14 +129,74 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
   const fmtNum = (n: number) => n.toLocaleString(locale);
   const DirArrow = isFa ? ArrowLeft : ArrowRight;
 
-  const [deskSurface, setDeskSurface] = useState<DeskSurface>('theme');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
+  const [studyPrefs, setStudyPrefs] = useState<StudyDeskPreferences>(() => readStudyPreferences());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isMigrationOpen, setIsMigrationOpen] = useState(false);
   const [migrationInitialTab, setMigrationInitialTab] = useState<'local' | 'json' | 'history'>('local');
+  const [signOutConfirmMode, setSignOutConfirmMode] = useState<'single' | 'all' | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [showAllFaculties, setShowAllFaculties] = useState(false);
-  const [profileSaving, setProfileSaving] = useState(false);
-  const [profileNotice, setProfileNotice] = useState<string | null>(null);
+  const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState<string | null>(null);
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null);
+  const [guestAvatarUrl, setGuestAvatarUrl] = useState<string | null>(() => readGuestAvatarUrl());
+
+  const handleGuestAvatarChange = (nextUrl: string | null) => {
+    writeGuestAvatarUrl(nextUrl);
+    setGuestAvatarUrl(nextUrl);
+  };
+
+  const frame2dProjects = useMemo(
+    () => savedProjects.filter((p) => p.projectKind === 'frame2d'),
+    [savedProjects]
+  );
+
+  const isSignedIn = status === 'signed_in' && summary !== null;
+
+  // Sync saved account preferredTheme ('sepia' vs 'light'/'dark') once profile loads
+  useEffect(() => {
+    if (!isSignedIn || !profile?.preferredTheme) return;
+    if (profile.preferredTheme === 'sepia') {
+      setStudyPrefs((prev) =>
+        prev.deskSurface === 'sepia' ? prev : writeStudyPreferences({ deskSurface: 'sepia' })
+      );
+    }
+  }, [isSignedIn, profile?.preferredTheme]);
+
+  // Return to overview & top of viewport right after permanent deletion so the confirmation banner is immediately visible
+  useEffect(() => {
+    if (!accountDeletedNotice) return;
+    setActiveTab('overview');
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      const raf = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, [accountDeletedNotice]);
+
+  const handleUpdateStudyPrefs = (patch: Partial<StudyDeskPreferences>) => {
+    const next = writeStudyPreferences(patch);
+    setStudyPrefs(next);
+  };
+
+  const handleSelectSurface = (target: 'light' | 'dark' | 'sepia') => {
+    if (target === 'sepia') {
+      handleUpdateStudyPrefs({ deskSurface: 'sepia' });
+      if (onSetTheme) {
+        onSetTheme('light');
+      } else if (theme === 'dark') {
+        onToggleTheme();
+      }
+      return;
+    }
+    handleUpdateStudyPrefs({ deskSurface: 'theme' });
+    if (onSetTheme) {
+      onSetTheme(target);
+    } else if (theme !== target) {
+      onToggleTheme();
+    }
+  };
 
   // Local guest snapshots (read-only; NEVER auto-uploaded when signed in!)
   const localCompletedIds = useMemo(() => readCompletedLessonIdsLite(), []);
@@ -104,15 +210,13 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
     setIsMigrationOpen(true);
   };
 
-  const isSignedIn = status === 'signed_in' && summary !== null;
-
-  // Build transparent completedByFaculty from confirmed server data (signed in) OR local guest storage (guest)
   const completedByFaculty: FacultyCompletedCountDto[] = useMemo(() => {
-    if (isSignedIn && summary) {
+    if (isSignedIn && summary && pendingCount === 0) {
       return summary.completedByFaculty;
     }
+    const sourceIds = isSignedIn ? [...serverCompletedSet] : localCompletedIds;
     const counts = new Map<string, number>();
-    for (const lid of localCompletedIds) {
+    for (const lid of sourceIds) {
       const facId = inferFacultyFromLessonId(lid);
       if (!facId) continue;
       counts.set(facId, (counts.get(facId) ?? 0) + 1);
@@ -122,7 +226,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
       completedCount,
       inProgressCount: 0,
     }));
-  }, [isSignedIn, summary, localCompletedIds]);
+  }, [isSignedIn, summary, pendingCount, serverCompletedSet, localCompletedIds]);
 
   const facultyRows = useMemo(
     () => buildFacultyProgressRows(HOME_FACULTIES_LITE, completedByFaculty),
@@ -138,12 +242,38 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
     facultyRows.find((f) => f.id === activeFacultyId) ?? facultyRows[0];
 
   const totalCompletedLessons = isSignedIn
-    ? summary?.counts.completedTotal ?? 0
+    ? pendingCount > 0
+      ? serverCompletedSet.size
+      : summary?.counts.completedTotal ?? 0
     : localCompletedIds.length;
   const universityProgress = computeTransparentProgress(
     totalCompletedLessons,
     HOME_STATS.activeSubtopics
   );
+
+  const displayedBookmarksCount = isSignedIn
+    ? pendingCount > 0
+      ? libraryItems.filter((i) => i.itemType === 'bookmark').length
+      : summary?.counts.bookmarksCount ?? 0
+    : localBookmarksCount;
+
+  const displayedNotesCount = isSignedIn
+    ? pendingCount > 0
+      ? libraryItems.filter((i) => i.itemType === 'note').length
+      : summary?.counts.notesCount ?? 0
+    : localNotesCount;
+
+  const dueReviewCount = isSignedIn
+    ? todayReview?.counts.totalDue ??
+      (summary?.counts.dueFlashcardsCount ?? 0) + (summary?.counts.wrongAnswersCount ?? 0)
+    : 0;
+
+  const liveExamsCount = isSignedIn
+    ? examAttempts?.counts.liveAttempts ?? summary?.counts.liveExamsCount ?? 0
+    : 0;
+  const importedExamsCount = isSignedIn
+    ? examAttempts?.counts.localImports ?? summary?.counts.importedExamsCount ?? 0
+    : 0;
 
   const resumeCard = useMemo(() => {
     if (isSignedIn && summary?.resume) {
@@ -157,6 +287,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         sectionTotal: summary.resume.sectionTotal,
         sectionKey: summary.resume.sectionKey,
         readerProgressPct: summary.resume.readerProgressPct,
+        mediaPositionSec: summary.resume.mediaPositionSec,
         lastStudiedAt: summary.resume.lastStudiedAt,
         source: 'server' as const,
       };
@@ -172,6 +303,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         sectionTotal: null,
         sectionKey: '',
         readerProgressPct: 0,
+        mediaPositionSec: 0,
         lastStudiedAt: null,
         source: 'local' as const,
       };
@@ -192,35 +324,64 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      await refreshSummary();
+      if (isSignedIn && pendingCount > 0 && isOnline) {
+        await flushPendingSync();
+      } else {
+        await refreshSummary();
+      }
     } finally {
       setRefreshing(false);
     }
   };
 
-  const handleChangeActiveFaculty = async (nextFacultyId: string) => {
-    if (!isSignedIn) return;
-    setProfileSaving(true);
-    setProfileNotice(null);
-    const res = await updateProfile({ activeFacultyId: nextFacultyId });
-    setProfileSaving(false);
-    if (res.ok) {
-      setProfileNotice(
-        isFa ? 'دانشکدهٔ فعال در حساب شما ذخیره شد.' : 'Active faculty saved to your account.'
-      );
+  const handleRequestSignOut = (mode: 'single' | 'all') => {
+    if (pendingCount > 0) {
+      setSignOutConfirmMode(mode);
+      return;
+    }
+    if (mode === 'all') {
+      void logoutAll();
+    } else {
+      void logout();
     }
   };
 
+  const deskSurface: DeskSurfacePreference = studyPrefs.deskSurface;
   const isSepia = deskSurface === 'sepia';
   const deskRootClass = isSepia
     ? 'bg-[#F7F1E3] text-[#2C2217] border-[#D8C9AE]'
-    : 'bg-white/90 dark:bg-[#102233]/92 text-[#0F273B] dark:text-[#EDF4FA] border-[#173B59]/12 dark:border-white/12';
+    : 'bg-white/95 dark:bg-[#0F2030]/95 text-[#0F273B] dark:text-[#EDF4FA] border-[#173B59]/12 dark:border-white/12';
   const surfaceCardClass = isSepia
     ? 'bg-[#FBF6EB] border-[#D8C9AE] text-[#2C2217]'
     : 'bg-white dark:bg-[#13293D] border-[#173B59]/12 dark:border-white/12 text-[#0F273B] dark:text-[#EDF4FA]';
   const mutedTextClass = isSepia
     ? 'text-[#66543E]'
     : 'text-[#4B6170] dark:text-[#9DB4C7]';
+
+  const workspaceTabs: ReadonlyArray<{
+    id: WorkspaceTab;
+    labelFa: string;
+    labelEn: string;
+    Icon: React.ComponentType<{ className?: string }>;
+    count?: number;
+  }> = [
+    { id: 'overview', labelFa: 'نمای کلی', labelEn: 'Overview', Icon: LayoutGrid },
+    {
+      id: 'review',
+      labelFa: 'مرور و آزمون‌ها',
+      labelEn: 'Review & Exams',
+      Icon: ClipboardCheck,
+      count: dueReviewCount > 0 ? dueReviewCount : undefined,
+    },
+    {
+      id: 'library',
+      labelFa: 'کتابخانه',
+      labelEn: 'Library',
+      Icon: Bookmark,
+      count: conflictNotesCount > 0 ? conflictNotesCount : undefined,
+    },
+    { id: 'settings', labelFa: 'تنظیمات', labelEn: 'Settings', Icon: Settings },
+  ];
 
   return (
     <section
@@ -230,14 +391,32 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
       aria-labelledby="study-desk-heading"
       className={`rounded-3xl border p-4 sm:p-6 lg:p-8 space-y-6 transition-colors ${deskRootClass}`}
     >
-      {/* Top Context Row: Breadcrumb + Reading Surface Switcher + Account Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-4">
-        <div className="space-y-1 min-w-0">
+      {/* Minimalist Top Bar: Breadcrumb, Greeting & Quiet Actions */}
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-current/10 pb-5">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <button
+            type="button"
+            data-testid="desk-header-avatar-btn"
+            onClick={() => setActiveTab('settings')}
+            aria-label={isFa ? 'تغییر تصویر پروفایل در تنظیمات' : 'Change profile picture in settings'}
+            title={isFa ? 'تغییر تصویر پروفایل' : 'Change profile picture'}
+            className="rounded-full shrink-0 cursor-pointer transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066D6]"
+          >
+            <ProfileAvatar
+              size="lg"
+              avatarUrl={isSignedIn ? (profile?.avatarUrl ?? null) : guestAvatarUrl}
+              displayName={profile?.displayName}
+              email={user?.email}
+              className="ring-2 ring-[#0066D6]/20 dark:ring-[#7CC4FF]/30 shadow-xs"
+            />
+          </button>
+
+          <div className="space-y-1 min-w-0">
           <div className={`text-xs flex items-center gap-2 ${mutedTextClass}`}>
             <button
               type="button"
               onClick={onOpenHome}
-              className="hover:underline cursor-pointer min-h-[32px] inline-flex items-center"
+              className="hover:underline cursor-pointer min-h-[28px] inline-flex items-center"
             >
               {isFa ? 'دانشگاه عمران' : 'Civil Eng. University'}
             </button>
@@ -262,31 +441,60 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   : 'My Study Desk'}
           </h1>
 
-          <p className={`text-sm ${mutedTextClass}`}>
+          {/* Quiet single-line sync & account subtitle */}
+          <div
+            role="status"
+            data-testid="study-desk-sync-status"
+            data-sync-state={syncState}
+            className={`text-xs sm:text-sm flex flex-wrap items-center gap-x-2 gap-y-1 ${mutedTextClass}`}
+          >
+            {syncState === 'local_only' ? (
+              <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
+            ) : syncState === 'pending_sync' ? (
+              <CloudOff className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            ) : syncState === 'conflict' ? (
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            ) : syncState === 'syncing' ? (
+              <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
+            ) : (
+              <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            )}
+
             {isSignedIn ? (
               <>
-                <span>{user?.email}</span>
-                <span aria-hidden="true"> · </span>
-                <span>
-                  {isFa ? 'همگام‌سازی مستقل با PostgreSQL' : 'Synced with independent PostgreSQL'}
+                <bdi dir="ltr">{user?.email}</bdi>
+                <span aria-hidden="true">·</span>
+                <span className="font-semibold text-current">
+                  {syncState === 'pending_sync'
+                    ? isFa
+                      ? `در انتظار ارسال (${fmtNum(pendingCount)})`
+                      : `Pending upload (${fmtNum(pendingCount)})`
+                    : syncState === 'conflict'
+                      ? isFa
+                        ? `تداخل یادداشت (${fmtNum(conflictNotesCount)})`
+                        : `Note conflict (${fmtNum(conflictNotesCount)})`
+                      : syncState === 'syncing'
+                        ? isFa
+                          ? 'در حال همگام‌سازی...'
+                          : 'Syncing...'
+                        : isFa
+                          ? 'همگام شد'
+                          : 'Synced'}
                 </span>
               </>
             ) : (
-              <>
-                <span>{isFa ? 'حالت مهمان' : 'Guest mode'}</span>
-                <span aria-hidden="true"> · </span>
-                <span>
-                  {isFa
-                    ? 'ذخیره فقط روی همین مرورگر (بدون ارسال خودکار)'
-                    : 'Stored locally on this browser only'}
-                </span>
-              </>
+              <span>
+                {isFa
+                  ? 'روی این دستگاه · ذخیره فقط در مرورگر همین دستگاه'
+                  : 'On this device · Stored locally in this browser'}
+              </span>
             )}
-          </p>
+          </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Light / Dark / Sepia surface selector for WCAG AA verification across all 3 reading surfaces */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Compact Reading Surface Switcher */}
           <div
             role="group"
             aria-label={isFa ? 'پوستهٔ سطح مطالعه' : 'Study surface theme'}
@@ -299,14 +507,11 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             <button
               type="button"
               data-testid="desk-surface-light"
-              onClick={() => {
-                setDeskSurface('theme');
-                if (theme === 'dark') onToggleTheme();
-              }}
+              onClick={() => handleSelectSurface('light')}
               aria-pressed={!isSepia && theme === 'light'}
-              className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 !isSepia && theme === 'light'
-                  ? 'bg-white text-[#0F273B] shadow-xs'
+                  ? 'bg-white text-[#0F273B]'
                   : mutedTextClass
               }`}
             >
@@ -315,14 +520,11 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             <button
               type="button"
               data-testid="desk-surface-dark"
-              onClick={() => {
-                setDeskSurface('theme');
-                if (theme === 'light') onToggleTheme();
-              }}
+              onClick={() => handleSelectSurface('dark')}
               aria-pressed={!isSepia && theme === 'dark'}
-              className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 !isSepia && theme === 'dark'
-                  ? 'bg-[#173B59] text-white shadow-xs'
+                  ? 'bg-[#173B59] text-white'
                   : mutedTextClass
               }`}
             >
@@ -331,10 +533,10 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             <button
               type="button"
               data-testid="desk-surface-sepia"
-              onClick={() => setDeskSurface('sepia')}
+              onClick={() => handleSelectSurface('sepia')}
               aria-pressed={isSepia}
-              className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                isSepia ? 'bg-[#DFCEAF] text-[#2C2217] shadow-xs' : mutedTextClass
+              className={`min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                isSepia ? 'bg-[#DFCEAF] text-[#2C2217]' : mutedTextClass
               }`}
             >
               {isFa ? 'سپیا' : 'Sepia'}
@@ -347,18 +549,20 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className={`min-h-[44px] px-3.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${surfaceCardClass}`}
+                aria-label={isFa ? 'به‌روزرسانی' : 'Refresh'}
+                className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
               >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-                <span className="whitespace-nowrap">{isFa ? 'به‌روزرسانی' : 'Refresh'}</span>
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">{isFa ? 'همگام‌سازی' : 'Sync'}</span>
               </button>
               <button
                 type="button"
-                onClick={() => void logout()}
-                className={`min-h-[44px] px-3.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${surfaceCardClass}`}
+                data-testid="desk-signout-btn"
+                onClick={() => handleRequestSignOut('single')}
+                className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
               >
-                <LogOut className="w-4 h-4" />
-                <span className="whitespace-nowrap">{isFa ? 'خروج' : 'Sign out'}</span>
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{isFa ? 'خروج' : 'Sign out'}</span>
               </button>
             </>
           ) : authEnabled ? (
@@ -366,16 +570,110 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               type="button"
               data-testid="open-auth-modal-btn"
               onClick={() => setIsAuthModalOpen(true)}
-              className="min-h-[44px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[42px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogIn className="w-4 h-4" />
               <span>{isFa ? 'ورود / ساخت حساب' : 'Sign in / Sign up'}</span>
             </button>
           ) : null}
         </div>
-      </div>
+      </header>
 
-      {/* Honest Server / Database Error Banner (never fakes Saved!) */}
+      {/* Primary Workspace Navigation (4 Serene, Focused Tabs — 2x2 grid on narrow phones, inline row on sm+) */}
+      <nav
+        aria-label={isFa ? 'بخش‌های میز مطالعه' : 'Study Desk sections'}
+        className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5"
+      >
+        {workspaceTabs.map(({ id, labelFa, labelEn, Icon, count }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-testid={`desk-tab-${id}`}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => setActiveTab(id)}
+              className={`min-h-[44px] px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors cursor-pointer whitespace-nowrap border ${
+                active
+                  ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                  : `border-current/10 sm:border-transparent hover:bg-current/5 ${mutedTextClass}`
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span>{isFa ? labelFa : labelEn}</span>
+              {count !== undefined && (
+                <span
+                  className={`text-xs tabular-nums ${
+                    active ? 'opacity-90' : 'text-[#0066D6] dark:text-[#7CC4FF]'
+                  }`}
+                >
+                  ({fmtNum(count)})
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Conditional Action Banners (Shown ONLY when genuinely needed — zero idle clutter) */}
+      {accountDeletedNotice && (
+        <div
+          role="status"
+          data-testid="account-deleted-notice"
+          className="rounded-2xl border border-emerald-500/45 bg-emerald-50/85 dark:bg-emerald-950/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-emerald-950 dark:text-emerald-100"
+        >
+          <p className="font-semibold">
+            {isFa
+              ? 'حساب کاربری شما با موفقیت و برای همیشه حذف شد، همهٔ نشست‌ها قطع شدند و کش محلی این مرورگر پاک‌سازی شد.'
+              : 'Your account has been permanently deleted, all sessions were invalidated, and local sync cache on this browser was cleared.'}
+          </p>
+          <button
+            type="button"
+            onClick={clearAccountDeletedNotice}
+            className="min-h-[36px] px-3 rounded-xl border border-emerald-700/30 hover:bg-emerald-500/10 text-xs font-bold shrink-0 cursor-pointer"
+          >
+            {isFa ? 'بستن' : 'Dismiss'}
+          </button>
+        </div>
+      )}
+
+      {syncState === 'pending_sync' && (
+        <div
+          role="status"
+          className="rounded-2xl border border-amber-400/60 dark:border-amber-500/45 bg-amber-50/75 dark:bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-amber-950 dark:text-amber-100"
+        >
+          <p className="text-xs sm:text-sm">
+            {!isOnline
+              ? isFa
+                ? `${fmtNum(pendingCount)} تغییر آفلاین ذخیره شده و با اتصال اینترنت خودکار ارسال می‌شود.`
+                : `${fmtNum(pendingCount)} offline change(s) queued — will upload automatically once online.`
+              : isFa
+                ? `${fmtNum(pendingCount)} تغییر در صف ارسال به حساب شماست.`
+                : `${fmtNum(pendingCount)} change(s) waiting to sync.`}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="retry-pending-sync-btn"
+              onClick={() => void flushPendingSync()}
+              className="min-h-[38px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{isFa ? 'ارسال دوباره' : 'Retry sync'}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="export-pending-sync-btn"
+              onClick={() => void exportPendingSyncBackup()}
+              className="min-h-[38px] px-3 rounded-xl border border-amber-700/40 dark:border-amber-400/40 hover:bg-amber-700/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isFa ? 'پشتیبان ارسال‌نشده‌ها' : 'Backup pending'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {syncError && (
         <div
           role="alert"
@@ -384,10 +682,8 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         >
           <div className="flex items-start gap-3 min-w-0">
             <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
-            <div className="text-base sm:text-sm leading-relaxed">
-              <p className="font-bold">
-                {isFa ? syncError.messageFa : syncError.messageEn}
-              </p>
+            <div className="text-sm leading-relaxed">
+              <p className="font-bold">{isFa ? syncError.messageFa : syncError.messageEn}</p>
               <p className="text-xs opacity-85 mt-0.5">
                 {isFa
                   ? 'هیچ تغییری به‌دروغ «ذخیره‌شده» نمایش داده نمی‌شود؛ پس از برقراری ارتباط دوباره تلاش کنید.'
@@ -399,14 +695,14 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             <button
               type="button"
               onClick={handleRefresh}
-              className="min-h-[44px] px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
+              className="min-h-[40px] px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               {isFa ? 'تلاش مجدد' : 'Retry'}
             </button>
             <button
               type="button"
               onClick={clearSyncError}
-              className="min-h-[44px] px-3 rounded-xl border border-red-300 dark:border-red-700 text-sm font-semibold cursor-pointer whitespace-nowrap"
+              className="min-h-[40px] px-3 rounded-xl border border-red-300 dark:border-red-700 text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               {isFa ? 'بستن' : 'Dismiss'}
             </button>
@@ -414,473 +710,662 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         </div>
       )}
 
-      {/* Honest Guest-Mode Banner OR Zero-Auto-Upload Local Guest Notice */}
-      {status === 'loading' ? (
+      {status === 'loading' && (
         <div
           aria-busy="true"
           data-testid="session-loading-banner"
-          className={`rounded-2xl border p-4 sm:p-5 text-sm ${surfaceCardClass} ${mutedTextClass}`}
+          className={`rounded-2xl border p-4 text-sm ${surfaceCardClass} ${mutedTextClass}`}
         >
-          {isFa ? 'در حال بررسی وضعیت نشست و بارگذاری میز مطالعه...' : 'Checking session and loading your Study Desk...'}
+          {isFa ? 'در حال بررسی نشست و بارگذاری میز مطالعه...' : 'Checking session and loading Study Desk...'}
         </div>
-      ) : !isSignedIn ? (
-        <div
-          data-testid="guest-mode-banner"
-          className={`rounded-2xl border p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${surfaceCardClass}`}
-        >
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <HardDrive className="w-5 h-5 shrink-0 mt-0.5 text-[#0066D6] dark:text-[#7CC4FF]" />
-            <div className="space-y-1 text-base sm:text-sm leading-relaxed">
-              <p className="font-bold">
-                {status === 'guest_only'
-                  ? isFa
-                    ? 'حالت مهمان فعال است (ذخیره‌سازی محلی روی این مرورگر)'
-                    : 'Guest mode active (stored locally on this browser)'
-                  : isFa
-                    ? 'در حال مطالعه به‌عنوان مهمان هستید — پیشرفت فقط روی همین دستگاه می‌ماند'
-                    : 'Studying as guest — progress stays on this device only'}
-              </p>
-              <p className={mutedTextClass}>
-                {status === 'guest_only'
-                  ? isFa
-                    ? 'می‌توانید همین حالا تمام درس‌ها را بخوانید و از بخش «نشان‌شده‌ها و پشتیبان‌گیری» فایل JSON بگیرید. با فعال شدن حساب مستقل در سرور، همگام‌سازی چنددستگاهی در همین صفحه در دسترس خواهد بود.'
-                    : 'You can study all lessons right now and export a portable JSON backup anytime from Bookmarks & Backup.'
-                  : isFa
-                    ? 'برای ذخیرهٔ مستقل روی سرور و ادامهٔ مطالعه روی موبایل و رایانه وارد حساب شوید. داده‌های فعلی این مرورگر به‌صورت خودکار ارسال نمی‌شوند.'
-                    : 'Sign in to sync across devices on your independent server. Existing local browser data is never uploaded automatically.'}
-              </p>
-            </div>
-          </div>
+      )}
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenSaved}
-              className={`min-h-[44px] px-4 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
+      {/* TAB 1: OVERVIEW */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Guest Notice OR Unimported Local Guest Data Notice */}
+          {status !== 'loading' && !isSignedIn && (
+            <div
+              data-testid="guest-mode-banner"
+              className={`rounded-2xl border px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${surfaceCardClass}`}
             >
-              <Bookmark className="w-4 h-4" />
-              <span>{isFa ? 'پشتیبان‌گیری JSON' : 'JSON backup'}</span>
-            </button>
-            {authEnabled && (
-              <button
-                type="button"
-                onClick={() => setIsAuthModalOpen(true)}
-                className="min-h-[44px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>{isFa ? 'ورود / ساخت حساب' : 'Sign in / Sign up'}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      ) : localFullScan.hasAnyData ? (
-        <div
-          data-testid="guest-not-auto-uploaded-notice"
-          className={`rounded-2xl border px-4 py-3 text-sm flex flex-col md:flex-row md:items-center justify-between gap-3 ${surfaceCardClass}`}
-        >
-          <div className="flex items-start gap-2.5 min-w-0">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-            <p className={mutedTextClass}>
-              {isFa
-                ? `روی این مرورگر ${fmtNum(localFullScan.counts.totalItems)} مورد مهمان (${fmtNum(localFullScan.counts.completedLessons)} درس، ${fmtNum(localFullScan.counts.bookmarks)} نشان‌شده، ${fmtNum(localFullScan.counts.notes)} یادداشت) وجود دارد که بدون اجازهٔ شما به سرور ارسال نشده‌اند.`
-                : `This browser holds ${fmtNum(localFullScan.counts.totalItems)} guest item(s) (${fmtNum(localFullScan.counts.completedLessons)} lessons, ${fmtNum(localFullScan.counts.bookmarks)} bookmarks, ${fmtNum(localFullScan.counts.notes)} notes) that were not auto-uploaded.`}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              data-testid="review-local-migration-btn"
-              onClick={() => openMigrationWizard('local')}
-              className="min-h-[40px] px-3.5 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-            >
-              {isFa ? 'بررسی و انتقال انتخابی' : 'Review & import'}
-            </button>
-            <button
-              type="button"
-              onClick={onOpenSaved}
-              className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[40px] px-2 cursor-pointer whitespace-nowrap"
-            >
-              {isFa ? 'پشتیبان محلی' : 'Local backup'}
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Dominant Focal Anchor: Continue Studying (Resume Card) */}
-      <div
-        data-testid="dashboard-resume-card"
-        className={`rounded-2xl border p-5 sm:p-6 ${surfaceCardClass}`}
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="space-y-2 min-w-0 flex-1">
-            <div className={`text-xs font-semibold flex flex-wrap items-center gap-2 ${mutedTextClass}`}>
-              <span>{isFa ? 'ادامهٔ مطالعه از آخرین نقطه' : 'Continue where you left off'}</span>
-              {resumeCard && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{resumeCard.facultyCode}</span>
-                  {resumeCard.sectionIndex && resumeCard.sectionTotal && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">
-                        {isFa
-                          ? `بخش ${fmtNum(resumeCard.sectionIndex)} از ${fmtNum(resumeCard.sectionTotal)}`
-                          : `Part ${fmtNum(resumeCard.sectionIndex)} of ${fmtNum(resumeCard.sectionTotal)}`}
-                      </span>
-                    </>
-                  )}
-                </>
-              )}
-            </div>
-
-            {resumeCard ? (
-              <>
-                <h2 className="text-xl sm:text-2xl font-extrabold leading-snug">
-                  {resumeCard.facultyTitle}
-                </h2>
-                <p className={`text-base sm:text-sm ${mutedTextClass}`}>
-                  {isFa ? 'شناسهٔ آخرین درس دیده‌شده: ' : 'Last studied lesson ID: '}
-                  <span dir="ltr" className="font-mono font-semibold text-current">
-                    {resumeCard.lessonId}
-                  </span>
-                  {resumeCard.readerProgressPct > 0 && (
-                    <>
-                      <span aria-hidden="true"> · </span>
-                      <span className="tabular-nums">
-                        {isFa
-                          ? `پیشروی خوانش ${fmtNum(resumeCard.readerProgressPct)}٪`
-                          : `${fmtNum(resumeCard.readerProgressPct)}% read`}
-                      </span>
-                    </>
-                  )}
-                </p>
-                <p className={`text-xs ${mutedTextClass}`}>
-                  {isFa
-                    ? 'توجه شفاف: صرفاً باز کردن درس یا خواندن بخشی از آن، نقطهٔ ادامهٔ مطالعه را ثبت می‌کند و به‌تنهایی «درس تکمیل‌شده» حساب نمی‌شود.'
-                    : 'Transparent rule: visiting a lesson or reading a section updates your resume point without inflating explicit completed lessons.'}
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 className="text-xl sm:text-2xl font-extrabold">
-                  {isFa ? 'هنوز درسی را شروع نکرده‌اید' : 'No active lesson yet'}
-                </h2>
-                <p className={`text-base sm:text-sm ${mutedTextClass}`}>
-                  {isFa
-                    ? 'یک دانشکده را انتخاب کنید و اولین درس را باز کنید تا نقطهٔ دقیق ادامهٔ مطالعه در اینجا ثبت شود.'
-                    : 'Open any faculty and start your first lesson — your exact resume point will appear right here.'}
-                </p>
-              </>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {resumeCard ? (
-              <button
-                type="button"
-                data-testid="resume-primary-cta"
-                onClick={() => onOpenFaculties(resumeCard.facultyId, resumeCard.lessonId)}
-                className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <BookOpen className="w-5 h-5" />
-                <span>{isFa ? 'ادامهٔ درس' : 'Resume lesson'}</span>
-                <DirArrow className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onOpenFaculties('fac07', 'f7_ch08')}
-                className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <BookOpen className="w-5 h-5" />
-                <span>{isFa ? 'شروع از فصل ۸ چوپرا' : 'Start Chopra Ch. 8'}</span>
-                <DirArrow className="w-4 h-4" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => onOpenFaculties(null)}
-              className={`min-h-[48px] px-4 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
-            >
-              <span>{isFa ? 'همهٔ دانشکده‌ها' : 'All faculties'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Two-Column Transparent Progress Overview + Active Faculty Focus */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Transparent Progress Denominators */}
-        <div className={`lg:col-span-7 rounded-2xl border p-5 space-y-5 ${surfaceCardClass}`}>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold">
-              {isFa ? 'پیشرفت شفاف و قابل راستی‌آزمایی' : 'Transparent Study Progress'}
-            </h2>
-            <span className={`text-xs ${mutedTextClass}`}>
-              {isFa ? 'مبنای محاسبه: فقط درس‌های تکمیل‌شده با تأیید دستی' : 'Basis: explicit user-completed lessons only'}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Active Faculty Denominator */}
-            <div className="space-y-2 pb-3 sm:pb-0 sm:pe-4 border-b sm:border-b-0 sm:border-e border-current/10">
-              <div className={`text-xs ${mutedTextClass}`}>
-                {isFa ? 'دانشکدهٔ فعال' : 'Active faculty'} · {activeFacultyRow.code}
-              </div>
-              <div className="text-base font-bold leading-snug">
-                {isFa ? activeFacultyRow.titleFa : activeFacultyRow.titleEn}
-              </div>
-              <div className="flex items-baseline justify-between gap-2 tabular-nums">
-                <span data-testid="active-faculty-progress-fraction" className="text-2xl font-extrabold">
-                  {fmtNum(activeFacultyRow.completedCount)} / {fmtNum(activeFacultyRow.activeLessons)}
-                </span>
-                <span className={`text-sm font-semibold ${mutedTextClass}`}>
-                  {fmtNum(activeFacultyRow.percent)}{isFa ? '٪' : '%'}
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-valuenow={activeFacultyRow.percent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={isFa ? 'درصد تکمیل دانشکده فعال' : 'Active faculty completion percentage'}
-                className="h-2 rounded-full bg-current/10 overflow-hidden"
-              >
-                <div
-                  className="h-full rounded-full bg-[#0066D6] dark:bg-[#3291FF]"
-                  style={{ width: `${activeFacultyRow.percent}%` }}
-                />
-              </div>
-              <p className={`text-xs ${mutedTextClass}`}>
+              <p className={`text-sm leading-relaxed ${mutedTextClass}`}>
+                <span className="font-bold text-current">
+                  {isFa ? 'حالت مهمان فعال است.' : 'Guest mode active.'}
+                </span>{' '}
                 {isFa
-                  ? `${fmtNum(activeFacultyRow.completedCount)} درس تکمیل‌شده از ${fmtNum(activeFacultyRow.activeLessons)} درس فعال این دانشکده`
-                  : `${fmtNum(activeFacultyRow.completedCount)} completed out of ${fmtNum(activeFacultyRow.activeLessons)} active lessons`}
+                  ? 'پیشرفت شما روی همین مرورگر ذخیره می‌شود و هر زمان می‌توانید نسخهٔ JSON بگیرید یا برای همگام‌سازی وارد حساب شوید.'
+                  : 'Progress stays in this browser; export a JSON backup anytime or sign in to sync across devices.'}
               </p>
-            </div>
-
-            {/* University-Wide Denominator */}
-            <div className="space-y-2">
-              <div className={`text-xs ${mutedTextClass}`}>
-                {isFa ? 'کل ۱۳ دانشکدهٔ دانشگاه عمران' : 'All 13 University Faculties'}
-              </div>
-              <div className="text-base font-bold leading-snug">
-                {isFa ? 'تکمیل کل برنامهٔ درسی' : 'Overall Curriculum Completion'}
-              </div>
-              <div className="flex items-baseline justify-between gap-2 tabular-nums">
-                <span data-testid="overall-progress-fraction" className="text-2xl font-extrabold">
-                  {fmtNum(universityProgress.completed)} / {fmtNum(universityProgress.total)}
-                </span>
-                <span className={`text-sm font-semibold ${mutedTextClass}`}>
-                  {fmtNum(universityProgress.percent)}{isFa ? '٪' : '%'}
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-valuenow={universityProgress.percent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={isFa ? 'درصد تکمیل کل دانشگاه' : 'Overall university completion percentage'}
-                className="h-2 rounded-full bg-current/10 overflow-hidden"
-              >
-                <div
-                  className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400"
-                  style={{ width: `${universityProgress.percent}%` }}
-                />
-              </div>
-              <p className={`text-xs ${mutedTextClass}`}>
-                {isFa
-                  ? `${fmtNum(universityProgress.completed)} درس تکمیل‌شده از ${fmtNum(universityProgress.total)} سرفصل فعال دانشگاه`
-                  : `${fmtNum(universityProgress.completed)} completed out of ${fmtNum(universityProgress.total)} active university topics`}
-              </p>
-            </div>
-          </div>
-
-          {/* Per-Faculty Compact Table (Zero full-catalog import — uses HOME_FACULTIES_LITE) */}
-          <div className="pt-2 border-t border-current/10 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold">
-                {isFa ? 'تفکیک پیشرفت دانشکده‌ها' : 'Progress by Faculty'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowAllFaculties((v) => !v)}
-                className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[36px] px-2 cursor-pointer whitespace-nowrap"
-              >
-                {showAllFaculties
-                  ? isFa
-                    ? 'نمایش فشرده'
-                    : 'Show fewer'
-                  : isFa
-                    ? `نمایش همهٔ ${fmtNum(facultyRows.length)} دانشکده`
-                    : `Show all ${fmtNum(facultyRows.length)} faculties`}
-              </button>
-            </div>
-
-            <div className="divide-y divide-current/8">
-              {visibleFaculties.map((fac) => (
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
-                  key={fac.id}
                   type="button"
-                  onClick={() => onOpenFaculties(fac.id)}
-                  className="w-full min-h-[44px] py-2.5 px-2 rounded-lg hover:bg-current/5 flex items-center justify-between gap-3 text-start transition-colors cursor-pointer"
+                  onClick={onOpenSaved}
+                  className={`min-h-[40px] px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold truncate">
-                      {isFa ? fac.titleFa : fac.titleEn}
-                    </div>
-                    <div className={`text-xs ${mutedTextClass}`}>
-                      {fac.code}
-                      {fac.id === activeFacultyId
-                        ? isFa
-                          ? ' · دانشکدهٔ فعال'
-                          : ' · Active faculty'
-                        : ''}
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-end tabular-nums">
-                    <div className="text-sm font-bold">
-                      {fmtNum(fac.completedCount)} / {fmtNum(fac.activeLessons)}
-                    </div>
-                    <div className={`text-xs ${mutedTextClass}`}>{fmtNum(fac.percent)}٪</div>
-                  </div>
+                  <Bookmark className="w-3.5 h-3.5" />
+                  <span>{isFa ? 'پشتیبان JSON' : 'JSON backup'}</span>
                 </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Account & Focus Controls */}
-        <div className={`lg:col-span-5 rounded-2xl border p-5 flex flex-col justify-between gap-5 ${surfaceCardClass}`}>
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <User className="w-5 h-5 text-[#0066D6] dark:text-[#7CC4FF]" />
-              <h2 className="text-lg font-bold">
-                {isFa ? 'تنظیمات میز مطالعه و نشست' : 'Study Desk & Account'}
-              </h2>
-            </div>
-
-            {isSignedIn ? (
-              <div className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="desk-active-faculty"
-                    className={`block text-sm font-medium mb-1.5 ${mutedTextClass}`}
-                  >
-                    {isFa ? 'دانشکدهٔ تمرکز فعلی شما' : 'Your active focus faculty'}
-                  </label>
-                  <select
-                    id="desk-active-faculty"
-                    disabled={profileSaving}
-                    value={activeFacultyId}
-                    onChange={(e) => void handleChangeActiveFaculty(e.target.value)}
-                    className={`w-full min-h-[44px] rounded-xl border px-3 text-base focus-visible:outline-2 focus-visible:outline-[#0066D6] ${
-                      isSepia
-                        ? 'border-[#CBB896] bg-[#FFFDF7] text-[#2C2217]'
-                        : 'border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] text-[#0F273B] dark:text-white'
-                    }`}
-                  >
-                    {HOME_FACULTIES_LITE.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.code} — {isFa ? f.titleFa : f.titleEn}
-                      </option>
-                    ))}
-                  </select>
-                  {profileNotice && (
-                    <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-1.5 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>{profileNotice}</span>
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-current/10 space-y-2 text-sm">
-                  <div className="flex items-center justify-between gap-2 tabular-nums">
-                    <span className={mutedTextClass}>
-                      {isFa ? 'نشان‌شده‌های ذخیره‌شده در حساب' : 'Account bookmarks'}
-                    </span>
-                    <span className="font-bold">
-                      {fmtNum(summary?.counts.bookmarksCount ?? 0)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 tabular-nums">
-                    <span className={mutedTextClass}>
-                      {isFa ? 'یادداشت‌های خصوصی در حساب' : 'Account private notes'}
-                    </span>
-                    <span className="font-bold">
-                      {fmtNum(summary?.counts.notesCount ?? 0)}
-                    </span>
-                  </div>
-                </div>
               </div>
-            ) : (
-              <div className="space-y-3 text-base sm:text-sm leading-relaxed">
+            </div>
+          )}
+
+          {isSignedIn && localFullScan.hasAnyData && (
+            <div
+              data-testid="guest-not-auto-uploaded-notice"
+              className={`rounded-2xl border px-4 py-3 text-xs sm:text-sm flex flex-col md:flex-row md:items-center justify-between gap-3 ${surfaceCardClass}`}
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <p className={mutedTextClass}>
                   {isFa
-                    ? 'در حالت مهمان، پیشرفت شما در همین مرورگر نگهداری می‌شود. صفحهٔ میز مطالعه بدون بارگیری کل کاتالوگ ۱۳ دانشکده یا موتور سه‌بعدی باز می‌شود تا روی موبایل هم سریع باشد.'
-                    : 'In guest mode, progress is stored locally in this browser. My Study Desk loads lazily without pulling all 13 faculty catalogs or Three.js.'}
+                    ? `روی این مرورگر ${fmtNum(localFullScan.counts.totalItems)} مورد مهمان وجود دارد که بدون اجازهٔ شما به حساب ارسال نشده‌اند.`
+                    : `${fmtNum(localFullScan.counts.totalItems)} guest item(s) exist on this browser and were not auto-uploaded.`}
                 </p>
-                <div className="pt-2 border-t border-current/10 space-y-2 text-sm tabular-nums">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={mutedTextClass}>
-                      {isFa ? 'نشان‌شده‌های محلی این مرورگر' : 'Local browser bookmarks'}
-                    </span>
-                    <span className="font-bold">{fmtNum(localBookmarksCount)}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={mutedTextClass}>
-                      {isFa ? 'یادداشت‌های محلی این مرورگر' : 'Local browser notes'}
-                    </span>
-                    <span className="font-bold">{fmtNum(localNotesCount)}</span>
-                  </div>
-                </div>
               </div>
-            )}
-          </div>
-
-          <div className="pt-4 border-t border-current/10 flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={onOpenSaved}
-              className={`min-h-[44px] px-4 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
-            >
-              <Bookmark className="w-4 h-4" />
-              <span>{isFa ? 'کتابخانه و پشتیبان‌گیری' : 'Library & backup'}</span>
-            </button>
-
-            {isSignedIn && (
               <button
                 type="button"
-                onClick={() => void logoutAll()}
-                className="min-h-[44px] px-3.5 rounded-xl text-sm font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer whitespace-nowrap"
+                data-testid="review-local-migration-btn"
+                onClick={() => openMigrationWizard('local')}
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-nowrap self-start md:self-auto"
               >
-                {isFa ? 'خروج از همهٔ دستگاه‌ها' : 'Sign out all devices'}
+                {isFa ? 'بررسی و انتقال انتخابی' : 'Review & import'}
               </button>
-            )}
+            </div>
+          )}
+
+          {/* Dominant Focal Anchor: Continue Studying (with Reading Part + Podcast Timestamp) */}
+          <div
+            data-testid="dashboard-resume-card"
+            className={`rounded-2xl border p-5 sm:p-6 ${surfaceCardClass}`}
+          >
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+              <div className="space-y-2 min-w-0 flex-1">
+                <div className={`text-xs font-semibold flex flex-wrap items-center gap-x-2 gap-y-1 ${mutedTextClass}`}>
+                  <span>{isFa ? 'ادامهٔ مطالعه از آخرین نقطه' : 'Continue where you left off'}</span>
+                  {resumeCard && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{resumeCard.facultyCode}</span>
+                      {resumeCard.sectionIndex && resumeCard.sectionTotal && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span data-testid="resume-section-indicator" className="tabular-nums font-bold text-current">
+                            {isFa
+                              ? `بخش ${fmtNum(resumeCard.sectionIndex)} از ${fmtNum(resumeCard.sectionTotal)}`
+                              : `Part ${fmtNum(resumeCard.sectionIndex)} of ${fmtNum(resumeCard.sectionTotal)}`}
+                            {resumeCard.sectionKey && (
+                              <>
+                                {' '}
+                                (<bdi dir="ltr" className="font-mono">{resumeCard.sectionKey}</bdi>)
+                              </>
+                            )}
+                          </span>
+                        </>
+                      )}
+                      {resumeCard.mediaPositionSec > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span
+                            data-testid="resume-media-indicator"
+                            className="inline-flex items-center gap-1 tabular-nums font-bold text-[#0066D6] dark:text-[#7CC4FF]"
+                          >
+                            <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>
+                              {isFa ? 'پادکست از ' : 'Podcast at '}
+                              <bdi dir="ltr" className="font-mono">
+                                {formatMediaTimestamp(resumeCard.mediaPositionSec)}
+                              </bdi>
+                            </span>
+                          </span>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {resumeCard ? (
+                  <>
+                    <h2 className="text-xl sm:text-2xl font-extrabold leading-snug">
+                      {resumeCard.facultyTitle}
+                    </h2>
+                    <p className={`text-sm ${mutedTextClass}`}>
+                      {isFa ? 'درس فعال: ' : 'Active lesson: '}
+                      <bdi dir="ltr" className="font-mono font-semibold text-current">
+                        {resumeCard.lessonId}
+                      </bdi>
+                      {resumeCard.readerProgressPct > 0 && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span className="tabular-nums">
+                            {isFa
+                              ? `پیشروی خوانش ${fmtNum(resumeCard.readerProgressPct)}٪`
+                              : `${fmtNum(resumeCard.readerProgressPct)}% read`}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                    <p className={`text-xs ${mutedTextClass}`}>
+                      {isFa
+                        ? 'باز کردن درس فقط نقطهٔ ادامه را ذخیره می‌کند و به‌تنهایی «درس تکمیل‌شده» حساب نمی‌شود.'
+                        : 'Visiting a lesson updates your resume point without inflating explicit completed lessons.'}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-xl sm:text-2xl font-extrabold">
+                      {isFa ? 'هنوز درسی را شروع نکرده‌اید' : 'No active lesson yet'}
+                    </h2>
+                    <p className={`text-sm ${mutedTextClass}`}>
+                      {isFa
+                        ? 'یک درس را باز کنید تا بخش دقیق متن و زمان پادکست شما اینجا آمادهٔ ادامه بماند.'
+                        : 'Start any lesson — your exact reading section and podcast timestamp will stay ready here.'}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {resumeCard ? (
+                  <button
+                    type="button"
+                    data-testid="resume-primary-cta"
+                    onClick={() => onOpenFaculties(resumeCard.facultyId, resumeCard.lessonId)}
+                    className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>{isFa ? 'ادامهٔ درس' : 'Resume lesson'}</span>
+                    <DirArrow className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onOpenFaculties('fac07', 'f7_ch08')}
+                    className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>{isFa ? 'شروع از فصل ۸ چوپرا' : 'Start Chopra Ch. 8'}</span>
+                    <DirArrow className="w-4 h-4" />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onOpenFaculties(null)}
+                  className={`min-h-[48px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
+                >
+                  {isFa ? 'همهٔ دانشکده‌ها' : 'All faculties'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Quiet 4-Cell Summary Ledger (Single hairline band — zero card clutter) */}
+          <div className={`rounded-2xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-current/10 ${surfaceCardClass}`}>
+            <div className="p-4 space-y-1">
+              <div className={`text-xs ${mutedTextClass}`}>
+                {isFa ? 'تکمیل کل برنامه' : 'Curriculum completed'}
+              </div>
+              <div data-testid="overall-progress-fraction" className="text-xl font-extrabold tabular-nums">
+                {fmtNum(universityProgress.completed)} / {fmtNum(universityProgress.total)}
+              </div>
+              <div className={`text-xs tabular-nums ${mutedTextClass}`}>
+                {fmtNum(universityProgress.percent)}
+                {isFa ? '٪ تکمیل تأییدشده' : '% explicit'}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('review')}
+              className="p-4 space-y-1 text-start hover:bg-current/4 transition-colors cursor-pointer"
+            >
+              <div className={`text-xs ${mutedTextClass}`}>
+                {isFa ? 'مرور امروز' : "Today's Review"}
+              </div>
+              <div data-testid="overview-due-count" className="text-xl font-extrabold tabular-nums">
+                {fmtNum(dueReviewCount)}
+              </div>
+              <div className={`text-xs ${mutedTextClass}`}>
+                {isFa ? 'کارت سررسید و خطاها' : 'Due cards & errors'}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('library')}
+              className="p-4 space-y-1 text-start hover:bg-current/4 transition-colors cursor-pointer"
+            >
+              <div className={`text-xs ${mutedTextClass}`}>
+                {isFa ? 'کتابخانهٔ شخصی' : 'Personal Library'}
+              </div>
+              <div className="text-xl font-extrabold tabular-nums">
+                {fmtNum(displayedBookmarksCount + displayedNotesCount)}
+              </div>
+              <div className={`text-xs tabular-nums ${mutedTextClass}`}>
+                {isFa
+                  ? `${fmtNum(displayedBookmarksCount)} نشانک · ${fmtNum(displayedNotesCount)} یادداشت`
+                  : `${fmtNum(displayedBookmarksCount)} bookmarks · ${fmtNum(displayedNotesCount)} notes`}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('review')}
+              className="p-4 space-y-1 text-start hover:bg-current/4 transition-colors cursor-pointer"
+            >
+              <div className={`text-xs ${mutedTextClass}`}>
+                {isFa ? 'تاریخچهٔ آزمون‌ها' : 'Exam attempts'}
+              </div>
+              <div className="text-xl font-extrabold tabular-nums">
+                {fmtNum(liveExamsCount + importedExamsCount)}
+              </div>
+              <div className={`text-xs tabular-nums ${mutedTextClass}`}>
+                {isFa
+                  ? `${fmtNum(liveExamsCount)} زنده · ${fmtNum(importedExamsCount)} منتقل‌شده`
+                  : `${fmtNum(liveExamsCount)} live · ${fmtNum(importedExamsCount)} imported`}
+              </div>
+            </button>
+          </div>
+
+          {/* Balanced Two-Column Overview: Transparent Progress (7) + Today's Review Preview (5) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Left: Transparent Progress & Faculty Breakdown */}
+            <div className={`lg:col-span-7 rounded-2xl border p-5 space-y-5 ${surfaceCardClass}`}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-base font-extrabold">
+                  {isFa ? 'پیشرفت شفاف دانشکده‌ها' : 'Transparent Faculty Progress'}
+                </h2>
+                <span className={`text-xs ${mutedTextClass}`}>
+                  {isFa ? 'فقط تکمیل با تأیید دستی' : 'Explicit completion only'}
+                </span>
+              </div>
+
+              {/* Active Faculty Bar */}
+              <div className="space-y-2 pb-4 border-b border-current/10">
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className={`text-xs ${mutedTextClass}`}>
+                      {isFa ? 'دانشکدهٔ فعال' : 'Active faculty'} · {activeFacultyRow.code}
+                    </span>
+                    <div className="text-base font-bold truncate">
+                      {isFa ? activeFacultyRow.titleFa : activeFacultyRow.titleEn}
+                    </div>
+                  </div>
+                  <div className="shrink-0 inline-flex items-baseline gap-2.5 tabular-nums">
+                    <span data-testid="active-faculty-progress-fraction" className="text-lg font-extrabold">
+                      {fmtNum(activeFacultyRow.completedCount)} / {fmtNum(activeFacultyRow.activeLessons)}
+                    </span>
+                    <span className={`text-xs font-semibold ${mutedTextClass}`}>
+                      {fmtNum(activeFacultyRow.percent)}
+                      {isFa ? '٪' : '%'}
+                    </span>
+                  </div>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-valuenow={activeFacultyRow.percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={isFa ? 'درصد تکمیل دانشکده فعال' : 'Active faculty completion'}
+                  className="h-2 rounded-full bg-current/10 overflow-hidden"
+                >
+                  <div
+                    className="h-full rounded-full bg-[#0066D6] dark:bg-[#3291FF]"
+                    style={{ width: `${activeFacultyRow.percent}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Per-Faculty List */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className={`text-xs font-bold ${mutedTextClass}`}>
+                    {isFa ? 'تفکیک ۱۳ دانشکده' : '13 Faculties'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllFaculties((v) => !v)}
+                    className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[36px] px-2 cursor-pointer"
+                  >
+                    {showAllFaculties
+                      ? isFa
+                        ? 'نمایش فشرده'
+                        : 'Show fewer'
+                      : isFa
+                        ? `همهٔ ${fmtNum(facultyRows.length)} دانشکده`
+                        : `All ${fmtNum(facultyRows.length)} faculties`}
+                  </button>
+                </div>
+
+                <div className="divide-y divide-current/8">
+                  {visibleFaculties.map((fac) => (
+                    <button
+                      key={fac.id}
+                      type="button"
+                      onClick={() => onOpenFaculties(fac.id)}
+                      className="w-full min-h-[44px] py-2.5 px-2 rounded-lg hover:bg-current/5 flex items-center justify-between gap-3 text-start transition-colors cursor-pointer"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold truncate">
+                          {isFa ? fac.titleFa : fac.titleEn}
+                        </div>
+                        <div className={`text-xs ${mutedTextClass}`}>
+                          {fac.code}
+                          {fac.id === activeFacultyId
+                            ? isFa
+                              ? ' · دانشکدهٔ فعال'
+                              : ' · Active'
+                            : ''}
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-end tabular-nums">
+                        <div className="text-sm font-bold">
+                          {fmtNum(fac.completedCount)} / {fmtNum(fac.activeLessons)}
+                        </div>
+                        <div className={`text-xs ${mutedTextClass}`}>
+                          {fmtNum(fac.percent)}
+                          {isFa ? '٪' : '%'}
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Focused Today's Review Preview + Quick Settings Shortcut */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className={`rounded-2xl border p-5 space-y-4 ${surfaceCardClass}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-extrabold">
+                    {isFa ? 'مرور امروز' : "Today's Review"}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('review')}
+                    className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[32px] cursor-pointer"
+                  >
+                    {isFa ? 'باز کردن صف کامل' : 'Open full queue'}
+                  </button>
+                </div>
+
+                {isSignedIn && (todayReview?.items.length ?? 0) > 0 ? (
+                  <div className="divide-y divide-current/10">
+                    {(todayReview?.items ?? []).slice(0, 3).map((item) => {
+                      const title =
+                        item.itemKind === 'flashcard'
+                          ? (() => {
+                              const c = findFlashcardDescriptor(item.deckId, item.cardId);
+                              return c ? (isFa ? c.promptFa : c.promptEn) : item.cardId;
+                            })()
+                          : (() => {
+                              const q = findExamQuestionDescriptor(item.examId, item.questionId);
+                              return q ? (isFa ? q.labelFa : q.labelEn) : item.questionId;
+                            })();
+                      return (
+                        <div key={item.key} className="py-3 space-y-1">
+                          <p className="text-sm font-semibold leading-snug line-clamp-2">{title}</p>
+                          <p className={`text-xs ${mutedTextClass}`}>
+                            {isFa ? item.reasonFa : item.reasonEn}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className={`text-sm leading-relaxed ${mutedTextClass}`}>
+                    {isSignedIn
+                      ? isFa
+                        ? 'فعلاً مورد سررسیدی ندارید. برای مرور کارت‌های فصل ۸ چوپرا یا دیدن تاریخچهٔ آزمون‌ها وارد بخش «مرور و آزمون‌ها» شوید.'
+                        : 'Nothing overdue right now. Open Review & Exams to practice Chopra Ch. 8 cards or inspect exam history.'
+                      : isFa
+                        ? 'با ورود به حساب، کارت‌های مرور و خطاهای خودآزمایی به‌صورت خودکار زمان‌بندی و همگام می‌شوند.'
+                        : 'Sign in to schedule spaced-repetition cards and track wrong answers from quizzes.'}
+                  </p>
+                )}
+
+                <div className="pt-2 border-t border-current/10 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('review')}
+                    className="min-h-[40px] px-3.5 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    {isFa ? 'شروع مرور امروز' : "Open Today's Review"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="min-h-[40px] px-2 text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline cursor-pointer"
+                  >
+                    {isFa ? 'تنظیمات میز مطالعه' : 'Desk settings'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Saved Engineering Projects (Frame 2D First — Opt-in Cloud Models) */}
+              <div
+                data-testid="dashboard-projects-card"
+                className={`rounded-2xl border p-5 space-y-3.5 ${surfaceCardClass}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-extrabold">
+                      {isFa ? 'پروژه‌های قاب دوبعدی' : 'Frame 2D Projects'}
+                    </h2>
+                    <p className={`text-xs ${mutedTextClass}`}>
+                      {isFa
+                        ? 'ذخیرهٔ اختیاری مدل‌ها روی حساب · بازگشایی یکسان روی هر دستگاه'
+                        : 'Opt-in cloud models · identical reopen across devices'}
+                    </p>
+                  </div>
+                  {onOpenFrame2DProject && (
+                    <button
+                      type="button"
+                      data-testid="dashboard-open-frame2d-btn"
+                      onClick={() => onOpenFrame2DProject()}
+                      className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[36px] px-1 shrink-0 cursor-pointer whitespace-nowrap"
+                    >
+                      {isFa ? 'باز کردن Frame 2D' : 'Open Frame 2D'}
+                    </button>
+                  )}
+                </div>
+
+                {!isSignedIn ? (
+                  <p className={`text-sm leading-relaxed ${mutedTextClass}`}>
+                    {isFa
+                      ? 'پیش‌نویس‌های Frame 2D بدون حساب روی همین مرورگر ذخیره می‌شوند. برای دسترسی بین دستگاه‌ها وارد حساب شوید.'
+                      : 'Frame 2D autosave works locally without an account. Sign in to save and reopen models across devices.'}
+                  </p>
+                ) : savedProjectsLoading && frame2dProjects.length === 0 ? (
+                  <p className={`text-xs ${mutedTextClass}`}>
+                    {isFa ? 'در حال دریافت پروژه‌های ذخیره‌شده...' : 'Loading saved projects...'}
+                  </p>
+                ) : frame2dProjects.length === 0 ? (
+                  <div className="space-y-3">
+                    <p className={`text-sm leading-relaxed ${mutedTextClass}`}>
+                      {isFa
+                        ? 'هنوز مدلی در حساب ذخیره نکرده‌اید. در تحلیلگر Frame 2D از بخش «پروژه ← ذخیره در میز مطالعه» مدل خود را ثبت کنید.'
+                        : 'No Frame 2D models saved yet. Open Frame 2D and click "Save to Study Desk" from the Project tab.'}
+                    </p>
+                    {onOpenFrame2DProject && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenFrame2DProject()}
+                        className="min-h-[40px] px-3.5 rounded-xl border border-current/20 hover:bg-current/5 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <FolderOpen className="w-3.5 h-3.5" />
+                        <span>{isFa ? 'ساخت یا ذخیرهٔ اولین مدل' : 'Create your first model'}</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-current/10">
+                    {frame2dProjects.slice(0, 6).map((proj) => {
+                      const nodes = proj.summary.nodeCount ?? 0;
+                      const members = proj.summary.memberCount ?? 0;
+                      const isDeleting = deletingProjectId === proj.id;
+                      return (
+                        <div
+                          key={proj.id}
+                          data-testid={`dashboard-project-row-${proj.id}`}
+                          className="py-2.5 flex items-center justify-between gap-2.5"
+                        >
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="text-sm font-bold truncate">{proj.title}</div>
+                            <div className={`text-xs tabular-nums flex flex-wrap items-center gap-x-1.5 ${mutedTextClass}`}>
+                              <span>
+                                {isFa
+                                  ? `${fmtNum(nodes)} گره · ${fmtNum(members)} عضو`
+                                  : `${fmtNum(nodes)} nodes · ${fmtNum(members)} members`}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {isFa ? `نسخه ${fmtNum(proj.version)}` : `v${fmtNum(proj.version)}`}
+                              </span>
+                              {proj.summary.analysisMode === 'p_delta' && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <bdi dir="ltr" className="font-mono">P-Delta</bdi>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {onOpenFrame2DProject && (
+                              <button
+                                type="button"
+                                data-testid={`dashboard-open-project-${proj.id}`}
+                                onClick={() => onOpenFrame2DProject(proj.id)}
+                                className="min-h-[36px] px-3 rounded-lg bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                              >
+                                <FolderOpen className="w-3.5 h-3.5" />
+                                <span>{isFa ? 'بازگشایی' : 'Open'}</span>
+                              </button>
+                            )}
+
+                            {confirmDeleteProjectId === proj.id ? (
+                              <button
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={async () => {
+                                  setDeletingProjectId(proj.id);
+                                  await deleteSavedProject(proj.id);
+                                  setDeletingProjectId(null);
+                                  setConfirmDeleteProjectId(null);
+                                }}
+                                className="min-h-[36px] px-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                              >
+                                {isFa ? 'حذف؟' : 'Confirm'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                aria-label={isFa ? `حذف پروژه ${proj.title}` : `Delete ${proj.title}`}
+                                onClick={() => setConfirmDeleteProjectId(proj.id)}
+                                className={`min-h-[36px] min-w-[36px] rounded-lg border border-current/15 hover:text-red-600 dark:hover:text-red-400 inline-flex items-center justify-center transition-colors cursor-pointer ${mutedTextClass}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Recent Studied Positions (when > 1) */}
+              {isSignedIn && (summary?.recentPositions.length ?? 0) > 1 && (
+                <div className={`rounded-2xl border p-5 space-y-3 ${surfaceCardClass}`}>
+                  <h2 className="text-sm font-extrabold">
+                    {isFa ? 'درس‌های اخیر' : 'Recently studied'}
+                  </h2>
+                  <div className="divide-y divide-current/8">
+                    {(summary?.recentPositions ?? []).slice(0, 3).map((pos) => {
+                      const fac = getHomeFacultyLiteById(pos.facultyId);
+                      return (
+                        <button
+                          key={pos.id}
+                          type="button"
+                          onClick={() => onOpenFaculties(pos.facultyId, pos.contentId)}
+                          className="w-full min-h-[44px] py-2.5 flex items-center justify-between gap-3 text-start hover:bg-current/4 rounded-lg px-2 transition-colors cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold truncate">
+                              {fac ? (isFa ? fac.titleFa : fac.titleEn) : pos.facultyId}
+                            </div>
+                            <div className={`text-xs ${mutedTextClass}`}>
+                              <bdi dir="ltr" className="font-mono">
+                                {pos.contentId}
+                              </bdi>
+                              {pos.sectionKey ? ` · ${pos.sectionKey}` : ''}
+                            </div>
+                          </div>
+                          {pos.mediaPositionSec > 0 && (
+                            <span className={`text-xs font-mono tabular-nums shrink-0 ${mutedTextClass}`}>
+                              <bdi dir="ltr">{formatMediaTimestamp(pos.mediaPositionSec)}</bdi>
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Signed-In Personal Library Panel (Bookmarks, Private Notes & Migration Trigger) */}
-      <StudyDeskLibraryPanel
-        langMode={langMode}
-        isSepia={isSepia}
-        surfaceCardClass={surfaceCardClass}
-        mutedTextClass={mutedTextClass}
-        onOpenFaculties={onOpenFaculties}
-        onOpenMigrationWizard={openMigrationWizard}
-      />
+      {/* TAB 2: REVIEW & EXAMS */}
+      {activeTab === 'review' && (
+        <StudyDeskReviewPanel
+          langMode={langMode}
+          isSepia={isSepia}
+          onOpenFaculties={onOpenFaculties}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        />
+      )}
+
+      {/* TAB 3: PERSONAL LIBRARY */}
+      {activeTab === 'library' && (
+        <StudyDeskLibraryPanel
+          langMode={langMode}
+          isSepia={isSepia}
+          surfaceCardClass={surfaceCardClass}
+          mutedTextClass={mutedTextClass}
+          onOpenFaculties={onOpenFaculties}
+          onOpenMigrationWizard={openMigrationWizard}
+        />
+      )}
+
+      {/* TAB 4: COMPREHENSIVE SETTINGS */}
+      {activeTab === 'settings' && (
+        <StudyDeskSettingsPanel
+          langMode={langMode}
+          theme={theme}
+          deskSurface={deskSurface}
+          studyPrefs={studyPrefs}
+          onUpdateStudyPrefs={handleUpdateStudyPrefs}
+          onSelectSurface={handleSelectSurface}
+          onLangModeChange={onLangModeChange}
+          onRequestSignOut={handleRequestSignOut}
+          onOpenMigrationWizard={openMigrationWizard}
+          onOpenSaved={onOpenSaved}
+          onExportLocalBackup={onExportLocalBackup}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          guestAvatarUrl={guestAvatarUrl}
+          onGuestAvatarChange={handleGuestAvatarChange}
+        />
+      )}
 
       <AuthModal
         isOpen={isAuthModalOpen}
         langMode={langMode}
         onClose={() => setIsAuthModalOpen(false)}
-        onLoginSuccess={() => {
-          // Consent-gated first-sign-in preview: only opens modal if local guest data exists; NEVER auto-uploads
-          if (scanLocalGuestData().hasAnyData) {
-            openMigrationWizard('local');
-          }
-        }}
       />
 
       <MigrationWizardModal
@@ -888,6 +1373,27 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         langMode={langMode}
         initialTab={migrationInitialTab}
         onClose={() => setIsMigrationOpen(false)}
+      />
+
+      <SharedDeviceSignOutModal
+        isOpen={signOutConfirmMode !== null}
+        mode={signOutConfirmMode ?? 'single'}
+        pendingCount={pendingCount}
+        isOnline={isOnline}
+        isSepia={isSepia}
+        langMode={langMode}
+        onClose={() => setSignOutConfirmMode(null)}
+        onRetrySync={flushPendingSync}
+        onExportBackup={exportPendingSyncBackup}
+        onConfirmSignOut={async () => {
+          const mode = signOutConfirmMode ?? 'single';
+          setSignOutConfirmMode(null);
+          if (mode === 'all') {
+            await logoutAll();
+          } else {
+            await logout();
+          }
+        }}
       />
     </section>
   );

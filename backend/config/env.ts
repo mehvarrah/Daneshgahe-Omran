@@ -31,6 +31,8 @@ const BackendEnvSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     APP_URL: z.string().url().default('http://localhost:3000'),
     AUTH_ENABLED: booleanStringWithDefault(false),
+    STORAGE_MODE: z.enum(['postgres', 'local_file']).default('postgres'),
+    LOCAL_DATA_DIR: z.string().trim().min(1).max(200).default('.omran-local-data'),
     REQUIRE_EMAIL_VERIFICATION: booleanStringWithDefault(true),
     DATABASE_URL: z.string().trim().optional(),
     DATABASE_MIGRATOR_URL: z.string().trim().optional(),
@@ -64,7 +66,7 @@ const BackendEnvSchema = z
         message: 'DATABASE_MIGRATOR_URL must be a valid postgresql:// or postgres:// connection URL',
       });
     }
-    if (cfg.AUTH_ENABLED && !cfg.DATABASE_URL) {
+    if (cfg.AUTH_ENABLED && cfg.STORAGE_MODE === 'postgres' && !cfg.DATABASE_URL) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['DATABASE_URL'],
@@ -92,6 +94,8 @@ export function loadBackendConfig(
     NODE_ENV: rawEnv.NODE_ENV || undefined,
     APP_URL: rawEnv.APP_URL || undefined,
     AUTH_ENABLED: rawEnv.AUTH_ENABLED,
+    STORAGE_MODE: rawEnv.STORAGE_MODE || undefined,
+    LOCAL_DATA_DIR: rawEnv.LOCAL_DATA_DIR || undefined,
     REQUIRE_EMAIL_VERIFICATION: rawEnv.REQUIRE_EMAIL_VERIFICATION,
     DATABASE_URL: rawEnv.DATABASE_URL || undefined,
     DATABASE_MIGRATOR_URL: rawEnv.DATABASE_MIGRATOR_URL || undefined,
@@ -116,6 +120,7 @@ export function redactConfigForLog(cfg: BackendConfig): Record<string, unknown> 
     nodeEnv: cfg.NODE_ENV,
     appUrl: cfg.APP_URL,
     authEnabled: cfg.AUTH_ENABLED,
+    storageMode: cfg.STORAGE_MODE,
     requireEmailVerification: cfg.REQUIRE_EMAIL_VERIFICATION,
     databaseConfigured: Boolean(cfg.DATABASE_URL),
     migratorConfigured: Boolean(cfg.DATABASE_MIGRATOR_URL),

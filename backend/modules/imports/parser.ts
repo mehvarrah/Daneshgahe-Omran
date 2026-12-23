@@ -183,8 +183,250 @@ function buildEmptyFailedPlan(
   };
 }
 
+const VALID_CONTENT_KINDS = new Set(['lesson', 'chapter', 'module', 'eng_studio']);
+const VALID_BOOKMARK_KINDS = new Set(['lesson', 'module', 'reader_anchor']);
+const VALID_EXAM_KINDS = new Set([
+  'chopra_quiz',
+  'mecmovies_exam',
+  'math_placement',
+  'fluids',
+  'english_1264',
+  'practice',
+]);
+
+function parseAccountExportV1(
+  obj: Record<string, unknown>,
+  sourceKind: ImportSourceKind
+): NormalizedImportPlan {
+  const diagnostics: ImportDiagnostic[] = [];
+  const progressMap = new Map<string, NormalizedProgressImport>();
+  const bookmarkMap = new Map<string, NormalizedBookmarkImport>();
+  const notes: NormalizedNoteImport[] = [];
+  const seenNoteIds = new Set<string>();
+  const positionMap = new Map<string, NormalizedPositionImport>();
+  const examMap = new Map<string, NormalizedExamImport>();
+  const flashcardMap = new Map<string, NormalizedFlashcardImport>();
+
+  if (Array.isArray(obj.progress)) {
+    for (const raw of obj.progress.slice(0, 2000)) {
+      if (!isPlainObject(raw)) continue;
+      if (raw.status !== 'completed') continue;
+      const contentKind = typeof raw.contentKind === 'string' && VALID_CONTENT_KINDS.has(raw.contentKind)
+        ? (raw.contentKind as NormalizedProgressImport['contentKind'])
+        : null;
+      const contentId = typeof raw.contentId === 'string' ? raw.contentId.trim() : '';
+      const facultyId =
+        typeof raw.facultyId === 'string' && FACULTY_ID_RE.test(raw.facultyId)
+          ? raw.facultyId
+          : inferFacultyIdFromContentId(contentId) ?? 'fac01';
+      if (!contentKind || !CONTENT_ID_RE.test(contentId)) continue;
+      const key = `${contentKind}:${contentId}`;
+      if (!progressMap.has(key)) {
+        progressMap.set(key, { contentKind, contentId, facultyId });
+      }
+    }
+  }
+
+  if (Array.isArray(obj.bookmarks)) {
+    for (const raw of obj.bookmarks.slice(0, 1000)) {
+      if (!isPlainObject(raw)) continue;
+      const contentKind =
+        typeof raw.contentKind === 'string' && VALID_BOOKMARK_KINDS.has(raw.contentKind)
+          ? (raw.contentKind as NormalizedBookmarkImport['contentKind'])
+          : 'lesson';
+      const contentId = typeof raw.contentId === 'string' ? raw.contentId.trim() : '';
+      if (!CONTENT_ID_RE.test(contentId)) continue;
+      const anchorId = typeof raw.anchorId === 'string' ? raw.anchorId.trim().slice(0, 120) : '';
+      const label = typeof raw.label === 'string' ? raw.label.trim().slice(0, 240) : '';
+      const key = `${contentKind}:${contentId}:${anchorId}`;
+      if (!bookmarkMap.has(key)) {
+        bookmarkMap.set(key, { contentKind, contentId, anchorId, label });
+      }
+    }
+  }
+
+  if (Array.isArray(obj.notes)) {
+    for (const raw of obj.notes.slice(0, 1000)) {
+      if (!isPlainObject(raw)) continue;
+      const contentId = typeof raw.contentId === 'string' ? raw.contentId.trim() : '';
+      const body = typeof raw.body === 'string' ? raw.body.trim().slice(0, 20_000) : '';
+      if (!CONTENT_ID_RE.test(contentId) || !body) continue;
+      if (raw.isConflictCopy === true) continue;
+      if (!seenNoteIds.has(contentId)) {
+        seenNoteIds.add(contentId);
+        notes.push({ contentId, body });
+      }
+    }
+  }
+
+  if (Array.isArray(obj.studyPositions)) {
+    for (const raw of obj.studyPositions.slice(0, 500)) {
+      if (!isPlainObject(raw)) continue;
+      const contentId = typeof raw.contentId === 'string' ? raw.contentId.trim() : '';
+      if (!CONTENT_ID_RE.test(contentId)) continue;
+      const facultyId =
+        typeof raw.facultyId === 'string' && FACULTY_ID_RE.test(raw.facultyId)
+          ? raw.facultyId
+          : inferFacultyIdFromContentId(contentId) ?? 'fac01';
+      const sectionKey = typeof raw.sectionKey === 'string' ? raw.sectionKey.slice(0, 120) : '';
+      const sectionIndex =
+        typeof raw.sectionIndex === 'number' && Number.isInteger(raw.sectionIndex) && raw.sectionIndex >= 1
+          ? raw.sectionIndex
+          : null;
+      const sectionTotal =
+        typeof raw.sectionTotal === 'number' && Number.isInteger(raw.sectionTotal) && raw.sectionTotal >= 1
+          ? raw.sectionTotal
+          : null;
+      const readerProgressPct =
+        typeof raw.readerProgressPct === 'number' && Number.isFinite(raw.readerProgressPct)
+          ? Math.max(0, Math.min(100, Math.round(raw.readerProgressPct)))
+          : 0;
+      const mediaPositionSec =
+        typeof raw.mediaPositionSec === 'number' && Number.isFinite(raw.mediaPositionSec)
+          ? Math.max(0, Math.round(raw.mediaPositionSec))
+          : 0;
+      if (!positionMap.has(contentId)) {
+        positionMap.set(contentId, {
+          contentId,
+          facultyId,
+          sectionKey,
+          sectionIndex,
+          sectionTotal,
+          readerProgressPct,
+          mediaPositionSec,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(obj.examAttempts)) {
+    for (const raw of obj.examAttempts.slice(0, 500)) {
+      if (!isPlainObject(raw)) continue;
+      const examKind =
+        typeof raw.examKind === 'string' && VALID_EXAM_KINDS.has(raw.examKind)
+          ? (raw.examKind as NormalizedExamImport['examKind'])
+          : null;
+      const examId = typeof raw.examId === 'string' ? raw.examId.trim().slice(0, 120) : '';
+      const score = typeof raw.score === 'number' && Number.isFinite(raw.score) ? Math.max(0, Math.floor(raw.score)) : null;
+      const total = typeof raw.total === 'number' && Number.isFinite(raw.total) ? Math.floor(raw.total) : null;
+      if (!examKind || !examId || score === null || total === null || total < 1) continue;
+      const safeScore = Math.min(score, total);
+      const wrongQuestionIds = Array.isArray(raw.wrongQuestionIds)
+        ? raw.wrongQuestionIds
+            .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+            .map((x) => x.trim().slice(0, 80))
+            .slice(0, 100)
+        : [];
+      const attemptedAt = parseSafeDate(raw.attemptedAt);
+      const fingerprint = sha256Hex(
+        `account_export_v1|${examKind}|${examId}|${safeScore}|${total}|${attemptedAt.toISOString()}`
+      );
+      if (!examMap.has(fingerprint)) {
+        examMap.set(fingerprint, {
+          examKind,
+          examId,
+          score: safeScore,
+          total,
+          wrongQuestionIds,
+          fingerprint,
+          attemptedAt,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(obj.flashcardReviews)) {
+    for (const raw of obj.flashcardReviews.slice(0, 1000)) {
+      if (!isPlainObject(raw)) continue;
+      const deckId = typeof raw.deckId === 'string' ? raw.deckId.trim() : '';
+      const cardId = typeof raw.cardId === 'string' ? raw.cardId.trim() : '';
+      if (!CONTENT_ID_RE.test(deckId) || !CONTENT_ID_RE.test(cardId)) continue;
+      const key = `${deckId}:${cardId}`;
+      if (!flashcardMap.has(key)) {
+        flashcardMap.set(key, {
+          deckId,
+          cardId,
+          easeFactor:
+            typeof raw.easeFactor === 'number' && Number.isFinite(raw.easeFactor)
+              ? Math.max(1.3, Math.min(4.0, raw.easeFactor))
+              : 2.5,
+          intervalDays:
+            typeof raw.intervalDays === 'number' && Number.isFinite(raw.intervalDays)
+              ? Math.max(0, Math.min(3650, Math.floor(raw.intervalDays)))
+              : 0,
+          repetitions:
+            typeof raw.repetitions === 'number' && Number.isFinite(raw.repetitions)
+              ? Math.max(0, Math.min(1000, Math.floor(raw.repetitions)))
+              : 0,
+          lapses:
+            typeof raw.lapses === 'number' && Number.isFinite(raw.lapses)
+              ? Math.max(0, Math.min(1000, Math.floor(raw.lapses)))
+              : 0,
+          nextReviewAt: parseSafeDate(raw.nextReviewAt),
+        });
+      }
+    }
+  }
+
+  const progress = [...progressMap.values()].sort((a, b) =>
+    `${a.contentKind}:${a.contentId}`.localeCompare(`${b.contentKind}:${b.contentId}`)
+  );
+  const bookmarks = [...bookmarkMap.values()].sort((a, b) =>
+    `${a.contentKind}:${a.contentId}:${a.anchorId}`.localeCompare(
+      `${b.contentKind}:${b.contentId}:${b.anchorId}`
+    )
+  );
+  const positions = [...positionMap.values()].sort((a, b) => a.contentId.localeCompare(b.contentId));
+  const exams = [...examMap.values()].sort((a, b) => a.fingerprint.localeCompare(b.fingerprint));
+  const flashcards = [...flashcardMap.values()].sort((a, b) =>
+    `${a.deckId}:${a.cardId}`.localeCompare(`${b.deckId}:${b.cardId}`)
+  );
+  notes.sort((a, b) => a.contentId.localeCompare(b.contentId));
+
+  const completedLessons = progress.filter((p) => p.contentKind === 'lesson' || p.contentKind === 'eng_studio').length;
+  const completedModules = progress.filter((p) => p.contentKind === 'module').length;
+  const totalItems =
+    progress.length + bookmarks.length + notes.length + positions.length + exams.length + flashcards.length;
+
+  const canonicalDigest = sha256Hex(
+    JSON.stringify({
+      sourceKind,
+      exportFormat: 'daneshgahe_omran_account_export_v1',
+      progress,
+      bookmarks,
+      notes,
+      positions,
+      exams: exams.map((e) => ({ ...e, attemptedAt: e.attemptedAt.toISOString() })),
+      flashcards: flashcards.map((f) => ({ ...f, nextReviewAt: f.nextReviewAt.toISOString() })),
+    })
+  );
+
+  return {
+    valid: true,
+    sourceKind,
+    payloadSha256: canonicalDigest,
+    progress,
+    bookmarks,
+    notes,
+    positions,
+    exams,
+    flashcards,
+    counts: {
+      completedLessons,
+      completedModules,
+      bookmarks: bookmarks.length,
+      notes: notes.length,
+      studyPositions: positions.length,
+      examAttempts: exams.length,
+      flashcards: flashcards.length,
+      totalItems,
+    },
+    diagnostics,
+  };
+}
+
 /**
- * Pure parser & normalizer for JSON v1 backups and guest localStorage snapshots.
+ * Pure parser & normalizer for JSON v1 backups, portable account exports, and guest localStorage snapshots.
  * Handles all v1 keys + legacy fac03/fac04 + Chopra reading parts/flashcards/exams + reader state.
  */
 export function parseAndNormalizeImportPayload(input: {
@@ -247,6 +489,11 @@ export function parseAndNormalizeImportPayload(input: {
           'Unsupported backup schema version (expected schemaVersion: 1). Please choose a valid Daneshgahe Omran backup.',
       },
     ]);
+  }
+
+  // Safely re-import Phase 9 portable account exports (daneshgahe_omran_account_export_v1)
+  if (obj.exportFormat === 'daneshgahe_omran_account_export_v1') {
+    return parseAccountExportV1(obj, input.sourceKind);
   }
 
   // Flag unknown keys cleanly as non-fatal diagnostics

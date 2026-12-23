@@ -225,6 +225,7 @@ function AppShell() {
     () => initialRoute.selectedLessonId
   );
   const [benchSeed, setBenchSeed] = useState<BenchSeed>();
+  const [frameProjectId, setFrameProjectId] = useState<string | null>(null);
   const [calcInitialId, setCalcInitialId] = useState<CalculatorId>(
     () => initialRoute.calcInitialId ?? 'axial_stress'
   );
@@ -777,6 +778,7 @@ function AppShell() {
       seed?: BenchSeed
     ) => {
       setBenchSeed(seed);
+      setFrameProjectId(null);
       if (calcId) setCalcInitialId(calcId);
       setStaticsInitialMode(staticsMode);
       setStructuralInitialMode(structuralMode);
@@ -795,6 +797,21 @@ function AppShell() {
     [resetPlayerAndScroll]
   );
   const openCalculators = useCallback(() => openCalculatorsTo(), [openCalculatorsTo]);
+
+  const openFrame2DProject = useCallback(
+    (projectId?: string) => {
+      setBenchSeed(undefined);
+      setCalcInitialId('frame_2d');
+      setFrameProjectId(projectId ?? null);
+      setActiveView('calculators');
+      const basePath = buildCleanPath({ view: 'calculators', calcId: 'frame_2d' });
+      const nextUrl = projectId
+        ? `${basePath}?project=${encodeURIComponent(projectId)}`
+        : basePath;
+      resetPlayerAndScroll(nextUrl);
+    },
+    [resetPlayerAndScroll]
+  );
 
   const openHomeCalculators = useCallback(
     (
@@ -1460,10 +1477,11 @@ function AppShell() {
                     {activeView === 'calculators' && (
                       <div key="calculators" className="uni-view-enter">
                         <EngineeringCalculatorsView
-                          key={`calc-${calcInitialId}-${staticsInitialMode || 'default'}-${structuralInitialMode || 'default'}-${geotechInitialMode || 'default'}-${highwayInitialMode || 'default'}-${concreteInitialMode || 'default'}-${steelInitialMode || 'default'}-${seismicInitialMode || 'default'}-${waterInitialMode || 'default'}-${surveyingInitialMode || 'default'}-${constructionInitialMode || 'default'}-${specialInitialMode || 'default'}`}
+                          key={`calc-${calcInitialId}-${frameProjectId || 'none'}-${staticsInitialMode || 'default'}-${structuralInitialMode || 'default'}-${geotechInitialMode || 'default'}-${highwayInitialMode || 'default'}-${concreteInitialMode || 'default'}-${steelInitialMode || 'default'}-${seismicInitialMode || 'default'}-${waterInitialMode || 'default'}-${surveyingInitialMode || 'default'}-${constructionInitialMode || 'default'}-${specialInitialMode || 'default'}`}
                           langMode={langMode}
                           initialCalcId={calcInitialId}
                           initialBenchSeed={benchSeed}
+                          initialFrameProjectId={frameProjectId}
                           initialStaticsMode={staticsInitialMode}
                           initialStructuralMode={structuralInitialMode}
                           initialGeotechMode={geotechInitialMode}
@@ -1555,9 +1573,13 @@ function AppShell() {
                           langMode={langMode}
                           theme={theme}
                           onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+                          onSetTheme={setTheme}
+                          onLangModeChange={handleLangModeChange}
+                          onExportLocalBackup={handleExportProgress}
                           onOpenHome={openHome}
                           onOpenFaculties={openFaculties}
                           onOpenSaved={openSaved}
+                          onOpenFrame2DProject={openFrame2DProject}
                         />
                       </div>
                     )}

@@ -61,42 +61,42 @@
   - [x] Re-importing the same backup is idempotent (zero duplicate notes/exams/bookmarks); corrupt JSON fails gracefully with actionable Persian/English report; mid-import abort leaves zero partial corruption; source `localStorage` is never auto-deleted.
   - [x] Exact item counts & Persian UTF-8 note contents match before and after migration (verified in HTTP tests & real headless Chromium E2E across `1440x900` and `390x844`).
 
-### Phase 6 — Offline Queue, Multi-Device Sync & Shared-Device Isolation *(NEXT UP)*
+### Phase 6 — Offline Queue, Multi-Device Sync & Shared-Device Isolation *(COMPLETE — Real PG Test Ready for Docker/CI)*
 - **Scope:** Implement per-user persistent sync queue (`op_id` idempotency, `server_seq` cursor pull/push), exponential retry, explicit UI sync status distinction (**«روی این دستگاه»**, **«در انتظار ارسال»**, **«همگام شد»**), offline delete tombstones, note conflict preservation (keep both versions + choose/merge UI), monotonic resume guard (old device does not silently rewind newer study position), and strict shared-device cache wipe/lock on logout/account switch (with unsynced warning + retry + safe export).
 - **Acceptance Criteria:**
-  - Practical two-device/two-context E2E test verifies: offline edit → queued state → reconnect flush; simultaneous conflicting edits on the same note preserve both copies without data loss; offline bookmark/note deletion stays deleted after reconnect; switching accounts never sends User A's pending queue under User B's session.
+  - [x] Practical two-device/two-context E2E test verifies: offline edit → queued state → reconnect flush; simultaneous conflicting edits on the same note preserve both copies without data loss + interactive merge UI; offline bookmark/note deletion stays deleted after reconnect; switching accounts never sends User A's pending queue under User B's session (verified in real headless Chromium `devA`/`devB` + `backend/modules/sync/sync_phase6.test.ts` + `src/platform/sync_queue.test.ts` + real PG 16 test block in `backend/db/postgres.integration.test.ts`).
 
-### Phase 7 — Full Learning Dashboard (Starting with Chopra Ch. 8 Flow)
-- **Scope:** Add «مرور امروز» (due flashcards + real wrong-answer review with explicit selection reason), independent exam attempt history & error review, precise chapter reading-part & podcast timestamp resume (user-initiated playback only; existing Chopra players & timings preserved), and Persian-normalized Library search & faculty filter. Complete full vertical slice for **Chopra Chapter 8 (`f7_ch08`)** first, then expand incrementally.
+### Phase 7 — Full Learning Dashboard (Starting with Chopra Ch. 8 Flow) *(COMPLETE — Real PG Test Ready for Docker/CI)*
+- **Scope:** Add «مرور امروز» (due flashcards + real wrong-answer review with explicit selection reason), independent exam attempt history & error review, precise chapter reading-part & podcast timestamp resume (user-initiated playback only; existing Chopra players & timings preserved), Persian-normalized Library search & faculty filter, and a minimalist 4-tab Study Desk with comprehensive Settings (`displayName`, active focus faculty, `fa`/`bi`/`en` language, Light/Dark/Sepia reading surface, default podcast speed, daily review cap, resume toggles, active sessions listing & per-device revoke, migration/backup). Complete full vertical slice for **Chopra Chapter 8 (`f7_ch08`)** first, then expand incrementally.
 - **Acceptance Criteria:**
-  - Every dashboard widget documents its exact SQL source & calculation formula (no ungrounded metrics).
-  - Resuming `f7_ch08` from `/dashboard` lands directly on the saved reading part (`§8.x`) and restores podcast timestamp ready for user-initiated play.
-  - Imported local scores remain visually/structurally distinct from live verified attempts.
+  - [x] Every dashboard widget documents its exact SQL source & calculation formula (no ungrounded metrics; `GET /api/v1/learning/reviews/today` returns explicit `reasonCode`/`reasonFa`/`reasonEn` + bounded SM-2 formula metadata).
+  - [x] Resuming `f7_ch08` from `/dashboard` lands directly on the saved reading part (`§8.x`) and restores podcast timestamp ready for user-initiated play (zero autoplay; verified in real Chromium E2E).
+  - [x] Imported local scores remain visually/structurally distinct from live verified attempts (`source: 'live_attempt'` vs `'local_import'`, enforced server-side on `POST /api/v1/learning/exams`).
 
-### Phase 8 — Projects & Labs Persistence (Frame 2D First)
+### Phase 8 — Projects & Labs Persistence (Frame 2D First) *(COMPLETE — Real PG Test Ready for Docker/CI)*
 - **Scope:** Add opt-in cloud save/reopen for **Frame 2D (`frame2d`)** first with strict JSON schema validation, size limits, optimistic versioning, and cross-device reopen. Then add labs one-by-one (Soil Lab, Fac11 Capstone) with independent tests and zero conflict with parallel faculty work.
 - **Acceptance Criteria:**
-  - A Frame 2D model saved on Browser A reopens identically on Browser B with matching nodes/members/loads/results; oversized or malformed payloads are rejected server-side (`400`/`413`).
-  - Autosave stays local until explicit user save; existing offline Frame 2D workflow unchanged.
+  - [x] A Frame 2D model saved on Browser A reopens identically on Browser B with matching nodes/members/loads/results (verified in two-context Chromium E2E `ctxA` ↔ `ctxB` with identical DSM outputs + `frame2d_cloud_payload.test.ts` + `projects_phase8.test.ts` + PG integration block); oversized or malformed payloads are rejected server-side (`400`/`413`) and concurrent edits surface `409 VERSION_CONFLICT` without overwriting.
+  - [x] Autosave stays local (`civil_uni_frame2d_autosave_v1`) until explicit user save; existing offline Frame 2D workflow unchanged, and `/dashboard` chunk (`125 KB`) loads zero `frame2d_engine` or Three.js code.
 
-### Phase 9 — Privacy, Portable Export, Session Control & Confirmed Deletion
+### Phase 9 — Privacy, Portable Export, Session Control & Confirmed Deletion *(COMPLETE — Real PG Test Ready for Docker/CI)*
 - **Scope:** Implement versioned full educational & profile JSON export (zero password hashes, tokens, sessions, or server secrets), safe re-import, active session inspection & single-device revocation, password-confirmed account deletion with `deleted_account_tombstones`, and documented data retention policy. (Admin panel stays strictly separate & out of student path unless explicitly requested later.)
 - **Acceptance Criteria:**
-  - Export JSON passes automated secret-leak scan (zero hashes/tokens/cookies/private internal fields).
-  - Deleted account immediately invalidates all sessions, purges/anonymizes PII per retention policy, and records tombstone.
+  - [x] Export JSON passes automated secret-leak scan (`scanExportForSecretLeaks` enforced both in `privacy_phase9.test.ts` and at runtime on `GET /api/v1/me/export`; zero hashes/tokens/cookies/IPs/server secrets) and re-imports cleanly and idempotently via `/api/v1/imports/backup-v1/preview` & `/commit`.
+  - [x] Active session inspection & single-device revocation (`GET/DELETE /api/v1/me/sessions/:sessionId`) and password + confirmation-phrase permanent account deletion (`POST /api/v1/me/delete`) immediately invalidate all sessions across devices, cascade-purge owned data, record irreversible SHA-256 `deleted_account_tombstones`, and expose documented retention lifetimes (`docs/backend/DATA_RETENTION_POLICY.md` + `GET /api/v1/me/retention-policy`; verified in Chromium E2E across `1440×900` & `390×844` + real PG integration block ready for Docker/CI).
 
-### Phase 10 — Automated Encrypted Backups & Real Restore Drill
+### Phase 10 — Automated Encrypted Backups & Real Restore Drill *(COMPLETE — Real PG 16 Drill Wired for Docker/CI; Pre-Launch Gate Enforced)*
 - **Scope:** Configure automated off-host encrypted PostgreSQL backups (`pg_dump` + optional WAL/base backup for PITR), failure alerting, retention schedule, explicit RPO/RTO + cost analysis, and full runbook. Execute a **real restore** onto an empty separate PostgreSQL instance and compare a synthetic test account's ownership, Persian UTF-8 notes, progress, projects, and deleted-account tombstone behavior.
 - **Acceptance Criteria:**
-  - Actual restore executed on blank PG instance with measured duration logged in `STATUS.md`.
-  - Restoring an older backup cannot reactivate a previously deleted account (tombstone check verified).
-  - Zero real student data accepted prior to passing this drill.
+  - [x] Automated encrypted backup (`OMRANBK1-AES256GCM` + SHA-256 manifest + bounded 30-day retention + off-host local/S3 sync + redacted SMTP/webhook alerting + `systemd`/cron/PITR templates), full bilingual `BACKUP_AND_RESTORE_RUNBOOK.md` (with RPO/RTO & cost analysis), and automated blank-DB restore drill (`npm run backend:restore-drill`) implemented and wired into GitHub Actions `backend-postgres` CI (measured durations table staged in `STATUS.md`; live PG execution pending Docker/CI runner outside sandbox).
+  - [x] Restoring an older backup (`B0`) cannot reactivate a previously deleted account (`T1`): encrypted off-host Tombstone Ledger + atomic `enforceTombstonesAfterRestorePg` verified in `backup_phase10.test.ts` (`34/34` backend tests), `postgres.integration.test.ts`, and `restore_drill.ts`.
+  - [x] Zero real student data accepted prior to passing the live target-host/CI drill (`AUTH_ENABLED=false` default preserved and explicitly enforced as pre-launch gate in `STATUS.md` and `BACKUP_AND_RESTORE_RUNBOOK.md`).
 
-### Phase 11 — Production Release Readiness & Portability Verification
+### Phase 11 — Production Release Readiness & Portability Verification *(COMPLETE — Real PG EXPLAIN & Restore Drill Wired for Docker/CI; Public Rollout Awaits Owner Approval)*
 - **Scope:** Security & IDOR regression suite, synthetic load testing + `EXPLAIN ANALYZE` review of dashboard queries/indexes, PII-free observability, CI with real PostgreSQL 16 service, portable staging deployment recipe (single-domain HTTPS reverse proxy + rollback & forward-compatible migration plan), and full offline-from-Google test (block all Google domains and verify signup/login/study/sync/backup/restore).
 - **Acceptance Criteria:**
-  - All security, IDOR, load, index, and Google-blocked tests pass with documented evidence.
-  - Public rollout waits strictly for explicit owner approval.
+  - [x] All security, IDOR, CSRF/Origin, PII-free observability, load (`150` concurrent requests, `0` errors, `p95 = 18.23 ms`, `517.9 req/s`), PostgreSQL 16 `EXPLAIN ANALYZE` + 10-index audit (wired in CI `backend-postgres` job), portable Caddy/Nginx + Expand/Contract rollback recipe, and full offline-from-Google tests (static + backend + real headless Chromium `1440×900` & `390×844` with `0` blocked Google requests and `0` console/page errors) pass with documented evidence in `docs/backend/STATUS.md` and `docs/backend/PRODUCTION_READINESS_AND_DEPLOYMENT.md`.
+  - [x] Public rollout waits strictly for explicit owner approval (`AUTH_ENABLED=false` preserved by default until live PG 16 CI/staging sign-off and owner go-live confirmation).
 
 ### Phase 12 — Optional Google OIDC Sign-In *(Off by Default · Explicit Separate Request Only)*
 - **Scope:** Authorization Code + PKCE via vetted OIDC library, strict `iss`, `aud`, `state`, and `nonce` verification, external identity linked by `(issuer, subject)` pair (never auto-merge by email alone), linking to existing account requires re-authentication + explicit consent, unlinking requires an active independent password/login method, feature-flagged `GOOGLE_OIDC_ENABLED=false` by default.

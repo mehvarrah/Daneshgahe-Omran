@@ -3,9 +3,9 @@ export function buildApiV1OpenApiSpec() {
     openapi: '3.1.0',
     info: {
       title: 'Daneshgahe Omran Backend API',
-      version: '1.0.0-phase5',
+      version: '1.0.0-phase11',
       description:
-        'Independent self-hosted PostgreSQL API for Daneshgahe Omran student accounts, Argon2id sessions, explicit study progress & resume sync, personal library (bookmarks & private notes), and consent-gated legacy/JSON v1 import batches with safe rollback.',
+        'Independent self-hosted PostgreSQL API for Daneshgahe Omran student accounts, Argon2id sessions, explicit study progress & resume sync, personal library (bookmarks & private notes), consent-gated legacy/JSON v1 import batches, op_id idempotent multi-device offline sync, SM-2 Today’s Review queue, live vs imported exam history, opt-in Frame 2D engineering project persistence, Phase 9 privacy controls (secret-free portable JSON export, retention policy, and password-confirmed deletion with tombstones), Phase 10 encrypted backups & anti-resurrection, and Phase 11 PII-free observability & production readiness.',
     },
     servers: [{ url: '/api/v1' }],
     paths: {
@@ -182,6 +182,38 @@ export function buildApiV1OpenApiSpec() {
           },
         },
       },
+      '/me/retention-policy': {
+        get: {
+          summary: 'Inspect documented data retention periods and deleted-account tombstone policy',
+          responses: {
+            '200': { description: 'Structured data retention policy summary (zero PII)' },
+          },
+        },
+      },
+      '/me/export': {
+        get: {
+          summary: 'Download full versioned educational & profile JSON export (zero password hashes, tokens, or sessions)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Versioned portable account export JSON v1 (re-import compatible)' },
+            '401': { description: 'Authentication required' },
+            '429': { description: 'Rate limit exceeded' },
+          },
+        },
+      },
+      '/me/delete': {
+        post: {
+          summary: 'Password-confirmed permanent account deletion; revokes all sessions, cascades owned data, and writes deleted_account_tombstones',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Account deleted, sessions invalidated, and SHA-256 tombstone recorded' },
+            '400': { description: 'Invalid confirmation phrase or payload' },
+            '401': { description: 'Authentication required or incorrect current password' },
+            '403': { description: 'CSRF or Origin check failed' },
+            '429': { description: 'Rate limit exceeded' },
+          },
+        },
+      },
       '/learning/progress': {
         get: {
           summary: 'List explicit learning progress records for the authenticated student',
@@ -210,6 +242,48 @@ export function buildApiV1OpenApiSpec() {
           security: [{ cookieAuth: [] }],
           responses: {
             '200': { description: 'Study position updated with monotonic server_seq' },
+            '400': { description: 'Validation error' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'CSRF or Origin check failed' },
+          },
+        },
+      },
+      '/learning/reviews/today': {
+        get: {
+          summary: 'Today’s Review queue combining SM-2 due flashcards and latest wrong exam questions with explicit selection reasons',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Due flashcards, wrong-answer review items, tracked cards, and transparent selection metadata' },
+            '401': { description: 'Authentication required' },
+          },
+        },
+      },
+      '/learning/reviews/{deckId}/{cardId}': {
+        put: {
+          summary: 'Submit an SM-2 flashcard review rating (again | hard | good | easy) and schedule next_review_at',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Updated flashcard schedule saved in PostgreSQL' },
+            '400': { description: 'Validation error' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'CSRF or Origin check failed' },
+          },
+        },
+      },
+      '/learning/exams': {
+        get: {
+          summary: 'List recorded exam attempts clearly separating live_attempt and local_import sources',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Exam attempt history and live/import breakdown' },
+            '401': { description: 'Authentication required' },
+          },
+        },
+        post: {
+          summary: 'Record a verified live exam or chapter checkpoint attempt with wrongQuestionIds',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '201': { description: 'Live exam attempt saved in PostgreSQL' },
             '400': { description: 'Validation error' },
             '401': { description: 'Authentication required' },
             '403': { description: 'CSRF or Origin check failed' },
@@ -315,6 +389,86 @@ export function buildApiV1OpenApiSpec() {
             '401': { description: 'Authentication required' },
             '403': { description: 'CSRF or Origin check failed' },
             '404': { description: 'Import batch not found for this account' },
+          },
+        },
+      },
+      '/sync/push': {
+        post: {
+          summary: 'Idempotently apply batched offline sync operations (op_id deduplication, monotonic resume guard, tombstoned deletes, note conflict-copy preservation)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Per-operation sync results and latest server_seq' },
+            '400': { description: 'Validation error' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'CSRF or Origin check failed' },
+          },
+        },
+      },
+      '/sync/pull': {
+        get: {
+          summary: 'Cursor-based multi-device sync pull returning operations since server_seq plus authoritative user snapshot (including tombstones)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Incremental sync log and current account state' },
+            '400': { description: 'Validation error' },
+            '401': { description: 'Authentication required' },
+          },
+        },
+      },
+      '/projects': {
+        get: {
+          summary: 'List authenticated user saved engineering projects (summary metadata without full JSON payload)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Saved projects list and size/count limits' },
+            '401': { description: 'Authentication required' },
+          },
+        },
+        post: {
+          summary: 'Create a validated saved engineering project (Frame 2D schema v1, <= 256 KB)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '201': { description: 'Saved project created (version 1)' },
+            '400': { description: 'Schema validation error or project limit reached' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'CSRF or Origin check failed' },
+            '413': { description: 'Payload exceeds 256 KB limit' },
+          },
+        },
+      },
+      '/projects/{projectId}': {
+        get: {
+          summary: 'Fetch a single saved engineering project with full validated JSON payload (owner-scoped)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Full saved project payload' },
+            '400': { description: 'Invalid UUID' },
+            '401': { description: 'Authentication required' },
+            '404': { description: 'Not found or not owned by caller' },
+          },
+        },
+        put: {
+          summary: 'Update a saved engineering project with optimistic version check (expectedVersion)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Updated saved project with incremented version' },
+            '400': { description: 'Schema validation error' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'CSRF or Origin check failed' },
+            '404': { description: 'Not found or not owned by caller' },
+            '409': { description: 'Optimistic version conflict' },
+            '413': { description: 'Payload exceeds 256 KB limit' },
+          },
+        },
+        delete: {
+          summary: 'Soft-delete a saved engineering project (owner-scoped)',
+          security: [{ cookieAuth: [] }],
+          responses: {
+            '200': { description: 'Project soft-deleted' },
+            '400': { description: 'Invalid UUID' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'CSRF or Origin check failed' },
+            '404': { description: 'Not found or not owned by caller' },
           },
         },
       },

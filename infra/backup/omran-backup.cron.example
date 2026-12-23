@@ -1,0 +1,9 @@
+# Daneshgahe Omran — Nightly Encrypted PostgreSQL Backup Cron Example
+# Install via: sudo crontab -e  (or /etc/cron.d/daneshgahe-omran-backup)
+# Ensure /etc/daneshgahe-omran/backup.env is owned by root:omran with mode 0600!
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Run daily at 03:15 UTC (06:45 IRST) with flock to prevent overlapping backup runs
+15 3 * * * omran /usr/bin/flock -n /var/lock/omran-backup.lock /bin/bash -c 'set -a && source /etc/daneshgahe-omran/backup.env && set +a && cd /opt/daneshgahe-omran && npm run backend:backup >> /var/log/daneshgahe-omran/backup.log 2>&1'

@@ -3,7 +3,7 @@ import type { BackendConfig } from '../config/env.ts';
 
 export interface DatabaseReadinessReport {
   ready: boolean;
-  mode: 'guest_only' | 'database';
+  mode: 'guest_only' | 'database' | 'local_file';
   latencyMs?: number;
   appliedMigrations?: number;
   expectedMigrations?: number;

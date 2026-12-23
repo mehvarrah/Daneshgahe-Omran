@@ -933,11 +933,13 @@ export const FAC12_TRACK_E_LESSONS: Record<string, StandardUniversityLesson> = {
       '۱. جادوی مشتق در حوزه $s$: از انتگرال‌گیری جزءبه‌جزء داریم $\\mathcal{L}\\{y\'\\} = sY(s) - y(0)$ و $\\mathcal{L}\\{y\'\'\\} = s^2 Y(s) - s y(0) - y\'(0)$. بنابراین معادله $m\\ddot{u}+c\\dot{u}+ku=p(t)$ با شرایط اولیه صفر فوراً به $(ms^2+cs+k)U(s) = P(s)$ تبدیل می‌شود.',
       '۲. تابع انتقال $H(s)$ و پاسخ ضربه واحد $h(t)$: نسبت خروجی به ورودی در حوزه لاپلاس برابر $H(s) = \\frac{1}{ms^2+cs+k}$ است. اگر بار ورودی یک ضربه آنی $\\delta(t)$ باشد ($\\mathcal{L}\\{\\delta(t)\\}=1$)، پاسخ ضربه واحد دقیقاً $h(t) = \\mathcal{L}^{-1}\\{H(s)\\} = \\frac{1}{m\\omega_d}e^{-\\zeta\\omega_n t}\\sin(\\omega_d t)$ است.',
       '۳. قضیه کانولوشن = انتگرال دوهامل: از آنجا که ضرب در حوزه لاپلاس ($U(s)=H(s)P(s)$) معادل کانولوشن در حوزه زمان است، پاسخ سازه به هر بارگذاری دلخواه $p(t)$ برابر $u(t) = \\int_0^t p(\\tau)h(t-\\tau)\\,d\\tau$ است!',
+      '۴. توابع متناوب، تقسیم بر $t$ و تبدیل انتگرال‌های پارامتریک (مبحث پرتکرار کنکور ارشد عمران): برای تابع متناوب با دورهٔ تناوب $T$ داریم $\\mathcal{L}\\{f(t)\\} = \\frac{1}{1-e^{-sT}}\\int_0^T e^{-st}f(t)\\,dt$ (مثلاً برای $|\\sin t|$ با دورهٔ $\\pi$ حاصل می‌شود $\\frac{1}{s^2+1}\\coth(\\frac{\\pi s}{2})$). همچنین قانون تقسیم بر $t$ بیان می‌کند $\\mathcal{L}\\{f(t)/t\\} = \\int_s^\\infty F(u)\\,du$ که از آن نتیجهٔ طلایی $\\int_0^\\infty \\frac{e^{-ax}\\sin(bx)}{x}\\,dx = \\tan^{-1}(b/a)$ و برای معکوس $\\ln\\!\\left(\\frac{s+1}{s}\\right)$ از طریق $-F\'(s) = \\mathcal{L}\\{t f(t)\\}$ تابع $\\frac{1-e^{-t}}{t}$ به دست می‌آید؛ و برای انتگرال‌هایی نظیر $f(t)=\\int_1^\\infty \\frac{e^{-tx}}{x}\\,dx$، تعویض ترتیب انتگرال‌گیری (فوبینی) بلافاصله $\\mathcal{L}\\{f(t)\\} = \\frac{1}{s}\\ln(s+1)$ را می‌دهد.',
     ],
     conceptualExplanationEn: [
       '1. Derivative rules $\\mathcal{L}\\{y\'\\}=sY-y(0)$ and $\\mathcal{L}\\{y\'\'\\}=s^2Y-sy(0)-y\'(0)$ reduce IVPs to algebra.',
       '2. Transfer function $H(s)=1/(ms^2+cs+k)$ inverts to the unit impulse response $h(t)=\\frac{1}{m\\omega_d}e^{-\\zeta\\omega_n t}\\sin(\\omega_d t)$.',
       '3. Convolution theorem: $U(s)=H(s)P(s)$ inverts to Duhamel’s integral $u(t)=\\int_0^t p(\\tau)h(t-\\tau)\\,d\\tau$.',
+      '4. Periodic Functions, Division-by-$t$ & Fubini Integrals (Code 1264 Exam Topic): Periodic inputs satisfy $\\mathcal{L}\\{f\\} = \\frac{1}{1-e^{-sT}}\\int_0^T e^{-st}f(t)\\,dt$ (giving $\\frac{1}{s^2+1}\\coth(\\pi s/2)$ for $|\\sin t|$). Division by $t$ yields $\\mathcal{L}\\{f(t)/t\\}=\\int_s^\\infty F(u)\\,du$, which evaluates $\\int_0^\\infty e^{-ax}\\frac{\\sin bx}{x}\\,dx = \\tan^{-1}(b/a)$, while Fubini order-swapping turns $\\mathcal{L}\\{\\int_1^\\infty \\frac{e^{-tx}}{x}\\,dx\\}$ directly into $\\frac{1}{s}\\ln(s+1)$.',
     ],
     definitions: [
       {
@@ -967,6 +969,13 @@ export const FAC12_TRACK_E_LESSONS: Record<string, StandardUniversityLesson> = {
         latex: '\\mathcal{L}^{-1}\\{H(s)P(s)\\} = (h * p)(t) = \\frac{1}{m\\omega_d}\\int_0^t p(\\tau)\\,e^{-\\zeta\\omega_n(t-\\tau)}\\sin\\!\\big(\\omega_d(t-\\tau)\\big)\\,d\\tau',
         symbolsFa: '$h(t-\\tau)$: پاسخ ضربه واحد سازه با تأخیر $\\tau$.',
         symbolsEn: '$h(t-\\tau)$: shifted unit-impulse response.',
+      },
+      {
+        nameFa: 'تبدیل لاپلاس توابع متناوب، تقسیم بر $t$ و مشتق در حوزه $s$ (کنکور ارشد ۱۲۶۴)',
+        nameEn: 'Periodic Laplace, Division-by-$t$ & $s$-Differentiation Rules',
+        latex: '\\mathcal{L}\\{|\\sin t|\\} = \\frac{1}{s^2+1}\\coth\\!\\left(\\frac{\\pi s}{2}\\right),\\qquad \\mathcal{L}\\!\\left\\{\\frac{f(t)}{t}\\right\\} = \\int_s^\\infty F(u)\\,du,\\qquad \\mathcal{L}\\{t f(t)\\} = -F\'(s)',
+        symbolsFa: 'کاربرد مستقیم در محاسبهٔ انتگرال‌های ناسره ($\\int_0^\\infty \\frac{e^{-ax}\\sin bx}{x}\\,dx = \\tan^{-1}\\frac{b}{a}$) و معکوس لاپلاس توابع لگاریتمی.',
+        symbolsEn: 'Directly evaluates improper Dirichlet integrals and inverse Laplace transforms of logarithmic functions.',
       },
     ],
     units: [

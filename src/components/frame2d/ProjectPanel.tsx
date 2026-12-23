@@ -3,8 +3,14 @@ import { RichMathText } from '../TextbookMath';
 import { UniversityGlassButton } from '../university-glass';
 import { FRAME_2D_PRESETS } from '../../lib/structural/frame2d_engine';
 import { useFrame } from './FrameContext';
+import { FrameCloudProjectsSection } from './FrameCloudProjectsSection';
+import type { FrameCloudProjectsController } from './useFrameCloudProjects';
 
-export function ProjectPanel() {
+interface ProjectPanelProps {
+  cloud?: FrameCloudProjectsController;
+}
+
+export function ProjectPanel({ cloud }: ProjectPanelProps) {
   const {
     activePresetMeta,
     fa,
@@ -170,6 +176,8 @@ export function ProjectPanel() {
             />
           </div>
         )}
+
+        {cloud && <FrameCloudProjectsSection cloud={cloud} uiLang={uiLang} />}
       </div>
     </>
   );

@@ -1,0 +1,547 @@
+import { z } from 'zod';
+import {
+  ARSHAD_1264_EXAMS,
+  ARSHAD_1264_SUBDISCIPLINES,
+  type ArshadChoice,
+  type ArshadExamSubjectSlice,
+  type ArshadExamYear,
+  type ArshadSubjectId,
+} from '../../data/arshad_1264_exams';
+import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
+
+export type ArshadAnswerMap = Record<number, ArshadChoice>;
+
+export type ArshadQuestionStatus = 'correct' | 'wrong' | 'blank';
+
+export interface ArshadQuestionResult {
+  readonly questionNumber: number;
+  readonly subjectId: ArshadSubjectId;
+  readonly selected: ArshadChoice | null;
+  readonly correctKey: ArshadChoice;
+  readonly status: ArshadQuestionStatus;
+  readonly pdfPage: number;
+}
+
+export interface ArshadSubjectScore {
+  readonly subjectId: ArshadSubjectId;
+  readonly from: number;
+  readonly to: number;
+  readonly pdfPage: number;
+  readonly total: number;
+  readonly correct: number;
+  readonly wrong: number;
+  readonly blank: number;
+  /** Exact Sanjesh 3:1 negative-marking percentage, rounded to 2 decimals. */
+  readonly percent: number;
+}
+
+export interface ArshadSubdisciplineScore {
+  readonly id: string;
+  readonly titleFa: string;
+  readonly titleEn: string;
+  readonly weightedPercent: number;
+  readonly totalWeight: number;
+}
+
+export interface ArshadExamGradeReport {
+  readonly year: ArshadExamYear['year'];
+  readonly bookletCode: string;
+  readonly scopeSubjectId: ArshadSubjectId | 'all';
+  readonly total: number;
+  readonly answered: number;
+  readonly correct: number;
+  readonly wrong: number;
+  readonly blank: number;
+  /** Exact Sanjesh 3:1 negative-marking percentage: ((3C - W) / (3N)) * 100 */
+  readonly overallPercent: number;
+  /** Non-negative scaled score out of `total` for backend account attempt recording */
+  readonly normalizedScoreForAccount: number;
+  readonly subjects: readonly ArshadSubjectScore[];
+  readonly subdisciplines: readonly ArshadSubdisciplineScore[];
+  readonly questions: readonly ArshadQuestionResult[];
+  readonly wrongQuestionIds: readonly string[];
+}
+
+export interface ArshadAttemptRecord {
+  readonly id: string;
+  readonly year: ArshadExamYear['year'];
+  readonly scopeSubjectId: ArshadSubjectId | 'all';
+  readonly completedAt: string;
+  readonly elapsedSeconds: number;
+  readonly total: number;
+  readonly correct: number;
+  readonly wrong: number;
+  readonly blank: number;
+  readonly overallPercent: number;
+  readonly subjectPercents: Readonly<Partial<Record<ArshadSubjectId, number>>>;
+}
+
+export interface ArshadDraftState {
+  readonly year: ArshadExamYear['year'];
+  readonly scopeSubjectId: ArshadSubjectId | 'all';
+  readonly answers: Record<string, ArshadChoice>;
+  readonly flagged: number[];
+  readonly remainingSeconds: number;
+  readonly updatedAt: string;
+}
+
+const HISTORY_STORAGE_KEY = 'omran_arshad_1264_history_v1';
+const DRAFT_STORAGE_PREFIX = 'omran_arshad_1264_draft_v1_';
+
+const subjectIdSchema = z.enum(['english', 'math', 'solids', 'geotech', 'fluids', 'design']);
+const examYearSchema = z.union([
+  z.literal(1405),
+  z.literal(1404),
+  z.literal(1403),
+  z.literal(1402),
+  z.literal(1401),
+  z.literal(1400),
+]);
+const choiceSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
+
+const attemptRecordSchema = z.object({
+  id: z.string().min(1).max(80),
+  year: examYearSchema,
+  scopeSubjectId: z.union([z.literal('all'), subjectIdSchema]),
+  completedAt: z.string().min(4).max(40),
+  elapsedSeconds: z.number().int().min(0).max(86400),
+  total: z.number().int().min(1).max(200),
+  correct: z.number().int().min(0).max(200),
+  wrong: z.number().int().min(0).max(200),
+  blank: z.number().int().min(0).max(200),
+  overallPercent: z.number().min(-34).max(100),
+  subjectPercents: z.partialRecord(subjectIdSchema, z.number().min(-34).max(100)),
+});
+
+const historySchema = z.array(attemptRecordSchema).max(60);
+
+const draftSchema = z.object({
+  year: examYearSchema,
+  scopeSubjectId: z.union([z.literal('all'), subjectIdSchema]),
+  answers: z.record(z.string().regex(/^\d{1,3}$/), choiceSchema),
+  flagged: z.array(z.number().int().min(1).max(200)).max(200),
+  remainingSeconds: z.number().int().min(0).max(86400),
+  updatedAt: z.string().min(4).max(40),
+});
+
+export function round2(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+/**
+ * Official Iranian National Exam (Sanjesh) 3:1 negative marking formula:
+ * Percent = ((3 * correct - wrong) / (3 * total)) * 100
+ */
+export function computeSanjeshPercent(correct: number, wrong: number, total: number): number {
+  if (total <= 0) return 0;
+  return round2(((3 * correct - wrong) / (3 * total)) * 100);
+}
+
+export function findSubjectSliceForQuestion(
+  exam: ArshadExamYear,
+  questionNumber: number
+): ArshadExamSubjectSlice | undefined {
+  return exam.subjects.find((s) => questionNumber >= s.from && questionNumber <= s.to);
+}
+
+/**
+ * Compute recommended exam duration in seconds for either full exam or single-subject mode.
+ * Full exam uses the exact official Sanjesh duration (220 or 250 min).
+ * Single-subject mode allocates proportional time cleanly rounded to whole minutes.
+ */
+export function getRecommendedDurationSeconds(
+  exam: ArshadExamYear,
+  scopeSubjectId: ArshadSubjectId | 'all'
+): number {
+  if (scopeSubjectId === 'all') {
+    return exam.durationMinutes * 60;
+  }
+  const slice = exam.subjects.find((s) => s.subjectId === scopeSubjectId);
+  if (!slice) return exam.durationMinutes * 60;
+  const count = slice.to - slice.from + 1;
+  const minutes = Math.max(15, Math.round((count / exam.totalQuestions) * exam.durationMinutes));
+  return minutes * 60;
+}
+
+export function gradeArshadExam(
+  exam: ArshadExamYear,
+  answers: ArshadAnswerMap,
+  scopeSubjectId: ArshadSubjectId | 'all' = 'all'
+): ArshadExamGradeReport {
+  const activeSlices =
+    scopeSubjectId === 'all'
+      ? exam.subjects
+      : exam.subjects.filter((slice) => slice.subjectId === scopeSubjectId);
+
+  const questions: ArshadQuestionResult[] = [];
+  const subjects: ArshadSubjectScore[] = [];
+  const wrongQuestionIds: string[] = [];
+  const percentBySubject = new Map<ArshadSubjectId, number>();
+
+  let totalCorrect = 0;
+  let totalWrong = 0;
+  let totalBlank = 0;
+  let totalQuestions = 0;
+
+  for (const slice of activeSlices) {
+    let subCorrect = 0;
+    let subWrong = 0;
+    let subBlank = 0;
+    const subTotal = slice.to - slice.from + 1;
+
+    for (let q = slice.from; q <= slice.to; q += 1) {
+      const correctKey = exam.answerKey[q - 1];
+      const selected = answers[q] ?? null;
+      let status: ArshadQuestionStatus;
+
+      if (selected === null) {
+        status = 'blank';
+        subBlank += 1;
+      } else if (selected === correctKey) {
+        status = 'correct';
+        subCorrect += 1;
+      } else {
+        status = 'wrong';
+        subWrong += 1;
+        wrongQuestionIds.push(`arshad-${exam.year}-q${q}`);
+      }
+
+      questions.push({
+        questionNumber: q,
+        subjectId: slice.subjectId,
+        selected,
+        correctKey,
+        status,
+        pdfPage: slice.pdfPage,
+      });
+    }
+
+    const subPercent = computeSanjeshPercent(subCorrect, subWrong, subTotal);
+    percentBySubject.set(slice.subjectId, subPercent);
+
+    subjects.push({
+      subjectId: slice.subjectId,
+      from: slice.from,
+      to: slice.to,
+      pdfPage: slice.pdfPage,
+      total: subTotal,
+      correct: subCorrect,
+      wrong: subWrong,
+      blank: subBlank,
+      percent: subPercent,
+    });
+
+    totalCorrect += subCorrect;
+    totalWrong += subWrong;
+    totalBlank += subBlank;
+    totalQuestions += subTotal;
+  }
+
+  const overallPercent = computeSanjeshPercent(totalCorrect, totalWrong, totalQuestions);
+  const subdisciplines: ArshadSubdisciplineScore[] = ARSHAD_1264_SUBDISCIPLINES.map((sub) => {
+    let weightedSum = 0;
+    let totalWeight = 0;
+    for (const [subjectKey, weight] of Object.entries(sub.weights) as [ArshadSubjectId, number][]) {
+      if (weight <= 0) continue;
+      if (scopeSubjectId !== 'all' && !percentBySubject.has(subjectKey)) continue;
+      const pct = percentBySubject.get(subjectKey) ?? 0;
+      weightedSum += pct * weight;
+      totalWeight += weight;
+    }
+    return {
+      id: sub.id,
+      titleFa: sub.titleFa,
+      titleEn: sub.titleEn,
+      weightedPercent: totalWeight > 0 ? round2(weightedSum / totalWeight) : 0,
+      totalWeight,
+    };
+  });
+
+  const normalizedScoreForAccount = Math.max(
+    0,
+    Math.min(totalQuestions, Math.round((Math.max(0, overallPercent) / 100) * totalQuestions))
+  );
+
+  return {
+    year: exam.year,
+    bookletCode: exam.bookletCode,
+    scopeSubjectId,
+    total: totalQuestions,
+    answered: totalCorrect + totalWrong,
+    correct: totalCorrect,
+    wrong: totalWrong,
+    blank: totalBlank,
+    overallPercent,
+    normalizedScoreForAccount,
+    subjects,
+    subdisciplines,
+    questions,
+    wrongQuestionIds,
+  };
+}
+
+export interface ArshadExtractedGradeItem {
+  readonly id: string;
+  readonly questionNumber: number;
+  readonly subjectId: ArshadSubjectId;
+  readonly selected: ArshadChoice | null;
+  readonly correctKey: ArshadChoice;
+  readonly status: ArshadQuestionStatus;
+}
+
+export interface ArshadExtractedExamReport {
+  readonly year: ArshadExamYear['year'];
+  readonly bookletCode: string;
+  readonly scopeSubjectId: ArshadSubjectId | 'all';
+  readonly total: number;
+  readonly answered: number;
+  readonly correct: number;
+  readonly wrong: number;
+  readonly blank: number;
+  readonly overallPercent: number;
+  readonly normalizedScoreForAccount: number;
+  readonly subjects: readonly ArshadSubjectScore[];
+  readonly subdisciplines: readonly ArshadSubdisciplineScore[];
+  readonly items: readonly ArshadExtractedGradeItem[];
+  readonly wrongQuestionIds: readonly string[];
+}
+
+/**
+ * Proportional timed-exam budget for extracted Konkoor questions (~2 min per question, min 6 min).
+ */
+export function getExtractedTimedDurationSeconds(questionCount: number): number {
+  const safeCount = Math.max(1, Math.floor(questionCount));
+  const minutes = Math.max(6, Math.round(safeCount * 2.1));
+  return minutes * 60;
+}
+
+/**
+ * Grades interactive extracted Konkoor questions using official Sanjesh 3:1 negative marking
+ * and 7-orientation Civil Engineering M.Sc. (Code 1264) weighted track averages.
+ */
+export function gradeArshadExtractedExam(
+  exam: ArshadExamYear,
+  questions: readonly {
+    readonly id: string;
+    readonly questionNumber: number;
+    readonly subjectId: ArshadSubjectId;
+    readonly correctChoice: ArshadChoice;
+  }[],
+  answers: Readonly<Record<string, ArshadChoice | undefined>>,
+  scopeSubjectId: ArshadSubjectId | 'all' = 'all'
+): ArshadExtractedExamReport {
+  const activeQuestions =
+    scopeSubjectId === 'all'
+      ? questions
+      : questions.filter((q) => q.subjectId === scopeSubjectId);
+
+  const items: ArshadExtractedGradeItem[] = [];
+  const wrongQuestionIds: string[] = [];
+  const bySubject = new Map<
+    ArshadSubjectId,
+    { total: number; correct: number; wrong: number; blank: number }
+  >();
+
+  let totalCorrect = 0;
+  let totalWrong = 0;
+  let totalBlank = 0;
+
+  for (const q of activeQuestions) {
+    const selected = answers[q.id] ?? null;
+    const correctKey = q.correctChoice;
+    let status: ArshadQuestionStatus;
+
+    const bucket = bySubject.get(q.subjectId) ?? { total: 0, correct: 0, wrong: 0, blank: 0 };
+    bucket.total += 1;
+
+    if (selected === null) {
+      status = 'blank';
+      bucket.blank += 1;
+      totalBlank += 1;
+    } else if (selected === correctKey) {
+      status = 'correct';
+      bucket.correct += 1;
+      totalCorrect += 1;
+    } else {
+      status = 'wrong';
+      bucket.wrong += 1;
+      totalWrong += 1;
+      wrongQuestionIds.push(`arshad-${exam.year}-q${q.questionNumber}`);
+    }
+
+    bySubject.set(q.subjectId, bucket);
+    items.push({
+      id: q.id,
+      questionNumber: q.questionNumber,
+      subjectId: q.subjectId,
+      selected,
+      correctKey,
+      status,
+    });
+  }
+
+  const subjects: ArshadSubjectScore[] = [];
+  const percentBySubject = new Map<ArshadSubjectId, number>();
+
+  for (const slice of exam.subjects) {
+    const bucket = bySubject.get(slice.subjectId);
+    if (!bucket || bucket.total === 0) continue;
+    const percent = computeSanjeshPercent(bucket.correct, bucket.wrong, bucket.total);
+    percentBySubject.set(slice.subjectId, percent);
+    subjects.push({
+      subjectId: slice.subjectId,
+      from: slice.from,
+      to: slice.to,
+      pdfPage: slice.pdfPage,
+      total: bucket.total,
+      correct: bucket.correct,
+      wrong: bucket.wrong,
+      blank: bucket.blank,
+      percent,
+    });
+  }
+
+  const totalQuestions = activeQuestions.length;
+  const overallPercent = computeSanjeshPercent(totalCorrect, totalWrong, totalQuestions);
+
+  const subdisciplines: ArshadSubdisciplineScore[] = ARSHAD_1264_SUBDISCIPLINES.map((sub) => {
+    let weightedSum = 0;
+    let totalWeight = 0;
+    for (const [subjectKey, weight] of Object.entries(sub.weights) as [ArshadSubjectId, number][]) {
+      if (weight <= 0) continue;
+      if (!percentBySubject.has(subjectKey)) continue;
+      const pct = percentBySubject.get(subjectKey) ?? 0;
+      weightedSum += pct * weight;
+      totalWeight += weight;
+    }
+    return {
+      id: sub.id,
+      titleFa: sub.titleFa,
+      titleEn: sub.titleEn,
+      weightedPercent: totalWeight > 0 ? round2(weightedSum / totalWeight) : 0,
+      totalWeight,
+    };
+  });
+
+  const normalizedScoreForAccount = Math.max(
+    0,
+    Math.min(totalQuestions, Math.round((Math.max(0, overallPercent) / 100) * totalQuestions))
+  );
+
+  return {
+    year: exam.year,
+    bookletCode: exam.bookletCode,
+    scopeSubjectId,
+    total: totalQuestions,
+    answered: totalCorrect + totalWrong,
+    correct: totalCorrect,
+    wrong: totalWrong,
+    blank: totalBlank,
+    overallPercent,
+    normalizedScoreForAccount,
+    subjects,
+    subdisciplines,
+    items,
+    wrongQuestionIds,
+  };
+}
+
+export function formatCountdown(totalSeconds: number, fa = false): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const raw = hours > 0 ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
+  if (!fa) return raw;
+  return raw.replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+}
+
+export function toLocaleDigits(value: number | string, fa: boolean): string {
+  const str = typeof value === 'number' ? String(value) : value;
+  if (!fa) return str;
+  return str
+    .replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
+    .replace(/\./g, '٫')
+    .replace(/-/g, '−');
+}
+
+export function validateArshadHistory(raw: unknown): ArshadAttemptRecord[] {
+  const parsed = historySchema.safeParse(raw);
+  return parsed.success ? parsed.data : [];
+}
+
+export function readArshadHistory(): ArshadAttemptRecord[] {
+  try {
+    const raw = getSafe(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    return validateArshadHistory(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function appendArshadAttempt(record: ArshadAttemptRecord): ArshadAttemptRecord[] {
+  const existing = readArshadHistory();
+  const next = [record, ...existing].slice(0, 60);
+  saveValidatedJson(HISTORY_STORAGE_KEY, next);
+  return next;
+}
+
+export function getBestAttemptByYear(
+  history: readonly ArshadAttemptRecord[]
+): Readonly<Partial<Record<ArshadExamYear['year'], ArshadAttemptRecord>>> {
+  const map: Partial<Record<ArshadExamYear['year'], ArshadAttemptRecord>> = {};
+  for (const item of history) {
+    const prev = map[item.year];
+    // Prefer full-exam attempts when both full and single-subject exist; otherwise highest percent
+    if (!prev) {
+      map[item.year] = item;
+      continue;
+    }
+    const prevIsFull = prev.scopeSubjectId === 'all';
+    const itemIsFull = item.scopeSubjectId === 'all';
+    if (itemIsFull && !prevIsFull) {
+      map[item.year] = item;
+    } else if (itemIsFull === prevIsFull && item.overallPercent > prev.overallPercent) {
+      map[item.year] = item;
+    }
+  }
+  return map;
+}
+
+export function validateArshadDraft(raw: unknown): ArshadDraftState | null {
+  const parsed = draftSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+export function readArshadDraft(year: ArshadExamYear['year']): ArshadDraftState | null {
+  try {
+    const raw = getSafe(`${DRAFT_STORAGE_PREFIX}${year}`);
+    if (!raw) return null;
+    const draft = validateArshadDraft(JSON.parse(raw));
+    if (!draft || draft.year !== year) return null;
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+export function saveArshadDraft(draft: ArshadDraftState): boolean {
+  return saveValidatedJson(`${DRAFT_STORAGE_PREFIX}${draft.year}`, draft);
+}
+
+export function clearArshadDraft(year: ArshadExamYear['year']): void {
+  saveValidatedJson(`${DRAFT_STORAGE_PREFIX}${year}`, null);
+}
+
+export function getArchiveSummaryStats() {
+  const totalBooklets = ARSHAD_1264_EXAMS.length;
+  const totalQuestions = ARSHAD_1264_EXAMS.reduce((acc, exam) => acc + exam.totalQuestions, 0);
+  return {
+    totalBooklets,
+    totalQuestions,
+    yearsSpanFa: '۱۴۰۰ تا ۱۴۰۵',
+    yearsSpanEn: '1400–1405',
+  };
+}

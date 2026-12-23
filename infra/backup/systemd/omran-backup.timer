@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Daneshgahe Omran Encrypted PostgreSQL Backup Nightly
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

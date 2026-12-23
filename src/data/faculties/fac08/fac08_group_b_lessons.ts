@@ -28,12 +28,14 @@ export const FAC08_GROUP_B_LESSONS: Record<string, StandardUniversityLesson> = {
       'در لوله‌های قدیمی فولادی یا چدنی، خوردگی و تشکیل رسوب آهکی با گذر عمر ضریب زبری هیزن–ویلیامز ($C_{\\text{HW}}$) را کاهش می‌دهد (مثلاً از ۱۳۰ به ۹۰) و هزینه برق پمپاژ را به‌شدت افزایش می‌دهد.',
       'توان مورد نیاز پمپ مستقیماً با حاصل‌ضرب دبی و هد کل ($TDH = \\Delta z + h_L + \\Delta p/\\gamma$) متناسب است؛ همواره باید هد مکش مثبت خالص موجود ($NPSH_a$) بالاتر از مقدار مورد نیاز پمپ ($NPSH_r$) نگه داشته شود تا کاویتاسیون رخ ندهد.',
       'هرگاه شیر انتهای خط به‌سرعت بسته شود یا برق پمپ قطع گردد، موج فشار الاستیک ضربه قوچ ژوکوفسکی ($\\Delta P = \\rho c \\Delta V$) با سرعت صوت در جدار لوله ($c \\approx 900\\text{–}1300\\;\\text{m/s}$) منتشر می‌شود؛ بنابراین زمان بسته‌شدن شیر باید طولانی‌تر از $2L/c$ باشد و فشار کل به ضخامت جداره لوله در `fac01` کنترل شود.',
+      'در شبکه‌های **لوله‌های موازی** با طول و قطر یکسان (مبحث پرتکرار کنکور ارشد عمران)، افت هد در تمام شاخه‌ها برابر است ($h_{f,1} = h_{f,2} = h_{f,e}$) و دبی کل برابر مجموع دبی‌هاست ($Q_e = \\sum Q_i$). چون از دارسی-ویسباخ $Q \\propto 1/\\sqrt{f}$ است، ضریب اصطکاک لولهٔ معادل هم‌طول و هم‌قطر از رابطهٔ $\\frac{1}{\\sqrt{f_e}} = \\sum \\frac{1}{\\sqrt{f_i}}$ به دست می‌آید. همچنین توان تلف‌شدهٔ هیدرولیکی ناشی از افت فشار $\\Delta P = \\gamma h_f$ در هر خط لوله برابر $P_{\\text{loss}} = \\gamma Q h_f = Q\\,\\Delta P$ است.',
     ],
     conceptualExplanationEn: [
       'Swamee–Jain provides an explicit 1% approximation to the implicit Colebrook–White friction factor across turbulent pipe flow.',
       'Internal tuberculation lowers Hazen–Williams $C_{\\text{HW}}$ over service life, sharply inflating pumping electricity costs.',
       'Total dynamic pumping head sums static lift, pressure difference, and total friction + minor losses while requiring adequate NPSH margin.',
       'Rapid valve closure triggers Joukowsky surge pressures $\\Delta P = \\rho c \\Delta V$ whenever closure times fall below $2L/c$.',
+      'Parallel Pipe Networks & Hydraulic Power Loss (Code 1264 Exam Topic): For equal-length, equal-diameter parallel pipes sharing head loss $h_f$, Darcy–Weisbach yields $1/\\sqrt{f_e} = \\sum 1/\\sqrt{f_i}$, and hydraulic power dissipated by pressure drop $\\Delta P$ equals $P_{\\text{loss}} = Q\\,\\Delta P = \\gamma Q h_f$.',
     ],
     definitions: [
       {
@@ -69,6 +71,13 @@ export const FAC08_GROUP_B_LESSONS: Record<string, StandardUniversityLesson> = {
         latex: 'h_{\\text{HW}} = \\frac{10.67\\,L\\,Q^{1.852}}{C^{1.852}\\,D^{4.87}},\\qquad P_{\\text{pump}} = \\frac{\\gamma\\,Q\\,H_p}{\\eta},\\qquad \\Delta H_{\\text{max}} = \\frac{c\\,\\Delta V}{g}',
         symbolsFa: '$C$: ضریب هیزن–ویلیامز، $\\eta$: راندمان الکتروپمپ، $c$: سرعت موج فشار در لوله آب ($\\text{m/s}$).',
         symbolsEn: '$C$: Hazen–Williams factor, $\\eta$: pump efficiency, $c$: acoustic wave celerity ($\\text{m/s}$).',
+      },
+      {
+        nameFa: 'ضریب اصطکاک معادل لوله‌های موازی و توان تلف‌شده هیدرولیکی (کنکور ۱۲۶۴)',
+        nameEn: 'Equivalent Parallel-Pipe Friction Factor & Hydraulic Power Loss',
+        latex: '\\frac{1}{\\sqrt{f_e}} = \\sum_{i=1}^{n} \\frac{1}{\\sqrt{f_i}} \\quad (L_i=L,\\; D_i=D),\\qquad P_{\\text{loss}} = \\gamma\\,Q\\,h_f = Q\\,\\Delta P',
+        symbolsFa: '$f_e$: ضریب اصطکاک دارسی لوله معادل موازی، $P_{\\text{loss}}$: توان اتلافی بر حسب وات ($Q$ در $\\text{m}^3/\\text{s}$ و $\\Delta P$ در $\\text{Pa}$).',
+        symbolsEn: '$f_e$: equivalent Darcy friction factor for identical-size parallel pipes, $P_{\\text{loss}}$: hydraulic power dissipation (W).',
       },
     ],
     units: [
@@ -541,12 +550,14 @@ export const FAC08_GROUP_B_LESSONS: Record<string, StandardUniversityLesson> = {
       'عدد بدون بعد فرود ($Fr = V / \\sqrt{g D_h}$) نسبت سرعت جریان به سرعت انتشار موج گرانشی کم‌عمق است: در جریان زیربحرانی ($Fr < 1$) امواج می‌توانند به بالادست بروند (کنترل پایین‌دست، مثل سرریز یا پل)؛ در جریان فوق‌بحرانی ($Fr > 1$) امواج به پایین‌دست رانده می‌شوند (کنترل بالادست، مثل دریچه).',
       'در عمق بحرانی $y_c$ ($Fr=1$)، انرژی مخصوص ($E = y + V^2/2g$) کمینه مقدار خود را به ازای دبی ثابت دارد؛ از طراحی کانال با $0.85 < Fr < 1.15$ پرهیز می‌شود زیرا کوچکترین تغییر زبری باعث تلاطم و موج‌دارشدن شدید سطح آب می‌گردد.',
       'هرگاه شیب کانال یا مقطع تغییر کند یا سدی در پایین‌دست قرار گیرد، عمق واقعی $y$ از $y_n$ جدا شده و پروفیل جریان متغیر تدریجی (GVF) مانند منحنی پس‌زدگی $M_1$ یا افت $M_2$ را می‌سازد که در HEC-RAS به‌روش گام استاندارد محاسبه می‌شود.',
+      'تصحیح **شیب تند بستر ($\\theta$)** و **پرش هیدرولیکی** (مبحث پرتکرار کنکور ارشد عمران): در کانال مستطیلی با شیب زیاد نسبت به افق (مانند تنداب‌ها با زاویهٔ $\\theta$)، فشار هیدرواستاتیک عمود بر بستر متناسب با $y\\cos\\theta$ است؛ بنابراین انرژی مخصوص $E = y\\cos\\theta + \\frac{V^2}{2g}$ بوده و کمینهٔ انرژی مخصوص برابر $E_{\\min} = \\frac{3}{2}\\,y_c\\cos\\theta$ است (مثلاً برای $\\theta=60^\\circ$، $\\cos 60^\\circ = 1/2$ و $E_{\\min} = \\frac{3}{4}y_c$). همچنین در پرش هیدرولیکی داخل کانال مستطیلی افقی با اعماق مزدوج $y_1, y_2$، از تساوی نیروی مخصوص ($M_1=M_2$) رابطهٔ دقیق عمق بحرانی به دست می‌آید: $y_c^3 = \\frac{y_1 y_2 (y_1 + y_2)}{2}$.',
     ],
     conceptualExplanationEn: [
       'Uniform flow establishes normal depth $y_n$ where gravity component balances Manning boundary drag.',
       'Froude number $Fr = V/\\sqrt{g D_h}$ determines whether wave disturbances travel upstream ($Fr<1$, downstream control) or sweep downstream ($Fr>1$, upstream control).',
       'Specific energy hits its minimum at critical depth $y_c$; channels avoid the unstable $0.85 < Fr < 1.15$ undular band.',
       'Transitions, constrictions, and backwater barriers create gradually varied flow profiles ($M_1, M_2, S_1$) modeled via standard-step HEC-RAS integrations.',
+      'Steep-Slope Channels & Hydraulic Jump Conjugate Depths (Code 1264 Exam Topic): On a steep rectangular chute of angle $\\theta$, $E = y\\cos\\theta + V^2/(2g)$ and $E_{\\min} = \\frac{3}{2}y_c\\cos\\theta$. Across a horizontal rectangular hydraulic jump with sequent depths $y_1, y_2$, momentum conservation yields $y_c = [y_1 y_2(y_1+y_2)/2]^{1/3}$.',
     ],
     definitions: [
       { termFa: 'شعاع هیدرولیکی ($R$)', termEn: 'Hydraulic Radius $R$', defFa: 'نسبت مساحت مقطع جریان ($A$) به طول محیط خیس‌شده تماس آب با بستر و دیواره ($P$): $R = A / P$.', defEn: 'Cross-sectional flow area divided by wetted boundary perimeter ($R = A/P$).' },
@@ -567,6 +578,13 @@ export const FAC08_GROUP_B_LESSONS: Record<string, StandardUniversityLesson> = {
         latex: 'Fr = \\frac{V}{\\sqrt{g\\,(A/T)}},\\qquad E = y + \\frac{V^2}{2g},\\qquad y_c = \\left(\\frac{q^2}{g}\\right)^{1/3}',
         symbolsFa: '$T = b + 2 z y$: عرض سطح آزاد ($\\text{m}$)، $q = Q/b$: دبی در واحد عرض مستطیلی ($\\text{m}^2/\\text{s}$).',
         symbolsEn: '$T$: free-surface top width ($\\text{m}$), $q = Q/b$: unit discharge ($\\text{m}^2/\\text{s}$).',
+      },
+      {
+        nameFa: 'کانال با شیب تند و عمق بحرانی در پرش هیدرولیکی (کنکور ۱۲۶۴)',
+        nameEn: 'Steep-Slope Minimum Specific Energy & Hydraulic Jump Critical Depth',
+        latex: 'E_{\\min} = \\frac{3}{2}\\,y_c\\cos\\theta,\\qquad y_c = \\left(\\frac{y_1 y_2 (y_1 + y_2)}{2}\\right)^{1/3}',
+        symbolsFa: '$\\theta$: زاویهٔ شیب کف کانال با افق، $y_1, y_2$: اعماق مزدوج پیش و پس از پرش هیدرولیکی در کانال مستطیلی افقی.',
+        symbolsEn: '$\\theta$: bed inclination angle, $y_1, y_2$: sequent depths before and after a rectangular hydraulic jump.',
       },
     ],
     units: [

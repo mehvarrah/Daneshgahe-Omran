@@ -121,7 +121,7 @@ export function createAuthRouter(deps: {
       }
       const auth = await deps.authService.resolveSession(rawSession);
       if (!auth) {
-        clearSessionCookie(res, deps.config);
+        clearSessionCookie(res, deps.config, req);
         res.status(200).json({ authenticated: false });
         return;
       }
@@ -185,7 +185,7 @@ export function createAuthRouter(deps: {
           priorSessionToken: cookies[SESSION_COOKIE_NAME],
         });
 
-        setSessionCookie(res, result.rawSessionToken, deps.config);
+        setSessionCookie(res, result.rawSessionToken, deps.config, req);
         const csrfToken = ensureCsrfCookie(req, res, deps.config, true);
 
         res.status(200).json({
@@ -199,6 +199,7 @@ export function createAuthRouter(deps: {
           },
           profile: {
             displayName: result.profile.displayName,
+            avatarUrl: result.profile.avatarUrl ?? null,
             preferredLang: result.profile.preferredLang,
             preferredTheme: result.profile.preferredTheme,
             activeFacultyId: result.profile.activeFacultyId,
@@ -214,11 +215,11 @@ export function createAuthRouter(deps: {
     '/logout',
     csrfGuard,
     requireAuth,
-    async (_req: Request, res: Response, next: NextFunction) => {
+    async (req: Request, res: Response, next: NextFunction) => {
       try {
         const auth = res.locals.auth as AuthContext;
         await deps.authService.logout(auth.user.id, auth.session.id);
-        clearSessionCookie(res, deps.config);
+        clearSessionCookie(res, deps.config, req);
         res.status(200).json({ ok: true });
       } catch (err) {
         next(err);
@@ -230,11 +231,11 @@ export function createAuthRouter(deps: {
     '/logout-all',
     csrfGuard,
     requireAuth,
-    async (_req: Request, res: Response, next: NextFunction) => {
+    async (req: Request, res: Response, next: NextFunction) => {
       try {
         const auth = res.locals.auth as AuthContext;
         const { revokedCount } = await deps.authService.logoutAll(auth.user.id);
-        clearSessionCookie(res, deps.config);
+        clearSessionCookie(res, deps.config, req);
         res.status(200).json({ ok: true, revokedCount });
       } catch (err) {
         next(err);
@@ -270,7 +271,7 @@ export function createAuthRouter(deps: {
         const body = parseBody(ResetPasswordBodySchema, req, res);
         if (!body) return;
         await deps.authService.resetPassword(body.token, body.newPassword);
-        clearSessionCookie(res, deps.config);
+        clearSessionCookie(res, deps.config, req);
         res.status(200).json({ ok: true, reset: true });
       } catch (err) {
         next(err);

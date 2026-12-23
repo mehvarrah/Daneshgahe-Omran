@@ -36,9 +36,18 @@ import {
   type ChopraAudioEpisode,
 } from '../lib/chopra/chopra_ch01_audio';
 import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../platform/liquid_glass_policy';
+import { readStudyPreferences } from '../platform/study_preferences';
+import { useOptionalAccountSession } from './account/AccountSessionContext';
 import './chopra/study-player.css';
 import { RichMathText } from './TextbookMath';
 import { UniversityGlassButton, UniversityGlassSlider, notifyGlassToast } from './university-glass';
+
+function resolveEpisodeLessonId(episodeId: string): string | null {
+  const match = episodeId.match(/^chopra-ch0?([1-9]|1[0-9]|2[0-3])$/i);
+  if (!match) return null;
+  const num = Number.parseInt(match[1], 10);
+  return `f7_ch${String(num).padStart(2, '0')}`;
+}
 
 export interface ChopraCh01AudioPlayerProps {
   isDark?: boolean;
@@ -81,13 +90,20 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   const eqBarsRef = useRef<Array<HTMLSpanElement | null>>([]);
   const isScrubbingRef = useRef<boolean>(false);
 
+  const account = useOptionalAccountSession();
+  const episodeLessonId = useMemo(() => resolveEpisodeLessonId(episode.id), [episode.id]);
+  const lastSavedMediaSecRef = useRef<number>(-1);
+  const cuedServerSeqRef = useRef<number>(-1);
+
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isBuffering, setIsBuffering] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(episode.defaultDurationSec);
   const [bufferedRatio, setBufferedRatio] = useState<number>(0);
-  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [playbackRate, setPlaybackRate] = useState<number>(
+    () => readStudyPreferences().defaultPlaybackRate
+  );
   const [volume, setVolume] = useState<number>(0.9);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [chaptersOpen, setChaptersOpen] = useState(!studyLayout);
@@ -197,6 +213,44 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     return () => cancelAnimationFrame(rafId);
   }, [isPlaying, reducedMotion, expanded]);
 
+  const persistMediaPosition = useCallback(
+    (sec: number, force = false) => {
+      if (account?.status !== 'signed_in' || !episodeLessonId) return;
+      const floored = Math.max(0, Math.floor(sec));
+      if (!force && Math.abs(floored - lastSavedMediaSecRef.current) < 15) return;
+      if (floored === lastSavedMediaSecRef.current) return;
+      lastSavedMediaSecRef.current = floored;
+      void account.saveStudyPosition('fac07', episodeLessonId, {
+        mediaPositionSec: floored,
+      });
+    },
+    [account, episodeLessonId]
+  );
+
+  // Cue saved podcast timestamp from PostgreSQL (NEVER auto-plays audio!)
+  useEffect(() => {
+    if (account?.status !== 'signed_in' || !account.summary || !episodeLessonId) return;
+    if (!readStudyPreferences().autoCuePodcast) return;
+    const savedPos =
+      (account.summary.resume?.contentId === episodeLessonId ? account.summary.resume : null) ??
+      account.summary.recentPositions.find((p) => p.contentId === episodeLessonId) ??
+      null;
+    if (!savedPos || savedPos.mediaPositionSec <= 0) return;
+    if (cuedServerSeqRef.current === savedPos.serverSeq) return;
+    cuedServerSeqRef.current = savedPos.serverSeq;
+    lastSavedMediaSecRef.current = savedPos.mediaPositionSec;
+    const clamped = clampAudioTime(savedPos.mediaPositionSec, duration);
+    setCurrentTime(clamped);
+    const el = audioRef.current;
+    if (el && Number.isFinite(clamped)) {
+      try {
+        el.currentTime = clamped;
+      } catch {
+        // Metadata not loaded yet; handleLoadedMetadata will apply currentTime
+      }
+    }
+  }, [account?.status, account?.summary, episodeLessonId, duration]);
+
   const seekTo = useCallback(
     (targetSec: number) => {
       const clamped = clampAudioTime(targetSec, duration);
@@ -244,8 +298,9 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     (deltaSec: number) => {
       const next = stepAudioTime(currentTime, deltaSec, duration);
       seekTo(next);
+      persistMediaPosition(next, true);
     },
-    [currentTime, duration, seekTo]
+    [currentTime, duration, seekTo, persistMediaPosition]
   );
 
   const handleCycleSpeed = useCallback(() => {
@@ -322,12 +377,17 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     [getTimeFromClientX, seekTo]
   );
 
-  const handleScrubberPointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    isScrubbingRef.current = false;
-  }, []);
+  const handleScrubberPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      isScrubbingRef.current = false;
+      const { time } = getTimeFromClientX(e.clientX);
+      persistMediaPosition(time, true);
+    },
+    [getTimeFromClientX, persistMediaPosition]
+  );
 
   const handleScrubberKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -361,15 +421,23 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     el.playbackRate = playbackRate;
     el.volume = volume;
     el.muted = isMuted;
+    if (currentTime > 0 && Math.abs(el.currentTime - currentTime) > 1) {
+      try {
+        el.currentTime = clampAudioTime(currentTime, Number.isFinite(el.duration) && el.duration > 0 ? el.duration : duration);
+      } catch {
+        // Ignore seek errors
+      }
+    }
     setHasError(false);
-  }, [isMuted, playbackRate, volume]);
+  }, [isMuted, playbackRate, volume, currentTime, duration]);
 
   const handleTimeUpdate = useCallback(() => {
     if (isScrubbingRef.current) return;
     const el = audioRef.current;
     if (!el) return;
     setCurrentTime(el.currentTime);
-  }, []);
+    persistMediaPosition(el.currentTime, false);
+  }, [persistMediaPosition]);
 
   const handleProgress = useCallback(() => {
     const el = audioRef.current;
@@ -408,6 +476,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
       data-testid={episode.testId}
       data-study-player={studyLayout || undefined}
       data-playing={isPlaying ? 'true' : 'false'}
+      data-cued-position={Math.floor(currentTime)}
       className="lg-card relative rounded-3xl overflow-hidden border border-white/65 dark:border-white/15"
     >
       {/* Hidden native HTML5 audio element */}
@@ -422,8 +491,16 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
           setIsPlaying(true);
           setIsBuffering(false);
         }}
-        onPause={() => setIsPlaying(false)}
-        onEnded={() => setIsPlaying(false)}
+        onPause={() => {
+          setIsPlaying(false);
+          if (audioRef.current) {
+            persistMediaPosition(audioRef.current.currentTime, true);
+          }
+        }}
+        onEnded={() => {
+          setIsPlaying(false);
+          persistMediaPosition(0, true);
+        }}
         onWaiting={() => setIsBuffering(true)}
         onCanPlay={() => setIsBuffering(false)}
         onError={() => {

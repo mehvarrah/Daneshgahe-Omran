@@ -485,6 +485,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const [completionSaving, setCompletionSaving] = useState<boolean>(false);
   const [bookmarkSaving, setBookmarkSaving] = useState<boolean>(false);
   const [noteSaving, setNoteSaving] = useState<boolean>(false);
+  const [noteQueuedOffline, setNoteQueuedOffline] = useState<boolean>(false);
   const [syncFeedbackError, setSyncFeedbackError] = useState<string | null>(null);
   const lastSyncedPositionKeyRef = React.useRef<string>('');
 
@@ -620,9 +621,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       });
       setNoteSaving(false);
       if (result.ok) {
+        setNoteQueuedOffline(Boolean(result.queuedOffline));
         setNoteSavedToast(true);
         if (typeof window !== 'undefined') {
-          window.setTimeout(() => setNoteSavedToast(false), 1800);
+          window.setTimeout(() => setNoteSavedToast(false), 2200);
         }
       } else {
         setSyncFeedbackError(
@@ -680,10 +682,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     const positionKey = `${lesson.facultyId}:${lesson.subtopicId}:${lessonPane}`;
     if (lastSyncedPositionKeyRef.current === positionKey) return;
     lastSyncedPositionKeyRef.current = positionKey;
-    void saveStudyPosition(lesson.facultyId, lesson.subtopicId, {
-      sectionKey: lessonPane,
-    });
-  }, [isSignedIn, saveStudyPosition, lesson.facultyId, lesson.subtopicId, lessonPane]);
+    const existing =
+      (account?.summary?.resume?.contentId === lesson.subtopicId ? account.summary.resume : null) ??
+      account?.summary?.recentPositions.find((p) => p.contentId === lesson.subtopicId) ??
+      null;
+    const preserveFineSection =
+      lessonPane === 'lesson-reading' &&
+      existing != null &&
+      (existing.sectionIndex != null || existing.mediaPositionSec > 0);
+    void saveStudyPosition(
+      lesson.facultyId,
+      lesson.subtopicId,
+      preserveFineSection ? {} : { sectionKey: lessonPane }
+    );
+  }, [isSignedIn, saveStudyPosition, lesson.facultyId, lesson.subtopicId, lessonPane, account?.summary]);
   const sections = [
     { id: 'lesson-reading', label: isRtl ? 'درس' : 'Read' },
     { id: 'lesson-formulas', label: isRtl ? 'فرمول' : 'Formula' },
@@ -834,6 +846,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <span>{syncFeedbackError}</span>
           </div>
         )}
+        {isSignedIn && account && account.syncState === 'pending_sync' && (
+          <div
+            role="status"
+            data-testid="lesson-pending-sync-notice"
+            className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200"
+          >
+            <span>
+              {isRtl
+                ? `در انتظار ارسال به حساب (${account.pendingCount.toLocaleString('fa-IR')} تغییر آفلاین)`
+                : `Pending upload to account (${account.pendingCount} offline change${account.pendingCount > 1 ? 's' : ''})`}
+            </span>
+          </div>
+        )}
       </section>
 
       {/* Personal lesson note */}
@@ -845,8 +870,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <span>{t('یادداشت شخصی برای این درس', 'Personal Lesson Note')}</span>
             </span>
             {noteSavedToast && (
-              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                {uiLang === 'fa' ? 'ذخیره شد ✓' : 'Saved ✓'}
+              <span className={`text-xs font-semibold ${noteQueuedOffline ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                {noteQueuedOffline
+                  ? uiLang === 'fa'
+                    ? 'در انتظار ارسال به حساب'
+                    : 'Queued for sync'
+                  : uiLang === 'fa'
+                    ? 'ذخیره شد ✓'
+                    : 'Saved ✓'}
               </span>
             )}
           </div>

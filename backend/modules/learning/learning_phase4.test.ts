@@ -248,6 +248,21 @@ test('Phase 4 DB failure surfaces honest 500 JSON error (never fake 200 Saved)',
     getDashboardSummary: async () => {
       throw new Error('simulated postgres connection refused');
     },
+    upsertFlashcardReview: async () => {
+      throw new Error('simulated postgres connection refused');
+    },
+    listFlashcardReviews: async () => {
+      throw new Error('simulated postgres connection refused');
+    },
+    createExamAttempt: async () => {
+      throw new Error('simulated postgres connection refused');
+    },
+    listExamAttempts: async () => {
+      throw new Error('simulated postgres connection refused');
+    },
+    getTodayReviewQueue: async () => {
+      throw new Error('simulated postgres connection refused');
+    },
   };
 
   const srv = await startPhase4Server({ learningRepo: failingRepo });

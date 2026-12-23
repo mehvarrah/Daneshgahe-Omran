@@ -20,6 +20,9 @@ export function privateNoStoreMiddleware(_req: Request, res: Response, next: Nex
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Vary', 'Cookie');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   next();
 }
 
@@ -42,6 +45,17 @@ export function apiErrorHandler(
 
   if (err instanceof ApiHttpError) {
     sendApiError(res, err.status, err.code, err.message, err.details);
+    return;
+  }
+
+  // Handle oversized request bodies from express.json() cleanly as 413
+  if (
+    err &&
+    typeof err === 'object' &&
+    (('type' in err && (err as { type?: unknown }).type === 'entity.too.large') ||
+      ('status' in err && (err as { status?: unknown }).status === 413))
+  ) {
+    sendApiError(res, 413, 'PAYLOAD_TOO_LARGE', 'Request payload exceeds maximum allowed size');
     return;
   }
 

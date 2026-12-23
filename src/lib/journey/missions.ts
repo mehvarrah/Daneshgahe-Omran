@@ -1,4 +1,9 @@
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
+import {
+  ARSHAD_1264_MISSION_MAP,
+  ARSHAD_1264_QUESTION_MAP,
+  type ArshadExtractedQuestion,
+} from '../../data/arshad_1264_questions';
 import { specialties, stagesFor, type Specialty, type Goal, type Pair } from '../../data/journey';
 import { drills, vocabulary } from '../../data/journey_drills';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
@@ -14,8 +19,19 @@ export const missionIds = [...new Set([
 ])];
 
 export function missionTitle(id: string): Pair {
+  const konkoor = ARSHAD_1264_MISSION_MAP[id];
+  if (konkoor) return [konkoor.title[0], konkoor.title[1]];
   const sub = lessons.get(id);
   return drills[id]?.title ?? vocabulary[id]?.title ?? [sub!.titleFa, sub!.titleEn];
+}
+
+export function buildArshadQuestionLessonUrl(
+  q: Pick<ArshadExtractedQuestion, 'facultyId' | 'lessonId' | 'chapterId'>
+): string {
+  if (q.chapterId) {
+    return buildCleanPath({ view: 'chapter', chapterId: q.chapterId });
+  }
+  return buildCleanPath({ view: 'faculties', facultyId: q.facultyId, lessonId: q.lessonId });
 }
 
 export interface Question {
@@ -25,6 +41,11 @@ export interface Question {
   answer: number;
   solution: string;
   english?: boolean;
+  examBadge?: string;
+  examTip?: string;
+  lessonUrl?: string;
+  lessonLabel?: string;
+  curriculumAdded?: boolean;
 }
 
 export type Slot = 0 | 1;
@@ -36,6 +57,7 @@ export interface Mission {
   worked?: StandardUniversityLesson['workedExample'];
   hint?: string;
   lessonUrl: string;
+  lessonLabel?: string;
   questions: [Question, Question];
 }
 
@@ -59,6 +81,44 @@ export function shuffled<T>(items: T[]): T[] {
 export async function loadMission(id: string, fa: boolean): Promise<Mission> {
   const lang = fa ? 0 : 1;
   const title = missionTitle(id);
+
+  const konkoor = ARSHAD_1264_MISSION_MAP[id];
+  if (konkoor) {
+    const [q1, q2] = konkoor.questionIds.map((qid) => ARSHAD_1264_QUESTION_MAP[qid]);
+    const toQuestion = (q: ArshadExtractedQuestion): Question => {
+      const yearStr = fa ? q.year.toLocaleString('fa-IR', { useGrouping: false }) : String(q.year);
+      const qNumStr = fa ? q.questionNumber.toLocaleString('fa-IR', { useGrouping: false }) : String(q.questionNumber);
+      return {
+        prompt: fa ? q.promptFa : q.promptEn,
+        options: [...(fa ? q.optionsFa : q.optionsEn)],
+        answer: q.correctChoice - 1,
+        solution: fa ? q.solutionFa : q.solutionEn,
+        english: q.english,
+        examBadge: fa
+          ? `کنکور ارشد ${yearStr} · دفترچه ${q.bookletCode} · سؤال ${qNumStr}`
+          : `Konkoor ${yearStr} · Booklet ${q.bookletCode} · Q${qNumStr}`,
+        examTip: fa ? q.examTipFa : q.examTipEn,
+        lessonUrl: buildArshadQuestionLessonUrl(q),
+        lessonLabel: fa
+          ? `آموزش این مبحث در ${q.facultyNameFa}: ${q.lessonTitleFa}`
+          : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`,
+        curriculumAdded: q.curriculumAdded,
+      };
+    };
+    const missionLessonUrl = buildArshadQuestionLessonUrl(konkoor);
+    return {
+      title,
+      notes: [...(fa ? konkoor.notesFa : konkoor.notesEn)],
+      worked: konkoor.worked,
+      hint: fa ? konkoor.hintFa : konkoor.hintEn,
+      lessonUrl: missionLessonUrl,
+      lessonLabel: fa
+        ? `آموزش مبحث در ${q1.facultyNameFa}`
+        : `Study lesson in ${q1.facultyNameEn}`,
+      questions: [toQuestion(q1), toQuestion(q2)],
+    };
+  }
+
   const vocab = vocabulary[id];
   if (vocab) {
     const question = (i: number): Question => ({

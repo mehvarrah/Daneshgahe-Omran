@@ -10,7 +10,13 @@ import { createDashboardRouter, createLearningRouter } from '../modules/learning
 import type { LearningRepository } from '../modules/learning/types.ts';
 import { createLibraryRouter } from '../modules/library/http.ts';
 import type { LibraryRepository } from '../modules/library/types.ts';
+import { createPrivacyRouter } from '../modules/privacy/http.ts';
+import type { PrivacyRepository } from '../modules/privacy/types.ts';
 import { createProfileRouter } from '../modules/profile/http.ts';
+import { createProjectsRouter } from '../modules/projects/http.ts';
+import type { ProjectsRepository } from '../modules/projects/types.ts';
+import { createSyncRouter } from '../modules/sync/http.ts';
+import type { SyncRepository } from '../modules/sync/types.ts';
 import { sendApiError } from './errors.ts';
 import {
   apiErrorHandler,
@@ -18,6 +24,11 @@ import {
   privateNoStoreMiddleware,
   requestIdMiddleware,
 } from './middleware.ts';
+import {
+  createPiiFreeObservabilityMiddleware,
+  type InMemoryApiMetrics,
+  type StructuredHttpLogEntry,
+} from './observability.ts';
 import { buildApiV1OpenApiSpec } from './openapi_v1.ts';
 
 export interface ApiV1RouterDependencies {
@@ -28,7 +39,13 @@ export interface ApiV1RouterDependencies {
   learningRepo?: LearningRepository;
   libraryRepo?: LibraryRepository;
   importsRepo?: ImportsRepository;
+  syncRepo?: SyncRepository;
+  projectsRepo?: ProjectsRepository;
+  privacyRepo?: PrivacyRepository;
   startedAtMs?: number;
+  metrics?: InMemoryApiMetrics;
+  onHttpLog?: (entry: StructuredHttpLogEntry) => void;
+  onAfterMutation?: () => void;
 }
 
 export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
@@ -37,9 +54,38 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
   const openApiSpec = buildApiV1OpenApiSpec();
 
   router.use(requestIdMiddleware);
+  router.use(
+    createPiiFreeObservabilityMiddleware({
+      metrics: deps.metrics,
+      onLog: deps.onHttpLog,
+      enableStdoutJson: deps.config.NODE_ENV === 'production',
+    })
+  );
   router.use(privateNoStoreMiddleware);
-  // Bounded 512kb JSON parser strictly for /imports backups; 256kb everywhere else
+  if (deps.onAfterMutation) {
+    const flush = deps.onAfterMutation;
+    router.use((req, res, next) => {
+      const m = req.method.toUpperCase();
+      if (m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE') {
+        res.on('finish', () => {
+          if (res.statusCode < 500) {
+            try {
+              flush();
+            } catch (err) {
+              console.error(
+                '[backend/local_store] Failed to persist state after mutation:',
+                err instanceof Error ? err.message : 'unknown error'
+              );
+            }
+          }
+        });
+      }
+      next();
+    });
+  }
+  // Bounded 512kb JSON parser strictly for /imports backups, 300kb for /projects (schema enforces 256kb), 256kb everywhere else
   router.use('/imports', express.json({ limit: '512kb' }));
+  router.use('/projects', express.json({ limit: '300kb' }));
   router.use(express.json({ limit: '256kb' }));
 
   router.get('/health', (_req: Request, res: Response) => {
@@ -94,6 +140,17 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
         config: deps.config,
       })
     );
+    if (deps.privacyRepo) {
+      router.use(
+        '/me',
+        createPrivacyRouter({
+          authService: deps.authService,
+          privacyRepo: deps.privacyRepo,
+          rateLimiter: deps.rateLimiter,
+          config: deps.config,
+        })
+      );
+    }
     router.use(
       '/me',
       createProfileRouter({
@@ -146,6 +203,30 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
     } else {
       router.use('/imports', authDisabledHandler);
     }
+    if (deps.syncRepo) {
+      router.use(
+        '/sync',
+        createSyncRouter({
+          authService: deps.authService,
+          syncRepo: deps.syncRepo,
+          config: deps.config,
+        })
+      );
+    } else {
+      router.use('/sync', authDisabledHandler);
+    }
+    if (deps.projectsRepo) {
+      router.use(
+        '/projects',
+        createProjectsRouter({
+          authService: deps.authService,
+          projectsRepo: deps.projectsRepo,
+          config: deps.config,
+        })
+      );
+    } else {
+      router.use('/projects', authDisabledHandler);
+    }
   } else {
     router.use('/auth', authDisabledHandler);
     router.use('/me', authDisabledHandler);
@@ -153,6 +234,8 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
     router.use('/dashboard', authDisabledHandler);
     router.use('/library', authDisabledHandler);
     router.use('/imports', authDisabledHandler);
+    router.use('/sync', authDisabledHandler);
+    router.use('/projects', authDisabledHandler);
   }
 
   // Catch any unknown /api/v1/* path and return structured JSON 404 (never index.html)
