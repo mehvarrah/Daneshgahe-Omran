@@ -8,12 +8,35 @@ import {
 } from '../../data/arshad_1264_questions';
 import { specialties, stagesFor, type Specialty, type Goal, type Pair } from '../../data/journey';
 import { drills, vocabulary } from '../../data/journey_drills';
-import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
+import { UNIVERSITY_FACULTIES, type FacultyId } from '../../data/university_faculties';
 import { loadFacultyLessonChunk } from '../faculty_lessons_loader';
 import { getPracticeGroups } from '../lesson_practice';
 import { buildCleanPath } from '../hash_route';
 
 const lessons = new Map(UNIVERSITY_FACULTIES.flatMap(f => f.subtopics.map(s => [s.id, { ...s, facultyId: f.id }] as const)));
+
+export function getMissionFacultyId(id: string): FacultyId | undefined {
+  const konkoor = ARSHAD_1264_MISSION_MAP[id];
+  if (konkoor) return konkoor.facultyId as FacultyId;
+  if (vocabulary[id]) return 'fac13';
+  const drill = drills[id];
+  const lessonId = drill?.lesson ?? id;
+  if (lessonId.startsWith('ch')) return 'fac01';
+  return lessons.get(lessonId)?.facultyId;
+}
+
+export function getMissionLessonUrl(id: string): string {
+  const konkoor = ARSHAD_1264_MISSION_MAP[id];
+  if (konkoor) return buildArshadQuestionLessonUrl(konkoor);
+  if (vocabulary[id]) return buildCleanPath({ view: 'faculties', facultyId: 'fac13' });
+  const drill = drills[id];
+  const lessonId = drill?.lesson ?? id;
+  if (lessonId.startsWith('ch')) {
+    return buildCleanPath({ view: 'chapter', chapterId: lessonId });
+  }
+  const facultyId = lessons.get(lessonId)?.facultyId;
+  return buildCleanPath({ view: 'faculties', facultyId, lessonId });
+}
 export const trackIds = (goal: Goal, specialty?: Specialty) => stagesFor(goal, specialty).flatMap(stage => stage.ids);
 export const missionIds = [...new Set([
   ...trackIds('exam'), ...trackIds('engineer'),
@@ -59,6 +82,7 @@ export interface Question {
   passageTitle?: string;
   passageSummary?: string;
   passageCrop?: ArshadPassageCrop;
+  facultyId?: FacultyId;
 }
 
 export type Slot = number;
@@ -71,6 +95,7 @@ export interface Mission {
   hint?: string;
   lessonUrl: string;
   lessonLabel?: string;
+  facultyId?: FacultyId;
   questions: Question[];
 }
 
@@ -125,6 +150,7 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
         passageTitle: fa ? q.passageTitleFa : q.passageTitleEn,
         passageSummary: q.passageSummaryFa,
         passageCrop: q.passageCrop,
+        facultyId: q.facultyId as FacultyId,
       };
     };
     const missionLessonUrl = buildArshadQuestionLessonUrl(konkoor);
@@ -134,6 +160,7 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
       worked: konkoor.worked,
       hint: fa ? konkoor.hintFa : konkoor.hintEn,
       lessonUrl: missionLessonUrl,
+      facultyId: konkoor.facultyId as FacultyId,
       lessonLabel: firstQ
         ? fa
           ? `آموزش مبحث در ${firstQ.facultyNameFa}`
@@ -148,22 +175,23 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
     const question = (i: number): Question => ({
       prompt: vocab.words[i][2], options: vocab.words.map(([w]) => w), answer: i, english: true,
       solution: vocab.words[i][2].replace('___', vocab.words[i][0]),
+      facultyId: 'fac13',
     });
     return { title, notes: vocab.words.map(([en, meaning, sentence]) => fa ? meaning + ' · ' + en : sentence.replace('___', en)),
-      lessonUrl: buildCleanPath({ view: 'faculties', facultyId: 'fac13' }), questions: [question(0), question(1)] };
+      lessonUrl: buildCleanPath({ view: 'faculties', facultyId: 'fac13' }), facultyId: 'fac13', questions: [question(0), question(1)] };
   }
 
   const drill = drills[id];
   const lessonId = drill?.lesson ?? id;
-  const facultyId = lessons.get(lessonId)?.facultyId;
+  const facultyId = lessons.get(lessonId)?.facultyId ?? (lessonId.startsWith('ch') ? 'fac01' : undefined);
   const lessonUrl = lessonId.startsWith('ch')
     ? buildCleanPath({ view: 'chapter', chapterId: lessonId })
     : buildCleanPath({ view: 'faculties', facultyId, lessonId });
   if (drill) {
     const question = (i: 0 | 1): Question => ({
-      prompt: drill.prompts[i][lang], answer: drill.answers[i], solution: drill.workings[i],
+      prompt: drill.prompts[i][lang], answer: drill.answers[i], solution: drill.workings[i], facultyId,
     });
-    return { title, notes: [drill.guide[lang]], example: drill.example, lessonUrl, questions: [question(0), question(1)] };
+    return { title, notes: [drill.guide[lang]], example: drill.example, lessonUrl, facultyId, questions: [question(0), question(1)] };
   }
 
   const lesson = (await loadFacultyLessonChunk(facultyId, lessonId))[lessonId];
@@ -175,10 +203,11 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
     prompt: (fa ? 'این تعریف مربوط به کدام اصطلاح است؟ ' : 'Which term does this describe? ') + definitions[index].definition,
     options: definitions.map(d => d.term), answer: index,
     solution: definitions[index].term + ' — ' + definitions[index].definition,
+    facultyId,
   });
   const challenge = quiz.find(q => q.choices && q.choices.options.length >= 2 && q.solution);
   return {
-    title, lessonUrl, worked: lesson.workedExample,
+    title, lessonUrl, facultyId, worked: lesson.workedExample,
     hint: fa ? lesson.summaryFa : lesson.summaryEn,
     notes: [
       fa ? lesson.introductionFa : lesson.introductionEn,
@@ -186,7 +215,7 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
     ],
     questions: [recall(0), challenge ? {
       prompt: challenge.question, options: challenge.choices!.options,
-      answer: challenge.choices!.correct, solution: challenge.solution,
+      answer: challenge.choices!.correct, solution: challenge.solution, facultyId,
     } : recall(1)],
   };
 }

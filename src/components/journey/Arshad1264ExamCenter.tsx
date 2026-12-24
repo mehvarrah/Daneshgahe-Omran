@@ -784,6 +784,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   key={q.id}
                   data-testid={`arshad-qcard-${q.id}`}
                   data-q-anchor={q.id}
+                  data-ifi-faculty={q.facultyId}
                   className="scroll-mt-20 rounded-[22px] border border-[#D5E3EE] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42] sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] pb-3 dark:border-[#1e3952]">
@@ -847,7 +848,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
                         dir={fa ? 'rtl' : 'ltr'}
                       >
-                        <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+                        <RichMathText text={fa ? q.promptFa : q.promptEn} />
                       </div>
 
                       {renderPassageAndFigure(q)}
@@ -1017,14 +1018,14 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       </div>
 
                       <div className="whitespace-pre-line text-sm leading-8 text-[#102B42] dark:text-[#E6EDF3]">
-                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} disableInteractive />
+                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} />
                       </div>
 
                       <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">
                         <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
                         <span>
                           <strong className="me-1">{t('نکته کنکوری:', 'Exam Tip:')}</strong>
-                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} disableInteractive />
+                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} />
                         </span>
                       </div>
                     </div>
@@ -1360,6 +1361,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   key={q.id}
                   data-testid={`arshad-timed-q-${q.id}`}
                   data-q-anchor={q.id}
+                  data-ifi-faculty={q.facultyId}
                   className="scroll-mt-24 rounded-[22px] border border-[#D5E3EE] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42] sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] pb-3 dark:border-[#1e3952]">
@@ -1404,7 +1406,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         className="mt-3.5 text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base"
                         dir={fa ? 'rtl' : 'ltr'}
                       >
-                        <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+                        <RichMathText text={fa ? q.promptFa : q.promptEn} />
                       </div>
 
                       {renderPassageAndFigure(q)}
@@ -1487,12 +1489,12 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   {graded && (
                     <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
                       <div className="whitespace-pre-line text-sm leading-8 text-[#102B42] dark:text-[#E6EDF3]">
-                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} disableInteractive />
+                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} />
                       </div>
                       <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">
                         <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
                         <span>
-                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} disableInteractive />
+                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} />
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 pt-1">

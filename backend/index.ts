@@ -23,6 +23,8 @@ import { AuthService } from './modules/auth/service.ts';
 import type { RateLimiter } from './modules/auth/types.ts';
 import { PostgresImportsRepository } from './modules/imports/postgres_repo.ts';
 import type { ImportsRepository } from './modules/imports/types.ts';
+import { PostgresJourneyRepository } from './modules/journey/postgres_repo.ts';
+import type { JourneyRepository } from './modules/journey/types.ts';
 import { PostgresLearningRepository } from './modules/learning/postgres_repo.ts';
 import type { LearningRepository } from './modules/learning/types.ts';
 import { PostgresLibraryRepository } from './modules/library/postgres_repo.ts';
@@ -63,6 +65,7 @@ export function mountBackendOnExpress(
   let authService: AuthService | undefined;
   let rateLimiter: RateLimiter | undefined;
   let learningRepo: LearningRepository | undefined;
+  let journeyRepo: JourneyRepository | undefined;
   let libraryRepo: LibraryRepository | undefined;
   let importsRepo: ImportsRepository | undefined;
   let syncRepo: SyncRepository | undefined;
@@ -73,6 +76,7 @@ export function mountBackendOnExpress(
     localStore = createLocalFileBackendStore(config.LOCAL_DATA_DIR);
     rateLimiter = localStore.rateLimiter;
     learningRepo = localStore.learningRepo;
+    journeyRepo = localStore.journeyRepo;
     libraryRepo = localStore.libraryRepo;
     importsRepo = localStore.importsRepo;
     syncRepo = localStore.syncRepo;
@@ -85,6 +89,7 @@ export function mountBackendOnExpress(
     const repo = new PostgresAuthRepository(pool);
     rateLimiter = new PostgresRateLimiter(pool);
     learningRepo = new PostgresLearningRepository(pool);
+    journeyRepo = new PostgresJourneyRepository(pool);
     libraryRepo = new PostgresLibraryRepository(pool);
     importsRepo = new PostgresImportsRepository(pool);
     syncRepo = new PostgresSyncRepository(pool);
@@ -118,6 +123,7 @@ export function mountBackendOnExpress(
     authService,
     rateLimiter,
     learningRepo,
+    journeyRepo,
     libraryRepo,
     importsRepo,
     syncRepo,

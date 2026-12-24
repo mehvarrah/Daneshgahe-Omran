@@ -1111,3 +1111,89 @@ export async function apiDeleteAccount(input: {
 }): Promise<ApiResult<DeleteAccountResponseDto>> {
   return fetchJson('POST', '/api/v1/me/delete', input, true);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2 (Journey): Student Journey Persistence, Idempotent Sync & Migration
+// ---------------------------------------------------------------------------
+
+export interface JourneyAttemptEventDto {
+  attemptId: string;
+  itemId: string;
+  slot: number;
+  ok: boolean;
+  mode: 'lesson' | 'placement' | 'review' | 'sprint';
+  answeredAt: string;
+  sprintGoal?: 'exam' | 'engineer' | 'graduate';
+  sprintScore?: number;
+}
+
+export interface JourneyPreferencesPatchDto {
+  goal: 'exam' | 'engineer' | 'graduate';
+  target: 2 | 4 | 8;
+  specialty: string;
+  startAt?: string;
+}
+
+export interface JourneyStateEnvelopeDto {
+  schemaVersion: 1;
+  serverSeq: number;
+  progress: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export interface JourneyGetResponseDto {
+  state: JourneyStateEnvelopeDto | null;
+  serverTime: string;
+}
+
+export interface JourneySyncRequestDto {
+  baseServerSeq?: number;
+  preferences?: JourneyPreferencesPatchDto;
+  clientUpdatedAt?: string;
+  pendingAttempts: JourneyAttemptEventDto[];
+}
+
+export interface JourneySyncResponseDto {
+  ok: true;
+  state: JourneyStateEnvelopeDto;
+  appliedAttemptIds: string[];
+  duplicateAttemptIds: string[];
+  appliedCount: number;
+  duplicateCount: number;
+  conflictMerged: boolean;
+  serverTime: string;
+}
+
+export interface JourneyMigrateGuestRequestDto {
+  migrationId: string;
+  guestProgress: unknown;
+  clientUpdatedAt?: string;
+}
+
+export interface JourneyMigrateGuestResponseDto {
+  ok: true;
+  confirmed: boolean;
+  alreadyMigrated: boolean;
+  state: JourneyStateEnvelopeDto;
+  summary: {
+    addedRecords: number;
+    xpDelta: number;
+  };
+  serverTime: string;
+}
+
+export async function apiGetJourneyState(): Promise<ApiResult<JourneyGetResponseDto>> {
+  return fetchJson('GET', '/api/v1/learning/journey');
+}
+
+export async function apiSyncJourney(
+  input: JourneySyncRequestDto
+): Promise<ApiResult<JourneySyncResponseDto>> {
+  return fetchJson('POST', '/api/v1/learning/journey/sync', input, true);
+}
+
+export async function apiMigrateGuestJourney(
+  input: JourneyMigrateGuestRequestDto
+): Promise<ApiResult<JourneyMigrateGuestResponseDto>> {
+  return fetchJson('POST', '/api/v1/learning/journey/migrate-guest', input, true);
+}

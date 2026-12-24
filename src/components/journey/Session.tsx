@@ -3,12 +3,19 @@ import { ArrowUpRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBi
 import type { LangMode } from '../../contracts/app';
 import { loadMission, missionTitle, parseNumber, shuffled, type Item, type Mission, type Question } from '../../lib/journey/missions';
 import { plan, recordAnswer, type Mode, type Progress } from '../../lib/journey/progress';
+import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { RichMathText, TextbookMath } from '../TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 
-export type Run = { mode: Mode; items: Item[] };
-type SessionProps = { run: Run; p: Progress; commit: (progress: Progress) => void; langMode: LangMode; close: () => void };
+export type Run = { mode: Mode; items: Item[]; originNodeId?: string; originStageIndex?: number };
+type SessionProps = {
+  run: Run;
+  p: Progress;
+  commit: (progress: Progress, attempt?: JourneyAttemptEvent) => void;
+  langMode: LangMode;
+  close: () => void;
+};
 type Response = { value: number; correct: boolean; gain: number };
 
 function Answer({ q, fa, result, submit }: {
@@ -85,7 +92,7 @@ function Answer({ q, fa, result, submit }: {
       </details>
     )}
 
-    <h2 dir={q.english && !/[\u0600-\u06FF]/.test(q.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={q.prompt} disableInteractive/></h2>
+    <h2 dir={q.english && !/[\u0600-\u06FF]/.test(q.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={q.prompt}/></h2>
 
     {q.figureBand && q.pdfUrl && q.pdfPage && (
       <ArshadPdfCrop
@@ -183,8 +190,25 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
     if (deadline && Date.now() >= deadline) { setSeconds(0); return; }
     const item = items[index];
     const ok = data[index].questions[item.slot].answer === value;
-    const next = recordAnswer(p, item, ok, mode, new Date());
-    commit(next);
+    const answeredAt = new Date().toISOString();
+    let next = recordAnswer(p, item, ok, mode, new Date(answeredAt));
+    const event: JourneyAttemptEvent = {
+      attemptId: createJourneyAttemptId(),
+      itemId: item.id,
+      slot: item.slot,
+      ok,
+      mode,
+      answeredAt,
+    };
+    if (timed && index + 1 >= items.length) {
+      const nextCorrect = correct + (ok ? 1 : 0);
+      event.sprintGoal = p.goal;
+      event.sprintScore = nextCorrect;
+      if (nextCorrect > (next.best[p.goal] ?? -1)) {
+        next = { ...next, best: { ...next.best, [p.goal]: nextCorrect } };
+      }
+    }
+    commit(next, event);
     setResults(prev => ({ ...prev, [index]: { value, correct: ok, gain: next.xp - p.xp } }));
     if (timed) setIndex(index + 1);
   };
@@ -210,13 +234,13 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
         {timed && items.map(({id, slot}, j) => {
           const question = data[j].questions[slot];
           const response = results[j];
-          return <details key={`${id}-${slot}-${j}`}><summary>{missionTitle(id)[i]} · {!response ? t('بی‌پاسخ', 'Unanswered') : response.correct ? t('درست', 'Correct') : t('نیاز به مرور', 'Review')}</summary>
-            <p dir={question.english && !/[\u0600-\u06FF]/.test(question.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={question.prompt} disableInteractive/></p>
-            {response && <p>{t('پاسخ تو', 'Your answer')} · <RichMathText text={question.options?.[response.value] ?? String(response.value)} disableInteractive/></p>}
-            <p>{t('پاسخ درست', 'Correct answer')} · <RichMathText text={question.options?.[question.answer] ?? String(question.answer)} disableInteractive/></p>
-            <p dir="auto"><RichMathText text={question.solution} disableInteractive/></p>
+          return <details key={`${id}-${slot}-${j}`} data-ifi-faculty={question.facultyId ?? data[j].facultyId}><summary>{missionTitle(id)[i]} · {!response ? t('بی‌پاسخ', 'Unanswered') : response.correct ? t('درست', 'Correct') : t('نیاز به مرور', 'Review')}</summary>
+            <p dir={question.english && !/[\u0600-\u06FF]/.test(question.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={question.prompt}/></p>
+            {response && <p>{t('پاسخ تو', 'Your answer')} · <RichMathText text={question.options?.[response.value] ?? String(response.value)}/></p>}
+            <p>{t('پاسخ درست', 'Correct answer')} · <RichMathText text={question.options?.[question.answer] ?? String(question.answer)}/></p>
+            <p dir="auto"><RichMathText text={question.solution}/></p>
             {question.examTip && (
-              <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip} disableInteractive/></span></p>
+              <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip}/></span></p>
             )}
             <Reading url={question.lessonUrl ?? data[j].lessonUrl} label={question.lessonLabel ?? data[j].lessonLabel} fa={fa}/>
           </details>;
@@ -237,8 +261,8 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
         </div>
       </div>
       {mode === 'lesson' ? <>
-        {mission.notes.map((note, j) => <p key={j} className="trip-note"><RichMathText text={note} disableInteractive/></p>)}
-        {mission.example && <div dir="ltr" className="trip-example">{mission.example}</div>}
+        {mission.notes.map((note, j) => <p key={j} className="trip-note"><RichMathText text={note}/></p>)}
+        {mission.example && <div dir="ltr" className="trip-example"><RichMathText text={mission.example}/></div>}
         {mission.worked && <WorkedExample worked={mission.worked} fa={fa}/>}
         <Reading url={mission.lessonUrl} label={mission.lessonLabel} fa={fa}/>
       </> : <p>{timed ? t('از پنج فصل مختلف سؤال می‌پرسم. زمان با دکمهٔ شروع فعال می‌شود. آخر کار می‌توانی راه‌حل‌ها را ببینی. سؤال‌ها تمرینی‌اند و نمرهٔ منفی ندارند.',
@@ -306,8 +330,8 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
 
       <Answer key={index} q={question} fa={fa} result={result} submit={submit}/>
       {!result && mode === 'lesson' && <details><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
-        <RichMathText text={mission.hint ?? mission.notes[0]} disableInteractive/>
-        {mission.example && <div className="trip-example" dir="ltr">{mission.example}</div>}
+        <RichMathText text={mission.hint ?? mission.notes[0]}/>
+        {mission.example && <div className="trip-example" dir="ltr"><RichMathText text={mission.example}/></div>}
       </details>}
       {result && <div className={'trip-feedback ' + (result.correct ? 'correct' : 'incorrect')} role="status" ref={feedback}>
         <div className="trip-mentor">
@@ -315,9 +339,9 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
           <strong>{result.correct ? t('درست حل کردی!', 'You got it!') : t('بیا راه‌حل را ببینیم', 'Let’s work it out')}</strong>
           {result.correct && <span><CircleCheckBig size={18}/>{result.gain > 0 && '+' + n(result.gain)}</span>}
         </div>
-        <p dir={question.options ? 'auto' : 'ltr'} className="whitespace-pre-line"><RichMathText text={question.solution} disableInteractive/></p>
+        <p dir={question.options ? 'auto' : 'ltr'} className="whitespace-pre-line"><RichMathText text={question.solution}/></p>
         {question.examTip && (
-          <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip} disableInteractive/></span></p>
+          <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip}/></span></p>
         )}
         <Reading url={question.lessonUrl ?? mission.lessonUrl} label={question.lessonLabel ?? mission.lessonLabel} fa={fa}/>
         <button className="trip-primary" onClick={() => setIndex(index + 1)}>
@@ -326,7 +350,8 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
       </div>}
     </>;
   }
-  return <section className="trip-panel trip-session">
+  const activeFacultyId = data[index]?.questions[items[index]?.slot]?.facultyId ?? data[index]?.facultyId;
+  return <section className="trip-panel trip-session" data-ifi-faculty={activeFacultyId}>
     <div className="trip-row trip-session-head">
       <strong>{title}</strong>
       {deadline > 0 && !finished && <span dir="ltr"><Timer size={18}/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
@@ -348,14 +373,14 @@ function WorkedExample({ worked, fa }: { worked: NonNullable<Mission['worked']>;
   return <details className="trip-worked">
     <summary>{fa ? 'مثال حل‌شده، گام‌به‌گام' : 'Step-by-step example'}</summary>
     <h3>{fa ? worked.titleFa : worked.titleEn}</h3>
-    <p><RichMathText text={fa ? worked.givenFa : worked.givenEn} disableInteractive/></p>
+    <p><RichMathText text={fa ? worked.givenFa : worked.givenEn}/></p>
     <div aria-live="polite">
       {worked.steps.slice(0, visible).map((step, index) => <div key={index}>
-        <p><RichMathText text={fa ? step.fa : step.en} disableInteractive/></p>
-        {step.latex && <div dir="ltr" className="trip-math"><TextbookMath expr={step.latex} disableInteractive/></div>}
+        <p><RichMathText text={fa ? step.fa : step.en}/></p>
+        {step.latex && <div dir="ltr" className="trip-math"><TextbookMath expr={step.latex}/></div>}
       </div>)}
       {complete && <p className="trip-conclusion">
-        <RichMathText text={fa ? worked.answerFa : worked.answerEn} disableInteractive/>
+        <RichMathText text={fa ? worked.answerFa : worked.answerEn}/>
       </p>}
     </div>
     <button className="trip-text" onClick={() => setVisible(complete ? 0 : visible + 1)}>

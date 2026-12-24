@@ -464,7 +464,8 @@ export const FormulaIntelligenceProvider: React.FC<FormulaIntelligenceProviderPr
       activeView !== 'faculties' &&
       activeView !== 'chapter' &&
       activeView !== 'calculators' &&
-      activeView !== 'assignments'
+      activeView !== 'assignments' &&
+      activeView !== 'journey'
     ) {
       return;
     }

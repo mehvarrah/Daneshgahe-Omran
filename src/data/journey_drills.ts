@@ -16,7 +16,7 @@ export const drills: Record<string, Drill> = {
     title: ['بتنِ یک پی', 'Concrete for a footing'], lesson: 'f12_a4',
     guide: ['برای سفارش بتن، طول، عرض و ضخامت پی مستطیلی را به متر تبدیل کن و در هم ضرب کن. هر ۱۰۰ سانتی‌متر یک متر است. فعلاً پرت بتن را صفر بگیر.',
       'Convert the length, width and thickness of a rectangular footing to metres and multiply. There are 100 cm in 1 m. Ignore waste.'],
-    example: '3 m × 2 m × 0.5 m = 3 m³',
+    example: '$V = 3\\,\\text{m} \\times 2\\,\\text{m} \\times 0.5\\,\\text{m} = 3\\,\\text{m}^3$',
     prompts: [
       ['پی ۴ متر طول، ۳ متر عرض و نیم متر ضخامت دارد. چند متر مکعب بتن لازم است؟', 'A footing is 4 m long, 3 m wide and half a metre thick. How many cubic metres of concrete?'],
       ['برای دو پی یکسان، هر کدام به ابعاد ۵ در ۲ متر و ضخامت ۴۰ سانتی‌متر، در مجموع چند متر مکعب بتن لازم است؟', 'Two identical footings are each 5 m by 2 m and 40 cm thick. How many cubic metres in total?'],
@@ -26,7 +26,7 @@ export const drills: Record<string, Drill> = {
     title: ['چرخش یک اهرم', 'Turning a lever'], lesson: 'f1_moments',
     guide: ['در را از کنار دستگیره راحت‌تر باز می‌کنی. دلیلش بازوی بلندتر است. اندازهٔ گشتاور برابر است با نیرو ضرب در فاصلهٔ عمودی خط اثر نیرو تا محور.',
       'A door opens more easily at its handle. The moment magnitude equals force times the perpendicular distance from its line of action to the pivot.'],
-    example: 'M = F × d = 10 N × 0.5 m = 5 N·m',
+    example: '$M = F \\cdot d = 10\\,\\text{N} \\times 0.5\\,\\text{m} = 5\\,\\text{N·m}$',
     prompts: [
       ['نیروی ۳۰ نیوتنی عمود بر انتهای آچاری به طول ۲ متر وارد می‌شود. اندازهٔ گشتاور چند نیوتن‌متر است؟', 'A 30 N force acts perpendicular to the end of a 2 m wrench. Find the moment in N·m.'],
       ['برای ایجاد گشتاور ۴۰ نیوتن‌متر با بازوی نیم‌متری، چند نیوتن نیرو لازم است؟', 'How many newtons produce 40 N·m with a 0.5 m moment arm?'],
@@ -36,7 +36,7 @@ export const drills: Record<string, Drill> = {
     title: ['تنش در یک میله', 'Stress in a rod'], lesson: 'f6_tension',
     guide: ['تنش میانگین محوری یعنی نیروی محوری تقسیم بر مساحت مقطع. هر نیوتن بر میلی‌متر مربع برابر یک مگاپاسکال است. هر کیلونیوتن هزار نیوتن است.',
       'Average axial stress is axial force divided by cross-sectional area. One N/mm² equals one MPa. One kN equals 1,000 N.'],
-    example: 'σ = F / A = 600 N / 30 mm² = 20 MPa',
+    example: '$\\sigma = \\dfrac{F}{A} = \\dfrac{600\\,\\text{N}}{30\\,\\text{mm}^2} = 20\\,\\text{MPa}$',
     prompts: [
       ['میله‌ای با سطح مقطع ۱۰۰ میلی‌متر مربع تحت کشش ۲۰۰۰ نیوتن است. تنش میانگین چند مگاپاسکال است؟', 'A rod of area 100 mm² carries 2,000 N in tension. Find the mean stress in MPa.'],
       ['کابلی با سطح مقطع ۲۰۰ میلی‌متر مربع تحت کشش ۱۰ کیلونیوتن است. تنش میانگین چند مگاپاسکال است؟', 'A cable of area 200 mm² carries 10 kN in tension. Find the mean stress in MPa.'],
@@ -46,7 +46,7 @@ export const drills: Record<string, Drill> = {
     title: ['کرنش محوری', 'Axial strain'], lesson: 'ch02',
     guide: ['برای کرنش مهندسی، افزایش طول را بر طول اولیه تقسیم کن. واحد طول‌ها باید یکسان باشد. برای تبدیل به درصد، نتیجه را در ۱۰۰ ضرب کن.',
       'Divide the change in length by the original length in the same units. Multiply by 100 for percentage strain.'],
-    example: 'ε = 2 mm / 100 mm = 0.02 = 2%',
+    example: '$\\varepsilon = \\dfrac{\\Delta L}{L_0} = \\dfrac{2\\,\\text{mm}}{100\\,\\text{mm}} = 0.02 = 2\\%$',
     prompts: [
       ['میله‌ای به طول اولیهٔ ۴۰۰ میلی‌متر، ۴ میلی‌متر بلندتر شده است. کرنش چند درصد است؟', 'A 400 mm rod extends by 4 mm. Find percentage strain.'],
       ['کرنش کششی ۰٫۲ درصد در عضوی به طول اولیهٔ ۳ متر چند میلی‌متر افزایش طول می‌دهد؟', 'How many millimetres does a 3 m member extend under 0.2% tensile strain?'],
@@ -56,7 +56,7 @@ export const drills: Record<string, Drill> = {
     title: ['تغییر طول محوری', 'Axial extension'], lesson: 'ch05',
     guide: ['در میلهٔ منشوری خطی و الاستیک با نیروی محوری ثابت، افزایش طول برابر حاصل‌ضرب تنش در طول اولیه تقسیم بر مدول یانگ است. تنش و مدول را هم‌واحد بنویس.',
       'For a linear elastic prismatic bar with constant axial force, multiply stress by length and divide by Young’s modulus. Use matching stress units.'],
-    example: 'ΔL = σL/E = 50 × 4000 / 200000 = 1 mm',
+    example: '$\\Delta L = \\dfrac{\\sigma L}{E} = \\dfrac{50 \\times 4000}{200000} = 1\\,\\text{mm}$',
     prompts: [
       ['تنش کششی ۱۰۰ و مدول ۲۰۰۰۰۰ مگاپاسکال است. میلهٔ ۴ متری چند میلی‌متر بلندتر می‌شود؟', 'Stress 100 MPa, modulus 200,000 MPa. Find the extension of a 4 m bar in mm.'],
       ['برای افزایش طول ۳ میلی‌متر در طول اولیهٔ ۶ متر با مدول ۲۰۰ گیگاپاسکال، تنش کششی چند مگاپاسکال است؟', 'For a 3 mm extension over 6 m with modulus 200 GPa, find the tensile stress in MPa.'],
@@ -66,7 +66,7 @@ export const drills: Record<string, Drill> = {
     title: ['پیچش محور دایره‌ای', 'Circular shaft torsion'], lesson: 'ch06',
     guide: ['در پیچش الاستیک یک محور دایره‌ای توپر، تنش برشی در مرکز صفر است و با فاصله از مرکز به شکل خطی زیاد می‌شود.',
       'In elastic torsion of a solid circular shaft, shear stress is zero at the centre and increases linearly with radius.'],
-    example: 'τ(r) = τₘₐₓ × r / R',
+    example: '$\\tau(r) = \\tau_{\\max} \\cdot \\dfrac{r}{R}$',
     prompts: [
       ['در سطح بیرونی تنش برشی ۸۰ مگاپاسکال است. در نصف شعاع چند مگاپاسکال است؟', 'Outer shear stress is 80 MPa. What is the stress at half the radius in MPa?'],
       ['شعاع محور ۳۰ میلی‌متر است. در فاصلهٔ ۱۰ میلی‌متری از مرکز تنش ۲۵ مگاپاسکال است. بیشینه چند مگاپاسکال است؟', 'At 10 mm from the centre of a shaft of radius 30 mm, stress is 25 MPa. Find the maximum in MPa.'],
@@ -76,7 +76,7 @@ export const drills: Record<string, Drill> = {
     title: ['تنش خمشی', 'Bending stress'], lesson: 'ch08',
     guide: ['در خمش سادهٔ الاستیک، اندازهٔ بیشینهٔ تنش خمشی برابر لنگر تقسیم بر مدول مقطع الاستیک است. هر کیلونیوتن‌متر یک میلیون نیوتن‌میلی‌متر است.',
       'In simple elastic bending, divide moment magnitude by elastic section modulus to get maximum stress magnitude. Each kN·m is one million N·mm.'],
-    example: 'σₘₐₓ = M/S = 1000000 / 20000 = 50 MPa',
+    example: '$\\sigma_{\\max} = \\dfrac{M}{S} = \\dfrac{10^6}{20000} = 50\\,\\text{MPa}$',
     prompts: [
       ['برای لنگر ۲ کیلونیوتن‌متر و مدول مقطع ۲۰۰۰۰ میلی‌متر مکعب، بیشینهٔ تنش چند مگاپاسکال است؟', 'With moment 2 kN·m and section modulus 20,000 mm³, find peak stress in MPa.'],
       ['اگر حد تنش ۱۲۰ مگاپاسکال و مدول مقطع ۵۰۰۰۰ میلی‌متر مکعب باشد، لنگر متناظر چند کیلونیوتن‌متر است؟', 'For a stress limit of 120 MPa and section modulus 50,000 mm³, find the corresponding moment in kN·m.'],
@@ -86,7 +86,7 @@ export const drills: Record<string, Drill> = {
     title: ['واکنش پایهٔ پل', 'Bridge reaction'], lesson: 'f2_det_beams_nvm',
     guide: ['پل را یک تیر ساده و بی‌وزن با دو تکیه‌گاه انتهایی فرض کن. برای بار نقطه‌ای، واکنش سمت راست برابر بار ضرب در فاصله از چپ، تقسیم بر طول دهانه است. مجموع دو واکنش برابر بار است.',
       'Model the bridge as a weightless simply supported beam. For a point load, right reaction equals load times distance from the left divided by span. Both reactions sum to the load.'],
-    example: 'Rᵦ = P × a / L = 12 × 2 / 6 = 4 kN',
+    example: '$R_B = \\dfrac{P \\cdot a}{L} = \\dfrac{12 \\times 2}{6} = 4\\,\\text{kN}$',
     prompts: [
       ['بار ۲۰ کیلونیوتنی وسط دهانهٔ ۸ متری است. واکنش راست چند کیلونیوتن است؟', 'A 20 kN point load sits halfway along an 8 m span. Find the right reaction in kN.'],
       ['بار ۳۰ کیلونیوتنی در فاصلهٔ ۲ متری از چپِ دهانهٔ ۱۰ متری است. واکنش چپ چند کیلونیوتن است؟', 'A 30 kN point load is 2 m from the left end of a 10 m span. Find the left reaction in kN.'],
@@ -96,7 +96,7 @@ export const drills: Record<string, Drill> = {
     title: ['تنش مؤثر خاک', 'Effective soil stress'], lesson: 'f3_effective_stress',
     guide: ['در خاک اشباع، فشار آب حفره‌ای را از تنش کل کم کن تا تنش مؤثر به‌دست بیاید. در این تمرین تنش فشاری مثبت است.',
       'For saturated soil, subtract pore water pressure from total stress to obtain effective stress. Compression is positive here.'],
-    example: 'σ′ = σ − u = 110 − 40 = 70 kPa',
+    example: "$\\sigma' = \\sigma - u = 110 - 40 = 70\\,\\text{kPa}$",
     prompts: [
       ['تنش کل ۱۷۰ و فشار آب ۶۰ کیلوپاسکال است. تنش مؤثر چند کیلوپاسکال است؟', 'Total stress is 170 kPa and pore pressure 60 kPa. Find effective stress in kPa.'],
       ['تنش کل ۱۷۰ کیلوپاسکال ثابت است. فشار آب از ۶۰ به ۹۰ می‌رسد. تنش مؤثر نهایی چند کیلوپاسکال است؟', 'Total stress stays at 170 kPa. Pore pressure rises from 60 to 90 kPa. Find final effective stress in kPa.'],
@@ -106,7 +106,7 @@ export const drills: Record<string, Drill> = {
     title: ['دبی کانال', 'Channel discharge'], lesson: 'f8_open_channel',
     guide: ['دبی حجمی جریان از ضرب مساحت مقطع خیس در سرعت متوسط به دست می‌آید. در کانال مستطیلی مساحت خیس برابر عرض ضرب در عمق آب است.',
       'Multiply wetted cross-sectional area by mean velocity for discharge. In a rectangular channel the area equals width times water depth.'],
-    example: 'Q = A × v = 2 m² × 3 m/s = 6 m³/s',
+    example: '$Q = A \\cdot v = 2\\,\\text{m}^2 \\times 3\\,\\text{m/s} = 6\\,\\text{m}^3/\\text{s}$',
     prompts: [
       ['عرض کانال مستطیلی ۴، عمق آب ۲ متر و سرعت متوسط ۳ متر بر ثانیه است. دبی چند متر مکعب بر ثانیه است؟', 'A rectangular channel is 4 m wide, water depth 2 m and mean velocity 3 m/s. Find discharge in m³/s.'],
       ['اگر دبی ۲۴ متر مکعب بر ثانیه و مساحت مقطع خیس ۱۲ متر مربع باشد، سرعت متوسط چند متر بر ثانیه است؟', 'For a discharge of 24 m³/s and wetted area of 12 m², find mean velocity in m/s.'],

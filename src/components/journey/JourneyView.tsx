@@ -1,324 +1,919 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, FileText, Flame, GraduationCap, HardHat, LockKeyhole, Map, PencilLine, Play, RotateCcw, Star, Target, Timer, Trophy, Zap } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheckBig,
+  Clock,
+  Compass,
+  FileText,
+  Flame,
+  GitBranch,
+  GraduationCap,
+  HardHat,
+  Map,
+  PencilLine,
+  Play,
+  RotateCcw,
+  Target,
+  Zap,
+} from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { ARSHAD_1264_EXAMS, type ArshadExamYear } from '../../data/arshad_1264_exams';
 import { goals, paths, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
 import { getBestAttemptByYear, readArshadHistory, toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
-import { missionTitle, type Item } from '../../lib/journey/missions';
-import { type Progress, type Target as GoalTarget, initialProgress, completed, plan, readProgress, missionItems, sprintItems } from '../../lib/journey/progress';
-import { saveValidatedJson } from '../../platform/safe_storage';
+import {
+  buildDailyRecommendation,
+  buildStageMetadataList,
+  classifyStageBranch,
+  DISCIPLINE_BRANCHES,
+  type DisciplineBranchId,
+} from '../../lib/journey/phase1_plan';
+import { type Item } from '../../lib/journey/missions';
+import {
+  type Progress,
+  type Target as GoalTarget,
+  initialProgress,
+  plan,
+  missionItems,
+  sprintItems,
+} from '../../lib/journey/progress';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { Arshad1264ExamCenter } from './Arshad1264ExamCenter';
-import { PathLines } from './PathLines';
+import { BridgeChapterMap } from './BridgeChapterMap';
 import { Crossing } from './Crossing';
+import { JourneySyncBar } from './JourneySyncBar';
 import { Session, type Run } from './Session';
+import { useJourneySync } from './useJourneySync';
 import './journey.css';
 
 const icons = { exam: Target, engineer: HardHat, graduate: GraduationCap };
 
-function Setup({ langMode, previous, onSave, cancel }: {
-  langMode: LangMode; previous: Progress | null;
-  onSave: (goal: Goal, target: GoalTarget, specialty: Specialty, place: boolean) => void; cancel: () => void;
+export type StartMode = 'zero' | 'placement' | 'free';
+
+function Setup({
+  langMode,
+  previous,
+  isSignedIn,
+  onSave,
+  cancel,
+}: {
+  langMode: LangMode;
+  previous: Progress | null;
+  isSignedIn: boolean;
+  onSave: (
+    goal: Goal,
+    target: GoalTarget,
+    specialty: Specialty,
+    startMode: StartMode,
+    chosenStartAt?: string,
+    chosenStageIndex?: number
+  ) => void;
+  cancel: () => void;
 }) {
   const [goal, choose] = useState<Goal>(previous?.goal ?? 'exam');
   const [specialty, setSpecialty] = useState<Specialty>(previous?.specialty ?? 'structures');
   const [target, setTarget] = useState<GoalTarget>(previous?.target ?? 4);
+  const [freeOpen, setFreeOpen] = useState(false);
+  const [freeBranch, setFreeBranch] = useState<DisciplineBranchId>('all');
+  const [freeStageIdx, setFreeStageIdx] = useState(0);
+
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
-  const t = (a: string, b: string) => fa ? a : b;
+  const t = (a: string, b: string) => (fa ? a : b);
+  const n = (value: number) => value.toLocaleString(fa ? 'fa-IR' : 'en');
   const Arrow = fa ? ChevronLeft : ChevronRight;
-  return <div className="trip-setup trip-panel">
-    <div className="trip-sky trip-intro">
-      <div>
-        <span className="trip-kicker"><Map size={17}/>{t('مسیر یادگیری من', 'My learning journey')}</span>
-        <h1>{t('با هم پل بسازیم!', 'Let’s build a bridge!')}</h1>
-        <p>{t('من عمران‌سی‌ام. با هر فصل، یک قطعه از پل را با هم می‌سازیم.',
-          'I’m Omran-C. I’ll help you from the first problem. Finish a chapter to build a section of our bridge.')}</p>
+
+  const previewStages = useMemo(() => stagesFor(goal, specialty), [goal, specialty]);
+  const previewBranches = useMemo(() => {
+    const seen = new Set<Exclude<DisciplineBranchId, 'all'>>();
+    for (const s of previewStages) seen.add(classifyStageBranch(s));
+    const order: Exclude<DisciplineBranchId, 'all'>[] = [
+      'foundation',
+      'structures',
+      'geotech',
+      'water',
+      'roads',
+      'construction',
+      'konkoor',
+    ];
+    return ['all', ...order.filter((b) => seen.has(b))] as DisciplineBranchId[];
+  }, [previewStages]);
+
+  const filteredFreeStages = useMemo(
+    () =>
+      previewStages
+        .map((stage, stageIndex) => ({
+          stage,
+          stageIndex,
+          branchId: classifyStageBranch(stage),
+        }))
+        .filter((entry) => freeBranch === 'all' || entry.branchId === freeBranch),
+    [previewStages, freeBranch]
+  );
+
+  useEffect(() => {
+    setFreeBranch('all');
+    setFreeStageIdx(0);
+  }, [goal, specialty]);
+
+  useEffect(() => {
+    if (!filteredFreeStages.some((e) => e.stageIndex === freeStageIdx)) {
+      setFreeStageIdx(filteredFreeStages[0]?.stageIndex ?? 0);
+    }
+  }, [filteredFreeStages, freeStageIdx]);
+
+  const selectedFreeStage = previewStages[freeStageIdx] ?? previewStages[0];
+
+  return (
+    <div className="trip-setup trip-panel" data-testid="journey-setup">
+      <div className="trip-sky trip-intro">
+        <div>
+          <span className="trip-kicker">
+            <Map size={17} />
+            {t('مسیر یادگیری من', 'My learning journey')}
+          </span>
+          <h1>{t('با هم پل بسازیم!', 'Let’s build a bridge!')}</h1>
+          <p>
+            {t(
+              'من عمران‌سی‌ام. با هر فصل، یک قطعه از پل را با هم می‌سازیم — از صفر، با تعیین سطح، یا از هر شاخه‌ای که خودت انتخاب کنی.',
+              'I’m Omran-C. Finish each chapter to build a section of our bridge — start from zero, test your level, or pick any chapter freely.'
+            )}
+          </p>
+        </div>
+        <Crossing built={3} total={12} />
+        <img className="trip-guide" src="/images/omran-c/hero.webp" alt="" width="486" height="648" />
       </div>
-      <Crossing built={3} total={12}/>
-      <img className="trip-guide" src="/images/omran-c/hero.webp" alt="" width="486" height="648"/>
+
+      <div className="trip-config">
+        <h2>{t('هدفت چیه؟', 'Where are you headed?')}</h2>
+        <BilingualSubtitle langMode={langMode} fa="هدفت چیه؟" en="Where are you headed?" />
+        <div className="trip-goals">
+          {(Object.keys(goals) as Goal[]).map((id) => {
+            const Icon = icons[id];
+            return (
+              <button key={id} type="button" aria-pressed={goal === id} onClick={() => choose(id)}>
+                <span className={'trip-mark ' + id}>
+                  <Icon />
+                </span>
+                <span>
+                  <strong>{goals[id].title[i]}</strong>
+                  <small>{goals[id].description[i]}</small>
+                </span>
+                <span className="trip-radio">
+                  {goal === id && <Check size={15} strokeWidth={3} />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {goal === 'graduate' && (
+          <label className="trip-specialty">
+            {t('گرایش', 'Specialty')}
+            <select value={specialty} onChange={(event) => setSpecialty(event.target.value as Specialty)}>
+              {(Object.keys(specialties) as Specialty[]).map((key) => (
+                <option value={key} key={key}>
+                  {specialties[key][i]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        <h3>{t('هدف روزانه', 'Daily goal')}</h3>
+        <div className="trip-paces">
+          {([2, 4, 8] as const).map((val) => (
+            <button
+              key={val}
+              type="button"
+              aria-pressed={val === target}
+              onClick={() => setTarget(val)}
+            >
+              {t(val.toLocaleString('fa-IR') + ' پاسخ درست', val + ' correct')}
+            </button>
+          ))}
+        </div>
+
+        {previous ? (
+          <div className="trip-setup-actions">
+            <button
+              className="trip-primary"
+              type="button"
+              data-testid="journey-save-continue"
+              onClick={() => onSave(goal, target, specialty, 'zero')}
+            >
+              <span>{t('ذخیره و ادامه', 'Save & continue')}</span>
+              <Arrow size={19} />
+            </button>
+            <button className="trip-text" type="button" onClick={cancel}>
+              {t('انصراف', 'Cancel')}
+            </button>
+          </div>
+        ) : (
+          <div className="trip-newcomer-choices" data-testid="journey-newcomer-choices">
+            <h3>{t('چطور می‌خواهی شروع کنی؟', 'How would you like to start?')}</h3>
+            <button
+              className="trip-primary"
+              type="button"
+              data-testid="journey-start-zero"
+              onClick={() => onSave(goal, target, specialty, 'zero')}
+            >
+              <Play size={18} fill="currentColor" />
+              <span>{t('شروع از صفر', 'Start from zero')}</span>
+              <Arrow size={19} />
+            </button>
+
+            <div className="trip-choice-grid">
+              <button
+                className="trip-choice-btn"
+                type="button"
+                data-testid="journey-start-placement"
+                onClick={() => onSave(goal, target, specialty, 'placement')}
+              >
+                <PencilLine size={18} />
+                <span>
+                  <strong>{t('تعیین سطح با ۳ سؤال', 'Test level (3 questions)')}</strong>
+                  <small>{t('سنجش سریع پایه و پرش هوشمند', 'Quick diagnostic to place you')}</small>
+                </span>
+              </button>
+
+              <button
+                className={`trip-choice-btn${freeOpen ? ' active' : ''}`}
+                type="button"
+                aria-expanded={freeOpen}
+                data-testid="journey-start-free"
+                onClick={() => setFreeOpen((open) => !open)}
+              >
+                <Compass size={18} />
+                <span>
+                  <strong>{t('انتخاب آزاد فصل و شاخه', 'Choose chapter & branch freely')}</strong>
+                  <small>{t('خاک، آب، راه، سازه یا کنکور', 'Soil, Water, Roads, Structures or Konkoor')}</small>
+                </span>
+              </button>
+            </div>
+
+            {freeOpen && (
+              <div className="trip-free-picker" data-testid="journey-free-picker">
+                {previewBranches.length > 2 && (
+                  <div className="trip-branch-bar" role="group" aria-label={t('فیلتر شاخه', 'Filter branch')}>
+                    {previewBranches.map((bId) => (
+                      <button
+                        key={bId}
+                        type="button"
+                        aria-pressed={freeBranch === bId}
+                        className={freeBranch === bId ? 'active' : ''}
+                        onClick={() => setFreeBranch(bId)}
+                      >
+                        {bId !== 'all' && DISCIPLINE_BRANCHES[bId].parallel && (
+                          <GitBranch size={13} aria-hidden="true" />
+                        )}
+                        <span>
+                          {bId === 'all'
+                            ? t('همه', 'All')
+                            : DISCIPLINE_BRANCHES[bId].shortLabel[i]}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <label className="trip-free-select">
+                  <span>{t('فصل شروع را انتخاب کن:', 'Pick your starting chapter:')}</span>
+                  <select
+                    aria-label={t('انتخاب آزاد فصل', 'Free chapter selection')}
+                    value={freeStageIdx}
+                    onChange={(e) => setFreeStageIdx(Number(e.target.value))}
+                  >
+                    {filteredFreeStages.map(({ stage, stageIndex, branchId }) => (
+                      <option key={stageIndex} value={stageIndex}>
+                        {t(
+                          `فصل ${n(stageIndex + 1)} (${DISCIPLINE_BRANCHES[branchId].shortLabel[0]}) — ${stage.title[0]}`,
+                          `Ch ${stageIndex + 1} (${DISCIPLINE_BRANCHES[branchId].shortLabel[1]}) — ${stage.title[1]}`
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <button
+                  type="button"
+                  className="trip-secondary-cta"
+                  data-testid="journey-confirm-free"
+                  onClick={() => {
+                    if (!selectedFreeStage) return;
+                    onSave(
+                      goal,
+                      target,
+                      specialty,
+                      'free',
+                      selectedFreeStage.ids[0],
+                      freeStageIdx
+                    );
+                  }}
+                >
+                  <Compass size={17} />
+                  <span>
+                    {t(
+                      `ورود مستقیم به «${selectedFreeStage?.title[0] ?? ''}»`,
+                      `Jump straight into "${selectedFreeStage?.title[1] ?? ''}"`
+                    )}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        <small className="trip-setup-footnote">
+          {isSignedIn
+            ? t(
+                'پیشرفتت به حساب کاربری‌ات همگام می‌شود و در صورت قطع شبکه، آفلاین ذخیره و خودکار ارسال خواهد شد.',
+                'Your progress syncs to your student account and queues safely offline if your connection drops.'
+              )
+            : t(
+                'پیشرفت فعلاً روی این مرورگر ذخیره می‌شود. هر زمان وارد حساب کاربری شوی، می‌توانی با تأیید خودت آن را منتقل و روی دستگاه‌های دیگر ادامه دهی.',
+                'Progress stays on this browser for now. Sign in anytime to migrate it with your confirmation and continue on other devices.'
+              )}
+        </small>
+      </div>
     </div>
-    <div className="trip-config">
-      <h2>{t('هدفت چیه؟', 'Where are you headed?')}</h2>
-      <BilingualSubtitle langMode={langMode} fa="هدفت چیه؟" en="Where are you headed?"/>
-      <div className="trip-goals">
-        {(Object.keys(goals) as Goal[]).map(id => {
-          const Icon = icons[id];
-          return <button key={id} type="button" aria-pressed={goal === id} onClick={() => choose(id)}>
-            <span className={'trip-mark ' + id}><Icon/></span>
-            <span><strong>{goals[id].title[i]}</strong><small>{goals[id].description[i]}</small></span>
-            <span className="trip-radio">{goal === id && <Check size={15} strokeWidth={3}/>}</span>
-          </button>;
-        })}
-      </div>
-      {goal === 'graduate' && <label className="trip-specialty">
-        {t('گرایش', 'Specialty')}
-        <select value={specialty} onChange={event => setSpecialty(event.target.value as Specialty)}>
-          {(Object.keys(specialties) as Specialty[]).map(key => <option value={key} key={key}>{specialties[key][i]}</option>)}
-        </select>
-      </label>}
-      <h3>{t('هدف روزانه', 'Daily goal')}</h3>
-      <div className="trip-paces">
-        {([2, 4, 8] as const).map(n => <button key={n} type="button" aria-pressed={n === target} onClick={() => setTarget(n)}>
-          {t(n.toLocaleString('fa-IR') + ' پاسخ درست', n + ' correct')}
-        </button>)}
-      </div>
-      <button className="trip-primary" type="button" onClick={() => onSave(goal, target, specialty, false)}>
-        {previous ? t('ذخیره و ادامه', 'Save & continue') : t('شروع از صفر', 'Start from zero')}<Arrow size={19}/>
-      </button>
-      {previous
-        ? <button className="trip-text" onClick={cancel}>{t('انصراف', 'Cancel')}</button>
-        : <button className="trip-text" onClick={() => onSave(goal, target, specialty, true)}>
-          <PencilLine size={17}/>{t('پایه دارم، تعیین سطح با ۳ سؤال', 'Test out with 3 questions')}
-        </button>}
-      <small>{t('پیشرفت روی این مرورگر می‌ماند. برای انتقال، از بخش نشان‌شده‌ها پشتیبان بگیر.',
-        'Progress stays in this browser. Use Bookmarks & backup to move it.')}</small>
-    </div>
-  </div>;
+  );
 }
 
-function Roadmap({ p, langMode, configure, start, move, examTab, setExamTab, selectedArshadYear, openArshadYear }: {
-  p: Progress; langMode: LangMode; configure: () => void; move: (id: string) => void; start: (run: Run) => void;
+function Roadmap({
+  p,
+  langMode,
+  configure,
+  start,
+  move,
+  examTab,
+  setExamTab,
+  selectedArshadYear,
+  openArshadYear,
+  activeStageIndex,
+  onSelectStage,
+  focusedNodeId,
+  returnHighlightNodeId,
+  onFocusNode,
+}: {
+  p: Progress;
+  langMode: LangMode;
+  configure: () => void;
+  move: (id: string) => void;
+  start: (run: Run) => void;
   examTab: 'roadmap' | 'arshad_archive';
   setExamTab: (tab: 'roadmap' | 'arshad_archive') => void;
   selectedArshadYear: ArshadExamYear['year'];
   openArshadYear: (year: ArshadExamYear['year']) => void;
+  activeStageIndex: number;
+  onSelectStage: (stageIndex: number) => void;
+  focusedNodeId: string | null;
+  returnHighlightNodeId: string | null;
+  onFocusNode: (nodeId: string) => void;
 }) {
   const [now, update] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => update(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
-  const { finished, next, total, daily, streak, mistakes, due, chapter } = plan(p, now);
-  const [index, select] = useState(chapter);
-  const stages = stagesFor(p.goal, p.specialty);
-  const current = stages[index];
-  const built = stages.filter(s => s.ids.every(id => completed(p, id))).length;
+
+  const summary = useMemo(() => plan(p, now), [p, now]);
+  const { finished, total, daily, streak, mistakes, due } = summary;
+  const stages = useMemo(() => stagesFor(p.goal, p.specialty), [p.goal, p.specialty]);
+  const stagesMeta = useMemo(() => buildStageMetadataList(p, now), [p, now]);
+  const rec = useMemo(() => buildDailyRecommendation(p, now), [p, now]);
+  const built = stagesMeta.filter((s) => s.built).length;
+
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
-  const t = (a: string, b: string) => fa ? a : b;
+  const t = (a: string, b: string) => (fa ? a : b);
   const n = (value: number) => value.toLocaleString(fa ? 'fa-IR' : 'en');
-  const Back = fa ? ChevronRight : ChevronLeft;
   const Forward = fa ? ChevronLeft : ChevronRight;
-  const lesson = (id: string) => start({ mode: 'lesson', items: missionItems(id) });
-  const review = (items: Item[]) => start({ mode: 'review', items: items.slice(0, 5) });
-  const focus = mistakes.length ? mistakes : due;
-  const sprint = () => start({ mode: 'sprint', items: sprintItems(p.goal, p.specialty) });
-  const pathRef = useRef<HTMLDivElement>(null);
+
+  const startMission = (missionId: string, stageIndex: number) =>
+    start({
+      mode: 'lesson',
+      items: missionItems(missionId),
+      originNodeId: missionId,
+      originStageIndex: stageIndex,
+    });
+
+  const startReview = (items: Item[], originNodeId?: string, originStageIndex?: number) =>
+    start({
+      mode: 'review',
+      items: items.slice(0, 5),
+      originNodeId,
+      originStageIndex,
+    });
+
+  const sprint = () =>
+    start({
+      mode: 'sprint',
+      items: sprintItems(p.goal, p.specialty),
+      originStageIndex: activeStageIndex,
+    });
+
+  const handlePrimaryRecommendation = () => {
+    start({
+      mode: rec.mode,
+      items: rec.items,
+      originNodeId: rec.missionId,
+      originStageIndex: rec.stageIndex,
+    });
+  };
+
   const isExamGoal = p.goal === 'exam';
   const bestByYear = useMemo(
     () => (isExamGoal ? getBestAttemptByYear(readArshadHistory()) : {}),
     [isExamGoal, examTab]
   );
-  const badges = [
-    { icon: Star, label: t('اولین قدم', 'First step'), won: finished.length > 0 },
-    { icon: Flame, label: t('سه روز پیاپی', '3 day streak'), won: p.bestStreak >= 3 },
-    { icon: Award, label: t('پل‌ساز', 'Bridge builder'), won: built > 0 },
-    { icon: Trophy, label: t('پنج از پنج', 'Perfect five'), won: p.best[p.goal] === 5 },
-  ];
-  return <>
-    <header className="trip-heading">
-      <button onClick={configure} aria-label={t('تغییر مسیر و هدف روزانه', 'Edit path and daily goal')}>
-        <Map size={20}/>{p.goal === 'graduate' ? specialties[p.specialty][i] : goals[p.goal].title[i]}<PencilLine size={16}/>
-      </button>
-      <div className="trip-counts">
-        <span><Flame size={18}/>{n(streak)} {t('روز', 'days')}</span>
-        <span><Zap size={18}/>{n(p.xp)} {t('امتیاز', 'XP')}</span>
-      </div>
-    </header>
 
-    {isExamGoal && (
-      <nav className="trip-subtabs" role="tablist" aria-label={t('بخش‌های مسیر کنکور ارشد', 'M.Sc. exam track views')}>
+  const dueTotal = mistakes.length + due.length;
+  const dailyDone = daily >= p.target;
+  const dailyRemaining = Math.max(0, p.target - daily);
+
+  return (
+    <>
+      <header className="trip-heading">
         <button
           type="button"
-          role="tab"
-          aria-selected={examTab === 'roadmap'}
-          data-testid="journey-tab-roadmap"
-          onClick={() => setExamTab('roadmap')}
+          onClick={configure}
+          aria-label={t('تغییر مسیر و هدف روزانه', 'Edit path and daily goal')}
         >
-          <Map size={17}/>
-          <span>{t('نقشهٔ مسیر و تمرین روزانه', 'Roadmap & daily missions')}</span>
+          <Map size={20} />
+          <span>{p.goal === 'graduate' ? specialties[p.specialty][i] : goals[p.goal].title[i]}</span>
+          <PencilLine size={16} />
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'arshad_archive'}
-          data-testid="journey-tab-arshad-archive"
-          onClick={() => setExamTab('arshad_archive')}
-        >
-          <FileText size={17}/>
-          <span>{t('بانک سؤالات تشریحی و آزمون ۱۴۰۰–۱۴۰۵', 'Descriptive Bank & 1400–1405 Exams')}</span>
-        </button>
-      </nav>
-    )}
-
-    {isExamGoal && examTab === 'arshad_archive' ? (
-      <Arshad1264ExamCenter
-        langMode={langMode}
-        initialYear={selectedArshadYear}
-        onBackToRoadmap={() => setExamTab('roadmap')}
-        onStartMission={(missionId) => lesson(missionId)}
-      />
-    ) : <>
-      <section className="trip-sky trip-today">
-        <div className="trip-mission">
-          <span className="trip-kicker"><Target size={17}/>{t('هدف امروز', 'Today’s goal')} {n(daily)} {t('از', 'of')} {n(p.target)}
-            {daily >= p.target && <CircleCheckBig size={18}/>}</span>
-          <h1>{mistakes.length ? t('اشتباه‌ها را با هم حل کنیم', 'Let’s fix those mistakes') :
-            due.length ? t('وقت مرور رسیده!', 'Ready to review?') :
-              next ? missionTitle(next)[i] : t('پل تو کامل شد!', 'Your bridge is complete!')}</h1>
-          <p>{focus.length ? t(n(focus.length) + ' سؤال منتظرته. هر بار تا ۵ تا حل می‌کنیم.', n(focus.length) + ' waiting. Let’s tackle up to 5 at a time.') :
-            daily >= p.target ? t('به هدف امروزت رسیدی. فردا هم منتظرتم!', 'Daily goal met. See you tomorrow!') :
-            next ? (next.startsWith('k14')
-              ? t(`با هم تمام ${n(missionItems(next).length)} سؤال واقعی این درس کنکور را گام‌به‌گام حل کنیم.`, `Solve all ${missionItems(next).length} official exam questions step by step.`)
-              : t('با من یک مثال ببین و دو مسئله حل کن.', 'Learn with me, then solve two problems.')) :
-            t('حالا مهارتت را در یک چالش بسنج.', 'Put your skills to the test.')}</p>
-          <button className="trip-gold" onClick={() => focus.length ? review(focus) : next ? lesson(next) : sprint()}>
-            <Play size={16} fill="currentColor"/>{focus.length ? t('شروع مرور', 'Start review') : next ? t('شروع مأموریت', 'Start mission') : t('چالش زمان‌دار', 'Timed challenge')}
-          </button>
+        <div className="trip-counts">
+          <span className="tabular-nums">
+            <Flame size={17} aria-hidden="true" />
+            {n(streak)} {t('روز', 'days')}
+          </span>
+          <span className="tabular-nums">
+            <Zap size={17} aria-hidden="true" />
+            {n(p.xp)} {t('امتیاز', 'XP')}
+          </span>
         </div>
-        <Crossing built={built} total={stages.length}/>
-        <img src="/images/omran-c/hero.webp" width="486" height="648" className="trip-guide" alt=""/>
-      </section>
+      </header>
 
       {isExamGoal && (
-        <section className="trip-panel trip-arshad-strip" aria-label={t('آزمون‌های رسمی کنکور ارشد عمران ۱۴۰۰ تا ۱۴۰۵', 'Official 1400-1405 Civil M.Sc. Exams')}>
-          <div className="trip-arshad-head">
-            <div>
-              <h2>{t('بانک کامل سؤالات تشریحی و شبیه‌ساز کنکور ارشد (۱۴۰۰ تا ۱۴۰۵)', 'Complete 750-Question Konkoor Bank & Timed Simulator (1400–1405)')}</h2>
-              <small>{t('پوشش ۱۰۰٪ تمام ۷۵۰ سؤال ۶ دورهٔ رسمی سنجش با پاسخ تشریحی گام‌به‌گام، شکل‌ها و متون رسمی دفترچه، اتصال مستقیم به دروس دانشکده‌ها و آزمون زمان‌دار ۳:۱', '100% coverage of all 750 official Sanjesh questions across 6 years with step-by-step solutions, inline booklet figures/passages, university links, and 3:1 timed exam mode')}</small>
-            </div>
-            <button type="button" className="trip-arshad-cta" onClick={() => openArshadYear(1405)}>
-              <span>{t('ورود به بانک سؤالات', 'Open Question Bank')}</span>
-              <Forward size={16}/>
-            </button>
-          </div>
-          <div className="trip-arshad-grid">
-            {ARSHAD_1264_EXAMS.map((examItem) => {
-              const best = bestByYear[examItem.year];
-              return (
-                <button
-                  key={examItem.year}
-                  type="button"
-                  className="trip-arshad-card"
-                  data-testid={`roadmap-arshad-card-${examItem.year}`}
-                  onClick={() => openArshadYear(examItem.year)}
-                >
-                  <strong>{t(`کنکور ${toLocaleDigits(examItem.year, fa)}`, `Exam ${examItem.year}`)}</strong>
-                  <span>
-                    {t(
-                      `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
-                      `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
-                    )}
-                  </span>
-                  <em>
-                    {best
-                      ? t(`بهترین درصد شما: ${toLocaleDigits(best.overallPercent.toFixed(1), fa)}٪`, `Best: ${best.overallPercent.toFixed(1)}%`)
-                      : t('حل تشریحی، گام یادگیری و درس دانشگاه ←', 'Study solutions & university links →')}
-                  </em>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <nav
+          className="trip-subtabs"
+          role="tablist"
+          aria-label={t('بخش‌های مسیر کنکور ارشد', 'M.Sc. exam track views')}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={examTab === 'roadmap'}
+            data-testid="journey-tab-roadmap"
+            onClick={() => setExamTab('roadmap')}
+          >
+            <Map size={17} />
+            <span>{t('نقشهٔ مسیر و تمرین روزانه', 'Roadmap & daily missions')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={examTab === 'arshad_archive'}
+            data-testid="journey-tab-arshad-archive"
+            onClick={() => setExamTab('arshad_archive')}
+          >
+            <FileText size={17} />
+            <span>{t('بانک سؤالات تشریحی و آزمون ۱۴۰۰–۱۴۰۵', 'Descriptive Bank & 1400–1405 Exams')}</span>
+          </button>
+        </nav>
       )}
 
-      <div className="trip-layout">
-        <section className="trip-panel trip-map" ref={pathRef}>
-          <div className="trip-row"><h2>{t('نقشهٔ مسیر', 'Your path')}</h2>
-            <small>{n(finished.length)} {t('از', 'of')} {n(total)} {t('مأموریت', 'missions')}</small></div>
-          <progress value={finished.length} max={total} aria-label={t('پیشرفت مسیر', 'Journey progress')}/>
-          <div className="trip-chapter">
-            <button aria-label={t('فصل قبل', 'Previous chapter')} disabled={!index} onClick={() => select(index - 1)}><Back/></button>
-            <label>
-              <small>{t('فصل', 'Chapter')} {n(index + 1)} {t('از', 'of')} {n(stages.length)}</small>
-              <select aria-label={t('انتخاب فصل', 'Select chapter')} value={index} onChange={e => select(Number(e.target.value))}>
-                {stages.map((s, j) => <option key={j} value={j}>{s.title[i]}</option>)}
-              </select>
-            </label>
-            <button aria-label={t('فصل بعد', 'Next chapter')} disabled={index === stages.length - 1} onClick={() => select(index + 1)}><Forward/></button>
-          </div>
-          {index !== chapter && !current.ids.every(id => completed(p, id)) && <button className="trip-text"
-            onClick={() => move(current.ids[0])}><Play size={16}/>{t('از این فصل شروع کن', 'Start from this chapter')}</button>}
-          <div className="trip-route" key={index}>
-            <PathLines language={langMode}/>
-            {current.ids.map((id, j) => {
-              const done = completed(p, id);
-              const active = id === next;
-              const openKonkoor = id.startsWith('k14');
-              const Icon = done ? Check : active || openKonkoor ? Play : LockKeyhole;
-              return <button type="button" key={id} className={'trip-node ' + (done ? 'done' : active ? 'current' : '')}
-                disabled={!done && !active && !openKonkoor} aria-current={active ? 'step' : undefined} onClick={() => lesson(id)}>
-                <span className="trip-pin"><Icon size={24} strokeWidth={2.6} fill={active ? 'currentColor' : 'none'}/></span>
-                <span><small>{done ? t('مرور دوباره', 'Practice again') : active ? t('نوبت توست', 'Your turn') : openKonkoor ? t('آزمون تشریحی کنکور', 'Konkoor mission') : t('مرحلهٔ ', 'Step ') + n(j + 1)}</small>
-                  <strong>{missionTitle(id)[i]}</strong>
-                  <BilingualSubtitle langMode={langMode} fa={missionTitle(id)[0]} en={missionTitle(id)[1]} as="span"/>
+      {isExamGoal && examTab === 'arshad_archive' ? (
+        <Arshad1264ExamCenter
+          langMode={langMode}
+          initialYear={selectedArshadYear}
+          onBackToRoadmap={() => setExamTab('roadmap')}
+          onStartMission={(missionId) => {
+            const stIdx = Math.max(0, stages.findIndex((s) => s.ids.includes(missionId)));
+            startMission(missionId, stIdx);
+          }}
+        />
+      ) : (
+        <>
+          {/* Phase 1 Primary Recommendation Hero */}
+          <section
+            className="trip-sky trip-today"
+            aria-label={t('پیشنهاد اول امروز', 'Today’s primary recommendation')}
+            data-testid="journey-primary-hero"
+          >
+            <div className="trip-mission">
+              <div className="trip-hero-meta">
+                <span className="trip-kicker">
+                  <Target size={16} aria-hidden="true" />
+                  <span>{t('پیشنهاد بعدی برای تو', 'Next recommended step')}</span>
                 </span>
-              </button>;
-            })}
-          </div>
-          {index !== chapter && <button className="trip-text" onClick={() => {
-            select(chapter);
-            pathRef.current?.scrollIntoView({ block: 'start' });
-          }}><Map size={17}/>{t('بازگشت به فصل من', 'Back to my chapter')}</button>}
-        </section>
-        <aside className="trip-tools">
-          <section className="trip-panel">
-            <h2>{t('زمین تمرین', 'Practice field')}</h2>
-            {isExamGoal && (
-              <button onClick={() => openArshadYear(1405)}>
-                <FileText/>{t('آزمون‌های رسمی ۱۴۰۰–۱۴۰۵', 'Official 1400–1405 exams')}<b>{n(ARSHAD_1264_EXAMS.length)}</b>
-              </button>
-            )}
-            <button disabled={!mistakes.length} onClick={() => review(mistakes)}><RotateCcw/>{t('رفع اشتباه‌ها', 'Fix mistakes')}<b>{n(mistakes.length)}</b></button>
-            <button disabled={!due.length} onClick={() => review(due)}><BookOpen/>{t('مرور امروز', 'Due today')}<b>{n(due.length)}</b></button>
-            <button onClick={sprint}><Timer/>{t('چالش زمان‌دار', 'Timed challenge')}<Forward/></button>
-            <small>{t('۵ سؤال تمرینی از سراسر مسیر در ۵ دقیقه', '5 practice questions across the path in 5 minutes')}</small>
-            {p.best[p.goal] !== undefined && <small>{t('بهترین نتیجه از ۵ سؤال ', 'Best score out of 5 · ') + n(p.best[p.goal]!)}</small>}
+                <span className="trip-hero-time tabular-nums" data-testid="journey-hero-time">
+                  <Clock size={15} aria-hidden="true" />
+                  <span>{t(`~${n(rec.estimatedMinutes)} دقیقه`, `~${rec.estimatedMinutes} min`)}</span>
+                </span>
+              </div>
+
+              <h1 data-testid="journey-hero-skill">{rec.skillTitle[i]}</h1>
+              <BilingualSubtitle
+                langMode={langMode}
+                fa={rec.skillTitle[0]}
+                en={rec.skillTitle[1]}
+                className="trip-hero-bi"
+              />
+              <p className="trip-hero-reason" data-testid="journey-hero-reason">
+                {rec.reason[i]}
+              </p>
+
+              <div className="trip-hero-actions">
+                <button
+                  type="button"
+                  className="trip-gold"
+                  data-testid="journey-primary-continue"
+                  onClick={handlePrimaryRecommendation}
+                >
+                  <Play size={16} fill="currentColor" />
+                  <span>{rec.ctaLabel[i]}</span>
+                </button>
+                <span className="trip-hero-qcount tabular-nums">
+                  {t(
+                    `${n(rec.questionCount)} پرسش فعال · پل ${n(built)} از ${n(stages.length)}`,
+                    `${rec.questionCount} active items · Span ${built}/${stages.length}`
+                  )}
+                </span>
+              </div>
+            </div>
+
+            <Crossing built={built} total={stages.length} />
+            <img
+              src="/images/omran-c/hero.webp"
+              width="486"
+              height="648"
+              className="trip-guide"
+              alt=""
+            />
           </section>
-          <section className="trip-panel">
-            <div className="trip-row"><h2>{t('نشان‌ها', 'Badges')}</h2><small>{t('قطعات پل', 'Bridge panels')} {n(built)} / {n(stages.length)}</small></div>
-            <div className="trip-badges">
-              {badges.map(({icon: Icon, label, won}) => <div key={label} className={won ? 'won' : ''}>
-                <Icon size={29}/>{label}<span className="sr-only">{won ? t('گرفته شد', 'earned') : t('قفل', 'locked')}</span>
-              </div>)}
+
+          {/* Phase 1 Secondary Priority Strip: Daily Goal, Due Reviews, Streak */}
+          <section
+            className="trip-daily-strip"
+            aria-label={t('خلاصهٔ همراه روزانه', 'Daily companion status')}
+            data-testid="journey-daily-strip"
+          >
+            <div className={`trip-strip-card${dailyDone ? ' done' : ''}`} data-testid="journey-strip-goal">
+              <div className="trip-strip-head">
+                <span className="trip-strip-icon" aria-hidden="true">
+                  {dailyDone ? <CircleCheckBig size={19} /> : <Target size={19} />}
+                </span>
+                <div>
+                  <span className="trip-strip-label">{t('هدف روزانه', 'Daily goal')}</span>
+                  <strong className="tabular-nums">
+                    {n(daily)} {t('از', 'of')} {n(p.target)} {t('پاسخ درست', 'correct')}
+                  </strong>
+                </div>
+              </div>
+              <progress
+                value={Math.min(daily, p.target)}
+                max={Math.max(1, p.target)}
+                aria-label={t('پیشرفت هدف روزانه', 'Daily goal progress')}
+              />
+              <span className="trip-strip-foot">
+                {dailyDone
+                  ? t('تکمیل شد — عالی پیش رفتی', 'Completed — well done')
+                  : t(`${n(dailyRemaining)} پاسخ تا تکمیل امروز`, `${dailyRemaining} left for today`)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className={`trip-strip-card trip-strip-btn${dueTotal > 0 ? ' alert' : ''}`}
+              disabled={dueTotal === 0}
+              data-testid="journey-strip-reviews"
+              onClick={() =>
+                startReview(mistakes.length ? mistakes : due, rec.missionId, activeStageIndex)
+              }
+            >
+              <div className="trip-strip-head">
+                <span className="trip-strip-icon" aria-hidden="true">
+                  {dueTotal > 0 ? <RotateCcw size={19} /> : <BookOpen size={19} />}
+                </span>
+                <div>
+                  <span className="trip-strip-label">{t('مرورهای موعددار', 'Due reviews')}</span>
+                  <strong className="tabular-nums">
+                    {dueTotal > 0
+                      ? t(`${n(dueTotal)} مورد آماده`, `${dueTotal} ready`)
+                      : t('همه به‌روز', 'All caught up')}
+                  </strong>
+                </div>
+              </div>
+              <span className="trip-strip-foot">
+                {mistakes.length > 0
+                  ? t(
+                      `${n(mistakes.length)} رفع اشتباه · ${n(due.length)} مرور FSRS`,
+                      `${mistakes.length} repair · ${due.length} FSRS due`
+                    )
+                  : due.length > 0
+                    ? t('برای شروع مرور سریع کلیک کن', 'Tap to launch quick review')
+                    : t('مرور عقب‌افتاده‌ای نداری', 'No overdue items')}
+              </span>
+            </button>
+
+            <div className="trip-strip-card" data-testid="journey-strip-streak">
+              <div className="trip-strip-head">
+                <span className="trip-strip-icon streak" aria-hidden="true">
+                  <Flame size={19} />
+                </span>
+                <div>
+                  <span className="trip-strip-label">{t('تداوم یادگیری', 'Study streak')}</span>
+                  <strong className="tabular-nums">
+                    {n(streak)} {t('روز پیاپی', streak === 1 ? 'day' : 'days')}
+                  </strong>
+                </div>
+              </div>
+              <span className="trip-strip-foot tabular-nums">
+                {t(
+                  `رکورد: ${n(p.bestStreak)} روز · ${n(p.xp)} امتیاز`,
+                  `Best: ${p.bestStreak}d · ${p.xp} XP`
+                )}
+              </span>
             </div>
           </section>
-        </aside>
-      </div>
-    </>}
-  </>;
+
+          {isExamGoal && (
+            <section
+              className="trip-panel trip-arshad-strip"
+              aria-label={t('آزمون‌های رسمی کنکور ارشد عمران ۱۴۰۰ تا ۱۴۰۵', 'Official 1400-1405 Civil M.Sc. Exams')}
+            >
+              <div className="trip-arshad-head">
+                <div>
+                  <h2>
+                    {t(
+                      'بانک کامل سؤالات تشریحی و شبیه‌ساز کنکور ارشد (۱۴۰۰ تا ۱۴۰۵)',
+                      'Complete 750-Question Konkoor Bank & Timed Simulator (1400–1405)'
+                    )}
+                  </h2>
+                  <small>
+                    {t(
+                      'پوشش ۱۰۰٪ تمام ۷۵۰ سؤال ۶ دورهٔ رسمی سنجش با پاسخ تشریحی گام‌به‌گام، شکل‌ها و متون رسمی دفترچه، اتصال مستقیم به دروس دانشکده‌ها و آزمون زمان‌دار ۳:۱',
+                      '100% coverage of all 750 official Sanjesh questions across 6 years with step-by-step solutions, inline booklet figures/passages, university links, and 3:1 timed exam mode'
+                    )}
+                  </small>
+                </div>
+                <button
+                  type="button"
+                  className="trip-arshad-cta"
+                  onClick={() => openArshadYear(1405)}
+                >
+                  <span>{t('ورود به بانک سؤالات', 'Open Question Bank')}</span>
+                  <Forward size={16} />
+                </button>
+              </div>
+              <div className="trip-arshad-grid">
+                {ARSHAD_1264_EXAMS.map((examItem) => {
+                  const best = bestByYear[examItem.year];
+                  return (
+                    <button
+                      key={examItem.year}
+                      type="button"
+                      className="trip-arshad-card"
+                      data-testid={`roadmap-arshad-card-${examItem.year}`}
+                      onClick={() => openArshadYear(examItem.year)}
+                    >
+                      <strong>
+                        {t(`کنکور ${toLocaleDigits(examItem.year, fa)}`, `Exam ${examItem.year}`)}
+                      </strong>
+                      <span>
+                        {t(
+                          `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
+                          `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
+                        )}
+                      </span>
+                      <em>
+                        {best
+                          ? t(
+                              `بهترین درصد شما: ${toLocaleDigits(best.overallPercent.toFixed(1), fa)}٪`,
+                              `Best: ${best.overallPercent.toFixed(1)}%`
+                            )
+                          : t('حل تشریحی، گام یادگیری و درس دانشگاه ←', 'Study solutions & university links →')}
+                      </em>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Phase 1 Bridge-Inspired Execution Map & Desktop Detail Sidebar */}
+          <BridgeChapterMap
+            p={p}
+            now={now}
+            langMode={langMode}
+            stagesMeta={stagesMeta}
+            activeStageIndex={activeStageIndex}
+            onSelectStage={onSelectStage}
+            focusedNodeId={focusedNodeId}
+            returnHighlightNodeId={returnHighlightNodeId}
+            onFocusNode={onFocusNode}
+            onStartRun={start}
+            onMoveStartAt={(missionId) => {
+              move(missionId);
+              const idx = stages.findIndex((s) => s.ids.includes(missionId));
+              if (idx >= 0) onSelectStage(idx);
+            }}
+            mistakes={mistakes}
+            due={due}
+            finishedCount={finished.length}
+            totalCount={total}
+            builtPanels={built}
+            onSprint={sprint}
+            isExamGoal={isExamGoal}
+            onOpenArshadYear={openArshadYear}
+            onStartMission={startMission}
+          />
+        </>
+      )}
+    </>
+  );
 }
 
 export function JourneyView({ langMode }: { langMode: LangMode }) {
-  const [p, setProgress] = useState(readProgress);
+  const {
+    progress: p,
+    isSignedIn,
+    authEnabled,
+    accountEmail,
+    syncPhase,
+    pendingCount,
+    lastSyncedAt,
+    syncError,
+    conflictMergedNotice,
+    storageWarning: unsaved,
+    guestMigration,
+    commitProgress: commit,
+    retrySync,
+    dismissConflictNotice,
+  } = useJourneySync();
+
   const [config, configure] = useState(!p);
   const [run, setRun] = useState<Run | null>(null);
   const [examTab, setExamTab] = useState<'roadmap' | 'arshad_archive'>('roadmap');
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
-  const [unsaved, warn] = useState(false);
+
+  const initialChapter = useMemo(() => (p ? plan(p, new Date()).chapter : 0), [p]);
+  const [activeStageIndex, setActiveStageIndex] = useState<number>(initialChapter);
+  const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
+  const [returnHighlightNodeId, setReturnHighlightNodeId] = useState<string | null>(null);
+
   const fa = langMode !== 'en';
-  const commit = (next: Progress) => {
-    setProgress(next);
-    warn(!saveValidatedJson('omran_journey_v1', next));
-  };
+
+  // Keep setup view aligned when switching accounts or hydrating cloud progress
+  const prevAccountRef = React.useRef<string | null>(accountEmail);
+  useEffect(() => {
+    if (prevAccountRef.current !== accountEmail) {
+      prevAccountRef.current = accountEmail;
+      setRun(null);
+      configure(!p);
+    } else if (p && config && !run) {
+      if (isSignedIn && Object.keys(p.records).length > 0) {
+        configure(false);
+      }
+    }
+  }, [accountEmail, p, isSignedIn, config, run]);
+
   const openArshadYear = (year: ArshadExamYear['year']) => {
     setSelectedArshadYear(year);
     setExamTab('arshad_archive');
   };
-  useEffect(() => { window.scrollTo(0, 0); }, [config, run, examTab]);
-  const isWide = !config && !!p && !run && p.goal === 'exam' && examTab === 'arshad_archive';
-  return <div className={`trip${isWide ? ' trip-wide' : ''}`} dir={fa ? 'rtl' : 'ltr'}>
-    {unsaved && <p role="alert">{fa ? 'ذخیره نشد. فضای مرورگر را بررسی کن.' : 'Progress could not be saved. Check browser storage.'}</p>}
-    {config || !p ? <Setup langMode={langMode} previous={p} cancel={() => configure(false)}
-      onSave={(goal, target, specialty, place) => {
-        commit(p ? { ...p, goal, target, specialty, startAt: goal === p.goal && specialty === p.specialty ? p.startAt : undefined } : initialProgress(goal, target, specialty));
-        configure(false);
-        if (goal !== 'exam') setExamTab('roadmap');
-        if (place) setRun({ mode: 'placement', items: paths[goal][0].ids.map(id => ({ id, slot: 1 })) });
-      }}/> : run ? <Session run={run} p={p} commit={commit} langMode={langMode} close={() => setRun(null)}/>
-      : <Roadmap p={p} langMode={langMode} configure={() => configure(true)} move={id => commit({ ...p, startAt: id })} start={setRun}
-          examTab={examTab} setExamTab={setExamTab} selectedArshadYear={selectedArshadYear} openArshadYear={openArshadYear}/>}
-  </div>;
-}
 
+  // Clamp activeStageIndex if track changes
+  useEffect(() => {
+    if (!p) return;
+    const stages = stagesFor(p.goal, p.specialty);
+    if (activeStageIndex >= stages.length) {
+      setActiveStageIndex(plan(p, new Date()).chapter);
+    }
+  }, [p, activeStageIndex]);
+
+  // Only jump to top when opening setup, opening a session, or switching tabs —
+  // NOT when returning from a session to a specific node on the bridge map!
+  useEffect(() => {
+    if (config || run || examTab === 'arshad_archive') {
+      window.scrollTo(0, 0);
+    }
+  }, [config, run, examTab]);
+
+  const handleCloseSession = () => {
+    if (run?.originStageIndex !== undefined) {
+      setActiveStageIndex(run.originStageIndex);
+    }
+    if (run?.originNodeId) {
+      setFocusedNodeId(run.originNodeId);
+      setReturnHighlightNodeId(run.originNodeId);
+    }
+    setRun(null);
+  };
+
+  const handleSelectStage = (idx: number) => {
+    setActiveStageIndex(idx);
+    setReturnHighlightNodeId(null);
+  };
+
+  const isWide = !config && !!p && !run && p.goal === 'exam' && examTab === 'arshad_archive';
+
+  return (
+    <div className={`trip${isWide ? ' trip-wide' : ''}`} dir={fa ? 'rtl' : 'ltr'}>
+      <JourneySyncBar
+        langMode={langMode}
+        isSignedIn={isSignedIn}
+        authEnabled={authEnabled}
+        accountEmail={accountEmail}
+        syncPhase={syncPhase}
+        pendingCount={pendingCount}
+        lastSyncedAt={lastSyncedAt}
+        syncError={syncError}
+        conflictMergedNotice={conflictMergedNotice}
+        guestMigration={guestMigration}
+        onRetrySync={() => void retrySync()}
+        onDismissConflict={dismissConflictNotice}
+        compact={Boolean(run)}
+      />
+
+      {unsaved && (
+        <p role="alert" className="trip-sync-notice error">
+          {fa ? 'ذخیرهٔ محلی انجام نشد. فضای مرورگر را بررسی کن.' : 'Local progress could not be saved. Check browser storage.'}
+        </p>
+      )}
+      {config || !p ? (
+        <Setup
+          langMode={langMode}
+          previous={p}
+          isSignedIn={isSignedIn}
+          cancel={() => configure(false)}
+          onSave={(goal, target, specialty, startMode, chosenStartAt, chosenStageIndex) => {
+            const nextProgress: Progress = p
+              ? {
+                  ...p,
+                  goal,
+                  target,
+                  specialty,
+                  startAt:
+                    chosenStartAt ??
+                    (goal === p.goal && specialty === p.specialty ? p.startAt : undefined),
+                }
+              : {
+                  ...initialProgress(goal, target, specialty),
+                  ...(chosenStartAt ? { startAt: chosenStartAt } : {}),
+                };
+            commit(nextProgress);
+            configure(false);
+            if (goal !== 'exam') setExamTab('roadmap');
+            if (chosenStageIndex !== undefined) {
+              setActiveStageIndex(chosenStageIndex);
+              if (chosenStartAt) setFocusedNodeId(chosenStartAt);
+            } else {
+              setActiveStageIndex(plan(nextProgress, new Date()).chapter);
+            }
+            if (startMode === 'placement') {
+              setRun({
+                mode: 'placement',
+                items: paths[goal][0].ids.map((id) => ({ id, slot: 1 })),
+                originStageIndex: 0,
+              });
+            }
+          }}
+        />
+      ) : run ? (
+        <Session
+          run={run}
+          p={p}
+          commit={commit}
+          langMode={langMode}
+          close={handleCloseSession}
+        />
+      ) : (
+        <Roadmap
+          p={p}
+          langMode={langMode}
+          configure={() => configure(true)}
+          move={(id) => commit({ ...p, startAt: id })}
+          start={(nextRun) => {
+            setReturnHighlightNodeId(null);
+            setRun(nextRun);
+          }}
+          examTab={examTab}
+          setExamTab={setExamTab}
+          selectedArshadYear={selectedArshadYear}
+          openArshadYear={openArshadYear}
+          activeStageIndex={activeStageIndex}
+          onSelectStage={handleSelectStage}
+          focusedNodeId={focusedNodeId}
+          returnHighlightNodeId={returnHighlightNodeId}
+          onFocusNode={(id) => setFocusedNodeId(id)}
+        />
+      )}
+    </div>
+  );
+}

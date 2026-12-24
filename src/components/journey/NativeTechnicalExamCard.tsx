@@ -59,7 +59,11 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
     renderDesign1400Diagram(q.nativeDiagramId, fa);
 
   return (
-    <div className="mt-3.5 space-y-3" data-testid={`native-tech-card-${q.id}`}>
+    <div
+      className="mt-3.5 space-y-3"
+      data-testid={`native-tech-card-${q.id}`}
+      data-ifi-faculty={q.facultyId}
+    >
       <div className="overflow-hidden rounded-2xl border border-[#D5E3EE] bg-[#FCFDFF] dark:border-[#244766] dark:bg-[#0E2438]">
         {/* Top Topic Header Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EFF6] bg-[#F2F6FA] px-4 py-2 dark:border-[#244766] dark:bg-[#173B59]">
@@ -86,7 +90,7 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
             className="text-[15px] font-bold leading-[2] text-[#102B42] dark:text-[#F1F6FB] sm:text-base"
             dir={fa ? 'rtl' : 'ltr'}
           >
-            <RichMathText text={fa ? q.promptFa : q.promptEn} disableInteractive />
+            <RichMathText text={fa ? q.promptFa : q.promptEn} />
           </div>
 
           {/* Crisp Vector SVG Diagram (when question has a redesigned figure) */}

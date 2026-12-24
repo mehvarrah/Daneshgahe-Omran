@@ -6,6 +6,8 @@ import type { AuthService } from '../modules/auth/service.ts';
 import type { RateLimiter } from '../modules/auth/types.ts';
 import { createImportsRouter } from '../modules/imports/http.ts';
 import type { ImportsRepository } from '../modules/imports/types.ts';
+import { createJourneyRouter } from '../modules/journey/http.ts';
+import type { JourneyRepository } from '../modules/journey/types.ts';
 import { createDashboardRouter, createLearningRouter } from '../modules/learning/http.ts';
 import type { LearningRepository } from '../modules/learning/types.ts';
 import { createLibraryRouter } from '../modules/library/http.ts';
@@ -37,6 +39,7 @@ export interface ApiV1RouterDependencies {
   authService?: AuthService;
   rateLimiter?: RateLimiter;
   learningRepo?: LearningRepository;
+  journeyRepo?: JourneyRepository;
   libraryRepo?: LibraryRepository;
   importsRepo?: ImportsRepository;
   syncRepo?: SyncRepository;
@@ -158,6 +161,16 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
         config: deps.config,
       })
     );
+    if (deps.journeyRepo) {
+      router.use(
+        '/learning/journey',
+        createJourneyRouter({
+          authService: deps.authService,
+          journeyRepo: deps.journeyRepo,
+          config: deps.config,
+        })
+      );
+    }
     if (deps.learningRepo) {
       router.use(
         '/learning',

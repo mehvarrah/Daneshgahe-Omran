@@ -74,6 +74,10 @@ import {
   type QueuedSyncOperation,
   type SyncDisplayState,
 } from '../../platform/sync_queue';
+import {
+  purgeJourneyUserCache,
+  purgeOtherJourneyUserCaches,
+} from '../../platform/journey_sync_store';
 
 export type AccountSessionStatus = 'loading' | 'guest_only' | 'signed_out' | 'signed_in';
 
@@ -542,6 +546,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
         const uid = res.data.user.id;
         // Shared-device safeguard: drop any leftover sync caches from OTHER users on this browser
         purgeOtherUsersSyncCaches(uid);
+        purgeOtherJourneyUserCaches(uid);
         activeUserIdRef.current = uid;
         setSummary(res.data);
         setRawLibraryItems(libRes.ok ? libRes.data.items : []);
@@ -588,6 +593,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       const newUserId = res.data.user.id;
       // Strict shared-device isolation: wipe any OTHER user's signed-in sync queue/meta before loading
       purgeOtherUsersSyncCaches(newUserId);
+      purgeOtherJourneyUserCaches(newUserId);
       activeUserIdRef.current = newUserId;
       setAccountDeletedNotice(null);
       // Intentionally load server state only — NEVER auto-upload existing guest localStorage
@@ -630,6 +636,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     // Always wipe this signed-in user's local sync cache on logout (shared-device isolation)
     if (uid) {
       purgeUserSyncCache(uid);
+      purgeJourneyUserCache(uid);
     }
     if (!res.ok && res.status !== 401 && !isTransientSyncFailure(res)) {
       return res;
@@ -653,6 +660,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     const res = await apiLogoutAll();
     if (uid) {
       purgeUserSyncCache(uid);
+      purgeJourneyUserCache(uid);
     }
     if (!res.ok) return res;
     activeUserIdRef.current = null;
@@ -1140,7 +1148,10 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       }
       if (target?.isCurrent) {
         const uid = activeUserIdRef.current ?? summary?.user.id ?? null;
-        if (uid) purgeUserSyncCache(uid);
+        if (uid) {
+          purgeUserSyncCache(uid);
+          purgeJourneyUserCache(uid);
+        }
         activeUserIdRef.current = null;
         setSummary(null);
         setRawLibraryItems([]);
@@ -1249,6 +1260,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
 
       if (uid) {
         purgeUserSyncCache(uid);
+        purgeJourneyUserCache(uid);
       }
       activeUserIdRef.current = null;
       setSummary(null);
