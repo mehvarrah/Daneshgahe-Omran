@@ -7,6 +7,20 @@ import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { renderGeotech1405Diagram } from './Geotech1405Diagrams';
 import { renderMathSolids1405Diagram } from './MathSolids1405Diagrams';
 import { renderFluidsDesign1405Diagram } from './FluidsDesign1405Diagrams';
+import { renderSolids1404Diagram } from './Solids1404Diagrams';
+import { renderGeoFluidsDesign1404Diagram } from './GeoFluidsDesign1404Diagrams';
+import { renderSolids1402Diagram } from './Solids1402Diagrams';
+import { renderGeoFluids1402Diagram } from './GeoFluids1402Diagrams';
+import { renderDesign1402Diagram } from './Design1402Diagrams';
+import { renderSolids1403Diagram } from './Solids1403Diagrams';
+import { renderGeoFluids1403Diagram } from './GeoFluids1403Diagrams';
+import { renderDesign1403Diagram } from './Design1403Diagrams';
+import { renderSolids1401Diagram } from './Solids1401Diagrams';
+import { renderGeoFluids1401Diagram } from './GeoFluids1401Diagrams';
+import { renderDesign1401Diagram } from './Design1401Diagrams';
+import { renderSolids1400Diagram } from './Solids1400Diagrams';
+import { renderGeoFluids1400Diagram } from './GeoFluids1400Diagrams';
+import { renderDesign1400Diagram } from './Design1400Diagrams';
 
 interface NativeTechnicalExamCardProps {
   q: ArshadExtractedQuestion;
@@ -15,7 +29,7 @@ interface NativeTechnicalExamCardProps {
 }
 
 /**
- * Clean redesigned Persian technical exam card piloted on 1405 Soil Mechanics & Foundation Engineering (Q56–Q70).
+ * Clean redesigned Persian technical exam card for Arshad 1264 (Years 1400–1405).
  * Replaces cluttered raw booklet crops with a crisp topic header, formatted RTL problem statement with KaTeX math,
  * a mathematically drawn vector SVG diagram (when applicable), and a collapsed official-scan verification toggle.
  */
@@ -28,7 +42,21 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
   const customDiagram =
     renderGeotech1405Diagram(q.nativeDiagramId, fa) ??
     renderMathSolids1405Diagram(q.nativeDiagramId, fa) ??
-    renderFluidsDesign1405Diagram(q.nativeDiagramId, fa);
+    renderFluidsDesign1405Diagram(q.nativeDiagramId, fa) ??
+    renderSolids1404Diagram(q.nativeDiagramId, fa) ??
+    renderGeoFluidsDesign1404Diagram(q.nativeDiagramId, fa) ??
+    renderSolids1402Diagram(q.nativeDiagramId, fa) ??
+    renderGeoFluids1402Diagram(q.nativeDiagramId, fa) ??
+    renderDesign1402Diagram(q.nativeDiagramId, fa) ??
+    renderSolids1403Diagram(q.nativeDiagramId, fa) ??
+    renderGeoFluids1403Diagram(q.nativeDiagramId, fa) ??
+    renderDesign1403Diagram(q.nativeDiagramId, fa) ??
+    renderSolids1401Diagram(q.nativeDiagramId, fa) ??
+    renderGeoFluids1401Diagram(q.nativeDiagramId, fa) ??
+    renderDesign1401Diagram(q.nativeDiagramId, fa) ??
+    renderSolids1400Diagram(q.nativeDiagramId, fa) ??
+    renderGeoFluids1400Diagram(q.nativeDiagramId, fa) ??
+    renderDesign1400Diagram(q.nativeDiagramId, fa);
 
   return (
     <div className="mt-3.5 space-y-3" data-testid={`native-tech-card-${q.id}`}>
@@ -38,7 +66,7 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#173B59] dark:text-[#9ACFFF]">
               <Layers className="h-3.5 w-3.5 text-[#0066D6] dark:text-[#64B5FF]" />
-              <span>{q.techTopic ?? (fa ? 'آزمون ارشد عمران ۱۴۰۵' : 'Civil Engineering 1405')}</span>
+              <span>{q.techTopic ?? (fa ? `آزمون ارشد عمران ${num(q.year)}` : `Civil Engineering ${q.year}`)}</span>
             </span>
             {customDiagram && (
               <span className="inline-flex items-center gap-1 rounded-md bg-[#E5F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#0066D6] dark:bg-[#1D4669] dark:text-[#9ACFFF]">

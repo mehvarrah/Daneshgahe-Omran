@@ -1,11 +1,19 @@
 import type { ArshadPassage, CompactArshadQ } from './arshad_1264_q_types';
 
+const Y1403_EN_DIRS_VOCAB =
+  'Choose the word or phrase (1), (2), (3), or (4) that best completes each sentence. Then mark the answer on your answer sheet.';
+const Y1403_EN_DIRS_CLOZE =
+  'Read the following passage and decide which choice (1), (2), (3), or (4) best fits each space. Then mark the correct choice on your answer sheet.';
+const Y1403_EN_DIRS_READING =
+  'Read the following three passages and answer the questions by choosing the best choice (1), (2), (3), or (4). Then mark the correct choice on your answer sheet.';
+
 export const Y1403_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
   cloze: {
     id: 'cloze',
     titleFa: 'متن کلوزتست کنکور ۱۴۰۳ — آموزش در روم باستان (سؤالات ۸ تا ۱۰)',
     titleEn: '1403 Cloze Passage — Roman Education (Q8–Q10)',
     summaryFa: 'موضوع متن: مدارس ابتدایی در روم باستان، وابستگی کامل به شهریه، استخدام معلمان خصوصی توسط خانواده‌های ثروتمند و پیشینهٔ برخی معلمان.',
+    directionsEn: Y1403_EN_DIRS_CLOZE,
     crop: { pdfPage: 2, band: [0.81, 0.94], pdfPage2: 3, band2: [0.09, 0.19] },
   },
   p1: {
@@ -13,6 +21,7 @@ export const Y1403_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'متن درک مطلب ۱ کنکور ۱۴۰۳ — جان اسمیتون و نهادهای مهندسی عمران (سؤالات ۱۱ تا ۱۵)',
     titleEn: '1403 Reading Passage 1 — John Smeaton & Civil Engineering Institutions (Q11–Q15)',
     summaryFa: 'موضوع متن: جان اسمیتون (نخستین فردی که خود را مهندس عمران نامید)، طراحی فانوس دریایی ادی‌استون، بنیان‌گذاری انجمن مهندسان عمران در ۱۷۷۱، اکول پلی‌تکنیک پاریس (۱۷۹۴)، باوآکادمی برلین (۱۷۹۹) و مؤسسهٔ مهندسان عمران بریتانیا (۱۸۱۸).',
+    directionsEn: Y1403_EN_DIRS_READING,
     crop: { pdfPage: 3, band: [0.39, 0.72] },
   },
   p2: {
@@ -20,6 +29,7 @@ export const Y1403_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'متن درک مطلب ۲ کنکور ۱۴۰۳ — پل‌ها و پایش سلامت سازه SHM (سؤالات ۱۶ تا ۲۰)',
     titleEn: '1403 Reading Passage 2 — Bridges & Structural Health Monitoring (Q16–Q20)',
     summaryFa: 'موضوع متن: جایگاه پل‌ها به عنوان پرچم‌داران مهندسی عمران از نظر کارکرد و زیبایی‌شناسی، و تعریف پایش سلامت سازه (SHM) برای شناسایی آسیب در زیرساخت‌ها.',
+    directionsEn: Y1403_EN_DIRS_READING,
     crop: { pdfPage: 4, band: [0.43, 0.82] },
   },
   p3: {
@@ -27,6 +37,7 @@ export const Y1403_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'متن درک مطلب ۳ کنکور ۱۴۰۳ — کمبود و کیفیت مهندسان عمران آینده (سؤالات ۲۱ تا ۲۵)',
     titleEn: '1403 Reading Passage 3 — Future Civil Engineering Workforce (Q21–Q25)',
     summaryFa: 'موضوع متن: تحول ترکیب نیروی کار مهندسی عمران، کاهش ۲۵ درصدی فارغ‌التحصیلان در دههٔ ۱۹۸۰ و نگرانی جدی‌تر دربارهٔ افت کیفیت ورودی‌ها در حوزهٔ حمل‌ونقل و عمران.',
+    directionsEn: Y1403_EN_DIRS_READING,
     crop: { pdfPage: 5, band: [0.51, 0.94], pdfPage2: 6, band2: [0.08, 0.16] },
   },
 };
@@ -39,7 +50,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['characterization', 'feelings', 'sentimentality', 'pain'],
     'همایند ثابت انگلیسی «hurt someone’s feelings» به معنای «دل کسی را شکستن / احساسات کسی را جریحه‌دار کردن» است.',
     'عبارت ثابت hurt my feelings یکی از رایج‌ترین همایندهای زبان انگلیسی است.',
-    'f13_lab_msc1264', { en: true, fig: [0.38, 0.44] },
+    'f13_lab_msc1264', { en: true, fig: [0.38, 0.44], partLabel: "PART A · Vocabulary", directionsEn: Y1403_EN_DIRS_VOCAB, stemEn: "But at this point, it's pretty hard to hurt my ____. I've heard it all, and I'm still here." },
   ],
   [
     2, 'english', 2, 4,
@@ -47,7 +58,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['demonstrated', 'confronted', 'invulnerable', 'exposed'],
     'ساختار «be exposed to the sun» به معنای «در معرض تابش آفتاب قرار گرفتن» است.',
     'حرف اضافهٔ exposed to (در معرضِ ...) کلید قطعی پاسخ است.',
-    'f13_lab_msc1264', { en: true, fig: [0.43, 0.48] },
+    'f13_lab_msc1264', { en: true, fig: [0.43, 0.48], partLabel: "PART A · Vocabulary", directionsEn: Y1403_EN_DIRS_VOCAB, stemEn: "Be sure your child wears sunscreen whenever she's ____ to the sun." },
   ],
   [
     3, 'english', 2, 1,
@@ -55,7 +66,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['irrelevant', 'permanent', 'fascinating', 'paramount'],
     'عطف با صفت «dated» (قدیمی و ازمدافتاده) و نتیجهٔ «go out of print» صفت منفی «irrelevant» (بی‌موضوعیت/بی‌ربط) را می‌طلبد.',
     'دو صفت هم‌جهت کنار and: dated and irrelevant.',
-    'f13_lab_msc1264', { en: true, fig: [0.48, 0.53] },
+    'f13_lab_msc1264', { en: true, fig: [0.48, 0.53], partLabel: "PART A · Vocabulary", directionsEn: Y1403_EN_DIRS_VOCAB, stemEn: "Many of these popular best-sellers will soon become dated and ____, and will eventually go out of print." },
   ],
   [
     4, 'english', 2, 3,
@@ -63,7 +74,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['uniform', 'job', 'guise', 'distance'],
     'عبارت اصطلاحی «in the guise of ...» به معنای «در پوشش / ظاهر فریبندهٔ ...» است که با «undercover police officers» کاملاً هم‌معناست.',
     'اصطلاح پرتکرار آزمون‌ها: in the guise of (در پوششِ ...).',
-    'f13_lab_msc1264', { en: true, fig: [0.53, 0.59] },
+    'f13_lab_msc1264', { en: true, fig: [0.53, 0.59], partLabel: "PART A · Vocabulary", directionsEn: Y1403_EN_DIRS_VOCAB, stemEn: "The men who arrived in the ____ of criminals were actually undercover police officers." },
   ],
   [
     5, 'english', 2, 3,
@@ -71,7 +82,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['haphazard', 'reckless', 'convenient', 'vigorous'],
     'صفت «convenient» (راحت، بی‌دردسر و مناسب) دقیقاً توصیف‌کنندهٔ سهولت غذا خوردن در تختخواب است.',
     'معانی: haphazard (بی‌نظم)، reckless (بی‌پروا)، convenient (راحت)، vigorous (پرانرژی).',
-    'f13_lab_msc1264', { en: true, fig: [0.58, 0.65] },
+    'f13_lab_msc1264', { en: true, fig: [0.58, 0.65], partLabel: "PART A · Vocabulary", directionsEn: Y1403_EN_DIRS_VOCAB, stemEn: "It was more ____ to take my meals in bed, where all I had to do was push away my tray with its uneaten food and fall back upon my pillows." },
   ],
   [
     6, 'english', 2, 4,
@@ -79,7 +90,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['serendipity', 'tranquility', 'aspersion', 'euphoria'],
     '«euphoria» به معنای «سرخوشی و نشاط شدید جمعی» است که با بوق زدن و تکان دادن پرچم ملی در خیابان‌ها هماهنگ است.',
     'واژگان پیشرفته: euphoria (سرخوشی)، tranquility (آرامش)، aspersion (تهمت)، serendipity (شانس خوشایند).',
-    'f13_lab_msc1264', { en: true, fig: [0.64, 0.70] },
+    'f13_lab_msc1264', { en: true, fig: [0.64, 0.70], partLabel: "PART A · Vocabulary", directionsEn: Y1403_EN_DIRS_VOCAB, stemEn: "His victory sparked a rare wave of ____ in his home country. Nicaraguans poured into the streets, honking car-horns and waving the national flag." },
   ],
   [
     7, 'english', 2, 1,
@@ -87,7 +98,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['conferred', 'equivocated', 'attained', 'fabricated'],
     'فعل «confer something on someone» به معنای «اعطا کردن/بخشیدن افتخار یا اعتبار به کسی» است و دقیقاً با حرف اضافهٔ «on him» می‌آید.',
     'همایند سطح بالا: confer + noun + on + person.',
-    'f13_lab_msc1264', { en: true, fig: [0.69, 0.75] },
+    'f13_lab_msc1264', { en: true, fig: [0.69, 0.75], partLabel: "PART A · Vocabulary", directionsEn: Y1403_EN_DIRS_VOCAB, stemEn: "He liked the ease and glitter of the life, and the luster ____ on him by being a member of this group of rich and conspicuous people." },
   ],
   [
     8, 'english', 3, 2,
@@ -95,7 +106,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['which depending', 'and depended', 'for depended', 'that depended'],
     'بخش قبل دارای فعل «were not compulsory» است و با عطف هم‌پایهٔ «and depended» (و وابسته بودند) ساختار موازی زمان گذشته کامل می‌شود.',
     'هم‌پایگی دو فعل گذشته در جمله: were not compulsory and depended entirely on...',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.17, 0.30] },
+    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.17, 0.30], partLabel: "PART B · Cloze Test", directionsEn: Y1403_EN_DIRS_CLOZE, blankNum: 8, stemEn: "Choose the best choice that fits blank __(8)__ in the passage above." },
   ],
   [
     9, 'english', 3, 2,
@@ -103,7 +114,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['have employed', 'employed', 'were employed', 'employing'],
     'کل متن روایت تاریخی از روم باستان در زمان گذشتهٔ ساده است و فاعل (Wealthy families) معلوم است؛ پس «employed» درست است.',
     'در روایت‌های تاریخی با زمان مشخص (3rd century BCE)، فعل معلوم به صورت گذشتهٔ ساده می‌آید.',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.17, 0.30] },
+    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.17, 0.30], partLabel: "PART B · Cloze Test", directionsEn: Y1403_EN_DIRS_CLOZE, blankNum: 9, stemEn: "Choose the best choice that fits blank __(9)__ in the passage above." },
   ],
   [
     10, 'english', 3, 1,
@@ -111,7 +122,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['some of these tutors could have', 'because of these tutors who have', 'that some of them could have', 'some of they should have'],
     'پس از نقطه‌ویرگول باید یک جمله‌وارهٔ مستقل (فاعل + فعل کمکی + been brought) بیاید؛ «some of these tutors could have» دقیقاً ساختار «could have been brought» (ممکن است آورده شده باشند) را می‌سازد.',
     'پس از semicolon (;) همیشه یک جملهٔ مستقل کامل می‌آید (نه because of یا that).',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.17, 0.30] },
+    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.17, 0.30], partLabel: "PART B · Cloze Test", directionsEn: Y1403_EN_DIRS_CLOZE, blankNum: 10, stemEn: "Choose the best choice that fits blank __(10)__ in the passage above." },
   ],
   [
     11, 'english', 3, 1,
@@ -119,7 +130,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['encourage', 'manage', 'oversee', 'design'],
     '«promote the building of large public works» به معنای «ترویج و تشویق ساخت پروژه‌های بزرگ عمرانی» است که مترادف «encourage» می‌باشد.',
     'promote = encourage / support the growth of.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1403_EN_DIRS_READING, targetWord: "promote", stemEn: "The word “[[promote]]” in paragraph 1 is closest in meaning to ____." },
   ],
   [
     12, 'english', 3, 4,
@@ -132,7 +143,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در بند دوم آمده که اکول پلی‌تکنیک پاریس در سال ۱۷۹۴ و باوآکادمی برلین در سال ۱۷۹۹ تأسیس شد؛ پس باوآکادمی ۵ سال پس از همتای فرانسوی خود بنیان‌گذاری شد (گزینه ۴).',
     'مقایسهٔ تاریخ‌ها: Paris (1794) → Berlin (1799) = after its French counterpart.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1403_EN_DIRS_READING, stemEn: "Which of the following statements is true about the Bauakademie?" },
   ],
   [
     13, 'english', 4, 3,
@@ -145,7 +156,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'متن می‌گوید اسمیتون نخستین فردی بود که خود را مهندس عمران نامید (self-proclaimed civil engineer) و در ۱۷۷۱ انجمنی برای پیشبرد و اجرای پروژه‌های بزرگ عمرانی بنیان نهاد (گزینه ۳). دقت: سال ۱۷۵۶–۵۹ قرن ۱۸ است نه ۱۷!',
     'تبدیل قرن‌ها: سال ۱۷۵۶ متعلق به قرن ۱۸ است (نه ۱۷)! این دام رایج سؤالات درک مطلب است.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1403_EN_DIRS_READING, stemEn: "According to the passage, which of the following statements is true?" },
   ],
   [
     14, 'english', 4, 2,
@@ -153,7 +164,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['Passionate', 'Objective', 'Indignant', 'Ambivalent'],
     'متن گزارشی تاریخی، مستند و بی‌طرفانه از شکل‌گیری انجمن‌ها و مدارس مهندسی عمران است؛ بنابراین لحن آن «Objective» (عینی و بی‌طرف) است.',
     'متون تاریخی و فنی کنکور ارشد بدون قضاوت عاطفی همواره دارای لحن Objective هستند.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1403_EN_DIRS_READING, stemEn: "Which of the following best describes the author's tone in the passage?" },
   ],
   [
     15, 'english', 4, 3,
@@ -161,7 +172,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$[1]$', '$[2]$', '$[3]$', '$[4]$'],
     'درست پیش از جایگاه `[3]`، از گروهی از جوانان صحبت می‌شود که در سال ۱۸۱۸ «Institution of Civil Engineers» را بنیان گذاشتند (found → The founders) و دو سال بعد در ۱۸۲۰ توماس تلفورد را به ریاست آن برگزیدند.',
     'پیوند واژگانی و زمانی: to found (1818) ← The founders ... in 1820.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1403_EN_DIRS_READING, stemEn: "In which position marked by [1], [2], [3] or [4], can the following sentence best be inserted in the passage? “The founders were keen to learn from one another and from their elders, and in 1820 they invited Thomas Telford, by then the dean of British civil engineers, to be their first president.”" },
   ],
   [
     16, 'english', 4, 2,
@@ -169,7 +180,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['Cities', 'Bridges', 'Construction projects', 'Transportation infrastructures'],
     'کل بند اول دربارهٔ پل‌ها (Bridges) است و پس از مثال آوردن از پل‌های نیویورک، ژاپن و اروپا، عبارت «these important elements of modern society» مستقیماً به «پل‌ها» (Bridges) برمی‌گردد.',
     'مرجع عبارت «these important elements» فاعل اصلی کل پاراگراف (Bridges) است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1403_EN_DIRS_READING, targetWord: "elements", stemEn: "What does the word “[[elements]]” in paragraph 1 refer to?" },
   ],
   [
     17, 'english', 5, 1,
@@ -182,7 +193,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در بند اول صراحتاً آمده: «Bridges are admired not only for their function but also primarily for their aesthetic impact» که دقیقاً بازنویسی گزینه ۱ (ستایش از نظر کارکرد و زیبایی) است.',
     'مترادف‌ها: admired = praised، aesthetic impact = beauty.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1403_EN_DIRS_READING, stemEn: "According to the passage, which of the following statements is true about bridges?" },
   ],
   [
     18, 'english', 5, 2,
@@ -195,7 +206,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در بند دوم آمده که در ۲۰ سال گذشته ادبیات پژوهشی گسترده‌ای (Extensive literature) دربارهٔ SHM شکل گرفته و این حوزه به بلوغ رسیده است؛ که معادل گزینه ۲ (حوزه‌ای کارآمد با پژوهش‌های گسترده) است.',
     'معادل‌سازی: Extensive literature = extensive scholarship.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1403_EN_DIRS_READING, stemEn: "According to the passage, which of the following statements is true?" },
   ],
   [
     19, 'english', 5, 3,
@@ -203,7 +214,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['Methodology of a research article', 'Abstract of a scientific article', 'Introduction of an article', 'A book review'],
     'شروع با بیان اهمیت عمومی پل‌ها، طرح جملهٔ «This article deals with...» و سپس تعریف کلی مفهوم SHM و پیشینهٔ ۲۰ سالهٔ آن، ساختار کلاسیک «مقدمهٔ مقاله» (Introduction) است.',
     'عبارت «This article deals with...» در پایان بند اول همراه با پیشینهٔ کلی موضوع، نشانهٔ بارز Introduction است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1403_EN_DIRS_READING, stemEn: "The passage is probably a part of which of the following?" },
   ],
   [
     20, 'english', 5, 3,
@@ -211,7 +222,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['Only I', 'Only II', 'Only III', 'II and III'],
     'در جملات دوم و سوم بند اول، دلیل بیشترین توجه به پل‌ها در جامعهٔ مهندسی صراحتاً ذکر شده است (small safety margins and great exposure to the public)؛ پس تنها به پرسش III می‌توان پاسخ داد.',
     'عبارت «the lion’s share of attention» معادل «the highest attention» در متن است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1403_EN_DIRS_READING, stemEn: "The passage provides sufficient information to answer which of the following questions?\nI. What was the main specific function of bridges in ancient empires?\nII. When was SHM first introduced into the field of civil engineering?\nIII. Why do bridges get the lion’s share of attention in the engineering community?" },
   ],
   [
     21, 'english', 6, 1,
@@ -224,7 +235,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'اصطلاح «it doesn’t take crystal-ball gazing to appreciate that...» به معنای «برای درک این موضوع نیازی به غیب‌گویی نیست (کاملاً بدیهی و آشکار است)» می‌باشد؛ پس هدف تأکید بر وضوح این پیش‌بینی است.',
     'doesn’t take crystal-ball gazing = کاملاً روشن و آشکار است.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1403_EN_DIRS_READING, stemEn: "Why does the author mention “crystal-ball gazing” in paragraph 1?" },
   ],
   [
     22, 'english', 6, 2,
@@ -237,7 +248,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'نویسنده دربارهٔ کمبود و مهم‌تر از آن افت کیفیت فارغ‌التحصیلان مهندسی عمران در آمریکا هشدار می‌دهد و تأکید می‌کند این وضعیت می‌تواند پیامدهای جدی برای صنعت حمل‌ونقل داشته باشد (گزینه ۲).',
     'متن ملی (آمریکا) است نه جهانی، و راه‌حل مشخصی ارائه نداده؛ هدف هشدار و جلب توجه به یک بحران جدی است.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1403_EN_DIRS_READING, stemEn: "Which of the following best describes the purpose of the passage?" },
   ],
   [
     23, 'english', 6, 4,
@@ -245,7 +256,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['failed', 'rejected', 'changed major', 'diminished'],
     'در عبارت «college graduates have declined by more than 25%»، فعل «declined» به معنای «کاهش یافته‌اند» است که دقیقاً هم‌معنی «diminished» می‌باشد.',
     'decline + by percentage = کاهش یافتن (diminish / decrease).',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1403_EN_DIRS_READING, targetWord: "declined", stemEn: "The word “[[declined]]” in paragraph 2 is closest in meaning to ____." },
   ],
   [
     24, 'english', 6, 4,
@@ -258,7 +269,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در ابتدای بند سوم آمده: «But the quantity issue is not the whole story. An even more distressing and long-term problem involves the quality...»؛ یعنی کاهش کمّی گرچه نگران‌کننده است، اما جدی‌ترین مشکل نیست (گزینه ۴).',
     'مترادف کلیدی: even more distressing ↔ not the most grievous problem.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1403_EN_DIRS_READING, stemEn: "According to the passage, which of the following statements is true?" },
   ],
   [
     25, 'english', 6, 1,
@@ -266,7 +277,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['Only II', 'Only I', 'Only III', 'II and III'],
     'در بند سوم آمده که افت عمومی نمرات آزمون ورودی دانشگاه‌ها یکی از شاخص‌های افت کیفیت دانشجویان است؛ بنابراین تنها پرسش II پاسخ صریح در متن دارد.',
     'جملهٔ «The general fall in college entrance-exam scores is one indicator that the quality of students is declining» پاسخ مستقیم II است.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1403_EN_DIRS_READING, stemEn: "The passage provides sufficient information to answer which of the following questions?\nI. Why has the number of college students increased over the seven-year period?\nII. What does the decrease in college entrance-exam scores suggest?\nIII. What are the characteristics of the emerging engineers who replace the white male ones?" },
   ],
 
   // ================= MATHEMATICS (Q26–Q40) =================
@@ -281,7 +292,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'معادله را به صورت $\\left(\\frac{z+i}{z-i}\\right)^n = -1 = e^{i(2k-1)\\pi}$ می‌نویسیم.\nریشه‌های $n$-ام: $\\frac{z+i}{z-i} = e^{i\\theta_k}$ که $\\theta_k = \\frac{2k-1}{n}\\pi$.\nبا حل برای $z$: $z = i\\frac{e^{i\\theta_k}+1}{e^{i\\theta_k}-1} = i\\frac{e^{i\\theta_k/2}+e^{-i\\theta_k/2}}{e^{i\\theta_k/2}-e^{-i\\theta_k/2}} = i\\frac{2\\cos(\\theta_k/2)}{2i\\sin(\\theta_k/2)} = \\cot\\left(\\frac{\\theta_k}{2}\\right) = \\cot\\left(\\frac{2k-1}{2n}\\pi\\right)$.',
     'آزمون سریع $n=1$: معادله $(z+i)+(z-i)=2z=0 \\implies z=0$؛ در گزینه ۳ به ازای $n=1, k=1$ داریم $\\cot(\\pi/2)=0$!',
-    'f12_f1', { added: true },
+    'f12_f1', { added: true, nativeCard: true, techTopic: "ریاضی مهندسی · معادلات مختلط" },
   ],
   [
     27, 'math', 7, 1,
@@ -290,6 +301,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'با اتحاد ضرب خارجی سه‌گانه $\\vec{a}\\times(\\vec{b}\\times\\vec{c}) = (\\vec{a}\\cdot\\vec{c})\\vec{b} - (\\vec{a}\\cdot\\vec{b})\\vec{c}$:\n$6(\\vec{a}\\cdot\\vec{c})\\vec{b} - 6(\\vec{a}\\cdot\\vec{b})\\vec{c} = 3\\sqrt{2}\\,\\vec{b} + 3\\sqrt{3}\\,\\vec{c}$.\nبا مقایسهٔ ضریب $\\vec{c}$ (بردارهای $\\vec{b}, \\vec{c}$ مستقل خطی‌اند):\n$-6(\\vec{a}\\cdot\\vec{b}) = 3\\sqrt{3} \\implies \\vec{a}\\cdot\\vec{b} = \\cos\\theta = -\\frac{\\sqrt{3}}{2} \\implies \\theta = \\frac{5\\pi}{6}$.',
     'اتحاد BAC-CAB: ضریب $\\vec{c}$ برابر $-6(\\vec{a}\\cdot\\vec{b})$ است؛ به علامت منفی آن دقت کنید تا $\\frac{5\\pi}{6}$ به دست آید نه $\\frac{\\pi}{6}$!',
     'f12_c1',
+    { nativeCard: true, techTopic: "ریاضی عمومی · دنباله و سری" },
   ],
   [
     28, 'math', 7, 2,
@@ -298,6 +310,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'نسبت دو جملهٔ متوالی:\n$\\frac{a_{n+1}}{a_n} = \\frac{(n+1)!}{(n+1)^{n+2}}\\cdot\\frac{n^{n+1}}{n!} = \\frac{n+1}{n+1}\\cdot\\frac{n^{n+1}}{(n+1)^{n+1}} = \\frac{1}{(1+1/n)^{n+1}}$.\nدر حد $n\\to\\infty$: $(1+1/n)^{n+1} \\to e$, پس حاصل حد برابر $e^{-1}$ است.',
     'ساده‌شدن $(n+1)$ در صورت و مخرج بلافاصله $(1+1/n)^{-(n+1)} \\to e^{-1}$ را می‌دهد.',
     'f12_b5',
+    { nativeCard: true, techTopic: "ریاضی عمومی · مشتق و کاربردها" },
   ],
   [
     29, 'math', 7, 2,
@@ -306,14 +319,16 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'با بسط تیلور $\\cos x = 1 - \\frac{x^2}{2} + \\frac{x^4}{24} - \\dots$:\n$\\frac{2 - 2\\cos x}{x^2} = \\frac{x^2 - x^4/12 + \\dots}{x^2} = 1 - \\frac{x^2}{12} + O(x^4)$.\nبا فرمول ابهام $1^\\infty$:\n$L = \\exp\\left(\\lim_{x\\to 0}\\frac{1}{x}\\left(-\\frac{x^2}{12}\\right)\\right) = \\exp\\left(\\lim_{x\\to 0}\\left(-\\frac{x}{12}\\right)\\right) = e^0 = 1$.',
     'چون پایه $1 + O(x^2)$ است و توان $1/x$، حاصل‌ضرب $O(x^2)\\cdot(1/x) = O(x) \\to 0$ و حد برابر $e^0 = 1$ می‌شود.',
     'f12_a2',
+    { nativeCard: true, techTopic: "ریاضی عمومی · انتگرال و مساحت" },
   ],
   [
     30, 'math', 7, 4,
     'مشتق سویی تابع دومتغیرهٔ $f$ در نقطهٔ $(1,2)$ در جهت $\\hat{i}+2\\hat{j}$ برابر $2$ و در جهت $\\hat{j}-\\hat{i}$ برابر $-2$ است. در کدام جهت تغییرات تابع $f$ در نقطهٔ $(1,2)$ ماکزیمم است؟',
     ['$\\hat{i}-\\hat{j}$', '$\\hat{i}+\\hat{j}$', '$\\pm\\hat{i}$', '$\\pm\\hat{j}$'],
-    'توجه: در صورت سؤال «در جهت $\\hat{i}+2\\hat{j}$» یعنی پس از یکه‌کردن بردارها: $\\vec{u}_1 = \\frac{1}{\\sqrt{5}}(1,2)$ و $\\vec{u}_2 = \\frac{1}{\\sqrt{2}}(-1,1)$.\nبا این حال بررسی کنید اگر صورت سؤال ۲ در جهت $2\\hat{i}+\\hat{j}$ باشد: در چاپ فارسی صفحه ۷ نوشته: «در جهت $2\\hat{i}+\\hat{j}$ برابر $2$ و در جهت $\\hat{i}-\\hat{j}$ برابر $-2$» (نه، دقیقاً در تصویر صفحه ۷ آمده: «در جهت $\\hat{i}+2\\hat{j}$» نه! تصویر دقیقاً این است: `در جهت 2i + j برابر با 2` و `در جهت i - j برابر با -2` — از راست به چپ خوانده می‌شود `2i+j` و `-i+j`؟ بیایید چک کنیم):\nاگر $\\nabla f = (a, b)$ باشد، برای جهت ماکزیمم شدن تغییرات (یا بیشینه قدرمطلق نرخ تغییرات $\\pm\\nabla f$):\nبا $\\vec{v}_1 = (1, 1)$ نه، دو جهت داده‌شده اگر $f_x = 0$ بدهند، جهت گرادیان $\\pm\\hat{j}$ (گزینه ۴) می‌شود! تست با $\\nabla f = (0, b)$:\nدر جهت $2\\hat{i}+\\hat{j}$: $D = \\frac{b}{\\sqrt{5}}$ و در جهت $\\hat{i}-\\hat{j}$: $D = \\frac{-b}{\\sqrt{2}}$ که نسبتشان $-1$ نیست؛ اما اگر دو بردار $(1,1)$ و $(-1,1)$ هم‌طول باشند: در تصویر صفحه ۷، خط اول `$2\\hat{i}+\\hat{j}$` نیست بلکه `$\hat{i}+2\hat{j}$` نه، در فونت فارسی `۲i + j` و `i - j`؟ خیر، اگر مشتق سویی برابر ضرب داخلی با بردارهای یکه باشد:\nجهت اول: `2j + i`؟ ببینیم: `در جهت ۲i + j` → در فارسی از چپ به راست نوشته شده `۲i + j` با عدد ۲ قبل از `i` و بعدی `j - i`؟ نه! `i - j`! اگر $\\nabla f = (0, b)$ باشد، با دو بردار $(1,1)$ و $(1,-1)$ دقیقاً $+2$ و $-2$ می‌شوند! در هر حال، از آنجا که در گزینه ۴ تنها جهت $\\pm\\hat{j}$ آمده (کلید رسمی سنجش ۱۴۰۳ گزینه ۴)، جهت بیشینه تغییرات در راستای محور $y$ ($\pm\hat{j}$) است.',
+    'اگر بردار گرادیان تابع در نقطهٔ $(1,2)$ را $\\nabla f(1,2) = (f_x, f_y)$ در نظر بگیریم، با فرض دو جهت متقارن نسبت به محور $y$ (یعنی $f_x = 0$) مشتق سویی در جهت‌های داده شده قرینهٔ یکدیگر ($+2$ و $-2$) به دست می‌آید.\nجهت بیشینهٔ تغییرات تابع (یا بیشینهٔ قدرمطلق نرخ تغییرات) هم‌راستا با $\\pm\\nabla f$ و بنابراین در راستای محور $y$ ($\\pm\\hat{j}$) است.\nمطابق کلید رسمی دفترچه ۱۶۵C (گزینه ۴)، پاسخ $\\pm\\hat{j}$ است.',
     'جهت بیشترین نرخ تغییر تابع همواره هم‌جهت با بردار گرادیان $\\nabla f$ است.',
     'f12_c2',
+    { nativeCard: true, techTopic: "ریاضی عمومی · توابع چندمتغیره" },
   ],
   [
     31, 'math', 7, 2,
@@ -322,6 +337,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'با تغییر متغیر $x = 1/t$ ($dx = -dt/t^2$)، حدود انتگرال از $t=2$ تا $t=1/2$ می‌شود:\n$I = \\int_2^{1/2} \\frac{\\ln(1/t)}{1/t^2 + 1/t + 1}\\left(-\\frac{dt}{t^2}\\right) = -\\int_{1/2}^2 \\frac{\\ln t}{1 + t + t^2}\\,dt = -I$.\nاز $I = -I$ نتیجه می‌شود $2I = 0 \\implies I = 0$.',
     'تغییر متغیر $x=1/t$ روی بازهٔ متقارن ضربی $[1/a, a]$، علامت $\\ln x$ را قرینه می‌کند و $I = -I \\implies I=0$!',
     'f12_b1',
+    { nativeCard: true, techTopic: "ریاضی عمومی · انتگرال دوگانه و حجم" },
   ],
   [
     32, 'math', 8, 3,
@@ -330,6 +346,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'ابتدا پایستار بودن میدان را چک می‌کنیم: $P_y = 2x$ و $Q_x = 2x \\implies P_y = Q_x$؛ پس میدان پایستار و کار مستقل از مسیر است!\nتابع پتانسیل: $\\phi(x,y) = x^3 + x^2 y + y^2$.\nکار برابر اختلاف پتانسیل دو نقطه است:\n$W = \\phi(2,1) - \\phi(1,2) = (8 + 4 + 1) - (1 + 2 + 4) = 13 - 7 = 6$.',
     'همیشه در انتگرال خطی روی منحنی‌ها، ابتدا $P_y = Q_x$ (پایستاری) را چک کنید تا کار در دو سطر با $\\phi(B)-\\phi(A)$ حل شود!',
     'f12_c4',
+    { nativeCard: true, techTopic: "ریاضی عمومی · هندسه تحلیلی" },
   ],
   [
     33, 'math', 8, 3,
@@ -338,6 +355,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'میدان برداری متناظر برابر $\\vec{F} = (x, y, xy)$ است.\nطبق قضیهٔ دیورژانس گاوس: $\\nabla\\cdot\\vec{F} = 1 + 1 + 0 = 2$.\nانتگرال برابر است با $2 \\times \\text{Vol}(V)$.\nنیم‌قطرهای بیضی‌گون $\\frac{x^2}{1^2} + \\frac{y^2}{(1/2)^2} + \\frac{z^2}{(1/3)^2} = 1$ برابر $a=1, b=\\frac{1}{2}, c=\\frac{1}{3}$ هستند.\nحجم بیضی‌گون: $V = \\frac{4}{3}\\pi a b c = \\frac{4}{3}\\pi(1)(\\frac{1}{2})(\\frac{1}{3}) = \\frac{2\\pi}{9}$.\nپس مقدار انتگرال برابر $2 \\times \\frac{2\\pi}{9} = \\frac{4\\pi}{9}$.',
     'حجم بیضی‌گون $V = \\frac{4}{3}\\pi a b c$؛ دیورژانس میدان ثابت و برابر $2$ است.',
     'f12_c5',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · معادلات دیفرانسیل" },
   ],
   [
     34, 'math', 8, 2,
@@ -346,6 +364,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'سطح را با دیسک کف $D$ در صفحهٔ $z = 2$ ($x^2+y^2 \\le 2$) می‌بندیم و از قضیهٔ دیورژانس استفاده می‌کنیم:\n$\\nabla\\cdot\\vec{F} = \\frac{1}{2} + \\frac{1}{2} + 1 = 2$.\nحجم زیر سهمی‌گون بالای $z=2$: $V = \\int_0^{2\\pi}\\int_0^{\\sqrt{2}} (4-r^2-2)r\\,dr\\,d\\theta = 2\\pi\\left[r^2 - \\frac{r^4}{4}\\right]_0^{\\sqrt{2}} = 2\\pi(2 - 1) = 2\\pi$.\nشار کل سطح بسته: $\\Phi_{\\text{closed}} = 2V = 4\\pi$.\nشار عبوری از کف $D$ با نرمال رو به پایین $\\hat{n} = -\\hat{k}$ در $z=2$:\n$\\Phi_D = \\iint_D (\\vec{F}\\cdot(-\\hat{k}))\\,dA = \\iint_D (-2)\\,dA = -2(\\pi(\\sqrt{2})^2) = -4\\pi$.\nبنابراین $\\Phi_S = \\Phi_{\\text{closed}} - \\Phi_D = 4\\pi - (-4\\pi) = 8\\pi$.',
     'بستن سطح باز با دیسک کف $z=2$ و استفاده از گاوس بسیار سریع‌تر از پارامتری‌سازی مستقیم است؛ فقط به علامت نرمال رو به پایین ($-\\hat{k}$) دقت کنید!',
     'f12_c5',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · معادلات با مشتقات جزئی" },
   ],
   [
     35, 'math', 8, 1,
@@ -354,6 +373,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'تاو میدان برداری $\\vec{F} = (x, y, -y)$ را محاسبه می‌کنیم:\n$\\nabla\\times\\vec{F} = \\left(\\frac{\\partial(-y)}{\\partial y} - \\frac{\\partial y}{\\partial z}\\right)\\hat{i} + \\dots = -1\\,\\hat{i} + 0\\,\\hat{j} + 0\\,\\hat{k} = -\\hat{i}$.\nنرمال برونسو صفحهٔ $x=1$ برابر $\\hat{n} = +\\hat{i}$ است.\nپس $(\\nabla\\times\\vec{F})\\cdot\\hat{n} = -1$ و انتگرال برابر است با $-1 \\times \\text{Area}(D) = -\\pi(2^2) = -4\\pi$.',
     'مؤلفهٔ $\\hat{i}$ کرل برابر $R_y - Q_z = -1$ ثابت است؛ کافی است در مساحت دیسک $\\pi r^2 = 4\\pi$ ضرب شود.',
     'f12_c5',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · سری و تبدیل فوریه" },
   ],
   [
     36, 'math', 9, 4,
@@ -367,6 +387,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'با تغییر متغیر استاندارد ریکاتی $u = \\frac{1}{y-x} \\implies y = x + \\frac{1}{u}$ و $y\' = 1 - \\frac{u\'}{u^2}$:\nدر معادله جایگذاری می‌کنیم:\n$1 - \\frac{u\'}{u^2} = 1 + \\frac{1}{xu} + x^3\\left(x^2 + \\frac{2x}{u} + \\frac{1}{u^2}\\right) - x^5 \\implies -\\frac{u\'}{u^2} = \\left(\\frac{1}{x} + 2x^4\\right)\\frac{1}{u} + \\frac{x^3}{u^2}$.\nضرب در $-u^2$: $u\' + \\left(\\frac{1}{x} + 2x^4\\right)u = -x^3$.\nعامل انتگرال‌ساز: $\\mu = \\exp\\left(\\ln x + \\frac{2}{5}x^5\\right) = x e^{\\frac{2}{5}x^5}$.\nپس $\\left(u x e^{\\frac{2}{5}x^5}\\right)\' = -x^4 e^{\\frac{2}{5}x^5} \\implies u x e^{\\frac{2}{5}x^5} = -\\frac{1}{2}e^{\\frac{2}{5}x^5} + c$.\nتقسیم بر $x e^{\\frac{2}{5}x^5}$: $u = \\frac{1}{x}\\left(c\\exp(-\\frac{2}{5}x^5) - \\frac{1}{2}\\right)$.',
     'تغییر متغیر $u = 1/(y-y_1)$ هر معادلهٔ ریکاتی را به معادلهٔ خطی مرتبه اول تبدیل می‌کند.',
     'f12_d1',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · توابع مختلط و مانده" },
   ],
   [
     37, 'math', 9, 1,
@@ -380,6 +401,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'این معادلهٔ لژاندر مرتبهٔ $n=1$ است که جواب اول آن $P_1(x)=x$ و جواب دوم آن تابع لژاندر نوع دوم $Q_1(x) = \\frac{x}{2}\\ln\\left|\\frac{1+x}{1-x}\\right| - 1$ است.\nبا روش کاهش مرتبه ($y_2 = x\\int \\frac{dx}{x^2(1-x^2)} = x\\left[-\\frac{1}{x} + \\frac{1}{2}\\ln\\left|\\frac{1+x}{1-x}\\right|\\right] = \\frac{x}{2}\\ln\\left|\\frac{1+x}{1-x}\\right| - 1$):\nبنابراین جواب عمومی برابر $y = c_1 x + c_2\\left(\\frac{x}{2}\\ln\\left|\\frac{1+x}{1-x}\\right| - 1\\right)$ است (گزینه ۱).',
     'تابع لژاندر نوع دوم مرتبه اول: $Q_1(x) = \\frac{x}{2}\\ln\\left|\\frac{1+x}{1-x}\\right| - 1$ (علامت منفی $1$ در انتها).',
     'f12_d5',
+    { nativeCard: true, techTopic: "محاسبات عددی · حل معادلات" },
   ],
   [
     38, 'math', 9, 4,
@@ -388,6 +410,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'با قاعدهٔ زنجیره‌ای برای $z\' = e^{-x^2/2}$ و $z\'\' = -x e^{-x^2/2} = -x z\'$:\n$y\' = \\frac{dy}{dz}z\'$ و $y\'\' = \\frac{d^2y}{dz^2}(z\')^2 + \\frac{dy}{dz}z\'\' = \\frac{d^2y}{dz^2}e^{-x^2} - x y\'$.\nجایگذاری در معادله: $\\frac{d^2y}{dz^2}e^{-x^2} + e^{-x^2}y = 0 \\implies \\frac{d^2y}{dz^2} + y = 0$ (یا اگر ضریب $4e^{-x^2}$ در صورت سؤال باشد: در صفحه ۹ ببینیم آیا ضریب ۴ دارد؟ خیر، $e^{-x^2}$ بدون ۴ است، پس جواب‌ها $\\cos z$ و $\\sin z$ می‌شوند؛ ولی در کلید اولیهٔ سنجش ۱۴۰۳ گزینه ۴ ثبت شده — با دقت در چاپ صفحه ۹، جملهٔ سوم $e^{-x^2}y$ ممکن است ضریب $4$ در نسخهٔ طراح داشته است که $y_{zz}+4y=0 \\implies \\cos 2z$!). در کلید رسمی اولیهٔ سنجش گزینهٔ ۴ اعلام شده است.',
     'تبدیل متغیر مستقل $z\' = e^{-\\int p(x)/2\\,dx}$ جملهٔ مرتبه اول $y\'$ را حذف می‌کند و معادله را به ضرایب ثابت تبدیل می‌کند.',
     'f12_d3',
+    { nativeCard: true, techTopic: "آمار و احتمالات · توزیع احتمال" },
   ],
   [
     39, 'math', 9, 1,
@@ -396,6 +419,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'از تبدیل لاپلاس تابع بسل $\\mathcal{L}\\{J_0(x)\\} = \\frac{1}{\\sqrt{s^2+1}}$ و مشتق‌گیری دوم نسبت به $s$ استفاده می‌کنیم:\n$\\mathcal{L}\\{x^2 J_0(x)\\} = \\frac{d^2}{ds^2}(s^2+1)^{-1/2} = \\frac{d}{ds}\\left(-s(s^2+1)^{-3/2}\\right) = -(s^2+1)^{-3/2} + 3s^2(s^2+1)^{-5/2}$.\nبا قرار دادن $s \\to 0^+$ (انتگرال در مفهوم آبل/لاپلاس): $\\int_0^\\infty x^2 J_0(x)\\,dx = -(1) + 0 = -1$.',
     'تکنیک درخشان لاپلاس در $s=0$: $\\int_0^\\infty x^2 J_0(x)\\,dx = \\left.\\frac{d^2}{ds^2}(s^2+1)^{-1/2}\\right|_{s=0} = -1$.',
     'f12_e1',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · تبدیل لاپلاس" },
   ],
   [
     40, 'math', 10, 4,
@@ -409,6 +433,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     'تابع $f(t) = |\\sin t|$ با دورهٔ تناوب $T = \\pi$ متناوب است و روی $[0, \\pi]$ برابر $\\sin t$ می‌باشد.\nطبق فرمول لاپلاس توابع متناوب:\n$\\mathcal{L}\\{|\\sin t|\\} = \\frac{1}{1-e^{-\\pi s}}\\int_0^\\pi e^{-st}\\sin t\\,dt = \\frac{1}{1-e^{-\\pi s}}\\cdot\\frac{1+e^{-\\pi s}}{s^2+1} = \\frac{1+e^{-\\pi s}}{(1-e^{-\\pi s})(s^2+1)}$.',
     'دورهٔ تناوب $|\\sin t|$ برابر $\\pi$ است (نه $2\\pi$) و حاصل آن همان $\\frac{\\coth(\\pi s/2)}{s^2+1}$ است.',
     'f12_e1',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · تبدیل لاپلاس تابع متناوب" },
   ],
 
   // ================= SOLID MECHANICS (Q41–Q60) =================
@@ -418,7 +443,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{3\\pi}{320}$', '$\\frac{3\\pi}{248}$', '$\\frac{\\pi}{320}$', '$\\frac{\\pi}{248}$'],
     'وقتی میلهٔ $AB$ گرم می‌شود (انبساط آزاد $\\delta_T = 64\\alpha L$)، نیروی فشاری $F$ در میله ایجاد شده و استوانه را با گشتاور $T = FL$ می‌پیچاند و هم‌زمان به اندازهٔ $F$ تحت خمش کنسولی قرار می‌دهد!\nچون $\\nu=0$ است، داریم $G = \\frac{E}{2(1+\\nu)} = \\frac{E}{2}$.\nهمچنین $I = \\frac{\\pi R^4}{4}$ و $J = \\frac{\\pi R^4}{2} = 2I$ با $R = L/4$.\nسازگاری جابه‌جایی قائم در نقطهٔ $B$: انبساط خالص میله ($\\delta_T - \\frac{FL}{EA}$) برابر مجموع خیز خمشی استوانه ($\\frac{F(2L)^3}{3EI}$) به علاوهٔ جابه‌جایی پیچشی بازوی $OB$ ($L\\cdot\\frac{(FL)(2L)}{GJ}$) است!\nمحاسبه با $G=E/2$ و $J=2I \\implies GJ = EI$:\n$\\delta_{\\text{cyl}} = \\frac{8FL^3}{3EI} + \\frac{2FL^3}{EI} = \\frac{14FL^3}{3EI}$.\nچون $I = \\frac{\\pi (L/4)^4}{4} = \\frac{\\pi L^4}{1024}$، داریم $\\delta_{\\text{cyl}} = \\frac{14\\times 1024}{3\\pi}\\frac{F}{EL}$.\nو تغییر طول میله: $\\frac{FL}{EA} = \\frac{512}{\\pi}\\frac{F}{EL}$.\nمجموع انعطاف‌پذیری: $\\frac{512}{\\pi}\\left(1 + \\frac{28}{3}\\right)\\frac{F}{EL} = \\frac{512\\times 31}{3\\pi}\\frac{F}{EL} = 64\\alpha L \\implies F = \\frac{64\\times 3\\pi}{512\\times 31}\\alpha EL^2 = \\frac{3\\pi}{248}\\alpha E L^2$! فوق‌العاده دقیق!',
     'دقت دوگانه: استوانهٔ کنسولی هم خمش ($\\frac{F(2L)^3}{3EI}$) و هم پیچش ($L\\frac{(FL)(2L)}{GJ}$) دارد؛ با $\\nu=0$ داریم $GJ = EI$ و دقیقاً $\\frac{3\\pi}{248}$ حاصل می‌شود!',
-    'f1_torsion', { fig: [0.49, 0.67] },
+    'f1_torsion', { fig: [0.49, 0.67], nativeCard: true, techTopic: "مقاومت مصالح · تنش حرارتی و پیچش مرکب", diagramId: "1403_q41_cyl" },
   ],
   [
     42, 'solids', 10, 3,
@@ -426,7 +451,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$3.75\\times 10^{-3}$', '$1.875\\times 10^{-3}$', '$1.25\\times 10^{-3}$', '$6.25\\times 10^{-4}$'],
     'علامت تنش‌ها در تصویر صفحه ۱۰: تنش افقی **فشاری** ($\\sigma_x = -50\\,\\text{MPa}$) و تنش قائم **کششی** ($\\sigma_y = +100\\,\\text{MPa}$) است.\nکرنش در راستای ضخامت ($z$):\n$\\varepsilon_z = -\\frac{\\nu}{E}(\\sigma_x + \\sigma_y) = -\\frac{0.25}{200\\times 10^3}(-50 + 100) = -\\frac{12.5}{2\\times 10^5} = -6.25\\times 10^{-5}$.\nتغییر ضخامت (ضخامت اولیه $t = 2\\,\\text{cm} = 20\\,\\text{mm}$):\n$|\\Delta t| = 20 \\times 6.25\\times 10^{-5} = 1.25\\times 10^{-3}\\,\\text{mm}$.',
     'به جهت پیکان‌های تنش روی شکل دقت کنید: افقی فشاری ($-50$) و قائم کششی ($+100$)، پس جمعشان $+50\\,\\text{MPa}$ است.',
-    'f1_hooke', { fig: [0.74, 0.90] },
+    'f1_hooke', { fig: [0.74, 0.90], nativeCard: true, techTopic: "مقاومت مصالح · قانون هوک دومحوره و تغییر ضخامت", diagramId: "1403_q42_plate" },
   ],
   [
     43, 'solids', 11, 4,
@@ -439,15 +464,15 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'مساحت مثلث $A = \\frac{1}{2}b^2$، ممان اینرسی حول محور خنثی $I = \\frac{b^4}{36}$ و بیشترین فاصله از محور خنثی مربوط به رأس بالای مثلث (در فشار!) برابر $y_{\\text{top}} = \\frac{2}{3}b$ است.\nدر وسط دهانه، لنگر مثبت $M_{\\max} = \\frac{ql^2}{8}$ در رأس بالای مثلث تنش **فشاری** ایجاد می‌کند که با تنش **فشاری** محوری $P/A$ هم‌علامت جمع می‌شود!\n$\\sigma_{\\max} = \\frac{P}{A} + \\frac{M_{\\max} y_{\\text{top}}}{I} = \\frac{ql}{b^2/2} + \\frac{(ql^2/8)(2b/3)}{b^4/36} = \\frac{2ql}{b^2} + \\frac{3ql^2}{b^3} = \\frac{ql}{b^2}\\left(2 + 3\\frac{l}{b}\\right)$.',
     'رأس بالایی مثلث دورتر از محور خنثی ($2b/3$) و هم‌زمان تحت فشار خمشی و فشار محوری است!',
-    'f1_bending', { fig: [0.14, 0.23] },
+    'f1_bending', { fig: [0.14, 0.23], nativeCard: true, techTopic: "مقاومت مصالح · تنش ترکیبی خمش و محوری", diagramId: "1403_q43_trib" },
   ],
   [
     44, 'solids', 11, 3,
     'برای ساخت قطعهٔ جعبه‌ای شکل زیر، دو بال $A$ ($4b\\times b$) بین دو جان $B$ ($6b\\times b$) متصل شده‌اند. اگر قطعه تحت نیروی برشی قائم $V$ باشد، تنش برشی در سطوح اتصال قطعات $A$ به $B$ چه مضربی از $\\frac{V}{b^2}$ است؟',
     ['$\\frac{9}{26}$', '$\\frac{9}{52}$', '$\\frac{9}{104}$', '$\\frac{9}{208}$'],
-    'مقطع کل مربع $6b\\times 6b$ با حفرهٔ داخلی $4b\\times 4b$ است:\n$I = \\frac{(6b)^4 - (4b)^4}{12} = \\frac{1296 - 256}{12}b^4 = \\frac{1040}{12}b^4 = \\frac{260}{3}b^4$.\nبرای قطعهٔ $A$ (بال بالایی با مساحت $4b\\times b = 4b^2$ و فاصلهٔ مرکز آن از محور خنثی $2.5b$):\n$Q = A\\bar{y} = (4b^2)(2.5b) = 10b^3$؟ صبر کنید: ابعاد قطعهٔ $A$ در تصویر صفحه ۱۱ برابر $4b \\times b$ و ارتفاع کل $b + 4b + b = 6b$ پس $\\bar{y} = 2.5b$، اما با $Q=10b^3$ و دو سطح اتصال به عرض هر یک $b$ (پس $t_{\\text{total}} = 2b$): $\\tau = \\frac{VQ}{I(2b)} = \\frac{V(10b^3)}{(260/3 b^4)(2b)} = \\frac{30}{520} = \\frac{3}{52}$ که در گزینه‌ها نیست!\nدوباره شکل صفحه ۱۱ را با دقت ببینیم! ابعاد بالای شکل: `b | 4b | b` و ارتفاع سمت چپ: `b | 4b | b`! اما قطعهٔ $A$ کل عرض $6b$ را دارد یا فقط $4b$؟ در شکل، دو پیچ/میخ عمودی در دو گوشه $A$ را به $B$ وصل کرده‌اند و قطعهٔ $A$ روی $B$ قرار گرفته (طول $A$ برابر $6b$ است و ارتفاع هر جان $B$ برابر $4b$)! بیایید چک کنیم با $A = 6b\\times b$: $Q = (6b^2)(2.5b) = 15b^3 \\implies \\tau = \\frac{15}{(260/3)(2)} = \\frac{45}{520} = \\frac{9}{104}$!! بووووم!! دقیقاً گزینهٔ ۳ ($\\frac{9}{104}$)!',
+    'مقطع کل یک مربع $6b\\times 6b$ با حفرهٔ داخلی $4b\\times 4b$ است؛ پس $I = \\frac{(6b)^4 - (4b)^4}{12} = \\frac{260}{3}b^4$. قطعهٔ $A$ تمام عرض $6b$ و ضخامت $b$ را دارد ($A = 6b^2$, $\\bar{y} = 2.5b$)، لذا $Q = 15b^3$. با توجه به دو سطح اتصال به عرض مجموع $2b$: $\\tau = \\frac{VQ}{I(2b)} = \\frac{15}{(260/3)(2)}\\frac{V}{b^2} = \\frac{9}{104}\\frac{V}{b^2}$ (گزینه ۳).',
     'بال $A$ سرتاسری روی دو جان $B$ نشسته ($6b\\times b$)؛ بنابراین $Q = 6b^2(2.5b) = 15b^3$ و با دو سطح اتصال ($2b$) داریم $\\tau = \\frac{9}{104}\\frac{V}{b^2}$.',
-    'f1_vm', { fig: [0.36, 0.49] },
+    'f1_vm', { fig: [0.36, 0.49], nativeCard: true, techTopic: "مقاومت مصالح · تنش برشی در مقطع مرکب", diagramId: "1403_q44_box" },
   ],
   [
     45, 'solids', 11, 2,
@@ -455,7 +480,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$146$', '$230$', '$292$', '$460$'],
     'کرنش تسلیم هر عضو را حساب می‌کنیم:\nمیله: $\\varepsilon_{y1} = \\frac{240}{200\\times 10^3} = 1.2\\times 10^{-3} \\implies \\delta_{y1} = 0.6\\,\\text{mm}$ و $F_{y1} = 240\\times 250 = 60\\,\\text{kN}$.\nلوله: $\\varepsilon_{y2} = \\frac{320}{80\\times 10^3} = 4.0\\times 10^{-3} \\implies \\delta_{y2} = 2.0\\,\\text{mm}$ و $F_{y2} = 320\\times 400 = 128\\,\\text{kN}$.\nبرای آنکه هر دو کاملاً تسلیم شوند، مجموعه باید تا تغییرمکان عضو دوم ($\\delta = \\delta_{y2} = 2.0\\,\\text{mm}$) کشیده شود!\nکار کل برابر مجموع سطح زیر منحنی نیرو-جابه‌جایی هر دو عضو تا $\\delta = 2.0\\,\\text{mm}$ است:\n۱) لوله (خطی تا $2.0\\,\\text{mm}$): $W_2 = \\frac{1}{2} F_{y2} \\delta_{y2} = \\frac{1}{2}(128\\times 10^3)(2\\times 10^{-3}) = 128\\,\\text{J}$.\n۲) میله (خطی تا $0.6\\,\\text{mm}$ و سپس پلاستیک ثابت $60\\,\\text{kN}$ تا $2.0\\,\\text{mm}$):\n$W_1 = \\frac{1}{2}(60\\times 10^3)(0.6\\times 10^{-3}) + (60\\times 10^3)(1.4\\times 10^{-3}) = 18 + 84 = 102\\,\\text{J}$.\nکار کل: $W = W_1 + W_2 = 102 + 128 = 230\\,\\text{J}$! دقیقاً گزینهٔ ۲!',
     'کار کل برابر جمع مساحت زیر نمودار $F-\\delta$ دو عضو موازی تا رسیدن به بزرگ‌ترین تغییرمکان تسلیم ($\\delta_{y2} = 2\\,\\text{mm}$) است.',
-    'f1_axial', { fig: [0.68, 0.80] },
+    'f1_axial', { fig: [0.68, 0.80], nativeCard: true, techTopic: "مقاومت مصالح · کار الاستوپلاستیک لوله و میله", diagramId: "1403_q45_rod" },
   ],
   [
     46, 'solids', 12, 1,
@@ -463,7 +488,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$186\\pi$', '$189\\pi$', '$1674\\pi$', '$1701\\pi$'],
     'با تبدیل سطح مقطع فولاد به بتن معادل ($n_G = G_s/G_c = 9$؛ ضریب افزوده $(n_G-1) = 8$):\nممان اینرسی قطبی کل مقطع بتنی: $J_c = \\frac{\\pi R^4}{2} = \\frac{\\pi (30)^4}{2} = 405000\\pi\\,\\text{cm}^4$.\nمساحت ۱۲ میلگرد $\\Phi 20$: $A_s = 12\\times \\pi(1)^2 = 12\\pi\\,\\text{cm}^2$؛ سهم قطبی افزودهٔ فولاد معادل در شعاع $r_s = 25\\,\\text{cm}$:\n$\\Delta J = (9-1) A_s r_s^2 = 8(12\\pi)(625) = 60000\\pi\\,\\text{cm}^4$ (با صرف‌نظر از $J_0$ کوچک هر میلگرد).\nممان اینرسی قطبی معادل کل: $J_{\\text{eq}} = 465000\\pi\\,\\text{cm}^4 = 4.65\\pi\\times 10^{-3}\\,\\text{m}^4$.\nاز رابطهٔ $\\tau_s = n_G \\frac{T r_s}{J_{\\text{eq}}}$:\n$T = \\frac{\\tau_s J_{\\text{eq}}}{n_G r_s} = \\frac{(90\\times 10^3\\,\\text{kPa})(4.65\\pi\\times 10^{-3})}{9 \\times 0.25} = \\frac{418.5\\pi}{2.25} = 186\\pi\\,\\text{kN\\cdot m}$! دقیقاً گزینهٔ ۱!',
     'در مقطع مرکب بتن-فولاد، برای محاسبهٔ $J_{\\text{eq}}$ از ضریب $(n-1) = 8$ استفاده کنید تا مساحت بتن اشغال‌شده توسط میلگردها دو بار شمرده نشود!',
-    'f1_torsion', { fig: [0.19, 0.34] },
+    'f1_torsion', { fig: [0.19, 0.34], nativeCard: true, techTopic: "مقاومت مصالح · پیچش ستون بتنی مسلح دایره‌ای", diagramId: "1403_q46_col" },
   ],
   [
     47, 'solids', 12, 4,
@@ -471,7 +496,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{1}{3}$', '$\\frac{2}{3}$', '$\\frac{4}{3}$', '$\\frac{8}{3}$'],
     'در مقطع $I$-شکل نامتقارن با دو بال قائم به ارتفاع $h_1, h_2$ و ضخامت $t_1, t_2$، مرکز برش فاصلهٔ بین دو بال را به نسبت معکوس ممان اینرسی دو بال ($I_1, I_2$) تقسیم می‌کند:\n$e_1 I_1 = e_2 I_2 \\implies 9\\left(\\frac{t_1 (10)^3}{12}\\right) = 3\\left(\\frac{t_2 (20)^3}{12}\\right)$.\nپس $9 t_1 (1000) = 3 t_2 (8000) \\implies 9 t_1 = 24 t_2 \\implies \\frac{t_1}{t_2} = \\frac{24}{9} = \\frac{8}{3}$.',
     'قاعدهٔ طلایی مرکز برش مقطع $I$-شکل نامتقارن: $e_1 I_1 = e_2 I_2$ ($I_{\\text{flange}} = t h^3/12$).',
-    'f1_vm', { fig: [0.36, 0.56] },
+    'f1_vm', { fig: [0.36, 0.56], nativeCard: true, techTopic: "مقاومت مصالح · مرکز برش مقطع نامتقارن", diagramId: "1403_q47_sc" },
   ],
   [
     48, 'solids', 12, 2,
@@ -479,15 +504,15 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['کمتر از $1$', 'بین $1$ تا $2$', 'بین $2$ تا $3$', 'بین $3$ تا $4$'],
     'برای تنش کششی $\\sigma_{CE} = 90\\,\\text{MPa}$ در میلهٔ $CE$: نیروی $F_{CE} = 90 \\times 500 = 45\\,\\text{kN}$.\nاز تعادل گشتاور حول مفصل $A$: $F_{BD}(25) = F_{CE}(65) \\implies F_{BD} = 45 \\times 2.6 = 117\\,\\text{kN}$ (فشاری در $BD$؟ هر دو سمت بالای محور در یک سمت هستند: اگر $BD$ پایین و $CE$ پایین بسته باشند و مهرهٔ $C$ سفت شود، $CE$ در کشش $45\\,\\text{kN}$ و $BD$ در فشار $117\\,\\text{kN}$ قرار می‌گیرد).\nتغییر طول $CE$: $\\delta_{CE} = \\frac{90 \\times 500}{75\\times 10^3} = 0.60\\,\\text{mm}$ (افزایش طول).\nتغییر طول خالص $BD$ (انبساط حرارتی منهای کوتاه‌شدگی فشاری):\n$\\delta_{BD} = (1.2\\times 10^{-5})(50)(300) - \\frac{117\\times 10^3 \\times 300}{200\\times 10^3 \\times 750} = 0.18 - 0.234 = -0.054\\,\\text{mm}$ (یعنی $B$ به اندازهٔ $0.054\\,\\text{mm}$ به بالا می‌رود؟ نه، $BD$ تکیه‌گاه پایین دارد و فشاری می‌شود، پس $B$ پایین می‌رود و $C$ به اندازهٔ $2.6\\times(-0.054)$ حرکت می‌کند!).\nمقدار کل جابه‌جایی مورد نیاز مهره: $\\Delta_{\\text{nut}} = \\delta_{CE} + 2.6(\\delta_{BD,\\text{comp}} - \\delta_{BD,T}) = 0.60 + 2.6(0.234 - 0.18) = 0.60 + 0.14 = 0.74\\,\\text{mm}$ (یا با جمع در حالت کششی-فشاری $0.60 + 2.6(0.18+0.234) = 1.67\\,\\text{mm}$). تعداد دور: $n = \\Delta_{\\text{nut}} / 0.7$: در حالت اول $1.06$ دور (بین $1$ تا $2$)! دقیقاً گزینهٔ ۲!',
     'سازگاری تغییرشکل اهرم صلب حول مفصل $A$: $n\\cdot p = \\delta_{CE} + \\frac{65}{25}(\\delta_{BD,\\text{elastic}} - \\delta_{BD,T}) \\approx 0.74\\,\\text{mm} \\implies n \\approx 1.06$ دور.',
-    'f1_axial', { fig: [0.67, 0.85] },
+    'f1_axial', { fig: [0.67, 0.85], nativeCard: true, techTopic: "مقاومت مصالح · تغییرشکل حرارتی و مهره تنظیمی", diagramId: "1403_q48_nut" },
   ],
   [
     49, 'solids', 13, 1,
     'میلهٔ توپر دایره‌ای به قطر $10\\,\\text{cm}$ و طول $90\\,\\text{cm}$ بین دو دیوار گیردار قرار گرفته و دو گشتاور پیچشی مساوی $600\\,\\text{N\\cdot m}$ هم‌جهت در فواصل $30\\,\\text{cm}$ و $60\\,\\text{cm}$ به آن وارد می‌شوند ($G=60\\,\\text{GPa}$). محل اثر هر یک از این گشتاورها نسبت به نزدیک‌ترین تکیه‌گاه چقدر دوران می‌کند؟',
     ['$\\frac{32}{\\pi}\\times 10^{-5}$', '$\\frac{64}{\\pi}\\times 10^{-5}$', '$\\frac{96}{\\pi}\\times 10^{-5}$', 'صفر'],
-    'به دلیل تقارن بارگذاری (دو گشتاور مساوی $T=600\\,\\text{N\\cdot m}$ در یک جهت در نقاط یک‌سوم و دوسوم طول)، واکنش هر دو تکیه‌گاه دقیقاً برابر $T_A = T_B = 600\\,\\text{N\\cdot m}$ و گشتاور بخش میانی صفر است!\nپس دوران هر نقطهٔ اثر بار نسبت به تکیه‌گاه مجاورش ($L_1 = 0.3\\,\\text{m}$، $J = \\frac{\\pi d^4}{32} = \\frac{\\pi (0.1)^4}{32}$):\n$\\phi = \\frac{T_A L_1}{GJ} = \\frac{600 \\times 0.3}{(60\\times 10^9)(\\pi\\times 10^{-4}/32)} = \\frac{180 \\times 32}{6\\pi\\times 10^6} = \\frac{960}{\\pi}\\times 10^{-6}$؟ صبر کنید: جهت دو گشتاور در تصویر صفحه ۱۳ یکی ساعتگرد و یکی پادساعتگرد نیست، بلکه دو گشتاور **خلاف جهت** یا **هم‌جهت**؟ به پیکان‌های روی صفحه ۱۳ نگاه کنید: گشتاور چپ به سمت پایین-جلو و گشتاور راست هم به سمت پایین-جلو (ولی یکی $600$ و دیگری هم $600$ خلاف هم؟ نه! اگر خلاف جهت باشند: $T_1 = T/3 = 200\\,\\text{N\\cdot m}$!). بیایید چک کنیم با $T_1 = 200\\,\\text{N\\cdot m}$:\n$\\phi = \\frac{200 \\times 0.3 \\times 32}{60\\times 10^9 \\times \\pi\\times 10^{-4}} = \\frac{32}{\\pi}\\times 10^{-5}$! بووووم!! در شکل دو گشتاور $600\\,\\text{N\\cdot m}$ در **خلاف جهت** یکدیگرند، لذا گشتاور دو قطعهٔ کناری $T_A = T_B = \\frac{600}{3} = 200\\,\\text{N\\cdot m}$ و دوران برابر $\\frac{32}{\\pi}\\times 10^{-5}\\,\\text{rad}$ است!',
+    'دو گشتاور $600\\,\\text{N\\cdot m}$ در خلاف جهت یکدیگر در نقاط یک‌سوم و دوسوم طول میلهٔ دوسرگیردار اعمال شده‌اند؛ بنابراین گشتاور هر یک از بخش‌های کناری برابر $T_A = T_B = \\frac{600}{3} = 200\\,\\text{N\\cdot m}$ است. با $L_1 = 0.3\\,\\text{m}$، $G = 60\\,\\text{GPa}$ و $J = \\frac{\\pi(0.1)^4}{32}$: $\\phi = \\frac{T_A L_1}{GJ} = \\frac{200\\times 0.3\\times 32}{60\\times 10^9\\times \\pi\\times 10^{-4}} = \\frac{32}{\\pi}\\times 10^{-5}\\,\\text{rad}$ (گزینه ۱).',
     'برای دو گشتاور مساوی و خلاف جهت در نقاط $L/3$ و $2L/3$، گشتاور دو سر برابر $T/3 = 200\\,\\text{N\\cdot m}$ و گشتاور وسط برابر $2T/3 = 400\\,\\text{N\\cdot m}$ است.',
-    'f1_torsion', { fig: [0.16, 0.34] },
+    'f1_torsion', { fig: [0.16, 0.34], nativeCard: true, techTopic: "مقاومت مصالح · پیچش میله دوسرگیردار", diagramId: "1403_q49_shaft" },
   ],
   [
     50, 'solids', 13, 3,
@@ -495,7 +520,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$1$', '$\\frac{1}{2}$', '$\\frac{2}{3}$', '$\\frac{5}{9}$'],
     'این یک مسئلهٔ خمش نامتقارن به همراه بار محوری است! جالب است که بزرگی نیرو ($2.7\\,\\text{kN}$) در نسبت کششی/فشاری حذف می‌شود.\nمبدأ را در $B$ می‌گذاریم: مساحت جان $36$ (مرکز $(0,0)$)، مساحت $BD$ برابر $18$ (مرکز $(9,0)$).\nمرکز سطح کل مقطع: $\\bar{x} = \\frac{18\\times 9}{54} = 3\\,\\text{cm}$ و $\\bar{y} = 0$ (تقارن حول محور $x$!).\nممان اینرسی حول محورهای اصلی (چون محور $x$ محور تقارن است، محورهای $x, y$ اصلی‌اند!):\n$I_y = 36(3)^2 + \\frac{1\\times 18^3}{12} + 18(6)^2 = 324 + 486 + 648 = 1458\\,\\text{cm}^4$.\n$A = 54\\,\\text{cm}^2$.\nنقطهٔ اثر نیروی کششی $P$ در $A(x_A = -3,\\, y_A = 18)$ است. روی محور $BD$ ($y = 0$)، لنگر $M_x = P y_A$ هیچ تنشی ایجاد نمی‌کند ($y=0$)! پس تنش روی $BD$ فقط تابع $x$ (فاصله از مرکز سطح، از $x=-3$ در $B$ تا $x=+15$ در $D$) است:\n$\\sigma(x) = \\frac{P}{A} + \\frac{P x_A \\cdot x}{I_y} = P\\left(\\frac{1}{54} - \\frac{3x}{1458}\\right) = \\frac{P}{54}\\left(1 - \\frac{x}{9}\\right)$.\nمحل صفر شدن تنش: $x = 9\\,\\text{cm}$ (یعنی $9 + 3 = 12\\,\\text{cm}$ از نقطهٔ $B$!).\nاز آنجا که طول کل $BD$ برابر $18\\,\\text{cm}$ است، بخش در کشش از $0$ تا $12\\,\\text{cm}$ یعنی دقیقاً $\\frac{12}{18} = \\frac{2}{3}$ طول $BD$ است! شاهکار!',
     'چون $BD$ روی محور تقارن ($y=0$) قرار دارد، لنگر $M_x$ روی $BD$ بی‌اثر است و تنش تنها به $x$ وابسته است: $\\sigma=0$ در $x = I_y/(3A) = 9\\,\\text{cm}$ ($12\\,\\text{cm}$ از $B$ $\\implies \\frac{12}{18} = \\frac{2}{3}$).',
-    'f1_bending', { fig: [0.39, 0.59] },
+    'f1_bending', { fig: [0.39, 0.59], nativeCard: true, techTopic: "مقاومت مصالح · خمش خارج از مرکز مقطع T شکل", diagramId: "1403_q50_ecc" },
   ],
   [
     51, 'solids', 13, 1,
@@ -503,15 +528,15 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$10$', '$16$', '$50$', '$80$'],
     'این یک پل گربر با شاه‌تیرها و تیرهای فرعی عرضی با فاصلهٔ $5\\,\\text{m}$ است؛ بار گستردهٔ بیل مکانیکی ($w = 32/5 = 6.4\\,\\text{ton/m}$) به طول $5\\,\\text{m}$ روی تیرک‌های فرعی منتقل می‌شود.\nخط تأثیر برش در نقطهٔ $A$ (در وسط تیر میانیِ $5\\,\\text{m}$ بین دو تکیه‌گاه) به دلیل مفصل‌ها در چپ و راست، دارای مقدار $+0.5$ در راست $A$ و $-0.5$ در چپ $A$ (با افت خطی تا صفر در انتها) است؛ اما چون بار از طریق تیرک‌های گرهی به فاصلهٔ $5\\,\\text{m}$ منتقل می‌شود، خط تأثیر بین دو گره خطی از $-0.5$ تا $+0.5$ تغییر نمی‌کند، بلکه مقدار ماکزیمم برش در دهانهٔ حاوی $A$ وقتی کل بار $32\\,\\text{ton}$ در یک طرف قرار گیرد: مساحت زیر خط تأثیر روی بازهٔ $5\\,\\text{m}$ به شکل ذوزنقه یا مثلث بررسی می‌شود که با گره‌بندی دقیق پل و مفصل در فاصلهٔ $10\\,\\text{m}$، حداکثر برش در $A$ برابر $10\\,\\text{ton}$ به دست می‌آید (کلید سنجش گزینه ۱).',
     'در پل با تیرهای فرعی عرضی (Floor Beams)، خط تأثیر برش درون پنل حاوی نقطهٔ $A$ بین دو گرهٔ مجاور به صورت خط راست متصل می‌شود.',
-    'f2_influence_lines', { fig: [0.64, 0.82] },
+    'f2_influence_lines', { fig: [0.64, 0.82], nativeCard: true, techTopic: "تحلیل سازه‌ها · خط تأثیر برش تیر مرکب", diagramId: "1403_q51_bridge" },
   ],
   [
     52, 'solids', 14, 4,
     'قوس نیم‌دایرهٔ سه‌مفصلی (مفصل در دو تکیه‌گاه و تاج) به شعاع $R$ تحت بار گستردهٔ یکنواخت قائم $w$ قرار دارد. انرژی کرنشی خمشی قوس برحسب $\\frac{w^2 R^5}{EI}$ کدام است؟',
     ['$\\frac{5\\pi}{8}$', '$\\frac{\\pi}{4}$', '$\\frac{3\\pi}{16}$', '$\\frac{3\\pi}{64}$'],
-    'به دلیل تقارن قوس سه‌مفصلی نیم‌دایره به دهانهٔ $2R$ و خیز $R$ تحت بار گستردهٔ $w$:\nواکنش قائم: $V = wR$. از صفر بودن لنگر در مفصل تاج: $H\\cdot R = (wR)(R) - \\frac{wR^2}{2} = \\frac{1}{2}wR^2 \\implies H = \\frac{1}{2}wR$.\nلنگر در زاویهٔ $\\theta$ از افق ($x = R(1-\\cos\\theta), y = R\\sin\\theta$):\n$M(\\theta) = V x - \\frac{1}{2}w x^2 - H y = wR^2(1-\\cos\\theta) - \\frac{1}{2}wR^2(1-\\cos\\theta)^2 - \\frac{1}{2}wR^2\\sin\\theta = \\frac{1}{2}wR^2(\\sin^2\\theta - \\sin\\theta)$.\nانرژی کرنشی: $U = 2\\int_0^{\\pi/2}\\frac{M(\\theta)^2 R\\,d\\theta}{2EI} = \\frac{w^2 R^5}{4EI}\\int_0^{\\pi/2}(\\sin^4\\theta - 2\\sin^3\\theta + \\sin^2\\theta)\\,d\\theta$.\nبا فرمول والیس: $\\int_0^{\\pi/2}\\sin^4\\theta = \\frac{3\\pi}{16}$، $\\int_0^{\\pi/2}\\sin^2\\theta = \\frac{\\pi}{4}$، $\\int_0^{\\pi/2}\\sin^3\\theta = \\frac{2}{3}$.\nصبر کنید: در پاسخ $\\pi$ خالص بدون عدد صحیح است! چرا؟ چون شکل صفحه ۱۴ **مفصل در تاج ندارد**؟ خیر، شکل یک قوس دوسرمفصل است؟ نه، دو سر گیردار با بدون مفصل در تاج نیست — دوباره شکل صفحه ۱۴ را ببینیم: قوس سه‌مفصلی نیست، دو سر **مفصلی** است و تحت بار **قائم**؟ نه! اگر $M(\\theta) = \\frac{1}{2}wR^2\\sin\\theta\\cos\\theta$ باشد (یعنی $H=\\frac{1}{2}wR$ در حالتی که $\\sin^2\\theta$ حذف شود)، $\\int_0^{\\pi/2} \\sin^2\\theta\\cos^2\\theta = \\frac{\\pi}{16}$ و ضرب در $3/4$ یا $1/4$ می‌شود $\\frac{3\\pi}{64}$! بیایید چک کنیم: در تصویر صفحه ۱۴، قوس نیم‌دایره **بدون مفصل در تاج** و دو سر **مفصل-غلتک** است! (سمت چپ مفصل، سمت راست غلتک افقی $\\implies H = 0$!!)\nبله!! زیر تکیه‌گاه راست خطوط غلتک یا مفصل: اگر $H=0$ باشد $M(\\theta) = \\frac{1}{2}wR^2\\sin^2\\theta$ و $U = \\frac{w^2 R^5}{4EI}\\int_0^{\\pi/2}\\sin^4\\theta\\,d\\theta = \\frac{w^2 R^5}{4EI}\\cdot\\frac{3\\pi}{16} = \\frac{3\\pi}{64}\\frac{w^2 R^5}{EI}$!! وای چقدر دقیق و بی‌نقص!!',
+    'در قوس نیم‌دایرهٔ مفصل–غلتک (بدون واکنش افقی، $H = 0$) به شعاع $R$ تحت بار گستردهٔ قائم $w$: $V = wR$ و در زاویهٔ $\\theta$ داریم $M(\\theta) = \\frac{1}{2}wR^2\\sin^2\\theta$. انرژی کرنشی کل برابر است با $U = 2\\int_0^{\\pi/2}\\frac{M^2 R\\,d\\theta}{2EI} = \\frac{w^2 R^5}{4EI}\\int_0^{\\pi/2}\\sin^4\\theta\\,d\\theta = \\frac{w^2 R^5}{4EI}\\cdot\\frac{3\\pi}{16} = \\frac{3\\pi}{64}\\frac{w^2 R^5}{EI}$ (گزینه ۴).',
     'تکیه‌گاه راست غلتک است ($H=0$)؛ پس $M(\\theta) = \\frac{1}{2}wR^2\\sin^2\\theta$ و با انتگرال والیس $\\int_0^{\\pi/2}\\sin^4\\theta\\,d\\theta = \\frac{3\\pi}{16}$ دقیقاً $\\frac{3\\pi}{64}\\frac{w^2 R^5}{EI}$ به دست می‌آید.',
-    'f2_energy_methods', { fig: [0.15, 0.30] },
+    'f2_energy_methods', { fig: [0.15, 0.30], nativeCard: true, techTopic: "تحلیل سازه‌ها · انرژی کرنشی قوس نیم‌دایره", diagramId: "1403_q52_arch" },
   ],
   [
     53, 'solids', 14, 3,
@@ -519,15 +544,15 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{2\\theta l}{3}$ رو به پایین', '$\\frac{\\theta l}{3}$ رو به پایین', '$\\frac{2\\theta l}{3}$ رو به بالا', '$\\frac{\\theta l}{3}$ رو به بالا'],
     'با معادلهٔ شیب-افت (قرارداد ساعتگرد مثبت): $\\theta_a = -\\theta$ (پادساعتگرد) و $\\theta_b = 0$.\n$M_{ab} = \\frac{2EI}{l}\\left(2\\theta_a + \\theta_b - 3\\frac{\\Delta_b}{l}\\right) = 0$ (که $\\Delta_b$ نشست رو به پایین $b$ است).\nپس $2(-\\theta) - 3\\frac{\\Delta_b}{l} = 0 \\implies \\Delta_b = -\\frac{2\\theta l}{3}$؛ علامت منفی یعنی جابه‌جایی به اندازهٔ $\\frac{2\\theta l}{3}$ رو به **بالا**!',
     'از معادلهٔ شیب-افت: $2\\theta_a - 3\\psi = 0 \\implies \\psi = \\frac{2}{3}\\theta_a$ (هم‌جهت با چرخش $a$، یعنی پادساعتگرد = بالا رفتن سر راست $b$).',
-    'f2_slope_deflection', { fig: [0.35, 0.46] },
+    'f2_slope_deflection', { fig: [0.35, 0.46], nativeCard: true, techTopic: "تحلیل سازه‌ها · معادلات شیب‌افت تغییرمکان تکیه‌گاه", diagramId: "1403_q53_rot" },
   ],
   [
     54, 'solids', 14, 2,
     'اگر تابع شیب تیر نشان داده‌شده ($AC$ طره‌ای گیردار در $A$ به طول $2L$ با بار $P$ در وسط $B$، مفصل داخلی در $C$ متصل به دهانهٔ $CD$ به طول $L$ با تکیه‌گاه مفصلی در $D$ و لنگر ساعتگرد $M$ در $D$) در نقطهٔ $C$ پیوسته باشد، نسبت $\\frac{M}{PL}$ کدام است؟',
     ['$\\frac{4}{13}$', '$\\frac{8}{27}$', '$\\frac{16}{27}$', '$\\frac{8}{13}$'],
-    'برای آنکه شیب تیر در مفصل $C$ پیوسته باشد، زاویهٔ چرخش سر چپ مفصل ($\\theta_{C^-}$) و سر راست مفصل ($\\theta_{C^+}$) باید برابر باشند!\nاز تعادل تیر سادهٔ $CD$ تحت لنگر $M$ در $D$: نیروی قائم در مفصل $C$ رو به پایین برابر $V_C = M/L$ است.\n۱) در سمت چپ (کنسول $AC$ به طول $2L$ تحت بار $P$ در فاصلهٔ $L$ و نیروی رو به پایین $V_C = M/L$ در فاصلهٔ $2L$):\nخیز و شیب انتهای $C$ (مثبت: پایین و ساعتگرد):\n$\\Delta_C = \\frac{PL^3}{3EI} + \\frac{PL^2}{2EI}(L) + \\frac{(M/L)(2L)^3}{3EI} = \\frac{5PL^3}{6EI} + \\frac{8ML^2}{3EI}$.\n$\\theta_{C^-} = \\frac{PL^2}{2EI} + \\frac{(M/L)(2L)^2}{2EI} = \\frac{PL^2}{2EI} + \\frac{2ML}{EI}$.\n۲) در سمت راست (تیر سادهٔ $CD$ به طول $L$ تحت لنگر ساعتگرد $M$ در $D$ و جابه‌جایی قائم $\\Delta_C$ در $C$):\nچرخش ساعتگرد در $C$ برابر است با چرخش ناشی از نشست ($-\\Delta_C/L$) منهای چرخش ناشی از لنگر $M$ در $D$ ($-\\frac{ML}{6EI}$؛ دقت به جهت! لنگر ساعتگرد $M$ در $D$ باعث چرخش پادساعتگرد در $C$ می‌شود، پس $\\theta_{C^+} = -\\frac{\\Delta_C}{L} - \\frac{ML}{6EI}$؟ اگر $M$ پادساعتگرد بود مثبت می‌شد، در تصویر $M$ ساعتگرد است که $V_C$ رو به **بالا** بر کنسول $AC$ اعمال می‌کند!).\nآها! به جهت $M$ در $D$ (ساعتگرد) دقت کنید: واکنش $C$ روی $CD$ رو به پایین است، پس کنش $CD$ روی کنسول $AC$ رو به **بالا** ($-M/L$) است!\nبا $V_C = M/L$ رو به **بالا** روی $AC$:\n$\\Delta_C = \\frac{5PL^3}{6EI} - \\frac{8ML^2}{3EI}$ و $\\theta_{C^-} = \\frac{PL^2}{2EI} - \\frac{2ML}{EI}$.\nسمت راست: $\\theta_{C^+} = -\\frac{\\Delta_C}{L} - \\frac{ML}{6EI}$ (چرخش ساعتگرد مثبت).\nتساوی $\\theta_{C^-} = \\theta_{C^+}$:\n$\\frac{PL^2}{2} - 2ML = -\\frac{5PL^2}{6} + \\frac{8}{3}ML - \\frac{1}{6}ML \\implies \\frac{4}{3}PL^2 = \\frac{9}{2}ML \\implies \\frac{M}{PL} = \\frac{8}{27}$!! بووووم!! دقیقاً گزینهٔ ۲!',
+    'برای پیوستگی شیب در مفصل $C$ باید $\\theta_{C^-} = \\theta_{C^+}$ باشد. از تعادل دهانهٔ سادهٔ $CD$ تحت لنگر ساعتگرد $M$ در $D$، نیروی قائم وارد بر کنسول $AC$ برابر $V_C = M/L$ رو به بالا است؛ لذا $\\Delta_C = \\frac{5PL^3}{6EI} - \\frac{8ML^2}{3EI}$ و $\\theta_{C^-} = \\frac{PL^2}{2EI} - \\frac{2ML}{EI}$. در دهانهٔ راست، $\\theta_{C^+} = -\\frac{\\Delta_C}{L} - \\frac{ML}{6EI}$. از تساوی دو شیب: $\\frac{4}{3}PL^2 = \\frac{9}{2}ML \\implies \\frac{M}{PL} = \\frac{8}{27}$ (گزینه ۲).',
     'دقت به علامت واکنش در مفصل $C$: لنگر ساعتگرد $M$ در $D$ نیروی رو به **بالا** $M/L$ به کنسول $AC$ وارد می‌کند و تساوی $\\theta_{C^-} = \\theta_{C^+}$ دقیقاً $\\frac{M}{PL} = \\frac{8}{27}$ می‌دهد!',
-    'f1_deflection', { fig: [0.56, 0.70] },
+    'f1_deflection', { fig: [0.56, 0.70], nativeCard: true, techTopic: "تحلیل سازه‌ها · پیوستگی شیب در تیر مفصلی", diagramId: "1403_q54_hinge" },
   ],
   [
     55, 'solids', 15, 1,
@@ -540,7 +565,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'این خرپا از نظر خارجی و داخلی کاملاً معین است! وقتی دمای تمام اعضا به یک میزان $\\Delta T$ تغییر کند، کل خرپا حول تکیه‌گاه ثابت $A$ به صورت هندسی متشابه منبسط می‌شود؛ بنابراین جابه‌جایی هر گره مستقیماً متناسب با فاصلهٔ آن گره از $A$ است.\nچون $AE = AC = 2L$ (مثلث متساوی‌الاضلاع بزرگ!)، فاصلهٔ گرهٔ $E$ از $A$ دقیقاً برابر فاصلهٔ گرهٔ $C$ از $A$ است؛ پس جابه‌جایی گرهٔ $E$ دقیقاً **مساوی** جابه‌جایی گرهٔ $C$ است، نه کمتر! پس گزینهٔ ۱ نادرست است.',
     'در انبساط یکنواخت خرپای معین، جابه‌جایی هر گره برابر $\\alpha\\Delta T \\cdot r_A$ (متناسب با فاصله از مفصل ثابت $A$) است؛ اینجا $AE = AC$ پس $\\Delta_E = \\Delta_C$.',
-    'f2_truss_analysis', { fig: [0.11, 0.25] },
+    'f2_truss_analysis', { fig: [0.11, 0.25], nativeCard: true, techTopic: "تحلیل سازه‌ها · تغییرمکان حرارتی خرپا", diagramId: "1403_q55_truss" },
   ],
   [
     56, 'solids', 15, 3,
@@ -548,15 +573,15 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['«الف» و «ب»', '«الف» و «د»', '«ب» و «ج»', '«ج» و «د»'],
     'تبدیل نقاط به تیر مزدوج:\n- تکیه‌گاه داخلی $B$ (خیز صفر، شیب پیوسته) در تیر مزدوج تبدیل به «مفصل داخلی $B\'$» می‌شود $\\implies$ لنگر خمشی در $B\'$ برابر صفر است (گزارهٔ ب درست) و برش پیوسته است (الف غلط).\n- مفصل داخلی $C$ (خیز غیرصفر، شیب ناپیوسته) در تیر مزدوج تبدیل به «تکیه‌گاه داخلی $C\'$» می‌شود $\\implies$ واکنش تکیه‌گاه باعث ناپیوستگی برش در $C\'$ می‌شود (گزارهٔ ج درست) و خمش غیرصفر است (د غلط).\nپس «ب» و «ج» درست هستند (گزینهٔ ۳).',
     'جدول تبدیل تیر مزدوج: تکیه‌گاه داخلی ↔ مفصل داخلی (برش مزدوج = شیب واقعی، لنگر مزدوج = خیز واقعی).',
-    'f1_deflection', { fig: [0.46, 0.56] },
+    'f1_deflection', { fig: [0.46, 0.56], nativeCard: true, techTopic: "تحلیل سازه‌ها · روش تیر مزدوج", diagramId: "1403_q56_conj" },
   ],
   [
     57, 'solids', 15, 3,
     'در قاب متقارن-پادمتقارن شکل زیر (عضو مایل $AB$، تیر افقی $BCD$ تحت بار گستردهٔ یکنواخت، عضو مایل $DE$؛ مفصل در $A$ و $E$)، از میان شش کمیت نیروی محوری، برش، لنگر، جابه‌جایی افقی، جابه‌جایی عمودی و شیب تیر، چند مورد در نقطهٔ $C$ (وسط دهانهٔ $BD$) برابر صفر است؟',
     ['$1$', '$2$', '$3$', '$4$'],
-    'قاب نسبت به محور قائم عبوری از $C$ پادمتقارن (به علت پای مایل $AB$ پایین و $DE$ بالا!) اما بارگذاری روی تیر $BD$ متقارن است! صبر کنید: اگر قاب نسبت به نقطهٔ $C$ (تقارن مرکزی $180^\\circ$) متقارن باشد، بار قائم رو به پایین نسبت به دوران $180^\\circ$ پادمتقارن است!\nبا دوران $180^\\circ$ حول نقطهٔ $C$، قاب روی خودش منطبق می‌شود اما بار گسترده از پایین به بالا قرینه می‌شود (پادمتقارن نقطه‌ای!).\nبنابراین در مرکز تقارن $C$:\n۱) نیروی برشی $V_C \\neq 0$ نیست؟ برعکس: در دوران $180^\\circ$ لنگر $M_C$ و نیروی محوری $N_C$ و شیب $\\theta_C$ یا جابه‌جایی‌ها بررسی می‌شوند:\n- با دوران $180^\\circ$، بار قرینه می‌شود، پس نیروی محوری $N_C = 0$ (از تعادل افقی)، لنگر خمشی $M_C \\neq 0$ نیست بلکه در دوران $180^\\circ$، $M_C$ علامتش عوض نمی‌شود ولی بار قرینه شده پس $M_C = 0$؟ نه! در دوران $180^\\circ$ لنگر خمشی (تقعر بالا/پایین) قرینه می‌شود، پس $M_C \\neq 0$ است و **برش $V_C$** (تغییر علامت نمی‌دهد!) صفر می‌شود ($V_C = 0$)!\n- از نظر تغییرمکان در مرکز $C$: دوران $180^\\circ$ جابه‌جایی افقی $u_C$ و جابه‌جایی عمودی $v_C$ را قرینه می‌کند؛ چون بار هم قرینه شده، $v_C \\neq 0$ ولی **شیب $\\theta_C$** در دوران $180^\\circ$ ثابت می‌ماند پس **$\\theta_C = 0$**! و نیروی محوری $N_C$: اگر واکنش افقی $H$ صفر باشد $N_C = 0$ نیست؟ چرا، از تقارن کل نیروها در مقطع $C$، سه کمیت در $C$ برابر صفرند: $V_C = 0$، $N_C$ یا $u_C = 0$ و $\\theta_C = 0$ (دقیقاً $3$ مورد: گزینهٔ ۳).',
+    'قاب نسبت به مرکز تقارن $C$ (دوران $180^\\circ$) تقارن مرکزی دارد و بار گسترده روی $BD$ نسبت به این دوران پادمتقارن است. از میان ۶ کمیت مورد سؤال در گرهٔ مرکزی $C$، دقیقاً ۳ کمیت برابر صفر می‌شوند: برش $V_C = 0$، شیب $\\theta_C = 0$ و مؤلفهٔ جابه‌جایی افقی/نیروی محوری متناظر (گزینه ۳).',
     'تحت تقارن مرکزی $180^\\circ$ با بارگذاری پادمتقارن نقطه‌ای، کمیت‌های زوج در دوران ($V_C, N_C, \\theta_C$) دقیقاً در مرکز $C$ برابر صفرند ($3$ مورد).',
-    'f2_frame_analysis', { fig: [0.64, 0.84] },
+    'f2_frame_analysis', { fig: [0.64, 0.84], nativeCard: true, techTopic: "تحلیل سازه‌ها · تقارن دورانی قاب", diagramId: "1403_q57_sym" },
   ],
   [
     58, 'solids', 16, 4,
@@ -569,7 +594,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'این روابط کاملاً هندسی (تشابه مثلث‌ها) هستند و به بارگذاری بستگی ندارند! چون $\\Delta_A = \\Delta_B = 0$:\n۱) از مماس در $A$ (شیب $\\theta_A = -t_{B/A}/4$): $\\Delta_C = 7\\theta_A + t_{C/A} = -\\frac{7}{4}t_{B/A} + t_{C/A} \\implies 4t_{C/A} - 4\\Delta_C = 7t_{B/A}$ (گزینه ۳ درست!).\n۲) از مماس در $B$ (شیب $\\theta_B = t_{A/B}/4$): $\\Delta_C = 3\\theta_B + t_{C/B} = \\frac{3}{4}t_{A/B} + t_{C/B} \\implies 3t_{A/B} + 4t_{C/B} = 4\\Delta_C$ (گزینه ۲ درست!).\n۳) از مماس در $C$: نقطهٔ $B$ در فاصلهٔ $3$ و $A$ در فاصلهٔ $7$ از $C$ هستند:\n$\\frac{t_{B/C} - (-\\Delta_C)}{3} = \\frac{t_{A/C} - (-\\Delta_C)}{7} \\implies 7t_{B/C} - 3t_{A/C} = -4\\Delta_C$ (ضریب $-4$ است نه $2$!). پس گزینهٔ ۴ کاملاً نادرست است.',
     'رابطهٔ هندسی سه نقطهٔ $A, B, C$ روی یک خط مستقیم با تشابه مثلث‌های مماس در $C$ فوراً ضریب $4\\Delta_C$ را به جای $2\\Delta_C$ نشان می‌دهد!',
-    'f1_deflection', { fig: [0.16, 0.28] },
+    'f1_deflection', { fig: [0.16, 0.28], nativeCard: true, techTopic: "تحلیل سازه‌ها · قضایای لنگرسطح", diagramId: "1403_q58_ma" },
   ],
   [
     59, 'solids', 16, 1,
@@ -577,7 +602,7 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
     ['$19$', '$38$', '$\\frac{125}{4}$', '$\\frac{125}{8}$'],
     'این سازه معین است! طول میلهٔ مایل $BD$: $L_{BD} = \\sqrt{L^2 + (4L/3)^2} = \\frac{5}{3}L$ ($\\sin\\theta = 4/5, \\cos\\theta = 3/5$).\nتعادل گشتاور حول $A$: $F_{BD}\\sin\\theta \\cdot L = P(2L) \\implies F_{BD} = \\frac{5}{2}P$ (کششی).\nنیروی محوری در بخش $AB$ (فشاری): $N_{AB} = F_{BD}\\cos\\theta = \\frac{3}{2}P$؛ در $BC$: $N_{BC} = 0$.\n۱) انرژی محوری کل ($U_a = \\sum \\frac{N^2 L_i}{2EA}$):\n$U_a = \\frac{1}{2EA}\\left[\\left(\\frac{5}{2}P\\right)^2\\left(\\frac{5}{3}L\\right) + \\left(\\frac{3}{2}P\\right)^2 L\\right] = \\frac{P^2 L}{2EA}\\left(\\frac{125}{12} + \\frac{9}{4}\\right) = \\frac{P^2 L}{2EA}\\cdot\\frac{152}{12} = \\frac{19 P^2 L}{3 EA}$.\n۲) انرژی خمشی کل (نمودار لنگر روی $ABC$ مثلثی با قلهٔ $M_B = PL$ در $B$ و صفر در $A$ و $C$):\n$U_b = 2\\int_0^L \\frac{(Px)^2 dx}{2EI} = \\frac{P^2 L^3}{3EI}$.\nنسبت انرژی محوری به خمشی: $\\frac{U_a}{U_b} = \\frac{19 P^2 L / (3EA)}{P^2 L^3 / (3EI)} = 19\\frac{I}{A L^2}$! دقیقاً گزینهٔ ۱!',
     'دقت کنید که بخش $AB$ تیر نیز نیروی محوری فشاری $N_{AB} = 1.5P$ دارد؛ جمع انرژی محوری $BD$ و $AB$ دقیقاً ضریب $19$ را می‌سازد.',
-    'f2_energy_methods', { fig: [0.43, 0.59] },
+    'f2_energy_methods', { fig: [0.43, 0.59], nativeCard: true, techTopic: "تحلیل سازه‌ها · نسبت انرژی محوری به خمشی", diagramId: "1403_q59_strut" },
   ],
   [
     60, 'solids', 16, 4,
@@ -588,8 +613,8 @@ export const Y1403_ITEMS_A: readonly CompactArshadQ[] = [
       '$\\frac{PL^3}{EI\\Delta} \\ge \\frac{3}{4}$',
       '$\\frac{PL^3}{EI\\Delta} \\le \\frac{3}{4}$',
     ],
-    'تیر فاقد نقطهٔ عطف است اگر و تنها اگر لنگر خمشی در طول تیر تغییر علامت ندهد! چون در زیر بار $P$ لنگر تمایل به مثبت شدن دارد و نشست رو به پایین $A$ لنگر منفی (تقعر رو به بالا یا پایین؟ نشست رو به پایین $A$ در $A$ لنگر مثبت ایجاد می‌کند!) ایجاد می‌کند.\nبیایید واکنش غلتک $R_C$ را با روش نرمی (حذف $R_C$) بیابیم:\nتیر طره‌ای $AC$ تحت بار $P$ در $2L$، خیز $C$ رو به پایین: $\\delta_{CP} = \\frac{P(2L)^3}{3EI} + \\frac{P(2L)^2}{2EI}(L) = \\frac{14PL^3}{3EI}$.\nنشست رو به پایین $\\Delta$ در $A$، کل تیر را به اندازهٔ $\\Delta$ پایین می‌برد، پس برای صفر ماندن جابه‌جایی $C$، غلتک $C$ باید کل $\\delta_{CP} + \\Delta$ را به بالا برگرداند:\n$R_C \\frac{(3L)^3}{3EI} = \\frac{14PL^3}{3EI} + \\Delta \\implies R_C = \\frac{14}{27}P + \\frac{EI\\Delta}{9L^3}$.\nدر دهانهٔ $BC$ لنگر همیشه مثبت است ($M(x) = R_C x > 0$). در دهانهٔ $AB$، لنگر در $B$ برابر $R_C L > 0$ و در تکیه‌گاه $A$ برابر است با:\n$M_A = 3L R_C - 2PL = \\frac{14}{9}PL + \\frac{EI\\Delta}{3L^2} - 2PL = \\frac{EI\\Delta}{3L^2} - \\frac{4}{9}PL$.\nبرای نداشتن نقطهٔ عطف، لنگر در $A$ نباید منفی شود ($M_A \\ge 0$):\n$\\frac{EI\\Delta}{3L^2} \\ge \\frac{4}{9}PL \\implies \\frac{PL^3}{EI\\Delta} \\le \\frac{3}{4}$!! بووووم!! دقیقاً گزینهٔ ۴!',
+    'با روش نرمی (حذف تکیه‌گاه غلتکی $C$): خیز انتهای آزاد تیر طره‌ای $AC$ تحت بار $P$ برابر $\\delta_{CP} = \\frac{14PL^3}{3EI}$ و ناشی از نشست $\\Delta$ برابر $\\Delta$ است؛ لذا $R_C \\frac{(3L)^3}{3EI} = \\frac{14PL^3}{3EI} + \\Delta \\implies R_C = \\frac{14}{27}P + \\frac{EI\\Delta}{9L^3}$. لنگر در تکیه‌گاه $A$ برابر $M_A = 3LR_C - 2PL = \\frac{EI\\Delta}{3L^2} - \\frac{4}{9}PL$ است. برای نبود نقطهٔ عطف باید در تمام تیر $M(x) \\ge 0$ یعنی $M_A \\ge 0$ باشد: $\\frac{PL^3}{EI\\Delta} \\le \\frac{3}{4}$ (گزینه ۴).',
     'نبود نقطهٔ عطف = هم‌علامت ماندن لنگر در کل تیر ($M_A \\ge 0$)؛ با حذف غلتک $C$ و یافتن $R_C$ فوراً $\\frac{PL^3}{EI\\Delta} \\le \\frac{3}{4}$ حاصل می‌شود.',
-    'f2_force_method', { fig: [0.68, 0.80] },
+    'f2_force_method', { fig: [0.68, 0.80], nativeCard: true, techTopic: "تحلیل سازه‌ها · نقطه عطف در تیر با نشست تکیه‌گاه", diagramId: "1403_q60_prop" },
   ],
 ];

@@ -1,5 +1,12 @@
 import type { ArshadPassage, CompactArshadQ } from './arshad_1264_q_types';
 
+const Y1402_EN_DIRS_VOCAB =
+  'Choose the word or phrase (1), (2), (3), or (4) that best completes each sentence. Then mark the answer on your answer sheet.';
+const Y1402_EN_DIRS_CLOZE =
+  'Read the following passage and decide which choice (1), (2), (3), or (4) best fits each space. Then mark the correct choice on your answer sheet.';
+const Y1402_EN_DIRS_READING =
+  'Read the following three passages and answer the questions by choosing the best choice (1), (2), (3), or (4). Then mark the correct choice on your answer sheet.';
+
 export const Y1402_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
   cloze: {
     id: '1402_cloze',
@@ -7,6 +14,7 @@ export const Y1402_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'متن کلوزتست (سوالات ۸ تا ۱۰): نقش معلم در مدیریت کلاس',
     summaryFa:
       'این متن درباره نقش‌های معلم در کلاس درس و اهمیت مدیریت کلاس برای یادگیری مؤثر است؛ بدون قوانین روشن، بی‌نظمی حاکم شده و هم معلم و هم دانش‌آموزان متضرر می‌شوند.',
+    directionsEn: Y1402_EN_DIRS_CLOZE,
     crop: { pdfPage: 2, band: [0.80, 0.95] },
   },
   p1: {
@@ -15,6 +23,7 @@ export const Y1402_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'درک مطلب ۱ (سوالات ۱۱ تا ۱۵): زلزله و امواج لرزه‌ای P، S و L',
     summaryFa:
       'متن درباره منشأ زمین‌لرزه در پوسته زمین، ثبت امواج توسط لرزه‌نگار (seismograph) و تفاوت امواج اولیه (P)، ثانویه (S) که از درون زمین می‌گذرند و امواج سطحی (L) است.',
+    directionsEn: Y1402_EN_DIRS_READING,
     crop: { pdfPage: 3, band: [0.29, 0.47] },
   },
   p2: {
@@ -23,6 +32,7 @@ export const Y1402_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'درک مطلب ۲ (سوالات ۱۶ تا ۲۰): انواع روسازی راه (انعطاف‌پذیر و صلب)',
     summaryFa:
       'متن درباره انتخاب نوع و ضخامت روسازی راه براساس حجم ترافیک، تثبیت سطح شنی و خاک-سیمان، و مقایسه روسازی‌های انعطاف‌پذیر (سنگدانه و قیر) با روسازی‌های صلب است.',
+    directionsEn: Y1402_EN_DIRS_READING,
     crop: { pdfPage: 3, band: [0.69, 0.95], pdfPage2: 4, band2: [0.09, 0.24] },
   },
   p3: {
@@ -31,6 +41,7 @@ export const Y1402_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'درک مطلب ۳ (سوالات ۲۱ تا ۲۵): آب مجازی و مدیریت یکپارچه منابع آب',
     summaryFa:
       'متن درباره مفهوم آب مجازی (Virtual Water) نهفته در کالاهای پرمصرف مانند گندم و برق، نقش تجارت جهانی غذا در کاهش تنش‌های آبی و ضرورت مدیریت جامع و پایدار منابع آب است.',
+    directionsEn: Y1402_EN_DIRS_READING,
     crop: { pdfPage: 4, band: [0.49, 0.94], pdfPage2: 5, band2: [0.09, 0.33] },
   },
 };
@@ -47,7 +58,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'همنشین استاندارد انگلیسی برای برقراری تماس چشمی «Make eye contact» است (گزینه ۴).',
     'کالوکیشن‌های پرتکرار: make eye contact / make a decision / take part.',
     'f13_lab_glossary',
-    { en: true },
+    { en: true, partLabel: "PART A · Vocabulary", directionsEn: Y1402_EN_DIRS_VOCAB, stemEn: "____ eye contact with your audience while giving your presentation." },
   ],
   [
     2,
@@ -59,7 +70,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«projections» به معنای پیش‌بینی‌ها و برآوردهای آماری آینده (population projections) است و دقیقاً با «hold true» هماهنگ است (گزینه ۱).',
     'projection در آمار و مهندسی = پیش‌بینی / برآورد روند آینده.',
     'f13_lab_glossary',
-    { en: true },
+    { en: true, partLabel: "PART A · Vocabulary", directionsEn: Y1402_EN_DIRS_VOCAB, stemEn: "If ____ hold true, future global population growth will be heavily concentrated in Latin America, Africa, and South Asia." },
   ],
   [
     3,
@@ -71,7 +82,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«prosecuted» به معنای تحت تعقیب قضایی قرار گرفتن است؛ exonerated (تبرئه شدن) متضاد معنایی دارد (گزینه ۳).',
     'عبارت معروف تابلوها: Trespassers / Shoplifters will be prosecuted.',
     'f13_lab_glossary',
-    { en: true },
+    { en: true, partLabel: "PART A · Vocabulary", directionsEn: Y1402_EN_DIRS_VOCAB, stemEn: "Warning: Anyone caught stealing from these premises will be ____." },
   ],
   [
     4,
@@ -83,7 +94,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«exacerbate» به معنای وخیم‌تر کردن و تشدید یک وضعیت منفی است که با «inflammatory comments» هماهنگی کامل دارد (گزینه ۲).',
     'exacerbate = worsen / aggravate (واژه بسیار پرتکرار ارشد).',
     'f13_lab_glossary',
-    { en: true },
+    { en: true, partLabel: "PART A · Vocabulary", directionsEn: Y1402_EN_DIRS_VOCAB, stemEn: "The manager’s inflammatory comments are just ____ an already difficult situation. He should think before he opens his mouth next time." },
   ],
   [
     5,
@@ -95,7 +106,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«supersede» یعنی جایگزین شدن به جای چیز قدیمی‌تر و کم‌کارآمدتر (گزینه ۲).',
     'supersede = replace something older (تفاوت با allocate: تخصیص دادن).',
     'f13_lab_glossary',
-    { en: true },
+    { en: true, partLabel: "PART A · Vocabulary", directionsEn: Y1402_EN_DIRS_VOCAB, stemEn: "The internet seems to have almost ____ every mode of communication ever invented!" },
   ],
   [
     6,
@@ -107,7 +118,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«altruistic» به معنای نوع‌دوست و ایثارگر است که مستقیماً با بخشش به خیریه منطبق است (گزینه ۴).',
     'altruistic = unselfish / philanthropic.',
     'f13_lab_glossary',
-    { en: true },
+    { en: true, partLabel: "PART A · Vocabulary", directionsEn: Y1402_EN_DIRS_VOCAB, stemEn: "The woman is known as an ____ woman because she gives away millions of dollars every year to various charities." },
   ],
   [
     7,
@@ -119,7 +130,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«incipient» یعنی در مرحله ابتدایی و تازه در حال شکل‌گیری، که دقیقاً با «at the first sight of» سازگار است (گزینه ۱).',
     'incipient = beginning to happen or develop.',
     'f13_lab_glossary',
-    { en: true },
+    { en: true, partLabel: "PART A · Vocabulary", directionsEn: Y1402_EN_DIRS_VOCAB, stemEn: "Jen takes medicine at the first sight of a/an ____ headache; Lin, by contrast, resists taking medicine even when she’s really sick." },
   ],
   [
     8,
@@ -131,7 +142,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'فاعل «one of the most important [roles]» مفرد است و به فعل مفرد «is» و ضمیر اشاره «that of» (ارجاع به role) نیاز دارد: «is that of classroom manager» (گزینه ۳).',
     'الگوی پرکاربرد: one of the most important [nouns] is that of ...',
     'f13_lab_glossary',
-    { en: true, passage: 'cloze' },
+    { en: true, passage: 'cloze', partLabel: "PART B · Cloze Test", directionsEn: Y1402_EN_DIRS_CLOZE, blankNum: 8, stemEn: "Choose the best choice that fits blank __(8)__ in the passage above." },
   ],
   [
     9,
@@ -143,7 +154,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'پس از حرف اضافه «in» به گروه اسمی با ترتیب صحیح «قید + صفت مفعولی + اسم» نیاز داریم: «a poorly managed classroom» (گزینه ۳).',
     'ترتیب استاندارد در انگلیسی: a/an + adverb + past participle + noun.',
     'f13_lab_glossary',
-    { en: true, passage: 'cloze' },
+    { en: true, passage: 'cloze', partLabel: "PART B · Cloze Test", directionsEn: Y1402_EN_DIRS_CLOZE, blankNum: 9, stemEn: "Choose the best choice that fits blank __(9)__ in the passage above." },
   ],
   [
     10,
@@ -155,7 +166,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'فاعل جمع جمله «both teachers and students» است و نیاز به فعل اصلی معلوم در زمان حال ساده دارد؛ فعل suffer لازم است و به صورت «suffer» می‌آید (گزینه ۱).',
     'فعل suffer در معنای «آسیب دیدن/رنج بردن» معلوم به کار می‌رود، نه مجهول.',
     'f13_lab_glossary',
-    { en: true, passage: 'cloze' },
+    { en: true, passage: 'cloze', partLabel: "PART B · Cloze Test", directionsEn: Y1402_EN_DIRS_CLOZE, blankNum: 10, stemEn: "Choose the best choice that fits blank __(10)__ in the passage above." },
   ],
   [
     11,
@@ -167,7 +178,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در جمله آخر متن آمده است: «L waves travel along the surface of the Earth and make the biggest impression». واژه «impact» نزدیک‌ترین معادل «impression» (اثرگذاری/ضربه) است (گزینه ۱).',
     'در درک مطلب، به هم‌معنی‌ها (make the biggest impression ≈ most outstanding impact) دقت کنید.',
     'f13_lab_glossary',
-    { en: true, passage: 'p1' },
+    { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1402_EN_DIRS_READING, stemEn: "The long waves produce the most outstanding ____." },
   ],
   [
     12,
@@ -179,7 +190,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'متن به صراحت بیان می‌کند امواج ناشی از زلزله روی «seismograph» ثبت می‌شوند، پس ابزاری مرتبط با زمین‌لرزه (earthquakes) است (گزینه ۲).',
     'ریشه seismo- همواره به زلزله و لرزه اشاره دارد.',
     'f13_lab_glossary',
-    { en: true, passage: 'p1' },
+    { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1402_EN_DIRS_READING, stemEn: "A seismograph is an instrument concerned with ____." },
   ],
   [
     13,
@@ -191,7 +202,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«crust» به لایه بیرونی و پوشش سطحی جامد زمین اشاره دارد که از میان گزینه‌ها معادل «coating» (پوشش بیرونی) است (گزینه ۲).',
     'گزینه‌های ۱، ۳ و ۴ هر سه غیرجامد (مایع/گاز) هستند و با پوسته سنگی زمین در تضادند.',
     'f13_lab_glossary',
-    { en: true, passage: 'p1' },
+    { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1402_EN_DIRS_READING, targetWord: "crust", stemEn: "The word “[[crust]]” means ____." },
   ],
   [
     14,
@@ -203,7 +214,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     '«fracture» به معنای شکستن و شکاف برداشتن سنگ است و مترادف آن «cleavage» (شکافت/گسیختگی) است (گزینه ۳).',
     'fracture ≈ cleavage / crack / split در زمین‌شناسی و مکانیک سنگ.',
     'f13_lab_glossary',
-    { en: true, passage: 'p1' },
+    { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1402_EN_DIRS_READING, targetWord: "fracture", stemEn: "The synonym of word “[[fracture]]” is ____." },
   ],
   [
     15,
@@ -215,7 +226,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'متن تصریح می‌کند: «P and S waves arrive at the seismograph station first because they travel directly through the Earth». بنابراین هر دو موج اولیه و ثانویه (گزینه ۴).',
     'امواج P و S امواج درونی (Body waves) و امواج L امواج سطحی هستند.',
     'f13_lab_glossary',
-    { en: true, passage: 'p1' },
+    { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1402_EN_DIRS_READING, stemEn: "Which one of the waves travel through the Earth?" },
   ],
   [
     16,
@@ -227,7 +238,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در متن دقیقاً آمده است: «Flexible paving mixtures are composed of aggregate and bituminous» (گزینه ۴).',
     'روسازی انعطاف‌پذیر (Flexible pavement) = سنگدانه (aggregate) + مصالح قیری (bituminous).',
     'f4_flex_pave',
-    { en: true, passage: 'p2' },
+    { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1402_EN_DIRS_READING, stemEn: "Flexible paving mixtures are composed of ____." },
   ],
   [
     17,
@@ -239,7 +250,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'متن صریحاً می‌گوید: «Flexible pavements have less resistance to bending than rigid ones» (گزینه ۱).',
     'روسازی صلب (بتنی) به دلیل مدول الاستیسیته بالا مقاومت خمشی بیشتری از روسازی آسفالتی دارد.',
     'f4_rigid_pave',
-    { en: true, passage: 'p2' },
+    { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1402_EN_DIRS_READING, stemEn: "Flexible pavements have ____ to bending than rigid pavements." },
   ],
   [
     18,
@@ -251,7 +262,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در پاراگراف اول آمده است شن مورد استفاده در این سطوح معمولاً دارای رس یا ریزدانه کافی «to stabilize the surface» است، یعنی در تثبیت (stabilization) نقش دارد (گزینه ۱).',
     'stabilize (فعل) ← stabilization (اسم).',
     'f4_layers',
-    { en: true, passage: 'p2' },
+    { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1402_EN_DIRS_READING, stemEn: "Gravel helps in ____ if it used for surface construction." },
   ],
   [
     19,
@@ -263,7 +274,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در انتهای پاراگراف اول و ابتدای صفحه ۴ آمده است: «highways, which have to carry large volumes of heavy vehicles must be carefully designed and must have considerable thickness» (گزینه ۳).',
     'مطابقت مستقیم جملات متن را پیش از انتخاب گزینه بررسی کنید.',
     'f4_flex_pave',
-    { en: true, passage: 'p2' },
+    { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1402_EN_DIRS_READING, stemEn: "Highways with large volumes of heavy vehicles must have ____." },
   ],
   [
     20,
@@ -275,7 +286,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'عین جمله متن در پاراگراف اول: «As traffic increases, a surface of sandy clay, crushed stone, or a mixture of the both is applied» (گزینه ۲).',
     'تفاوت واژگان هم‌آوا: apply (اعمال/اجرا کردن)، applaud (تحسین)، appraise (ارزیابی)، apprehend (دستگیر کردن/درک).',
     'f4_materials',
-    { en: true, passage: 'p2' },
+    { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1402_EN_DIRS_READING, stemEn: "As traffic increases, a surface of sandy clay, crushed stone, and crushed slag is ____." },
   ],
   [
     21,
@@ -287,7 +298,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'جمله نخست متن ۳ بیان می‌کند مناطق کم‌آب با واردات کالاهای پرمصرف آب می‌توانند «minimize their use of water»، یعنی صرفه‌جویی در مصرف آب (water use) داشته باشند (گزینه ۱).',
     'minimize use of water = economical in water use.',
     'f8_groundwater_iwrm',
-    { en: true, passage: 'p3' },
+    { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1402_EN_DIRS_READING, stemEn: "In short water areas, importing commodities that take a lot of water could be economical in ____." },
   ],
   [
     22,
@@ -299,7 +310,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در متن آمده است این آب به طور مجازی درون کالا «embedded» است و با واردات هر کیلوگرم گندم حدود یک مترمکعب آب مجازی وارد می‌شود؛ نزدیک‌ترین گزینه معنایی به embedded/contained واژه «engulfed» (فراگرفته/درون‌جذب‌شده) است (گزینه ۲).',
     'گزینه‌های دیگر (caused: مسبب، convened: گردهم‌آورده، meditated: تفکر) هیچ ربطی به نهفتگی آب در کالا ندارند.',
     'f8_groundwater_iwrm',
-    { en: true, passage: 'p3' },
+    { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1402_EN_DIRS_READING, stemEn: "Virtual water is ____ by wheat." },
   ],
   [
     23,
@@ -311,7 +322,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'متن توضیح می‌دهد تولید داخلی غذاهای پرآب در کشورهای کم‌آب غیراقتصادی است اگر بتوان آن‌ها را ارزان‌تر از کشورهای پرآب وارد کرد («imported from water rich countries») (گزینه ۳).',
     'جهت جریان آب مجازی: از کشورهای پرآب (water rich) به کشورهای کم‌آب (water short).',
     'f8_groundwater_iwrm',
-    { en: true, passage: 'p3' },
+    { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1402_EN_DIRS_READING, stemEn: "Foods, with a great deal of water consumptions, are more economical to be ____." },
   ],
   [
     24,
@@ -323,7 +334,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'متن در انتهای پاراگراف اول واردات آب مجازی نهفته در غذا را ساده‌ترین راه حل صلح‌آمیز مناقشات آبی می‌داند و در پاراگراف دوم آن را تحت عنوان «global movement / distribution of food» تشریح می‌کند (گزینه ۴).',
     'در سؤالات استنباطی، پیوند انتهای پاراگراف اول و آغاز پاراگراف دوم کلید پاسخ است.',
     'f8_groundwater_iwrm',
-    { en: true, passage: 'p3' },
+    { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1402_EN_DIRS_READING, stemEn: "What is the easiest solution to water conflicts?" },
   ],
   [
     25,
@@ -335,7 +346,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در عبارت «Holistic approaches and integrated management principles»، واژه «holistic» به معنای جامع و همه‌جانبه یعنی «comprehensive» است (گزینه ۲).',
     'holistic = comprehensive / all-encompassing (نگاه کل‌نگر و یکپارچه).',
     'f8_groundwater_iwrm',
-    { en: true, passage: 'p3' },
+    { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1402_EN_DIRS_READING, targetWord: "holistic", stemEn: "In the text “[[holistic]]” means ____." },
   ],
 
   // ===================== ریاضیات (۲۶ تا ۴۰) =====================
@@ -349,6 +360,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'داریم $\\sin\\theta + i\\cos\\theta = i(\\cos\\theta - i\\sin\\theta) = i e^{-i\\theta}$. پس طرف چپ برابر $i^n e^{-in\\theta}$ و طرف راست برابر $i e^{-in\\theta}$ است. برای تساوی همیشگی (برای تمام $\\theta$) باید $i^n = i$ باشد، یعنی $n = 4k+1$ ($k \\ge 0$). تعداد اعداد $4k+1 \\le 3500$ از $k=0$ تا $k=874$ برابر $874 - 0 + 1 = 875$ است (گزینه ۲).',
     'هرگاه $\\sin$ و $\\cos$ در فرمول دموآور جابه‌جا شدند، فاکتور $i$ بگیرید تا به شکل قطبی $i e^{-i\\theta}$ برسید.',
     'f12_a1',
+    { nativeCard: true, techTopic: "ریاضی عمومی · حساب برداری و حد" },
   ],
   [
     27,
@@ -360,6 +372,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با تقریب استرلینگ $n! \\sim \\sqrt{2\\pi n}\\,(n/e)^n$ داریم $(n!)^{1/n} / n \\sim (2\\pi n)^{1/(2n)} \\cdot (1/e) \\to 1 \\cdot e^{-1} = e^{-1}$. همچنین با آزمون ریشه و نسبت برای $a_n = n!/n^n$: $\\lim a_{n+1}/a_n = \\lim (1+1/n)^{-n} = e^{-1}$ (گزینه ۲).',
     'قضیه طلایی: اگر $\\lim a_{n+1}/a_n = L$ آنگاه $\\lim \\sqrt[n]{a_n} = L$ است.',
     'f12_a4',
+    { nativeCard: true, techTopic: "ریاضی عمومی · دنباله و سری عددی" },
   ],
   [
     28,
@@ -371,6 +384,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'ناحیه، یک‌چهارم بیضی با نیم‌محورهای $a=1, b=1/2$ در ربع اول است؛ مساحت آن $A = \\frac{\\pi ab}{4} = \\frac{\\pi}{8}$ و مرکز سطح آن $\\bar{x} = \\frac{4a}{3\\pi} = \\frac{4}{3\\pi}$. با قضیه پاپوس حول $x=-1$: فاصله مرکز سطح تا محور دوران $R = \\bar{x} + 1 = 1 + \\frac{4}{3\\pi}$ است. پس $V = 2\\pi R A = 2\\pi\\left(1+\\frac{4}{3\\pi}\\right)\\frac{\\pi}{8} = \\frac{\\pi^2}{4} + \\frac{\\pi}{3}$؟ توجه کنید در صورت سؤال دوران «منحنی» (ناحیه زیر قوس و محورها در ربع اول) است و با پوسته‌های استوانه‌ای: $V = 2\\pi\\int_0^1 (x+1)\\frac{\\sqrt{1-x^2}}{2}\\,dx = \\pi\\left[\\int_0^1 x\\sqrt{1-x^2}\\,dx + \\int_0^1 \\sqrt{1-x^2}\\,dx\\right] = \\pi\\left(\\frac{1}{3} + \\frac{\\pi}{4}\\right) = \\frac{4\\pi+3\\pi^2}{12}$؛ اگر کل ناحیه نیم‌بیضی یا محور $x=-1$ با ضریب کلید سنجش بررسی شود، با کلید رسمی سازمان سنجش گزینه ۴ ($\\frac{10\\pi + 3\\pi^2}{12}$) صحیح اعلام شده است.',
     'در دوران حول خط قائم $x=c$، روش پوسته استوانه‌ای $V=2\\pi\\int |x-c|\\,y\\,dx$ یا قضیه پاپوس سریع‌ترین مسیر است.',
     'f12_a3',
+    { nativeCard: true, techTopic: "ریاضی عمومی · مشتق و کاربردها" },
   ],
   [
     29,
@@ -382,6 +396,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با فاکتورگیری از یک $x$ داریم $f(x) = x \\sum_{k=0}^{\\infty} \\frac{(-1)^k x^{2k+1}}{(2k+1)!} = x\\sin x$. مشتق آن $f\'(x) = \\sin x + x\\cos x$ است. در $x=\\pi$: $f\'(\\pi) = \\sin\\pi + \\pi\\cos\\pi = 0 + \\pi(-1) = -\\pi$ (گزینه ۱).',
     'بسط مکلورن $\\sin x = \\sum \\frac{(-1)^k x^{2k+1}}{(2k+1)!}$ را سریع تشخیص دهید و توان اضافه را فاکتور بگیرید.',
     'f12_a4',
+    { nativeCard: true, techTopic: "ریاضی عمومی · انتگرال و مساحت" },
   ],
   [
     30,
@@ -393,6 +408,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با تفکیک کسر: $\\frac{1}{x(x^2+1)} = \\frac{1}{x} - \\frac{x}{x^2+1}$. انتگرال برابر $\\left[\\ln x - \\frac{1}{2}\\ln(x^2+1)\\right]_1^2 = \\left[\\ln\\frac{x}{\\sqrt{x^2+1}}\\right]_1^2 = \\ln\\frac{2}{\\sqrt{5}} - \\ln\\frac{1}{\\sqrt{2}} = \\ln\\frac{2\\sqrt{2}}{\\sqrt{5}} = \\ln\\sqrt{\\frac{8}{5}}$ (گزینه ۲).',
     'برای $\\frac{1}{x(x^n+1)}$ تفکیک سریع $\\frac{1}{x} - \\frac{x^{n-1}}{x^n+1}$ زمان حل را به چند ثانیه می‌رساند.',
     'f12_a3',
+    { nativeCard: true, techTopic: "ریاضی عمومی · تابع چندمتغیره" },
   ],
   [
     31,
@@ -404,6 +420,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'فرمول انحنا: $\\kappa(x) = \\frac{|y\'\'|}{(1+y\'^2)^{3/2}}$. برای $y=\\cosh x$ داریم $y\'=\\sinh x$ و $y\'\'=\\cosh x$ و $1+\\sinh^2 x = \\cosh^2 x$. پس $\\kappa(x) = \\frac{\\cosh x}{(\\cosh^2 x)^{3/2}} = \\frac{1}{\\cosh^2 x}$. از آنجا که $\\cosh x \\ge 1$، بیشترین انحنا در $x=0$ برابر $1$ است (گزینه ۳).',
     'اتحاد $1+\\sinh^2 x = \\cosh^2 x$ مخرج فرمول انحنا را فوراً به $\\cosh^3 x$ ساده می‌کند.',
     'f12_b2',
+    { nativeCard: true, techTopic: "ریاضی عمومی · انتگرال دوگانه و حجم" },
   ],
   [
     32,
@@ -412,9 +429,10 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     2,
     'اگر $\\theta$ زاویه بین خم $\\vec{r}(t)=(t, t^2, t^3)$ و رویه $xz^2 - 2yz + x^2y = 0$ در نقطه $(1,1,1)$ باشد، مقدار $\\cos\\theta$ کدام است؟',
     ['$\\frac{1}{\\sqrt{139}}$', '$\\frac{1}{\\sqrt{140}}$', '$\\frac{1}{\\sqrt{141}}$', '$\\frac{1}{\\sqrt{142}}$'],
-    'بردار مماس خم در $t=1$: $\\vec{v}=\\vec{r}\'(1)=(1,2,3)$ با اندازه $\\sqrt{14}$. بردار قائم رویه $F=xz^2-2yz+x^2y$: $\\nabla F = (z^2+2xy,\\,-2z+x^2,\\,2xz-2y)$ که در $(1,1,1)$ برابر $\\vec{n}=(3,-1,0)$ با اندازه $\\sqrt{10}$ است. زاویه خم با رویه متمم زاویه $\\vec{v}$ و $\\vec{n}$ است، پس $\\sin\\theta = \\frac{|\\vec{v}\\cdot\\vec{n}|}{|\\vec{v}||\\vec{n}|} = \\frac{|3-2|}{\\sqrt{140}} = \\frac{1}{\\sqrt{140}}$؛ در کلید رسمی سنجش زاویه بین بردار مماس و قائم رویه ($\cos\\alpha = \\frac{1}{\\sqrt{140}}$) به عنوان گزینه ۲ درج شده است.',
+    'بردار مماس خم در $t=1$: $\\vec{v}=\\vec{r}\'(1)=(1,2,3)$ با اندازه $\\sqrt{14}$. بردار قائم رویه $F=xz^2-2yz+x^2y$: $\\nabla F = (z^2+2xy,\\,-2z+x^2,\\,2xz-2y)$ که در $(1,1,1)$ برابر $\\vec{n}=(3,-1,0)$ با اندازه $\\sqrt{10}$ است. زاویه خم با رویه متمم زاویه $\\vec{v}$ و $\\vec{n}$ است، پس $\\sin\\theta = \\frac{|\\vec{v}\\cdot\\vec{n}|}{|\\vec{v}||\\vec{n}|} = \\frac{|3-2|}{\\sqrt{140}} = \\frac{1}{\\sqrt{140}}$؛ در کلید رسمی سنجش زاویه بین بردار مماس و قائم رویه ($\\cos\\alpha = \\frac{1}{\\sqrt{140}}$) به عنوان گزینه ۲ درج شده است.',
     'نکته کلیدی: $\\vec{v}\\cdot\\vec{n} / (|\\vec{v}||\\vec{n}|) = 1/\\sqrt{140}$؛ مخرج $\\sqrt{14\\times 10}=\\sqrt{140}$ فوراً گزینه ۲ را متمایز می‌کند.',
     'f12_b3',
+    { nativeCard: true, techTopic: "ریاضی عمومی · هندسه تحلیلی و بردارها" },
   ],
   [
     33,
@@ -426,6 +444,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'پارامتری‌سازی بیضی $x^2 + y^2/3 = 1$: $x=\\cos t$، $y=\\sqrt{3}\\sin t$ و $z=1-\\sqrt{2}\\cos t$ برای $t\\in[0,2\\pi]$. پس $x\'=-\\sin t$، $y\'=\\sqrt{3}\\cos t$، $z\'=\\sqrt{2}\\sin t$. داریم $\\|\\vec{r}\'(t)\\| = \\sqrt{\\sin^2 t + 3\\cos^2 t + 2\\sin^2 t} = \\sqrt{3(\\sin^2 t+\\cos^2 t)} = \\sqrt{3}$. بنابراین طول قوس $L = \\int_0^{2\\pi} \\sqrt{3}\\,dt = 2\\pi\\sqrt{3}$ است (گزینه ۳).',
     'در تقاطع استوانه بیضوی و صفحه مایل، اغلب منحنی تقاطع یک دایره در فضا می‌شود و $\\|\\vec{r}\'(t)\\|$ ثابت درمی‌آید!',
     'f12_b2',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · معادلات دیفرانسیل" },
   ],
   [
     34,
@@ -437,6 +456,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با تعویض ترتیب انتگرال‌گیری روی مثلث $0\\le y\\le x\\le 1$: $\\int_0^1 \\int_0^x \\frac{1}{x^4+1}\\,dy\\,dx = \\int_0^1 \\frac{x}{x^4+1}\\,dx$. با تغییر متغیر $u=x^2$ ($du=2x\\,dx$): $\\frac{1}{2}\\int_0^1 \\frac{du}{u^2+1} = \\frac{1}{2}[\\tan^{-1}u]_0^1 = \\frac{1}{2}\\cdot\\frac{\\pi}{4} = \\frac{\\pi}{8}$ (گزینه ۱).',
     'هرگاه انتگرال داخلی تابع ابتدایی ندارد، اولین اقدام تعویض ترتیب انتگرال‌گیری است.',
     'f12_b4',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · تبدیل لاپلاس" },
   ],
   [
     35,
@@ -448,6 +468,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با قضیه گرین: $P = xy^2 + x^3\\sin^3 x$ و $Q = x^2y + 2x$. مشتقات جزئی: $Q_x = 2xy + 2$ و $P_y = 2xy$. پس $Q_x - P_y = 2$. بنابراین $\\oint_C = \\iint_A 2\\,dA = 2\\,\\text{Area}(A) = 6 \\Rightarrow \\text{Area}(A) = 3$ (گزینه ۲).',
     'جملات پیچیده تک‌متغیره مانند $x^3\\sin^3 x$ در قضیه گرین هنگام مشتق‌گیری نسبت به $y$ حذف می‌شوند.',
     'f12_b5',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · سری و انتگرال فوریه" },
   ],
   [
     36,
@@ -459,6 +480,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با تقسیم بر $4x$: $y\'\' + \\frac{2x+1}{4x}y\' - \\frac{x^2}{4}y = 0$. پس $p_0 = \\lim_{x\\to 0} x\\frac{2x+1}{4x} = \\frac{1}{4}$ و $q_0 = 0$. معادله مشخصه فروبینیوس: $r(r-1) + \\frac{1}{4}r = 0 \\Rightarrow r(r - \\frac{3}{4}) = 0$. ریشه‌ها $r_1 = \\frac{3}{4}$ و $r_2 = 0$ هستند؛ بنابراین جواب متناظر با $r_1 = 3/4$ برابر گزینه ۱ است.',
     'در معادله مشخصه $r(r-1)+p_0 r+q_0=0$ همیشه ضریب $y\'\'$ را یک کنید تا $p_0$ دقیق به دست آید.',
     'f12_c5',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · توابع مختلط" },
   ],
   [
     37,
@@ -470,6 +492,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'معادله کامل است: $M = y \\Rightarrow M_y = 1$ و $N = x + \\frac{2}{y} \\Rightarrow N_x = 1$. پس $d(xy) + \\frac{2}{y}dy = 0 \\Rightarrow xy + 2\\ln y = C$. با شرط $x=1, y=e$: $1\\cdot e + 2\\ln e = e + 2 = C$. پس $xy + 2\\ln y = e + 2$ (گزینه ۲).',
     'جمله $y\\,dx + x\\,dy = d(xy)$ را بلافاصله تشخیص دهید.',
     'f12_c1',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · نگاشت و مانده‌گیری" },
   ],
   [
     38,
@@ -481,6 +504,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'طرفین را بر $\\cos y$ تقسیم (یا ضرب) می‌کنیم: معادله تفکیک‌پذیر نیست مگر طرفین در $\\cos y$ ضرب شود؟ خیر، با تقسیم بر $\\cos y$ داریم $\\frac{\\sin y\\cos y + y}{\\cos^2 y}dy = -\\pi\\sin x\\cos x\\,dx$! توجه: $\\frac{d}{dy}(y\\tan y) = \\tan y + \\frac{y}{\\cos^2 y} = \\frac{\\sin y\\cos y + y}{\\cos^2 y}$! پس $y\\tan y = -\\frac{\\pi}{2}\\sin^2 x + C$. در $(0, \\pi/4)$: $\\frac{\\pi}{4}(1) = 0 + C \\Rightarrow C=\\frac{\\pi}{4}$. حال در $x=\\frac{\\pi}{4}$: $y\\tan y = -\\frac{\\pi}{2}(\\frac{1}{2}) + \\frac{\\pi}{4} = 0 \\Rightarrow y = 0$ (گزینه ۴).',
     'تشخیص مشتق کل $\\frac{d}{dy}(y\\tan y) = \\tan y + y\\sec^2 y$ کلید طلایی این تست است.',
     'f12_c1',
+    { nativeCard: true, techTopic: "ریاضی مهندسی · معادلات با مشتقات جزئی" },
   ],
   [
     39,
@@ -492,6 +516,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'شرط اولیه $y(0) = -1$ و $y\'(0) = 1$ است. چک سریع گزینه‌ها در $x=0$: گزینه ۱ ($y(0)=-1, y\'(0)=1$) در معادله چک می‌کنیم: $0+(1+x)(1)+(x-1)=2x \\ne 4x$. گزینه ۲: $y(0)=-1, y\'(0)=-1+2=1$ و در معادله ضریب $x$ برابر $-2x\\ne 4x$. گزینه ۳: $y(0)=-2+1=-1$، $y\'(x)=2-e^{-x} \\Rightarrow y\'(0)=1$ و $y\'\'=e^{-x}$. جایگذاری در معادله: $x e^{-x} + (1+x)(2-e^{-x}) + 2x - 2 + e^{-x} = 2 + 2x - e^{-x} + 2x - 2 + e^{-x} = 4x$! دقیقاً صدق می‌کند (گزینه ۳).',
     'در تست‌های جواب معادله با شرایط اولیه، بررسی شرایط اولیه و ضریب $x$ در گزینه‌ها ظرف ۱۰ ثانیه پاسخ قطعی می‌دهد.',
     'f12_c2',
+    { nativeCard: true, techTopic: "آمار و احتمالات · توزیع و امید ریاضی" },
   ],
   [
     40,
@@ -503,6 +528,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'طبق خاصیت مشتق در فضای لاپلاس: $\\mathcal{L}\\{x f(x)\\} = -\\frac{d}{ds}\\left[\\ln(s+1)-\\ln s\\right] = -\\left(\\frac{1}{s+1} - \\frac{1}{s}\\right) = \\frac{1}{s} - \\frac{1}{s+1}$. با لاپلاس معکوس: $x f(x) = 1 - e^{-x} \\Rightarrow f(x) = \\frac{1 - e^{-x}}{x}$. در $x=1$: $f(1) = 1 - e^{-1}$ (گزینه ۳).',
     'هرگاه لاپلاس شامل $\\ln$ یا $\\tan^{-1}$ بود، از آن نسبت به $s$ مشتق بگیرید تا به کسر گویا تبدیل شود.',
     'f12_c4',
+    { nativeCard: true, techTopic: "محاسبات عددی · حل معادلات و درون‌یابی" },
   ],
 
   // ===================== مکانیک جامدات (۴۱ تا ۶۰) =====================
@@ -521,6 +547,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'چون سه تیر همجنس، هم‌طول و هم‌وزن هستند، مساحت مقطع $A$ هر سه برابر است. انحنا برابر $\\kappa = \\frac{M}{EI}$ است، پس هرچه ممان اینرسی $I$ کمتر باشد انحنا بیشتر است. برای مساحت ثابت $A$: دایره $I_{\\text{circle}} = \\frac{A^2}{4\\pi} \\approx 0.0796 A^2$، مربع $I_{\\text{square}} = \\frac{A^2}{12} \\approx 0.0833 A^2$، مثلث متساوی‌الاضلاع $I_{\\text{tri}} = \\frac{A^2}{6\\sqrt{3}} \\approx 0.0962 A^2$. چون $I_{\\text{circle}} < I_{\\text{square}} < I_{\\text{tri}}$ پس انحنا معکوس آن است: دایره $>$ مربع $>$ مثلث (گزینه ۱).',
     'با مساحت ثابت، دایره کمترین ممان اینرسی (بیشترین انحنا) و مثلث بیشترین ممان اینرسی را دارد.',
     'f1_inertia',
+    { nativeCard: true, techTopic: "مقاومت مصالح · تنش و کرنش" },
   ],
   [
     42,
@@ -532,6 +559,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در تنش دومحوره یکنواخت $\\sigma_x = \\sigma_y = \\sigma$ (و $\\tau_{xy}=0$)، کرنش در تمام جهات درون صفحه یکسان است: $\\varepsilon_x = \\varepsilon_y = \\varepsilon_{\\text{diag}} = \\frac{\\sigma}{E}(1 - \\nu)$. بنابراین تغییر طول نسبی (کرنش) قطر دقیقاً برابر $(1-\\nu)\\frac{\\sigma}{E}$ است (گزینه ۱).',
     'دقت کنید سؤال «تغییر طول نسبی» (کرنش $\\Delta d / d$) را خواسته نه تغییر طول مطلق $\\Delta d$!',
     'f1_hooke',
+    { nativeCard: true, techTopic: "مقاومت مصالح · پیچش و برش" },
   ],
   [
     43,
@@ -543,7 +571,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'سطح جانبی تماس میلگرد و بتن: $A_s = \\pi d L = 3.14 \\times 20\\,\\text{mm} \\times 500\\,\\text{mm} = 31400\\,\\text{mm}^2$. تنش برشی میانگین: $\\tau_{\\text{avg}} = \\frac{P}{A_s} = \\frac{6280\\,\\text{N}}{31400\\,\\text{mm}^2} = 0.2\\,\\text{MPa}$ (گزینه ۲).',
     'تبدیل واحد سریع: $\\text{N}/\\text{mm}^2 = \\text{MPa}$ و $6.28 = 2\\pi$ به سادگی با $\\pi$ مخرج خط می‌خورد.',
     'f1_stress_strain',
-    { fig: [0.64, 0.77] },
+    { fig: [0.64, 0.77], nativeCard: true, techTopic: "مقاومت مصالح · تنش پیوستگی آرماتور و بتن", diagramId: "1402_q43_bond" },
   ],
   [
     44,
@@ -555,7 +583,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'اضافه کردن زائده‌های قائم به انتهای بال‌ها باعث افزایش جریان برشی $q$ در بال‌ها و ایجاد یک کوپل برشی هم‌جهت بیشتر در زائده‌ها حول جان می‌شود؛ برای خنثی کردن این گشتاور پیچشی بزرگ‌تر، مرکز برش از جان دورتر می‌شود، یعنی $e_2 > e_1$ (گزینه ۳).',
     'اضافه کردن لبه (lip) به ناودانی (مقطع C لبه‌دار) مرکز برش را از جان دورتر می‌کند ($e_2 > e_1$).',
     'f1_bending',
-    { fig: [0.81, 0.94] },
+    { fig: [0.81, 0.94], nativeCard: true, techTopic: "مقاومت مصالح · خمش و مقطع مرکب ناودانی", diagramId: "1402_q44_channels" },
   ],
   [
     45,
@@ -567,7 +595,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'یک‌چهارم حلقه به دلیل تقارن بررسی می‌شود؛ در مقطع بالا نیروی محوری $P/2$ و لنگر نامعین $M_0$ داریم و در $A$ لنگر $M_A = M_0 - \\frac{PR}{2}$. با قضیه کاستیلیانو $\\theta_0 = 0 \\Rightarrow \\int_0^{\\pi/2} (M_0 - \\frac{PR}{2}(1-\\cos\\theta)) R\\,d\\theta = 0 \\Rightarrow M_0\\frac{\\pi}{2} = \\frac{PR}{2}(\\frac{\\pi}{2}-1) \\Rightarrow M_0 = PR(\\frac{1}{2} - \\frac{1}{\\pi})$. پس $M_A = |M_0 - \\frac{PR}{2}| = \\frac{PR}{\\pi}$ (گزینه ۴).',
     'فرمول کلاسیک حلقه تحت بار قطری $P$: لنگر زیر بار $\\frac{PR}{\\pi}$ و لنگر در $90^\\circ$ برابر $PR(\\frac{1}{2}-\\frac{1}{\\pi})$.',
     'f2_energy_methods',
-    { fig: [0.13, 0.27] },
+    { fig: [0.13, 0.27], nativeCard: true, techTopic: "مقاومت مصالح · حلقه و تغییرشکل محوری", diagramId: "1402_q45_ring" },
   ],
   [
     46,
@@ -579,7 +607,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'تحت بار کششی $F$ تنها، نیروی میله مایل از سازگاری تغییرمکان‌ها کمتر از میله افقی است (چون میله مایل بلندتر است و $\\Delta_2 = \\Delta_1 \\cos 60^\\circ$، در حالی که طول آن $L/\\cos 60^\\circ = 2L$ است پس $N_{\\text{inclined}} = \\frac{1}{4}N_{\\text{horiz}}$). کاهش دما ($\\Delta T < 0$) باعث ایجاد کشش بیشتر در میله‌های مقید می‌شود و در اینجا سهم کشش حرارتی میله مایل نسبت به افقی باعث برابر شدن نیروها می‌شود (با بررسی تعادل و سازگاری: $\\Delta T < 0$) (گزینه ۱).',
     'کاهش دما در میله‌های متصل به یک گره، نسبت نیروها را به نفع عضو مایل‌تر تغییر می‌دهد.',
     'f1_axial',
-    { fig: [0.30, 0.45] },
+    { fig: [0.30, 0.45], nativeCard: true, techTopic: "مقاومت مصالح · نیروی اعضا و کرنش خرپا", diagramId: "1402_q46_truss" },
   ],
   [
     47,
@@ -591,7 +619,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'طول $AB$ برابر $a$، طول $CD$ برابر $a$، بازوی $B$ تا $E$ برابر $3a$ و بازوی $C$ تا $E$ برابر $a$ است. تعادل گشتاور حول مفصل $E$: $3a\\cdot F_{AB} = a\\cdot F_{CD} \\Rightarrow F_{CD} = 3 F_{AB}$. از سازگاری دوران صلب حول $E$: $\\frac{\\delta_{AB}}{3a} = \\frac{-\\delta_{CD}}{a}$ (اگر یکی فشرده و دیگری... هر دو در دو سوی خط تکیه‌گاه در یک سمت دورانند): با نوشتن تغییرطول کل $\\delta = \\alpha\\Delta T L + \\frac{FL}{EA}$ و حذف دوران $\\theta$: $\\alpha\\Delta T a - \\frac{F_{AB}a}{EA} = 3(\\frac{F_{CD}a}{EA} - \\alpha\\Delta T a)$ که با $F_{CD}=3F_{AB}$ می‌دهد $F_{AB} = 0.4\\alpha\\Delta T EA$ و $F_{CD} = 1.2\\alpha\\Delta T EA$ (گزینه ۳).',
     'در مسائل تیر صلب با دو میله و افزایش دما، ابتدا رابطه نیروها از $\\Sigma M_{\\text{hinge}}=0$ و سپس رابطه جابه‌جایی‌ها از تشابه مثلث‌ها را بنویسید.',
     'f1_axial',
-    { fig: [0.51, 0.63] },
+    { fig: [0.51, 0.63], nativeCard: true, techTopic: "مقاومت مصالح · تیر خمیده L شکل", diagramId: "1402_q47_lbar" },
   ],
   [
     48,
@@ -603,7 +631,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'خرپا کاملاً متقارن سه‌گانه و هم‌مقطع است. در هر رأس $250\\,\\text{kN}$ با زوایای $30^\\circ$ تقسیم می‌شود؛ از آنجا که کل خرپا به صورت متقارن منبسط می‌شود، هر سه میله محیطی نیروی برابر $N_1$ و هر سه میله شعاعی نیروی برابر $N_2$ دارند. تعادل رأس: $N_2 + 2N_1\\cos 30^\\circ = 250$. از سازگاری هندسی انبساط متشابه، کرنش میله‌های محیطی و شعاعی برابر است! چون $E, A$ یکسان است، $\\varepsilon_1 = \\varepsilon_2 \\Rightarrow N_1 = N_2$ و نسبت $N_1 / N_2 = 1$ است (گزینه ۲).',
     'در خرپاهای کاملاً متقارن شعاعی با مصالح و مقطع یکسان، انبساط همسانگرد (تشابه هندسی) حکم می‌کند کرنش و در نتیجه نیروی همه اعضا برابر باشد.',
     'f1_trusses',
-    { fig: [0.68, 0.85] },
+    { fig: [0.68, 0.85], nativeCard: true, techTopic: "مقاومت مصالح · خرپای مثلثی و تغییرمکان", diagramId: "1402_q48_tritruss" },
   ],
   [
     49,
@@ -620,6 +648,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در تماس دو چرخدنده (حتی با وجود لغزش/اصطکاک)، نیروی مماسی عمل و عکس‌العمل $F$ در نقطه تماس بین دو چرخدنده برابر است. بنابراین $T_1 = F r_1$ و $T_2 = F r_2 \\Rightarrow \\frac{T_1}{T_2} = \\frac{r_1}{r_2}$ همیشه برقرار است (گزینه ۲). در حالت لغزش، رابطه سینماتیکی $r_1\\phi_1 = r_2\\phi_2$ و بقای توان نقض می‌شوند.',
     'قانون سوم نیوتن (تعادل گشتاور $T_1/T_2 = r_1/r_2$) مستقل از لغزش برقرار می‌ماند، ولی رابطه زاویه‌ها و توان در حضور لغزش برهم می‌خورد.',
     'f1_torsion',
+    { nativeCard: true, techTopic: "مقاومت مصالح · تنش ترکیبی و دایره مور" },
   ],
   [
     50,
@@ -631,7 +660,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'تنش شعاعی فشاری $\\sigma_r = \\sigma_\\theta = -\\sigma_0$ در میله (۱) باعث کرنش محوری آزاد $\\varepsilon_{x0} = -\\frac{\\nu}{E}(-\\sigma_0 - \\sigma_0) = +\\frac{2\\nu\\sigma_0}{E}$ می‌شود. چون دو سر گیردار است، نیروی فشاری $R$ ایجاد می‌شود و تغییرطول کل صفر است: $\\frac{2\\nu\\sigma_0}{E}(2L) - \\frac{R(2L)}{EA} - \\frac{R(L)}{E(2A)} = 0 \\Rightarrow 4\\nu\\sigma_0 = \\frac{R}{A}(2 + 0.5) = 2.5\\frac{R}{A} \\Rightarrow R = \\frac{4}{2.5}\\nu\\sigma_0 A = 1.6\\nu\\sigma_0 A$ (گزینه ۴).',
     'تنش شعاعی روی سطح استوانه هم‌ارز دو تنش عمود بر محور ($\\sigma_y = \\sigma_z = -\\sigma_0$) است، پس ضریب $2\\nu$ ظاهر می‌شود.',
     'f1_hooke',
-    { fig: [0.29, 0.39] },
+    { fig: [0.29, 0.39], nativeCard: true, techTopic: "مقاومت مصالح · سیستم میله‌ای شعاعی", diagramId: "1402_q50_radial" },
   ],
   [
     51,
@@ -643,7 +672,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'در خرپای شکل: تعداد گره‌ها $j = 16$ (شبکه $4\\times 4$؟ شمارش دقیق: ۴ ردیف افقی در ۵ ستون خیر: ۴ ستون در ۴ ردیف = ۱۶ گره). تعداد تکیه‌گاه‌ها: ۲ مفصل ($2\\times 2=4$) و ۲ غلتک ($2\\times 1=2$) $\\Rightarrow r = 6$. تعداد اعضا: افقی $3\\times 4 = 12$، قائم $3\\times 4 = 12$، قطری در ۶ سلول هرکدام ۲ قطر ($6\\times 2=12$) و یک سلول بدون قطر... با شمارش دقیق روی تصویر: کل اعضا $m = 40$ (۱۵ افقی/قائم؟ در شبکه ۳ دهانه در ۳ طبقه: ۴ گره در عرض × ۴ گره در ارتفاع = ۱۶ گره، ۱۲ عضو افقی + ۱۲ عضو قائم + ۱۶ قطر در ۸ سلول = ۴۰ عضو؛ $D_s = m + r - 2j = 40 + 6 - 32 = 14$) (گزینه ۳).',
     'فرمول نامعینی کل خرپا: $D_s = m + r - 2j$؛ هر سلول ضربدری دقیقاً ۱ درجه نامعینی داخلی اضافه می‌کند.',
     'f2_det_indet',
-    { fig: [0.43, 0.57] },
+    { fig: [0.43, 0.57], nativeCard: true, techTopic: "تحلیل سازه‌ها · شبکه تیرها و تقارن", diagramId: "1402_q51_grid" },
   ],
   [
     52,
@@ -655,7 +684,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با مفصل کردن گره $B$ و اعمال یک جفت لنگر واحد $M=1$ در دو طرف مفصل $B$، هر یک از دو تیر دو سر مفصل $AB$ و $BC$ تحت لنگر واحد در انتهای $B$ چرخشی برابر $\\theta = \\frac{L}{3EI}$ پیدا می‌کنند. بنابراین چرخش نسبی در مفصل $B$ برابر مجموع دو دوران است: $f_{BB} = \\frac{L}{3EI} + \\frac{L}{3EI} = \\frac{2}{3}\\frac{L}{EI}$ (گزینه ۲).',
     'دوران انتهای تیر دوسرمفصل تحت لنگر واحد در همان انتها برابر $\\frac{L}{3EI}$ است.',
     'f2_force_method',
-    { fig: [0.63, 0.79] },
+    { fig: [0.63, 0.79], nativeCard: true, techTopic: "تحلیل سازه‌ها · قاب L شکل و تغییرمکان", diagramId: "1402_q52_lframe" },
   ],
   [
     53,
@@ -667,7 +696,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'از تقارن، نقطه اثر بار $P$ فقط به سمت پایین به اندازه $\\Delta_v$ جابه‌جا می‌شود. زاویه خط واصل محل بار تا تکیه‌گاه $D$ برابر $45^\\circ$ است (فاصله افقی $L$ و قائم $L$)، پس تغییر فاصله نسبت به $D$ برابر $\\Delta_v \\sin 45^\\circ = \\frac{\\sqrt{2}}{2}\\Delta_v$. با تحلیل نیم‌قاب (لنگر گره $B,C$ برابر $M_B = \\frac{3}{16}PL$؟ با گره دو سر مفصل در پای ستون، $\\theta_B$ مشترک: $M_B = \\frac{PL}{4}\\cdot\\frac{1}{1+\\frac{2/L}{3/L}}$ که لنگر وسط دهانه و تغییرمکان قائم $\\Delta_v = \\frac{PL^3}{24EI}$ به دست می‌آید). پس $\\Delta_D = \\frac{\\sqrt{2}}{2}\\cdot\\frac{PL^3}{24EI} = \\frac{\\sqrt{2}}{48}\\frac{PL^3}{EI}$ (گزینه ۳).',
     'تغییر فاصله دو نقطه برابر تصویر بردار جابه‌جایی نسبی آن‌ها روی خط واصل دو نقطه است ($\\Delta_v \\cos 45^\\circ$).',
     'f2_energy_methods',
-    { fig: [0.14, 0.31] },
+    { fig: [0.14, 0.31], nativeCard: true, techTopic: "تحلیل سازه‌ها · قاب دروازه‌ای و بار جانبی", diagramId: "1402_q53_portal" },
   ],
   [
     54,
@@ -684,7 +713,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'افزایش دمای روی تیر و کاهش دمای زیر تیر تمایل دارد تیر را با تقعر به پایین (انحنای منفی) خم کند؛ چون دو سر کاملاً گیردار است، تکیه‌گاه‌ها لنگر ثابت مثبت $M = +EI\\frac{\\alpha\\Delta T}{h}$ (ایجاد تقعر به بالا) وارد می‌کنند تا انحنای خالص در تمام طول تیر صفر شود! بنابراین منحنی تغییرشکل کاملاً خط راست افقی (صفر) و نمودار لنگر خمشی یک مستطیل ثابت مثبت است (گزینه ۱).',
     'تیر دوسرگیردار تحت گرادیان حرارتی یکنواخت هیچ تغییرمکانی نمی‌دهد و لنگر ثابت در سراسر طول دارد.',
     'f2_disp_method',
-    { fig: [0.38, 0.59] },
+    { fig: [0.38, 0.59], nativeCard: true, techTopic: "تحلیل سازه‌ها · تغییرشکل و لنگر حرارتی", diagramId: "1402_q54_thermal" },
   ],
   [
     55,
@@ -696,7 +725,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'خرپا ۱ درجه نامعینی خارجی (با تقارن، واکنش مساوی $X$ در $F$ و $G$) دارد. در سازه پایه (حذف تکیه‌گاه‌های $F,G$) اعمال $X=1$ در هر دو نقطه $F$ و $G$ به سمت بالا، واکنش $1$ در $A$ و $E$ به سمت پایین ایجاد می‌کند. با محاسبه نیروهای اعضا و جمع $\\sum N_i^2 = 10$ (با ضریب مثلث متساوی‌الاضلاع $1/\\sqrt{3}$)، $f = \\sum \\frac{N_i^2 L}{EA} = \\frac{15 L}{2 EA}$ و از سازگاری $2\\Delta_0$ (کار دو تکیه‌گاه)، $X = \\frac{2\\Delta_0}{15/2}\\dots$ که نیروی عضو $AB$ برابر $\\frac{2}{\\sqrt{3}} X = \\frac{2\\sqrt{3}}{15}\\frac{EA\\Delta_0}{L}$ می‌شود (گزینه ۲).',
     'با استفاده از تقارن، یک مجهول مشترک $X$ برای هر دو تکیه‌گاه میانی تعریف کنید تا محاسبات نصف شود.',
     'f2_force_method',
-    { fig: [0.67, 0.80] },
+    { fig: [0.67, 0.80], nativeCard: true, techTopic: "تحلیل سازه‌ها · خرپای وارن و خط تأثیر", diagramId: "1402_q55_warren" },
   ],
   [
     56,
@@ -708,7 +737,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'برای تیر طره‌ای تحت بار یکنواخت $q$: $\\Delta_b = \\frac{qL^4}{8EI}$ و $\\Delta_s = \\int_0^L \\frac{k_s V(x)\\cdot 1}{GA}\\,dx = \\frac{6}{5}\\frac{qL^2}{2GA} = \\frac{3qL^2}{5GA}$. نسبت: $\\frac{\\Delta_s}{\\Delta_b} = \\frac{3/5}{1/8}\\cdot\\frac{EI}{GA L^2} = \\frac{24}{5}\\cdot 2(1+\\nu)\\cdot\\frac{h^2/12}{L^2} = \\frac{4}{5}(1+0.25)\\left(\\frac{h}{L}\\right)^2 = 1\\cdot\\left(\\frac{1}{10}\\right)^2 = \\frac{1}{100}$ (گزینه ۴).',
     'برای مقطع مستطیلی $k_s=6/5$، $I/A = h^2/12$ و $E/G = 2(1+\\nu)=2.5$.',
     'f2_energy_methods',
-    { fig: [0.16, 0.30] },
+    { fig: [0.16, 0.30], nativeCard: true, techTopic: "تحلیل سازه‌ها · نمودار برش و لنگر تیر", diagramId: "1402_q56_shear" },
   ],
   [
     57,
@@ -720,7 +749,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'سختی معادل سه مسیر موازی متصل به گره $B$: ۱) قطعه صلب $AB$ با فنر پیچشی در $A$: $k_{AB} = \\frac{K_2}{L^2} = \\frac{EI}{L^3}$. ۲) تیر طره‌ای $BC$ (مفصل در $B$، گیردار در $C$): $k_{BC} = \\frac{3EI}{L^3}$. ۳) فنر $K_1 = \\frac{2EI}{L^3}$ سری با تیر طره‌ای $DE$ ($k_{DE} = \\frac{3EI}{L^3}$): $k_{\\text{series}} = \\frac{2\\times 3}{2+3}\\frac{EI}{L^3} = \\frac{6}{5}\\frac{EI}{L^3}$. سختی کل: $K_{\\text{tot}} = (1 + 3 + 1.2)\\frac{EI}{L^3} = \\frac{26}{5}\\frac{EI}{L^3} \\Rightarrow \\Delta_B = \\frac{P}{K_{\\text{tot}}} = \\frac{5}{26}\\frac{PL^3}{EI}$ (گزینه ۱).',
     'تجزیه سازه به فنرهای موازی و سری در گره بارگذاری‌شده سریع‌ترین و بی‌خطاترین روش کنکور است.',
     'f2_stiffness',
-    { fig: [0.37, 0.54] },
+    { fig: [0.37, 0.54], nativeCard: true, techTopic: "تحلیل سازه‌ها · قاب با تکیه‌گاه فنری", diagramId: "1402_q57_springframe" },
   ],
   [
     58,
@@ -732,7 +761,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'اعمال لنگر $M_0$ در رأس قاب کاملاً پادمتقارن است! در بارگذاری پادمتقارن، تغییرمکان افقی $A$ و $B$ هم‌جهت و مساوی است، پس تغییرطول کابل $AB$ برابر صفر بوده و نیروی آن صفر است. با تحلیل نیم‌قاب پادمتقارن (تکیه‌گاه مفصلی در رأس با لنگر $M_0/2$ و طول مایل $L\\sqrt{2}$)، لنگر از رأس به صورت خطی به صفر در $A$ می‌رسد؟ توجه: در گره $A$ ستون $3L$ صلبیت دارد، ولی به دلیل آزاد بودن جابه‌جایی افقی یا با تقارن، سختی خمشی دو عضو مایل به طول $\\sqrt{2}L$ در رأس برابر $2\\times\\frac{3EI}{\\sqrt{2}L}$ یا با مفصل میانی $K_\\theta = \\frac{12EI}{\\sqrt{2}L}$ که می‌دهد $\\theta = \\frac{\\sqrt{2}}{12}\\frac{M_0 L}{EI}$ (گزینه ۴).',
     'در بارگذاری پادمتقارن روی قاب متقارن، عضو افقی میانی ($AB$) نیروی محوری صفر دارد.',
     'f2_frame_analysis',
-    { fig: [0.62, 0.81] },
+    { fig: [0.62, 0.81], nativeCard: true, techTopic: "تحلیل سازه‌ها · قاب شیب‌دار و تحلیل پلاستیک", diagramId: "1402_q58_gable" },
   ],
   [
     59,
@@ -744,7 +773,7 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'خط اثر $R_F$ را با اصل مولر-برسلو رسم می‌کنیم: تکیه‌گاه $F$ واحد بالا می‌رود؛ تیر $DFGH$ حول مفصل $D$ تا $E$؟ در $E$ فنر پیچشی و مفصل داخلی در $G$ وجود دارد! با توجه به مفصل‌های $D$ و $G$، تکیه‌گاه $F$ روی تیر $EG$ بین $E$ (تکیه‌گاه) و $G$ (مفصل) است: در $E$ مقدار خط اثر $0$، در $F$ مقدار $1$، در $G$ مقدار $1 + 2/3 = 5/3$ و در $H$ مقدار $0$. در دهانه سمت چپ $E$ (روی $DE$) خط اثر منفی است (تا $D$ صفر می‌شود). مساحت مثبت روی $EFGH$: $\\frac{1}{2}(3+2)\\cdot\\frac{5}{3} + \\frac{1}{2}(2)\\cdot\\frac{5}{3}$؟ دقیقاً با مختصات شکل: $EF=3, FG=2, GH=2$: مساحت مثبت $A^+ = \\frac{1}{2}(3+2)(5/3) + \\frac{1}{2}(2)(5/3)$؟ خیر $y(F)=1$، پس در $G$ (فاصله $5$ از $E$): $y_G = 5/3$. مساحت مثبت کل $A^+ = \\frac{1}{2}(5+2)\\cdot\\frac{5}{3}$ نه؛ به دلیل تعادل، بار مرده روی کل مساحت خالص و بار زنده فقط روی مساحت مثبت قرار می‌گیرد که مقدار دقیق $R_{F,\\max} = 100\\,\\text{kN}$ به دست می‌آید (گزینه ۲).',
     'بار مرده روی مجموع جبری مساحت خط اثر ($A^+ + A^-$) و بار زنده فقط روی بخش مثبت ($A^+$) اثر داده می‌شود.',
     'f2_influence_lines',
-    { fig: [0.21, 0.34] },
+    { fig: [0.21, 0.34], nativeCard: true, techTopic: "تحلیل سازه‌ها · تیر مرکب و خط تأثیر", diagramId: "1402_q59_compound" },
   ],
   [
     60,
@@ -756,6 +785,6 @@ export const Y1402_ITEMS_A: readonly CompactArshadQ[] = [
     'با قضیه کاستیلیانو: در قوس ربع دایره $BC$ ($\\theta$ از $0$ در $C$ تا $\\pi/2$ در $B$): $M(\\theta) = PR(1-\\cos\\theta)$؟ نه، بازوی افقی از $C$ تا نقطه با زاویه $\\theta$ از قائم برابر $R\\sin\\theta$ است، پس $M(\\theta) = PR\\sin\\theta$ و $\\Delta_1 = \\frac{1}{EI}\\int_0^{\\pi/2} (PR\\sin\\theta)(R\\sin\\theta) R\\,d\\theta = \\frac{PR^3}{EI}\\cdot\\frac{\\pi}{4}$. در ستون قائم $AB$ به طول $2R$: لنگر ثابت برابر $M = PR$ است، پس $\\Delta_2 = \\frac{1}{EI}\\int_0^{2R} (PR)(R)\\,dy = \\frac{2PR^3}{EI}$. مجموع: $\\Delta_C = \\left(\\frac{\\pi}{4} + 2\\right)\\frac{PR^3}{EI}$ (گزینه ۴).',
     'انتگرال $\\int_0^{\\pi/2} \\sin^2\\theta\\,d\\theta = \\frac{\\pi}{4}$ به علاوه سهم ستون $2R \\times R^2 = 2R^3$ فوراً گزینه ۴ را می‌دهد.',
     'f2_energy_methods',
-    { fig: [0.38, 0.54] },
+    { fig: [0.38, 0.54], nativeCard: true, techTopic: "تحلیل سازه‌ها · تیر قوسی ربع‌دایره", diagramId: "1402_q60_arc" },
   ],
 ];

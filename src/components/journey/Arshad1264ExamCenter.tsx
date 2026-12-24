@@ -60,6 +60,14 @@ import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
 import { getGeotech1405OptionDiagram } from './Geotech1405Diagrams';
 import { getMathSolids1405OptionDiagram } from './MathSolids1405Diagrams';
+import { getSolids1402OptionDiagram } from './Solids1402Diagrams';
+import { getGeoFluids1402OptionDiagram } from './GeoFluids1402Diagrams';
+import { getGeoFluids1403OptionDiagram } from './GeoFluids1403Diagrams';
+import { getDesign1403OptionDiagram } from './Design1403Diagrams';
+import { getSolids1401OptionDiagram } from './Solids1401Diagrams';
+import { getGeoFluids1401OptionDiagram } from './GeoFluids1401Diagrams';
+import { getDesign1401OptionDiagram } from './Design1401Diagrams';
+import { getSolids1400OptionDiagram } from './Solids1400Diagrams';
 
 type ExamCenterMode = 'bank' | 'timed';
 
@@ -911,7 +919,15 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                               <RichMathText text={options[idx]} disableInteractive />
                             </span>
                             {getGeotech1405OptionDiagram(q.id, choiceNum) ??
-                              getMathSolids1405OptionDiagram(q.id, choiceNum)}
+                              getMathSolids1405OptionDiagram(q.id, choiceNum) ??
+                              getSolids1402OptionDiagram(q.id, choiceNum) ??
+                              getGeoFluids1402OptionDiagram(q.id, choiceNum) ??
+                              getGeoFluids1403OptionDiagram(q.id, choiceNum) ??
+                              getDesign1403OptionDiagram(q.id, choiceNum) ??
+                              getSolids1401OptionDiagram(q.id, choiceNum) ??
+                              getGeoFluids1401OptionDiagram(q.id, choiceNum) ??
+                              getDesign1401OptionDiagram(q.id, choiceNum) ??
+                              getSolids1400OptionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );
@@ -1453,7 +1469,15 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                               <RichMathText text={options[idx]} disableInteractive />
                             </span>
                             {getGeotech1405OptionDiagram(q.id, choiceNum) ??
-                              getMathSolids1405OptionDiagram(q.id, choiceNum)}
+                              getMathSolids1405OptionDiagram(q.id, choiceNum) ??
+                              getSolids1402OptionDiagram(q.id, choiceNum) ??
+                              getGeoFluids1402OptionDiagram(q.id, choiceNum) ??
+                              getGeoFluids1403OptionDiagram(q.id, choiceNum) ??
+                              getDesign1403OptionDiagram(q.id, choiceNum) ??
+                              getSolids1401OptionDiagram(q.id, choiceNum) ??
+                              getGeoFluids1401OptionDiagram(q.id, choiceNum) ??
+                              getDesign1401OptionDiagram(q.id, choiceNum) ??
+                              getSolids1400OptionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );

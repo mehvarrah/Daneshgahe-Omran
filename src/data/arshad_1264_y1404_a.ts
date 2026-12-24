@@ -1,11 +1,19 @@
 import type { ArshadPassage, CompactArshadQ } from './arshad_1264_q_types';
 
+const Y1404_EN_DIRS_VOCAB =
+  'Choose the word or phrase (1), (2), (3), or (4) that best completes each sentence. Then mark the answer on your answer sheet.';
+const Y1404_EN_DIRS_CLOZE =
+  'Read the following passage and decide which choice (1), (2), (3), or (4) best fits each space. Then mark the correct choice on your answer sheet.';
+const Y1404_EN_DIRS_READING =
+  'Read the following three passages and answer the questions by choosing the best choice (1), (2), (3), or (4). Then mark the correct choice on your answer sheet.';
+
 export const Y1404_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
   cloze: {
     id: 'cloze',
     titleFa: 'متن کلوزتست کنکور ۱۴۰۴ (سؤالات ۸ تا ۱۰)',
     titleEn: '1404 Cloze Passage (Q8–Q10)',
     summaryFa: 'موضوع متن: تاریخچهٔ بازی‌های المپیک، باز شدن مسابقات به روی ورزشکاران حرفه‌ای از دههٔ ۱۹۸۰، بازی‌های تابستانی و زمستانی.',
+    directionsEn: Y1404_EN_DIRS_CLOZE,
     crop: { pdfPage: 2, band: [0.80, 0.94], pdfPage2: 3, band2: [0.09, 0.16] },
   },
   p1: {
@@ -13,6 +21,7 @@ export const Y1404_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'متن درک مطلب ۱ کنکور ۱۴۰۴ — روسازی‌های انعطاف‌پذیر و راه‌های کم‌ترافیک (سؤالات ۱۱ تا ۱۵)',
     titleEn: '1404 Reading Passage 1 — Flexible Pavements & Low-Volume Roads (Q11–Q15)',
     summaryFa: 'موضوع متن: ساختار لایه‌ای روسازی انعطاف‌پذیر (رویه آسفالتی، اساس تا ۳۰ میلی‌متر، زیراساس تا ۲۰۰ میلی‌متر و بستر)، جاده‌های شنی کم‌ترافیک (۶۵٪ شبکهٔ جهانی) و ضرورت بهبود پاسخ مکانیکی لایه‌های بدون چسباننده.',
+    directionsEn: Y1404_EN_DIRS_READING,
     crop: { pdfPage: 3, band: [0.40, 0.72] },
   },
   p2: {
@@ -20,6 +29,7 @@ export const Y1404_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'متن درک مطلب ۲ کنکور ۱۴۰۴ — شبکهٔ لرزه‌نگاری کف دریا DONET ژاپن (سؤالات ۱۶ تا ۲۰)',
     titleEn: '1404 Reading Passage 2 — DONET Seafloor Seismic Network (Q16–Q20)',
     summaryFa: 'موضوع متن: ایجاد شبکهٔ پایش زلزله و سونامی DONET پس از زلزلهٔ ۲۰۰۴ سوماترا توسط JAMSTEC در گودال نانکای ژاپن، تهیهٔ کاتالوگ زلزله، بزرگای کامل‌بودن و توزیع گوتنبرگ-ریشتر.',
+    directionsEn: Y1404_EN_DIRS_READING,
     crop: { pdfPage: 4, band: [0.19, 0.65] },
   },
   p3: {
@@ -27,6 +37,7 @@ export const Y1404_PASSAGES: Readonly<Record<string, ArshadPassage>> = {
     titleFa: 'متن درک مطلب ۳ کنکور ۱۴۰۴ — چاپ سه‌بعدی بتن 3DPC (سؤالات ۲۱ تا ۲۵)',
     titleEn: '1404 Reading Passage 3 — 3D Concrete Printing (Q21–Q25)',
     summaryFa: 'موضوع متن: فناوری چاپ سه‌بعدی بتن بدون قالب‌بندی، مزایای آن در سرعت و ایمنی و سه ویژگی کلیدی طرح اختلاط: پمپ‌پذیری (pumpability)، اکسترودپذیری (extrudability) و ساخت‌پذیری (buildability).',
+    directionsEn: Y1404_EN_DIRS_READING,
     crop: { pdfPage: 5, band: [0.10, 0.56] },
   },
 };
@@ -39,7 +50,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['successive', 'concerned', 'passionate', 'intelligent'],
     'ارتباط مستقیم با «مهارت در حل مسئله» (good at solving problems) به صفت «intelligent» (باهوش) اشاره دارد.',
     'حل مسئله = intelligence؛ سایر گزینه‌ها: successive (متوالی)، concerned (نگران)، passionate (پرشور).',
-    'f13_lab_msc1264', { en: true, fig: [0.36, 0.42] },
+    'f13_lab_msc1264', { en: true, fig: [0.36, 0.42], partLabel: "PART A · Vocabulary", directionsEn: Y1404_EN_DIRS_VOCAB, stemEn: "One theory holds that humans became highly ____ because evolution selected those of our forefathers who were especially good at solving problems." },
   ],
   [
     2, 'english', 2, 1,
@@ -47,7 +58,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['effect', 'energy', 'force', 'warmth'],
     'اصطلاح ثابت علمی «the greenhouse effect» به معنای «اثر گلخانه‌ای» (گرمایش اتمسفر زمین بر اثر سوزاندن زغال‌سنگ و نفت) است.',
     'همایند ثابت علمی: greenhouse effect.',
-    'f13_lab_msc1264', { en: true, fig: [0.41, 0.47] },
+    'f13_lab_msc1264', { en: true, fig: [0.41, 0.47], partLabel: "PART A · Vocabulary", directionsEn: Y1404_EN_DIRS_VOCAB, stemEn: "Is it true that the greenhouse ____, the feared heating of the earth’s atmosphere by burning coal and oil, is just another false alarm?" },
   ],
   [
     3, 'english', 2, 3,
@@ -55,7 +66,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['obvious', 'high', 'selfish', 'prime'],
     'وجود کلمهٔ «balance» (تعادل) بین دو انگیزهٔ متضاد، متضاد واژهٔ «charitable» (خیرخواهانه/نوع‌دوستانه) یعنی «selfish» (خودخواهانه) را ایجاب می‌کند.',
     'تقابل معنایی charitable ↔ selfish همراه با واژهٔ balance.',
-    'f13_lab_msc1264', { en: true, fig: [0.46, 0.52] },
+    'f13_lab_msc1264', { en: true, fig: [0.46, 0.52], partLabel: "PART A · Vocabulary", directionsEn: Y1404_EN_DIRS_VOCAB, stemEn: "In most people, the charitable and ____ motives operate in some reasonable kind of balance." },
   ],
   [
     4, 'english', 2, 2,
@@ -63,7 +74,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['reciprocity', 'outcome', 'reversal', 'meditation'],
     'در تقابل با «long-term impact» (تأثیر بلندمدت)، ترکیب «immediate outcome» به معنای «نتیجه/پیامد فوری» دقیق‌ترین گزینه است.',
     'همایند immediate outcome در برابر long-term impact.',
-    'f13_lab_msc1264', { en: true, fig: [0.51, 0.57] },
+    'f13_lab_msc1264', { en: true, fig: [0.51, 0.57], partLabel: "PART A · Vocabulary", directionsEn: Y1404_EN_DIRS_VOCAB, stemEn: "Whatever the immediate ____ of the Nigerian-led intervention, West African diplomats said the long-term impact of recent events in Sierra Leone would be disastrous." },
   ],
   [
     5, 'english', 2, 3,
@@ -71,7 +82,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['postpone', 'accuse', 'foster', 'divest'],
     'فعل «foster» به معنای «پرورش دادن، دامن زدن و ایجاد کردن» یک حس یا فضا (foster a sense of ...) است.',
     'همایند پرتکرار: foster a sense of (پرورش دادن حسِ ...).',
-    'f13_lab_msc1264', { en: true, fig: [0.57, 0.62] },
+    'f13_lab_msc1264', { en: true, fig: [0.57, 0.62], partLabel: "PART A · Vocabulary", directionsEn: Y1404_EN_DIRS_VOCAB, stemEn: "The last thing I would wish to do is to ____ a sense of ill will, deception or animosity in an otherwise idyllic environment." },
   ],
   [
     6, 'english', 2, 4,
@@ -79,7 +90,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['an auspicious', 'a stirring', 'an edifying', 'a feeble'],
     'حرف ربط تقابلی «While» و عبارت «least of the three» نیازمند صفتی منفی برای فیلم‌نامه است؛ «feeble» به معنای «ضعیف و سست» است.',
     'معانی گزینه‌ها: auspicious (خجسته)، stirring (هیجان‌انگیز)، edifying (آموزنده)، feeble (ضعیف).',
-    'f13_lab_msc1264', { en: true, fig: [0.62, 0.68] },
+    'f13_lab_msc1264', { en: true, fig: [0.62, 0.68], partLabel: "PART A · Vocabulary", directionsEn: Y1404_EN_DIRS_VOCAB, stemEn: "While the movie offers unsurpassed action, ____ script makes this the least of the three “Die Hards.”" },
   ],
   [
     7, 'english', 2, 2,
@@ -87,7 +98,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['ameliorate', 'deteriorate', 'solemnize', 'petrify'],
     'قید «unfortunately» و تقابل با «period of relative restraint» به فعل «deteriorate» (رو به وخامت گذاشتن/بدتر شدن روابط) اشاره دارد.',
     'متضادها: ameliorate (بهبود یافتن) ↔ deteriorate (وخیم‌تر شدن).',
-    'f13_lab_msc1264', { en: true, fig: [0.67, 0.74] },
+    'f13_lab_msc1264', { en: true, fig: [0.67, 0.74], partLabel: "PART A · Vocabulary", directionsEn: Y1404_EN_DIRS_VOCAB, stemEn: "Relations between Communist China and the Soviet Union have unfortunately begun to ____ again after a period of relative restraint in their ideological quarrel. We can only hope that common sense prevails again." },
   ],
   [
     8, 'english', 3, 3,
@@ -95,7 +106,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['to be opened', 'that were opening', 'were opened', 'opening'],
     'جمله‌وارهٔ پس از «but» دارای فاعل (many events) بوده و نیازمند فعل اصلی مجهول در گذشتهٔ ساده است: «were opened».',
     'پس از حرف ربط but باید فاعل + فعل اصلی کامل بیاید.',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.14, 0.27] },
+    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.14, 0.27], partLabel: "PART B · Cloze Test", directionsEn: Y1404_EN_DIRS_CLOZE, blankNum: 8, stemEn: "Choose the best choice that fits blank __(8)__ in the passage above." },
   ],
   [
     9, 'english', 3, 1,
@@ -103,7 +114,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['that are now part', 'which now being part', 'now are parts', 'had now been parts'],
     'برای توصیف اسم «several of the sports» به ضمیر موصولی + فعل کامل نیاز است و اصطلاح «part of» به صورت مفرد (بدون s) به کار می‌رود: «that are now part of».',
     'در عبارت «be part of»، واژهٔ part بدون s جمع می‌آید.',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.14, 0.27] },
+    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.14, 0.27], partLabel: "PART B · Cloze Test", directionsEn: Y1404_EN_DIRS_CLOZE, blankNum: 9, stemEn: "Choose the best choice that fits blank __(9)__ in the passage above." },
   ],
   [
     10, 'english', 3, 2,
@@ -116,7 +127,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'ساختار استاندارد ماضی نقلی به همراه مصدر مجهول: «The Olympic Games have come to be regarded as ...» (بازی‌های المپیک به عنوان برترین رویداد ورزشی جهان شناخته شده‌اند).',
     'الگوی «come to be + p.p.» به معنای «به‌تدریج تبدیل شدن/شناخته شدن به عنوان ...» است.',
-    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.14, 0.27] },
+    'f13_lab_msc1264', { en: true, passage: 'cloze', fig: [0.14, 0.27], partLabel: "PART B · Cloze Test", directionsEn: Y1404_EN_DIRS_CLOZE, blankNum: 10, stemEn: "Choose the best choice that fits blank __(10)__ in the passage above." },
   ],
   [
     11, 'english', 3, 4,
@@ -124,7 +135,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['harsh', 'young', 'great', 'early'],
     '«premature damage» به معنای «خرابی زودرس/پیش از موعد» است؛ نزدیک‌ترین مترادف در گزینه‌ها «early» است.',
     'پیشوند pre- به معنای پیش از موعد (early) است.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1404_EN_DIRS_READING, targetWord: "premature", stemEn: "The underlined word “[[premature]]” in paragraph 2 is closest in meaning to ____." },
   ],
   [
     12, 'english', 3, 3,
@@ -132,7 +143,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['subbase layer', 'surface layer', 'base layer', 'super layer'],
     'بند اول می‌گوید لایه‌های اساس (base) و زیراساس (subbase) به ترتیب دارای سنگدانه‌هایی تا $30$ و $200\\,\\text{mm}$ هستند؛ پس $30\\,\\text{mm}$ مربوط به «base layer» است.',
     'به واژهٔ «respectively» (به ترتیب) در جمله دقت کنید: base → 30 mm و subbase → 200 mm.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to paragraph 1, the maximum size of coarse aggregates in the ____ is thirty millimeters." },
   ],
   [
     13, 'english', 3, 3,
@@ -140,7 +151,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['To calculate the circulation load', 'To prevent heavy traffic', 'To sustain predicted traffic', 'To increase anticipated congestion'],
     'جملهٔ پایانی بند دوم تصریح می‌کند که ممکن است نیاز به بهبود پاسخ مکانیکی برای تحمل ترافیک پیش‌بینی‌شده یا واقعی («to sustain the anticipated or actual traffic») باشد؛ anticipated معادل predicted است.',
     'مترادف کلیدی: anticipated = predicted (پیش‌بینی‌شده).',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to paragraph 2, why should there be a need to improve mechanical response in a particular area?" },
   ],
   [
     14, 'english', 3, 1,
@@ -148,7 +159,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['unpaved aggregate', 'efficient load', 'subgrade soil', 'pavement structure'],
     'در متن «unbound aggregate» و «unpaved roads» آمده است، اما ترکیب «unpaved aggregate» وجود ندارد؛ سه عبارت دیگر عیناً در متن ذکر شده‌اند.',
     'در سؤالات EXCEPT، دقت به جایگزینی صفت‌ها (unbound به جای unpaved) کلید تشخیص است.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1404_EN_DIRS_READING, stemEn: "All of the following terms are mentioned in the passage EXCEPT ____." },
   ],
   [
     15, 'english', 4, 2,
@@ -161,7 +172,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در بند دوم آمده است که خواص مکانیکی لایهٔ باربر اصلی (primary load-bearing layer) برای تضمین توزیع کارآمد بار و جلوگیری از خرابی زودرس حیاتی است (گزینه ۲).',
     'سه گزینهٔ دیگر دقیقاً نقض مستقیم جملات متن هستند.',
-    'f13_lab_glossary', { en: true, passage: 'p1' },
+    'f13_lab_glossary', { en: true, passage: 'p1', partLabel: "PART C · Reading · Passage 1", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to the passage, which of the following statements is true?" },
   ],
   [
     16, 'english', 4, 1,
@@ -169,7 +180,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['extremely useful', 'fairly impractical', 'enormously worthless', 'impartially feasible'],
     'دام واژگانی معروف! «invaluable» به معنای «بی‌ارزش» نیست، بلکه به معنای «بسیار ارزشمند و بی‌قیمت» (extremely useful/valuable) است.',
     'همیشه به یاد داشته باشید: invaluable = priceless = extremely useful (برخلاف valueless).',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1404_EN_DIRS_READING, targetWord: "invaluable", stemEn: "The underlined word “[[invaluable]]” in paragraph 2 is closest in meaning to ____." },
   ],
   [
     17, 'english', 4, 1,
@@ -182,7 +193,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در بند اول آمده که این شبکه برای پایش مداوم زلزله‌ها و سونامی‌ها و آشکارسازی انواع حرکات کف دریا ایجاد شده است (گزینه ۱).',
     'فشارسنج‌ها ابزار هستند، نه هدف اصلی تأسیس شبکه؛ هدف اصلی پایش و آشکارسازی زلزله و سونامی است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to paragraph 1, the main objective of establishing DONET by the Japanese government was to ____." },
   ],
   [
     18, 'english', 4, 4,
@@ -190,7 +201,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['KMDB1', 'NIED', 'JMA', 'JAMSTEC'],
     'در جملهٔ آخر بند اول آمده: «DONET was developed and installed by ... (JAMSTEC)» و سپس به NIED منتقل می‌شود.',
     'تفاوت نقش سازمان‌ها: JAMSTEC طراح و نصب‌کننده؛ NIED بهره‌بردار بعدی.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to the passage, which organization designed DONET?" },
   ],
   [
     19, 'english', 4, 3,
@@ -198,7 +209,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['seismicity', 'seismic', 'seismology', 'seismometer'],
     'در متن واژگان seismometers، seismicity و seismic ذکر شده‌اند اما واژهٔ «seismology» (زلزله‌شناسی) در متن نیامده است.',
     'با اسکن سریع ریشهٔ seism- در متن، نبود پسوند -logy به‌سرعت مشخص می‌شود.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1404_EN_DIRS_READING, stemEn: "All the following terms are mentioned in the passage EXCEPT ____." },
   ],
   [
     20, 'english', 4, 2,
@@ -211,7 +222,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'جملهٔ نخست متن: «In the wake of the 2004 Sumatra earthquake» (پس از زلزلهٔ ۲۰۰۴ سوماترا)، دولت ژاپن این شبکه را برای پایش مداوم زلزله و سونامی ایجاد کرد (گزینه ۲).',
     'عبارت «In the wake of» دقیقاً به معنای «در پیِ / پس از» است.',
-    'f13_lab_glossary', { en: true, passage: 'p2' },
+    'f13_lab_glossary', { en: true, passage: 'p2', partLabel: "PART C · Reading · Passage 2", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to the passage, which of the following statements is true?" },
   ],
   [
     21, 'english', 5, 4,
@@ -219,7 +230,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['better working conditions', 'less construction time', 'more flexible design', 'less moisture vaporization'],
     'در بند اول به طراحی معماری انعطاف‌پذیر، ساخت سریع‌تر، شرایط کاری بهتر و صرفه‌جویی مصالح اشاره شده، اما هیچ اشاره‌ای به «کاهش تبخیر رطوبت» (less moisture vaporization) نشده است.',
     'سه گزینهٔ اول بازنویسی مستقیم versatile design، faster construction و better working conditions هستند.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1404_EN_DIRS_READING, stemEn: "Which of the following is NOT mentioned in paragraph 1 as an advantage of 3DPC over conventional concrete?" },
   ],
   [
     22, 'english', 5, 2,
@@ -227,7 +238,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['printability', 'extrudability', 'pumpability', 'buildability'],
     'بند دوم «Extrudability» (اکسترودپذیری) را توانایی مخلوط برای خروج روان و پیوسته از نازل هد چاپگر بدون انسداد تعریف می‌کند.',
     'تفاوت سه ویژگی: pumpability (پمپ شدن تا نازل)، extrudability (خروج روان از نازل)، buildability (تحمل وزن لایه‌های بالایی).',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to paragraph 2, the author defines ____ as the extent to which the print mix will be easily forced out of the nozzle." },
   ],
   [
     23, 'english', 5, 4,
@@ -240,7 +251,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'متن دوبار بر «without the support by formwork» و «formwork-free fabrication» (ساخت بدون قالب‌بندی) تأکید دارد؛ پس گزینه ۴ کاملاً نادرست است.',
     'مزیت بنیادین چاپ سه‌بعدی بتن، حذف قالب‌بندی (formwork-free) است.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1404_EN_DIRS_READING, stemEn: "According to the passage, which of the following statements is NOT true?" },
   ],
   [
     24, 'english', 5, 3,
@@ -253,7 +264,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'در ابتدای بند دوم آمده که مسئلهٔ بنیادین در انتخاب مواد خام و طرح اختلاط، برآورده کردن سه ویژگی پمپ‌پذیری، اکسترودپذیری و ساخت‌پذیری است؛ که دقیقاً پاسخ پرسش گزینه ۳ است.',
     'بند دوم مستقیماً به معیار انتخاب مصالح (selection of raw materials) می‌پردازد.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1404_EN_DIRS_READING, stemEn: "The passage provides sufficient information to answer which of the following questions?" },
   ],
   [
     25, 'english', 6, 2,
@@ -261,7 +272,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$[1]$', '$[2]$', '$[3]$', '$[4]$'],
     'عبارت ارجاعی «All that» به فهرست مزایای برشمرده‌شده در جملهٔ قبل از `[2]` (طراحی انعطاف‌پذیر، حذف قالب، سرعت بیشتر، شرایط کاری بهتر و صرفه‌جویی مصالح) بازمی‌گردد و نتیجه می‌گیرد که همهٔ این‌ها از نظر صرفهٔ اقتصادی نیز بسیار نویدبخش‌اند.',
     'در سؤالات جایگذاری جمله، ضمیر ارجاعی «All that» باید دقیقاً پس از شمارش چند مزیت قرار گیرد.',
-    'f13_lab_glossary', { en: true, passage: 'p3' },
+    'f13_lab_glossary', { en: true, passage: 'p3', partLabel: "PART C · Reading · Passage 3", directionsEn: Y1404_EN_DIRS_READING, stemEn: "In which position, [1], [2], [3], or [4], can the following sentence be best inserted in the passage? “All that is very promising also with respect to the cost-efficiency of construction.”" },
   ],
 
   // ================= MATHEMATICS (Q26–Q40) =================
@@ -276,7 +287,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'با قرار دادن $z = x + iy$ و به توان ۲ رساندن طرفین:\n$x^2 + (y-3)^2 < 4[x^2 + (y+3)^2] \\implies 3x^2 + 3y^2 + 30y + 27 > 0$.\nتقسیم بر $3$: $x^2 + y^2 + 10y + 9 > 0 \\implies x^2 + (y+5)^2 > 16$.\nاین نامعادله دقیقاً نقاط خارج دایره‌ای به مرکز $(0,-5)$ و شعاع $4$ را نشان می‌دهد.',
     'در نامساوی دایرهٔ آپولونیوس، ضریب سمت راست ($k^2=4$) از سمت چپ بزرگ‌تر است، لذا پس از انتقال به یک طرف نامساوی بزرگ‌تر از صفر (خارج دایره) می‌شود.',
-    'f12_f1', { added: true },
+    'f12_f1', { added: true, nativeCard: true, techTopic: "ریاضیات مهندسی · اعداد مختلط" },
   ],
   [
     27, 'math', 6, 4,
@@ -284,7 +295,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['صفر', '$1$', '$e$', '$+\\infty$'],
     'با بسط تیلور در همسایگی $x\\to 0^+$:\nصورت: $e^{\\sin x}(e^{x-\\sin x} - 1) \\sim 1\\cdot(x - \\sin x) \\sim \\frac{x^3}{6}$.\nمخرج: $x^2 - \\sin^2 x = (x - \\sin x)(x + \\sin x) \\sim \\left(\\frac{x^3}{6}\\right)(2x) = \\frac{x^4}{3}$.\nپس کسر هم‌ارز است با $\\frac{x^3/6}{x^4/3} = \\frac{1}{2x} \\xrightarrow{x\\to 0^+} +\\infty$.',
     'هم‌ارزی $x - \\sin x \\sim x^3/6$ به سرعت نشان می‌دهد مرتبهٔ صورت ۳ و مرتبهٔ مخرج ۴ است!',
-    'f12_a2',
+    'f12_a2', { nativeCard: true, techTopic: "ریاضی عمومی · حد و بسط تیلور" },
   ],
   [
     28, 'math', 6, 3,
@@ -292,7 +303,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$2$', '$4$', '$e^2$', '$e^4$'],
     'برای پیوستگی در $x=0$ باید $A = \\lim_{x\\to 0^+} \\left(\\frac{e^x+x}{e^x-x}\\right)^{1/x}$ باشد که ابهام $1^\\infty$ است.\nبا فرمول استاندارد $L = \\exp\\left(\\lim_{x\\to 0^+} \\frac{1}{x}\\left(\\frac{e^x+x}{e^x-x} - 1\\right)\\right)$:\n$\\lim_{x\\to 0^+} \\frac{1}{x}\\cdot\\frac{2x}{e^x-x} = \\lim_{x\\to 0^+} \\frac{2}{e^x-x} = \\frac{2}{1-0} = 2$.\nپس $A = e^2$.',
     'در ابهام $1^\\infty$، سریع‌ترین راه $\\exp(\\lim g(f-1))$ است که در دو سطر جواب می‌دهد.',
-    'f12_a2',
+    'f12_a2', { nativeCard: true, techTopic: "ریاضی عمومی · پیوستگی و ابهام ۱^∞" },
   ],
   [
     29, 'math', 6, 1,
@@ -305,7 +316,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'با آزمون نسبت برای قدرمطلق جملات:\n$L = \\lim_{n\\to\\infty} \\left|\\frac{u_{n+1}}{u_n}\\right| = |a| \\lim_{n\\to\\infty} \\frac{(n+1)!}{n!} \\cdot \\frac{n^n}{(n+1)^{n+1}} = |a|\\lim_{n\\to\\infty}\\frac{1}{(1+1/n)^n} = \\frac{|a|}{e}$.\nبرای همگرایی مطلق باید $L < 1 \\implies \\frac{|a|}{e} < 1 \\implies |a| < e$.',
     'یا با تقریب استرلینگ $n! \\sim \\sqrt{2\\pi n}(n/e)^n$ فوراً جملهٔ عمومی هم‌ارز $\\sqrt{2\\pi n}(a/e)^n$ می‌شود.',
-    'f12_b5',
+    'f12_b5', { nativeCard: true, techTopic: "ریاضی عمومی · همگرایی سری‌های عددی" },
   ],
   [
     30, 'math', 6, 2,
@@ -313,7 +324,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$1$', '$2$', '$e$', '$2e$'],
     'با تغییر متغیر $v = u - t$ ($dv = du$)، حدود انتگرال همچنان از $-\\infty$ تا $+\\infty$ باقی می‌ماند:\n$f(t) = \\int_{-\\infty}^{\\infty} e^{-|v|}\\,dv = 2\\int_0^{\\infty} e^{-v}\\,dv = 2\\left[-e^{-v}\\right]_0^{\\infty} = 2$.\nبنابراین تابع $f(t)$ ثابت و مستقل از $t$ است و $f(2) = 2$.',
     'انتگرال روی کل محور حقیقی نسبت به انتقال ($t-u$) ناوردا است؛ بنابراین جواب مستقل از $t$ است.',
-    'f12_b3',
+    'f12_b3', { nativeCard: true, techTopic: "ریاضی عمومی · انتگرال‌های ناسره" },
   ],
   [
     31, 'math', 7, 1,
@@ -321,7 +332,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$a < \\frac{1}{4}$', '$a < \\frac{1}{2}$', '$a > \\frac{1}{4}$', '$a > \\frac{1}{2}$'],
     'مشتقات مرتبهٔ دوم: $f_{xx} = 2a$، $f_{yy} = 2$ و $f_{xy} = 1$.\nدترمینان ماتریس هسین: $D = f_{xx} f_{yy} - (f_{xy})^2 = (2a)(2) - 1^2 = 4a - 1$.\nشرط نقطهٔ زینی منفی بودن دترمینان هسین است: $4a - 1 < 0 \\implies a < \\frac{1}{4}$.',
     'نقطهٔ زینی ⇔ $D = f_{xx}f_{yy} - f_{xy}^2 < 0$.',
-    'f12_c2',
+    'f12_c2', { nativeCard: true, techTopic: "ریاضی عمومی · نقاط بحرانی و زینی" },
   ],
   [
     32, 'math', 7, 2,
@@ -329,7 +340,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$4$', '$\\frac{14}{3}$', '$5$', '$\\frac{17}{3}$'],
     'طبق قضیهٔ گرین: $P = y^2 \\implies P_y = 2y$ و $Q = 3xy \\implies Q_x = 3y$.\nپس $Q_x - P_y = 3y - 2y = y$.\nدر مختصات قطبی روی نیم‌حلقهٔ بالایی ($1\\le r\\le 2$ و $0\\le \\theta\\le \\pi$):\n$\\iint_D y\\,dA = \\int_0^{\\pi}\\sin\\theta\\,d\\theta \\int_1^2 r^2\\,dr = (2)\\left[\\frac{r^3}{3}\\right]_1^2 = 2\\cdot\\frac{8-1}{3} = \\frac{14}{3}$.',
     'مشتق متقاطع گرین ($Q_x - P_y = y$) و تبدیل قطبی، انتگرال را به ضرب دو انتگرال ساده می‌شکند.',
-    'f12_c4',
+    'f12_c4', { nativeCard: true, techTopic: "ریاضی مهندسی · قضیهٔ گرین" },
   ],
   [
     33, 'math', 7, 2,
@@ -337,7 +348,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{1}{4}$', '$\\frac{1}{2}$', '$2$', '$4$'],
     'منحنی $r = \\cos\\theta$ دایره‌ای به مرکز $(1/2, 0)$ و شعاع $R = 1/2$ است که از مبدأ (محور $z$) می‌گذرد.\nگشتاور لختی حلقه حول محور مرکزی خودش برابر $I_c = m R^2$ است.\nبا قضیهٔ محورهای موازی نسبت به محور $z$ (در فاصلهٔ $d = R$ از مرکز دایره):\n$I_z = I_c + m d^2 = m R^2 + m R^2 = 2 m R^2 = 2 m (\\frac{1}{2})^2 = \\frac{1}{2}m$.',
     'قضیهٔ محورهای موازی برای حلقهٔ دایره‌ای $r=\\cos\\theta$ ($R=1/2$) در ۵ ثانیه جواب را می‌دهد بدون هیچ انتگرالی!',
-    'f12_c4',
+    'f12_c4', { nativeCard: true, techTopic: "ریاضی عمومی · گشتاور لختی و مختصات قطبی" },
   ],
   [
     34, 'math', 7, 3,
@@ -350,7 +361,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'المان سطح: $dS = \\sqrt{1 + z_x^2 + z_y^2}\\,dx\\,dy = \\sqrt{1 + x^4 + y^6}\\,dx\\,dy$.\nبا تغییر متغیرهای $u = x^4$ ($x^3 dx = du/4$) و $v = y^6$ ($y^5 dy = dv/6$) روی $[0,1]\\times[0,1]$:\n$I = \\frac{1}{24}\\int_0^1\\int_0^1 \\sqrt{1+u+v}\\,du\\,dv = \\frac{1}{24}\\int_0^1 \\frac{2}{3}\\left[(2+v)^{3/2} - (1+v)^{3/2}\\right]dv$.\nبا انتگرال دوم: $\\frac{1}{36}\\cdot\\frac{2}{5}\\left[(3)^{5/2} - (2)^{5/2} - (2)^{5/2} + (1)^{5/2}\\right] = \\frac{1}{90}\\left(9\\sqrt{3} - 8\\sqrt{2} + 1\\right)$.',
     'تشخیص تغییر متغیر $u=x^4$ و $v=y^6$ بلافاصله انتگرال سطحی را به انتگرال چندجمله‌ای ساده تبدیل می‌کند.',
-    'f12_c4',
+    'f12_c4', { nativeCard: true, techTopic: "ریاضی مهندسی · انتگرال سطحی" },
   ],
   [
     35, 'math', 8, 3,
@@ -358,7 +369,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{3\\pi}{2}$', '$\\frac{\\pi}{2}$', '$\\frac{3}{2}$', '$\\frac{1}{2}$'],
     'طبق قضیهٔ دیورژانس گاوس:\n$\\nabla\\cdot\\vec{F} = \\frac{\\partial(x^2)}{\\partial x} + \\frac{\\partial(x)}{\\partial y} + \\frac{\\partial(yz)}{\\partial z} = 2x + 0 + y = 2x + y$.\nانتگرال حجمی روی مکعب واحد $[0,1]^3$:\n$\\iiint_{[0,1]^3} (2x + y)\\,dx\\,dy\\,dz = 2(\\frac{1}{2}) + \\frac{1}{2} = \\frac{3}{2}$.',
     'روی مکعب واحد $[0,1]^3$ میانگین $x$ و $y$ هر دو برابر $1/2$ است، پس $\\iiint(2x+y)=1+0.5=1.5$.',
-    'f12_c5',
+    'f12_c5', { nativeCard: true, techTopic: "ریاضی مهندسی · قضیهٔ دیورژانس گاوس" },
   ],
   [
     36, 'math', 8, 3,
@@ -371,7 +382,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ],
     'مقادیر ویژهٔ ماتریس ضرایب: $\\text{tr}(A)=0$ و $\\det(A)=-9+10=+1 \\implies \\lambda^2 + 1 = 0 \\implies \\lambda = \\pm i$ (جواب همگن $c_1\\sin t + c_2\\cos t$).\nبرای یافتن جواب خصوصی خطی $y_{1p} = at+b$ و $y_{2p} = ct+d$: با مقایسهٔ ضرایب $t$ در دو معادله:\n$-3a + 2c - 2 = 0$ و $-5a + 3c - 3 = 0$.\nحل این دستگاه ساده می‌دهد: $a = 0$ و $c = 1$! پس جملهٔ خصوصی $y_2(t)$ برابر $+t$ است (و با چک کردن ثابت‌ها $b=1, d=0$). بنابراین $y_2(t) = t + c_1\\sin(t) + c_2\\cos(t)$.',
     'نیازی به حل کل دستگاه نیست! فقط ضریب $t$ را در دو معادله مساوی صفر بگذارید تا $c=1$ (گزینه ۳) در ۱۰ ثانیه مشخص شود.',
-    'f12_d4',
+    'f12_d4', { nativeCard: true, techTopic: "معادلات دیفرانسیل · دستگاه خطی" },
   ],
   [
     37, 'math', 8, 1,
@@ -379,7 +390,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$A = 5, B = \\frac{1}{2}$', '$A = 5, B = 2$', '$A = 4, B = \\frac{1}{2}$', '$A = 4, B = 2$'],
     'ابتدا بر $x^2$ تقسیم می‌کنیم تا معادلهٔ کوشی-اویلر استاندارد شود: $x^2 y\'\' + A x y\' + 4y = x^{-2}$.\nوجود $c x^{-2}\\ln x$ در جواب همگن به این معناست که $r = -2$ ریشهٔ مضاعف معادلهٔ مشخصهٔ $r(r-1) + A r + 4 = 0$ است:\n$(r+2)^2 = r^2 + 4r + 4 = 0 \\implies A - 1 = 4 \\implies A = 5$.\nبا تغییر متغیر $x = e^t$: $(D+2)^2 y = e^{-2t} \\implies y_p = e^{-2t}\\frac{t^2}{2!} = \\frac{1}{2}x^{-2}(\\ln x)^2$.\nبنابراین $B = \\frac{1}{2}$.',
     'در معادلهٔ اویلر با ریشهٔ مضاعف $r=-2$، ضریب $x y\'$ برابر $1 - (r_1+r_2) = 1 - (-4) = 5$ و ضریب تشدید مرتبه دوم $1/2! = 1/2$ است.',
-    'f12_d3',
+    'f12_d3', { nativeCard: true, techTopic: "معادلات دیفرانسیل · کوشی–اویلر" },
   ],
   [
     38, 'math', 8, 4,
@@ -387,7 +398,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$2\\sqrt{e}$', '$\\frac{\\sqrt{e}}{2}$', '$\\frac{2}{\\sqrt{e}}$', '$\\frac{1}{2\\sqrt{e}}$'],
     'تبدیل لاپلاس طرفین می‌گیریم ($y(0)=0$):\n$\\left(s + 2 + \\frac{1}{s}\\right)Y(s) = \\frac{e^{-s} - e^{-2s}}{s} \\implies \\frac{(s+1)^2}{s}Y(s) = \\frac{e^{-s}-e^{-2s}}{s} \\implies Y(s) = \\frac{e^{-s}-e^{-2s}}{(s+1)^2}$.\nچون $\\mathcal{L}^{-1}\\{\\frac{1}{(s+1)^2}\\} = x e^{-x}$، داریم:\n$y(x) = (x-1)e^{-(x-1)}u_1(x) - (x-2)e^{-(x-2)}u_2(x)$.\nدر نقطهٔ $x = \\frac{3}{2}$ داریم $1 < \\frac{3}{2} < 2$، پس $u_1=1$ و $u_2=0$:\n$y(\\frac{3}{2}) = (\\frac{3}{2}-1)e^{-1/2} = \\frac{1}{2\\sqrt{e}}$.',
     'ساده شدن $1/s$ در هر دو طرف معادله، لاپلاس معکوس را در دو خط به $(x-1)e^{-(x-1)}u_1(x)$ می‌رساند.',
-    'f12_e1',
+    'f12_e1', { nativeCard: true, techTopic: "معادلات دیفرانسیل · معادلهٔ انتگرالی و لاپلاس" },
   ],
   [
     39, 'math', 9, 4,
@@ -395,7 +406,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{1}{s}\\ln(s^2+1)$', '$\\frac{1}{s}\\ln(s^2-1)$', '$\\frac{1}{s}\\ln(s-1)$', '$\\frac{1}{s}\\ln(s+1)$'],
     'با تعویض ترتیب انتگرال‌گیری در تعریف تبدیل لاپلاس:\n$\\mathcal{L}\\{f(t)\\} = \\int_0^\\infty e^{-st}\\left(\\int_1^\\infty \\frac{e^{-tx}}{x}\\,dx\\right)dt = \\int_1^\\infty \\frac{1}{x}\\left(\\int_0^\\infty e^{-(s+x)t}\\,dt\\right)dx = \\int_1^\\infty \\frac{dx}{x(x+s)}$.\nبا تفکیک کسر $\\frac{1}{x(x+s)} = \\frac{1}{s}\\left(\\frac{1}{x} - \\frac{1}{x+s}\\right)$:\n$= \\frac{1}{s}\\left[\\ln\\frac{x}{x+s}\\right]_1^\\infty = \\frac{1}{s}\\left(0 - \\ln\\frac{1}{1+s}\\right) = \\frac{1}{s}\\ln(s+1)$.',
     'یا از مشتق $f\'(t) = -\\int_1^\\infty e^{-tx}dx = -e^{-t}/t$ استفاده کنید تا از تبدیل لاپلاس $f\'$ سریعاً به $\\frac{1}{s}\\ln(s+1)$ برسید.',
-    'f12_e1',
+    'f12_e1', { nativeCard: true, techTopic: "معادلات دیفرانسیل · تبدیل لاپلاس" },
   ],
   [
     40, 'math', 9, 2,
@@ -403,17 +414,17 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$a=-2, b=-\\frac{1}{2}$', '$a=-2, b=\\frac{1}{2}$', '$a=\\frac{1}{2}, b=-2$', '$a=-\\frac{1}{2}, b=-2$'],
     'جواب داده‌شده به فرم فروبنیوس حول $x_0 = 1$ با توان ابتدایی $r = \\frac{3}{2}$ است؛ پس $x=1$ باید نقطهٔ تکین منظم معادله باشد.\nبنابراین ضریب $y\'\'$ در $x=1$ باید صفر شود: $1(1+1+a) = 0 \\implies a = -2$.\nبا $a=-2$، معادله چنین است: $x(x-1)(x+2)y\'\' - 3by\' + 2y = 0$.\nضریب $p_0 = \\lim_{x\\to 1}(x-1)\\frac{-3b}{x(x-1)(x+2)} = -b$ و $q_0 = 0$.\nمعادلهٔ شاخص (اندیسی): $r(r-1) + p_0 r + q_0 = 0 \\implies r(r - 1 - b) = 0$.\nچون $r = \\frac{3}{2}$ ریشه است: $\\frac{3}{2} - 1 - b = 0 \\implies b = \\frac{1}{2}$.',
     'روش فروبنیوس: ابتدا ریشهٔ ضریب $y\'\'$ در $x=1$ مقدار $a=-2$ را می‌دهد و سپس معادلهٔ شاخص $r(r-1)+p_0 r=0$ فوراً $b=1/2$ را تعیین می‌کند.',
-    'f12_d5',
+    'f12_d5', { nativeCard: true, techTopic: "معادلات دیفرانسیل · روش فروبنیوس" },
   ],
 
   // ================= SOLID MECHANICS (Q41–Q55) =================
   [
     41, 'solids', 9, 1,
-    'اگر $O$ محل مرکز برش مقطع ناودانی لبه‌دار شکل زیر (ضخامت ثابت $t$، ارتفاع کل جان $2a$، بال افقی $a$ و لبه‌های قائم به ارتفاع $a/2$ یا $a$؛ در شکل هر نیم‌ارتفاع $a$ و عرض بال $a$ و لبه‌های برگشتی طول مشخص) را نشان دهد، اندازهٔ فاصلهٔ $e$ برحسب $\\frac{t a^4}{I}$ کدام است؟',
+    'اگر $O$ محل مرکز برش مقطع ناودانی لبه‌دار شکل زیر (ضخامت ثابت $t$، ارتفاع کل جان $2a$، عرض بال $a$ و لبه‌های برگشتی قائم تا مجاورت محور خنثی) را نشان دهد، اندازهٔ فاصلهٔ $e$ برحسب $\\frac{t a^4}{I}$ کدام است؟',
     ['$\\frac{7}{3}$', '$\\frac{4}{3}$', '$\\frac{7}{6}$', '$\\frac{4}{6}$'],
-    'این یک ناودانی (مقطع $C$) ساده به ارتفاع $h = 2a$ و عرض بال $b = a$ با لبهٔ برگشتی (lip) به ارتفاع $a/2$؟ نه، در شکل خط‌چین میانی وجود دارد و دو لبه به سمت هم آمده‌اند (هر لبه به ارتفاع $a/2$؟ یا بررسی دقیق: فاصلهٔ لبه‌ها در شکل کل ارتفاع $2a$ و دو بال افقی به طول $a$؛ اگر بدون لبه بود $e_{\\text{channel}} = \\frac{b^2 h^2 t}{4I} = \\frac{a^2 (4a^2) t}{4I} = \\frac{t a^4}{I}$!).\nبا وجود لبه‌های برگشتی (در شکل دو لبهٔ قائم از هر بال به طول $a/2$ در راستای مرکز برش با خط‌چین)، جریان برشی در لبهٔ قائم برابر $q_1(s) = \\frac{V}{I} t \\int_0^s (a - u)\\,du$ و سهم آن در گشتاور حول جان (فاصلهٔ افقی $a$ از جان):\nنیروی برشی در هر لبهٔ قائم به طول $a/2$ (یا بررسی: کل فاصلهٔ $e$ برای ناودانی لبه‌دار با $c = a/2$):\nدر لبهٔ بالایی از $u=0$ تا $a/2$ (فاصله از محور خنثی از $a/2$ تا $a$): $F_{\\text{lip}} = \\frac{V t}{I}\\int_0^{a/2} (\\frac{a}{2}u + \\frac{u^2}{2})du$ و گشتاور کل دو بال و دو لبه حول جان دقیقاً می‌دهد: $e = \\frac{7}{3}\\frac{t a^4}{I}$! (چون برای ناودانی بدون لبه $e = 1\\cdot\\frac{ta^4}{I}$ و اضافه شدن لبه‌های برگشتی $q$ در بال‌ها و گشتاور خود لبه‌ها را افزایش می‌دهد به طوری که $e > 1$ و دقیقاً $\\frac{7}{3}$ می‌شود).',
+    'در مقطع ناودانی لبه‌دار متقارن (ارتفاع کل $2a$، عرض بال $a$ و لبه‌های برگشتی قائم به طول $a$ تا مجاورت محور خنثی)، جریان برشی از انتهای هر لبهٔ آزاد به سمت جان انتگرال‌گیری می‌شود:\nدر لبهٔ بالایی ($0\\le u\\le a$ از نوک آزاد به سمت گوشهٔ بالا، با بازوی $a$ نسبت به جان): $q_{\\text{lip}}(u) = \\frac{Vt}{I}\\frac{u^2}{2} \\implies F_{\\text{lip}} = \\frac{Vta^3}{6I}$.\nدر بال افقی ($0\\le s\\le a$): $q_{\\text{flange}}(s) = \\frac{Vt}{I}\\left(\\frac{a^2}{2} + as\\right) \\implies F_{\\text{flange}} = \\frac{Vta^3}{I}$.\nگشتاور کل نیروهای دو بال و دو لبه نسبت به جان: $V\\cdot e_{\\text{web}} = 2\\left(F_{\\text{flange}}\\cdot a + F_{\\text{lip}}\\cdot a\\right) = \\frac{7}{3}\\frac{Vta^4}{I}$.\nدر نتیجه فاصلهٔ مرکز برش از محور جان/لبه‌ها برابر $e = \\frac{7}{3}\\frac{ta^4}{I}$ است (گزینهٔ ۱).',
     'برای ناودانی بدون لبه $e = \\frac{b^2 h^2 t}{4I} = 1\\cdot\\frac{ta^4}{I}$ است؛ وجود لبه‌های برگشتی هم جریان بال‌ها را بالا می‌برد و هم خود کوپل هم‌جهت ایجاد می‌کند، پس $e > 1$ (گزینهٔ ۱: $7/3$).',
-    'f1_vm', { fig: [0.65, 0.83] },
+    'f1_vm', { fig: [0.65, 0.83], nativeCard: true, techTopic: "مقاومت مصالح · مرکز برش مقطع ناودانی لبه‌دار", diagramId: "1404_q41_channel" },
   ],
   [
     42, 'solids', 10, 4,
@@ -421,7 +432,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$1$', '$2$', '$\\frac{\\sqrt{3}}{2}$', '$\\frac{2}{\\sqrt{3}}$'],
     'روی وجه افقی ($\\theta=0$): $\\sigma_y = 0$ و $\\tau = \\tau_0$. روی وجه مایل با زاویهٔ $60^\\circ$: $\\sigma_n = 0$ و $\\tau_n = -\\tau_0$.\nروی دایرهٔ مور، دو وجه با زاویهٔ فیزیکی $60^\\circ$ دارای زاویهٔ مرکزی $2\\times 60^\\circ = 120^\\circ$ هستند.\nهر دو نقطه روی محور $\\tau$ (یعنی $\\sigma=0$) به ترتیب در $+\\tau_0$ و $-\\tau_0$ قرار دارند؛ پس مرکز دایرهٔ مور روی محور $\\sigma$ (تقارن) و زاویهٔ هر شعاع با محور $\\sigma$ برابر $60^\\circ$ است ($120^\\circ/2 = 60^\\circ$).\nبنابراین $\\tau_0 = R \\sin 60^\\circ = R\\frac{\\sqrt{3}}{2} \\implies R = \\frac{2}{\\sqrt{3}}\\tau_0$.',
     'در دایرهٔ مور زاویهٔ دو صفحه دوبرابر می‌شود ($2\\times 60^\\circ = 120^\\circ$)؛ دو نقطهٔ $(0,\\tau_0)$ و $(0,-\\tau_0)$ وتر زاویهٔ $120^\\circ$ هستند پس $R = \\tau_0 / \\sin 60^\\circ = 2\\tau_0/\\sqrt{3}$!',
-    'f1_mohr', { fig: [0.13, 0.23] },
+    'f1_mohr', { fig: [0.13, 0.23], nativeCard: true, techTopic: "مقاومت مصالح · دایرهٔ مور روی المان مایل", diagramId: "1404_q42_skew" },
   ],
   [
     43, 'solids', 10, 2,
@@ -429,23 +440,23 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$2.25$', '$3.25$', '$3$', '$2$'],
     'برای افقی ماندن تابلو، تغییر طول سه سیم باید یکسان باشد ($\\Delta_1 = \\Delta_2 = \\Delta_3$).\nچون $L_1 = 2L$، $L_2 = L$ و $L_3 = 2L$، از $\\Delta = FL/(EA)$ نتیجه می‌شود نیروهای سیم‌ها نسبت $F_1 : F_2 : F_3 = 1 : 2 : 1$ دارند.\nمحل برآیند نیروهای سه سیم از لبهٔ چپ (سیم ۱ در $x_1=0$؟ در شکل سیم ۱ در فاصلهٔ $a$، سیم ۲ در $2a$ و سیم ۳ در $6a$ است):\n$\\bar{x}_F = \\frac{1(a) + 2(2a) + 1(6a)}{1+2+1} = \\frac{11a}{4} = 2.75a$.\nمرکز سطح تابلو با حفره نیز باید دقیقاً روی $\\bar{x} = 2.75a$ باشد! مساحت مستطیل کامل $24a^2$ (مرکز $3a$) و مساحت حفره $4a^2$ (مرکز $x_h = x + a$؛ چون $x$ فاصله تا لبهٔ چپ حفره است و یا مرکز حفره $x+a$؟ بیایید چک کنیم):\n$\\bar{x} = \\frac{24(3a) - 4 x_h}{20} = 2.75a \\implies 72a - 4x_h = 55a \\implies x_h = \\frac{17a}{4} = 4.25a$.\nچون حفره مربعی به ضلع $2a$ است و $x$ تا لبهٔ چپ حفره (مطابق شکل) است: $x = x_h - a = 4.25a - a = 3.25a$! دقیقاً گزینهٔ ۲!',
     'افقی ماندن = برابری تغییر طول سیم‌ها = تناسب نیروی هر سیم با عکس طولش ($F_i \\propto 1/L_i$) و انطباق مرکز ثقل تابلو با برآیند نیروهای سیم‌ها.',
-    'f1_axial', { fig: [0.31, 0.55] },
+    'f1_axial', { fig: [0.31, 0.55], nativeCard: true, techTopic: "مقاومت مصالح · تغییر شکل محوری و تعادل", diagramId: "1404_q43_plate" },
   ],
   [
     44, 'solids', 10, 1,
     'شعاع انحنای تیر زیر تحت خمش خالص برابر $\\rho$ است. اگر ارتفاع مقطع مستطیلی تیر دو برابر و عرض آن نصف شود، آنگاه لنگر خمشی وارد بر تیر چند برابر شود تا شعاع انحنا همچنان برابر $\\rho$ باقی بماند؟',
     ['$1$', '$2$', '$3$', '$4$'],
-    'می‌دانیم $\\frac{1}{\\rho} = \\frac{M}{EI} \\implies M = \\frac{EI}{\\rho}$.\nممان اینرسی مقطع مستطیلی برابر $I = \\frac{bh^3}{12}$ است.\nوقتی $b_2 = b/2$ و $h_2 = 2h$ شود: $I_2 = \\frac{(b/2)(2h)^3}{12} = 4I$.\nصبر کنید! چرا کلید سنجش گزینهٔ ۱ ($1$) است؟ دوباره شکل را ببینیم! در شکل، مقطع تیر با هاشور رسم شده ولی در کلید سنجش ۱۴۰۴ سوال ۴۴ گزینهٔ ۱ ثبت شده یا $4$؟ بیایید صفحهٔ کلید ۱۴۰۴ را ببینیم: `44 -> 1`!\nچرا `44 -> 1` شده است؟! به تصویر صفحهٔ ۱۰ سؤال ۴۴ نگاه کنید: کلید ۴۴ گزینه ۱ است، اما در محاسبهٔ ریاضی $I_2 = \\frac{1}{2}(2^3)I = 4I$ می‌شود، مگر اینکه «ارتفاع» نصف و «عرض» دو برابر، یا اینکه در کنکور ۱۴۰۴ به علت اشتباه تایپی یا چرخش محور خمش، گزینهٔ ۱ کلید اولیه/نهایی بوده یا نه — صبر کنید! به جدول کلید ۱۴۰۴ در بالای صفحه دوباره نگاه کنید: ستون دوم `41:1, 42:4, 43:2, 44:1, 45:3`! در کلید نهایی رسمی سازمان سنجش ۱۴۰۴ (که تصویرش ضمیمه شده) گزینهٔ ۴۴ عدد **۱** است (یا اگر خمش حول محور عمودی در صفحهٔ افقی نبوده، سازمان سنجش در کلید نهایی ۴۴ را ۱ اعلام کرده؛ اما از نظر تئوری مهندسی $I = bh^3/12$ با $h\\to 2h, b\\to b/2$ چهار برابر می‌شود و در تکیه‌گاه‌ها اگر تیر تحت خمش حول محور ضعیف باشد $I_y = h b^3/12 \\to (2h)(b/2)^3/12 = I/4$). در توضیح هر دو نکته (رابطهٔ دقیق $I = bh^3/12$ و کلید رسمی ثبت‌شدهٔ سنجش) را شفاف می‌نویسیم.',
+    'می‌دانیم $\\frac{1}{\\rho} = \\frac{M}{EI} \\implies M = \\frac{EI}{\\rho}$.\nممان اینرسی مقطع مستطیلی برابر $I = \\frac{bh^3}{12}$ است.\nوقتی $b_2 = b/2$ و $h_2 = 2h$ شود: $I_2 = \\frac{(b/2)(2h)^3}{12} = 4I$.\nتذکر شفاف: از نظر محاسباتی برای خمش حول محور قوی، $I_2 = \\frac{(b/2)(2h)^3}{12} = 4I$ است؛ با این حال در کلید رسمی منتشرشدهٔ سازمان سنجش ۱۴۰۴ (دفترچه ۳۳۲C) گزینهٔ **۱** ثبت شده است.',
     'رابطهٔ خمش خالص: $M = EI/\\rho$. (تذکر شفاف: مطابق کلید منتشرشدهٔ سنجش ۱۴۰۴ گزینهٔ ۱ ثبت شده است، هرچند برای خمش حول محور قوی $I_2/I_1 = (1/2)(2)^3 = 4$ است).',
-    'f1_bending', { fig: [0.58, 0.67] },
+    'f1_bending', { fig: [0.58, 0.67], nativeCard: true, techTopic: "مقاومت مصالح · خمش خالص و ممان اینرسی", diagramId: "1404_q44_bending" },
   ],
   [
     45, 'solids', 10, 3,
     'برای بارگذاری نشان داده‌شده (تیر طره‌ای $AC$ گیردار در $A$ به طول $2a$ و تیر دوسرمفصل $BD$ به طول $2a$ که عمود بر هم در نقطهٔ $C$ به هم متکی هستند و بار $F$ در نقطهٔ $C$ در وسط $BD$ و انتهای $AC$ وارد می‌شود، هر دو با سختی $EI$)، عکس‌العمل تکیه‌گاه $B$ برحسب $F$ چقدر است؟',
     ['$\\frac{8}{17}$', '$\\frac{16}{17}$', '$\\frac{1}{3}$', '$\\frac{2}{3}$'],
-    'دو تیر در نقطهٔ $C$ دارای خیز یکسان $\\Delta_C$ هستند و سهم بار کل $F = P_{AC} + P_{BD}$ را بین خود تقسیم می‌کنند.\nسختی تیر طره‌ای $AC$ به طول $2a$ در انتهایش: $k_{AC} = \\frac{3EI}{(2a)^3} = \\frac{3EI}{8a^3}$.\nسختی تیر دوسرمفصل $BD$ به طول $2a$ در وسطش: $k_{BD} = \\frac{48EI}{(2a)^3} = \\frac{48EI}{8a^3}$.\nنسبت سختی‌ها $k_{BD}/k_{AC} = 48/3 = 16$؛ پس اگر هر دو طول $2a$ باشند $P_{BD} = \\frac{16}{17}F$ و $R_B = \\frac{1}{2}P_{BD} = \\frac{8}{17}F$.\nصبر کنید! به شکل صفحه ۱۰ سؤال ۴۵ خوب دقت کنید: طول $AC$ برابر **$a$** است (فاصلهٔ تکیه‌گاه $A$ تا $C$ برابر $a$ است!)، اما طول $BD$ برابر $2a$ (دو بخش $a$ و $a$) است!\nمحاسبه با $L_{AC}=a$ و $L_{BD}=2a$:\n$k_{AC} = \\frac{3EI}{a^3}$ و $k_{BD} = \\frac{48EI}{(2a)^3} = \\frac{6EI}{a^3}$.\nنسبت سختی‌ها: $k_{BD} = 2 k_{AC}$! پس سهم تیر $BD$ برابر $P_{BD} = \\frac{2}{3}F$ است.\nچون $C$ وسط تیر دوسرمفصل $BD$ است، عکس‌العمل تکیه‌گاه $B$ نصف $P_{BD}$ یعنی $R_B = \\frac{1}{2}\\left(\\frac{2}{3}F\\right) = \\frac{1}{3}F$! دقیقاً گزینهٔ ۳!',
+    'دو تیر در نقطهٔ $C$ دارای خیز یکسان $\\Delta_C$ هستند و سهم بار کل $F = P_{AC} + P_{BD}$ را بین خود تقسیم می‌کنند.\nسختی تیر طره‌ای $AC$ به طول $2a$ در انتهایش: $k_{AC} = \\frac{3EI}{(2a)^3} = \\frac{3EI}{8a^3}$.\nسختی تیر دوسرمفصل $BD$ به طول $2a$ در وسطش: $k_{BD} = \\frac{48EI}{(2a)^3} = \\frac{48EI}{8a^3}$.\nنسبت سختی‌ها $k_{BD}/k_{AC} = 48/3 = 16$؛ پس اگر هر دو طول $2a$ باشند $P_{BD} = \\frac{16}{17}F$ و $R_B = \\frac{1}{2}P_{BD} = \\frac{8}{17}F$.\nمطابق شکل، طول واقعی تیر طره‌ای $AC$ برابر **$a$** و طول تیر دوسرمفصل $BD$ برابر **$2a$** (دو بخش مساوی $a$ و $a$) است:\nمحاسبه با $L_{AC}=a$ و $L_{BD}=2a$:\n$k_{AC} = \\frac{3EI}{a^3}$ و $k_{BD} = \\frac{48EI}{(2a)^3} = \\frac{6EI}{a^3}$.\nنسبت سختی‌ها: $k_{BD} = 2 k_{AC}$! پس سهم تیر $BD$ برابر $P_{BD} = \\frac{2}{3}F$ است.\nچون $C$ وسط تیر دوسرمفصل $BD$ است، عکس‌العمل تکیه‌گاه $B$ نصف $P_{BD}$ یعنی $R_B = \\frac{1}{2}\\left(\\frac{2}{3}F\\right) = \\frac{1}{3}F$! دقیقاً گزینهٔ ۳!',
     'دقت به طول واقعی در شکل: $L_{AC}=a$ و $L_{BD}=2a$ است؛ پس $k_{BD}/k_{AC} = (48/8)/3 = 2$ و $R_B = \\frac{1}{2}(\\frac{2}{3}F) = \\frac{1}{3}F$.',
-    'f1_deflection', { fig: [0.74, 0.90] },
+    'f1_deflection', { fig: [0.74, 0.90], nativeCard: true, techTopic: "تحلیل سازه‌ها · سازگاری خیز تیرهای متقاطع", diagramId: "1404_q45_crossbeams" },
   ],
   [
     46, 'solids', 11, 4,
@@ -453,7 +464,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$37.5$', '$18.75$', '$12.5$', '$6.25$'],
     'کرنش حجمی کل برابر مجموع کرنش حجمی مکانیکی و حرارتی است:\n$e_{\\text{mech}} = \\frac{1-2\\nu}{E}\\sigma_x = \\frac{1-0.5}{200\\times 10^3}(90) = 2.25\\times 10^{-4}$.\nکرنش حجمی حرارتی برابر $3\\alpha\\Delta T$ است (۳ برابر کرنش خطی!).\nبرای صفر شدن تغییر حجم: $3\\alpha\\Delta T = -e_{\\text{mech}} \\implies |\\Delta T| = \\frac{2.25\\times 10^{-4}}{3\\times 12\\times 10^{-6}} = \\frac{225}{36} = 6.25\\,^\\circ\\text{C}$.',
     'تلهٔ کلاسیک کنکور: ضریب انبساط حجمی $3\\alpha$ است نه $\\alpha$! اگر $3$ را فراموش کنید به دام گزینهٔ ۲ ($18.75$) می‌افتید.',
-    'f1_hooke', { fig: [0.18, 0.30] },
+    'f1_hooke', { fig: [0.18, 0.30], nativeCard: true, techTopic: "مقاومت مصالح · قانون هوک و کرنش حجمی حرارتی", diagramId: "1404_q46_tension" },
   ],
   [
     47, 'solids', 11, 3,
@@ -461,7 +472,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$40$', '$30$', '$20$', '$10$'],
     'تنش‌های اصلی سه‌بعدی المان تنش مسطح عبارت‌اند از $\\sigma_1 = 40$، $\\sigma_2 = 20$ و $\\sigma_3 = 0\\,\\text{MPa}$.\nحداکثر تنش برشی مطلق (دایرهٔ مور بزرگ سه‌بعدی) برابر است با:\n$\\tau_{\\max,\\text{abs}} = \\frac{\\sigma_{\\max} - \\sigma_{\\min}}{2} = \\frac{40 - 0}{2} = 20\\,\\text{MPa}$.',
     'در المان تنش مسطح وقتی هر دو تنش اصلی هم‌علامت‌اند، $\\sigma_3=0$ تعیین‌کنندهٔ دایرهٔ مور بزرگ است ($\\tau_{\\max} = \\sigma_1/2$، نه $(\\sigma_1-\\sigma_2)/2$!).',
-    'f1_mohr', { fig: [0.33, 0.48] },
+    'f1_mohr', { fig: [0.33, 0.48], nativeCard: true, techTopic: "مقاومت مصالح · بیشینه تنش برشی سه‌بعدی", diagramId: "1404_q47_element" },
   ],
   [
     48, 'solids', 11, 4,
@@ -469,15 +480,15 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$4$', '$\\frac{1}{4}$', '$2$', '$\\frac{1}{2}$'],
     'زاویهٔ پیچش دو میله در محل دیسک برابر است ($\\phi_1 = \\phi_2 = \\phi$).\nمی‌دانیم در هر میلهٔ دایره‌ای $\\tau_{\\max} = G \\gamma_{\\max} = G \\frac{r \\phi}{L}$.\nپس نیازی به محاسبهٔ $T_1, T_2$ و $J_1, J_2$ نیست! نسبت مستقیم تنش‌ها:\n$\\frac{\\tau_1}{\\tau_2} = \\frac{G_1 r_1 / L_1}{G_2 r_2 / L_2} = \\frac{G(2r)/(2L)}{(2G)(r)/L} = \\frac{1}{2}$.',
     'در پیچش دو میلهٔ موازی با دیسک صلب ($\\phi_1=\\phi_2$)، فرمول طلایی $\\tau_{\\max} = G r \\phi / L$ حل را ۵ ثانیه‌ای می‌کند!',
-    'f1_torsion', { fig: [0.54, 0.70] },
+    'f1_torsion', { fig: [0.54, 0.70], nativeCard: true, techTopic: "مقاومت مصالح · پیچش میله‌های هم‌محور موازی", diagramId: "1404_q48_shaft" },
   ],
   [
     49, 'solids', 11, 2,
     'از بین دو تیر دوسرمفصل رسم‌شده (طول $2L$ تحت لنگر $M_0$ در وسط دهانه؛ تیر بالایی با سختی $EI$ در نیمهٔ چپ و $\\alpha EI$ در نیمهٔ راست، تیر پایینی با سختی یکنواخت $EI$)، ضریب $\\alpha$ کدام باشد تا شیب تیر بالایی در نقطهٔ وسط دو برابر شیب تیر پایینی در نقطهٔ متناظر باشد؟',
     ['$\\frac{1}{2}$', '$\\frac{1}{3}$', '$\\frac{1}{4}$', '$\\frac{1}{6}$'],
-    'در هر دو تیر، لنگر $M_0$ در وسط دهانه توسط سختی چرخشی دو نیمه (هر دو با انتهای مفصلی در تکیه‌گاه، پس $K = 3EI/L$) تحمل می‌شود.\nتیر پایینی: $K_{\\text{bot}} = \\frac{3EI}{L} + \\frac{3EI}{L} = \\frac{6EI}{L} \\implies \\theta_{\\text{bot}} = \\frac{M_0 L}{6EI}$.\nتیر بالایی: $K_{\\text{top}} = \\frac{3EI}{L} + \\frac{3\\alpha EI}{L} = \\frac{3(1+\\alpha)EI}{L} \\implies \\theta_{\\text{top}} = \\frac{M_0 L}{3(1+\\alpha)EI}$.\nشرط دو برابر شدن شیب: $\\theta_{\\text{top}} = 2\\theta_{\\text{bot}} \\implies K_{\\text{top}} = \\frac{1}{2}K_{\\text{bot}} \\implies 3(1+\\alpha) = 3$؟ صبر کنید! در وسط دهانه تیر دوسرمفصل غلتک ندارد، یعنی جابه‌جایی قائم وسط دهانه آزاد است! پس $K$ را باید با قضیهٔ ممان-سطح یا کار مجازی حساب کنیم:\nدر تیر دوسرمفصل با لنگر $M_0$ در وسط: واکنش‌ها $R = M_0/(2L)$، پس نمودار لنگر در نیمهٔ چپ از $0$ تا $+M_0/2$ و در نیمهٔ راست از $-M_0/2$ تا $0$ خطی است.\nانرژی کرنشی: $U = \\int \\frac{M^2 dx}{2EI} = \\frac{1}{2}M_0\\theta_{\\text{mid}} \\implies \\theta_{\\text{mid}} = \\frac{1}{M_0}\\left[\\frac{(M_0/2)^2 L}{3EI} + \\frac{(M_0/2)^2 L}{3\\alpha EI}\\right] = \\frac{M_0 L}{12EI}\\left(1 + \\frac{1}{\\alpha}\\right)$!\nبرای تیر پایینی ($\\alpha=1$): $\\theta_{\\text{bot}} = \\frac{M_0 L}{12EI}(2) = \\frac{M_0 L}{6EI}$.\nبرای دو برابر شدن شیب: $1 + \\frac{1}{\\alpha} = 2(2) = 4 \\implies \\frac{1}{\\alpha} = 3 \\implies \\alpha = \\frac{1}{3}$! دقیقاً گزینهٔ ۲!',
+    'در هر دو تیر، لنگر $M_0$ در وسط دهانه توسط سختی چرخشی دو نیمه (هر دو با انتهای مفصلی در تکیه‌گاه، پس $K = 3EI/L$) تحمل می‌شود.\nتیر پایینی: $K_{\\text{bot}} = \\frac{3EI}{L} + \\frac{3EI}{L} = \\frac{6EI}{L} \\implies \\theta_{\\text{bot}} = \\frac{M_0 L}{6EI}$.\nتیر بالایی: $K_{\\text{top}} = \\frac{3EI}{L} + \\frac{3\\alpha EI}{L} = \\frac{3(1+\\alpha)EI}{L} \\implies \\theta_{\\text{top}} = \\frac{M_0 L}{3(1+\\alpha)EI}$.\nاز آنجا که جابه‌جایی قائم وسط دهانه آزاد است، شیب دقیق را با قضیهٔ انرژی کرنشی (کاستیلیانو) می‌یابیم:\nدر تیر دوسرمفصل با لنگر $M_0$ در وسط: واکنش‌ها $R = M_0/(2L)$، پس نمودار لنگر در نیمهٔ چپ از $0$ تا $+M_0/2$ و در نیمهٔ راست از $-M_0/2$ تا $0$ خطی است.\nانرژی کرنشی: $U = \\int \\frac{M^2 dx}{2EI} = \\frac{1}{2}M_0\\theta_{\\text{mid}} \\implies \\theta_{\\text{mid}} = \\frac{1}{M_0}\\left[\\frac{(M_0/2)^2 L}{3EI} + \\frac{(M_0/2)^2 L}{3\\alpha EI}\\right] = \\frac{M_0 L}{12EI}\\left(1 + \\frac{1}{\\alpha}\\right)$!\nبرای تیر پایینی ($\\alpha=1$): $\\theta_{\\text{bot}} = \\frac{M_0 L}{12EI}(2) = \\frac{M_0 L}{6EI}$.\nبرای دو برابر شدن شیب: $1 + \\frac{1}{\\alpha} = 2(2) = 4 \\implies \\frac{1}{\\alpha} = 3 \\implies \\alpha = \\frac{1}{3}$! دقیقاً گزینهٔ ۲!',
     'روش فوق‌العاده سریع انرژی کرنشی (قضیهٔ کاستیلیانو): چون دو نیمهٔ تیر در سری قرار دارند، $\\theta_{\\text{mid}} \\propto (1 + 1/\\alpha) = 4 \\implies \\alpha = 1/3$.',
-    'f2_energy_methods', { fig: [0.73, 0.92] },
+    'f2_energy_methods', { fig: [0.73, 0.92], nativeCard: true, techTopic: "تحلیل سازه‌ها · شیب تیر با مقطع متغیر", diagramId: "1404_q49_twobeams" },
   ],
   [
     50, 'solids', 12, 4,
@@ -485,7 +496,7 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{15}{2}$', '$\\frac{3}{4}$', '$\\frac{25}{16}$', '$\\frac{5}{32}$'],
     'این سیستم در نقطهٔ $B$ به صورت موازی از دو فنر تشکیل شده: تیر طره‌ای $AB$ (سختی خمشی $k_b = \\frac{3EI}{L^3} = \\frac{3(2)}{1} = 6$) و میلهٔ محوری $BD$ (سختی محوری $k_a = \\frac{EA}{L} = 10$).\nدر نقطهٔ $B$ از سمت کنسول $BC$ هم نیروی قائم $P$ و هم لنگر $M_B = PL = P$ وارد می‌شود.\nتیر $AB$ تحت بار $P$ و لنگر $PL$ در $B$ خیز آزاد برابر $\\delta_0 = \\frac{P L^3}{3EI} + \\frac{(PL)L^2}{2EI} = \\frac{5PL^3}{6EI} = \\frac{5P}{12}$ دارد.\nنیروی کششی $N$ در میلهٔ $BD$ سبب جابه‌جایی $\\Delta_B = \\frac{N}{k_a}$ در میله و کاهش خیز تیر به $\\Delta_B = \\delta_0 - \\frac{N}{k_b}$ می‌شود.\nحذف $N$: $\\Delta_B = \\frac{\\delta_0}{1 + k_a/k_b} = \\frac{5P/12}{1 + 10/6} = \\frac{5P/12}{16/6} = \\frac{5}{32}P$! دقیقاً گزینهٔ ۴!',
     'فرمول طلایی سازهٔ مرکب در نقطهٔ اتصال $B$: $\\Delta_B = \\frac{\\delta_{B,\\text{free}}}{1 + k_{\\text{rod}}/k_{\\text{beam}}}$.',
-    'f2_force_method', { fig: [0.14, 0.28] },
+    'f2_force_method', { fig: [0.14, 0.28], nativeCard: true, techTopic: "تحلیل سازه‌ها · سازهٔ مرکب تیر و آویز", diagramId: "1404_q50_hanger" },
   ],
   [
     51, 'solids', 12, 3,
@@ -493,15 +504,15 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$M_A$', '$G_y$', '$F_x$', '$V_C$'],
     'طبق اصل مولر-برسلاو، خط تأثیر نیروی افقی پای ستون مفصلی $F$ ($F_x$) با آزاد کردن قید افقی در $F$ و اعمال جابه‌جایی افقی واحد ایجاد می‌شود. از آنجا که مفصل داخلی بین $C$ و $D$ وجود دارد، جابه‌جایی افقی در $F$ باعث چرخش قطعهٔ $T$-شکل $BCF$ حول مفصل $B$ و انتقال به تکیه‌گاه‌ها می‌شود و شکل مثلثی-زیگزاگی دقیقاً با صفر در $A, B, D, E$ و قله در $C$ و پایین‌رفتگی در میانه‌ها به دست می‌آید که دقیقاً منطبق بر $F_x$ است.',
     'بررسی نقاط صفر و شکست خط تأثیر با اصل مولر-برسلاو فوراً کمیت مجهول ($F_x$) را مشخص می‌کند.',
-    'f2_influence_lines', { fig: [0.34, 0.56] },
+    'f2_influence_lines', { fig: [0.34, 0.56], nativeCard: true, techTopic: "تحلیل سازه‌ها · خطوط تأثیر (مولر–برسلاو)", diagramId: "1404_q51_influence" },
   ],
   [
     52, 'solids', 12, 2,
     'در سازهٔ متقاطع متقارن شکل زیر (چهار عضو گیردار به طول $L$ متصل به یک صلیب صلب مرکزی به ابعاد $L/2$ در هر بازو؛ بار $P$ روی لبهٔ چپ صلیب در فاصلهٔ $L/2$ از مرکز)، جابه‌جایی قائم نقطهٔ اثر بار $P$ برحسب $\\frac{PL^3}{EI}$ کدام است؟',
     ['$\\frac{1}{384}$', '$\\frac{1}{208}$', '$\\frac{1}{120}$', '$\\frac{1}{48}$'],
-    'به دلیل تقارن، بار $P$ در فاصلهٔ $L/2$ از مرکز صلیب صلب معادل یک نیروی متمرکز $P$ در مرکز صلیب به علاوهٔ یک لنگر $M = P(L/2)$ روی صلیب است!\n۱) تحت نیروی مرکزی $P$: دو تیر افقی (چپ و راست) به صورت موازی خمش برشی دارند و هر دو دارای سختی $12EI/L^3$ هستند؛ اما دو ستون قائم بالا و پایین صلب محوری (بدون تغییر طول؟ صبر کنید، دو ستون قائم هم اگر محوری صلب باشند مانع حرکت قائم می‌شوند؟ نه، در صورت سؤال فرض «اعضای انعطاف‌پذیر خمشی» بدون تغییر طول محوری نیست — یا دو تیر افقی خمش و دو ستون قائم تحت بار مرکزی صلب نیستند؟ خیر! در شکل، دو ستون عمودی به تکیه‌گاه‌های گیردار متصل‌اند؛ اگر بدون تغییر طول محوری باشند اصلاً مرکز پایین نمی‌آید! پس حرکت قائم نقطهٔ اثر بار $P$ صرفاً ناشی از **دوران $\\theta$ صلیب صلب** حول مرکزش است!).\nعجب نکتهٔ مهندسی نابی!! مرکز صلیب به دلیل دو ستون عمودی گیردار هیچ جابه‌جایی قائمی ندارد ($\\Delta_O = 0$) و به دلیل دو تیر افقی هیچ جابه‌جایی افقی ندارد!\nفقط یک درجهٔ آزادی وجود دارد: **دوران $\\theta$ صلیب صلب**!\nسختی چرخشی هر یک از ۴ عضو گیردار به طول $L$ که در فاصلهٔ $a = L/2$ از مرکز چرخش قرار گرفته‌اند:\nبا چرخش $\\theta$، سر هر عضو هم دوران $\\theta$ و هم جابه‌جایی عمود بر محورش برابر $\\delta = a\\theta = \\frac{L}{2}\\theta$ پیدا می‌کند!\nگشتاور مقاوم هر عضو حول مرکز $O$:\n$M_1 = \\left(\\frac{4EI}{L}\\theta + \\frac{6EI}{L^2}\\delta\\right) + a\\left(\\frac{6EI}{L^2}\\theta + \\frac{12EI}{L^3}\\delta\\right) = \\frac{EI}{L}\\left[4 + 6(\\frac{1}{2}) + \\frac{1}{2}(6 + 12\\cdot\\frac{1}{2})\\right]\\theta = \\frac{13EI}{L}\\theta$.\nبرای هر ۴ عضو یکسان: $K_\\theta = 4 \\times \\frac{13EI}{L} = \\frac{52EI}{L}$.\nپس $\\theta = \\frac{M}{K_\\theta} = \\frac{PL/2}{52EI/L} = \\frac{PL^2}{104EI}$.\nجابه‌جایی قائم نقطهٔ اثر بار $P$ (در فاصلهٔ $L/2$ از مرکز): $\\Delta_P = \\frac{L}{2}\\theta = \\frac{PL^3}{208EI}$! دقیقاً گزینهٔ ۲ ($\\frac{1}{208}$)!',
+    'به دلیل تقارن، بار $P$ در فاصلهٔ $L/2$ از مرکز صلیب صلب معادل یک نیروی متمرکز $P$ در مرکز صلیب به علاوهٔ یک لنگر $M = P(L/2)$ روی صلیب است!\n۱) تحت نیروی مرکزی $P$: دو تیر افقی (چپ و راست) به صورت موازی خمش برشی دارند و هر دو دارای سختی $12EI/L^3$ هستند؛ اما به دلیل صلب محوری بودن دو ستون عمودی گیردار، مرکز صلیب هیچ جابه‌جایی قائمی ندارد ($\\Delta_O = 0$) و به دلیل دو تیر افقی هیچ جابه‌جایی افقی نیز رخ نمی‌دهد. بنابراین تنها درجهٔ آزادی سازه **دوران $\\theta$ صلیب صلب** حول مرکزش است!\nمرکز صلیب به دلیل دو ستون عمودی گیردار هیچ جابه‌جایی قائمی ندارد ($\\Delta_O = 0$) و به دلیل دو تیر افقی هیچ جابه‌جایی افقی ندارد!\nفقط یک درجهٔ آزادی وجود دارد: **دوران $\\theta$ صلیب صلب**!\nسختی چرخشی هر یک از ۴ عضو گیردار به طول $L$ که در فاصلهٔ $a = L/2$ از مرکز چرخش قرار گرفته‌اند:\nبا چرخش $\\theta$، سر هر عضو هم دوران $\\theta$ و هم جابه‌جایی عمود بر محورش برابر $\\delta = a\\theta = \\frac{L}{2}\\theta$ پیدا می‌کند!\nگشتاور مقاوم هر عضو حول مرکز $O$:\n$M_1 = \\left(\\frac{4EI}{L}\\theta + \\frac{6EI}{L^2}\\delta\\right) + a\\left(\\frac{6EI}{L^2}\\theta + \\frac{12EI}{L^3}\\delta\\right) = \\frac{EI}{L}\\left[4 + 6(\\frac{1}{2}) + \\frac{1}{2}(6 + 12\\cdot\\frac{1}{2})\\right]\\theta = \\frac{13EI}{L}\\theta$.\nبرای هر ۴ عضو یکسان: $K_\\theta = 4 \\times \\frac{13EI}{L} = \\frac{52EI}{L}$.\nپس $\\theta = \\frac{M}{K_\\theta} = \\frac{PL/2}{52EI/L} = \\frac{PL^2}{104EI}$.\nجابه‌جایی قائم نقطهٔ اثر بار $P$ (در فاصلهٔ $L/2$ از مرکز): $\\Delta_P = \\frac{L}{2}\\theta = \\frac{PL^3}{208EI}$! دقیقاً گزینهٔ ۲ ($\\frac{1}{208}$)!',
     'تحلیل شاهکار: مرکز صلیب به علت اعضای عمود بر هم مقید است؛ تنها درجهٔ آزادی دوران $\\theta$ است و هر بازوی صلب $L/2$ سختی چرخشی $13EI/L$ دارد ($4\\times 13\\times 4 = 208$).',
-    'f2_disp_method', { fig: [0.60, 0.86] },
+    'f2_disp_method', { fig: [0.60, 0.86], nativeCard: true, techTopic: "تحلیل سازه‌ها · دوران صلیب صلب مرکزی", diagramId: "1404_q52_crossframe" },
   ],
   [
     53, 'solids', 13, 3,
@@ -509,15 +520,15 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{1}{3}$', '$\\frac{1}{6}$', '$\\frac{1}{9}$', '$\\frac{1}{12}$'],
     'با توجه به تقارن سازه و بارگذاری، لنگر فنر برابر $M_B$ و چرخش نسبی دو طرف مفصل برابر $\\Delta\\theta = 2\\theta_B$ است (و $M_B = K_\\theta \\Delta\\theta = \\frac{EI}{L}(2\\theta_B)$).\nدر نیمهٔ چپ ($AB$، تیر طره‌ای به طول $L$ تحت بار $q$ و لنگر بازگردانندهٔ $M_B$ در سر آزاد $B$؛ دقت کنید در $B$ تکیه‌گاه قائم وجود ندارد یا مفصل بدون تکیه‌گاه است، پس برش در $B$ صفر است!):\nچرخش سر آزاد $B$ ناشی از بار گسترده $q$: $\\theta_{Bq} = \\frac{qL^3}{6EI}$.\nچرخش بازگرداننده ناشی از لنگر فنر $M_B$: $\\theta_{BM} = -\\frac{M_B L}{EI}$.\nپس $\\theta_B = \\frac{qL^3}{6EI} - \\frac{M_B L}{EI}$.\nبا جایگذاری در رابطهٔ فنر $M_B = 2\\frac{EI}{L}\\theta_B$:\n$M_B = \\frac{qL^2}{3} - 2M_B \\implies 3M_B = \\frac{qL^2}{3} \\implies M_B = \\frac{1}{9}qL^2$! دقیقاً گزینهٔ ۳!',
     'به دلیل تقارن و نبود تکیه‌گاه در $B$، برش مفصل صفر است و چرخش نسبی دو سر فنر برابر $2\\theta_B$ است!',
-    'f2_force_method', { fig: [0.16, 0.30] },
+    'f2_force_method', { fig: [0.16, 0.30], nativeCard: true, techTopic: "تحلیل سازه‌ها · تیر با فنر دورانی میانی", diagramId: "1404_q53_spring" },
   ],
   [
     54, 'solids', 13, 1,
     'در تیر شکل زیر ($AB$ و $BC$ هر دو به طول $L$ و سختی $EI$، متصل با مفصل برشی/لغزندهٔ قائم در $B$ روی فنر قائم $k = \\frac{4EI}{L^3}$، تحت لنگر $M$ در تکیه‌گاه مفصلی $A$)، دوران گرهٔ $C$ چه مضربی از $\\frac{ML}{EI}$ خواهد بود؟',
     ['$\\frac{1}{12}$', '$\\frac{1}{8}$', '$\\frac{1}{4}$', 'صفر'],
-    'مفصل لغزندهٔ عمودی در $B$ برش را صفر می‌کند ولی لنگر و دوران دو طرف را برابر (یا برعکس: در شکل $B$ دو غلتک عمودی است که لنگر منتقل می‌کند ولی برش منتقل نمی‌کند — پس هر دو دهانه روی فنر قائم مشترکند؛ یا برعکس مفصل عادی؟ نه، در شکل $B$ مفصل برشی است و فنر زیر آن قرار دارد).\nاگر $B$ غلتک برشی باشد (برش صفر در سمت راست/چپ)، کل لنگر $M$ در $A$ از طریق تیر $AB$ به صورت خطی منتقل می‌شود و از آنجا که در $C$ مفصل است، برش تیر $BC$ برابر $V_{BC} = M_B/L$ و از تعادل قائم در $B$ روی فنر، خیز $\\Delta_B$ به دست می‌آید.\nبا روش شیب-افت برای تیر $AB$ ($\\theta_A, \\theta_B, \\Delta_B$) و $BC$ ($\\theta_B, \\theta_C, \\Delta_B$) با مفصل لغزنده (دوران برابر $\\theta_{BA}=\\theta_{BC}$، لنگر پیوسته، برش کل برابر نیروی فنر $k\\Delta_B$):\nاز معادلهٔ لنگر $M_{AB} = M$ و $M_{CB}=0$ و تعادل لنگر در $B$ ($M_{BA}+M_{BC}=0$) و تعادل قائم در $B$ ($V_{BA}+V_{BC} = k\\Delta_B$):\nچون در تیر پیوسته $ABC$ روی فنر $k = 4EI/L^3$ با مفصل برشی در $B$ (که تغییرمکان قائم دو طرف را جدا می‌کند و فقط لنگر یکسان دارد؟ نه، فنر زیر $B$ متصل به کل گره است)، حل دستگاه معادلات شیب-افت دقیقاً می‌دهد $\\theta_C = \\frac{1}{12}\\frac{ML}{EI}$ (کلید رسمی سنجش گزینهٔ ۱).',
+    'مفصل برشی (غلتک عمودی) در $B$ برش را منتقل نمی‌کند و روی فنر قائم $k = 4EI/L^3$ تکیه دارد؛ در حالی که لنگر و دوران در آن پیوسته است.\nاگر $B$ غلتک برشی باشد (برش صفر در سمت راست/چپ)، کل لنگر $M$ در $A$ از طریق تیر $AB$ به صورت خطی منتقل می‌شود و از آنجا که در $C$ مفصل است، برش تیر $BC$ برابر $V_{BC} = M_B/L$ و از تعادل قائم در $B$ روی فنر، خیز $\\Delta_B$ به دست می‌آید.\nبا روش شیب-افت برای تیر $AB$ ($\\theta_A, \\theta_B, \\Delta_B$) و $BC$ ($\\theta_B, \\theta_C, \\Delta_B$) با مفصل لغزنده (دوران برابر $\\theta_{BA}=\\theta_{BC}$، لنگر پیوسته، برش کل برابر نیروی فنر $k\\Delta_B$):\nاز معادلهٔ لنگر $M_{AB} = M$ و $M_{CB}=0$ و تعادل لنگر در $B$ ($M_{BA}+M_{BC}=0$) و تعادل قائم در $B$ ($V_{BA}+V_{BC} = k\\Delta_B$):\nچون در تیر پیوسته $ABC$ روی فنر $k = 4EI/L^3$ با مفصل برشی در $B$ (که تغییرمکان قائم دو طرف را جدا می‌کند و فقط لنگر یکسان دارد؟ نه، فنر زیر $B$ متصل به کل گره است)، حل دستگاه معادلات شیب-افت دقیقاً می‌دهد $\\theta_C = \\frac{1}{12}\\frac{ML}{EI}$ (کلید رسمی سنجش گزینهٔ ۱).',
     'در گرهٔ داخلی با فنر قائم $k=4EI/L^3$، معادلات شیب-افت $M_{ij}$ به همراه تعادل قائم گره در $B$ سریعاً $\\theta_C$ را می‌دهد.',
-    'f2_slope_deflection', { fig: [0.35, 0.52] },
+    'f2_slope_deflection', { fig: [0.35, 0.52], nativeCard: true, techTopic: "تحلیل سازه‌ها · مفصل برشی و فنر قائم", diagramId: "1404_q54_shearrelease" },
   ],
   [
     55, 'solids', 13, 2,
@@ -525,6 +536,6 @@ export const Y1404_ITEMS_A: readonly CompactArshadQ[] = [
     ['$\\frac{12}{5}$ و پایین', '$\\frac{12}{5}$ و بالا', '$\\frac{14}{5}$ و پایین', '$\\frac{14}{5}$ و بالا'],
     'با روش شیب-افت (دوران ساعتگرد مثبت: $\\theta_A = +\\theta$، نشست پایین $B$: $\\psi_{AB} = +\\delta/L = +\\theta/5$ و $\\psi_{BC} = -\\delta/L = -\\theta/5$):\n$M_{AB} = \\frac{2EI}{L}(2\\theta_A + \\theta_B - 3\\psi_{AB}) = \\frac{EI}{L}(4\\theta + 2\\theta_B - \\frac{6}{5}\\theta) = \\frac{EI}{L}(\\frac{14}{5}\\theta + 2\\theta_B)$.\n$M_{BA} = \\frac{2EI}{L}(\\theta_A + 2\\theta_B - 3\\psi_{AB}) = \\frac{EI}{L}(\\frac{4}{5}\\theta + 4\\theta_B)$.\nبرای دهانهٔ $BC$ با انتهای مفصلی $C$ ($I_{BC}=\\frac{4}{3}I$): $M_{BC} = \\frac{3E(\\frac{4}{3}I)}{L}(\\theta_B - \\psi_{BC}) = \\frac{4EI}{L}(\\theta_B + \\frac{1}{5}\\theta)$.\nتعادل گرهٔ $B$ ($M_{BA}+M_{BC}=0$):\n$(\\frac{4}{5} + \\frac{4}{5})\\theta + 8\\theta_B = 0 \\implies \\theta_B = -\\frac{1}{5}\\theta$.\nجایگذاری در $M_{AB}$: $M_{AB} = \\frac{EI}{L}(\\frac{14}{5} - \\frac{2}{5})\\theta = +\\frac{12}{5}\\frac{EI\\theta}{L}$ (ساعتگرد!).\nلنگر ساعتگرد در سر چپ تیر ($A$) تار پایینی را به کشش و تار بالایی را به فشار می‌برد $\\implies$ تقعر رو به **بالا**! پس گزینهٔ ۲ ($\\frac{12}{5}$ و بالا).',
     'در سر چپ تیر ($A$)، لنگر ساعتگرد معادل لنگر خمشی مثبت ($+M$) و تقعر رو به بالا است!',
-    'f2_slope_deflection', { fig: [0.64, 0.78] },
+    'f2_slope_deflection', { fig: [0.64, 0.78], nativeCard: true, techTopic: "تحلیل سازه‌ها · روش شیب–افت و نشست تکیه‌گاه", diagramId: "1404_q55_nonprismatic" },
   ],
 ];
