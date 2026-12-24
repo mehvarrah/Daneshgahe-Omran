@@ -94,6 +94,11 @@ import {
   COACH_SAMPLE_PASSAGES,
   COACH_SPEAKING_SCENARIOS,
 } from '../../data/faculties/fac13/fac13_coach_data';
+import {
+  FAC13_MSC1264_GRAMMAR_BANK,
+  FAC13_MSC1264_IDIOMS_BANK,
+  FAC13_MSC1264_VOCAB_BANK,
+} from '../../data/faculties/fac13/fac13_msc1264_bank';
 
 test('SM-2 SRS progresses intervals on Good ratings and resets cleanly on lapse', () => {
   const day0 = new Date('2026-12-01T10:00:00.000Z');
@@ -748,8 +753,8 @@ test('Offline Smart Coach Writing Reviewer flags grammar, tone, and overclaiming
 
 test('Smart Coach datasets verify 100% bibliography grounding, grammar filtering, and confusable term comparisons', () => {
   const bibIds = new Set(FAC13_BIBLIOGRAPHY.map((b) => b.id));
-  assert.ok(COACH_AWL_LEXICON.length >= 20);
-  assert.equal(COACH_GRAMMAR_TOPICS.length, 8);
+  assert.ok(COACH_AWL_LEXICON.length >= 40);
+  assert.equal(COACH_GRAMMAR_TOPICS.length, 12);
   assert.equal(COACH_SPEAKING_SCENARIOS.length, 6);
 
   for (const a of COACH_AWL_LEXICON) assert.ok(bibIds.has(a.sourceBibId));
@@ -802,6 +807,38 @@ test('Faculty 13 right sidebar curriculum covers all 14 lessons + 5 studio labs 
     new Set(completed),
     new Set(['eng_g_pre_a1_01', 'eng_esp_str_01', 'eng_tool:placement', 'eng_tool:msc_1264'])
   );
+});
+
+test('Konkoor Arshad 1264 (1400–1405) bank has unique IDs, covers all 6 exam years, and validates bibliography & lesson references', () => {
+  const bibIds = new Set(FAC13_BIBLIOGRAPHY.map((b) => b.id));
+  const generalLessonIds = new Set(FAC13_GENERAL_LESSONS.map((l) => l.id));
+  const allEntries = [...FAC13_MSC1264_VOCAB_BANK, ...FAC13_MSC1264_IDIOMS_BANK];
+  const ids = new Set<string>();
+  const coveredYears = new Set<number>();
+
+  assert.ok(FAC13_MSC1264_VOCAB_BANK.length >= 60);
+  assert.ok(FAC13_MSC1264_IDIOMS_BANK.length >= 20);
+  assert.ok(FAC13_MSC1264_GRAMMAR_BANK.length >= 8);
+
+  for (const item of allEntries) {
+    assert.ok(!ids.has(item.id), `Duplicate lexicon ID: ${item.id}`);
+    ids.add(item.id);
+    assert.ok(bibIds.has(item.sourceBibId), `Invalid sourceBibId ${item.sourceBibId} on ${item.id}`);
+    assert.ok(item.years.length >= 1, `Missing year tag on ${item.id}`);
+    for (const yr of item.years) coveredYears.add(yr);
+  }
+
+  for (const rule of FAC13_MSC1264_GRAMMAR_BANK) {
+    assert.ok(!ids.has(rule.id), `Duplicate grammar ID: ${rule.id}`);
+    ids.add(rule.id);
+    assert.ok(bibIds.has(rule.sourceBibId), `Invalid sourceBibId ${rule.sourceBibId} on ${rule.id}`);
+    assert.ok(generalLessonIds.has(rule.linkedLessonId), `Invalid linkedLessonId ${rule.linkedLessonId} on ${rule.id}`);
+    for (const yr of rule.years) coveredYears.add(yr);
+  }
+
+  for (const yr of [1400, 1401, 1402, 1403, 1404, 1405]) {
+    assert.ok(coveredYears.has(yr), `Expected Konkoor bank entries for year ${yr}`);
+  }
 });
 
 

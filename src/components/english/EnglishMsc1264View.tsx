@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  BookMarked,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -29,6 +30,7 @@ import {
   type MscMockExam,
 } from '../../lib/english/english_msc_engine';
 import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
+import { EnglishMsc1264BankPanel } from './EnglishMsc1264BankPanel';
 
 interface EnglishMsc1264ViewProps {
   langMode: LangMode;
@@ -42,7 +44,7 @@ interface EnglishMsc1264ViewProps {
   onOpenReviewStudio: () => void;
 }
 
-type MscSubTab = 'mock_exams' | 'strategies' | 'history';
+type MscSubTab = 'mock_exams' | 'arshad_bank' | 'strategies' | 'history';
 
 export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
   langMode,
@@ -168,6 +170,12 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
                 fa: 'آزمون شبیه‌ساز',
                 en: 'Timed Mock Exams',
                 icon: <FileCheck2 className="w-3.5 h-3.5" />,
+              },
+              {
+                id: 'arshad_bank' as const,
+                fa: 'بانک لغات و دستور ۱۴۰۰–۱۴۰۵',
+                en: '1400–1405 Bank',
+                icon: <BookMarked className="w-3.5 h-3.5" />,
               },
               {
                 id: 'strategies' as const,
@@ -710,6 +718,11 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
             );
           })}
         </div>
+      )}
+
+      {/* ===================== SUB-TAB 2: KONKOOR 1400–1405 BANK ===================== */}
+      {subTab === 'arshad_bank' && (
+        <EnglishMsc1264BankPanel langMode={langMode} onOpenLesson={onOpenLesson} />
       )}
 
       {/* ===================== SUB-TAB 3: REAL EXAM HISTORY ===================== */}

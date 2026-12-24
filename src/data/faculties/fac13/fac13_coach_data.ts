@@ -261,6 +261,166 @@ export const COACH_AWL_LEXICON: AwlWordEntry[] = [
     academicUseFa: 'در طراحی سازه: deflection often governs long-span beam design',
     sourceBibId: 'bib_ibbotson_peiu',
   },
+  {
+    word: 'exacerbate',
+    stems: ['exacerbate', 'exacerbates', 'exacerbated', 'exacerbating'],
+    persian: 'وخیم‌تر کردن / تشدید وضعیت منفی',
+    plainEn: 'worsen / aggravate',
+    academicUseFa: 'ارشد ۱۴۰۲، ۱۴۰۱ و ۱۴۰۰: exacerbate freeze-thaw deterioration',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'supersede',
+    stems: ['supersede', 'supersedes', 'superseded', 'superseding'],
+    persian: 'جایگزین شدن به‌جای نمونهٔ قدیمی‌تر',
+    plainEn: 'replace',
+    academicUseFa: 'ارشد ۱۴۰۲: the updated code supersedes earlier editions',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'allocate',
+    stems: ['allocate', 'allocates', 'allocated', 'allocating', 'allocation'],
+    persian: 'اختصاص دادن منابع، زمان یا بودجه',
+    plainEn: 'assign / distribute',
+    academicUseFa: 'ارشد ۱۴۰۲ و مدیریت ساخت: allocate resources to critical activities',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'commence',
+    stems: ['commence', 'commences', 'commenced', 'commencing'],
+    persian: 'آغاز کردن / شروع شدن (رسمی)',
+    plainEn: 'begin / start',
+    academicUseFa: 'ارشد ۱۴۰۲ و قراردادهای عمرانی: excavation will commence',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'extrapolate',
+    stems: ['extrapolate', 'extrapolates', 'extrapolated', 'extrapolating', 'extrapolation'],
+    persian: 'برون‌یابی کردن / تعمیم خارج از بازهٔ داده',
+    plainEn: 'infer beyond known data',
+    academicUseFa: 'ارشد ۱۴۰۵: avoid extrapolating short-term creep data blindly',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'invaluable',
+    stems: ['invaluable'],
+    persian: 'بسیار ارزشمند و بی‌قیمت',
+    plainEn: 'extremely useful / priceless',
+    academicUseFa: 'دام واژگانی ارشد ۱۴۰۴: پیشوند in- در این واژه منفی‌ساز نیست',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'ameliorate',
+    stems: ['ameliorate', 'ameliorates', 'ameliorated', 'ameliorating'],
+    persian: 'بهبود بخشیدن / تعدیل شرایط نامساعد',
+    plainEn: 'improve / ease',
+    academicUseFa: 'ارشد ۱۴۰۴ (متضاد deteriorate): ameliorate swelling potential',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'paramount',
+    stems: ['paramount'],
+    persian: 'درجه یک / دارای بیشترین اهمیت',
+    plainEn: 'most important / supreme',
+    academicUseFa: 'ارشد ۱۴۰۳: life safety is of paramount importance',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'corroborate',
+    stems: ['corroborate', 'corroborates', 'corroborated', 'corroborating'],
+    persian: 'تأیید کردن با شواهد پشتیبان',
+    plainEn: 'confirm / substantiate',
+    academicUseFa: 'ارشد ۱۴۰۱: CPT readings corroborate borehole records',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'indispensable',
+    stems: ['indispensable'],
+    persian: 'ضروری و غیرقابل جایگزین',
+    plainEn: 'essential / vital',
+    academicUseFa: 'ارشد ۱۴۰۱: proper curing is indispensable for durability',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'conducive',
+    stems: ['conducive'],
+    persian: 'مساعد و کمک‌کننده به بروز نتیجه‌ای',
+    plainEn: 'favorable (to)',
+    academicUseFa: 'ارشد ۱۴۰۱ (همواره با to): conducive to chloride corrosion',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'longevity',
+    stems: ['longevity'],
+    persian: 'طول عمر بهره‌برداری / دوام بلندمدت',
+    plainEn: 'durability / service life',
+    academicUseFa: 'کلیدواژهٔ اصلی درک مطلب بتن ارشد ۱۴۰۱',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'robust',
+    stems: ['robust', 'robustness'],
+    persian: 'نیرومند، مقاوم و پایدار',
+    plainEn: 'powerful / sturdy',
+    academicUseFa: 'ارشد ۱۴۰۱: respond in a robust and resilient way',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'oscillation',
+    stems: ['oscillation', 'oscillations', 'oscillate', 'oscillating'],
+    persian: 'نوسان / ارتعاش متناوب',
+    plainEn: 'vibration / cyclic swing',
+    academicUseFa: 'ارشد ۱۴۰۱ (دینامیک و خستگی): wind-induced oscillations',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'deplete',
+    stems: ['deplete', 'depletes', 'depleted', 'depleting', 'depletion'],
+    persian: 'تهی و مصرف کردن منابع',
+    plainEn: 'exhaust / use up',
+    academicUseFa: 'ارشد ۱۴۰۰ و مهندسی آب: deplete groundwater reserves',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'deviate',
+    stems: ['deviate', 'deviates', 'deviated', 'deviating', 'deviation'],
+    persian: 'منحرف شدن از مسیر یا فرض',
+    plainEn: 'depart / diverge (from)',
+    academicUseFa: 'ارشد ۱۴۰۰: soil behavior deviates from linear elasticity',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'tangible',
+    stems: ['tangible'],
+    persian: 'ملموس، عینی و قابل سنجش',
+    plainEn: 'measurable / real',
+    academicUseFa: 'ارشد ۱۴۰۰: tangible reduction in expected losses',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'meticulous',
+    stems: ['meticulous', 'meticulously'],
+    persian: 'بسیار دقیق و موشکافانه',
+    plainEn: 'very careful / precise',
+    academicUseFa: 'ارشد ۱۴۰۰: meticulous detailing and inspection',
+    sourceBibId: 'bib_avu_cambridge',
+  },
+  {
+    word: 'ramification',
+    stems: ['ramification', 'ramifications'],
+    persian: 'پیامد و عاقبت پیچیده',
+    plainEn: 'consequence / implication',
+    academicUseFa: 'ارشد ۱۴۰۰: serious ramifications for adjacent structures',
+    sourceBibId: 'bib_coxhead_awl',
+  },
+  {
+    word: 'neutralize',
+    stems: ['neutralize', 'neutralizes', 'neutralized', 'neutralizing', 'counteract', 'counteracted'],
+    persian: 'خنثی کردن اثر یا تنش',
+    plainEn: 'counteract / cancel out',
+    academicUseFa: 'ارشد ۱۴۰۰ (بتن پیش‌تنیده): neutralize tensile service stresses',
+    sourceBibId: 'bib_coxhead_awl',
+  },
 ];
 
 export const COACH_GRAMMAR_TOPICS: GrammarCoachTopic[] = [
@@ -423,6 +583,86 @@ export const COACH_GRAMMAR_TOPICS: GrammarCoachTopic[] = [
     linkedLessonId: 'eng_g_a2_01',
     sourceBibId: 'bib_swan_peu',
     keywords: ['uncountable', 'articles', 'حرف تعریف', 'equipment', 'research', 'information', 'concrete'],
+  },
+  {
+    id: 'gram_contrast_unlike_although',
+    cefrRange: 'B1–C1',
+    titleFa: 'تمایز «Unlike / In spite of» با «Although / Whereas» (پرتکرار در کلوزتست)',
+    titleEn: 'Contrast Markers: Unlike / In spite of vs. Although / Whereas',
+    formulaEn: 'Unlike / In spite of + NP  |  Although / Whereas + Subject + Verb',
+    simpleRuleFa:
+      'پیش از یک اسم یا گروه اسمی بدون فعل (مثل behaviorists) فقط حرف اضافهٔ تقابلی (Unlike / In spite of / Despite) به کار می‌رود؛ برای اتصال دو جمله‌وارهٔ کامل باید از Although یا Whereas استفاده شود.',
+    simpleRuleEn:
+      'Use "Unlike" or "In spite of" strictly before a noun phrase, and "Although" or "Whereas" before a complete clause with a finite verb.',
+    engineeringExampleEn:
+      'Unlike unreinforced masonry, ductile steel frames dissipate cyclic seismic energy safely.',
+    engineeringExampleFa:
+      'برخلاف بناییِ غیرمسلح، قاب‌های فولادی شکل‌پذیر انرژی چرخه‌ای زلزله را به‌صورت ایمن مستهلک می‌کنند.',
+    commonPitfallFa:
+      'دام ارشد ۱۴۰۵ (سؤال ۹) و ۱۴۰۰ (سؤال ۱۴): به کار بردن Although یا Whereas پیش از یک اسم تنها یا یک جملهٔ تک‌فعلی.',
+    linkedLessonId: 'eng_g_b2_01',
+    sourceBibId: 'bib_swan_peu',
+    keywords: ['unlike', 'although', 'whereas', 'in spite of', 'despite', 'تقابل', 'کلوزتست'],
+  },
+  {
+    id: 'gram_parallelism_correlative',
+    cefrRange: 'B1–C1',
+    titleFa: 'ساختار موازی (Parallelism) در فعل‌ها و مکمل‌های عطفی',
+    titleEn: 'Parallel Verbs & Correlative Complements',
+    formulaEn: 'V₁ + and + V₂  |  take X as [NP₁] and as [NP₂]',
+    simpleRuleFa:
+      'در کلوزتست‌های کنکور ارشد، دو فعل یا گروه اسمی متصل‌شده با «and / or / but» باید هم‌زمان، هم‌وجه (معلوم/مجهول) و هم‌مقوله باشند.',
+    simpleRuleEn:
+      'Items linked by coordinating conjunctions must share identical grammatical form, tense, and voice.',
+    engineeringExampleEn:
+      'Old drainage culverts were not reinforced and depended heavily on stone arching.',
+    engineeringExampleFa:
+      'آب‌گذرهای قدیمی مسلح نبودند و به‌شدت به قوس سنگی وابسته بودند.',
+    commonPitfallFa:
+      'آزمون‌شده در ارشد ۱۴۰۳ (Q8)، ۱۴۰۱ (Q12 و Q15): شکستن توازی با افزودن which یا تغییر شکل فعل پس از and.',
+    linkedLessonId: 'eng_g_b2_01',
+    sourceBibId: 'bib_swan_peu',
+    keywords: ['parallel', 'parallelism', 'موازی', 'توازی', 'and', 'take as', 'کلوزتست'],
+  },
+  {
+    id: 'gram_modifier_order_participle',
+    cefrRange: 'B1–C1',
+    titleFa: 'ترتیب «قید + صفت مفعولی + اسم» و جمله‌واره‌های وصفی (V-ing / to be + V₃)',
+    titleEn: 'Adverb–Participle Order & Non-Finite Elaboration Clauses',
+    formulaEn: 'a + adv (-ly) + V-ed + N  |  Clause, V-ing ...  |  to be + V₃ + by ...',
+    simpleRuleFa:
+      'در گروه اسمی، قید حالت قبل از صفت مفعولی و اسم می‌آید (a poorly managed classroom). پس از ویرگول در انتهای جمله برای توضیح تکمیلی می‌توان از V-ing و در ساختار مجهول بدون فاعل جدید از «to be + V₃» استفاده کرد.',
+    simpleRuleEn:
+      'Place modifying adverbs before past participles inside noun phrases, use trailing V-ing clauses for elaboration, and use passive infinitives ("to be accompanied by") when no finite subject is added.',
+    engineeringExampleEn:
+      'Seepage accelerates rapidly beneath a poorly compacted earth embankment.',
+    engineeringExampleFa:
+      'تراوش در زیر یک خاکریز خاکی با تراکم ضعیف به‌سرعت افزایش می‌یابد.',
+    commonPitfallFa:
+      'آزمون‌شده در کلوزتست ۱۴۰۵ (Q8: studying)، ۱۴۰۲ (Q9: poorly managed classroom) و ۱۴۰۰ (Q13: to be accompanied).',
+    linkedLessonId: 'eng_g_c1_01',
+    sourceBibId: 'bib_hewings_agiu',
+    keywords: ['participle', 'adverb', 'order', 'قید', 'صفت مفعولی', 'اسم فاعل', 'مصدر مجهول'],
+  },
+  {
+    id: 'gram_demonstrative_perfect_modals',
+    cefrRange: 'B2–C2',
+    titleFa: 'ضمیر اشارهٔ «that of» و ساختارهای کامل مجهول (for/since و semicolon)',
+    titleEn: 'Demonstrative "that of" & Perfect Passive Modals',
+    formulaEn: 'One of the [N_pl] is that of ...  |  Clause; S + could have been + V₃  |  For X yrs, S + has been + V₃',
+    simpleRuleFa:
+      'برای پرهیز از تکرار اسم مفرد در مقایسه از «that of» (و جمع: «those of») استفاده کنید. پس از نقطه‌ویرگول جملهٔ مستقل کامل می‌آید و با بازهٔ زمانی «For ... years» برای فاعل غیرجاندار از ماضی نقلی مجهول بهره ببرید.',
+    simpleRuleEn:
+      'Use "that of" / "those of" to prevent noun repetition; follow semicolons with complete clauses and use present perfect passive with ongoing duration phrases.',
+    engineeringExampleEn:
+      'For two decades, no significant improvement in concrete scaling resistance has been observed.',
+    engineeringExampleFa:
+      'طی دو دهه، هیچ بهبود محسوسی در مقاومت پوسته‌شدگی بتن مشاهده نشده است.',
+    commonPitfallFa:
+      'آزمون‌شده در ۱۴۰۴ (Q10)، ۱۴۰۳ (Q10)، ۱۴۰۲ (Q8)، ۱۴۰۱ (Q14: پرهیز از that it) و ۱۴۰۰ (Q15: has been observed).',
+    linkedLessonId: 'eng_g_c1_01',
+    sourceBibId: 'bib_hewings_agiu',
+    keywords: ['that of', 'those of', 'semicolon', 'perfect passive', 'could have been', 'has been observed', 'ماضی نقلی مجهول'],
   },
 ];
 

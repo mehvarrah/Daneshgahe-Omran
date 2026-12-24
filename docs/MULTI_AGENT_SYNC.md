@@ -76,6 +76,15 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-24 — Learning / Journey Lane — Quick Practice Studio («تمرین سریع») Phase 1 Complete
+- **Scope:** Added a university-wide, non-Konkoor-only **Quick Practice («تمرین سریع»)** system integrated into `/journey` for all three student tracks (`exam`, `engineer`, `graduate`) — combining university foundational drills (`drills` + `vocabulary`) with all 750 official 1400–1405 native cards (`779` total unique cards).
+- **Files Created / Updated:**
+  - `src/lib/journey/practice_studio.ts`: pure DOM-free micro-card deck, Zod-validated `omran_quick_practice_v1` store, spaced-repetition intervals (`1 → 3 → 7 → 21` days), slow-card flagging, mistake-reason tagging (`formula`, `trap`, `careless`, `concept`), fast-track mastery (`markCardMastered`), and Persian/Arabic numeric tolerance grading.
+  - `src/components/journey/QuickPracticeStudio.tsx`: dual-theme Light/Dark, RTL/LTR zero-pill UI featuring queue hub, source/subject/round-size filters, focused card feed with live stopwatch, keyboard shortcuts (`1–4`, `H`, `Enter`/`Space`), 1-line cheat tip reveal, and direct reuse of `NativeTechnicalExamCard` (all 269 SVGs) and `NativeEnglishExamCard`.
+  - `src/components/journey/JourneyView.tsx`: surfaced the **«تمرین سریع»** tab for all student goals (defaulting non-exam goals to university drills).
+  - `src/lib/journey/practice_studio.test.ts`: unit suite covering deck integrity, goal defaults, SRS progression, mistake/slow prioritization, JSON round-trip, and Persian numeric input normalization.
+- **Next Planned Phases:** Phase 2 (80/20 Recurring Pattern Radar), Phase 3 (Time-Attack Speed Duel with 3:1 negative-marking analysis), Phase 4 (Audio Flash Queue for vocabulary & definitions).
+
 ### 2026-12-24 — Journey Lane — Phase 2 Complete (Server-Backed Journey Persistence, Idempotent Attempt Sync, Two-Device Merge & Consent-Gated Guest Migration)
 - **Independent PostgreSQL 16 + Local-File Backend Persistence (`backend/db/migrations/004_journey_progress.sql`, `backend/modules/journey/*`, `backend/infra/local_store.ts`, `backend/http/router.ts`, `backend/index.ts`):**
   - Added vanilla PostgreSQL 16 migration `004_journey_progress.sql` (`journey_states`, `journey_attempts` with `PRIMARY KEY (user_id, attempt_id)`, and `journey_guest_migrations` with `PRIMARY KEY (user_id, migration_id)`) completely independent of Firebase/Google.

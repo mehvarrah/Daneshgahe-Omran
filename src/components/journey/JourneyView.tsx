@@ -44,6 +44,7 @@ import { Arshad1264ExamCenter } from './Arshad1264ExamCenter';
 import { BridgeChapterMap } from './BridgeChapterMap';
 import { Crossing } from './Crossing';
 import { JourneySyncBar } from './JourneySyncBar';
+import { QuickPracticeStudio } from './QuickPracticeStudio';
 import { Session, type Run } from './Session';
 import { useJourneySync } from './useJourneySync';
 import './journey.css';
@@ -363,8 +364,8 @@ function Roadmap({
   configure: () => void;
   move: (id: string) => void;
   start: (run: Run) => void;
-  examTab: 'roadmap' | 'arshad_archive';
-  setExamTab: (tab: 'roadmap' | 'arshad_archive') => void;
+  examTab: 'roadmap' | 'quick_practice' | 'arshad_archive';
+  setExamTab: (tab: 'roadmap' | 'quick_practice' | 'arshad_archive') => void;
   selectedArshadYear: ArshadExamYear['year'];
   openArshadYear: (year: ArshadExamYear['year']) => void;
   activeStageIndex: number;
@@ -458,22 +459,32 @@ function Roadmap({
         </div>
       </header>
 
-      {isExamGoal && (
-        <nav
-          className="trip-subtabs"
-          role="tablist"
-          aria-label={t('بخش‌های مسیر کنکور ارشد', 'M.Sc. exam track views')}
+      <nav
+        className="trip-subtabs"
+        role="tablist"
+        aria-label={t('بخش‌های مسیر یادگیری', 'Learning journey views')}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={examTab === 'roadmap'}
+          data-testid="journey-tab-roadmap"
+          onClick={() => setExamTab('roadmap')}
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={examTab === 'roadmap'}
-            data-testid="journey-tab-roadmap"
-            onClick={() => setExamTab('roadmap')}
-          >
-            <Map size={17} />
-            <span>{t('نقشهٔ مسیر و تمرین روزانه', 'Roadmap & daily missions')}</span>
-          </button>
+          <Map size={17} />
+          <span>{t('نقشهٔ مسیر و تمرین روزانه', 'Roadmap & daily missions')}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={examTab === 'quick_practice'}
+          data-testid="journey-tab-quick-practice"
+          onClick={() => setExamTab('quick_practice')}
+        >
+          <Zap size={17} />
+          <span>{t('تمرین سریع', 'Quick Practice')}</span>
+        </button>
+        {isExamGoal && (
           <button
             type="button"
             role="tab"
@@ -484,10 +495,12 @@ function Roadmap({
             <FileText size={17} />
             <span>{t('بانک سؤالات تشریحی و آزمون ۱۴۰۰–۱۴۰۵', 'Descriptive Bank & 1400–1405 Exams')}</span>
           </button>
-        </nav>
-      )}
+        )}
+      </nav>
 
-      {isExamGoal && examTab === 'arshad_archive' ? (
+      {examTab === 'quick_practice' ? (
+        <QuickPracticeStudio langMode={langMode} goal={p.goal} />
+      ) : isExamGoal && examTab === 'arshad_archive' ? (
         <Arshad1264ExamCenter
           langMode={langMode}
           initialYear={selectedArshadYear}
@@ -759,7 +772,7 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
 
   const [config, configure] = useState(!p);
   const [run, setRun] = useState<Run | null>(null);
-  const [examTab, setExamTab] = useState<'roadmap' | 'arshad_archive'>('roadmap');
+  const [examTab, setExamTab] = useState<'roadmap' | 'quick_practice' | 'arshad_archive'>('roadmap');
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
 
   const initialChapter = useMemo(() => (p ? plan(p, new Date()).chapter : 0), [p]);
@@ -800,7 +813,7 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
   // Only jump to top when opening setup, opening a session, or switching tabs —
   // NOT when returning from a session to a specific node on the bridge map!
   useEffect(() => {
-    if (config || run || examTab === 'arshad_archive') {
+    if (config || run || examTab === 'arshad_archive' || examTab === 'quick_practice') {
       window.scrollTo(0, 0);
     }
   }, [config, run, examTab]);
@@ -869,7 +882,7 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
                 };
             commit(nextProgress);
             configure(false);
-            if (goal !== 'exam') setExamTab('roadmap');
+            if (goal !== 'exam' && examTab === 'arshad_archive') setExamTab('roadmap');
             if (chosenStageIndex !== undefined) {
               setActiveStageIndex(chosenStageIndex);
               if (chosenStartAt) setFocusedNodeId(chosenStartAt);
