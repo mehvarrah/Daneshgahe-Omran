@@ -76,6 +76,50 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-25 — Learning / Exam Center Lane — Integrated `mehvarrah/Konkurearshad` Reverse-Engineering Hub («مهندس معکوس کنکور ارشد عمران»)
+- **Scope:** Ported the analytics, repeated questions, designer patterns, formula + Leitner box, shortcuts/traps, adaptive quiz, and weakness analyzer modules from `mehvarrah/Konkurearshad` into `/journey` without duplicating the 24 PDFs or `OFFICIAL_KEYS`. Strictly adapted to Daneshgahe Omran's Light/Dark blue/slate design tokens, RTL/LTR rules, `tabular-nums`, zero `transition-all`, zero `border-l-4`, and architecture boundaries.
+- **Single Source of Truth:** `src/data/konkoor_reverse/exam_meta.ts` and `official_keys.ts` derive directly from canonical `src/data/arshad_1264_exams.ts` (`1394–1405`, 12 booklets; complete keys `1400–1405` = 750 answers). Clicking archive actions routes straight to the existing `Arshad1264ExamCenter` (`arshad_archive` tab).
+- **Files Created / Updated:**
+  - `src/contracts/konkoor_reverse.ts`: shared TypeScript types.
+  - `src/data/konkoor_reverse/`: pure data modules (`exam_meta.ts`, `official_keys.ts`, `formulas.ts`, `formulas_part1.ts`, `formulas_part2.ts`, `patterns.ts`, `repeated_questions.ts`, `shortcuts.ts`, `question_bank.ts`).
+  - `src/lib/konkoor_reverse/`: pure DOM-free engines & unit suites (`adaptive_engine.ts`, `analytics.ts`, `formula_engine.ts`, `repeated_filter.ts`, `shortcuts_filter.ts`, `scoring.ts`, `rich_text_parser.ts`, `storage.ts` via `safe_storage.ts` key `omran_konkoor_reverse_v1`).
+  - `src/components/konkoor-reverse/`: `KonkoorReverseHub.tsx` + all dual-theme views (`OverviewView`, `RepeatedQuestionsView`, `PatternsView`, `FormulasView`, `ShortcutsView`, `QuizView`, `WeaknessView`, `AnalyticsCharts`, `EngineeringDiagram`, `RichText`). Cleaned all codemod hover/focus/placeholder dark-mode classes and replaced remaining `#0F766E` teal accents with site blue `#0066D6`.
+  - `src/components/journey/JourneyView.tsx`: lazy-loaded `KonkoorReverseHub` via `src/platform/lazy_import.ts` (`ErrorBoundary` + `Suspense`) under the new **«مهندس معکوس کنکور»** tab, and updated the `arshad_archive` tab label to `۱۳۹۴–۱۴۰۵`.
+
+### 2026-12-25 — Learning / Exam Center Lane — Added 1394–1399 Konkoor Arshad Code 1264 Official PDF Booklets & Partial Answer Keys (12 Booklets Total: 1394–1405)
+- **Scope:** Added the 6 newly attached official booklets and answer-key PDFs (`1399`, `1398`, `1397`, `1396`, `1395`, `1394`, `135` questions each = `810` PDF booklet questions) alongside the existing `1400–1405` native descriptive archive (`750` questions), bringing the archive to **12 official exams / 1,560 questions** (`1394–1405`, spanning 11 years).
+- **Honest Partial Key Handling:** Extracted vector keys from all 6 attached key PDFs and kept blank cells strictly as `null` (`1399: 1–100`, `1398: 1–100`, `1397: 1–100`, `1396: 1–110`, `1395: 1–105`, `1394: 1–105`). `gradeArshadExam()` cleanly marks blank-key items as `'unkeyed'`, excludes them from the 3:1 denominator and sub-discipline weights, and prevents false penalties.
+- **Files Created / Updated:**
+  - `src/data/arshad_1264_exams.ts`: extended `ArshadExamYear.year` to `1394–1405`, nullable `answerKey`, `keyNoteFa`/`keyNoteEn`, `countOfficialKeyedQuestions()`, and verified subject start `pdfPage` indices for all 6 new booklets.
+  - `src/lib/journey/arshad_1264_engine.ts`: extended `examYearSchema`, added `'unkeyed'` status / `unkeyedCount` handling in `gradeArshadExam()`, and updated `getArchiveSummaryStats()`.
+  - `src/components/journey/ArshadPdfBookletExamPanel.tsx`: reusable dual-theme RTL/LTR embedded `PdfBookletCanvasViewer` + quick subject page-jump bar + side-by-side interactive **Answer Sheet (پاسخبرگ ۳:۱)**.
+  - `src/components/journey/Arshad1264ExamCenter.tsx` & `src/components/journey/JourneyView.tsx`: seamlessly switched `1394–1399` to the PDF booklet & answer-sheet view while preserving all `1400–1405` native cards, SVGs, and Quick Practice Phase 1–4 features untouched.
+  - `src/lib/journey/arshad_1264_engine.test.ts`: verified all 12 years, all 24 PDFs on disk, exact partial-key counts, and distortion-free 3:1 grading.
+
+### 2026-12-25 — Learning / Journey Lane — Quick Practice Studio («تمرین سریع») Phase 4 Complete (Audio Flash Queue)
+- **Scope:** Added **«مرور صوتی»** (`AudioFlashPanel`) as the fourth tab inside **«تمرین سریع»** — a hands-free spoken review player covering core civil engineering terms (70), Konkoor 1400–1405 vocabulary & idioms, recurring grammar rules, and foundational concepts/vocabulary (zero duplicate content, zero external audio/API calls, browser Web Speech API via `src/lib/english/english_speech.ts` with timed visual fallback).
+- **Files Created / Updated:**
+  - `src/lib/journey/audio_flash_queue.ts`: pure DOM-free deck builder (`all`, `civil_glossary`, `msc_vocab`, `msc_idioms`, `msc_grammar`, `core_formulas`), goal-aware opening deck (`civil_glossary` for `engineer`/`graduate`, `all` for `exam`), deterministic shuffle, mastered stats, and Zod-validated `omran_audio_flash_v1` local store.
+  - `src/components/journey/AudioFlashPanel.tsx` & `src/components/journey/QuickPracticeStudio.tsx`: dual-theme RTL/LTR player with US/UK accent, `0.85×/1×/1.15×` speed, `2s/4s/6s` auto-advance pause, active-recall delayed reveal toggle, example playback toggle, mastered tracking, unmastered-only filter, keyboard shortcuts (`Space`, `Arrows`, `R`, `M`), and strict speech/timer cleanup on pause/unmount.
+  - `src/lib/journey/audio_flash_queue.test.ts`: verified unique IDs, non-empty spoken/meaning fields across all decks, goal defaults, mastered filtering, deterministic shuffle, and Zod schema validation.
+- **Status:** All 4 planned phases of **«تمرین سریع»** (`Feed & Mistake Box`, `Pattern Radar`, `Speed Round`, `Audio Flash Queue`) are complete and verified.
+
+### 2026-12-25 — Learning / Journey Lane — Quick Practice Studio («تمرین سریع») Phase 3 Complete (Speed Round & 3:1 Diagnostics)
+- **Scope:** Added **«راند سرعتی»** (`SpeedRoundPanel`) as the third tab inside **«تمرین سریع»** — short timed sprints (`5/5m`, `10/12m`, `15/18m`) usable with or without Sanjesh 3:1 negative marking (defaults ON for `exam`, OFF for `engineer`/`graduate`).
+- **Files Created / Updated:**
+  - `src/lib/journey/speed_round.ts`: pure MCQ round builder (`759` eligible MCQs, optional `mistakesOnly`), exact `computeSanjeshPercent` reuse, counterfactual risky-guess impact calculation (`riskySkipDelta`), per-question timing stats, and Zod-validated `omran_speed_rounds_v1` history.
+  - `src/components/journey/SpeedRoundPanel.tsx` & `src/components/journey/QuickPracticeStudio.tsx`: countdown timer with auto-submit, question jump strip, `flag risky` (`F`) toggle, keyboard shortcuts (`1–4`, `F`, `Enter`), post-round diagnostic report, automatic sync back to the shared Mistake Box & Pattern Radar, and one-tap missed-item review launcher.
+  - `src/lib/journey/speed_round.test.ts`: verified goal defaults, unique MCQ pool, `mistakesOnly`, exact 3:1 + counterfactual risky-guess math, and history schema validation.
+- **Next Planned Phase:** Phase 4 (Audio Flash Queue for hands-free vocabulary & key civil concepts).
+
+### 2026-12-25 — Learning / Journey Lane — Quick Practice Studio («تمرین سریع») Phase 2 Complete (80/20 Pattern Radar)
+- **Scope:** Added **«رادار مباحث پرتکرار»** (`PatternRadarPanel`) inside **«تمرین سریع»** — a live, zero-fake-stats 80/20 priority checklist spanning both foundational university drills and all 750 official 1400–1405 archive cards (`779` total unique cards).
+- **Files Created / Updated:**
+  - `src/lib/journey/practice_radar.ts`: groups English cleanly into Vocabulary/Cloze/Reading, technical archive cards by university lesson (`lessonId`), and university drills by module; calculates real `yearsPresent` (`1400–1405`), `sharePercent`, `priorityTier`, Pareto coverage summary, `frequency`/`weakest`/`progress` sorting, and topic-scoped review queues (`buildTopicPracticeQueue`).
+  - `src/components/journey/PatternRadarPanel.tsx` & `src/components/journey/QuickPracticeStudio.tsx`: added segmented **«نمای تمرین | رادار مباحث پرتکرار»** switcher, real 80/20 coverage summary card with one-tap priority launch, 6-year recurrence spark bars (accessible `aria-label` + Light/Dark), direct lesson links, and round-trip replay back to Radar.
+  - `src/lib/journey/practice_radar.test.ts`: verified English splitting, full 779-card bucket partition, descending frequency sorting, live mistake/mastery tracking, and topic-scoped queue ordering.
+- **Next Planned Phases:** Phase 3 (Time-Attack Speed Duel with 3:1 negative-marking analysis), Phase 4 (Audio Flash Queue for vocabulary & definitions).
+
 ### 2026-12-24 — Learning / Journey Lane — Quick Practice Studio («تمرین سریع») Phase 1 Complete
 - **Scope:** Added a university-wide, non-Konkoor-only **Quick Practice («تمرین سریع»)** system integrated into `/journey` for all three student tracks (`exam`, `engineer`, `graduate`) — combining university foundational drills (`drills` + `vocabulary`) with all 750 official 1400–1405 native cards (`779` total unique cards).
 - **Files Created / Updated:**

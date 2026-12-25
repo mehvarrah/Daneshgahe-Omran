@@ -37,9 +37,16 @@ import {
   type PracticeSourceFilter,
   type PracticeState,
 } from '../../lib/journey/practice_studio';
+import {
+  buildTopicPracticeQueue,
+  type PatternTopicRow,
+} from '../../lib/journey/practice_radar';
 import { RichMathText } from '../TextbookMath';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
+import { AudioFlashPanel } from './AudioFlashPanel';
+import { PatternRadarPanel } from './PatternRadarPanel';
+import { SpeedRoundPanel } from './SpeedRoundPanel';
 
 interface QuickPracticeStudioProps {
   langMode: LangMode;
@@ -56,6 +63,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
   const [state, setState] = useState<PracticeState>(() =>
     readPracticeState(defaultSourceForGoal(goal))
   );
+  const [hubMode, setHubMode] = useState<'hub' | 'radar' | 'speed' | 'audio'>('hub');
   const [source, setSource] = useState<PracticeSourceFilter>(() => state.lastSourceFilter);
   const [subject, setSubject] = useState<ArshadSubjectId | 'all'>('all');
   const [roundSize, setRoundSize] = useState<(typeof ROUND_SIZES)[number]>(10);
@@ -64,6 +72,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
   // Active feed session state
   const [queue, setQueue] = useState<PracticeCard[] | null>(null);
   const [queueMode, setQueueMode] = useState<PracticeQueueMode>('smart');
+  const [activeTopic, setActiveTopic] = useState<PatternTopicRow | null>(null);
   const [index, setIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [numericInput, setNumericInput] = useState('');
@@ -126,7 +135,25 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
       shuffleSeed: nextSeed,
     });
     if (built.length === 0) return;
+    setActiveTopic(null);
     setQueueMode(mode);
+    setQueue(built);
+    setIndex(0);
+    setSelectedChoice(null);
+    setNumericInput('');
+    setAnswered(null);
+    setShowTip(false);
+    setShowSolution(false);
+    setRoundStats({ correct: 0, wrong: 0, skipped: 0, mastered: 0 });
+    setRoundDone(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const launchTopic = (topic: PatternTopicRow) => {
+    const built = buildTopicPracticeQueue(state, topic, { limit: roundSize, now: new Date() });
+    if (built.length === 0) return;
+    setActiveTopic(topic);
+    setQueueMode('smart');
     setQueue(built);
     setIndex(0);
     setSelectedChoice(null);
@@ -141,11 +168,30 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
 
   const closeSession = useCallback(() => {
     setQueue(null);
+    setActiveTopic(null);
     setRoundDone(false);
     setAnswered(null);
     setSelectedChoice(null);
     setNumericInput('');
   }, []);
+
+  const syncSpeedRoundResults = useCallback(
+    (
+      results: ReadonlyArray<{ card: PracticeCard; result: 'correct' | 'wrong'; elapsedSeconds: number }>
+    ) => {
+      const now = new Date();
+      let next = state;
+      for (const item of results) {
+        next = recordPracticeResult(next, item.card, {
+          result: item.result,
+          elapsedSeconds: item.elapsedSeconds,
+          now,
+        });
+      }
+      persist(next);
+    },
+    [persist, state]
+  );
 
   const submitMcq = useCallback(
     (choiceIdx: number) => {
@@ -334,7 +380,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => launchQueue(queueMode)}
+            onClick={() => (activeTopic ? launchTopic(activeTopic) : launchQueue(queueMode))}
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#0066D6] px-6 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-[#0055B3] whitespace-nowrap shrink-0"
           >
             <Play size={16} fill="currentColor" />
@@ -345,7 +391,11 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
             onClick={closeSession}
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-5 py-2.5 text-sm font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3] whitespace-nowrap shrink-0"
           >
-            <span>{t('بازگشت به نمای تمرین سریع', 'Back to overview')}</span>
+            <span>
+              {hubMode === 'radar'
+                ? t('بازگشت به رادار مباحث', 'Back to radar')
+                : t('بازگشت به نمای تمرین سریع', 'Back to overview')}
+            </span>
           </button>
         </div>
       </section>
@@ -672,8 +722,135 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
   }
 
   // View 3: Clean Queue Hub Overview
+  const modeSwitcher = (
+    <div
+      className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F2F6FA] p-1 dark:bg-[#0E2438]"
+      role="tablist"
+      aria-label={t('بخش‌های تمرین سریع', 'Quick Practice views')}
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={hubMode === 'hub'}
+        data-testid="qp-mode-hub"
+        onClick={() => setHubMode('hub')}
+        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
+          hubMode === 'hub'
+            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
+            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
+        }`}
+      >
+        {t('نمای تمرین', 'Practice feed')}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={hubMode === 'radar'}
+        data-testid="qp-mode-radar"
+        onClick={() => setHubMode('radar')}
+        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
+          hubMode === 'radar'
+            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
+            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
+        }`}
+      >
+        {t('رادار مباحث پرتکرار', 'Pattern Radar')}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={hubMode === 'speed'}
+        data-testid="qp-mode-speed"
+        onClick={() => setHubMode('speed')}
+        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
+          hubMode === 'speed'
+            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
+            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
+        }`}
+      >
+        {t('راند سرعتی', 'Speed Round')}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={hubMode === 'audio'}
+        data-testid="qp-mode-audio"
+        onClick={() => setHubMode('audio')}
+        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
+          hubMode === 'audio'
+            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
+            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
+        }`}
+      >
+        {t('مرور صوتی', 'Audio Flash')}
+      </button>
+    </div>
+  );
+
+  // View 3A: Audio Flash Queue (Phase 4)
+  if (hubMode === 'audio') {
+    return (
+      <div className="space-y-4">
+        {modeSwitcher}
+        <AudioFlashPanel fa={fa} goal={goal} />
+      </div>
+    );
+  }
+
+  // View 3B: Speed Round (Phase 3)
+  if (hubMode === 'speed') {
+    return (
+      <div className="space-y-4">
+        {modeSwitcher}
+        {storageError && (
+          <p role="alert" className="rounded-xl border border-[#F5D08A] bg-[#FEF9EC] px-4 py-2.5 text-sm font-semibold text-[#7A3F06] dark:border-[#5C441B] dark:bg-[#31240E] dark:text-[#FDE68A]">
+            {t('ذخیره محلی تمرین سریع انجام نشد.', 'Local Quick Practice progress could not be saved.')}
+          </p>
+        )}
+        <SpeedRoundPanel
+          fa={fa}
+          goal={goal}
+          state={state}
+          source={source}
+          subject={subject}
+          onChangeSource={changeSource}
+          onChangeSubject={setSubject}
+          onSyncResults={syncSpeedRoundResults}
+          onOpenMistakeBox={() => {
+            setHubMode('hub');
+            launchQueue('mistakes');
+          }}
+        />
+      </div>
+    );
+  }
+
+  // View 3B: Recurring Pattern Radar (Phase 2)
+  if (hubMode === 'radar') {
+    return (
+      <div className="space-y-4">
+        {modeSwitcher}
+        {storageError && (
+          <p role="alert" className="rounded-xl border border-[#F5D08A] bg-[#FEF9EC] px-4 py-2.5 text-sm font-semibold text-[#7A3F06] dark:border-[#5C441B] dark:bg-[#31240E] dark:text-[#FDE68A]">
+            {t('ذخیره محلی تمرین سریع انجام نشد.', 'Local Quick Practice progress could not be saved.')}
+          </p>
+        )}
+        <PatternRadarPanel
+          fa={fa}
+          state={state}
+          source={source}
+          subject={subject}
+          onChangeSource={changeSource}
+          onChangeSubject={setSubject}
+          onPracticeTopic={launchTopic}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6" data-testid="quick-practice-hub">
+    <div className="space-y-4" data-testid="quick-practice-hub">
+      {modeSwitcher}
       {storageError && (
         <p role="alert" className="rounded-xl border border-[#F5D08A] bg-[#FEF9EC] px-4 py-2.5 text-sm font-semibold text-[#7A3F06] dark:border-[#5C441B] dark:bg-[#31240E] dark:text-[#FDE68A]">
           {t('ذخیره محلی تمرین سریع انجام نشد.', 'Local Quick Practice progress could not be saved.')}

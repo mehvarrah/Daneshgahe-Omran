@@ -30,7 +30,19 @@ export interface ArshadExamSubjectSlice {
 }
 
 export interface ArshadExamYear {
-  readonly year: 1405 | 1404 | 1403 | 1402 | 1401 | 1400;
+  readonly year:
+    | 1405
+    | 1404
+    | 1403
+    | 1402
+    | 1401
+    | 1400
+    | 1399
+    | 1398
+    | 1397
+    | 1396
+    | 1395
+    | 1394;
   readonly bookletCode: string;
   readonly dateFa: string;
   readonly dateEn: string;
@@ -40,8 +52,10 @@ export interface ArshadExamYear {
   readonly bookletPdfUrl: string;
   readonly keyPdfUrl: string;
   readonly keyStatus: ArshadKeyStatus;
+  readonly keyNoteFa?: string;
+  readonly keyNoteEn?: string;
   readonly subjects: readonly ArshadExamSubjectSlice[];
-  readonly answerKey: readonly ArshadChoice[];
+  readonly answerKey: readonly (ArshadChoice | null)[];
 }
 
 export interface ArshadSubdiscipline {
@@ -178,8 +192,9 @@ export const ARSHAD_1264_SUBDISCIPLINES: readonly ArshadSubdiscipline[] = [
 ] as const;
 
 /**
- * Official Sanjesh Civil Engineering M.Sc. (کد ۱۲۶۴) exam archive (1400–1405),
+ * Official Sanjesh Civil Engineering M.Sc. (کد ۱۲۶۴) exam archive (1394–1405),
  * ordered newest-first, with verified booklet page ranges and answer keys.
+ * Years 1394–1399 include full official booklet PDFs and partial key tables (blank cells kept as `null`).
  */
 export const ARSHAD_1264_EXAMS: readonly ArshadExamYear[] = [
   {
@@ -390,8 +405,229 @@ export const ARSHAD_1264_EXAMS: readonly ArshadExamYear[] = [
       1, 4, 2, 2, 3,
     ],
   },
+  {
+    year: 1399,
+    bookletCode: '533B',
+    dateFa: '۱۳۹۹/۰۵/۰۳ (نوبت ۱۳۹۹ · صبح جمعه)',
+    dateEn: '1399 Session (Code 533B)',
+    totalQuestions: 135,
+    durationMinutes: 250,
+    bookletPages: 32,
+    bookletPdfUrl: '/assets/aistudio/1671281964_3c83c716.pdf',
+    keyPdfUrl: '/assets/aistudio/arshadomran99_4828f31a.pdf',
+    keyStatus: 'final',
+    keyNoteFa: 'کلید رسمی ضمیمه‌شده: سؤال‌های ۱ تا ۱۰۰ (سؤال‌های ۱۰۱ تا ۱۳۵ در فایل کلید خالی است)',
+    keyNoteEn: 'Official attached key covers Q1–Q100 (Q101–Q135 are blank in the key PDF)',
+    subjects: [
+      { subjectId: 'english', from: 1, to: 30, pdfPage: 2 },
+      { subjectId: 'math', from: 31, to: 45, pdfPage: 6 },
+      { subjectId: 'solids', from: 46, to: 65, pdfPage: 9 },
+      { subjectId: 'geotech', from: 66, to: 85, pdfPage: 14 },
+      { subjectId: 'fluids', from: 86, to: 105, pdfPage: 19 },
+      { subjectId: 'design', from: 106, to: 135, pdfPage: 24 },
+    ],
+    answerKey: [
+      4, 1, 1, 3, 2, 3, 2, 4, 2, 1,
+      2, 3, 4, 1, 2, 2, 2, 1, 3, 3,
+      4, 1, 4, 4, 1, 4, 2, 3, 1, 2,
+      4, 2, 3, 2, 2, 2, 1, 4, 2, 3,
+      4, 3, 1, 2, 1, 3, 3, 2, 3, 3,
+      2, 2, 4, 1, 4, 1, 1, 3, 1, 4,
+      2, 4, 4, 3, 2, 4, 3, 1, 3, 3,
+      2, 2, 4, 3, 1, 4, 1, 1, 1, 2,
+      2, 1, 3, 3, 1, 4, 3, 2, 2, 4,
+      2, 1, 3, 4, 1, 2, 1, 3, 4, 2,
+      ...Array<null>(35).fill(null),
+    ],
+  },
+  {
+    year: 1398,
+    bookletCode: '933C',
+    dateFa: '۱۳۹۸/۰۳/۲۴ (نوبت ۱۳۹۸ · صبح جمعه)',
+    dateEn: '1398 Session (Code 933C)',
+    totalQuestions: 135,
+    durationMinutes: 250,
+    bookletPages: 36,
+    bookletPdfUrl: '/assets/aistudio/1671281706_c18c6542.pdf',
+    keyPdfUrl: '/assets/aistudio/arshadomran98_13788d8b.pdf',
+    keyStatus: 'final',
+    keyNoteFa: 'کلید رسمی ضمیمه‌شده: سؤال‌های ۱ تا ۱۰۰ (سؤال‌های ۱۰۱ تا ۱۳۵ در فایل کلید خالی است)',
+    keyNoteEn: 'Official attached key covers Q1–Q100 (Q101–Q135 are blank in the key PDF)',
+    subjects: [
+      { subjectId: 'english', from: 1, to: 30, pdfPage: 2 },
+      { subjectId: 'math', from: 31, to: 45, pdfPage: 5 },
+      { subjectId: 'solids', from: 46, to: 65, pdfPage: 9 },
+      { subjectId: 'geotech', from: 66, to: 85, pdfPage: 14 },
+      { subjectId: 'fluids', from: 86, to: 105, pdfPage: 20 },
+      { subjectId: 'design', from: 106, to: 135, pdfPage: 26 },
+    ],
+    answerKey: [
+      3, 1, 2, 4, 4, 3, 2, 1, 3, 1,
+      4, 2, 1, 3, 2, 2, 3, 2, 1, 4,
+      2, 3, 1, 1, 4, 1, 1, 1, 1, 1,
+      4, 3, 4, 2, 3, 3, 4, 3, 2, 3,
+      1, 2, 2, 2, 4, 1, 3, 4, 2, 4,
+      3, 1, 1, 3, 1, 2, 2, 4, 1, 3,
+      4, 2, 3, 2, 2, 1, 4, 3, 4, 1,
+      4, 2, 3, 1, 1, 2, 3, 4, 1, 3,
+      2, 4, 1, 3, 2, 3, 4, 3, 3, 3,
+      2, 4, 3, 3, 1, 4, 3, 1, 1, 4,
+      ...Array<null>(35).fill(null),
+    ],
+  },
+  {
+    year: 1397,
+    bookletCode: '332B',
+    dateFa: '۱۳۹۷/۰۲/۰۷ (نوبت ۱۳۹۷ · صبح جمعه)',
+    dateEn: '1397 Session (Code 332B)',
+    totalQuestions: 135,
+    durationMinutes: 250,
+    bookletPages: 36,
+    bookletPdfUrl: '/assets/aistudio/1671281569_19824a40.pdf',
+    keyPdfUrl: '/assets/aistudio/arshadomran97_04c3076a.pdf',
+    keyStatus: 'final',
+    keyNoteFa: 'کلید رسمی ضمیمه‌شده: سؤال‌های ۱ تا ۱۰۰ (سؤال‌های ۱۰۱ تا ۱۳۵ در فایل کلید خالی است)',
+    keyNoteEn: 'Official attached key covers Q1–Q100 (Q101–Q135 are blank in the key PDF)',
+    subjects: [
+      { subjectId: 'english', from: 1, to: 30, pdfPage: 2 },
+      { subjectId: 'math', from: 31, to: 45, pdfPage: 5 },
+      { subjectId: 'solids', from: 46, to: 65, pdfPage: 8 },
+      { subjectId: 'geotech', from: 66, to: 85, pdfPage: 14 },
+      { subjectId: 'fluids', from: 86, to: 105, pdfPage: 19 },
+      { subjectId: 'design', from: 106, to: 135, pdfPage: 23 },
+    ],
+    answerKey: [
+      1, 3, 4, 2, 3, 4, 1, 3, 2, 4,
+      2, 4, 3, 3, 1, 4, 1, 2, 4, 2,
+      1, 4, 3, 4, 2, 4, 3, 3, 1, 3,
+      3, 4, 3, 1, 2, 4, 1, 2, 3, 2,
+      2, 2, 2, 3, 1, 3, 3, 3, 3, 2,
+      1, 2, 3, 4, 3, 1, 2, 4, 1, 4,
+      2, 1, 2, 4, 4, 3, 2, 3, 1, 2,
+      1, 3, 4, 4, 2, 3, 4, 1, 1, 3,
+      1, 1, 2, 3, 3, 4, 2, 2, 3, 1,
+      4, 3, 2, 4, 2, 4, 4, 2, 1, 3,
+      ...Array<null>(35).fill(null),
+    ],
+  },
+  {
+    year: 1396,
+    bookletCode: '320C',
+    dateFa: '۱۳۹۶/۰۲/۰۸ (نوبت ۱۳۹۶ · صبح جمعه)',
+    dateEn: '1396 Session (Code 320C)',
+    totalQuestions: 135,
+    durationMinutes: 250,
+    bookletPages: 32,
+    bookletPdfUrl: '/assets/aistudio/1671281478_f4a6a013.pdf',
+    keyPdfUrl: '/assets/aistudio/arshadomran96_a84071e5.pdf',
+    keyStatus: 'final',
+    keyNoteFa: 'کلید رسمی ضمیمه‌شده: سؤال‌های ۱ تا ۱۱۰ (سؤال‌های ۱۱۱ تا ۱۳۵ در فایل کلید خالی است)',
+    keyNoteEn: 'Official attached key covers Q1–Q110 (Q111–Q135 are blank in the key PDF)',
+    subjects: [
+      { subjectId: 'english', from: 1, to: 30, pdfPage: 2 },
+      { subjectId: 'math', from: 31, to: 45, pdfPage: 5 },
+      { subjectId: 'solids', from: 46, to: 65, pdfPage: 8 },
+      { subjectId: 'geotech', from: 66, to: 85, pdfPage: 14 },
+      { subjectId: 'fluids', from: 86, to: 105, pdfPage: 19 },
+      { subjectId: 'design', from: 106, to: 135, pdfPage: 24 },
+    ],
+    answerKey: [
+      3, 2, 1, 4, 2, 4, 1, 3, 2, 3,
+      1, 4, 2, 2, 1, 2, 4, 1, 3, 2,
+      2, 4, 3, 4, 1, 3, 1, 2, 3, 1,
+      1, 2, 1, 3, 4, 3, 1, 2, 3, 2,
+      4, 1, 2, 1, 4, 2, 4, 4, 2, 4,
+      1, 3, 3, 2, 3, 1, 2, 3, 4, 2,
+      1, 1, 2, 4, 3, 3, 1, 2, 4, 2,
+      1, 4, 2, 2, 4, 4, 3, 3, 1, 2,
+      2, 1, 4, 3, 1, 4, 1, 2, 4, 2,
+      1, 3, 4, 1, 4, 1, 2, 3, 2, 4,
+      4, 1, 4, 4, 2, 2, 3, 3, 3, 1,
+      ...Array<null>(25).fill(null),
+    ],
+  },
+  {
+    year: 1395,
+    bookletCode: '322A',
+    dateFa: '۱۳۹۵/۰۲/۱۷ (نوبت ۱۳۹۵ · صبح جمعه)',
+    dateEn: '1395 Session (Code 322A)',
+    totalQuestions: 135,
+    durationMinutes: 250,
+    bookletPages: 36,
+    bookletPdfUrl: '/assets/aistudio/1671279983_d23199ba.pdf',
+    keyPdfUrl: '/assets/aistudio/arshadomran95_43d9ea21.pdf',
+    keyStatus: 'final',
+    keyNoteFa: 'کلید رسمی ضمیمه‌شده: سؤال‌های ۱ تا ۱۰۵ (سؤال‌های ۱۰۶ تا ۱۳۵ در فایل کلید خالی است)',
+    keyNoteEn: 'Official attached key covers Q1–Q105 (Q106–Q135 are blank in the key PDF)',
+    subjects: [
+      { subjectId: 'english', from: 1, to: 30, pdfPage: 2 },
+      { subjectId: 'math', from: 31, to: 45, pdfPage: 5 },
+      { subjectId: 'solids', from: 46, to: 65, pdfPage: 8 },
+      { subjectId: 'geotech', from: 66, to: 85, pdfPage: 14 },
+      { subjectId: 'fluids', from: 86, to: 105, pdfPage: 20 },
+      { subjectId: 'design', from: 106, to: 135, pdfPage: 27 },
+    ],
+    answerKey: [
+      1, 3, 2, 3, 4, 2, 3, 1, 4, 4,
+      2, 4, 3, 1, 4, 2, 3, 2, 3, 4,
+      1, 3, 1, 4, 1, 3, 2, 2, 3, 3,
+      2, 3, 2, 4, 4, 1, 3, 4, 2, 3,
+      4, 1, 4, 4, 1, 3, 1, 2, 1, 2,
+      4, 4, 2, 3, 1, 3, 3, 2, 2, 4,
+      3, 3, 1, 1, 2, 4, 3, 2, 2, 4,
+      1, 2, 1, 4, 2, 3, 1, 2, 4, 3,
+      4, 4, 1, 2, 1, 3, 2, 2, 3, 3,
+      2, 4, 1, 1, 2, 1, 3, 3, 2, 3,
+      1, 4, 4, 4, 2,
+      ...Array<null>(30).fill(null),
+    ],
+  },
+  {
+    year: 1394,
+    bookletCode: '209C',
+    dateFa: '۱۳۹۳/۱۱/۱۵ (نوبت ۱۳۹۴ · عصر چهارشنبه)',
+    dateEn: '1394 Session (Code 209C)',
+    totalQuestions: 135,
+    durationMinutes: 250,
+    bookletPages: 32,
+    bookletPdfUrl: '/assets/aistudio/1671279769_f058e87b.pdf',
+    keyPdfUrl: '/assets/aistudio/arshadomran94_a9524f5b.pdf',
+    keyStatus: 'final',
+    keyNoteFa: 'کلید رسمی ضمیمه‌شده: سؤال‌های ۱ تا ۱۰۵ (سؤال‌های ۱۰۶ تا ۱۳۵ در فایل کلید خالی است)',
+    keyNoteEn: 'Official attached key covers Q1–Q105 (Q106–Q135 are blank in the key PDF)',
+    subjects: [
+      { subjectId: 'english', from: 1, to: 30, pdfPage: 2 },
+      { subjectId: 'math', from: 31, to: 45, pdfPage: 4 },
+      { subjectId: 'solids', from: 46, to: 65, pdfPage: 7 },
+      { subjectId: 'geotech', from: 66, to: 85, pdfPage: 13 },
+      { subjectId: 'fluids', from: 86, to: 105, pdfPage: 19 },
+      { subjectId: 'design', from: 106, to: 135, pdfPage: 25 },
+    ],
+    answerKey: [
+      3, 4, 1, 2, 4, 2, 1, 3, 4, 3,
+      3, 2, 1, 4, 2, 4, 1, 2, 3, 3,
+      2, 4, 4, 3, 1, 2, 4, 3, 2, 1,
+      1, 3, 4, 3, 2, 4, 2, 4, 4, 1,
+      2, 1, 2, 4, 4, 2, 3, 2, 4, 2,
+      2, 3, 3, 2, 3, 1, 2, 2, 3, 2,
+      1, 1, 4, 4, 3, 2, 4, 2, 2, 4,
+      4, 1, 3, 4, 1, 1, 2, 3, 4, 2,
+      1, 4, 2, 3, 1, 1, 3, 2, 4, 3,
+      2, 3, 2, 2, 3, 3, 1, 2, 4, 2,
+      4, 1, 1, 4, 3,
+      ...Array<null>(30).fill(null),
+    ],
+  },
 ] as const;
 
 export function getArshadExamByYear(year: number): ArshadExamYear | undefined {
   return ARSHAD_1264_EXAMS.find((exam) => exam.year === year);
+}
+
+export function countOfficialKeyedQuestions(exam: ArshadExamYear): number {
+  let count = 0;
+  for (const key of exam.answerKey) {
+    if (key !== null) count += 1;
+  }
+  return count;
 }

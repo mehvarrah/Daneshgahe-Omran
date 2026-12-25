@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -9,6 +9,7 @@ import {
   Compass,
   FileText,
   Flame,
+  FlaskConical,
   GitBranch,
   GraduationCap,
   HardHat,
@@ -39,7 +40,9 @@ import {
   missionItems,
   sprintItems,
 } from '../../lib/journey/progress';
+import { lazyWithRetry } from '../../platform/lazy_import';
 import { BilingualSubtitle } from '../BilingualSubtitle';
+import { ErrorBoundary } from '../ErrorBoundary';
 import { Arshad1264ExamCenter } from './Arshad1264ExamCenter';
 import { BridgeChapterMap } from './BridgeChapterMap';
 import { Crossing } from './Crossing';
@@ -48,6 +51,10 @@ import { QuickPracticeStudio } from './QuickPracticeStudio';
 import { Session, type Run } from './Session';
 import { useJourneySync } from './useJourneySync';
 import './journey.css';
+
+const KonkoorReverseHub = lazyWithRetry(
+  () => import('../konkoor-reverse/KonkoorReverseHub')
+);
 
 const icons = { exam: Target, engineer: HardHat, graduate: GraduationCap };
 
@@ -364,8 +371,8 @@ function Roadmap({
   configure: () => void;
   move: (id: string) => void;
   start: (run: Run) => void;
-  examTab: 'roadmap' | 'quick_practice' | 'arshad_archive';
-  setExamTab: (tab: 'roadmap' | 'quick_practice' | 'arshad_archive') => void;
+  examTab: 'roadmap' | 'quick_practice' | 'reverse_engineering' | 'arshad_archive';
+  setExamTab: (tab: 'roadmap' | 'quick_practice' | 'reverse_engineering' | 'arshad_archive') => void;
   selectedArshadYear: ArshadExamYear['year'];
   openArshadYear: (year: ArshadExamYear['year']) => void;
   activeStageIndex: number;
@@ -484,6 +491,16 @@ function Roadmap({
           <Zap size={17} />
           <span>{t('تمرین سریع', 'Quick Practice')}</span>
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={examTab === 'reverse_engineering'}
+          data-testid="journey-tab-reverse-engineering"
+          onClick={() => setExamTab('reverse_engineering')}
+        >
+          <FlaskConical size={17} />
+          <span>{t('مهندس معکوس کنکور', 'Reverse Engineering')}</span>
+        </button>
         {isExamGoal && (
           <button
             type="button"
@@ -493,13 +510,29 @@ function Roadmap({
             onClick={() => setExamTab('arshad_archive')}
           >
             <FileText size={17} />
-            <span>{t('بانک سؤالات تشریحی و آزمون ۱۴۰۰–۱۴۰۵', 'Descriptive Bank & 1400–1405 Exams')}</span>
+            <span>{t('بانک سؤالات تشریحی و آزمون ۱۳۹۴–۱۴۰۵', 'Descriptive Bank & 1394–1405 Exams')}</span>
           </button>
         )}
       </nav>
 
       {examTab === 'quick_practice' ? (
         <QuickPracticeStudio langMode={langMode} goal={p.goal} />
+      ) : examTab === 'reverse_engineering' ? (
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <div className="rounded-2xl border border-[#D5E3EE] bg-white p-8 text-center text-sm font-medium text-[#516B7E] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]">
+                {t('در حال بارگذاری ابزار مهندس معکوس...', 'Loading Reverse Engineering Hub...')}
+              </div>
+            }
+          >
+            <KonkoorReverseHub
+              langMode={langMode}
+              onOpenArchive={isExamGoal ? () => setExamTab('arshad_archive') : undefined}
+              onBackToRoadmap={() => setExamTab('roadmap')}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : isExamGoal && examTab === 'arshad_archive' ? (
         <Arshad1264ExamCenter
           langMode={langMode}
@@ -658,20 +691,20 @@ function Roadmap({
           {isExamGoal && (
             <section
               className="trip-panel trip-arshad-strip"
-              aria-label={t('آزمون‌های رسمی کنکور ارشد عمران ۱۴۰۰ تا ۱۴۰۵', 'Official 1400-1405 Civil M.Sc. Exams')}
+              aria-label={t('آزمون‌های رسمی کنکور ارشد عمران ۱۳۹۴ تا ۱۴۰۵', 'Official 1394-1405 Civil M.Sc. Exams')}
             >
               <div className="trip-arshad-head">
                 <div>
                   <h2>
                     {t(
-                      'بانک کامل سؤالات تشریحی و شبیه‌ساز کنکور ارشد (۱۴۰۰ تا ۱۴۰۵)',
-                      'Complete 750-Question Konkoor Bank & Timed Simulator (1400–1405)'
+                      'آرشیو جامع کنکور ارشد عمران (۱۳۹۴ تا ۱۴۰۵ · ۱۲ دفترچه رسمی)',
+                      'Complete Civil M.Sc. Konkoor Archive (1394–1405 · 12 Official Booklets)'
                     )}
                   </h2>
                   <small>
                     {t(
-                      'پوشش ۱۰۰٪ تمام ۷۵۰ سؤال ۶ دورهٔ رسمی سنجش با پاسخ تشریحی گام‌به‌گام، شکل‌ها و متون رسمی دفترچه، اتصال مستقیم به دروس دانشکده‌ها و آزمون زمان‌دار ۳:۱',
-                      '100% coverage of all 750 official Sanjesh questions across 6 years with step-by-step solutions, inline booklet figures/passages, university links, and 3:1 timed exam mode'
+                      '۷۵۰ سؤال کاملاً تشریحی (۱۴۰۰ تا ۱۴۰۵) با اتصال مستقیم به دروس دانشکده‌ها + ۸۱۰ سؤال دفترچه رسمی PDF و پاسخبرگ تعاملی ۳:۱ (۱۳۹۴ تا ۱۳۹۹)',
+                      '750 full step-by-step solved questions (1400–1405) linked to lessons + 810 official PDF booklet questions with interactive 3:1 answer sheets (1394–1399)'
                     )}
                   </small>
                 </div>
@@ -687,6 +720,7 @@ function Roadmap({
               <div className="trip-arshad-grid">
                 {ARSHAD_1264_EXAMS.map((examItem) => {
                   const best = bestByYear[examItem.year];
+                  const isNative = examItem.year >= 1400;
                   return (
                     <button
                       key={examItem.year}
@@ -699,10 +733,15 @@ function Roadmap({
                         {t(`کنکور ${toLocaleDigits(examItem.year, fa)}`, `Exam ${examItem.year}`)}
                       </strong>
                       <span>
-                        {t(
-                          `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
-                          `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
-                        )}
+                        {isNative
+                          ? t(
+                              `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
+                              `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
+                            )
+                          : t(
+                              `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال دفترچه PDF + پاسخبرگ ۳:۱`,
+                              `Code ${examItem.bookletCode} · ${examItem.totalQuestions} PDF Qs + 3:1 sheet`
+                            )}
                       </span>
                       <em>
                         {best
@@ -710,7 +749,9 @@ function Roadmap({
                               `بهترین درصد شما: ${toLocaleDigits(best.overallPercent.toFixed(1), fa)}٪`,
                               `Best: ${best.overallPercent.toFixed(1)}%`
                             )
-                          : t('حل تشریحی، گام یادگیری و درس دانشگاه ←', 'Study solutions & university links →')}
+                          : isNative
+                            ? t('حل تشریحی، گام یادگیری و درس دانشگاه ←', 'Study solutions & university links →')
+                            : t('دفترچه PDF و پاسخبرگ زمان‌دار ←', 'Open PDF booklet & answer sheet →')}
                       </em>
                     </button>
                   );
@@ -772,7 +813,7 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
 
   const [config, configure] = useState(!p);
   const [run, setRun] = useState<Run | null>(null);
-  const [examTab, setExamTab] = useState<'roadmap' | 'quick_practice' | 'arshad_archive'>('roadmap');
+  const [examTab, setExamTab] = useState<'roadmap' | 'quick_practice' | 'reverse_engineering' | 'arshad_archive'>('roadmap');
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
 
   const initialChapter = useMemo(() => (p ? plan(p, new Date()).chapter : 0), [p]);
@@ -813,7 +854,13 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
   // Only jump to top when opening setup, opening a session, or switching tabs —
   // NOT when returning from a session to a specific node on the bridge map!
   useEffect(() => {
-    if (config || run || examTab === 'arshad_archive' || examTab === 'quick_practice') {
+    if (
+      config ||
+      run ||
+      examTab === 'arshad_archive' ||
+      examTab === 'quick_practice' ||
+      examTab === 'reverse_engineering'
+    ) {
       window.scrollTo(0, 0);
     }
   }, [config, run, examTab]);
@@ -834,7 +881,11 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
     setReturnHighlightNodeId(null);
   };
 
-  const isWide = !config && !!p && !run && p.goal === 'exam' && examTab === 'arshad_archive';
+  const isWide =
+    !config &&
+    !!p &&
+    !run &&
+    ((p.goal === 'exam' && examTab === 'arshad_archive') || examTab === 'reverse_engineering');
 
   return (
     <div className={`trip${isWide ? ' trip-wide' : ''}`} dir={fa ? 'rtl' : 'ltr'}>

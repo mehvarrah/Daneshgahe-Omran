@@ -11,13 +11,13 @@ import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
 
 export type ArshadAnswerMap = Record<number, ArshadChoice>;
 
-export type ArshadQuestionStatus = 'correct' | 'wrong' | 'blank';
+export type ArshadQuestionStatus = 'correct' | 'wrong' | 'blank' | 'unkeyed';
 
 export interface ArshadQuestionResult {
   readonly questionNumber: number;
   readonly subjectId: ArshadSubjectId;
   readonly selected: ArshadChoice | null;
-  readonly correctKey: ArshadChoice;
+  readonly correctKey: ArshadChoice | null;
   readonly status: ArshadQuestionStatus;
   readonly pdfPage: number;
 }
@@ -28,6 +28,8 @@ export interface ArshadSubjectScore {
   readonly to: number;
   readonly pdfPage: number;
   readonly total: number;
+  readonly keyedTotal?: number;
+  readonly unkeyedCount?: number;
   readonly correct: number;
   readonly wrong: number;
   readonly blank: number;
@@ -48,6 +50,7 @@ export interface ArshadExamGradeReport {
   readonly bookletCode: string;
   readonly scopeSubjectId: ArshadSubjectId | 'all';
   readonly total: number;
+  readonly unkeyedCount: number;
   readonly answered: number;
   readonly correct: number;
   readonly wrong: number;
@@ -96,6 +99,12 @@ const examYearSchema = z.union([
   z.literal(1402),
   z.literal(1401),
   z.literal(1400),
+  z.literal(1399),
+  z.literal(1398),
+  z.literal(1397),
+  z.literal(1396),
+  z.literal(1395),
+  z.literal(1394),
 ]);
 const choiceSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 
@@ -181,29 +190,38 @@ export function gradeArshadExam(
   let totalCorrect = 0;
   let totalWrong = 0;
   let totalBlank = 0;
-  let totalQuestions = 0;
+  let totalKeyedQuestions = 0;
+  let totalUnkeyed = 0;
 
   for (const slice of activeSlices) {
     let subCorrect = 0;
     let subWrong = 0;
     let subBlank = 0;
-    const subTotal = slice.to - slice.from + 1;
+    let subKeyed = 0;
+    let subUnkeyed = 0;
+    const subSpanTotal = slice.to - slice.from + 1;
 
     for (let q = slice.from; q <= slice.to; q += 1) {
-      const correctKey = exam.answerKey[q - 1];
+      const correctKey = exam.answerKey[q - 1] ?? null;
       const selected = answers[q] ?? null;
       let status: ArshadQuestionStatus;
 
-      if (selected === null) {
-        status = 'blank';
-        subBlank += 1;
-      } else if (selected === correctKey) {
-        status = 'correct';
-        subCorrect += 1;
+      if (correctKey === null) {
+        status = 'unkeyed';
+        subUnkeyed += 1;
       } else {
-        status = 'wrong';
-        subWrong += 1;
-        wrongQuestionIds.push(`arshad-${exam.year}-q${q}`);
+        subKeyed += 1;
+        if (selected === null) {
+          status = 'blank';
+          subBlank += 1;
+        } else if (selected === correctKey) {
+          status = 'correct';
+          subCorrect += 1;
+        } else {
+          status = 'wrong';
+          subWrong += 1;
+          wrongQuestionIds.push(`arshad-${exam.year}-q${q}`);
+        }
       }
 
       questions.push({
@@ -216,15 +234,19 @@ export function gradeArshadExam(
       });
     }
 
-    const subPercent = computeSanjeshPercent(subCorrect, subWrong, subTotal);
-    percentBySubject.set(slice.subjectId, subPercent);
+    const subPercent = computeSanjeshPercent(subCorrect, subWrong, subKeyed);
+    if (subKeyed > 0) {
+      percentBySubject.set(slice.subjectId, subPercent);
+    }
 
     subjects.push({
       subjectId: slice.subjectId,
       from: slice.from,
       to: slice.to,
       pdfPage: slice.pdfPage,
-      total: subTotal,
+      total: subSpanTotal,
+      keyedTotal: subKeyed,
+      unkeyedCount: subUnkeyed,
       correct: subCorrect,
       wrong: subWrong,
       blank: subBlank,
@@ -234,16 +256,17 @@ export function gradeArshadExam(
     totalCorrect += subCorrect;
     totalWrong += subWrong;
     totalBlank += subBlank;
-    totalQuestions += subTotal;
+    totalKeyedQuestions += subKeyed;
+    totalUnkeyed += subUnkeyed;
   }
 
-  const overallPercent = computeSanjeshPercent(totalCorrect, totalWrong, totalQuestions);
+  const overallPercent = computeSanjeshPercent(totalCorrect, totalWrong, totalKeyedQuestions);
   const subdisciplines: ArshadSubdisciplineScore[] = ARSHAD_1264_SUBDISCIPLINES.map((sub) => {
     let weightedSum = 0;
     let totalWeight = 0;
     for (const [subjectKey, weight] of Object.entries(sub.weights) as [ArshadSubjectId, number][]) {
       if (weight <= 0) continue;
-      if (scopeSubjectId !== 'all' && !percentBySubject.has(subjectKey)) continue;
+      if (!percentBySubject.has(subjectKey)) continue;
       const pct = percentBySubject.get(subjectKey) ?? 0;
       weightedSum += pct * weight;
       totalWeight += weight;
@@ -259,14 +282,18 @@ export function gradeArshadExam(
 
   const normalizedScoreForAccount = Math.max(
     0,
-    Math.min(totalQuestions, Math.round((Math.max(0, overallPercent) / 100) * totalQuestions))
+    Math.min(
+      totalKeyedQuestions,
+      Math.round((Math.max(0, overallPercent) / 100) * totalKeyedQuestions)
+    )
   );
 
   return {
     year: exam.year,
     bookletCode: exam.bookletCode,
     scopeSubjectId,
-    total: totalQuestions,
+    total: totalKeyedQuestions,
+    unkeyedCount: totalUnkeyed,
     answered: totalCorrect + totalWrong,
     correct: totalCorrect,
     wrong: totalWrong,
@@ -538,10 +565,16 @@ export function clearArshadDraft(year: ArshadExamYear['year']): void {
 export function getArchiveSummaryStats() {
   const totalBooklets = ARSHAD_1264_EXAMS.length;
   const totalQuestions = ARSHAD_1264_EXAMS.reduce((acc, exam) => acc + exam.totalQuestions, 0);
+  const totalKeyedQuestions = ARSHAD_1264_EXAMS.reduce(
+    (acc, exam) => acc + exam.answerKey.filter((k) => k !== null).length,
+    0
+  );
   return {
     totalBooklets,
     totalQuestions,
-    yearsSpanFa: '۱۴۰۰ تا ۱۴۰۵',
-    yearsSpanEn: '1400–1405',
+    totalKeyedQuestions,
+    nativeExtractedCount: 750,
+    yearsSpanFa: '۱۳۹۴ تا ۱۴۰۵',
+    yearsSpanEn: '1394–1405',
   };
 }
