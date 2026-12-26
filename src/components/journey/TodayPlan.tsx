@@ -1,0 +1,138 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpenCheck, ChartNoAxesColumn, ChevronLeft, ChevronRight, Clock3,
+  Flame, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Target, Timer } from 'lucide-react';
+import type { Run } from './Session';
+import type { LangMode } from '../../contracts/app';
+import type { DailyRecommendation } from '../../lib/journey/phase1_plan';
+import type { Progress, plan } from '../../lib/journey/progress';
+import { recentStudy } from '../../lib/journey/today';
+import { missionTitle } from '../../lib/journey/missions';
+import { missionIds } from '../../lib/journey/mission_catalog';
+import { useOptionalAccountSession } from '../account/AccountSessionContext';
+import { BridgeSkyline } from './BridgeSkyline';
+import { ExamCountdown } from './ExamCountdown';
+
+type TodayProps = {
+  p: Progress; now: Date; lang: LangMode; rec: DailyRecommendation;
+  summary: ReturnType<typeof plan>; streak: number; greet: boolean;
+  onContinue: () => void; configure: () => void; onReview: () => void;
+  onMistakes: () => void; onPlacement: () => void; onPath: () => void; resume?: { run: Run; index: number }; save: (p: Progress) => void;
+};
+
+function duration(ms: number, fa: boolean) {
+  const num = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
+  const minutes = Math.floor(ms / 60000);
+  if (!minutes && ms) return num(Math.max(1, Math.floor(ms / 1000))) + (fa ? ' ثانیه' : ' sec');
+  return num(minutes) + (fa ? ' دقیقه' : ' min');
+}
+
+export function StudyWeek({ week, fa }: { week: ReturnType<typeof recentStudy>; fa: boolean }) {
+  const [picked, pick] = useState('');
+  const selected = week.find(d => d.date === picked);
+  const scope = selected ? [selected] : week;
+  const count = scope.reduce((n, d) => n + d.answers, 0);
+  const correct = scope.reduce((n, d) => n + d.correct, 0);
+  const total = scope.reduce((n, d) => n + d.milliseconds, 0);
+  const peak = Math.max(1, ...week.map(d => d.answers));
+  const locale = fa ? 'fa-IR' : 'en';
+  const n = (v: number) => v.toLocaleString(locale);
+  const day = (date: string, weekday: 'short' | 'long') =>
+    new Date(date + 'T12:00:00').toLocaleDateString(locale, { weekday });
+  return <section className="jy-panel jy-week">
+    <div className="jy-between"><h2>{fa ? '۷ روز اخیر' : 'Last 7 days'}</h2><ChartNoAxesColumn size={22}/></div>
+    <div className="jy-chart">
+      {week.map(d => <button key={d.date} aria-label={day(d.date, 'long') + ' · ' + n(d.answers) + (fa ? ' پاسخ' : ' answers')}
+        aria-pressed={d === selected} onClick={() => pick(d === selected ? '' : d.date)}>
+        <span><i style={{ height: d.answers / peak * 100 + '%' }}/></span>
+        {day(d.date, 'short').slice(0, fa ? 1 : 2)}
+      </button>)}
+    </div>
+    <div className="jy-week-note" aria-live="polite">
+      {selected && <strong>{day(selected.date, 'long')} · </strong>}
+      {count || total ? (fa ? `${n(correct)} درست از ${n(count)} پاسخ · ` : `${n(correct)} of ${n(count)} correct · `) + duration(total, fa)
+        : fa ? 'هنوز پاسخی ثبت نشده' : 'No answers recorded yet'}
+    </div>
+  </section>;
+}
+
+export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinue, configure,
+  onReview, onMistakes, onPlacement, onPath, resume, save }: TodayProps) {
+  const fa = lang !== 'en';
+  const t = (a: string, b: string) => fa ? a : b;
+  const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
+  const name = useOptionalAccountSession()?.profile?.displayName?.trim().split(/\s+/)[0];
+  const week = useMemo(() => recentStudy(p, now), [p, now]);
+  const { daily, due, mistakes } = summary;
+  const open = p.study?.notebook?.mistakes.filter(m => !m.resolved) ?? [];
+  const weak = mistakes[0]?.id ?? open[0]?.missionId;
+  const Go = fa ? ChevronLeft : ChevronRight;
+  const Arrow = fa ? ArrowLeft : ArrowRight;
+  const current = resume?.run.items[resume.index]?.id ?? rec.missionId;
+  const title = current ? missionTitle(current) : rec.skillTitle;
+  const remaining = resume ? resume.run.items.length - resume.index : rec.questionCount;
+  const newLearner = !p.xp && !Object.keys(p.records).length && !p.placed.length;
+  const progress = Math.min(daily / p.target, 1);
+  const label = resume ? t('جلسهٔ ناتمام', 'In progress') : rec.kind === 'mistakes' ? t('رفع اشتباه', 'Fix mistakes')
+    : rec.kind === 'due_review' ? t('مرور امروز', 'Due review')
+    : rec.kind === 'sprint_mastery' ? t('چالش', 'Challenge') : t('درس پیشنهادی', 'Suggested lesson');
+  return <div className="jy-today" data-testid="journey-today">
+    <div className="jy-between jy-title">
+      <div>
+        <span>{now.toLocaleDateString(fa ? 'fa-IR' : 'en', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+        <h1>{t('برنامه امروز', 'Today’s plan')}</h1>
+      </div>
+      <ExamCountdown date={p.examDate} now={now} fa={fa} save={examDate => save({ ...p, examDate })}/>
+    </div>
+    <div className="jy-grid">
+      <section className="jy-hero" data-testid="journey-primary-hero">
+        <BridgeSkyline/>
+        <div className="jy-copy">
+          {greet && <p>{t('سلام، ', 'Hi, ')}<bdi>{name || t('مهندس', 'engineer')}</bdi>!</p>}
+          <span><Sparkles size={16}/>{label}</span>
+          <h2 data-testid="journey-hero-skill">{title[fa ? 0 : 1]}</h2>
+          {lang === 'bi' && title[0] !== title[1] && <small lang="en" dir="ltr">{title[1]}</small>}
+          <div className="jy-meta"><Clock3 size={16}/>{!resume && <>{n(rec.estimatedMinutes)} {t('دقیقه', 'min')} · </>}{n(remaining)} {t('پرسش', 'questions')}</div>
+          <button data-testid="journey-primary-continue" onClick={onContinue}>
+            <Play size={16} fill="currentColor"/>{t('ادامه مطالعه', 'Continue')}<Arrow size={19}/>
+          </button>
+        </div>
+      </section>
+      <section className="jy-panel jy-progress" data-testid="journey-daily-strip">
+        <button className="jy-goal" data-testid="journey-strip-goal" onClick={configure}>
+          <span className="jy-ring">
+            <svg viewBox="0 0 84 84" aria-hidden="true">
+              <circle cx="42" cy="42" r="36"/><circle cx="42" cy="42" r="36" pathLength="100" strokeOpacity={progress ? 1 : 0} strokeDasharray={progress * 100 + ' 100'}/>
+            </svg>
+            <Target size={26}/>
+          </span>
+          <span>{t('هدف روزانه', 'Daily goal')}<strong>{n(daily)} {t('از', 'of')} {n(p.target)} {t('پاسخ درست', 'correct')}</strong></span>
+          <PencilLine size={17}/>
+        </button>
+        <div className="jy-stats">
+          <div data-testid="journey-strip-streak"><Flame/><span>{t('استمرار', 'Streak')}<strong>{n(streak)} {t('روز', streak === 1 ? 'day' : 'days')}</strong></span></div>
+          <div title={t('زمان ثبت‌شده برای پاسخ‌ها و آزمون‌های امروز', 'Recorded question and exam time today')}><Timer/>
+            <span>{t('مطالعه امروز', 'Study today')}<strong>{duration(week[6].milliseconds, fa)}</strong></span>
+          </div>
+        </div>
+      </section>
+      <section className="jy-panel jy-next">
+        <h2>{t('گام‌های بعدی', 'Up next')}</h2>
+        <button className="jy-row" data-testid="journey-strip-reviews" disabled={!due.length} onClick={onReview}>
+          <span className="jy-symbol mint"><RotateCcw/></span>
+          <span><strong>{t('مرورهای موعددار', 'Due reviews')}</strong>{due.length ? t(n(due.length) + ' پرسش آمادهٔ مرور', n(due.length) + ' questions ready') : t('مرور عقب‌افتاده نداری', 'All caught up')}</span>
+          {due.length > 0 && <Go/>}
+        </button>
+        <button className="jy-row" onClick={onMistakes}>
+          <span className="jy-symbol pink"><ScanSearch/></span>
+          <span><strong>{t('نقاط ضعف', 'Areas to improve')}</strong>{weak && missionIds.includes(weak) ? missionTitle(weak)[fa ? 0 : 1] : t('دفترچهٔ اشتباهات', 'Mistake notebook')}</span><Go/>
+        </button>
+        <button className="jy-row" onClick={newLearner ? onPlacement : onPath}>
+          <span className="jy-symbol"><BookOpenCheck/></span>
+          <span><strong>{newLearner ? t('تعیین سطح', 'Placement') : t('نقشهٔ یادگیری', 'Learning map')}</strong>
+            {newLearner ? t('نقطهٔ شروع خودت را پیدا کن', 'Find your starting point') : t(n(summary.finished.length) + ' مرحله کامل شده', n(summary.finished.length) + ' steps complete')}</span><Go/>
+        </button>
+      </section>
+      <StudyWeek week={week} fa={fa}/>
+    </div>
+  </div>;
+}

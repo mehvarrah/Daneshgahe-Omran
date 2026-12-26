@@ -29,6 +29,7 @@ export interface JourneyPreferencesPatch {
   goal: Goal;
   target: Target;
   specialty: Specialty;
+  examDate?: string | null;
   best?: Progress['best'];
   startAt?: string;
 }
@@ -110,6 +111,7 @@ export function mergeJourneyProgress(
         : Math.max(base.streak, incoming.streak);
 
   return {
+    examDate: incoming.examDate === undefined ? base.examDate : incoming.examDate,
     goal: incoming.goal,
     target: incoming.target,
     specialty: incoming.specialty,
@@ -152,6 +154,7 @@ export function applyAttemptEvents(
         ...(preferences?.startAt ? { startAt: preferences.startAt } : {}),
       };
 
+  if (preferences?.examDate !== undefined) state.examDate = preferences.examDate;
   if (preferences?.best) {
     const best = { ...state.best };
     for (const goal of ['exam', 'engineer', 'graduate'] as const) {

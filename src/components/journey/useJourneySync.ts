@@ -77,7 +77,7 @@ function readGuest(forTransfer = false): Progress | null {
 }
 
 function preferences(p: Progress) {
-  return { goal: p.goal, target: p.target, specialty: p.specialty, startAt: p.startAt, best: p.best };
+  return { examDate: p.examDate, goal: p.goal, target: p.target, specialty: p.specialty, startAt: p.startAt, best: p.best };
 }
 
 function pending(meta: JourneySyncMeta, count: number) {

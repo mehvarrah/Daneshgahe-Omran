@@ -690,15 +690,13 @@ async function main() {
 
     console.log('=== 7D. Mobile learning journey ===');
     await cdp.evalExpr("document.querySelector('.campus-journey')?.click()");
-    const setupReady = await waitForSelector(cdp, '.trip-config');
-    assert('Home opens the learning journey on a narrow phone', setupReady);
-    if (setupReady) {
-      assert('Three goals fit without horizontal overflow', await cdp.evalExpr(
-        "document.querySelectorAll('.trip-goals button').length === 3 && document.documentElement.scrollWidth <= innerWidth + 1"
+    const todayReady = await waitForSelector(cdp, '[data-testid=journey-today]');
+    assert('Home opens today on a narrow phone', todayReady);
+    if (todayReady) {
+      assert('Five destinations fit without horizontal overflow', await cdp.evalExpr(
+        "document.querySelectorAll('.jy-dock button').length === 5 && document.documentElement.scrollWidth <= innerWidth + 1"
       ));
-      await cdp.evalExpr("document.querySelector('.trip-config .trip-primary').click()");
-      await waitForSelector(cdp, '.trip-gold');
-      await cdp.evalExpr("document.querySelector('.trip-gold').click()");
+      await cdp.evalExpr("document.querySelector('[data-testid=journey-primary-continue]').click()");
       await waitForSelector(cdp, '.trip-example');
       await cdp.evalExpr("document.querySelector('.trip-session .trip-primary').click()");
       for (const value of ['۶', '۸']) {
@@ -721,12 +719,19 @@ async function main() {
       }
       await waitForSelector(cdp, '.trip-score');
       await cdp.send('Page.reload');
+      await waitForSelector(cdp, '[data-testid=journey-tab-roadmap]');
+      await cdp.evalExpr("document.querySelector('[data-testid=journey-tab-roadmap]').click()");
       const resumed = await waitForSelector(cdp, '[data-node-id="volume"].done');
       assert('Reload restores earned progress and unlocks the lever mission', resumed &&
         await waitForSelector(cdp, '[data-node-id="moment"].current'));
-      await cdp.evalExpr("document.querySelector('.trip-heading button').click()");
+      await cdp.evalExpr("document.querySelector('[data-testid=journey-tab-today]').click()");
+      await waitForSelector(cdp, '[data-testid=journey-strip-goal]');
+      await cdp.evalExpr("document.querySelector('[data-testid=journey-strip-goal]').click()");
       await waitForSelector(cdp, '[data-testid="journey-save-continue"]');
       await new Promise(resolve => setTimeout(resolve, 300));
+      assert('Three goals fit without horizontal overflow', await cdp.evalExpr(
+        "document.querySelectorAll('.trip-goals button').length === 3 && document.documentElement.scrollWidth <= innerWidth + 1"
+      ));
       assert('Goal settings stay open after earning progress', await cdp.evalExpr(
         "Boolean(document.querySelector('[data-testid=journey-save-continue]'))"
       ));

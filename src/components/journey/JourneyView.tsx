@@ -1,35 +1,22 @@
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
-  Award,
-  BookOpen,
-  Building2,
   Check,
   ChevronLeft,
   ChevronRight,
-  CircleCheckBig,
-  Clock,
   Compass,
-  FileText,
-  Flame,
-  FlaskConical,
   GitBranch,
   GraduationCap,
   HardHat,
   Map,
   PencilLine,
   Play,
-  RotateCcw,
-  Ruler,
-  Sparkles,
   Target,
-  Zap,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { ARSHAD_1264_EXAMS, type ArshadExamYear } from '../../data/arshad_1264_exams';
+import type { ArshadExamYear } from '../../data/arshad_1264_exams';
 import { goals, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
 import type { StudySessionModeId } from '../../data/journey_phase4_catalog';
-import { getBestAttemptByYear, toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import {
   readCityStore,
   type CityStore,
@@ -40,6 +27,7 @@ import {
   type MasteryNotebookStore,
 } from '../../lib/journey/mastery_engine';
 import {
+  computeStreakWithRestDays,
   readMotivationStore,
   type MotivationStore,
 } from '../../lib/journey/motivation_engine';
@@ -67,21 +55,30 @@ import { createJourneyAttemptId, applyAttemptEvents, type JourneyAttemptEvent } 
 import { lazyWithRetry } from '../../platform/lazy_import';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { ErrorBoundary } from '../ErrorBoundary';
-import { Arshad1264ExamCenter } from './Arshad1264ExamCenter';
 import { BridgeChapterMap } from './BridgeChapterMap';
-import { CapstoneAndCityHub } from './CapstoneAndCityHub';
 import { Crossing } from './Crossing';
-import { InteractiveExerciseHub } from './InteractiveExerciseHub';
+import { FocusChoices, JourneyDock, JourneyHeader, JourneyLinks, useJourneyPage, type JourneyPage as JourneyExamTab, type JourneyChrome } from './JourneyNavigation';
+import { TodayPlan } from './TodayPlan';
 import { JourneySyncBar } from './JourneySyncBar';
-import { MasteryAndMistakesHub } from './MasteryAndMistakesHub';
 import { OmranCCompanionBanner } from './OmranCCompanionBanner';
-import { OmranCMotivationHub } from './OmranCMotivationHub';
-import { QuickPracticeStudio } from './QuickPracticeStudio';
 import { Session, type Run } from './Session';
 import { useTimedExam, type ExamController } from './useTimedExam';
 import { useJourneySync } from './useJourneySync';
 import './journey.css';
+import './today.css';
 
+const QuickPracticeStudio = lazyWithRetry(() =>
+  import('./QuickPracticeStudio').then(m => ({ default: m.QuickPracticeStudio })));
+const OmranCMotivationHub = lazyWithRetry(() =>
+  import('./OmranCMotivationHub').then(m => ({ default: m.OmranCMotivationHub })));
+const InteractiveExerciseHub = lazyWithRetry(() =>
+  import('./InteractiveExerciseHub').then(m => ({ default: m.InteractiveExerciseHub })));
+const CapstoneAndCityHub = lazyWithRetry(() =>
+  import('./CapstoneAndCityHub').then(m => ({ default: m.CapstoneAndCityHub })));
+const Arshad1264ExamCenter = lazyWithRetry(() =>
+  import('./Arshad1264ExamCenter').then(m => ({ default: m.Arshad1264ExamCenter })));
+const MasteryAndMistakesHub = lazyWithRetry(() =>
+  import('./MasteryAndMistakesHub').then(m => ({ default: m.MasteryAndMistakesHub })));
 const KonkoorReverseHub = lazyWithRetry(
   () => import('../konkoor-reverse/KonkoorReverseHub')
 );
@@ -380,18 +377,11 @@ function Setup({
   );
 }
 
-type JourneyExamTab =
-  | 'roadmap'
-  | 'mastery_mistakes'
-  | 'omran_motivation'
-  | 'capstone_city'
-  | 'interactive_labs'
-  | 'quick_practice'
-  | 'reverse_engineering'
-  | 'arshad_archive';
-
 function Roadmap({
   timedExam,
+  onAccount,
+  placement,
+  resumeLesson,
   p,
   commit,
   langMode,
@@ -422,9 +412,12 @@ function Roadmap({
 }: {
   p: Progress;
   timedExam: ExamController;
+  onAccount: () => void;
+  placement: () => void;
+  resumeLesson?: { run: Run; index: number; launch: () => void };
   commit: (progress: Progress, attempt?: JourneyAttemptEvent) => void;
   langMode: LangMode;
-  configure: () => void;
+  configure: (chooseStart?: boolean) => void;
   move: (id: string) => void;
   start: (run: Run) => void;
   examTab: JourneyExamTab;
@@ -456,14 +449,13 @@ function Roadmap({
   }, []);
 
   const summary = useMemo(() => plan(p, now), [p, now]);
-  const { finished, total, daily, streak, mistakes, due } = summary;
+  const { finished, total, mistakes, due } = summary;
   const stages = useMemo(() => stagesFor(p.goal, p.specialty), [p.goal, p.specialty]);
   const stagesMeta = useMemo(() => buildStageMetadataList(p, now), [p, now]);
   const rec = useMemo(() => buildDailyRecommendation(p, now), [p, now]);
   const built = stagesMeta.filter((s) => s.built).length;
 
   const fa = langMode !== 'en';
-  const i = fa ? 0 : 1;
   const t = (a: string, b: string) => (fa ? a : b);
   const n = (value: number) => value.toLocaleString(fa ? 'fa-IR' : 'en');
   const Forward = fa ? ChevronLeft : ChevronRight;
@@ -563,473 +555,157 @@ function Roadmap({
   };
 
   const isExamGoal = p.goal === 'exam';
-  const bestByYear = useMemo(
-    () => (isExamGoal ? getBestAttemptByYear(p.study?.history ?? []) : {}),
-    [isExamGoal, p.study?.history]
-  );
-
-  const openMistakesCount = useMemo(
-    () => masteryStore.mistakes.filter((m) => !m.resolved).length,
-    [masteryStore.mistakes]
-  );
-  const dueTotal = mistakes.length + due.length;
-  const dailyDone = daily >= p.target;
-  const dailyRemaining = Math.max(0, p.target - daily);
-
+  const streak = computeStreakWithRestDays(p, motivationStore, now).effectiveStreak;
   return (
     <>
-      <header className="trip-heading">
-        <button
-          type="button"
-          onClick={configure}
-          aria-label={t('تغییر مسیر و هدف روزانه', 'Edit path and daily goal')}
-        >
-          <Map size={20} />
-          <span>{p.goal === 'graduate' ? specialties[p.specialty][i] : goals[p.goal].title[i]}</span>
-          <PencilLine size={16} />
-        </button>
-        <div className="trip-counts">
-          <span className="tabular-nums">
-            <Flame size={17} aria-hidden="true" />
-            {n(streak)} {t('روز', 'days')}
-          </span>
-          <span className="tabular-nums">
-            <Zap size={17} aria-hidden="true" />
-            {n(p.xp)} {t('امتیاز', 'XP')}
-          </span>
-        </div>
-      </header>
-
-      <nav
-        className="trip-subtabs"
-        role="tablist"
-        aria-label={t('بخش‌های مسیر یادگیری', 'Learning journey views')}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'roadmap'}
-          data-testid="journey-tab-roadmap"
-          onClick={() => setExamTab('roadmap')}
-        >
-          <Map size={17} />
-          <span>{t('نقشهٔ مسیر و تمرین روزانه', 'Roadmap & daily missions')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'mastery_mistakes'}
-          data-testid="journey-tab-mastery-mistakes"
-          onClick={() => setExamTab('mastery_mistakes')}
-        >
-          <Award size={17} />
-          <span>
-            {openMistakesCount > 0
-              ? t(`تسلط و اشتباهات (${n(openMistakesCount)})`, `Mastery & Mistakes (${openMistakesCount})`)
-              : t('تسلط و اشتباهات', 'Mastery & Mistakes')}
-          </span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'omran_motivation'}
-          data-testid="journey-tab-omran-motivation"
-          onClick={() => setExamTab('omran_motivation')}
-        >
-          <Sparkles size={17} />
-          <span>{t('عمران‌سی و انگیزه', 'Omran-C & Motivation')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'capstone_city'}
-          data-testid="journey-tab-capstone-city"
-          onClick={() => setExamTab('capstone_city')}
-        >
-          <Building2 size={17} />
-          <span>{t('چالش پل و شهر من', 'Capstone & My City')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'interactive_labs'}
-          data-testid="journey-tab-interactive-labs"
-          onClick={() => setExamTab('interactive_labs')}
-        >
-          <Ruler size={17} />
-          <span>{t('آزمایشگاه تعاملی (۱۰ الگو)', 'Interactive Labs (10)')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'quick_practice'}
-          data-testid="journey-tab-quick-practice"
-          onClick={() => setExamTab('quick_practice')}
-        >
-          <Zap size={17} />
-          <span>{t('تمرین سریع', 'Quick Practice')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={examTab === 'reverse_engineering'}
-          data-testid="journey-tab-reverse-engineering"
-          onClick={() => setExamTab('reverse_engineering')}
-        >
-          <FlaskConical size={17} />
-          <span>{t('مهندس معکوس کنکور', 'Reverse Engineering')}</span>
-        </button>
-        {isExamGoal && (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={examTab === 'arshad_archive'}
-            data-testid="journey-tab-arshad-archive"
-            onClick={() => setExamTab('arshad_archive')}
-          >
-            <FileText size={17} />
-            <span>{t('بانک سؤالات تشریحی و آزمون ۱۳۹۴–۱۴۰۵', 'Descriptive Bank & 1394–1405 Exams')}</span>
-          </button>
-        )}
-      </nav>
-
-      {examTab === 'mastery_mistakes' ? (
-        <MasteryAndMistakesHub
-          p={p}
-          langMode={langMode}
-          store={masteryStore}
-          onUpdateStore={onUpdateMasteryStore}
-          onApplyPlacement={onApplyPlacement}
-          onLaunchSessionMode={handleLaunchSessionMode}
-          onLaunchRemedialMission={launchRemedialMission}
-          onRepairMistake={(entry) => {
-            const items = repairItems([{ ...entry, resolved: false }]);
-            if (items.length) startReview(items, items[0].id, activeStageIndex);
-            else if (entry.remedialExerciseId) onOpenInteractiveLab(entry.remedialExerciseId);
-          }}
-          onLaunchInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
-          initialOpenPlacement={openPlacementOnMount}
-          onClearInitialPlacement={onClearOpenPlacement}
-        />
-      ) : examTab === 'omran_motivation' ? (
-        <OmranCMotivationHub
-          p={p}
-          langMode={langMode}
-          masteryStore={masteryStore}
-          motivationStore={motivationStore}
-          onUpdateMotivationStore={onUpdateMotivationStore}
-        />
-      ) : examTab === 'capstone_city' ? (
-        <CapstoneAndCityHub
-          p={p}
-          langMode={langMode}
-          masteryStore={masteryStore}
-          cityStore={cityStore}
-          onUpdateCityStore={onUpdateCityStore}
-          onOpenInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
-          onStartMission={launchRemedialMission}
-        />
-      ) : examTab === 'interactive_labs' ? (
-        <InteractiveExerciseHub
-          p={p}
-          commit={commit}
-          langMode={langMode}
-          initialExerciseId={selectedInteractiveId}
-          onClearInitialExercise={onClearInteractiveLab}
-        />
-      ) : examTab === 'quick_practice' ? (
-        <QuickPracticeStudio langMode={langMode} goal={p.goal} />
-      ) : examTab === 'reverse_engineering' ? (
-        <ErrorBoundary>
-          <Suspense
-            fallback={
-              <div className="rounded-2xl border border-[#D5E3EE] bg-white p-8 text-center text-sm font-medium text-[#516B7E] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]">
-                {t('در حال بارگذاری ابزار مهندس معکوس...', 'Loading Reverse Engineering Hub...')}
-              </div>
-            }
-          >
-            <KonkoorReverseHub
-              langMode={langMode}
-              onOpenArchive={isExamGoal ? () => setExamTab('arshad_archive') : undefined}
-              onBackToRoadmap={() => setExamTab('roadmap')}
-            />
-          </Suspense>
-        </ErrorBoundary>
-      ) : isExamGoal && examTab === 'arshad_archive' ? (
-        <Arshad1264ExamCenter
-          langMode={langMode}
-          history={p.study?.history ?? []}
-          controller={timedExam}
-          initialYear={selectedArshadYear}
-          onBackToRoadmap={() => setExamTab('roadmap')}
-          onStartMission={(missionId) => {
-            const stIdx = Math.max(0, stages.findIndex((s) => s.ids.includes(missionId)));
-            startMission(missionId, stIdx);
-          }}
-        />
-      ) : (
-        <>
-          {/* Phase 1 Primary Recommendation Hero */}
-          <section
-            className="trip-sky trip-today"
-            aria-label={t('پیشنهاد اول امروز', 'Today’s primary recommendation')}
-            data-testid="journey-primary-hero"
-          >
-            <div className="trip-mission">
-              <div className="trip-hero-meta">
-                <span className="trip-kicker">
-                  <Target size={16} aria-hidden="true" />
-                  <span>{t('پیشنهاد بعدی برای تو', 'Next recommended step')}</span>
-                </span>
-                <span className="trip-hero-time tabular-nums" data-testid="journey-hero-time">
-                  <Clock size={15} aria-hidden="true" />
-                  <span>{t(`~${n(rec.estimatedMinutes)} دقیقه`, `~${rec.estimatedMinutes} min`)}</span>
-                </span>
-              </div>
-
-              <h1 data-testid="journey-hero-skill">{rec.skillTitle[i]}</h1>
-              <BilingualSubtitle
-                langMode={langMode}
-                fa={rec.skillTitle[0]}
-                en={rec.skillTitle[1]}
-                className="trip-hero-bi"
-              />
-              <p className="trip-hero-reason" data-testid="journey-hero-reason">
-                {rec.reason[i]}
-              </p>
-
-              <div className="trip-hero-actions">
-                <button
-                  type="button"
-                  className="trip-gold"
-                  data-testid="journey-primary-continue"
-                  onClick={handlePrimaryRecommendation}
-                >
-                  <Play size={16} fill="currentColor" />
-                  <span>{rec.ctaLabel[i]}</span>
-                </button>
-                <span className="trip-hero-qcount tabular-nums">
-                  {t(
-                    `${n(rec.questionCount)} پرسش فعال · پل ${n(built)} از ${n(stages.length)}`,
-                    `${rec.questionCount} active items · Span ${built}/${stages.length}`
-                  )}
-                </span>
-              </div>
-            </div>
-
-            <Crossing built={built} total={stages.length} />
-            <img
-              src="/images/omran-c/hero.webp"
-              width="486"
-              height="648"
-              className="trip-guide"
-              alt=""
-            />
-          </section>
-
-          {/* Phase 1 Secondary Priority Strip: Daily Goal, Due Reviews, Streak */}
-          <section
-            className="trip-daily-strip"
-            aria-label={t('خلاصهٔ همراه روزانه', 'Daily companion status')}
-            data-testid="journey-daily-strip"
-          >
-            <div className={`trip-strip-card${dailyDone ? ' done' : ''}`} data-testid="journey-strip-goal">
-              <div className="trip-strip-head">
-                <span className="trip-strip-icon" aria-hidden="true">
-                  {dailyDone ? <CircleCheckBig size={19} /> : <Target size={19} />}
-                </span>
-                <div>
-                  <span className="trip-strip-label">{t('هدف روزانه', 'Daily goal')}</span>
-                  <strong className="tabular-nums">
-                    {n(daily)} {t('از', 'of')} {n(p.target)} {t('پاسخ درست', 'correct')}
-                  </strong>
-                </div>
-              </div>
-              <progress
-                value={Math.min(daily, p.target)}
-                max={Math.max(1, p.target)}
-                aria-label={t('پیشرفت هدف روزانه', 'Daily goal progress')}
-              />
-              <span className="trip-strip-foot">
-                {dailyDone
-                  ? t('تکمیل شد — عالی پیش رفتی', 'Completed — well done')
-                  : t(`${n(dailyRemaining)} پاسخ تا تکمیل امروز`, `${dailyRemaining} left for today`)}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className={`trip-strip-card trip-strip-btn${dueTotal > 0 ? ' alert' : ''}`}
-              disabled={dueTotal === 0}
-              data-testid="journey-strip-reviews"
-              onClick={() =>
-                startReview(mistakes.length ? mistakes : due, rec.missionId, activeStageIndex)
-              }
-            >
-              <div className="trip-strip-head">
-                <span className="trip-strip-icon" aria-hidden="true">
-                  {dueTotal > 0 ? <RotateCcw size={19} /> : <BookOpen size={19} />}
-                </span>
-                <div>
-                  <span className="trip-strip-label">{t('مرورهای موعددار', 'Due reviews')}</span>
-                  <strong className="tabular-nums">
-                    {dueTotal > 0
-                      ? t(`${n(dueTotal)} مورد آماده`, `${dueTotal} ready`)
-                      : t('همه به‌روز', 'All caught up')}
-                  </strong>
-                </div>
-              </div>
-              <span className="trip-strip-foot">
-                {mistakes.length > 0
-                  ? t(
-                      `${n(mistakes.length)} رفع اشتباه · ${n(due.length)} مرور FSRS`,
-                      `${mistakes.length} repair · ${due.length} FSRS due`
-                    )
-                  : due.length > 0
-                    ? t('برای شروع مرور سریع کلیک کن', 'Tap to launch quick review')
-                    : t('مرور عقب‌افتاده‌ای نداری', 'No overdue items')}
-              </span>
-            </button>
-
-            <div className="trip-strip-card" data-testid="journey-strip-streak">
-              <div className="trip-strip-head">
-                <span className="trip-strip-icon streak" aria-hidden="true">
-                  <Flame size={19} />
-                </span>
-                <div>
-                  <span className="trip-strip-label">{t('تداوم یادگیری', 'Study streak')}</span>
-                  <strong className="tabular-nums">
-                    {n(streak)} {t('روز پیاپی', streak === 1 ? 'day' : 'days')}
-                  </strong>
-                </div>
-              </div>
-              <span className="trip-strip-foot tabular-nums">
-                {t(
-                  `رکورد: ${n(p.bestStreak)} روز · ${n(p.xp)} امتیاز`,
-                  `Best: ${p.bestStreak}d · ${p.xp} XP`
-                )}
-              </span>
-            </div>
-          </section>
-
-          {/* Phase 5 Omran-C Contextual Companion Banner (muteable, zero paid API) */}
-          <OmranCCompanionBanner
+      <JourneyDock page={examTab} go={setExamTab} lang={langMode}/>
+      <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>
+      <Suspense fallback={<p role="status">{t('در حال بارگیری…', 'Loading…')}</p>}>
+        {examTab === 'today' ? (
+          <TodayPlan p={p} now={now} lang={langMode} rec={rec} summary={summary}
+            streak={streak} greet={motivationStore.messagesEnabled} save={commit}
+            configure={() => configure()} resume={resumeLesson} onContinue={resumeLesson?.launch ?? handlePrimaryRecommendation}
+            onReview={() => startReview(due, due[0]?.id, activeStageIndex)}
+            onMistakes={() => mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes')}
+            onPlacement={placement} onPath={() => setExamTab('roadmap')}/>
+        ) : examTab === 'focus' ? (
+          <FocusChoices lang={langMode} launch={handleLaunchSessionMode}/>
+        ) : examTab === 'profile' ? (
+          <div className="jy-profile">
+            <section className="jy-panel">
+              <h1>{t('پروفایل من', 'My profile')}</h1>
+              <p>{n(p.xp)} {t('امتیاز', 'XP')} · {n(streak)} {t('روز استمرار', 'day streak')}</p>
+              <button className="jy-row" onClick={() => configure()}><Target/><strong>{t('تنظیم هدف روزانه', 'Edit daily goal')}</strong><Forward/></button>
+              <button className="jy-row" onClick={() => configure(true)}><Map/><strong>{t('انتخاب مسیر و فصل', 'Choose path and chapter')}</strong><Forward/></button>
+              <button className="jy-row" onClick={placement}><PencilLine/><strong>{t('تعیین سطح تطبیقی', 'Adaptive placement')}</strong><Forward/></button>
+              <button className="jy-row" onClick={onAccount}><GraduationCap/><strong>{t('حساب و میز مطالعه', 'Account & study desk')}</strong><Forward/></button>
+            </section>
+            <OmranCCompanionBanner p={p} langMode={langMode} motivationStore={motivationStore}
+              onUpdateMotivationStore={onUpdateMotivationStore}
+              onOpenMotivationHub={() => setExamTab('omran_motivation')} now={now}/>
+          </div>
+        ) : examTab === 'mastery_mistakes' ? (
+          <MasteryAndMistakesHub
             p={p}
             langMode={langMode}
+            store={masteryStore}
+            onUpdateStore={onUpdateMasteryStore}
+            onApplyPlacement={onApplyPlacement}
+            onLaunchSessionMode={handleLaunchSessionMode}
+            onLaunchRemedialMission={launchRemedialMission}
+            onRepairMistake={(entry) => {
+              const items = repairItems([{ ...entry, resolved: false }]);
+              if (items.length) startReview(items, items[0].id, activeStageIndex);
+              else if (entry.remedialExerciseId) onOpenInteractiveLab(entry.remedialExerciseId);
+            }}
+            onLaunchInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
+            initialOpenPlacement={openPlacementOnMount}
+            onClearInitialPlacement={onClearOpenPlacement}
+          />
+        ) : examTab === 'omran_motivation' ? (
+          <OmranCMotivationHub
+            p={p}
+            langMode={langMode}
+            masteryStore={masteryStore}
             motivationStore={motivationStore}
             onUpdateMotivationStore={onUpdateMotivationStore}
-            onOpenMotivationHub={() => setExamTab('omran_motivation')}
-            now={now}
           />
-
-          {isExamGoal && (
-            <section
-              className="trip-panel trip-arshad-strip"
-              aria-label={t('آزمون‌های رسمی کنکور ارشد عمران ۱۳۹۴ تا ۱۴۰۵', 'Official 1394-1405 Civil M.Sc. Exams')}
-            >
-              <div className="trip-arshad-head">
-                <div>
-                  <h2>
-                    {t(
-                      'آرشیو جامع کنکور ارشد عمران (۱۳۹۴ تا ۱۴۰۵ · ۱۲ دفترچه رسمی)',
-                      'Complete Civil M.Sc. Konkoor Archive (1394–1405 · 12 Official Booklets)'
-                    )}
-                  </h2>
-                  <small>
-                    {t(
-                      '۱۵۶۰ سؤال کاملاً تشریحی (۱۳۹۴ تا ۱۴۰۵ · ۱۲ دورهٔ کامل) با شکل رسمی دفترچه، آزمون زمان‌دار ۳:۱ و اتصال مستقیم به دروس دانشکده‌ها و ۷۲ گام مسیر یادگیری',
-                      '1,560 full step-by-step solved questions (1394–1405 · all 12 exams) with official booklet figures, 3:1 timed simulator, University Faculty links & 72 Learning Journey missions'
-                    )}
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  className="trip-arshad-cta"
-                  onClick={() => openArshadYear(1405)}
-                >
-                  <span>{t('ورود به بانک سؤالات', 'Open Question Bank')}</span>
-                  <Forward size={16} />
-                </button>
-              </div>
-              <div className="trip-arshad-grid">
-                {ARSHAD_1264_EXAMS.map((examItem) => {
-                  const best = bestByYear[examItem.year];
-                  return (
-                    <button
-                      key={examItem.year}
-                      type="button"
-                      className="trip-arshad-card"
-                      data-testid={`roadmap-arshad-card-${examItem.year}`}
-                      onClick={() => openArshadYear(examItem.year)}
-                    >
-                      <strong>
-                        {t(`کنکور ${toLocaleDigits(examItem.year, fa)}`, `Exam ${examItem.year}`)}
-                      </strong>
-                      <span>
-                        {t(
-                          `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
-                          `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
-                        )}
-                      </span>
-                      <em>
-                        {best
-                          ? t(
-                              `بهترین درصد شما: ${toLocaleDigits(best.overallPercent.toFixed(1), fa)}٪`,
-                              `Best: ${best.overallPercent.toFixed(1)}%`
-                            )
-                          : t('حل تشریحی، گام یادگیری و درس دانشگاه ←', 'Study solutions & university links →')}
-                      </em>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* Phase 1 Bridge-Inspired Execution Map & Desktop Detail Sidebar */}
-          <BridgeChapterMap
+        ) : examTab === 'capstone_city' ? (
+          <CapstoneAndCityHub
             p={p}
-            now={now}
             langMode={langMode}
-            stagesMeta={stagesMeta}
-            activeStageIndex={activeStageIndex}
-            onSelectStage={onSelectStage}
-            focusedNodeId={focusedNodeId}
-            returnHighlightNodeId={returnHighlightNodeId}
-            onFocusNode={onFocusNode}
-            onStartRun={start}
-            onMoveStartAt={(missionId) => {
-              move(missionId);
-              const idx = stages.findIndex((s) => s.ids.includes(missionId));
-              if (idx >= 0) onSelectStage(idx);
-            }}
-            mistakes={mistakes}
-            due={due}
-            finishedCount={finished.length}
-            totalCount={total}
-            builtPanels={built}
-            onSprint={sprint}
-            isExamGoal={isExamGoal}
-            onOpenArshadYear={openArshadYear}
-            onOpenInteractiveLab={onOpenInteractiveLab}
-            onStartMission={startMission}
+            masteryStore={masteryStore}
+            cityStore={cityStore}
+            onUpdateCityStore={onUpdateCityStore}
+            onOpenInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
+            onStartMission={launchRemedialMission}
           />
-        </>
-      )}
+        ) : examTab === 'interactive_labs' ? (
+          <InteractiveExerciseHub
+            p={p}
+            commit={commit}
+            langMode={langMode}
+            initialExerciseId={selectedInteractiveId}
+            onClearInitialExercise={onClearInteractiveLab}
+          />
+        ) : examTab === 'quick_practice' ? (
+          <QuickPracticeStudio langMode={langMode} goal={p.goal} />
+        ) : examTab === 'reverse_engineering' ? (
+          <ErrorBoundary>
+            <Suspense
+              fallback={
+                <div className="rounded-2xl border border-[#D5E3EE] bg-white p-8 text-center text-sm font-medium text-[#516B7E] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]">
+                  {t('در حال بارگذاری ابزار مهندس معکوس...', 'Loading Reverse Engineering Hub...')}
+                </div>
+              }
+            >
+              <KonkoorReverseHub
+                langMode={langMode}
+                onOpenArchive={() => setExamTab('arshad_archive')}
+                onBackToRoadmap={() => setExamTab('roadmap')}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        ) : examTab === 'arshad_archive' ? (
+          <Arshad1264ExamCenter
+            langMode={langMode}
+            history={p.study?.history ?? []}
+            controller={timedExam}
+            initialYear={selectedArshadYear}
+            onBackToRoadmap={() => setExamTab('roadmap')}
+            onStartMission={(missionId) => {
+              const stIdx = Math.max(0, stages.findIndex((s) => s.ids.includes(missionId)));
+              startMission(missionId, stIdx);
+            }}
+          />
+        ) : (
+          <>
+            <BridgeChapterMap
+              p={p}
+              now={now}
+              langMode={langMode}
+              stagesMeta={stagesMeta}
+              activeStageIndex={activeStageIndex}
+              onSelectStage={onSelectStage}
+              focusedNodeId={focusedNodeId}
+              returnHighlightNodeId={returnHighlightNodeId}
+              onFocusNode={onFocusNode}
+              onStartRun={start}
+              onMoveStartAt={(missionId) => {
+                move(missionId);
+                const idx = stages.findIndex((s) => s.ids.includes(missionId));
+                if (idx >= 0) onSelectStage(idx);
+              }}
+              mistakes={mistakes}
+              due={due}
+              finishedCount={finished.length}
+              totalCount={total}
+              builtPanels={built}
+              onSprint={sprint}
+              isExamGoal={isExamGoal}
+              onOpenArshadYear={openArshadYear}
+              onOpenInteractiveLab={onOpenInteractiveLab}
+              onStartMission={startMission}
+            />
+          </>
+        )}
+      </Suspense>
     </>
   );
 }
 
-export function JourneyView({ langMode }: { langMode: LangMode }) {
+export function JourneyView(chrome: JourneyChrome) {
+  const { langMode } = chrome;
   const session = useOptionalAccountSession();
   if (session?.status === 'loading') return <p role="status">{langMode === 'en' ? 'Loading…' : 'در حال بارگیری…'}</p>;
   const owner = session?.status === 'signed_in' ? session.user?.id : null;
-  return <StudentJourney key={owner ?? 'guest'} langMode={langMode} />;
+  return <StudentJourney key={owner ?? 'guest'} {...chrome} />;
 }
 
-function StudentJourney({ langMode }: { langMode: LangMode }) {
+function StudentJourney(chrome: JourneyChrome) {
+  const { langMode } = chrome;
   const {
-    progress: p,
+    progress: stored,
     isSignedIn,
     authEnabled,
     accountEmail,
@@ -1045,18 +721,23 @@ function StudentJourney({ langMode }: { langMode: LangMode }) {
     dismissConflictNotice,
   } = useJourneySync();
 
+  // The initial recommendation is a preview until the first student action.
+  const [preview] = useState(() => initialProgress('exam', 4));
+  const p = stored ?? preview;
+  const waiting = !stored && isSignedIn && syncPhase === 'loading';
   const [config, configure] = useState(false);
+  const [chooseStart, setChooseStart] = useState(false);
   const owner = useJourneyOwner();
   const [resume, setResume] = useState(() => readSession(owner));
   const [run, setRun] = useState<Run | null>(() => resume?.run ?? null);
   const [resumePlacement] = useState(() => !!readPlacement(owner));
-  const timedExam = useTimedExam(p, commit);
-  const [examTab, setExamTab] = useState<JourneyExamTab>(() =>
-    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumePlacement ? 'mastery_mistakes' : 'roadmap'
+  const timedExam = useTimedExam(waiting ? null : p, commit);
+  const [examTab, setExamTab] = useJourneyPage(
+    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumePlacement ? 'mastery_mistakes' : 'today'
   );
   const masteryStore = p?.study?.notebook ?? emptyMasteryStore();
   const setMasteryStore = (notebook: MasteryNotebookStore) => {
-    if (p) commit({ ...p, study: { ...p.study, notebook } });
+    commit({ ...p, study: { ...p.study, notebook } });
   };
   const [motivationStore, setMotivationStore] = useState<MotivationStore>(() => readMotivationStore(owner));
   const [cityStore, setCityStore] = useState<CityStore>(() => readCityStore(owner));
@@ -1103,6 +784,19 @@ function StudentJourney({ langMode }: { langMode: LangMode }) {
     }
   }, [p, activeStageIndex]);
 
+  useEffect(() => {
+    const back = () => {
+      if (location.pathname !== '/journey') return;
+      configure(false);
+      if (run) {
+        setResume(readSession(owner));
+        setRun(null);
+      }
+    };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, [run, owner]);
+
   // Only jump to top when opening setup, opening a session, or switching tabs —
   // NOT when returning from a session to a specific node on the bridge map!
   useEffect(() => {
@@ -1130,9 +824,15 @@ function StudentJourney({ langMode }: { langMode: LangMode }) {
       setReturnHighlightNodeId(run.originNodeId);
     }
     setMotivationStore(readMotivationStore(owner));
+    if (history.state?.lesson) history.back();
     removeSafe(sessionKey(owner));
     setResume(null);
     setRun(null);
+  };
+
+  const closeSetup = () => {
+    configure(false);
+    if (history.state?.config) history.back();
   };
 
   const handleSelectStage = (idx: number) => {
@@ -1144,11 +844,13 @@ function StudentJourney({ langMode }: { langMode: LangMode }) {
     !config &&
     !!p &&
     !run &&
-    ((p.goal === 'exam' && examTab === 'arshad_archive') || examTab === 'reverse_engineering');
+    (examTab === 'arshad_archive' || examTab === 'reverse_engineering');
 
   return (
     <div className={`trip${isWide ? ' trip-wide' : ''}`} dir={fa ? 'rtl' : 'ltr'}>
-      <JourneySyncBar
+      {!run && <JourneyHeader chrome={chrome}/>}
+      {(examTab === 'profile' || guestMigration || conflictMergedNotice ||
+        (isSignedIn && syncPhase !== 'synced' && syncPhase !== 'syncing')) && <JourneySyncBar
         langMode={langMode}
         isSignedIn={isSignedIn}
         authEnabled={authEnabled}
@@ -1162,21 +864,23 @@ function StudentJourney({ langMode }: { langMode: LangMode }) {
         onRetrySync={() => void retrySync()}
         onDismissConflict={dismissConflictNotice}
         compact={Boolean(run)}
-      />
+      />}
 
       {unsaved && (
         <p role="alert" className="trip-sync-notice error">
           {fa ? 'ذخیرهٔ محلی انجام نشد. فضای مرورگر را بررسی کن.' : 'Local progress could not be saved. Check browser storage.'}
         </p>
       )}
-      {!p && isSignedIn && syncPhase === 'loading' ? (
+      {waiting ? (
         <p role="status">{fa ? 'در حال دریافت مسیر…' : 'Loading progress…'}</p>
-      ) : config || !p ? (
+      ) : config ? (
+        <>
+        {chooseStart && <button className="jy-cancel" onClick={closeSetup}>{fa ? 'بازگشت' : 'Back'}</button>}
         <Setup
           langMode={langMode}
-          previous={p}
+          previous={chooseStart ? null : p}
           isSignedIn={isSignedIn}
-          cancel={() => configure(false)}
+          cancel={closeSetup}
           onSave={(goal, target, specialty, startMode, chosenStartAt, chosenStageIndex) => {
             const nextProgress: Progress = p
               ? {
@@ -1193,20 +897,25 @@ function StudentJourney({ langMode }: { langMode: LangMode }) {
                   ...(chosenStartAt ? { startAt: chosenStartAt } : {}),
                 };
             commit(nextProgress);
-            configure(false);
-            if (goal !== 'exam' && examTab === 'arshad_archive') setExamTab('roadmap');
+            if (chooseStart) {
+              configure(false);
+              history.replaceState({ journeyPage: examTab }, '');
+            } else closeSetup();
+
             if (chosenStageIndex !== undefined) {
               setActiveStageIndex(chosenStageIndex);
               if (chosenStartAt) setFocusedNodeId(chosenStartAt);
             } else {
               setActiveStageIndex(plan(nextProgress, new Date()).chapter);
             }
+            if (startMode === 'free' || (chooseStart && startMode === 'zero')) setExamTab('roadmap');
             if (startMode === 'placement') {
               setExamTab('mastery_mistakes');
               setOpenPlacementOnMount(true);
             }
           }}
         />
+        </>
       ) : run ? (
         <Session
           run={run}
@@ -1222,12 +931,24 @@ function StudentJourney({ langMode }: { langMode: LangMode }) {
       ) : (
         <Roadmap
           timedExam={timedExam}
+          resumeLesson={resume ? { run: resume.run, index: resume.index, launch: () => {
+            window.history.pushState({ journeyPage: examTab, lesson: true }, '');
+            setRun(resume.run);
+          } } : undefined}
+          onAccount={chrome.onAccount}
+          placement={() => { setOpenPlacementOnMount(true); setExamTab('mastery_mistakes'); }}
           p={p}
           commit={commit}
           langMode={langMode}
-          configure={() => configure(true)}
+          configure={(fresh = false) => {
+            window.history.pushState({ journeyPage: examTab, config: true }, '');
+            setChooseStart(fresh);
+            configure(true);
+          }}
           move={(id) => commit({ ...p, startAt: id })}
           start={(nextRun) => {
+            window.history.pushState({ journeyPage: examTab, lesson: true }, '');
+            setResume(null);
             setReturnHighlightNodeId(null);
             setRun(nextRun);
           }}

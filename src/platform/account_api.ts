@@ -1131,6 +1131,7 @@ export interface JourneyAttemptEventDto {
 }
 
 export interface JourneyPreferencesPatchDto {
+  examDate?: string | null;
   best?: Partial<Record<'exam' | 'engineer' | 'graduate', number>>;
   goal: 'exam' | 'engineer' | 'graduate';
   target: 2 | 4 | 8;

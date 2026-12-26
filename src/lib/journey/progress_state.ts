@@ -20,6 +20,7 @@ const keys = new Set(
   missionIds.flatMap(id => Array.from({ length: missionSlotCount(id) }, (_, slot) => `${id}.${slot}`))
 );
 export const progressSchema = z.object({
+  examDate: z.iso.date().nullable().optional(),
   startAt: z.string().refine(id => missionIds.includes(id)).optional(),
   bestStreak: count.default(0),
   specialty: z.enum(Object.keys(specialties) as Specialty[]).default('structures'),

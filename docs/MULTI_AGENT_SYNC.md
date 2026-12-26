@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-26 — Codex · Journey phase 2 · Today
+- Local only on 3be9565. App.tsx gives /journey its own header and five destinations. TodayPlan reuses the recommendation, streak, FSRS and notebook data. The initial exam track and four-answer goal are a preview until the first action. Profile retains path selection, placement and the account dashboard. Focus opens existing study modes. Six secondary tools now load on demand.
+- ExamCountdown accepts Persian calendar input without guessing an exam date. Optional examDate is a date-only value in the existing Journey preferences and PostgreSQL JSON. A null value clears it. The seven-day summary counts saved evidence and completed exams by local completion date, not unrecorded reading time. No schema or live data changes.
+- Build passed with chunk warnings. Journey, architecture, sync and backend checks 89/89 passed. npm run check stopped on the identical 89 baseline TypeScript errors. Chromium mobile Journey section 8/8. Captured both themes and tested widths 320/360/390/430/1366 with no page overflow on Today. Verified slow entry, Back, resume, secondary navigation, authenticated greeting and two-browser date save and removal on isolated PostgreSQL.
+- No push beyond the phase 0 guidance. Next authorized milestone would be the independent focus room. Wait for the owner's instruction.
+
 ### 2026-12-26 — Codex · Journey phase 1 · reliability
 - Local only on 3899a01. Fixed placement across client and server, bank question ID and slot repair, real exam deadline and idempotent submission. Drafts resume in the same browser. An expired closed exam is graded on return. Restored goal editing and interrupted lessons, isolated local stores by account, queued offline changes and reconciled the PDF.js lockfile.
 - Shared FSRS and validation in src/lib/journey. Existing PostgreSQL journey_states and exam_attempts store notebook, history and results without schema changes. Ship the API with the UI. Disposable PostgreSQL and Chromium passed concurrent first sync, guest consent including standalone legacy history, retry, offline reconnect, account isolation and two-device recovery. No live database operations.

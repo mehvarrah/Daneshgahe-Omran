@@ -1273,7 +1273,7 @@ function AppShell() {
             >
               {uiLang === 'fa' ? 'پرش به محتوای اصلی' : 'Skip to main content'}
             </a>
-            <AppHeader
+            {activeView !== 'journey' && <AppHeader
               activeView={activeView}
               langMode={langMode}
               uiLang={uiLang}
@@ -1297,11 +1297,11 @@ function AppShell() {
               onOpenSaved={openSaved}
               onOpenDashboard={openDashboard}
               onOpenJourney={openJourney}
-            />
+            />}
 
             <div
               data-reader-stage="true"
-              className={`flex-1 ${
+              className={activeView === 'journey' ? 'journey-shell' : `flex-1 ${
                 activeView === 'calculators'
                   ? 'max-w-[1680px]'
                   : activeView === 'animations'
@@ -1566,7 +1566,9 @@ function AppShell() {
                       ) : (
                         viewLoadingFallback
                       ))}
-                    {activeView === 'journey' && <JourneyView langMode={langMode} />}
+                    {activeView === 'journey' && <JourneyView langMode={langMode} theme={theme}
+                      onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+                      onLangModeChange={handleLangModeChange} onHome={openHome} onAccount={openDashboard} />}
                     {activeView === 'dashboard' && (
                       <div key="dashboard">
                         <StudyDeskDashboardView
@@ -1588,6 +1590,7 @@ function AppShell() {
               </main>
             </div>
 
+            {activeView !== 'journey' && <>
             <div data-reader-chrome="hide">
               <UniversityFooter
                 langMode={langMode}
@@ -1640,6 +1643,7 @@ function AppShell() {
               onOpenDashboard={openDashboard}
               onOpenJourney={openJourney}
             />
+            </>}
 
             {isSearchOpen && fullCatalog && (
               <Suspense fallback={null}>

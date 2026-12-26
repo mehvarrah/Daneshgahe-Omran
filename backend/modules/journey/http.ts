@@ -18,6 +18,7 @@ import { specialties } from '../../../src/data/journey.ts';
 
 const PreferencesSchema = z
   .object({
+    examDate: progressSchema.shape.examDate,
     goal: progressSchema.shape.goal,
     best: progressSchema.shape.best.optional(),
     target: z.union([z.literal(2), z.literal(4), z.literal(8)]),
