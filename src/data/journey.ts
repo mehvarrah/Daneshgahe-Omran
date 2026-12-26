@@ -6,8 +6,8 @@ export const goals: Record<Goal, { title: Pair; description: Pair }> = {
   exam: {
     title: ['کنکور ارشد عمران', 'Master’s entrance exam'],
     description: [
-      'مسیر درس‌به‌درس + تمام ۷۵۰ سؤال واقعی دفترچه‌های کنکور ۱۴۰۰–۱۴۰۵ با پاسخ تشریحی، شکل رسمی و پیوند به دروس دانشگاه',
-      'Guided subjects + all 750 official 1400–1405 Code 1264 exam questions with step-by-step solutions, figures & lesson links',
+      'مسیر درس‌به‌درس + تمام ۱۵۶۰ سؤال واقعی دفترچه‌های کنکور ۱۳۹۴–۱۴۰۵ با پاسخ تشریحی، شکل رسمی و پیوند به دروس دانشگاه',
+      'Guided subjects + all 1,560 official 1394–1405 Code 1264 exam questions with step-by-step solutions, figures & lesson links',
     ],
   },
   engineer: {
@@ -44,6 +44,12 @@ const konkoorStages: Stage[] = [
   stage('آزمون کنکور ۱۴۰۲ (کد 935D)', 'Konkoor 1402 (935D)', 'k1402_english', 'k1402_math', 'k1402_solids', 'k1402_geotech', 'k1402_fluids', 'k1402_design'),
   stage('آزمون کنکور ۱۴۰۱ (کد 665C)', 'Konkoor 1401 (665C)', 'k1401_english', 'k1401_math', 'k1401_solids', 'k1401_geotech', 'k1401_fluids', 'k1401_design'),
   stage('آزمون کنکور ۱۴۰۰ (کد 834C)', 'Konkoor 1400 (834C)', 'k1400_english', 'k1400_math', 'k1400_solids', 'k1400_geotech', 'k1400_fluids', 'k1400_design'),
+  stage('آزمون کنکور ۱۳۹۹ (کد 533B)', 'Konkoor 1399 (533B)', 'k1399_english', 'k1399_math', 'k1399_solids', 'k1399_geotech', 'k1399_fluids', 'k1399_design'),
+  stage('آزمون کنکور ۱۳۹۸ (کد 933C)', 'Konkoor 1398 (933C)', 'k1398_english', 'k1398_math', 'k1398_solids', 'k1398_geotech', 'k1398_fluids', 'k1398_design'),
+  stage('آزمون کنکور ۱۳۹۷ (کد 332B)', 'Konkoor 1397 (332B)', 'k1397_english', 'k1397_math', 'k1397_solids', 'k1397_geotech', 'k1397_fluids', 'k1397_design'),
+  stage('آزمون کنکور ۱۳۹۶ (کد 320C)', 'Konkoor 1396 (320C)', 'k1396_english', 'k1396_math', 'k1396_solids', 'k1396_geotech', 'k1396_fluids', 'k1396_design'),
+  stage('آزمون کنکور ۱۳۹۵ (کد 322A)', 'Konkoor 1395 (322A)', 'k1395_english', 'k1395_math', 'k1395_solids', 'k1395_geotech', 'k1395_fluids', 'k1395_design'),
+  stage('آزمون کنکور ۱۳۹۴ (کد 209C)', 'Konkoor 1394 (209C)', 'k1394_english', 'k1394_math', 'k1394_solids', 'k1394_geotech', 'k1394_fluids', 'k1394_design'),
 ];
 
 export const specialties = {

@@ -39,7 +39,8 @@ test('Arshad 1264 archive includes all 12 years (1405 down to 1394) with verifie
   const summary = getArchiveSummaryStats();
   assert.equal(summary.totalBooklets, 12);
   assert.equal(summary.totalQuestions, 750 + 6 * 135);
-  assert.equal(summary.totalKeyedQuestions, 750 + 100 + 100 + 100 + 110 + 105 + 105);
+  assert.equal(summary.totalKeyedQuestions, 1560);
+  assert.equal(summary.nativeExtractedCount, 1560);
 
   for (const exam of ARSHAD_1264_EXAMS) {
     assert.equal(
@@ -50,14 +51,7 @@ test('Arshad 1264 archive includes all 12 years (1405 down to 1394) with verifie
 
     for (let i = 0; i < exam.answerKey.length; i += 1) {
       const k = exam.answerKey[i];
-      if (exam.year >= 1400) {
-        assert.ok(k === 1 || k === 2 || k === 3 || k === 4, `Invalid key at ${exam.year} Q${i + 1}: ${k}`);
-      } else {
-        assert.ok(
-          k === null || k === 1 || k === 2 || k === 3 || k === 4,
-          `Invalid nullable key at ${exam.year} Q${i + 1}: ${k}`
-        );
-      }
+      assert.ok(k === 1 || k === 2 || k === 3 || k === 4, `Invalid key at ${exam.year} Q${i + 1}: ${k}`);
     }
 
     assert.equal(exam.subjects.length, ARSHAD_1264_SUBJECTS.length, `Expected 6 subjects for ${exam.year}`);
@@ -223,11 +217,11 @@ test('Countdown formatting, history best-score ranking, and schema guards work r
   );
 });
 
-test('All 750 extracted Konkoor questions match official Sanjesh keys, sequential numbering, subject slices, and unique options', () => {
-  assert.equal(ARSHAD_1264_QUESTIONS.length, 750);
+test('All 1,560 extracted Konkoor questions across 12 years match keys, sequential numbering, subject slices, and unique options', () => {
+  assert.equal(ARSHAD_1264_QUESTIONS.length, 1560);
   const ids = new Set<string>();
 
-  for (const exam of ARSHAD_1264_EXAMS.filter((e) => e.year >= 1400)) {
+  for (const exam of ARSHAD_1264_EXAMS) {
     const byYear = getArshadQuestionsByYear(exam.year);
     assert.equal(
       byYear.length,
@@ -305,8 +299,8 @@ test('Every extracted Konkoor question maps to a real university faculty and les
   }
 });
 
-test('All 36 Konkoor Learning Journey missions load cleanly and cover all 750 questions', async () => {
-  assert.equal(ARSHAD_1264_MISSIONS.length, 36);
+test('All 72 Konkoor Learning Journey missions load cleanly and cover all 1,560 questions', async () => {
+  assert.equal(ARSHAD_1264_MISSIONS.length, 72);
   let totalMissionQuestions = 0;
 
   for (const spec of ARSHAD_1264_MISSIONS) {
@@ -330,7 +324,7 @@ test('All 36 Konkoor Learning Journey missions load cleanly and cover all 750 qu
     }
   }
 
-  assert.equal(totalMissionQuestions, 750);
+  assert.equal(totalMissionQuestions, 1560);
 });
 
 test('gradeArshadExtractedExam computes exact 3:1 negative marking and 7 M.Sc. weighted tracks on full 110-Q booklet', () => {
@@ -367,42 +361,45 @@ test('gradeArshadExtractedExam computes exact 3:1 negative marking and 7 M.Sc. w
   assert.equal(mathOnly.subjects[0].subjectId, 'math');
 });
 
-test('1394–1399 partial official keys exclude blank PDF cells cleanly from 3:1 denominator and weights', () => {
-  const expectedKeyed: Record<number, number> = {
-    1399: 100,
-    1398: 100,
-    1397: 100,
-    1396: 110,
-    1395: 105,
-    1394: 105,
-  };
-
-  for (const [yearStr, keyedCount] of Object.entries(expectedKeyed)) {
-    const year = Number(yearStr);
+test('1394–1399 full 135-question extracted booklets grade accurately and nullable-key exclusion remains safe', () => {
+  for (const year of [1399, 1398, 1397, 1396, 1395, 1394] as const) {
     const exam = getArshadExamByYear(year);
     assert.ok(exam, `Missing exam ${year}`);
+    assert.equal(exam.keyStatus, 'solved_from_booklet');
 
-    const perfectAnswers: ArshadAnswerMap = {};
-    exam.answerKey.forEach((choice, idx) => {
-      if (choice !== null) {
-        perfectAnswers[idx + 1] = choice;
-      } else {
-        // User guesses on unkeyed question must NOT incur penalty or count as wrong/correct
-        perfectAnswers[idx + 1] = 1;
-      }
-    });
+    const qs = getArshadQuestionsByYear(year);
+    assert.equal(qs.length, 135, `Expected 135 extracted questions for ${year}`);
 
-    const report = gradeArshadExam(exam, perfectAnswers, 'all');
-    assert.equal(report.total, keyedCount, `Keyed count mismatch for ${year}`);
-    assert.equal(report.unkeyedCount, 135 - keyedCount, `Unkeyed count mismatch for ${year}`);
-    assert.equal(report.correct, keyedCount);
+    const perfectExtracted: Record<string, 1 | 2 | 3 | 4> = {};
+    for (const q of qs) perfectExtracted[q.id] = q.correctChoice;
+
+    const report = gradeArshadExtractedExam(exam, qs, perfectExtracted, 'all');
+    assert.equal(report.total, 135);
+    assert.equal(report.correct, 135);
     assert.equal(report.wrong, 0);
     assert.equal(report.blank, 0);
     assert.equal(report.overallPercent, 100);
     for (const sub of report.subdisciplines) {
-      assert.equal(sub.weightedPercent, 100, `Track ${sub.id} distorted by unkeyed subject in ${year}`);
+      assert.equal(sub.weightedPercent, 100, `Track ${sub.id} mismatch in ${year}`);
     }
   }
+
+  // Verify gradeArshadExam still safely excludes null keys if a partial-key exam is ever passed
+  const exam1399 = getArshadExamByYear(1399)!;
+  const syntheticPartial = {
+    ...exam1399,
+    answerKey: exam1399.answerKey.map((k, idx) => (idx < 100 ? k : null)),
+  };
+  const answers: ArshadAnswerMap = {};
+  syntheticPartial.answerKey.forEach((choice, idx) => {
+    answers[idx + 1] = choice ?? 1;
+  });
+  const partialReport = gradeArshadExam(syntheticPartial, answers, 'all');
+  assert.equal(partialReport.total, 100);
+  assert.equal(partialReport.unkeyedCount, 35);
+  assert.equal(partialReport.correct, 100);
+  assert.equal(partialReport.wrong, 0);
+  assert.equal(partialReport.overallPercent, 100);
 });
 
 

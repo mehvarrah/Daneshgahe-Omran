@@ -573,7 +573,7 @@ export function getArchiveSummaryStats() {
     totalBooklets,
     totalQuestions,
     totalKeyedQuestions,
-    nativeExtractedCount: 750,
+    nativeExtractedCount: 1560,
     yearsSpanFa: '۱۳۹۴ تا ۱۴۰۵',
     yearsSpanEn: '1394–1405',
   };

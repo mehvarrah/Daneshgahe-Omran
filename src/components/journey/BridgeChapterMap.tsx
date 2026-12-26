@@ -19,6 +19,7 @@ import {
   PencilLine,
   Play,
   RotateCcw,
+  Ruler,
   Star,
   Timer,
   Trophy,
@@ -60,6 +61,7 @@ interface BridgeChapterMapProps {
   onSprint: () => void;
   isExamGoal: boolean;
   onOpenArshadYear: (year: ArshadExamYear['year']) => void;
+  onOpenInteractiveLab?: (exerciseId?: string) => void;
   onStartMission: (missionId: string, stageIndex: number) => void;
 }
 
@@ -91,6 +93,7 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
   onSprint,
   isExamGoal,
   onOpenArshadYear,
+  onOpenInteractiveLab,
   onStartMission,
 }) => {
   const fa = langMode !== 'en';
@@ -509,6 +512,17 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
 
         <section className="trip-panel">
           <h2>{t('زمین تمرین', 'Practice field')}</h2>
+          {onOpenInteractiveLab && (
+            <button
+              type="button"
+              data-testid="practice-open-statics-lab"
+              onClick={() => onOpenInteractiveLab('ex_statics_beam_6m')}
+            >
+              <Ruler size={19} />
+              <span>{t('آزمایشگاه استاتیک تیر ۶ متری', '6 m Beam Statics Lab')}</span>
+              <Forward size={18} />
+            </button>
+          )}
           {isExamGoal && (
             <button type="button" onClick={() => onOpenArshadYear(1405)}>
               <FileText size={19} />

@@ -18,14 +18,14 @@ import {
 const BASE_TIME = new Date('2026-12-24T10:00:00.000Z');
 const addHours = (d: Date, h: number) => new Date(d.getTime() + h * 3_600_000);
 
-test('Quick Practice unified deck includes university drills, English vocab, and all 750 archive cards with unique IDs', () => {
+test('Quick Practice unified deck includes university drills, English vocab, and all 1,560 archive cards with unique IDs', () => {
   const ids = new Set(PRACTICE_DECK.map((c) => c.id));
   assert.equal(ids.size, PRACTICE_DECK.length, 'All card IDs must be unique');
 
   const universityCards = PRACTICE_DECK.filter((c) => c.source === 'university');
   const archiveCards = PRACTICE_DECK.filter((c) => c.source === 'archive');
 
-  assert.equal(archiveCards.length, 750);
+  assert.equal(archiveCards.length, 1560);
   assert.ok(universityCards.length >= 25);
 
   for (const card of PRACTICE_DECK) {

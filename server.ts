@@ -32,12 +32,13 @@ function readCliFlag(names: string[]): string | undefined {
   return undefined;
 }
 
+const isProdEnv = process.env.NODE_ENV === 'production';
 const cliPortRaw = readCliFlag(['--port', '-p']);
 const parsedCliPort = cliPortRaw ? Number.parseInt(cliPortRaw, 10) : Number.NaN;
 const parsedEnvPort = process.env.PORT ? Number.parseInt(process.env.PORT, 10) : Number.NaN;
 const PORT = Number.isFinite(parsedCliPort) && parsedCliPort > 0
   ? parsedCliPort
-  : Number.isFinite(parsedEnvPort) && parsedEnvPort > 0
+  : isProdEnv && Number.isFinite(parsedEnvPort) && parsedEnvPort > 0
     ? parsedEnvPort
     : 3000;
 const HOST = readCliFlag(['--host', '-H']) || process.env.HOST || '0.0.0.0';
@@ -376,7 +377,8 @@ async function startServer() {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: disableHmr ? false : undefined,
+        allowedHosts: true,
+        hmr: disableHmr ? false : { server: httpServer },
         ws: disableHmr ? false : { server: httpServer },
         watch: disableHmr ? null : undefined,
       },

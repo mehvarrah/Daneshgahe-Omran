@@ -13,7 +13,9 @@ import {
 export type RadarSortMode = 'frequency' | 'weakest' | 'progress';
 export type RadarPriorityTier = 'high' | 'medium' | 'low';
 
-export const RADAR_ARCHIVE_YEARS = [1400, 1401, 1402, 1403, 1404, 1405] as const;
+export const RADAR_ARCHIVE_YEARS = [
+  1394, 1395, 1396, 1397, 1398, 1399, 1400, 1401, 1402, 1403, 1404, 1405,
+] as const;
 
 export interface PatternTopicRow {
   readonly key: string;
@@ -61,14 +63,16 @@ function classifyEnglishPart(card: PracticeCard): {
   titleEn: string;
 } {
   const label = (card.arshadQuestion?.englishPartLabel ?? '').toLowerCase();
-  if (label.includes('cloze')) {
+  const pid = (card.arshadQuestion?.passageId ?? '').toLowerCase();
+  const pTitle = (card.arshadQuestion?.passageTitleEn ?? '').toLowerCase();
+  if (label.includes('cloze') || pid.includes('cloze') || pTitle.includes('cloze')) {
     return {
       key: 'en_cloze',
       titleFa: 'کلوز تست (گرامر و واژگان در متن)',
       titleEn: 'Cloze Test (Grammar & Context)',
     };
   }
-  if (label.includes('reading')) {
+  if (label.includes('reading') || Boolean(pid)) {
     return {
       key: 'en_reading',
       titleFa: 'درک مطلب تخصصی عمران',

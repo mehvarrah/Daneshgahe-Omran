@@ -126,10 +126,14 @@ export const DISCIPLINE_BRANCHES: Record<Exclude<DisciplineBranchId, 'all'>, Dis
   konkoor: {
     id: 'konkoor',
     label: ['آزمون‌های رسمی کنکور ارشد', 'Official M.Sc. Konkoor Exams'],
-    shortLabel: ['کنکور ۱۴۰۰–۱۴۰۵', 'Konkoor'],
+    shortLabel: ['کنکور ۱۳۹۴–۱۴۰۵', 'Konkoor 1394–1405'],
     parallel: true,
   },
 };
+
+function isKonkoorMissionId(missionId: string): boolean {
+  return missionId.startsWith('k14') || missionId.startsWith('k13');
+}
 
 const LAB_MISSION_IDS = new Set<string>([
   'volume',
@@ -207,7 +211,7 @@ export const NODE_STATUS_LABELS: Record<JourneyNodeStatus, Pair> = {
 
 export function classifyStageBranch(stage: Stage): Exclude<DisciplineBranchId, 'all'> {
   const firstId = stage.ids[0] ?? '';
-  if (firstId.startsWith('k14')) return 'konkoor';
+  if (isKonkoorMissionId(firstId)) return 'konkoor';
 
   const faculties = stage.ids.map(getMissionFacultyId).filter((f): f is FacultyId => Boolean(f));
   const counts = new Map<FacultyId, number>();
@@ -267,7 +271,7 @@ export function classifyNodeKind(
 ): JourneyNodeKind {
   if (needsReview) return 'review';
   if (
-    missionId.startsWith('k14') ||
+    isKonkoorMissionId(missionId) ||
     missionId.includes('capstone') ||
     missionId === 'reaction' ||
     missionId === 'pressure' ||
@@ -294,7 +298,7 @@ export function estimateMissionMinutes(missionId: string, mode: Mode = 'lesson',
     return Math.max(2, Math.round(count * 1.2));
   }
   const slots = itemCount ?? missionSlotCount(missionId);
-  if (missionId.startsWith('k14')) {
+  if (isKonkoorMissionId(missionId)) {
     return Math.max(10, Math.min(35, Math.round(slots * 1.1)));
   }
   if (drills[missionId]) return 4;
@@ -412,7 +416,7 @@ export function buildChapterNodes(
     }
 
     const needsReview = missedCount > 0 || dueCount > 0;
-    const isKonkoor = id.startsWith('k14');
+    const isKonkoor = isKonkoorMissionId(id);
     const isParallelEntry = isParallelBranch && indexInStage === firstUnfinishedIdx;
     const isStageStart = indexInStage === 0;
     const previousDone = indexInStage > 0 && completed(p, stage.ids[indexInStage - 1]);
@@ -517,7 +521,7 @@ export function buildDailyRecommendation(p: Progress, now: Date): DailyRecommend
     const items = missionItems(summary.next);
     const mins = estimateMissionMinutes(summary.next, 'lesson', items.length);
     const chapterNumFa = (stageIdx + 1).toLocaleString('fa-IR');
-    const isKonkoor = summary.next.startsWith('k14');
+    const isKonkoor = isKonkoorMissionId(summary.next);
 
     return {
       kind: 'next_mission',

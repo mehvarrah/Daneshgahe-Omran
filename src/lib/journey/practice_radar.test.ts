@@ -24,14 +24,14 @@ test('Pattern Radar splits English cleanly into Vocabulary, Cloze Test, and Read
 
   const keys = result.rows.map((r) => r.key).sort();
   assert.deepEqual(keys, ['en_cloze', 'en_reading', 'en_vocab']);
-  assert.equal(result.summary.totalCards, 160);
+  assert.equal(result.summary.totalCards, 340);
   for (const row of result.rows) {
-    assert.ok(row.yearCount === 6, `${row.key} should appear across all 6 years`);
+    assert.ok(row.yearCount === 12, `${row.key} should appear across all 12 years`);
     assert.equal(row.priorityTier, 'high');
   }
 });
 
-test('Pattern Radar computes real Pareto coverage and year counts across all 779 cards', () => {
+test('Pattern Radar computes real Pareto coverage and year counts across all 1,589 cards', () => {
   const state = initialPracticeState('all');
   const result = computePatternRadar(state, {
     source: 'all',
@@ -40,12 +40,12 @@ test('Pattern Radar computes real Pareto coverage and year counts across all 779
     now: BASE_TIME,
   });
 
-  assert.equal(result.summary.totalCards, 779);
+  assert.equal(result.summary.totalCards, 1589);
   assert.ok(result.summary.highPriorityCount > 0);
   assert.ok(result.summary.highPriorityShare > 50);
   assert.equal(
     result.rows.reduce((sum, r) => sum + r.total, 0),
-    779,
+    1589,
     'Every card must belong to exactly one radar topic bucket'
   );
 

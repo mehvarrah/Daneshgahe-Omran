@@ -1,11 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowUpRight,
   BookOpen,
   Check,
+  CheckCircle2,
+  Compass,
   Download,
   ExternalLink,
   FileCheck2,
+  GraduationCap,
+  Play,
   X,
 } from 'lucide-react';
 import {
@@ -20,6 +25,12 @@ import {
   type ArshadAnswerMap,
   type ArshadExamGradeReport,
 } from '../../lib/journey/arshad_1264_engine';
+import {
+  getExamSubjectBridgeCards,
+  getYearBridgeProgress,
+  makeBridgeEntryKey,
+  type ArshadBridgeStore,
+} from '../../lib/journey/arshad_scientific_audit';
 import { PdfBookletCanvasViewer } from './PdfBookletCanvasViewer';
 
 const CHOICES: readonly ArshadChoice[] = [1, 2, 3, 4];
@@ -33,6 +44,9 @@ interface ArshadPdfBookletExamPanelProps {
   gradedReport: ArshadExamGradeReport | null;
   onSelectAnswer: (questionNumber: number, choice: ArshadChoice) => void;
   onSelectSubjectJump?: (subjectId: ArshadSubjectId) => void;
+  onStartMission?: (missionId: string) => void;
+  bridgeStore?: ArshadBridgeStore;
+  onMarkSubjectPracticed?: (year: number, subjectId: ArshadSubjectId) => void;
 }
 
 export const ArshadPdfBookletExamPanel: React.FC<ArshadPdfBookletExamPanelProps> = ({
@@ -43,6 +57,9 @@ export const ArshadPdfBookletExamPanel: React.FC<ArshadPdfBookletExamPanelProps>
   answers,
   gradedReport,
   onSelectAnswer,
+  onStartMission,
+  bridgeStore,
+  onMarkSubjectPracticed,
 }) => {
   const t = (faText: string, enText: string) => (fa ? faText : enText);
   const num = (val: number | string) => toLocaleDigits(val, fa);
@@ -71,6 +88,21 @@ export const ArshadPdfBookletExamPanel: React.FC<ArshadPdfBookletExamPanelProps>
         ? exam.subjects
         : exam.subjects.filter((s) => s.subjectId === subjectFilter),
     [exam, subjectFilter]
+  );
+
+  const bridgeCards = useMemo(() => {
+    const all = getExamSubjectBridgeCards(exam);
+    return subjectFilter === 'all'
+      ? all
+      : all.filter((card) => card.subjectId === subjectFilter);
+  }, [exam, subjectFilter]);
+
+  const yearBridgeProgress = useMemo(
+    () =>
+      bridgeStore
+        ? getYearBridgeProgress(bridgeStore, exam.year)
+        : { completedSubjects: 0, totalSubjects: exam.subjects.length },
+    [bridgeStore, exam.year, exam.subjects.length]
   );
 
   const gradedByNumber = useMemo(() => {
@@ -162,10 +194,192 @@ export const ArshadPdfBookletExamPanel: React.FC<ArshadPdfBookletExamPanelProps>
     </div>
   );
 
+  const renderFacultyAndJourneyBridge = () => (
+    <section
+      className="rounded-[22px] border border-[#D5E3EE] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.04)] dark:border-[#244766] dark:bg-[#102B42]"
+      data-testid="arshad-pdf-faculty-bridge"
+      aria-label={t('اتصال دفترچه به دانشکده‌ها و مسیر یادگیری', 'Booklet to Faculties & Learning Journey Bridge')}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#D5E3EE] pb-3 dark:border-[#244766]">
+        <div className="space-y-0.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
+            <GraduationCap className="h-4 w-4" />
+            <span>
+              {t(
+                `اتصال مستقیم دفترچه و پاسخبرگ ${num(exam.year)} به دانشکده‌ها و مسیر یادگیری`,
+                `Direct ${exam.year} Booklet & Answer-Sheet Bridge to Faculties & Learning Journey`
+              )}
+            </span>
+          </div>
+          <p className="text-xs font-medium text-[#516b7e] dark:text-[#9AC0DC]">
+            {t(
+              'هر درس این دفترچه علاوه بر نمایشگر PDF و پاسخبرگ ۳:۱، مستقیماً به دروس دانشکدهٔ مرتبط و گام‌های تمرین در مسیر یادگیری متصل شده است.',
+              'Each subject slice in this PDF booklet links directly to its University Faculty lessons and Learning Journey practice missions.'
+            )}
+          </p>
+        </div>
+
+        <span
+          data-testid="arshad-pdf-bridge-progress"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-1.5 text-xs font-extrabold text-[#102B42] tabular-nums dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
+        >
+          <Compass className="h-3.5 w-3.5 text-[#0066D6] dark:text-[#64B5FF]" />
+          <span>
+            {t(
+              `پیشرفت مسیر یادگیری ${num(exam.year)}: ${num(yearBridgeProgress.completedSubjects)} از ${num(yearBridgeProgress.totalSubjects)} درس`,
+              `${exam.year} Journey Progress: ${yearBridgeProgress.completedSubjects}/${yearBridgeProgress.totalSubjects} subjects`
+            )}
+          </span>
+        </span>
+      </div>
+
+      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+        {bridgeCards.map((card) => {
+          const meta = ARSHAD_1264_SUBJECT_MAP[card.subjectId];
+          const progressEntry = bridgeStore?.entries[makeBridgeEntryKey(exam.year, card.subjectId)];
+          const isPracticed = Boolean(progressEntry);
+
+          return (
+            <article
+              key={card.subjectId}
+              data-testid={`pdf-bridge-card-${card.subjectId}`}
+              className={`rounded-2xl border p-3.5 ${
+                isPracticed
+                  ? 'border-emerald-500/45 bg-emerald-50/40 dark:border-emerald-500/40 dark:bg-emerald-950/20'
+                  : 'border-[#D5E3EE] bg-[#F8FAFC] dark:border-[#244766] dark:bg-[#13314B]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h4 className="text-sm font-extrabold text-[#102B42] dark:text-white">
+                    {fa ? meta.shortFa : meta.shortEn}
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setPdfPage(card.pdfPage)}
+                    className="rounded-lg border border-[#D5E3EE] bg-white px-2 py-0.5 text-[11px] font-bold text-[#0066D6] tabular-nums transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#64B5FF]"
+                  >
+                    {t(
+                      `سؤال ${num(card.from)}–${num(card.to)} · ص ${num(card.pdfPage)}`,
+                      `Q${card.from}–${card.to} · p.${card.pdfPage}`
+                    )}
+                  </button>
+                </div>
+
+                <span
+                  className={`rounded-lg px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                    card.keyedCount === 0
+                      ? 'border border-[#f59e0b]/60 bg-[#fff5df] text-[#98500e] dark:border-[#b45309] dark:bg-[#45351c] dark:text-[#ffd78b]'
+                      : 'bg-sky-500/15 text-sky-900 dark:text-sky-200'
+                  }`}
+                >
+                  {card.keyedCount === 0
+                    ? t('بدون کلید در PDF', 'No key in PDF')
+                    : t(
+                        `کلید رسمی: ${num(card.keyedCount)}/${num(card.totalCount)}`,
+                        `Keyed: ${card.keyedCount}/${card.totalCount}`
+                      )}
+                </span>
+              </div>
+
+              <p className="mt-1.5 text-[11px] font-medium leading-5 text-[#516b7e] dark:text-[#9AC0DC]">
+                {fa ? card.bridgeNote[0] : card.bridgeNote[1]}
+              </p>
+
+              {/* University Faculty & Lessons */}
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <a
+                  href={card.primaryLessonUrl}
+                  data-testid={`pdf-bridge-faculty-${card.subjectId}`}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#0066D6]/35 bg-[#E5F2FF] px-2.5 py-1.5 text-[11px] font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:border-[#64B5FF]/35 dark:bg-[#173B59] dark:text-[#64B5FF]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>
+                    {fa
+                      ? `${card.primaryFacultyCode} · ${card.primaryLessonTitleFa}`
+                      : `${card.primaryFacultyCode} · ${card.primaryLessonTitleEn}`}
+                  </span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+
+                {card.secondaryLinks.map((sec) => (
+                  <a
+                    key={`${sec.facultyId}-${sec.lessonId}`}
+                    href={sec.url}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#D5E3EE] bg-white px-2 py-1 text-[11px] font-bold text-[#516b7e] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC] dark:hover:text-[#64B5FF]"
+                  >
+                    <span>{fa ? sec.label[0] : sec.label[1]}</span>
+                    <ArrowUpRight className="h-3 w-3 opacity-70" />
+                  </a>
+                ))}
+              </div>
+
+              {/* Learning Journey Actions */}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#D5E3EE]/70 pt-2.5 dark:border-[#244766]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {onStartMission && (
+                    <>
+                      <button
+                        type="button"
+                        data-testid={`pdf-bridge-journey-${card.subjectId}`}
+                        onClick={() => onStartMission(card.coreJourneyMissionId)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#ffcf60] bg-[#fff5df] px-2.5 py-1.5 text-[11px] font-extrabold text-[#98500e] transition-colors hover:bg-[#ffebbd] dark:border-[#805d23] dark:bg-[#45351c] dark:text-[#ffd78b]"
+                      >
+                        <Play className="h-3 w-3" />
+                        <span>{t('تمرین در مسیر یادگیری', 'Practice in Journey')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onStartMission(card.konkoorPracticeMissionId)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#D5E3EE] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
+                      >
+                        <span>{t('گام کنکوری هم‌مبحث', 'Matching Konkoor Drill')}</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {onMarkSubjectPracticed && (
+                  <button
+                    type="button"
+                    data-testid={`pdf-bridge-mark-${card.subjectId}`}
+                    onClick={() => onMarkSubjectPracticed(exam.year, card.subjectId)}
+                    className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition-colors ${
+                      isPracticed
+                        ? 'border-emerald-600/50 bg-emerald-600/15 text-emerald-800 dark:text-emerald-300'
+                        : 'border-[#D5E3EE] bg-white text-[#516b7e] hover:border-emerald-600 hover:text-emerald-700 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
+                    }`}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>
+                      {isPracticed
+                        ? progressEntry?.bestPercent !== undefined
+                          ? t(
+                              `ثبت‌شده (${num(progressEntry.bestPercent.toFixed(0))}٪)`,
+                              `Logged (${progressEntry.bestPercent.toFixed(0)}%)`
+                            )
+                          : t(
+                              `ثبت‌شده در مسیر (${num(progressEntry?.practicedCount ?? 1)}×)`,
+                              `Logged (${progressEntry?.practicedCount ?? 1}×)`
+                            )
+                        : t('ثبت مطالعه در مسیر', 'Log Study in Journey')}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+
   if (mode === 'bank') {
     return (
       <div className="space-y-4" data-testid={`arshad-pdf-booklet-${exam.year}`}>
         {renderPartialKeyNotice()}
+        {renderFacultyAndJourneyBridge()}
         {renderSubjectJumpBar()}
         <div className="overflow-hidden rounded-[22px] border border-[#D5E3EE] bg-white shadow-[0_5px_18px_rgba(20,50,75,0.04)] dark:border-[#244766] dark:bg-[#102B42]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5E3EE] bg-white px-4 py-2.5 text-xs font-extrabold text-[#102B42] dark:border-[#244766] dark:bg-[#102B42] dark:text-white">
@@ -347,6 +561,8 @@ export const ArshadPdfBookletExamPanel: React.FC<ArshadPdfBookletExamPanelProps>
           </div>
         </aside>
       </div>
+
+      {renderFacultyAndJourneyBridge()}
     </div>
   );
 };

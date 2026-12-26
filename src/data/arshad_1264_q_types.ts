@@ -64,6 +64,10 @@ export interface ArshadExtractedQuestion {
   readonly nativeCard?: boolean;
   readonly techTopic?: string;
   readonly nativeDiagramId?: string;
+  /** Phase 7 honest language & key-alignment metadata (strictly separate from scientific verification) */
+  readonly availableLanguages: readonly ('fa' | 'en')[];
+  readonly translationStatus: 'bilingual' | 'en_stem_fa_solution' | 'fa_only';
+  readonly keyAlignmentStatus: 'matched_final' | 'matched_preliminary' | 'solved_from_booklet';
 }
 
 export interface CompactArshadFlags {

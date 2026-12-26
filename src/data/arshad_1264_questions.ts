@@ -22,6 +22,18 @@ import { Y1401_ITEMS_A, Y1401_PASSAGES } from './arshad_1264_y1401_a';
 import { Y1401_ITEMS_B } from './arshad_1264_y1401_b';
 import { Y1400_ITEMS_A, Y1400_PASSAGES } from './arshad_1264_y1400_a';
 import { Y1400_ITEMS_B } from './arshad_1264_y1400_b';
+import { Y1399_ITEMS_A, Y1399_PASSAGES } from './arshad_1264_y1399_a';
+import { Y1399_ITEMS_B } from './arshad_1264_y1399_b';
+import { Y1398_ITEMS_A, Y1398_PASSAGES } from './arshad_1264_y1398_a';
+import { Y1398_ITEMS_B } from './arshad_1264_y1398_b';
+import { Y1397_ITEMS_A, Y1397_PASSAGES } from './arshad_1264_y1397_a';
+import { Y1397_ITEMS_B } from './arshad_1264_y1397_b';
+import { Y1396_ITEMS_A, Y1396_PASSAGES } from './arshad_1264_y1396_a';
+import { Y1396_ITEMS_B } from './arshad_1264_y1396_b';
+import { Y1395_ITEMS_A, Y1395_PASSAGES } from './arshad_1264_y1395_a';
+import { Y1395_ITEMS_B } from './arshad_1264_y1395_b';
+import { Y1394_ITEMS_A, Y1394_PASSAGES } from './arshad_1264_y1394_a';
+import { Y1394_ITEMS_B } from './arshad_1264_y1394_b';
 
 export type {
   ArshadExtractedQuestion,
@@ -96,6 +108,42 @@ const YEAR_BANKS: readonly ArshadYearBankSpec[] = [
     passages: Y1400_PASSAGES,
     items: [...Y1400_ITEMS_A, ...Y1400_ITEMS_B],
   },
+  {
+    year: 1399,
+    bookletCode: '533B',
+    passages: Y1399_PASSAGES,
+    items: [...Y1399_ITEMS_A, ...Y1399_ITEMS_B],
+  },
+  {
+    year: 1398,
+    bookletCode: '933C',
+    passages: Y1398_PASSAGES,
+    items: [...Y1398_ITEMS_A, ...Y1398_ITEMS_B],
+  },
+  {
+    year: 1397,
+    bookletCode: '332B',
+    passages: Y1397_PASSAGES,
+    items: [...Y1397_ITEMS_A, ...Y1397_ITEMS_B],
+  },
+  {
+    year: 1396,
+    bookletCode: '320C',
+    passages: Y1396_PASSAGES,
+    items: [...Y1396_ITEMS_A, ...Y1396_ITEMS_B],
+  },
+  {
+    year: 1395,
+    bookletCode: '322A',
+    passages: Y1395_PASSAGES,
+    items: [...Y1395_ITEMS_A, ...Y1395_ITEMS_B],
+  },
+  {
+    year: 1394,
+    bookletCode: '209C',
+    passages: Y1394_PASSAGES,
+    items: [...Y1394_ITEMS_A, ...Y1394_ITEMS_B],
+  },
 ];
 
 const LESSON_ALIAS_MAP: Readonly<Record<string, string>> = {
@@ -104,6 +152,14 @@ const LESSON_ALIAS_MAP: Readonly<Record<string, string>> = {
 };
 
 function expandYearBank(spec: ArshadYearBankSpec): ArshadExtractedQuestion[] {
+  const examMeta = ARSHAD_1264_EXAMS.find((e) => e.year === spec.year);
+  const keyAlignmentStatus: 'matched_final' | 'matched_preliminary' | 'solved_from_booklet' =
+    examMeta?.keyStatus === 'final'
+      ? 'matched_final'
+      : examMeta?.keyStatus === 'solved_from_booklet'
+        ? 'solved_from_booklet'
+        : 'matched_preliminary';
+
   return spec.items.map((row) => {
     const [qNum, subjectId, pdfPage, correctChoice, promptFa, optionsFa, solutionFa, examTipFa, rawLessonId, flags] = row;
     const passage = flags?.passage ? spec.passages[flags.passage] : undefined;
@@ -117,6 +173,12 @@ function expandYearBank(spec: ArshadYearBankSpec): ArshadExtractedQuestion[] {
     const promptEn = english
       ? promptFa
       : `[${spec.year} · ${spec.bookletCode} · Q${qNum}] ${promptFa}`;
+
+    // Phase 7 honest language disclosure:
+    // English items have authentic English stems/options but Persian step-by-step solutions;
+    // Persian technical items currently have Persian prompts and solutions only (no English translation yet).
+    const translationStatus = english ? 'en_stem_fa_solution' : 'fa_only';
+    const availableLanguages: readonly ('fa' | 'en')[] = english ? ['en', 'fa'] : ['fa'];
 
     return {
       id: `q_${spec.year}_${qNum}`,
@@ -160,14 +222,18 @@ function expandYearBank(spec: ArshadYearBankSpec): ArshadExtractedQuestion[] {
       nativeCard: flags?.nativeCard,
       techTopic: flags?.techTopic,
       nativeDiagramId: flags?.diagramId,
+      availableLanguages,
+      translationStatus,
+      keyAlignmentStatus,
     };
   });
 }
 
 /**
- * Complete 750-question archive of Civil Engineering M.Sc. (Code 1264) official
- * Sanjesh booklets spanning all 6 years (1405–1400):
- * 1405 (110) + 1404 (110) + 1403 (130) + 1402 (130) + 1401 (135) + 1400 (135) = 750.
+ * Complete 1,560-question archive of Civil Engineering M.Sc. (Code 1264) official
+ * Sanjesh booklets spanning all 12 years (1405–1394):
+ * 1405 (110) + 1404 (110) + 1403 (130) + 1402 (130) + 1401 (135) + 1400 (135)
+ * + 1399..1394 (6 × 135 = 810) = 1,560.
  */
 export const ARSHAD_1264_QUESTIONS: readonly ArshadExtractedQuestion[] = YEAR_BANKS.flatMap(
   expandYearBank
@@ -303,8 +369,8 @@ function buildMissions(): readonly ArshadMissionSpec[] {
           givenFa: sample.promptFa,
           givenEn: sample.promptEn,
           steps,
-          answerFa: `پاسخ رسمی سنجش: گزینهٔ ${toFaNum(sample.correctChoice)} (${sample.optionsFa[sample.correctChoice - 1]}) — ${sample.examTipFa}`,
-          answerEn: `Official Sanjesh Key: Choice ${sample.correctChoice} (${sample.optionsEn[sample.correctChoice - 1]}) — ${sample.examTipEn}`,
+          answerFa: `${exam.keyStatus === 'solved_from_booklet' ? 'پاسخ تشریحی دفترچه' : 'پاسخ رسمی سنجش'}: گزینهٔ ${toFaNum(sample.correctChoice)} (${sample.optionsFa[sample.correctChoice - 1]}) — ${sample.examTipFa}`,
+          answerEn: `${exam.keyStatus === 'solved_from_booklet' ? 'Booklet Solved Key' : 'Official Sanjesh Key'}: Choice ${sample.correctChoice} (${sample.optionsEn[sample.correctChoice - 1]}) — ${sample.examTipEn}`,
         },
         questionIds: qs.map((q) => q.id),
       });
@@ -315,8 +381,8 @@ function buildMissions(): readonly ArshadMissionSpec[] {
 }
 
 /**
- * 36 guided Konkoor missions (6 years × 6 subjects) wired directly into Learning Journey,
- * collectively covering all 750 official questions across 1405–1400.
+ * 72 guided Konkoor missions (12 years × 6 subjects) wired directly into Learning Journey,
+ * collectively covering all 1,560 official questions across 1405–1394.
  */
 export const ARSHAD_1264_MISSIONS: readonly ArshadMissionSpec[] = buildMissions();
 

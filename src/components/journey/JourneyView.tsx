@@ -1,6 +1,8 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
+  Award,
   BookOpen,
+  Building2,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -17,13 +19,29 @@ import {
   PencilLine,
   Play,
   RotateCcw,
+  Ruler,
+  Sparkles,
   Target,
   Zap,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { ARSHAD_1264_EXAMS, type ArshadExamYear } from '../../data/arshad_1264_exams';
-import { goals, paths, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
+import { goals, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
+import type { StudySessionModeId } from '../../data/journey_phase4_catalog';
 import { getBestAttemptByYear, readArshadHistory, toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
+import {
+  readCityStore,
+  type CityStore,
+} from '../../lib/journey/capstone_city_engine';
+import {
+  readMasteryStore,
+  type AdaptivePlacementReport,
+  type MasteryNotebookStore,
+} from '../../lib/journey/mastery_engine';
+import {
+  readMotivationStore,
+  type MotivationStore,
+} from '../../lib/journey/motivation_engine';
 import {
   buildDailyRecommendation,
   buildStageMetadataList,
@@ -38,15 +56,22 @@ import {
   initialProgress,
   plan,
   missionItems,
+  recordAnswer,
   sprintItems,
 } from '../../lib/journey/progress';
+import type { JourneyAttemptEvent } from '../../lib/journey/sync_merge';
 import { lazyWithRetry } from '../../platform/lazy_import';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { Arshad1264ExamCenter } from './Arshad1264ExamCenter';
 import { BridgeChapterMap } from './BridgeChapterMap';
+import { CapstoneAndCityHub } from './CapstoneAndCityHub';
 import { Crossing } from './Crossing';
+import { InteractiveExerciseHub } from './InteractiveExerciseHub';
 import { JourneySyncBar } from './JourneySyncBar';
+import { MasteryAndMistakesHub } from './MasteryAndMistakesHub';
+import { OmranCCompanionBanner } from './OmranCCompanionBanner';
+import { OmranCMotivationHub } from './OmranCMotivationHub';
 import { QuickPracticeStudio } from './QuickPracticeStudio';
 import { Session, type Run } from './Session';
 import { useJourneySync } from './useJourneySync';
@@ -242,8 +267,8 @@ function Setup({
               >
                 <PencilLine size={18} />
                 <span>
-                  <strong>{t('تعیین سطح با ۳ سؤال', 'Test level (3 questions)')}</strong>
-                  <small>{t('سنجش سریع پایه و پرش هوشمند', 'Quick diagnostic to place you')}</small>
+                  <strong>{t('تعیین سطح تطبیقی چندپرسشی', 'Adaptive Multi-Question Placement')}</strong>
+                  <small>{t('کشف پیش‌نیازهای ضعیف بدون عبور اشتباه', 'Find weak prerequisites with no false skips')}</small>
                 </span>
               </button>
 
@@ -350,14 +375,37 @@ function Setup({
   );
 }
 
+type JourneyExamTab =
+  | 'roadmap'
+  | 'mastery_mistakes'
+  | 'omran_motivation'
+  | 'capstone_city'
+  | 'interactive_labs'
+  | 'quick_practice'
+  | 'reverse_engineering'
+  | 'arshad_archive';
+
 function Roadmap({
   p,
+  commit,
   langMode,
   configure,
   start,
   move,
   examTab,
   setExamTab,
+  masteryStore,
+  onUpdateMasteryStore,
+  motivationStore,
+  onUpdateMotivationStore,
+  cityStore,
+  onUpdateCityStore,
+  onApplyPlacement,
+  openPlacementOnMount,
+  onClearOpenPlacement,
+  selectedInteractiveId,
+  onOpenInteractiveLab,
+  onClearInteractiveLab,
   selectedArshadYear,
   openArshadYear,
   activeStageIndex,
@@ -367,12 +415,25 @@ function Roadmap({
   onFocusNode,
 }: {
   p: Progress;
+  commit: (progress: Progress, attempt?: JourneyAttemptEvent) => void;
   langMode: LangMode;
   configure: () => void;
   move: (id: string) => void;
   start: (run: Run) => void;
-  examTab: 'roadmap' | 'quick_practice' | 'reverse_engineering' | 'arshad_archive';
-  setExamTab: (tab: 'roadmap' | 'quick_practice' | 'reverse_engineering' | 'arshad_archive') => void;
+  examTab: JourneyExamTab;
+  setExamTab: (tab: JourneyExamTab) => void;
+  masteryStore: MasteryNotebookStore;
+  onUpdateMasteryStore: (store: MasteryNotebookStore) => void;
+  motivationStore: MotivationStore;
+  onUpdateMotivationStore: (store: MotivationStore) => void;
+  cityStore: CityStore;
+  onUpdateCityStore: (store: CityStore) => void;
+  onApplyPlacement: (report: AdaptivePlacementReport, nextStore: MasteryNotebookStore) => void;
+  openPlacementOnMount: boolean;
+  onClearOpenPlacement: () => void;
+  selectedInteractiveId: string | null;
+  onOpenInteractiveLab: (exerciseId?: string) => void;
+  onClearInteractiveLab: () => void;
   selectedArshadYear: ArshadExamYear['year'];
   openArshadYear: (year: ArshadExamYear['year']) => void;
   activeStageIndex: number;
@@ -432,12 +493,89 @@ function Roadmap({
     });
   };
 
+  const launchRemedialMission = (missionId: string) => {
+    const stIdx = Math.max(0, stages.findIndex((s) => s.ids.includes(missionId)));
+    startMission(missionId, stIdx);
+  };
+
+  const handleLaunchSessionMode = (modeId: StudySessionModeId) => {
+    switch (modeId) {
+      case 'daily':
+        handlePrimaryRecommendation();
+        return;
+      case 'deep': {
+        const targetStage = stages[activeStageIndex] ?? stages[0];
+        const deepItems = targetStage
+          ? targetStage.ids.flatMap((id) => missionItems(id)).slice(0, 4)
+          : rec.items;
+        start({
+          mode: 'lesson',
+          items: deepItems.length > 0 ? deepItems : rec.items,
+          originNodeId: targetStage?.ids[0] ?? rec.missionId,
+          originStageIndex: activeStageIndex,
+        });
+        return;
+      }
+      case 'quick_review':
+        if (due.length > 0) {
+          startReview(due, rec.missionId, activeStageIndex);
+        } else if (mistakes.length > 0) {
+          startReview(mistakes, rec.missionId, activeStageIndex);
+        } else {
+          setExamTab('quick_practice');
+        }
+        return;
+      case 'mistake_repair': {
+        const openEntries = masteryStore.mistakes.filter((m) => !m.resolved);
+        const seenKeys = new Set<string>();
+        const notebookItems: Item[] = [];
+        for (const entry of openEntries) {
+          const slot = entry.slot === 1 ? 1 : 0;
+          const k = `${entry.remedialMissionId}.${slot}`;
+          if (!seenKeys.has(k)) {
+            seenKeys.add(k);
+            notebookItems.push({ id: entry.remedialMissionId, slot });
+          }
+          if (notebookItems.length >= 5) break;
+        }
+        if (notebookItems.length > 0) {
+          startReview(notebookItems, notebookItems[0].id, activeStageIndex);
+        } else if (mistakes.length > 0) {
+          startReview(mistakes, rec.missionId, activeStageIndex);
+        } else {
+          handlePrimaryRecommendation();
+        }
+        return;
+      }
+      case 'speed':
+        sprint();
+        return;
+      case 'free':
+        setExamTab('roadmap');
+        return;
+      case 'execution':
+        onOpenInteractiveLab();
+        return;
+      case 'arshad':
+        if (p.goal === 'exam') {
+          openArshadYear(1405);
+        } else {
+          setExamTab('reverse_engineering');
+        }
+        return;
+    }
+  };
+
   const isExamGoal = p.goal === 'exam';
   const bestByYear = useMemo(
     () => (isExamGoal ? getBestAttemptByYear(readArshadHistory()) : {}),
     [isExamGoal, examTab]
   );
 
+  const openMistakesCount = useMemo(
+    () => masteryStore.mistakes.filter((m) => !m.resolved).length,
+    [masteryStore.mistakes]
+  );
   const dueTotal = mistakes.length + due.length;
   const dailyDone = daily >= p.target;
   const dailyRemaining = Math.max(0, p.target - daily);
@@ -484,6 +622,50 @@ function Roadmap({
         <button
           type="button"
           role="tab"
+          aria-selected={examTab === 'mastery_mistakes'}
+          data-testid="journey-tab-mastery-mistakes"
+          onClick={() => setExamTab('mastery_mistakes')}
+        >
+          <Award size={17} />
+          <span>
+            {openMistakesCount > 0
+              ? t(`تسلط و اشتباهات (${n(openMistakesCount)})`, `Mastery & Mistakes (${openMistakesCount})`)
+              : t('تسلط و اشتباهات', 'Mastery & Mistakes')}
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={examTab === 'omran_motivation'}
+          data-testid="journey-tab-omran-motivation"
+          onClick={() => setExamTab('omran_motivation')}
+        >
+          <Sparkles size={17} />
+          <span>{t('عمران‌سی و انگیزه', 'Omran-C & Motivation')}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={examTab === 'capstone_city'}
+          data-testid="journey-tab-capstone-city"
+          onClick={() => setExamTab('capstone_city')}
+        >
+          <Building2 size={17} />
+          <span>{t('چالش پل و شهر من', 'Capstone & My City')}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={examTab === 'interactive_labs'}
+          data-testid="journey-tab-interactive-labs"
+          onClick={() => setExamTab('interactive_labs')}
+        >
+          <Ruler size={17} />
+          <span>{t('آزمایشگاه تعاملی (۱۰ الگو)', 'Interactive Labs (10)')}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={examTab === 'quick_practice'}
           data-testid="journey-tab-quick-practice"
           onClick={() => setExamTab('quick_practice')}
@@ -515,7 +697,47 @@ function Roadmap({
         )}
       </nav>
 
-      {examTab === 'quick_practice' ? (
+      {examTab === 'mastery_mistakes' ? (
+        <MasteryAndMistakesHub
+          p={p}
+          langMode={langMode}
+          store={masteryStore}
+          onUpdateStore={onUpdateMasteryStore}
+          onApplyPlacement={onApplyPlacement}
+          onLaunchSessionMode={handleLaunchSessionMode}
+          onLaunchRemedialMission={launchRemedialMission}
+          onLaunchInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
+          initialOpenPlacement={openPlacementOnMount}
+          onClearInitialPlacement={onClearOpenPlacement}
+        />
+      ) : examTab === 'omran_motivation' ? (
+        <OmranCMotivationHub
+          p={p}
+          langMode={langMode}
+          masteryStore={masteryStore}
+          motivationStore={motivationStore}
+          onUpdateMotivationStore={onUpdateMotivationStore}
+        />
+      ) : examTab === 'capstone_city' ? (
+        <CapstoneAndCityHub
+          p={p}
+          langMode={langMode}
+          masteryStore={masteryStore}
+          cityStore={cityStore}
+          onUpdateCityStore={onUpdateCityStore}
+          onOpenInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
+          onStartMission={launchRemedialMission}
+        />
+      ) : examTab === 'interactive_labs' ? (
+        <InteractiveExerciseHub
+          p={p}
+          commit={commit}
+          langMode={langMode}
+          initialExerciseId={selectedInteractiveId}
+          onClearInitialExercise={onClearInteractiveLab}
+          onMasteryStoreChange={onUpdateMasteryStore}
+        />
+      ) : examTab === 'quick_practice' ? (
         <QuickPracticeStudio langMode={langMode} goal={p.goal} />
       ) : examTab === 'reverse_engineering' ? (
         <ErrorBoundary>
@@ -688,6 +910,16 @@ function Roadmap({
             </div>
           </section>
 
+          {/* Phase 5 Omran-C Contextual Companion Banner (muteable, zero paid API) */}
+          <OmranCCompanionBanner
+            p={p}
+            langMode={langMode}
+            motivationStore={motivationStore}
+            onUpdateMotivationStore={onUpdateMotivationStore}
+            onOpenMotivationHub={() => setExamTab('omran_motivation')}
+            now={now}
+          />
+
           {isExamGoal && (
             <section
               className="trip-panel trip-arshad-strip"
@@ -703,8 +935,8 @@ function Roadmap({
                   </h2>
                   <small>
                     {t(
-                      '۷۵۰ سؤال کاملاً تشریحی (۱۴۰۰ تا ۱۴۰۵) با اتصال مستقیم به دروس دانشکده‌ها + ۸۱۰ سؤال دفترچه رسمی PDF و پاسخبرگ تعاملی ۳:۱ (۱۳۹۴ تا ۱۳۹۹)',
-                      '750 full step-by-step solved questions (1400–1405) linked to lessons + 810 official PDF booklet questions with interactive 3:1 answer sheets (1394–1399)'
+                      '۱۵۶۰ سؤال کاملاً تشریحی (۱۳۹۴ تا ۱۴۰۵ · ۱۲ دورهٔ کامل) با شکل رسمی دفترچه، آزمون زمان‌دار ۳:۱ و اتصال مستقیم به دروس دانشکده‌ها و ۷۲ گام مسیر یادگیری',
+                      '1,560 full step-by-step solved questions (1394–1405 · all 12 exams) with official booklet figures, 3:1 timed simulator, University Faculty links & 72 Learning Journey missions'
                     )}
                   </small>
                 </div>
@@ -720,7 +952,6 @@ function Roadmap({
               <div className="trip-arshad-grid">
                 {ARSHAD_1264_EXAMS.map((examItem) => {
                   const best = bestByYear[examItem.year];
-                  const isNative = examItem.year >= 1400;
                   return (
                     <button
                       key={examItem.year}
@@ -733,15 +964,10 @@ function Roadmap({
                         {t(`کنکور ${toLocaleDigits(examItem.year, fa)}`, `Exam ${examItem.year}`)}
                       </strong>
                       <span>
-                        {isNative
-                          ? t(
-                              `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
-                              `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
-                            )
-                          : t(
-                              `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال دفترچه PDF + پاسخبرگ ۳:۱`,
-                              `Code ${examItem.bookletCode} · ${examItem.totalQuestions} PDF Qs + 3:1 sheet`
-                            )}
+                        {t(
+                          `کد ${examItem.bookletCode} · ${toLocaleDigits(examItem.totalQuestions, fa)} سؤال کامل + آزمون ۳:۱`,
+                          `Code ${examItem.bookletCode} · ${examItem.totalQuestions} full Qs + 3:1 exam`
+                        )}
                       </span>
                       <em>
                         {best
@@ -749,9 +975,7 @@ function Roadmap({
                               `بهترین درصد شما: ${toLocaleDigits(best.overallPercent.toFixed(1), fa)}٪`,
                               `Best: ${best.overallPercent.toFixed(1)}%`
                             )
-                          : isNative
-                            ? t('حل تشریحی، گام یادگیری و درس دانشگاه ←', 'Study solutions & university links →')
-                            : t('دفترچه PDF و پاسخبرگ زمان‌دار ←', 'Open PDF booklet & answer sheet →')}
+                          : t('حل تشریحی، گام یادگیری و درس دانشگاه ←', 'Study solutions & university links →')}
                       </em>
                     </button>
                   );
@@ -785,6 +1009,7 @@ function Roadmap({
             onSprint={sprint}
             isExamGoal={isExamGoal}
             onOpenArshadYear={openArshadYear}
+            onOpenInteractiveLab={onOpenInteractiveLab}
             onStartMission={startMission}
           />
         </>
@@ -813,7 +1038,12 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
 
   const [config, configure] = useState(!p);
   const [run, setRun] = useState<Run | null>(null);
-  const [examTab, setExamTab] = useState<'roadmap' | 'quick_practice' | 'reverse_engineering' | 'arshad_archive'>('roadmap');
+  const [examTab, setExamTab] = useState<JourneyExamTab>('roadmap');
+  const [masteryStore, setMasteryStore] = useState<MasteryNotebookStore>(() => readMasteryStore());
+  const [motivationStore, setMotivationStore] = useState<MotivationStore>(() => readMotivationStore());
+  const [cityStore, setCityStore] = useState<CityStore>(() => readCityStore());
+  const [openPlacementOnMount, setOpenPlacementOnMount] = useState(false);
+  const [selectedInteractiveId, setSelectedInteractiveId] = useState<string | null>(null);
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
 
   const initialChapter = useMemo(() => (p ? plan(p, new Date()).chapter : 0), [p]);
@@ -842,6 +1072,25 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
     setExamTab('arshad_archive');
   };
 
+  const openInteractiveLab = (exerciseId?: string) => {
+    setSelectedInteractiveId(exerciseId ?? null);
+    setExamTab('interactive_labs');
+  };
+
+  const handleApplyPlacement = (
+    report: AdaptivePlacementReport,
+    nextStore: MasteryNotebookStore
+  ) => {
+    setMasteryStore(nextStore);
+    if (!p || report.placedMissionIds.length === 0) return;
+    let updated = p;
+    const now = new Date();
+    for (const missionId of report.placedMissionIds) {
+      updated = recordAnswer(updated, { id: missionId, slot: 1 }, true, 'placement', now);
+    }
+    commit(updated);
+  };
+
   // Clamp activeStageIndex if track changes
   useEffect(() => {
     if (!p) return;
@@ -858,6 +1107,10 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
       config ||
       run ||
       examTab === 'arshad_archive' ||
+      examTab === 'mastery_mistakes' ||
+      examTab === 'omran_motivation' ||
+      examTab === 'capstone_city' ||
+      examTab === 'interactive_labs' ||
       examTab === 'quick_practice' ||
       examTab === 'reverse_engineering'
     ) {
@@ -873,6 +1126,8 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
       setFocusedNodeId(run.originNodeId);
       setReturnHighlightNodeId(run.originNodeId);
     }
+    setMasteryStore(readMasteryStore());
+    setMotivationStore(readMotivationStore());
     setRun(null);
   };
 
@@ -941,11 +1196,8 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
               setActiveStageIndex(plan(nextProgress, new Date()).chapter);
             }
             if (startMode === 'placement') {
-              setRun({
-                mode: 'placement',
-                items: paths[goal][0].ids.map((id) => ({ id, slot: 1 })),
-                originStageIndex: 0,
-              });
+              setExamTab('mastery_mistakes');
+              setOpenPlacementOnMount(true);
             }
           }}
         />
@@ -956,10 +1208,14 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
           commit={commit}
           langMode={langMode}
           close={handleCloseSession}
+          onMasteryStoreChange={setMasteryStore}
+          motivationStore={motivationStore}
+          onMotivationStoreChange={setMotivationStore}
         />
       ) : (
         <Roadmap
           p={p}
+          commit={commit}
           langMode={langMode}
           configure={() => configure(true)}
           move={(id) => commit({ ...p, startAt: id })}
@@ -969,6 +1225,18 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
           }}
           examTab={examTab}
           setExamTab={setExamTab}
+          masteryStore={masteryStore}
+          onUpdateMasteryStore={setMasteryStore}
+          motivationStore={motivationStore}
+          onUpdateMotivationStore={setMotivationStore}
+          cityStore={cityStore}
+          onUpdateCityStore={setCityStore}
+          onApplyPlacement={handleApplyPlacement}
+          openPlacementOnMount={openPlacementOnMount}
+          onClearOpenPlacement={() => setOpenPlacementOnMount(false)}
+          selectedInteractiveId={selectedInteractiveId}
+          onOpenInteractiveLab={openInteractiveLab}
+          onClearInteractiveLab={() => setSelectedInteractiveId(null)}
           selectedArshadYear={selectedArshadYear}
           openArshadYear={openArshadYear}
           activeStageIndex={activeStageIndex}

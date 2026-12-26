@@ -19,7 +19,7 @@ test('defaultNegativeMarkingForGoal enables 3:1 only for exam goal by default', 
 test('Speed Round pool includes only unique MCQ cards and respects mistakesOnly', () => {
   let state = initialPracticeState('all');
   const totalMcq = countSpeedRoundPool(state, { source: 'all', subjectId: 'all' });
-  assert.equal(totalMcq, 759); // 750 archive + 9 university English vocab MCQs
+  assert.equal(totalMcq, 1569); // 1560 archive + 9 university English vocab MCQs
 
   const cards = buildSpeedRoundCards(state, {
     source: 'all',

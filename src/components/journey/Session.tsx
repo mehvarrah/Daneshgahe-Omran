@@ -1,8 +1,31 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
+import { ArrowUpRight, Bell, BellOff, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Infinity as InfinityIcon, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { loadMission, missionTitle, parseNumber, shuffled, type Item, type Mission, type Question } from '../../lib/journey/missions';
 import { plan, recordAnswer, type Mode, type Progress } from '../../lib/journey/progress';
+import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_phase4_catalog';
+import { OMRAN_C_ASSETS } from '../../data/journey_phase5_catalog';
+import {
+  appendMasteryEvidence,
+  appendMistakeEntry,
+  classifyMistakeCategory,
+  isSuspectedGuess,
+  mapMissionToSkillId,
+  readMasteryStore,
+  resolveMistakesForMission,
+  saveMasteryStore,
+  setMistakeEntryCategory,
+  type MasteryNotebookStore,
+} from '../../lib/journey/mastery_engine';
+import {
+  canAlwaysPractice,
+  getProgressiveSocraticLadder,
+  readMotivationStore,
+  recordMotivationAttemptOutcome,
+  saveMotivationStore,
+  setOmranCMessagesEnabled,
+  type MotivationStore,
+} from '../../lib/journey/motivation_engine';
 import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { RichMathText, TextbookMath } from '../TextbookMath';
@@ -15,8 +38,17 @@ type SessionProps = {
   commit: (progress: Progress, attempt?: JourneyAttemptEvent) => void;
   langMode: LangMode;
   close: () => void;
+  onMasteryStoreChange?: (store: MasteryNotebookStore) => void;
+  motivationStore?: MotivationStore;
+  onMotivationStoreChange?: (store: MotivationStore) => void;
 };
-type Response = { value: number; correct: boolean; gain: number };
+type Response = {
+  value: number;
+  correct: boolean;
+  gain: number;
+  mistakeId?: string;
+  taggedCategory?: MistakeCategoryId;
+};
 
 function Answer({ q, fa, result, submit }: {
   q: Question; fa: boolean; result?: Response; submit: (value: number) => void;
@@ -129,7 +161,16 @@ function Answer({ q, fa, result, submit }: {
   </form>;
 }
 
-export function Session({ run, p, commit, langMode, close }: SessionProps) {
+export function Session({
+  run,
+  p,
+  commit,
+  langMode,
+  close,
+  onMasteryStoreChange,
+  motivationStore,
+  onMotivationStoreChange,
+}: SessionProps) {
   const { mode, items } = run;
   const timed = mode === 'sprint';
   const [data, setData] = useState<Mission[]>([]);
@@ -141,6 +182,13 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
   const [deadline, setDeadline] = useState(0);
   const [seconds, setSeconds] = useState(300);
   const [initial] = useState(p);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [socraticStage, setSocraticStage] = useState<1 | 2 | 3>(1);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [localMotivation, setLocalMotivation] = useState<MotivationStore>(
+    () => motivationStore ?? readMotivationStore()
+  );
+  const questionStartedAtRef = useRef<number>(Date.now());
   const feedback = useRef<HTMLDivElement>(null);
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
@@ -181,16 +229,61 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
     }
   }, [timed, finished, correct, p, commit]);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [index, intro, finished]);
+  useEffect(() => {
+    if (motivationStore) setLocalMotivation(motivationStore);
+  }, [motivationStore]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    questionStartedAtRef.current = Date.now();
+    setHintUsed(false);
+    setSocraticStage(1);
+  }, [index, intro, finished]);
   useEffect(() => {
     if (result) feedback.current?.scrollIntoView({ block: 'nearest' });
   }, [result]);
 
+  const handleToggleOmranMessages = () => {
+    const next = setOmranCMessagesEnabled(localMotivation, !localMotivation.messagesEnabled);
+    saveMotivationStore(next);
+    setLocalMotivation(next);
+    onMotivationStoreChange?.(next);
+  };
+
+  const handleRetrySameQuestion = () => {
+    if (!canAlwaysPractice(localMotivation.recentConsecutiveErrors)) return;
+    setResults((prev) => {
+      const next = { ...prev };
+      delete next[index];
+      return next;
+    });
+    setSocraticStage(1);
+    setRetryNonce((r) => r + 1);
+    questionStartedAtRef.current = Date.now();
+  };
+
+  const handleTagSessionMistake = (idx: number, mistakeId: string, cat: MistakeCategoryId) => {
+    const updated = setMistakeEntryCategory(readMasteryStore(), mistakeId, cat);
+    saveMasteryStore(updated);
+    onMasteryStoreChange?.(updated);
+    setResults((prev) => {
+      const existing = prev[idx];
+      if (!existing) return prev;
+      return { ...prev, [idx]: { ...existing, taggedCategory: cat } };
+    });
+  };
+
   const submit = (value: number) => {
     if (deadline && Date.now() >= deadline) { setSeconds(0); return; }
     const item = items[index];
-    const ok = data[index].questions[item.slot].answer === value;
+    const mission = data[index];
+    const question = mission.questions[item.slot];
+    const ok = question.answer === value;
     const answeredAt = new Date().toISOString();
+    const elapsedMs = Math.max(100, Date.now() - questionStartedAtRef.current);
+    const suspectedGuess = isSuspectedGuess(elapsedMs);
+    const recordKey = `${item.id}.${item.slot}`;
+    const isFreshItem = !p.records[recordKey];
     let next = recordAnswer(p, item, ok, mode, new Date(answeredAt));
     const event: JourneyAttemptEvent = {
       attemptId: createJourneyAttemptId(),
@@ -208,8 +301,64 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
         next = { ...next, best: { ...next.best, [p.goal]: nextCorrect } };
       }
     }
+
+    // Phase 4: record mastery evidence (with hint/guess signals) and Mistake Notebook entries
+    let nextMastery = appendMasteryEvidence(readMasteryStore(), {
+      skillId: mapMissionToSkillId(item.id),
+      missionId: item.id,
+      itemKey: recordKey,
+      ok,
+      hintUsed,
+      elapsedMs,
+      suspectedGuess,
+      isFreshItem,
+      source: mode === 'review' ? 'review' : mode === 'sprint' ? 'sprint' : mode === 'placement' ? 'placement' : 'mission',
+      answeredAt,
+    });
+
+    let loggedMistakeId: string | undefined;
+    if (!ok) {
+      const autoCategory = classifyMistakeCategory({
+        timedOut: timed && seconds <= 10,
+        rushed: suspectedGuess,
+      });
+      const added = appendMistakeEntry(nextMastery, {
+        skillId: mapMissionToSkillId(item.id),
+        missionId: item.id,
+        slot: item.slot,
+        prompt: question.prompt,
+        category: autoCategory,
+        studentClassified: false,
+        remedialMissionId: item.id,
+        lessonUrl: question.lessonUrl ?? mission.lessonUrl,
+        createdAt: answeredAt,
+      });
+      nextMastery = added.store;
+      loggedMistakeId = added.entry.id;
+    } else if (mode === 'review' || mode === 'lesson') {
+      nextMastery = resolveMistakesForMission(nextMastery, item.id, item.slot, answeredAt);
+    }
+
+    saveMasteryStore(nextMastery);
+    onMasteryStoreChange?.(nextMastery);
+
+    // Phase 5: update consecutive-error tracking (zero hearts, zero lock — used only for calm Omran-C support)
+    const nextMotivation = recordMotivationAttemptOutcome(readMotivationStore(), ok);
+    saveMotivationStore(nextMotivation);
+    setLocalMotivation(nextMotivation);
+    onMotivationStoreChange?.(nextMotivation);
+    setSocraticStage(1);
+
     commit(next, event);
-    setResults(prev => ({ ...prev, [index]: { value, correct: ok, gain: next.xp - p.xp } }));
+    setResults(prev => ({
+      ...prev,
+      [index]: {
+        value,
+        correct: ok,
+        gain: next.xp - p.xp,
+        mistakeId: loggedMistakeId,
+      },
+    }));
     if (timed) setIndex(index + 1);
   };
 
@@ -328,26 +477,178 @@ export function Session({ run, p, commit, langMode, close }: SessionProps) {
         </div>
       )}
 
-      <Answer key={index} q={question} fa={fa} result={result} submit={submit}/>
-      {!result && mode === 'lesson' && <details><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
+      <Answer key={`${index}-${retryNonce}`} q={question} fa={fa} result={result} submit={submit}/>
+      {!result && mode === 'lesson' && <details onToggle={(e) => { if (e.currentTarget.open) setHintUsed(true); }}><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
         <RichMathText text={mission.hint ?? mission.notes[0]}/>
         {mission.example && <div className="trip-example" dir="ltr"><RichMathText text={mission.example}/></div>}
       </details>}
-      {result && <div className={'trip-feedback ' + (result.correct ? 'correct' : 'incorrect')} role="status" ref={feedback}>
-        <div className="trip-mentor">
-          <img src="/images/omran-c/avatar.webp" width="58" height="58" alt=""/>
-          <strong>{result.correct ? t('درست حل کردی!', 'You got it!') : t('بیا راه‌حل را ببینیم', 'Let’s work it out')}</strong>
-          {result.correct && <span><CircleCheckBig size={18}/>{result.gain > 0 && '+' + n(result.gain)}</span>}
-        </div>
-        <p dir={question.options ? 'auto' : 'ltr'} className="whitespace-pre-line"><RichMathText text={question.solution}/></p>
-        {question.examTip && (
-          <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip}/></span></p>
-        )}
-        <Reading url={question.lessonUrl ?? mission.lessonUrl} label={question.lessonLabel ?? mission.lessonLabel} fa={fa}/>
-        <button className="trip-primary" onClick={() => setIndex(index + 1)}>
-          {index + 1 === items.length ? t('دیدن نتیجه', 'Results') : t('سؤال بعدی', 'Next question')}<Forward size={18}/>
-        </button>
-      </div>}
+      {result && (() => {
+        const socraticLadder = !result.correct
+          ? getProgressiveSocraticLadder(result.taggedCategory, question.prompt)
+          : null;
+        const showFullSolution =
+          result.correct || !localMotivation.messagesEnabled || socraticStage >= 3;
+
+        return (
+          <div className={'trip-feedback ' + (result.correct ? 'correct' : 'incorrect')} role="status" ref={feedback}>
+            <div className="trip-mentor">
+              <img
+                src={result.correct ? OMRAN_C_ASSETS.avatar : OMRAN_C_ASSETS.tutor}
+                width="58"
+                height="58"
+                alt=""
+              />
+              <strong>
+                {result.correct
+                  ? t('درست حل کردی!', 'You got it!')
+                  : localMotivation.messagesEnabled
+                    ? t('بیا با راهنمای سه‌گام عمران‌سی پیش برویم', 'Let’s step through with Omran-C')
+                    : t('پاسخ و راه‌حل کامل', 'Solution & review')}
+              </strong>
+              {result.correct && (
+                <span>
+                  <CircleCheckBig size={18}/>
+                  {result.gain > 0 && '+' + n(result.gain)}
+                </span>
+              )}
+              {!result.correct && (
+                <button
+                  type="button"
+                  className="trip-m5-chip"
+                  data-testid="session-mute-omran"
+                  onClick={handleToggleOmranMessages}
+                >
+                  {localMotivation.messagesEnabled ? (
+                    <>
+                      <BellOff size={14} aria-hidden="true" />
+                      <span>{t('خاموش کردن پیام‌ها', 'Mute Omran-C')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bell size={14} aria-hidden="true" />
+                      <span>{t('روشن کردن عمران‌سی', 'Enable Omran-C')}</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {!result.correct && localMotivation.messagesEnabled && socraticLadder && (
+              <div className="trip-m5-socratic" data-testid="session-socratic-ladder">
+                <div className="trip-m5-socratic-meta">
+                  <span className="trip-m5-unlimited-tag">
+                    <InfinityIcon size={14} aria-hidden="true" />
+                    <span>{t('تمرین همیشه آزاد · اشتباه هیچ محدودیتی ندارد', 'Unlimited practice · mistakes never lock you out')}</span>
+                  </span>
+                </div>
+
+                {/* Stage 1: Short Clue */}
+                <div className="trip-m5-socratic-step" data-testid="socratic-stage-1">
+                  <span className="trip-m5-step-label">{t('گام ۱ · سرنخ عمران‌سی', 'Stage 1 · Omran-C Clue')}</span>
+                  <p>{socraticLadder.clue[i]}</p>
+                  {socraticStage === 1 && (
+                    <button
+                      type="button"
+                      className="trip-m5-action-btn"
+                      data-testid="socratic-reveal-explanation"
+                      onClick={() => setSocraticStage(2)}
+                    >
+                      <Lightbulb size={15} aria-hidden="true" />
+                      <span>{t('توضیح بیشتر (گام ۲)', 'More explanation (Stage 2)')}</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Stage 2: Conceptual Explanation */}
+                {socraticStage >= 2 && (
+                  <div className="trip-m5-socratic-step" data-testid="socratic-stage-2">
+                    <span className="trip-m5-step-label">{t('گام ۲ · توضیح مفهومی', 'Stage 2 · Conceptual Explanation')}</span>
+                    <p>{socraticLadder.explanation[i]}</p>
+                    {socraticStage === 2 && (
+                      <button
+                        type="button"
+                        className="trip-m5-action-btn"
+                        data-testid="socratic-reveal-solution"
+                        onClick={() => setSocraticStage(3)}
+                      >
+                        <BookOpen size={15} aria-hidden="true" />
+                        <span>{t('نمایش حل کامل (گام ۳)', 'Show full solution (Stage 3)')}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Stage 3 Lead */}
+                {socraticStage >= 3 && (
+                  <div className="trip-m5-socratic-step final" data-testid="socratic-stage-3">
+                    <span className="trip-m5-step-label">{t('گام ۳ · حل کامل', 'Stage 3 · Full Solution')}</span>
+                    <p>{socraticLadder.fullSolutionLead[i]}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {showFullSolution && (
+              <>
+                <p dir={question.options ? 'auto' : 'ltr'} className="whitespace-pre-line">
+                  <RichMathText text={question.solution}/>
+                </p>
+                {question.examTip && (
+                  <p className="trip-tip">
+                    <Lightbulb size={15}/>
+                    <span><RichMathText text={question.examTip}/></span>
+                  </p>
+                )}
+              </>
+            )}
+
+            {!result.correct && result.mistakeId && (
+              <div className="trip-m4-ask-box" data-testid="session-mistake-classifier">
+                <span className="trip-m4-ask-title">
+                  <span>
+                    {result.taggedCategory
+                      ? t('علت خطا در دفترچهٔ اشتباهات ثبت شد و سرنخ عمران‌سی متناسب با آن به‌روز شد:', 'Root cause saved — Omran-C clue updated to match:')
+                      : t('علت این اشتباه چه بود؟ انتخاب کن تا در دفترچه ثبت شود و سرنخ عمران‌سی دقیق‌تر شود:', 'What caused this mistake? Tag it to tailor Omran-C’s clue and log it:')}
+                  </span>
+                </span>
+                <div className="trip-m4-ask-chips">
+                  {MISTAKE_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`trip-m4-chip${result.taggedCategory === cat.id ? ' active' : ''}`}
+                      aria-pressed={result.taggedCategory === cat.id}
+                      data-testid={`session-mistake-cat-${cat.id}`}
+                      onClick={() => handleTagSessionMistake(index, result.mistakeId!, cat.id)}
+                    >
+                      <span>{cat.label[i]}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <Reading url={question.lessonUrl ?? mission.lessonUrl} label={question.lessonLabel ?? mission.lessonLabel} fa={fa}/>
+            <div className="trip-m5-feedback-actions">
+              {!result.correct && !timed && (
+                <button
+                  type="button"
+                  className="trip-m5-retry-btn"
+                  data-testid="session-retry-same-question"
+                  onClick={handleRetrySameQuestion}
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  <span>{t('تلاش مجدد روی همین سؤال (بدون محدودیت)', 'Try this question again (unlimited)')}</span>
+                </button>
+              )}
+              <button className="trip-primary" onClick={() => setIndex(index + 1)}>
+                {index + 1 === items.length ? t('دیدن نتیجه', 'Results') : t('سؤال بعدی', 'Next question')}
+                <Forward size={18}/>
+              </button>
+            </div>
+          </div>
+        );
+      })()}
     </>;
   }
   const activeFacultyId = data[index]?.questions[items[index]?.slot]?.facultyId ?? data[index]?.facultyId;
