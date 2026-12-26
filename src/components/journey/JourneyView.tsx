@@ -1,6 +1,7 @@
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
+  Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -40,6 +41,13 @@ import {
   type DisciplineBranchId,
 } from '../../lib/journey/phase1_plan';
 import { repairItems } from '../../lib/journey/mistake_repair';
+import {
+  bookmarkItems,
+  readBookmarks,
+  resolveArshadMissionSlot,
+  similarReviewItems,
+} from '../../lib/journey/session_bookmarks';
+import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
 import { readSession, sessionKey, readPlacement } from '../../lib/journey/session_draft';
 import { removeSafe } from '../../platform/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
@@ -465,6 +473,7 @@ function Roadmap({
   returnHighlightNodeId: string | null;
   onFocusNode: (nodeId: string) => void;
 }) {
+  const owner = useJourneyOwner();
   const [now, update] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => update(new Date()), 60000);
@@ -619,6 +628,26 @@ function Roadmap({
               <div className="jy-profile-head">
                 <h2>{t('تنظیمات مسیر و حساب', 'Path & account settings')}</h2>
               </div>
+              {(() => {
+                const savedBookmarks = bookmarkItems(readBookmarks(owner), 10);
+                if (savedBookmarks.length === 0) return null;
+                return (
+                  <button
+                    className="jy-row"
+                    data-testid="profile-review-bookmarks"
+                    onClick={() => startReview(savedBookmarks, savedBookmarks[0].id, activeStageIndex)}
+                  >
+                    <Bookmark />
+                    <strong>
+                      {t(
+                        `مرور سؤال‌های نشان‌شده (${n(savedBookmarks.length)})`,
+                        `Review bookmarked questions (${savedBookmarks.length})`
+                      )}
+                    </strong>
+                    <Forward />
+                  </button>
+                );
+              })()}
               <button className="jy-row" onClick={() => configure()}><Target/><strong>{t('تنظیم هدف روزانه', 'Edit daily goal')}</strong><Forward/></button>
               <button className="jy-row" onClick={() => configure(true)}><Map/><strong>{t('انتخاب مسیر و فصل', 'Choose path and chapter')}</strong><Forward/></button>
               <button className="jy-row" onClick={placement}><PencilLine/><strong>{t('تعیین سطح تطبیقی', 'Adaptive placement')}</strong><Forward/></button>
@@ -801,10 +830,12 @@ function StudentJourney(chrome: JourneyChrome) {
   const [resume, setResume] = useState(() => readSession(owner));
   const [run, setRun] = useState<Run | null>(() => resume?.run ?? null);
   const [resumePlacement] = useState(() => !!readPlacement(owner));
+  const [resumeCustomExam] = useState(() => !!readCustomExamDraft(owner));
   const timedExam = useTimedExam(waiting ? null : p, commit);
   const focus = useFocusTimer(owner, waiting ? null : p, commit);
   const [examTab, setExamTab] = useJourneyPage(
-    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumePlacement ? 'mastery_mistakes'
+    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumeCustomExam ? 'custom_exam'
+      : resumePlacement ? 'mastery_mistakes'
       : focus.draft && focus.draft.state !== 'done' ? 'focus' : 'today'
   );
   const masteryStore = p?.study?.notebook ?? emptyMasteryStore();
@@ -885,12 +916,12 @@ function StudentJourney(chrome: JourneyChrome) {
     const newMistakes = questions
       .filter((q) => wrongSet.has(q.id))
       .map((q) => {
-        const missionId = `k${q.year}_${q.subjectId}`;
+        const missionId = q.missionId || `k${q.year}_${q.subjectId}`;
         return {
           id: `ce_${q.id}`,
           skillId: q.subjectId,
           missionId,
-          slot: Math.max(0, q.questionNumber - 1),
+          slot: resolveArshadMissionSlot(missionId, q.id),
           questionId: q.id,
           prompt: (q.english ? q.promptEn || q.promptFa : q.promptFa).slice(0, 180),
           category: 'unknown' as const,
@@ -1083,6 +1114,7 @@ function StudentJourney(chrome: JourneyChrome) {
         </>
       ) : run ? (
         <Session
+          key={`${run.mode}:${run.items.map((it) => `${it.id}.${it.slot}`).join(',')}`}
           run={run}
           resume={resume}
           p={p}
@@ -1092,6 +1124,22 @@ function StudentJourney(chrome: JourneyChrome) {
           onMasteryStoreChange={setMasteryStore}
           motivationStore={motivationStore}
           onMotivationStoreChange={setMotivationStore}
+          onPracticeSimilar={(questionId) => {
+            const items = similarReviewItems(questionId, 3);
+            if (items.length > 0) {
+              removeSafe(sessionKey(owner));
+              setResume(null);
+              setRun({
+                mode: 'review',
+                items,
+                originNodeId: items[0].id,
+                originStageIndex: run.originStageIndex ?? activeStageIndex,
+              });
+            } else {
+              handleCloseSession();
+              setExamTab('custom_exam');
+            }
+          }}
         />
       ) : (
         <Roadmap

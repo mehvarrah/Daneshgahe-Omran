@@ -35,7 +35,7 @@ interface ProfileAnalyticsProps {
   onOpenMastery: () => void;
 }
 
-const RING_RADII = [68, 50, 32] as const;
+const RING_RADII = [72, 56, 40] as const;
 
 export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
   p,
@@ -132,7 +132,7 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
           </div>
         </div>
 
-        <div className="jy-rings-card" style={{ marginTop: 14 }}>
+        <div className="jy-rings-card">
           <div className="jy-rings-wrap" role="img" aria-label={t('نمودار حلقه‌ای فعالیت روزانه', 'Daily activity ring chart')}>
             <svg viewBox="0 0 168 168" aria-hidden="true">
               {report.rings.map((ring, idx) => {
@@ -148,7 +148,7 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                       fill="none"
                       stroke={ring.color}
                       strokeOpacity="0.16"
-                      strokeWidth="13"
+                      strokeWidth="11"
                     />
                     <circle
                       cx="84"
@@ -156,7 +156,7 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                       r={r}
                       fill="none"
                       stroke={ring.color}
-                      strokeWidth="13"
+                      strokeWidth="11"
                       strokeLinecap="round"
                       strokeDasharray={circ}
                       strokeDashoffset={offset}
@@ -427,14 +427,14 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
       {/* 5. Strengths & Weaknesses + 5-Level Scientific Mastery */}
       <div className="jy-an-two">
         <section className="jy-panel" aria-labelledby="jy-an-sw-title">
-          <h2 id="jy-an-sw-title" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, margin: 0 }}>
-            <Flame size={20} style={{ color: '#f57b21' }} aria-hidden="true" />
+          <h2 id="jy-an-sw-title" className="jy-an-section-title">
+            <Flame size={20} className="jy-an-icon-orange" aria-hidden="true" />
             {t('نقاط قوت و ضعف', 'Strengths & weaknesses')}
           </h2>
           <div className="jy-sw-grid">
             <div className="jy-sw-box">
               <h3>
-                <Award size={16} style={{ color: '#00977d' }} aria-hidden="true" />
+                <Award size={16} className="jy-an-icon-mint" aria-hidden="true" />
                 {t('نقاط قوت', 'Strengths')}
               </h3>
               {report.strengths.length > 0 ? (
@@ -452,7 +452,7 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
             </div>
             <div className="jy-sw-box">
               <h3>
-                <TriangleAlert size={16} style={{ color: '#ea4b7f' }} aria-hidden="true" />
+                <TriangleAlert size={16} className="jy-an-icon-pink" aria-hidden="true" />
                 {t('نیازمند تقویت', 'Needs focus')}
               </h3>
               {report.weaknesses.length > 0 ? (
@@ -504,8 +504,8 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
 
       {/* 6. Actionable Suggestions */}
       <section className="jy-panel" aria-labelledby="jy-an-sugg-title">
-        <h2 id="jy-an-sugg-title" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, margin: '0 0 6px' }}>
-          <Sparkles size={20} style={{ color: '#9161e9' }} aria-hidden="true" />
+        <h2 id="jy-an-sugg-title" className="jy-an-section-title">
+          <Sparkles size={20} className="jy-an-icon-violet" aria-hidden="true" />
           {t('پیشنهاد عملی برای بهبود', 'Actionable next steps')}
         </h2>
         {report.suggestions.map((sug) => (

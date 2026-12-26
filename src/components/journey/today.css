@@ -199,8 +199,8 @@
   .jy-top {margin-bottom:18px}
   .jy-top>button {font-size:19px}
   .jy-title {margin-bottom:20px}
-  .jy-links {gap:8px;margin-bottom:18px}
-  .jy-links button {padding:0 14px;font-size:14px}
+  .jy-links {flex-wrap:wrap;overflow-x:visible;gap:6px;margin-bottom:18px}
+  .jy-links button {padding:0 10px;gap:5px;font-size:13px}
   .jy-grid {grid-template-columns:minmax(0,1.58fr) minmax(320px,1fr);gap:20px}
   .jy-hero {min-height:286px}
   .jy-copy {width:59%;padding-inline-start:clamp(24px,3vw,40px)}
@@ -220,7 +220,8 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .jy-today,.jy-profile,.jy-focus {animation:jy-arrive .42s cubic-bezier(.16,.91,.38,1.1)}
-  .trip :is(.jy-copy button,.jy-row,.jy-dock button,.jy-date,.jy-goal,.jy-links button) {transition:transform .32s cubic-bezier(.2,1.6,.33,1),background-color .2s}
+  .trip :is(.jy-copy button,.jy-row,.jy-dock button,.jy-date,.jy-goal) {transition:transform .32s cubic-bezier(.2,1.6,.33,1),background-color .2s}
+  .trip .jy-links button {transition:transform .28s cubic-bezier(.2,1.6,.33,1)}
   .trip :is(.jy-copy button,.jy-row,.jy-dock button,.jy-date,.jy-goal,.jy-links button):active {transform:scale(.965)}
   .jy-landscape img {animation:jy-arrive .65s cubic-bezier(.21,1.32,.42,1)}
   @keyframes jy-arrive {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

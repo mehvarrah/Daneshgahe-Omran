@@ -1,6 +1,6 @@
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Bell, BellOff, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Infinity as InfinityIcon, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
+import { ArrowUpRight, Bell, BellOff, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Infinity as InfinityIcon, Lightbulb, RotateCcw, Sparkles, Timer, Trophy, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { loadMission, missionTitle, parseNumber, shuffled, type Item, type Mission, type Question } from '../../lib/journey/missions';
 import { plan, recordAnswer, type Mode, type Progress } from '../../lib/journey/progress';
@@ -27,6 +27,14 @@ import {
   type MotivationStore,
 } from '../../lib/journey/motivation_engine';
 import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
+import {
+  bookmarkEntryKey,
+  isBookmarked,
+  readBookmarks,
+  saveBookmarks,
+  toggleBookmark,
+  type BookmarkedQuestion,
+} from '../../lib/journey/session_bookmarks';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { RichMathText, TextbookMath } from '../TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
@@ -45,6 +53,7 @@ type SessionProps = {
   onMasteryStoreChange?: (store: MasteryNotebookStore) => void;
   motivationStore?: MotivationStore;
   onMotivationStoreChange?: (store: MotivationStore) => void;
+  onPracticeSimilar?: (questionId: string) => void;
 };
 type Response = {
   value: number;
@@ -180,7 +189,7 @@ function Answer({ q, fa, result, submit, pending, remember }: {
         <span className="trip-radio">
           {(choice === idx || (result && idx === q.answer))
             ? <Check size={14}/>
-            : isOfficialExam ? <span className="text-[11px] font-extrabold tabular-nums">{n(idx + 1)}</span> : null}
+            : isOfficialExam ? <span className="text-[11px] font-extrabold tabular-nums">{q.english ? idx + 1 : n(idx + 1)}</span> : null}
         </span>
         <RichMathText text={q.options![idx]} disableInteractive/>
       </button>)}
@@ -204,6 +213,7 @@ export function Session({
   onMasteryStoreChange,
   motivationStore,
   onMotivationStoreChange,
+  onPracticeSimilar,
 }: SessionProps) {
   const { mode, items } = run;
   const owner = useJourneyOwner();
@@ -236,6 +246,7 @@ export function Session({
   }, [owner, run, index, results, intro, deadline, initialXp, socraticStage, hintUsed, pending, finished]);
 
   const [retryNonce, setRetryNonce] = useState(0);
+  const [bookmarks, setBookmarks] = useState<BookmarkedQuestion[]>(() => readBookmarks(owner));
   const [localMotivation, setLocalMotivation] = useState<MotivationStore>(
     () => motivationStore ?? readMotivationStore(owner)
   );
@@ -530,7 +541,7 @@ export function Session({
                 onClick={() => setIndex(idx)}
                 aria-current={active ? 'step' : undefined}
                 aria-label={t(`سؤال ${n(qNum)}`, `Question ${qNum}`)}
-                className={`h-7 min-w-[2rem] rounded-lg border px-1.5 text-xs font-extrabold tabular-nums transition-colors ${
+                className={`min-h-[44px] min-w-[2.75rem] rounded-lg border px-1.5 text-xs font-extrabold tabular-nums transition-colors sm:min-h-[36px] sm:min-w-[2.25rem] ${
                   active
                     ? 'border-[#0066D6] bg-[#173B59] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75]'
                     : res
@@ -548,7 +559,7 @@ export function Session({
             <button
               type="button"
               onClick={() => setIndex(items.length)}
-              className="ms-auto rounded-lg border border-[#0066D6]/35 bg-[#E5F2FF] px-2.5 py-1 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:bg-[#173B59] dark:text-[#64B5FF]"
+              className="ms-auto min-h-[44px] rounded-lg border border-[#0066D6]/35 bg-[#E5F2FF] px-3 py-1 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:bg-[#173B59] dark:text-[#64B5FF] sm:min-h-[36px]"
             >
               {t('دیدن خلاصه نتیجه', 'Finish & Summary')}
             </button>
@@ -735,6 +746,17 @@ export function Session({
                   <span>{t('تلاش مجدد روی همین سؤال (بدون محدودیت)', 'Try this question again (unlimited)')}</span>
                 </button>
               )}
+              {!result.correct && !timed && question.questionId && onPracticeSimilar && (
+                <button
+                  type="button"
+                  className="trip-m5-retry-btn"
+                  data-testid="session-practice-similar"
+                  onClick={() => onPracticeSimilar(question.questionId!)}
+                >
+                  <Sparkles size={16} aria-hidden="true" />
+                  <span>{t('تمرین سؤال مشابه', 'Practice similar question')}</span>
+                </button>
+              )}
               <button className="trip-primary" onClick={() => setIndex(index + 1)}>
                 {index + 1 === items.length ? t('دیدن نتیجه', 'Results') : t('سؤال بعدی', 'Next question')}
                 <Forward size={18}/>
@@ -745,12 +767,45 @@ export function Session({
       })()}
     </>;
   }
-  const activeFacultyId = data[index]?.questions[items[index]?.slot]?.facultyId ?? data[index]?.facultyId;
+  const activeItem = items[index];
+  const activeQuestion = activeItem ? data[index]?.questions[activeItem.slot] : undefined;
+  const activeFacultyId = activeQuestion?.facultyId ?? data[index]?.facultyId;
+  const activeBookmarkKey = activeItem
+    ? bookmarkEntryKey(activeItem.id, activeItem.slot, activeQuestion?.questionId)
+    : '';
+  const activeBookmarked = activeBookmarkKey ? isBookmarked(bookmarks, activeBookmarkKey) : false;
+
+  const handleToggleBookmark = () => {
+    if (!activeItem || !activeQuestion) return;
+    const { list } = toggleBookmark(bookmarks, {
+      missionId: activeItem.id,
+      slot: activeItem.slot,
+      questionId: activeQuestion.questionId,
+      prompt: activeQuestion.prompt,
+    });
+    setBookmarks(list);
+    saveBookmarks(list, owner);
+  };
+
   return <section className="trip-panel trip-session" data-ifi-faculty={activeFacultyId}>
     <div className="trip-row trip-session-head">
       <strong>{title}</strong>
       {deadline > 0 && !finished && <span dir="ltr"><Timer size={18}/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
-      <button type="button" aria-label={t('خروج و بازگشت به مسیر', 'Exit to path')} onClick={close}><X size={20}/></button>
+      <div className="flex items-center gap-2">
+        {!intro && !finished && activeQuestion && (
+          <button
+            type="button"
+            data-testid="session-bookmark-btn"
+            aria-pressed={activeBookmarked}
+            aria-label={activeBookmarked ? t('حذف نشان این سؤال', 'Remove question bookmark') : t('نشان‌گذاری این سؤال', 'Bookmark this question')}
+            onClick={handleToggleBookmark}
+            className={activeBookmarked ? '!border-[#0864db] !bg-[#e5f2ff] !text-[#0864db] dark:!bg-[#173B59] dark:!text-[#78b9ff]' : undefined}
+          >
+            <Bookmark size={19} fill={activeBookmarked ? 'currentColor' : 'none'} />
+          </button>
+        )}
+        <button type="button" aria-label={t('خروج و بازگشت به مسیر', 'Exit to path')} onClick={close}><X size={20}/></button>
+      </div>
     </div>
     {saveError && <p role="alert">{t('ذخیرهٔ جلسه انجام نشد.', 'Session could not be saved.')}</p>}
     {content()}

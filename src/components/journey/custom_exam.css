@@ -37,8 +37,8 @@
 }
 
 .jy-ce-chip {
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 13px;
   border-radius: 12px;
   border: 1px solid var(--jy-line);
   background: var(--tint);
@@ -67,6 +67,7 @@
   color: var(--ink);
   font-size: 15px;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .jy-ce-btn.primary {
@@ -86,6 +87,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--jy-line);
 }
@@ -109,17 +111,108 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--sub);
 }
 
+.jy-ce-meta-sm {
+  margin-top: 4px;
+}
+
+.jy-ce-section {
+  margin-top: 12px;
+}
+
+.jy-ce-section > .jy-ce-meta {
+  margin-bottom: 6px;
+}
+
+.jy-ce-search-wrap {
+  position: relative;
+  margin-top: 12px;
+}
+
+.jy-ce-head-gap {
+  margin-bottom: 10px;
+}
+
+.jy-ce-prompt {
+  margin: 16px 0;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.jy-ce-preview-prompt {
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.jy-ce-opts {
+  display: grid;
+  gap: 8px;
+}
+
+.jy-ce-opt-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.jy-ce-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jy-ce-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jy-ce-passage {
+  margin-bottom: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--jy-line);
+  background: color-mix(in srgb, var(--tint) 70%, transparent);
+  padding: 12px;
+}
+
+.jy-ce-passage summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--jy-accent);
+}
+
+.jy-ce-passage-summary {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--sub);
+}
+
+.jy-ce-sol-body {
+  margin-top: 6px;
+}
+
+.jy-ce-icon-inline {
+  vertical-align: middle;
+  margin-inline-end: 5px;
+}
+
 .jy-ce-badge {
-  padding: 3px 9px;
+  padding: 4px 9px;
   border-radius: 10px;
   background: var(--foam);
   color: var(--jy-accent);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -138,7 +231,7 @@
   border: 1.5px solid var(--jy-line);
   background: var(--jy-face);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   text-align: start;
   display: flex;
@@ -179,6 +272,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  margin-top: 12px;
 }
 
 .jy-ce-kpi {

@@ -181,7 +181,7 @@ const DOCK_ITEMS: Array<{
   { id: 'today', fa: 'امروز', en: 'Today', icon: CalendarCheck },
   { id: 'roadmap', fa: 'مسیر', en: 'Path', icon: Map },
   { id: 'focus', fa: 'تمرکز', en: 'Focus', icon: Timer, center: true },
-  { id: 'quick_practice', fa: 'تمرین', en: 'Practice', icon: Zap },
+  { id: 'arshad_archive', fa: 'آزمون', en: 'Exams', icon: FileText },
   { id: 'profile', fa: 'پروفایل', en: 'Profile', icon: User },
 ];
 
@@ -192,10 +192,10 @@ const DOCK_GROUP_MAP: Record<JourneyPage, JourneyPage> = {
   capstone_city: 'roadmap',
   smart_planner: 'roadmap',
   focus: 'focus',
-  quick_practice: 'quick_practice',
-  arshad_archive: 'quick_practice',
-  custom_exam: 'quick_practice',
-  reverse_engineering: 'quick_practice',
+  arshad_archive: 'arshad_archive',
+  custom_exam: 'arshad_archive',
+  quick_practice: 'arshad_archive',
+  reverse_engineering: 'arshad_archive',
   profile: 'profile',
   mastery_mistakes: 'profile',
   omran_motivation: 'profile',
@@ -252,8 +252,8 @@ const LINK_ITEMS: Array<{
   en: string;
   icon: typeof BookOpenCheck;
 }> = [
-  { id: 'arshad_archive', fa: 'آرشیو ارشد', en: 'Konkoor archive', icon: FileText },
   { id: 'custom_exam', fa: 'آزمون‌ساز شخصی', en: 'Custom exam', icon: SlidersHorizontal },
+  { id: 'quick_practice', fa: 'تمرین سریع', en: 'Quick practice', icon: Zap },
   { id: 'smart_planner', fa: 'برنامه‌ریز کنکور', en: 'Konkoor planner', icon: CalendarClock },
   { id: 'mastery_mistakes', fa: 'تسلط و اشتباهات', en: 'Mastery & mistakes', icon: BookOpenCheck },
   { id: 'reverse_engineering', fa: 'مهندس معکوس', en: 'Reverse engineering', icon: FlaskConical },

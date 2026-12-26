@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
+  BookOpen,
   CheckCircle2,
   Clock,
   FileText,
@@ -8,12 +10,14 @@ import {
   RotateCcw,
   Search,
   Sparkles,
+  X,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import {
   ARSHAD_1264_EXAMS,
   ARSHAD_1264_SUBJECTS,
   ARSHAD_1264_SUBJECT_MAP,
+  getArshadExamByYear,
   type ArshadChoice,
   type ArshadExamYear,
   type ArshadSubjectId,
@@ -29,7 +33,16 @@ import {
   type CustomExamReport,
   type KeyAlignmentFilter,
 } from '../../lib/journey/custom_exam';
+import {
+  clearCustomExamDraft,
+  readCustomExamDraft,
+  resolveDraftQuestions,
+  sanitizeSelectionsForDraft,
+  saveCustomExamDraft,
+} from '../../lib/journey/custom_exam_draft';
 import { RichMathText } from '../TextbookMath';
+import { ArshadPdfCrop } from './ArshadPdfCrop';
+import { useJourneyOwner } from './useJourneyOwner';
 import './custom_exam.css';
 
 export interface CustomExamCompletionPayload {
@@ -57,9 +70,20 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   onOpenArchive,
   onComplete,
 }) => {
+  const owner = useJourneyOwner();
   const isEn = langMode === 'en';
-  const t = (fa: string, en: string) => (isEn ? en : fa);
+  const fa = !isEn;
+  const t = (faText: string, enText: string) => (isEn ? enText : faText);
   const n = (v: number) => v.toLocaleString(isEn ? 'en-US' : 'fa-IR');
+
+  const restoredDraft = useMemo(() => {
+    if (initialSubject) return null;
+    const draft = readCustomExamDraft(owner);
+    if (!draft) return null;
+    const qs = resolveDraftQuestions(draft, ARSHAD_1264_QUESTIONS);
+    if (qs.length === 0) return null;
+    return { draft, questions: qs };
+  }, [owner, initialSubject]);
 
   const [selectedYears, setSelectedYears] = useState<ArshadExamYear['year'][]>([]);
   const [selectedSubjects, setSelectedSubjects] = useState<ArshadSubjectId[]>(() =>
@@ -69,23 +93,41 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [desiredCount, setDesiredCount] = useState<number>(10);
-  const [negativeMarking, setNegativeMarking] = useState<boolean>(true);
+  const [negativeMarking, setNegativeMarking] = useState<boolean>(
+    () => restoredDraft?.draft.negativeMarking ?? true
+  );
   const [previewPage, setPreviewPage] = useState<number>(1);
 
   // Active exam state (locked once submitted or timer reaches 0)
-  const [mode, setMode] = useState<'browse' | 'exam' | 'report'>('browse');
-  const [examQuestions, setExamQuestions] = useState<ArshadExtractedQuestion[]>([]);
-  const [examIdx, setExamIdx] = useState(0);
-  const [selections, setSelections] = useState<Record<string, ArshadChoice | undefined>>({});
-  const [perQMs, setPerQMs] = useState<Record<string, number>>({});
-  const [deadlineMs, setDeadlineMs] = useState<number | null>(null);
-  const [remainingSec, setRemainingSec] = useState<number>(0);
+  const [mode, setMode] = useState<'browse' | 'exam' | 'report'>(() =>
+    restoredDraft ? 'exam' : 'browse'
+  );
+  const [examQuestions, setExamQuestions] = useState<ArshadExtractedQuestion[]>(
+    () => restoredDraft?.questions ?? []
+  );
+  const [examIdx, setExamIdx] = useState(() =>
+    restoredDraft ? Math.min(restoredDraft.draft.examIdx, restoredDraft.questions.length - 1) : 0
+  );
+  const [selections, setSelections] = useState<Record<string, ArshadChoice | undefined>>(
+    () => restoredDraft?.draft.selections ?? {}
+  );
+  const [perQMs, setPerQMs] = useState<Record<string, number>>(
+    () => restoredDraft?.draft.perQMs ?? {}
+  );
+  const [deadlineMs, setDeadlineMs] = useState<number | null>(
+    () => restoredDraft?.draft.deadlineMs ?? null
+  );
+  const [remainingSec, setRemainingSec] = useState<number>(() =>
+    restoredDraft
+      ? Math.max(0, Math.ceil((restoredDraft.draft.deadlineMs - Date.now()) / 1000))
+      : 0
+  );
   const [report, setReport] = useState<CustomExamReport | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'blank'>('all');
   const [similarTarget, setSimilarTarget] = useState<ArshadExtractedQuestion | null>(null);
 
   const qStartRef = useRef<number>(Date.now());
-  const examStartRef = useRef<number>(Date.now());
+  const examStartRef = useRef<number>(restoredDraft?.draft.startedAtMs ?? Date.now());
   const finishedRef = useRef<boolean>(false);
   const examQuestionsRef = useRef<ArshadExtractedQuestion[]>(examQuestions);
   const selectionsRef = useRef<Record<string, ArshadChoice | undefined>>(selections);
@@ -93,6 +135,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   const examIdxRef = useRef<number>(examIdx);
   const negativeMarkingRef = useRef<boolean>(negativeMarking);
   const onCompleteRef = useRef(onComplete);
+  const ownerRef = useRef(owner);
 
   examQuestionsRef.current = examQuestions;
   selectionsRef.current = selections;
@@ -100,15 +143,34 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   examIdxRef.current = examIdx;
   negativeMarkingRef.current = negativeMarking;
   onCompleteRef.current = onComplete;
+  ownerRef.current = owner;
 
   useEffect(() => {
     if (!initialSubject) return;
+    clearCustomExamDraft(owner);
     setSelectedSubjects([initialSubject]);
     setLessonId(null);
     setPreviewPage(1);
     setMode('browse');
     onClearInitialSubject?.();
-  }, [initialSubject, onClearInitialSubject]);
+  }, [initialSubject, onClearInitialSubject, owner]);
+
+  // Persist active exam draft so refresh/backgrounding preserves timer & selections
+  useEffect(() => {
+    if (mode !== 'exam' || deadlineMs === null || examQuestions.length === 0) return;
+    saveCustomExamDraft(
+      {
+        questionIds: examQuestions.map((q) => q.id),
+        selections: sanitizeSelectionsForDraft(selections),
+        perQMs,
+        examIdx: Math.min(examIdx, examQuestions.length - 1),
+        startedAtMs: examStartRef.current,
+        deadlineMs,
+        negativeMarking,
+      },
+      owner
+    );
+  }, [mode, deadlineMs, examQuestions, selections, perQMs, examIdx, negativeMarking, owner]);
 
   const filtered = useMemo(
     () =>
@@ -141,6 +203,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   const finalizeExam = () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    clearCustomExamDraft(ownerRef.current);
     const questionsArg = examQuestionsRef.current;
     const selArg = selectionsRef.current;
     const msArg = perQMsRef.current;
@@ -161,6 +224,16 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
       report: gradedReport,
       elapsedSeconds,
     });
+  };
+
+  const abandonExam = () => {
+    finishedRef.current = true;
+    clearCustomExamDraft(owner);
+    setDeadlineMs(null);
+    setExamQuestions([]);
+    setSelections({});
+    setPerQMs({});
+    setMode('browse');
   };
 
   useEffect(() => {
@@ -221,6 +294,67 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
     return <span className="jy-ce-badge booklet">{t('حل‌شده از دفترچه', 'Solved from booklet')}</span>;
   };
 
+  const renderQuestionMedia = (q: ArshadExtractedQuestion) => {
+    const pdfUrl = getArshadExamByYear(q.year)?.bookletPdfUrl;
+    if (!pdfUrl) return null;
+    return (
+      <>
+        {q.passageCrop && (
+          <details open className="jy-ce-passage">
+            <summary>
+              <BookOpen size={16} aria-hidden="true" />
+              <span>
+                {fa
+                  ? `متن رسمی دفترچه: ${q.passageTitleFa ?? q.passageTitleEn ?? 'درک مطلب / کلوزتست'}`
+                  : `Official Booklet Passage: ${q.passageTitleEn ?? q.passageTitleFa ?? 'Reading / Cloze'}`}
+              </span>
+            </summary>
+            {q.passageSummaryFa && fa && (
+              <p className="jy-ce-passage-summary">{q.passageSummaryFa}</p>
+            )}
+            <ArshadPdfCrop
+              pdfUrl={pdfUrl}
+              pdfPage={q.passageCrop.pdfPage}
+              figureBand={q.passageCrop.band}
+              caption={
+                fa
+                  ? `${q.passageTitleFa ?? 'متن رسمی'} · صفحه ${n(q.passageCrop.pdfPage)}`
+                  : `${q.passageTitleEn ?? 'Passage'} · Page ${q.passageCrop.pdfPage}`
+              }
+              fa={fa}
+            />
+            {q.passageCrop.pdfPage2 && q.passageCrop.band2 && (
+              <ArshadPdfCrop
+                pdfUrl={pdfUrl}
+                pdfPage={q.passageCrop.pdfPage2}
+                figureBand={q.passageCrop.band2}
+                caption={
+                  fa
+                    ? `ادامهٔ متن رسمی · صفحه ${n(q.passageCrop.pdfPage2)}`
+                    : `Passage continued · Page ${q.passageCrop.pdfPage2}`
+                }
+                fa={fa}
+              />
+            )}
+          </details>
+        )}
+        {q.figureBand && q.pdfPage && (
+          <ArshadPdfCrop
+            pdfUrl={pdfUrl}
+            pdfPage={q.pdfPage}
+            figureBand={q.figureBand}
+            caption={
+              fa
+                ? `شکل رسمی دفترچه · سؤال ${n(q.questionNumber)} (صفحه ${n(q.pdfPage)})`
+                : `Official Booklet Diagram · Q${q.questionNumber} (Page ${q.pdfPage})`
+            }
+            fa={fa}
+          />
+        )}
+      </>
+    );
+  };
+
   const formatTimer = (sec: number) => {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -243,34 +377,44 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               <strong>
                 {t('سؤال', 'Question')} {n(examIdx + 1)} / {n(examQuestions.length)}
               </strong>
-              <div className="jy-ce-meta" style={{ marginTop: 4 }}>
+              <div className="jy-ce-meta jy-ce-meta-sm">
                 <span className="jy-ce-badge">
                   {n(activeQ.year)} · {isEn ? ARSHAD_1264_SUBJECT_MAP[activeQ.subjectId].shortEn : ARSHAD_1264_SUBJECT_MAP[activeQ.subjectId].shortFa}
                 </span>
                 {keyBadge(activeQ.keyAlignmentStatus)}
               </div>
             </div>
-            <span
-              className={`jy-ce-timer ${remainingSec <= 60 ? 'low' : ''}`}
-              data-testid="custom-exam-timer"
-            >
-              <Clock size={18} aria-hidden="true" />
-              <bdi dir="ltr">{formatTimer(remainingSec)}</bdi>
-            </span>
+            <div className="jy-ce-actions">
+              <span
+                className={`jy-ce-timer ${remainingSec <= 60 ? 'low' : ''}`}
+                data-testid="custom-exam-timer"
+              >
+                <Clock size={18} aria-hidden="true" />
+                <bdi dir="ltr">{formatTimer(remainingSec)}</bdi>
+              </span>
+              <button
+                type="button"
+                className="jy-ce-btn"
+                data-testid="custom-exam-abandon"
+                aria-label={t('انصراف و بازگشت به آزمون‌ساز', 'Exit custom exam')}
+                onClick={abandonExam}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className="jy-ce-prog" aria-hidden="true">
             <i style={{ width: `${progressPct}%` }} />
           </div>
 
-          <div
-            style={{ margin: '16px 0', fontSize: 16, lineHeight: 1.85 }}
-            dir={isEnglishQ ? 'ltr' : 'rtl'}
-          >
+          <div className="jy-ce-prompt" dir={isEnglishQ ? 'ltr' : 'rtl'}>
             <RichMathText text={isEnglishQ ? activeQ.promptEn || activeQ.promptFa : activeQ.promptFa} />
           </div>
 
-          <div style={{ display: 'grid', gap: 8 }} dir={isEnglishQ ? 'ltr' : 'rtl'}>
+          {renderQuestionMedia(activeQ)}
+
+          <div className="jy-ce-opts" dir={isEnglishQ ? 'ltr' : 'rtl'}>
             {opts.map((opt, idx) => {
               const choice = (idx + 1) as ArshadChoice;
               const isSelected = picked === choice;
@@ -288,7 +432,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                   }
                 >
                   <span className="jy-ce-opt-num">{isEnglishQ ? choice : n(choice)}</span>
-                  <span style={{ flex: 1 }}>
+                  <span className="jy-ce-opt-text">
                     <RichMathText text={opt} disableInteractive />
                   </span>
                 </button>
@@ -296,8 +440,8 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
             })}
           </div>
 
-          <div className="jy-ce-launch" style={{ marginTop: 16 }}>
-            <div style={{ display: 'flex', gap: 8 }}>
+          <div className="jy-ce-launch">
+            <div className="jy-ce-nav-row">
               <button
                 type="button"
                 className="jy-ce-btn"
@@ -358,7 +502,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
             </button>
           </div>
 
-          <div className="jy-ce-kpis" style={{ marginTop: 12 }}>
+          <div className="jy-ce-kpis">
             <div className="jy-ce-kpi">
               <strong><bdi dir="ltr">{report.netPercent}%</bdi></strong>
               <span>{t('درصد خالص', 'Net %')}</span>
@@ -377,7 +521,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
             </div>
           </div>
 
-          <div className="jy-ce-chips" style={{ marginTop: 14 }}>
+          <div className="jy-ce-chips jy-ce-section">
             <button
               type="button"
               className="jy-ce-chip"
@@ -409,7 +553,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           <section className="jy-panel">
             <div className="jy-ce-head">
               <strong>
-                <Sparkles size={16} style={{ verticalAlign: 'middle', marginInlineEnd: 6 }} aria-hidden="true" />
+                <Sparkles size={16} className="jy-ce-icon-inline" aria-hidden="true" />
                 {t('تست‌های مشابه از سال‌های دیگر', 'Similar cross-year questions')}
               </strong>
               <button
@@ -428,6 +572,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
             const picked = selections[q.id];
             const isCorrect = picked === q.correctChoice;
             const secs = Math.round((perQMs[q.id] ?? 0) / 1000);
+            const lessonUrl = `/faculty/${q.facultyId}?lesson=${q.lessonId}`;
             return (
               <article className="jy-ce-card" key={q.id}>
                 <div className="jy-ce-meta">
@@ -444,16 +589,17 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                       : t('غلط ✗', 'Wrong ✗')}
                   </span>
                 </div>
-                <div dir={q.english ? 'ltr' : 'rtl'} style={{ fontSize: 15, lineHeight: 1.75 }}>
+                <div className="jy-ce-preview-prompt" dir={q.english ? 'ltr' : 'rtl'}>
                   <RichMathText text={q.english ? q.promptEn || q.promptFa : q.promptFa} />
                 </div>
+                {renderQuestionMedia(q)}
                 <div className="jy-ce-sol">
-                  <strong>{t('پاسخ صحیح: گزینه', 'Answer: option')} {n(q.correctChoice)}</strong>
-                  <div style={{ marginTop: 6 }}>
+                  <strong>{t('پاسخ صحیح: گزینه', 'Answer: option')} {q.english ? q.correctChoice : n(q.correctChoice)}</strong>
+                  <div className="jy-ce-sol-body">
                     <RichMathText text={q.solutionFa} />
                   </div>
                 </div>
-                <div>
+                <div className="jy-ce-actions">
                   <button
                     type="button"
                     className="jy-ce-btn"
@@ -462,6 +608,14 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                     <Sparkles size={16} aria-hidden="true" />
                     {t('پیشنهاد تست مشابه', 'Find similar questions')}
                   </button>
+                  <a
+                    href={lessonUrl}
+                    className="jy-ce-btn"
+                    data-testid="custom-exam-lesson-link"
+                  >
+                    <span>{isEn ? q.lessonTitleEn : q.lessonTitleFa}</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
                 </div>
               </article>
             );
@@ -486,7 +640,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           </div>
           <div className="jy-ce-meta">
             <span className="jy-ce-badge" data-testid="custom-exam-match-count">
-              <Filter size={13} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} aria-hidden="true" />
+              <Filter size={13} className="jy-ce-icon-inline" aria-hidden="true" />
               {n(filtered.length)} {t('سؤال منطبق', 'matching')}
             </span>
             {onOpenArchive && (
@@ -498,7 +652,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           </div>
         </div>
 
-        <div style={{ position: 'relative', marginTop: 12 }}>
+        <div className="jy-ce-search-wrap">
           <input
             type="search"
             className="jy-ce-search"
@@ -512,8 +666,8 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           />
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+        <div className="jy-ce-section">
+          <div className="jy-ce-meta">
             <Search size={14} aria-hidden="true" />
             <span>{t('درس‌ها (انتخاب چندگانه)', 'Subjects')}</span>
           </div>
@@ -532,8 +686,8 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           </div>
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+        <div className="jy-ce-section">
+          <div className="jy-ce-meta">
             <span>{t('سال‌ها', 'Years')}</span>
             {selectedYears.length > 0 && (
               <button
@@ -560,8 +714,8 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           </div>
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+        <div className="jy-ce-section">
+          <div className="jy-ce-meta">
             <span>{t('وضعیت کلید (صداقت علمی)', 'Key provenance')}</span>
           </div>
           <div className="jy-ce-chips">
@@ -586,8 +740,8 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           </div>
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+        <div className="jy-ce-section">
+          <div className="jy-ce-meta">
             <span>{t('مباحث پرتکرار ۱۲ سال', 'Top recurring topics')}</span>
           </div>
           <div className="jy-ce-chips">
@@ -608,7 +762,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
           </div>
         </div>
 
-        <div className="jy-ce-launch" style={{ marginTop: 14 }}>
+        <div className="jy-ce-launch">
           <div className="jy-ce-chips">
             {COUNT_CHOICES.map((c) => (
               <button
@@ -644,7 +798,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
       </section>
 
       <section className="jy-panel">
-        <div className="jy-ce-head" style={{ marginBottom: 10 }}>
+        <div className="jy-ce-head jy-ce-head-gap">
           <strong>{t('پیش‌نمایش سؤالات منطبق', 'Matching questions preview')}</strong>
           <div className="jy-ce-meta">
             <button
@@ -676,7 +830,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                 </span>
                 {keyBadge(q.keyAlignmentStatus)}
               </div>
-              <div dir={q.english ? 'ltr' : 'rtl'} style={{ fontSize: 15, lineHeight: 1.7 }}>
+              <div className="jy-ce-preview-prompt" dir={q.english ? 'ltr' : 'rtl'}>
                 <RichMathText text={q.english ? q.promptEn || q.promptFa : q.promptFa} />
               </div>
             </article>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, FileImage, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, FileImage, Loader2, X, ZoomIn } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
@@ -96,9 +96,11 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
   horizontalBand,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [fullPage, setFullPage] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [zoomSrc, setZoomSrc] = useState<string | null>(null);
 
   const isPaper = variant === 'paper' && !fullPage;
   const topRatio = fullPage ? 0.04 : Math.max(0, Math.min(0.95, figureBand[0]));
@@ -145,6 +147,59 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
     };
   }, [pdfUrl, pdfPage, topRatio, bottomRatio, leftRatio, rightRatio, fullPage, variant]);
 
+  const openZoom = () => {
+    const target = canvasRef.current;
+    if (!target || loading) return;
+    try {
+      setZoomSrc(target.toDataURL('image/png'));
+      dialogRef.current?.showModal();
+    } catch {
+      // Ignore if canvas cannot export
+    }
+  };
+
+  const closeZoom = () => {
+    if (dialogRef.current?.open) dialogRef.current.close();
+    setZoomSrc(null);
+  };
+
+  const zoomDialog = (
+    <dialog
+      ref={dialogRef}
+      className="m-auto max-h-[92dvh] w-[min(96vw,1080px)] overflow-hidden rounded-3xl border border-[#D5E3EE] bg-white p-0 text-[#102B42] shadow-2xl backdrop:bg-[#041937]/75 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
+      data-testid="arshad-pdf-zoom-dialog"
+      onCancel={() => setZoomSrc(null)}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) closeZoom();
+      }}
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-[#E5EFF6] bg-[#F2F6FA] px-4 py-2.5 dark:border-[#244766] dark:bg-[#173B59]">
+        <span className="inline-flex min-w-0 items-center gap-2 text-xs font-extrabold text-[#102B42] dark:text-[#E6EDF3] sm:text-sm">
+          <ZoomIn className="h-4 w-4 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
+          <span className="truncate">{caption}</span>
+        </span>
+        <button
+          type="button"
+          onClick={closeZoom}
+          data-testid="arshad-pdf-zoom-close"
+          aria-label={fa ? 'بستن نمای بزرگ' : 'Close zoom view'}
+          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#D5E3EE] bg-white text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+      <div className="max-h-[calc(92dvh-68px)] overflow-auto bg-white p-3 sm:p-5">
+        {zoomSrc && (
+          <img
+            src={zoomSrc}
+            alt={caption}
+            className="mx-auto h-auto w-full max-w-none rounded-lg sm:w-auto sm:max-w-full"
+          />
+        )}
+      </div>
+    </dialog>
+  );
+
   if (failed) {
     return (
       <div className="my-3 flex items-center justify-between gap-2 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-2 text-xs font-semibold text-[#516B7E] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]">
@@ -167,6 +222,17 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
   if (isPaper) {
     return (
       <div className="relative flex min-h-[72px] items-center justify-center overflow-hidden rounded-xl bg-white px-1 py-2 dark:bg-[#0E2438]">
+        {!loading && (
+          <button
+            type="button"
+            onClick={openZoom}
+            data-testid="arshad-pdf-zoom-btn"
+            aria-label={fa ? 'بزرگ‌نمایی متن رسمی' : 'Zoom official passage'}
+            className="absolute end-2 top-2 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#D5E3EE]/80 bg-white/90 text-[#0066D6] shadow-sm transition-colors hover:bg-white dark:border-[#244766] dark:bg-[#102B42]/90 dark:text-[#64B5FF]"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+        )}
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-semibold text-[#516B7E] dark:bg-[#0E2438]/90 dark:text-[#9AC0DC]">
             <Loader2 className="me-1.5 h-4 w-4 animate-spin text-[#0066D6] dark:text-[#64B5FF]" />
@@ -178,25 +244,39 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
           aria-label={caption}
           className="h-auto w-full max-w-full contrast-[1.06] mix-blend-multiply dark:invert dark:hue-rotate-180 dark:contrast-[0.94] dark:brightness-[1.05] dark:mix-blend-screen"
         />
+        {zoomDialog}
       </div>
     );
   }
 
   return (
     <figure className="my-3 overflow-hidden rounded-2xl border border-[#D5E3EE] bg-white dark:border-[#244766] dark:bg-[#102B42]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EFF6] bg-[#F2F6FA] px-3 py-1.5 text-[11px] font-bold text-[#516B7E] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]">
-        <span className="inline-flex items-center gap-1.5">
-          <FileImage className="h-3.5 w-3.5 text-[#0066D6] dark:text-[#64B5FF]" />
-          <span>{caption}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EFF6] bg-[#F2F6FA] px-3 py-1.5 text-xs font-bold text-[#516B7E] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]">
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <FileImage className="h-3.5 w-3.5 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
+          <span className="truncate">{caption}</span>
         </span>
-        <button
-          type="button"
-          onClick={() => setFullPage((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-lg border border-[#D5E3EE] bg-white px-2 py-0.5 text-[11px] font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
-        >
-          {fullPage ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-          <span>{fullPage ? (fa ? 'فقط شکل سؤال' : 'Crop to figure') : (fa ? 'نمایش کامل صفحه' : 'Full page')}</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={openZoom}
+            disabled={loading}
+            data-testid="arshad-pdf-zoom-btn"
+            aria-label={fa ? 'بزرگ‌نمایی شکل' : 'Zoom diagram'}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-white px-2.5 text-xs font-bold text-[#0066D6] transition-colors hover:border-[#0066D6] disabled:opacity-50 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#64B5FF] sm:min-h-[34px]"
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+            <span>{fa ? 'بزرگ‌نمایی' : 'Zoom'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFullPage((v) => !v)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-white px-2.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3] sm:min-h-[34px]"
+          >
+            {fullPage ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            <span>{fullPage ? (fa ? 'فقط شکل سؤال' : 'Crop to figure') : (fa ? 'نمایش کامل صفحه' : 'Full page')}</span>
+          </button>
+        </div>
       </div>
       <div className="relative flex min-h-[96px] items-center justify-center bg-white p-2">
         {loading && (
@@ -205,12 +285,21 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
             <span>{fa ? 'در حال نمایش شکل رسمی دفترچه…' : 'Rendering official booklet diagram…'}</span>
           </div>
         )}
-        <canvas
-          ref={canvasRef}
-          aria-label={caption}
-          className="max-h-[440px] w-auto max-w-full rounded-lg object-contain"
-        />
+        <button
+          type="button"
+          onClick={openZoom}
+          disabled={loading}
+          aria-label={fa ? `بزرگ‌نمایی ${caption}` : `Zoom ${caption}`}
+          className="flex w-full cursor-zoom-in items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066D6]"
+        >
+          <canvas
+            ref={canvasRef}
+            aria-label={caption}
+            className="max-h-[440px] w-auto max-w-full rounded-lg object-contain"
+          />
+        </button>
       </div>
+      {zoomDialog}
     </figure>
   );
 };

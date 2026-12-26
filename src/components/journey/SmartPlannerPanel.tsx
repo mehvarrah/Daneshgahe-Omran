@@ -391,11 +391,11 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
       {/* Missed-day Catch-up Banner */}
       {plan.catchUp && (
         <section className="jy-pl-catchup" role="status" data-testid="planner-catchup-banner">
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-            <TriangleAlert size={20} style={{ color: '#f57b21', flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+          <div className="jy-pl-catchup-row">
+            <TriangleAlert size={20} className="jy-pl-catchup-icon" aria-hidden="true" />
             <div>
               <strong>{t('برنامهٔ جبران روزهای ازدست‌رفته', 'Missed-day catch-up plan')}</strong>
-              <p style={{ margin: '4px 0 0' }}>{isEn ? plan.catchUp.noteEn : plan.catchUp.noteFa}</p>
+              <p className="jy-pl-catchup-note">{isEn ? plan.catchUp.noteEn : plan.catchUp.noteFa}</p>
             </div>
           </div>
         </section>
@@ -404,8 +404,8 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
       {/* Today's Plan */}
       <section className="jy-panel">
         <div className="jy-pl-hero">
-          <h2 style={{ margin: 0, fontSize: 19, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <CheckCircle2 size={20} style={{ color: '#16b89a' }} aria-hidden="true" />
+          <h2 className="jy-pl-h2">
+            <CheckCircle2 size={20} className="jy-pl-icon-mint" aria-hidden="true" />
             {t('برنامهٔ پیشنهادی امروز', 'Today’s recommended plan')}
           </h2>
           <button type="button" className="jy-pl-btn primary" onClick={onOpenFocus}>
@@ -415,14 +415,14 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
         </div>
 
         {plan.todayBlocks.length === 0 ? (
-          <p className="jy-an-sub" style={{ marginTop: 10 }}>
+          <p className="jy-an-sub jy-pl-note-mt">
             {t(
               'امروز در برنامهٔ تو روز استراحت است. اگر دوست داشتی فقط یک مرور سبک بزن و انرژی ذخیره کن.',
               'Today is your scheduled rest day. Recharge or do a light optional review.'
             )}
           </p>
         ) : (
-          <div style={{ marginTop: 8 }}>
+          <div className="jy-pl-blocks-wrap">
             {plan.todayBlocks.map((b) => (
               <div className="jy-pl-block" key={b.id}>
                 <span className={`jy-symbol ${b.kind === 'mistakes' ? 'pink' : b.kind === 'review' ? 'mint' : ''}`}>
@@ -462,8 +462,8 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
 
       {/* Weekly Plan */}
       <section className="jy-panel">
-        <h2 style={{ margin: 0, fontSize: 19, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <CalendarRange size={20} style={{ color: 'var(--jy-accent)' }} aria-hidden="true" />
+        <h2 className="jy-pl-h2">
+          <CalendarRange size={20} className="jy-pl-icon-accent" aria-hidden="true" />
           {t('برنامهٔ ۷ روز آینده', 'Next 7 days')}
         </h2>
         <div className="jy-pl-week">
@@ -491,7 +491,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
                   ))}
                 </ul>
               ) : (
-                <p style={{ margin: 0, fontSize: 13, color: 'var(--sub)' }}>
+                <p className="jy-pl-rest-text">
                   {t('استراحت', 'Rest')}
                 </p>
               )}
@@ -503,10 +503,10 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
       {/* Priority Shares & Exam Milestones */}
       <div className="jy-pl-two">
         <section className="jy-panel">
-          <h2 style={{ margin: 0, fontSize: 18 }}>
+          <h2 className="jy-pl-h2-sm">
             {t('اولویت‌بندی ضریب × فاصله تا هدف', 'Priority (Coeff × Gap)')}
           </h2>
-          <div className="jy-subj-list" style={{ marginTop: 12 }}>
+          <div className="jy-subj-list">
             {plan.priorities.map((pr) => (
               <div className="jy-subj-row" key={pr.id}>
                 <div className="jy-subj-top">
@@ -531,7 +531,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
               </div>
             ))}
           </div>
-          <p className="jy-an-sub" style={{ marginTop: 10 }}>
+          <p className="jy-an-sub jy-pl-note-mt">
             {t(
               'نوارهای سبز از درصد/دقت واقعی ثبت‌شدهٔ تو محاسبه شده‌اند و نوارهای آبی از سطح خوداظهاری.',
               'Green bars use your real recorded scores; blue bars use self-reported level.'
@@ -540,7 +540,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
         </section>
 
         <section className="jy-panel">
-          <h2 style={{ margin: 0, fontSize: 18 }}>
+          <h2 className="jy-pl-h2-sm">
             {t('فازبندی ماهانه تا روز کنکور', 'Roadmap to exam day')}
           </h2>
           {plan.milestones.length > 0 ? (
