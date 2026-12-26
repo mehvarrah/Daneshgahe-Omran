@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -176,11 +176,16 @@ function SymbolUnitMatchRunner({
 }) {
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => (fa ? a : b);
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const [over, setOver] = useState('');
   const [assignments, setAssignments] = useState<Record<string, string>>({});
   const [activePairId, setActivePairId] = useState<string>(exercise.pairs[0]?.id ?? '');
   const [feedback, setFeedback] = useState<StepEvaluationResult | null>(null);
   const [passed, setPassed] = useState(false);
   const [hintsShown, setHintsShown] = useState(0);
+
+  const unitAt = (x: number, y: number) =>
+    document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-unit-drop]')?.dataset.unitDrop;
 
   const assignUnit = (pairId: string, unit: string) => {
     setAssignments((prev) => ({ ...prev, [pairId]: unit }));
@@ -204,8 +209,8 @@ function SymbolUnitMatchRunner({
       <div className="trip-ilab-stage-body">
         <p className="trip-ilab-stage-desc">
           {t(
-            'برای هر نماد مهندسی واحد SI دقیقش را از منو انتخاب کن (یا روی ردیف نماد و سپس روی یکی از واحدهای بانک کلیک کن):',
-            'Select the matching SI unit for each engineering symbol from its dropdown (or click a row then click a unit chip):'
+            'واحد را روی ردیف نماد بکش یا از منوی همان ردیف انتخاب کن.',
+            'Drag a unit to a symbol or choose it from the dropdown.'
           )}
         </p>
 
@@ -215,6 +220,8 @@ function SymbolUnitMatchRunner({
             return (
               <div
                 key={pair.id}
+                data-unit-drop={pair.id}
+                data-over={over === pair.id}
                 className={`trip-ilab-match-row${isActive ? ' active' : ''}`}
               >
                 <button
@@ -257,7 +264,33 @@ function SymbolUnitMatchRunner({
                 key={u}
                 type="button"
                 className={`trip-ilab-chip${assignments[activePairId] === u ? ' active' : ''}`}
-                onClick={() => {
+                onPointerDown={e => {
+                  if (!e.isPrimary || e.button !== 0) return;
+                  drag.current = { x: e.clientX, y: e.clientY, moved: false };
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={e => {
+                  if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                  const dx = e.clientX - drag.current.x;
+                  const dy = e.clientY - drag.current.y;
+                  if (Math.hypot(dx, dy) < 6 && !drag.current.moved) return;
+                  drag.current.moved = true;
+                  e.currentTarget.style.translate = `${dx}px ${dy}px`;
+                  e.currentTarget.style.pointerEvents = 'none';
+                  setOver(unitAt(e.clientX, e.clientY) ?? '');
+                }}
+                onLostPointerCapture={e => {
+                  e.currentTarget.style.translate = '';
+                  e.currentTarget.style.pointerEvents = '';
+                  setOver('');
+                }}
+                onPointerUp={e => {
+                  if (!drag.current?.moved) return;
+                  const id = unitAt(e.clientX, e.clientY);
+                  if (id) { setActivePairId(id); assignUnit(id, u); }
+                }}
+                onClick={e => {
+                  if (e.detail && drag.current?.moved) return;
                   if (activePairId) assignUnit(activePairId, u);
                 }}
               >

@@ -1,3 +1,4 @@
+import { PracticeLabs } from './PracticeLabs';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -300,6 +301,7 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
 
   return (
     <section className="trip-ilab-hub" data-testid="interactive-exercise-hub">
+      <PracticeLabs fa={fa}/>
       {/* Flagship Statics 6 m Beam Hero */}
       {flagship && (
         <div className="trip-sky trip-ilab-hero" data-testid="interactive-flagship-hero">

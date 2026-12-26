@@ -1,26 +1,11 @@
+import { DiagramZoom } from './DiagramZoom';
 import React from 'react';
 import { FileCheck2, Layers, Sparkles } from 'lucide-react';
 import type { ArshadExtractedQuestion } from '../../data/arshad_1264_questions';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import { RichMathText } from '../TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
-import { renderGeotech1405Diagram } from './Geotech1405Diagrams';
-import { renderMathSolids1405Diagram } from './MathSolids1405Diagrams';
-import { renderFluidsDesign1405Diagram } from './FluidsDesign1405Diagrams';
-import { renderSolids1404Diagram } from './Solids1404Diagrams';
-import { renderGeoFluidsDesign1404Diagram } from './GeoFluidsDesign1404Diagrams';
-import { renderSolids1402Diagram } from './Solids1402Diagrams';
-import { renderGeoFluids1402Diagram } from './GeoFluids1402Diagrams';
-import { renderDesign1402Diagram } from './Design1402Diagrams';
-import { renderSolids1403Diagram } from './Solids1403Diagrams';
-import { renderGeoFluids1403Diagram } from './GeoFluids1403Diagrams';
-import { renderDesign1403Diagram } from './Design1403Diagrams';
-import { renderSolids1401Diagram } from './Solids1401Diagrams';
-import { renderGeoFluids1401Diagram } from './GeoFluids1401Diagrams';
-import { renderDesign1401Diagram } from './Design1401Diagrams';
-import { renderSolids1400Diagram } from './Solids1400Diagrams';
-import { renderGeoFluids1400Diagram } from './GeoFluids1400Diagrams';
-import { renderDesign1400Diagram } from './Design1400Diagrams';
+import { technicalDiagram } from './bookletDiagrams';
 
 interface NativeTechnicalExamCardProps {
   q: ArshadExtractedQuestion;
@@ -39,24 +24,7 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
   fa,
 }) => {
   const num = (val: number | string) => toLocaleDigits(val, fa);
-  const customDiagram =
-    renderGeotech1405Diagram(q.nativeDiagramId, fa) ??
-    renderMathSolids1405Diagram(q.nativeDiagramId, fa) ??
-    renderFluidsDesign1405Diagram(q.nativeDiagramId, fa) ??
-    renderSolids1404Diagram(q.nativeDiagramId, fa) ??
-    renderGeoFluidsDesign1404Diagram(q.nativeDiagramId, fa) ??
-    renderSolids1402Diagram(q.nativeDiagramId, fa) ??
-    renderGeoFluids1402Diagram(q.nativeDiagramId, fa) ??
-    renderDesign1402Diagram(q.nativeDiagramId, fa) ??
-    renderSolids1403Diagram(q.nativeDiagramId, fa) ??
-    renderGeoFluids1403Diagram(q.nativeDiagramId, fa) ??
-    renderDesign1403Diagram(q.nativeDiagramId, fa) ??
-    renderSolids1401Diagram(q.nativeDiagramId, fa) ??
-    renderGeoFluids1401Diagram(q.nativeDiagramId, fa) ??
-    renderDesign1401Diagram(q.nativeDiagramId, fa) ??
-    renderSolids1400Diagram(q.nativeDiagramId, fa) ??
-    renderGeoFluids1400Diagram(q.nativeDiagramId, fa) ??
-    renderDesign1400Diagram(q.nativeDiagramId, fa);
+  const customDiagram = technicalDiagram(q.nativeDiagramId, fa);
 
   return (
     <div
@@ -96,7 +64,7 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
           {/* Crisp Vector SVG Diagram (when question has a redesigned figure) */}
           {customDiagram && (
             <figure className="mt-4 overflow-hidden rounded-2xl border border-[#D5E3EE] bg-white p-3 sm:p-4 dark:border-[#244766] dark:bg-[#0B1F30]">
-              {customDiagram}
+              <DiagramZoom fa={fa}>{customDiagram}</DiagramZoom>
               <figcaption className="mt-2 border-t border-[#EEF4F7] pt-2 text-center text-[11px] font-semibold text-[#516B7E] dark:border-[#1E3952] dark:text-[#9AC0DC]">
                 {fa
                   ? `شکل بازطراحی‌شده مطابق دفترچه رسمی ${q.bookletCode} · سؤال ${num(q.questionNumber)} (صفحه ${num(q.pdfPage)})`

@@ -1,9 +1,9 @@
 import { useJourneyOwner } from './useJourneyOwner';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Bell, BellOff, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Infinity as InfinityIcon, Lightbulb, RotateCcw, Sparkles, Timer, Trophy, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Bell, BellOff, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Infinity as InfinityIcon, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { loadMission, missionTitle, parseNumber, shuffled, type Item, type Mission, type Question } from '../../lib/journey/missions';
-import { plan, recordAnswer, type Mode, type Progress } from '../../lib/journey/progress';
+import { loadMission, missionTitle, type Item, type Mission } from '../../lib/journey/missions';
+import { plan, recordAnswer, type Progress } from '../../lib/journey/progress';
 import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_phase4_catalog';
 import { OMRAN_C_ASSETS } from '../../data/journey_phase5_catalog';
 import {
@@ -27,22 +27,18 @@ import {
   type MotivationStore,
 } from '../../lib/journey/motivation_engine';
 import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
-import {
-  bookmarkEntryKey,
-  isBookmarked,
-  readBookmarks,
-  saveBookmarks,
-  toggleBookmark,
-  type BookmarkedQuestion,
-} from '../../lib/journey/session_bookmarks';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { RichMathText, TextbookMath } from '../TextbookMath';
-import { ArshadPdfCrop } from './ArshadPdfCrop';
+import { similarItem } from '../../lib/journey/question_practice';
+import { Answer } from './Answer';
+import { answerFeedback } from './answerFeedback';
+import { QuestionCoach, Solution } from './QuestionCoach';
+import { SaveQuestion } from './QuestionBookmarks';
 
 import { sessionKey, type SessionDraft } from '../../lib/journey/session_draft';
 import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
 
-export type Run = { mode: Mode; items: Item[]; originNodeId?: string; originStageIndex?: number };
+export type Run = SessionDraft['run'];
 type SessionProps = {
   run: Run;
   resume?: SessionDraft | null;
@@ -53,7 +49,6 @@ type SessionProps = {
   onMasteryStoreChange?: (store: MasteryNotebookStore) => void;
   motivationStore?: MotivationStore;
   onMotivationStoreChange?: (store: MotivationStore) => void;
-  onPracticeSimilar?: (questionId: string) => void;
 };
 type Response = {
   value: number;
@@ -62,146 +57,6 @@ type Response = {
   mistakeId?: string;
   taggedCategory?: MistakeCategoryId;
 };
-
-function Answer({ q, fa, result, submit, pending, remember }: {
-  pending?: SessionDraft['pending'];
-  remember: (text: string, choice?: number) => void;
-  q: Question; fa: boolean; result?: Response; submit: (value: number) => void;
-}) {
-  const [text, setText] = useState(result ? String(result.value) : pending?.text ?? '');
-  const [choice, setChoice] = useState<number | undefined>(result?.value ?? pending?.choice);
-  const input = q.options ? choice : parseNumber(text);
-  const isOfficialExam = Boolean(q.examBadge);
-  // Keep official Sanjesh option order (1..4) for Konkoor items so solutions match choice numbers exactly
-  const order = useMemo(
-    () => (isOfficialExam ? (q.options?.map((_, i) => i) ?? []) : shuffled(q.options?.map((_, i) => i) ?? [])),
-    [q, isOfficialExam]
-  );
-  const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en', { useGrouping: false });
-
-  React.useEffect(() => {
-    if (!q.options || result) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
-      const key = event.key;
-      const digitMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, '۱': 0, '۲': 1, '۳': 2, '۴': 3 };
-      if (key in digitMap) {
-        const pos = digitMap[key];
-        const idx = order[pos];
-        if (idx !== undefined) {
-          event.preventDefault();
-          setChoice(idx);
-          remember('', idx);
-        }
-        return;
-      }
-      if (key === 'Enter' && input !== undefined && (!target || target.tagName !== 'BUTTON' && target.tagName !== 'SUMMARY' && target.tagName !== 'A')) {
-        event.preventDefault();
-        submit(input);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [q.options, order, result, input, remember, submit]);
-
-  return <form className="trip-answer" onSubmit={event => {
-    event.preventDefault();
-    if (input !== undefined && !result) submit(input);
-  }}>
-    {q.examBadge && (
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
-        <span>{q.examBadge}</span>
-        {q.curriculumAdded && (
-          <span className="rounded-md bg-[#E5F2FF] px-2 py-0.5 text-[11px] font-bold text-[#0066D6] dark:bg-[#173B59] dark:text-[#64B5FF]">
-            {fa ? 'مبحث به دروس دانشگاه اضافه شد' : 'Topic added to university lesson'}
-          </span>
-        )}
-      </div>
-    )}
-
-    {q.passageCrop && q.pdfUrl && (
-      <details
-        open
-        className="mb-3 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-3 dark:border-[#244766] dark:bg-[#173B59]"
-      >
-        <summary className="flex cursor-pointer items-center gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
-          <BookOpen size={15} />
-          <span>
-            {fa
-              ? `متن رسمی دفترچه: ${q.passageTitle ?? 'درک مطلب / کلوزتست'}`
-              : `Official Booklet Passage: ${q.passageTitle ?? 'Reading / Cloze'}`}
-          </span>
-        </summary>
-        {q.passageSummary && (
-          <p className="mt-2 text-xs font-medium leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
-            {q.passageSummary}
-          </p>
-        )}
-        <ArshadPdfCrop
-          pdfUrl={q.pdfUrl}
-          pdfPage={q.passageCrop.pdfPage}
-          figureBand={q.passageCrop.band}
-          caption={
-            fa
-              ? `${q.passageTitle ?? 'متن رسمی'} · صفحه ${n(q.passageCrop.pdfPage)}`
-              : `${q.passageTitle ?? 'Passage'} · Page ${q.passageCrop.pdfPage}`
-          }
-          fa={fa}
-        />
-        {q.passageCrop.pdfPage2 && q.passageCrop.band2 && (
-          <ArshadPdfCrop
-            pdfUrl={q.pdfUrl}
-            pdfPage={q.passageCrop.pdfPage2}
-            figureBand={q.passageCrop.band2}
-            caption={
-              fa
-                ? `ادامهٔ متن رسمی · صفحه ${n(q.passageCrop.pdfPage2)}`
-                : `Passage continued · Page ${q.passageCrop.pdfPage2}`
-            }
-            fa={fa}
-          />
-        )}
-      </details>
-    )}
-
-    <h2 dir={q.english && !/[\u0600-\u06FF]/.test(q.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={q.prompt}/></h2>
-
-    {q.figureBand && q.pdfUrl && q.pdfPage && (
-      <ArshadPdfCrop
-        pdfUrl={q.pdfUrl}
-        pdfPage={q.pdfPage}
-        figureBand={q.figureBand}
-        caption={
-          fa
-            ? `شکل رسمی دفترچه · سؤال ${n(q.questionNumber ?? q.pdfPage)} (صفحه ${n(q.pdfPage)})`
-            : `Official Booklet Diagram · Q${q.questionNumber ?? q.pdfPage} (Page ${q.pdfPage})`
-        }
-        fa={fa}
-      />
-    )}
-
-    {q.options ? <div className="trip-options" dir={q.english ? 'ltr' : undefined}>
-      {order.map(idx => <button key={idx} type="button" disabled={!!result}
-        aria-pressed={choice === idx} className={result ? idx === q.answer ? 'correct' : idx === choice ? 'incorrect' : '' : ''}
-        onClick={() => { setChoice(idx); remember('', idx); }}>
-        <span className="trip-radio">
-          {(choice === idx || (result && idx === q.answer))
-            ? <Check size={14}/>
-            : isOfficialExam ? <span className="text-[11px] font-extrabold tabular-nums">{q.english ? idx + 1 : n(idx + 1)}</span> : null}
-        </span>
-        <RichMathText text={q.options![idx]} disableInteractive/>
-      </button>)}
-    </div> : <label>
-      {fa ? 'فقط عدد را وارد کن' : 'Enter a number without units'}
-      <input type="text" inputMode="decimal" dir="ltr" autoComplete="off" value={text} readOnly={!!result}
-        placeholder={fa ? 'پاسخ عددی' : 'Your answer'} onChange={event => { setText(event.target.value); remember(event.target.value); }} />
-      {text && input === undefined && <span role="alert">{fa ? 'عدد مثبت یا صفر بنویس.' : 'Enter a non-negative number.'}</span>}
-    </label>}
-    {!result && <button className="trip-primary" disabled={input === undefined} type="submit">{fa ? 'ثبت پاسخ' : 'Submit answer'}<Check size={19}/></button>}
-  </form>;
-}
 
 export function Session({
   run,
@@ -213,9 +68,10 @@ export function Session({
   onMasteryStoreChange,
   motivationStore,
   onMotivationStoreChange,
-  onPracticeSimilar,
 }: SessionProps) {
-  const { mode, items } = run;
+  const { mode } = run;
+  const [items, setItems] = useState(run.items);
+  const assisted = mode === 'lesson' || mode === 'review';
   const owner = useJourneyOwner();
   const timed = mode === 'sprint';
   const [data, setData] = useState<Mission[]>([]);
@@ -227,7 +83,10 @@ export function Session({
   const [deadline, setDeadline] = useState(resume?.deadline ?? 0);
   const [seconds, setSeconds] = useState(() => deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 300);
   const [initial] = useState(p);
-  const [hintUsed, setHintUsed] = useState(resume?.hintUsed ?? false);
+  const [hintStages, setHintStages] = useState<Record<number, number>>(
+    () => resume?.hintStages ?? (resume?.hintUsed ? { [index]: 1 } : {})
+  );
+  const hintUsed = !!hintStages[index];
   const [socraticStage, setSocraticStage] = useState<1 | 2 | 3>(resume?.socraticStage ?? 1);
   const [pending, setPending] = useState(resume?.pending);
   const [saveError, setSaveError] = useState(false);
@@ -239,20 +98,18 @@ export function Session({
       return;
     }
     const snapshot: SessionDraft = {
-      run, index, results, intro, deadline, initialXp, socraticStage, hintUsed,
+      run: { ...run, items }, index, results, intro, deadline, initialXp, socraticStage, hintUsed, hintStages,
       pending: !results[index] && pending?.index === index ? pending : undefined,
     };
     setSaveError(!saveValidatedJson(sessionKey(owner), snapshot));
-  }, [owner, run, index, results, intro, deadline, initialXp, socraticStage, hintUsed, pending, finished]);
+  }, [owner, run, items, hintStages, index, results, intro, deadline, initialXp, socraticStage, hintUsed, pending, finished]);
 
   const [retryNonce, setRetryNonce] = useState(0);
-  const [bookmarks, setBookmarks] = useState<BookmarkedQuestion[]>(() => readBookmarks(owner));
   const [localMotivation, setLocalMotivation] = useState<MotivationStore>(
     () => motivationStore ?? readMotivationStore(owner)
   );
   const questionStartedAtRef = useRef<number>(Date.now());
   const feedback = useRef<HTMLDivElement>(null);
-  const hintDetailsRef = useRef<HTMLDetailsElement>(null);
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => fa ? a : b;
@@ -301,38 +158,35 @@ export function Session({
     questionStartedAtRef.current = Date.now();
     if (lastIndex.current !== index) {
       lastIndex.current = index;
-      setHintUsed(false);
       setPending(undefined);
       setSocraticStage(1);
     }
   }, [index, intro, finished]);
   useEffect(() => {
-    if (result) feedback.current?.scrollIntoView({ block: 'nearest' });
+    if (result) feedback.current?.scrollIntoView({ block: 'start' });
   }, [result]);
 
+  const revealHint = () => setHintStages(prev => ({ ...prev, [index]: Math.min(3, (prev[index] ?? 0) + 1) }));
+  const nextButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (intro || finished || !data[index]) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.repeat) return;
+      if (document.querySelector('dialog[open], [role="dialog"]')) return;
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
-      const key = event.key.toLowerCase();
-      if (!result && mode === 'lesson' && (key === 'h' || key === 'ا' || key === 'ه')) {
-        if (hintDetailsRef.current) {
-          event.preventDefault();
-          hintDetailsRef.current.open = !hintDetailsRef.current.open;
-          if (hintDetailsRef.current.open) setHintUsed(true);
-        }
-        return;
-      }
-      if (result && key === 'enter' && (!target || target.tagName !== 'BUTTON' && target.tagName !== 'A' && target.tagName !== 'SUMMARY')) {
+      if (target?.closest('input,textarea,select,[contenteditable=true]')) return;
+      if (!result && assisted && ['h','ا','ه'].includes(event.key.toLowerCase())) {
         event.preventDefault();
-        setIndex((prev) => prev + 1);
+        revealHint();
+      }
+      if (result && event.key === 'Enter' && !target?.closest('button,a,summary')) {
+        event.preventDefault();
+        nextButton.current?.click();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [intro, finished, data, index, result, mode]);
+  }, [intro, finished, data, index, result, assisted]);
 
   const handleToggleOmranMessages = () => {
     const next = setOmranCMessagesEnabled(localMotivation, !localMotivation.messagesEnabled);
@@ -350,6 +204,8 @@ export function Session({
     });
     setSocraticStage(1);
     setPending(undefined);
+    // The correction and correct option have already been shown on a retry.
+    setHintStages(prev => ({ ...prev, [index]: Math.max(1, prev[index] ?? 0) }));
     setRetryNonce((r) => r + 1);
     questionStartedAtRef.current = Date.now();
   };
@@ -371,6 +227,7 @@ export function Session({
     const mission = data[index];
     const question = mission.questions[item.slot];
     const ok = question.answer === value;
+    if (assisted) answerFeedback(ok);
     const answeredAt = new Date().toISOString();
     const elapsedMs = Math.max(100, Date.now() - questionStartedAtRef.current);
     const suspectedGuess = isSuspectedGuess(elapsedMs);
@@ -455,7 +312,7 @@ export function Session({
   function content() {
     if (error) return <div role="alert">{t('درس بارگیری نشد. پیشرفتت حفظ شده.', 'Lesson unavailable. Your progress is safe.')}
       <button className="trip-primary" onClick={() => retryLoad(retry + 1)}><RotateCcw size={18}/>{t('تلاش دوباره', 'Try again')}</button></div>;
-    if (!data.length) return <p role="status">{t('در حال آماده‌سازی تمرین…', 'Preparing your practice…')}</p>;
+    if (data.length !== items.length) return <p role="status">{t('در حال آماده‌سازی تمرین…', 'Preparing your practice…')}</p>;
     if (finished) {
       const after = plan(p, new Date());
       const before = plan(initial, new Date());
@@ -490,6 +347,19 @@ export function Session({
     const mission = data[index];
     const item = items[index];
     const question = mission.questions[item.slot];
+    const similar = assisted && result && !result.correct && items.length < 200
+      ? similarItem(item, question, items.filter((_, idx) => !!results[idx])) : undefined;
+    const ahead = items.findIndex((_, idx) => idx > index && !results[idx]);
+    const next = answeredCount === items.length ? items.length :
+      ahead >= 0 ? ahead : items.findIndex((_, idx) => !results[idx]);
+    function trySimilar(other: Item) {
+      const existing = items.findIndex(it => it.id === other.id && it.slot === other.slot);
+      if (existing >= 0) setIndex(existing);
+      else {
+        setItems([...items, other]);
+        setIndex(items.length);
+      }
+    }
     if (intro) return <>
       <div className="trip-mentor">
         <img src="/images/omran-c/review.webp" width="320" height="240" alt=""/>
@@ -519,11 +389,22 @@ export function Session({
     </>;
 
     return <>
-      <div className="trip-row"><strong>{mission.title[i]}</strong><small data-testid="session-question-counter">{n(index + 1)} {t('از', 'of')} {n(items.length)}</small></div>
-      <progress value={answeredCount} max={items.length} aria-label={t('سؤال‌های پاسخ‌داده‌شده', 'Questions answered')}/>
+      <div className="qp-row qp-title">
+        <div><strong>{mission.title[i]}</strong>
+          <BilingualSubtitle langMode={langMode} fa={mission.title[0]} en={mission.title[1]}/>
+        </div>
+        <small data-testid="session-question-counter">{n(index + 1)} {t('از', 'of')} {n(items.length)}</small>
+        {mode !== 'placement' && <SaveQuestion session item={item} p={p} commit={commit} fa={fa}/>}
+      </div>
+      <div className="qp-progress" role="progressbar" aria-valuenow={answeredCount} aria-valuemin={0}
+        aria-valuemax={items.length} aria-label={t('سؤال‌های پاسخ‌داده‌شده', 'Questions answered')}>
+        <div style={{ transform: `scaleX(${answeredCount / items.length})` }}/>
+      </div>
 
       {/* Multi-question jump navigator for full Konkoor missions (15–30 Qs) */}
       {mode === 'lesson' && items.length > 5 && (
+        <details key={index} className="qp-jump">
+        <summary>{t('انتخاب سؤال', 'Jump to question')}</summary>
         <div
           className="my-2 flex flex-wrap items-center gap-1.5"
           role="navigation"
@@ -541,7 +422,7 @@ export function Session({
                 onClick={() => setIndex(idx)}
                 aria-current={active ? 'step' : undefined}
                 aria-label={t(`سؤال ${n(qNum)}`, `Question ${qNum}`)}
-                className={`min-h-[44px] min-w-[2.75rem] rounded-lg border px-1.5 text-xs font-extrabold tabular-nums transition-colors sm:min-h-[36px] sm:min-w-[2.25rem] ${
+                className={`h-7 min-w-[2rem] rounded-lg border px-1.5 text-xs font-extrabold tabular-nums transition-colors ${
                   active
                     ? 'border-[#0066D6] bg-[#173B59] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75]'
                     : res
@@ -559,28 +440,28 @@ export function Session({
             <button
               type="button"
               onClick={() => setIndex(items.length)}
-              className="ms-auto min-h-[44px] rounded-lg border border-[#0066D6]/35 bg-[#E5F2FF] px-3 py-1 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:bg-[#173B59] dark:text-[#64B5FF] sm:min-h-[36px]"
+              className="ms-auto rounded-lg border border-[#0066D6]/35 bg-[#E5F2FF] px-2.5 py-1 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:bg-[#173B59] dark:text-[#64B5FF]"
             >
               {t('دیدن خلاصه نتیجه', 'Finish & Summary')}
             </button>
           )}
         </div>
+        </details>
       )}
 
-      <Answer key={`${index}-${retryNonce}`} q={question} fa={fa} result={result} submit={submit}
+      <Answer item={item} key={`${index}-${retryNonce}`} q={question} fa={fa} result={result} submit={submit}
         pending={pending?.index === index ? pending : undefined}
         remember={(text, choice) => setPending({ index, text, choice })}/>
-      {!result && mode === 'lesson' && <details ref={hintDetailsRef} onToggle={(e) => { if (e.currentTarget.open) setHintUsed(true); }}><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
-        <RichMathText text={mission.hint ?? mission.notes[0]}/>
-        {mission.example && <div className="trip-example" dir="ltr"><RichMathText text={mission.example}/></div>}
-      </details>}
+      {!result && assisted && <QuestionCoach item={item} mission={mission} q={question} fa={fa}
+        stage={hintStages[index] ?? 0}
+        reveal={revealHint}/>}
       <p className="hidden items-center justify-center gap-2 pt-1 text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC] sm:flex" data-testid="session-keyboard-hint">
         <span>{fa ? 'میانبر کیبورد:' : 'Shortcuts:'}</span>
         {question.options && <kbd className="rounded border border-[#D5E3EE] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-[#244766] dark:bg-[#102B42]">1–4</kbd>}
         {question.options && <span>{fa ? 'انتخاب گزینه' : 'select'}</span>}
         <kbd className="rounded border border-[#D5E3EE] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-[#244766] dark:bg-[#102B42]">Enter</kbd>
         <span>{result ? (fa ? 'بعدی' : 'next') : (fa ? 'ثبت' : 'submit')}</span>
-        {!result && mode === 'lesson' && (
+        {!result && assisted && (
           <>
             <kbd className="rounded border border-[#D5E3EE] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-[#244766] dark:bg-[#102B42]">H</kbd>
             <span>{fa ? 'راهنما' : 'hint'}</span>
@@ -695,9 +576,7 @@ export function Session({
 
             {showFullSolution && (
               <>
-                <p dir={question.options ? 'auto' : 'ltr'} className="whitespace-pre-line">
-                  <RichMathText text={question.solution}/>
-                </p>
+                <Solution q={question} mission={mission} item={item} fa={fa}/>
                 {question.examTip && (
                   <p className="trip-tip">
                     <Lightbulb size={15}/>
@@ -746,19 +625,11 @@ export function Session({
                   <span>{t('تلاش مجدد روی همین سؤال (بدون محدودیت)', 'Try this question again (unlimited)')}</span>
                 </button>
               )}
-              {!result.correct && !timed && question.questionId && onPracticeSimilar && (
-                <button
-                  type="button"
-                  className="trip-m5-retry-btn"
-                  data-testid="session-practice-similar"
-                  onClick={() => onPracticeSimilar(question.questionId!)}
-                >
-                  <Sparkles size={16} aria-hidden="true" />
-                  <span>{t('تمرین سؤال مشابه', 'Practice similar question')}</span>
-                </button>
-              )}
-              <button className="trip-primary" onClick={() => setIndex(index + 1)}>
-                {index + 1 === items.length ? t('دیدن نتیجه', 'Results') : t('سؤال بعدی', 'Next question')}
+              {similar && <button className="qp-tool" data-testid="session-practice-similar" onClick={() => trySimilar(similar)}>
+                {t('تمرین مشابه', 'Similar problem')}<Forward size={18}/>
+              </button>}
+              <button ref={nextButton} className="trip-primary" onClick={() => setIndex(next)}>
+                {next === items.length ? t('دیدن نتیجه', 'Results') : t('سؤال بعدی', 'Next question')}
                 <Forward size={18}/>
               </button>
             </div>
@@ -767,45 +638,12 @@ export function Session({
       })()}
     </>;
   }
-  const activeItem = items[index];
-  const activeQuestion = activeItem ? data[index]?.questions[activeItem.slot] : undefined;
-  const activeFacultyId = activeQuestion?.facultyId ?? data[index]?.facultyId;
-  const activeBookmarkKey = activeItem
-    ? bookmarkEntryKey(activeItem.id, activeItem.slot, activeQuestion?.questionId)
-    : '';
-  const activeBookmarked = activeBookmarkKey ? isBookmarked(bookmarks, activeBookmarkKey) : false;
-
-  const handleToggleBookmark = () => {
-    if (!activeItem || !activeQuestion) return;
-    const { list } = toggleBookmark(bookmarks, {
-      missionId: activeItem.id,
-      slot: activeItem.slot,
-      questionId: activeQuestion.questionId,
-      prompt: activeQuestion.prompt,
-    });
-    setBookmarks(list);
-    saveBookmarks(list, owner);
-  };
-
+  const activeFacultyId = data[index]?.questions[items[index]?.slot]?.facultyId ?? data[index]?.facultyId;
   return <section className="trip-panel trip-session" data-ifi-faculty={activeFacultyId}>
     <div className="trip-row trip-session-head">
       <strong>{title}</strong>
       {deadline > 0 && !finished && <span dir="ltr"><Timer size={18}/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
-      <div className="flex items-center gap-2">
-        {!intro && !finished && activeQuestion && (
-          <button
-            type="button"
-            data-testid="session-bookmark-btn"
-            aria-pressed={activeBookmarked}
-            aria-label={activeBookmarked ? t('حذف نشان این سؤال', 'Remove question bookmark') : t('نشان‌گذاری این سؤال', 'Bookmark this question')}
-            onClick={handleToggleBookmark}
-            className={activeBookmarked ? '!border-[#0864db] !bg-[#e5f2ff] !text-[#0864db] dark:!bg-[#173B59] dark:!text-[#78b9ff]' : undefined}
-          >
-            <Bookmark size={19} fill={activeBookmarked ? 'currentColor' : 'none'} />
-          </button>
-        )}
-        <button type="button" aria-label={t('خروج و بازگشت به مسیر', 'Exit to path')} onClick={close}><X size={20}/></button>
-      </div>
+      <button type="button" aria-label={t('خروج و بازگشت به مسیر', 'Exit to path')} onClick={close}><X size={20}/></button>
     </div>
     {saveError && <p role="alert">{t('ذخیرهٔ جلسه انجام نشد.', 'Session could not be saved.')}</p>}
     {content()}

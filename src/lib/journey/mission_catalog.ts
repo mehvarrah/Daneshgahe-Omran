@@ -9,12 +9,17 @@ export const missionIds = [...new Set([
   ...(Object.keys(specialties) as Specialty[]).flatMap(branch => trackIds('graduate', branch)),
 ])];
 
-const slots = new Map<string, number>(ARSHAD_1264_EXAMS.flatMap(exam => exam.subjects.map(
-  subject => [`k${exam.year}_${subject.subjectId}`, subject.to - subject.from + 1] as const
+const slots = new Map<string, { year: number; from: number; count: number }>(ARSHAD_1264_EXAMS.flatMap(exam => exam.subjects.map(
+  subject => [`k${exam.year}_${subject.subjectId}`, { year: exam.year, from: subject.from, count: subject.to - subject.from + 1 }] as const
 )));
 
 export function missionSlotCount(id: string): number {
-  return slots.get(id) ?? 2;
+  return slots.get(id)?.count ?? 2;
+}
+
+export function bankQuestionId(id: string, slot: number): string | undefined {
+  const subject = slots.get(id);
+  return subject ? `q_${subject.year}_${subject.from + slot}` : undefined;
 }
 
 // Retain the original three workshop credits alongside the adaptive skill catalog.

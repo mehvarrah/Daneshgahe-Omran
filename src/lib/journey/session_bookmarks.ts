@@ -3,7 +3,8 @@ import { ARSHAD_1264_MISSION_MAP, ARSHAD_1264_QUESTIONS } from '../../data/arsha
 import { journeyKey, readJourneyDraft } from '../../platform/journey_sync_store';
 import { saveValidatedJson } from '../../platform/safe_storage';
 import { findSimilarQuestions } from './custom_exam';
-import { validItem } from './mission_catalog';
+import { bankQuestionId, validItem } from './mission_catalog';
+import type { BookmarkRecord } from './study_records';
 import type { Item } from './missions';
 
 const bookmarkEntrySchema = z.object({
@@ -71,6 +72,17 @@ export function bookmarkItems(list: readonly BookmarkedQuestion[], limit = 10): 
     }
   }
   return [...out.values()];
+}
+
+// Read-only compatibility bridge for devices with pre-sync bookmarks. Never
+// replace a synced decision, including a removal, with an old browser entry.
+export function legacyBookmarkRecords(list: BookmarkedQuestion[]): BookmarkRecord[] {
+  return list.flatMap(entry => {
+    const item = bookmarkItems([entry], 1)[0];
+    const updatedAt = Date.parse(entry.savedAt);
+    if (!item || !Number.isFinite(updatedAt) || updatedAt < 0) return [];
+    return [{ ...item, questionId: bankQuestionId(item.id, item.slot), updatedAt, saved: true }];
+  });
 }
 
 /** Resolve an Arshad questionId to valid similar-question Session Items from other years/lessons. */

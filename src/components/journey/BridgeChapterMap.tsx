@@ -213,8 +213,8 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
             <h2>{t('نقشهٔ اجرایی پل', 'Bridge execution map')}</h2>
             <p className="trip-map-sub">
               {t(
-                'فقط فصل فعال باز است؛ شاخه‌های خاک، آب، راه و سازه به‌صورت موازی در دسترس‌اند.',
-                'Only the active chapter expands; Soil, Water, Roads & Structures stay open in parallel.'
+                'برای دیدن درس‌ها یک فصل را باز کن.',
+                'Open a chapter to explore its lessons.'
               )}
             </p>
           </div>

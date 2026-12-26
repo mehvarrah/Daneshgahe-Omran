@@ -17,6 +17,7 @@ import {
   writeJourneySyncMeta,
   writeJourneyUserCache,
 } from '../../platform/journey_sync_store';
+import { legacyBookmarkRecords, readBookmarks } from '../../lib/journey/session_bookmarks';
 import { initialProgress, readProgress, validateJourney, type Progress } from '../../lib/journey/progress';
 import {
   applyAttemptEvents,
@@ -69,6 +70,14 @@ export interface UseJourneySyncResult {
 
 function readGuest(forTransfer = false): Progress | null {
   const guest = readProgress();
+  if (!getSafe('omran_journey_legacy_transferred_v1')) {
+    const saved = legacyBookmarkRecords(readBookmarks(null)).filter(old =>
+      !guest?.study?.bookmarks?.some(mark => mark.id === old.id && mark.slot === old.slot));
+    if (saved.length) {
+      const study = guest?.study ?? { notebook: readMasteryStore(), history: readArshadHistory() };
+      return { ...(guest ?? initialProgress('exam', 4)), study: mergeStudy(study, { bookmarks: saved }) };
+    }
+  }
   if (guest?.study || getSafe('omran_journey_legacy_transferred_v1')) return guest;
   // Signed-in v1 users could have a notebook without a guest profile. Only
   // offer these unowned records for explicit import. Preserve invalid saves.
@@ -201,7 +210,7 @@ export function useJourneySync(): UseJourneySyncResult {
     setLastSyncedAt(meta.lastSyncedAt);
     const guest = readGuest(true);
     if (guest && !meta.migrationDismissed && (Object.keys(guest.records).length || guest.xp || guest.placed.length ||
-        guest.study?.focus?.length || guest.study?.history?.length || guest.study?.notebook?.mistakes.length || guest.study?.notebook?.evidence.length)) setGuestCandidate(guest);
+        guest.study?.bookmarks?.some(b => b.saved) || guest.study?.focus?.length || guest.study?.history?.length || guest.study?.notebook?.mistakes.length || guest.study?.notebook?.evidence.length)) setGuestCandidate(guest);
     if (!isOnline) { setSyncPhase('offline'); return; }
     if (count) { void flushUserSync(userId); return; }
     setSyncPhase('loading');
@@ -258,6 +267,13 @@ export function useJourneySync(): UseJourneySyncResult {
     setPendingCount(pending(meta, ops.length));
     if (saved) void flushUserSync(userId);
   }, [userId, flushUserSync, progress]);
+
+  useEffect(() => {
+    if (!userId || !progress || syncPhase === 'loading') return;
+    const saved = legacyBookmarkRecords(readBookmarks(userId)).filter(old =>
+      !progress.study?.bookmarks?.some(mark => mark.id === old.id && mark.slot === old.slot));
+    if (saved.length) commitProgress({ ...progress, study: mergeStudy(progress.study, { bookmarks: saved }) });
+  }, [progress, userId, syncPhase, commitProgress]);
 
   const retrySync = useCallback(async () => {
     if (userId) await flushUserSync(userId);

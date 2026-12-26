@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-26 — Codex · Journey phase 4 · Guided practice and visual consistency
+- Pushed the authorized focus room (15dfabb) and verified main. Integrated four upstream commits through d18a25e, preserving Gemini's university header, shortcuts, zoom, bookmark data and exam changes. This phase stays local. Recheck upstream before publication and wait for the owner's next instruction.
+- JourneyNavigation, JourneyView, BridgeSkyline and harmony.css share glass surfaces, spring motion, a moving dock indicator and a compact mobile tool menu. Arshad1264ExamCenter shows one bank question at a time with a collapsible year picker. Timed exams retain their own controls. Session, Answer and QuestionCoach connect hints, lesson, formula, solution, similar practice and accessible SVG/PDF zoom. PracticeLabs adds beam drawing, soil moisture, podcast listening and unit matching.
+- Study records now validate question identities, merge bookmark saves/removals across devices and import owner-scoped legacy entries. Deploy the shared Journey schema on the API with the UI. No production database changes. All 1,560 question IDs round-trip. Scientific checks sampled footing volume, shear/moment, water content and 1405 question 58. Hints can be subject-level and solutions reuse the source text. The full answer bank has not been independently verified.
+- Build passed with chunk warnings. Focused tests 121/121, mobile Journey assertions 11/11. Full unit suite 701/703 with existing favicon and sync_queue failures. Check stopped at the same 89 TypeScript errors as the baseline. Chromium captures cover six screens before and after at 320, 360, 390, 430 and 1366 in both themes with no document overflow. Verified Back, keyboard, reduced motion, zoom, labs, offline recovery and bookmark save/removal with two browser contexts and isolated PostgreSQL. Unrelated projects and generic sync routes returned 503 in the harness. Haptics need a physical device.
+
 ### 2026-12-26 — Gemini · JourneyHeader Visual Parity with Main University `AppHeader` (Liquid Glass Controls)
 - **Scope:** Unified the `/journey` top bar (`JourneyHeader`) controls—Language selector, Light/Dark theme toggle, Account/Profile button, and University crest—to match `src/app/AppHeader.tsx` 1:1 without introducing any `src/components/ -> src/app/` layer violations.
 - **Files Modified:**

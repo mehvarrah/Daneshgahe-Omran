@@ -1,3 +1,8 @@
+import { answerFeedback } from './answerFeedback';
+import type { BankPosition } from '../../lib/journey/session_draft';
+import { bankItem } from '../../lib/journey/question_practice';
+import type { Item } from '../../lib/journey/missions';
+import { SaveQuestion, type BookmarkProps } from './QuestionBookmarks';
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -74,20 +79,12 @@ import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { ArshadScientificAuditHub } from './ArshadScientificAuditHub';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
-import { getGeotech1405OptionDiagram } from './Geotech1405Diagrams';
-import { getMathSolids1405OptionDiagram } from './MathSolids1405Diagrams';
-import { getSolids1402OptionDiagram } from './Solids1402Diagrams';
-import { getGeoFluids1402OptionDiagram } from './GeoFluids1402Diagrams';
-import { getGeoFluids1403OptionDiagram } from './GeoFluids1403Diagrams';
-import { getDesign1403OptionDiagram } from './Design1403Diagrams';
-import { getSolids1401OptionDiagram } from './Solids1401Diagrams';
-import { getGeoFluids1401OptionDiagram } from './GeoFluids1401Diagrams';
-import { getDesign1401OptionDiagram } from './Design1401Diagrams';
-import { getSolids1400OptionDiagram } from './Solids1400Diagrams';
+import { optionDiagram } from './bookletDiagrams';
 
 type ExamCenterMode = 'bank' | 'timed' | 'audit';
 
 interface Arshad1264ExamCenterProps {
+  practice?: BookmarkProps & { returnTo?: BankPosition; open: (item: Item, bank: BankPosition) => void };
   langMode: LangMode;
   history: ArshadAttemptRecord[];
   controller: ExamController;
@@ -97,11 +94,10 @@ interface Arshad1264ExamCenterProps {
 }
 
 const CHOICES: readonly ArshadChoice[] = [1, 2, 3, 4];
-const PAGE_SIZE = 10;
 
 export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   langMode,
-  history, controller,
+  history, controller, practice,
   initialYear = 1405,
   onBackToRoadmap,
   onStartMission,
@@ -116,11 +112,21 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   const reportRef = useRef<HTMLElement | null>(null);
   const listTopRef = useRef<HTMLDivElement | null>(null);
 
-  const [selectedYear, setSelectedYear] = useState<ArshadExamYear['year']>(inProgress ? draft.year : initialYear);
+  const [returnTo] = useState(inProgress ? undefined : practice?.returnTo);
+  const [selectedYear, setSelectedYear] = useState<ArshadExamYear['year']>(inProgress ? draft.year : returnTo?.year ?? initialYear);
   const [mode, setMode] = useState<ExamCenterMode>(inProgress ? 'timed' : 'bank');
-  const [subjectFilter, setSubjectFilter] = useState<ArshadSubjectId | 'all'>(inProgress ? draft.scope : 'all');
-  const [page, setPage] = useState<number>(inProgress ? draft.page : 1);
-  const [jumpOpen, setJumpOpen] = useState<boolean>(true);
+  const [subjectFilter, setSubjectFilter] = useState<ArshadSubjectId | 'all'>(inProgress ? draft.scope : returnTo?.subject ?? 'all');
+  const [page, setPage] = useState<number>(inProgress ? draft.page : returnTo?.page ?? 1);
+  const subjects = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = subjects.current;
+    const active = row?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (!row || !active) return;
+    row.scrollBy({ left: active.getBoundingClientRect().left - row.getBoundingClientRect().left
+      + (active.offsetWidth - row.clientWidth) / 2, behavior: 'instant' });
+  }, [mode, subjectFilter, fa]);
+
+  const [jumpOpen, setJumpOpen] = useState<boolean>(false);
 
   // Mode 1: Descriptive Question Bank interactive state (keyed by question.id)
   const [bankSelections, setBankSelections] = useState<Record<string, ArshadChoice>>({});
@@ -170,16 +176,18 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
     [yearQuestions, subjectFilter]
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / PAGE_SIZE));
+  const pageSize = mode === 'bank' ? 1 : 10;
+  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const pageStart = (safePage - 1) * PAGE_SIZE;
+  const pageStart = (safePage - 1) * pageSize;
   const visibleQuestions = useMemo(
-    () => filteredQuestions.slice(pageStart, pageStart + PAGE_SIZE),
-    [filteredQuestions, pageStart]
+    () => filteredQuestions.slice(pageStart, pageStart + pageSize),
+    [filteredQuestions, pageStart, pageSize]
   );
 
   useEffect(() => {
-    setPage(mode === 'timed' ? selectedDraft?.page ?? 1 : 1);
+    const restore = mode === 'bank' && returnTo?.year === exam.year && returnTo.subject === subjectFilter;
+    setPage(mode === 'timed' ? selectedDraft?.page ?? 1 : restore ? returnTo.page : 1);
   }, [exam.year, subjectFilter, mode, selectedDraft?.id]);
 
   useEffect(() => {
@@ -268,7 +276,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   }, [timedReport]);
 
   const jumpToQuestion = (qIndex: number, qId: string) => {
-    const targetPage = Math.floor(qIndex / PAGE_SIZE) + 1;
+    const targetPage = Math.floor(qIndex / pageSize) + 1;
+    if (mode === 'bank') setJumpOpen(false);
     if (mode === 'timed' && inProgress) act({ type: 'page', page: targetPage });
     setPage(targetPage);
     window.setTimeout(() => {
@@ -292,7 +301,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   };
 
   const handleBankCheck = (q: ArshadExtractedQuestion) => {
-    if (!bankSelections[q.id]) return;
+    if (!bankSelections[q.id] || bankChecked[q.id]) return;
+    answerFeedback(bankSelections[q.id] === q.correctChoice);
     setBankChecked((prev) => ({ ...prev, [q.id]: true }));
     setOpenSolutions((prev) => ({ ...prev, [q.id]: true }));
   };
@@ -418,14 +428,14 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   const renderPaginationBar = (position: 'top' | 'bottom') => {
     if (totalPages <= 1) return null;
     const fromItem = pageStart + 1;
-    const toItem = Math.min(pageStart + PAGE_SIZE, filteredQuestions.length);
+    const toItem = Math.min(pageStart + pageSize, filteredQuestions.length);
     return (
       <div
         className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D5E3EE] bg-white px-3.5 py-2.5 text-xs font-bold dark:border-[#244766] dark:bg-[#102B42]"
         data-testid={`arshad-pagination-${position}`}
       >
         <span className="text-[#516b7e] tabular-nums dark:text-[#9AC0DC]">
-          {t(
+          {mode === 'bank' ? t(`سؤال ${num(fromItem)} از ${num(filteredQuestions.length)}`, `Question ${fromItem} of ${filteredQuestions.length}`) : t(
             `نمایش سؤالات ${num(fromItem)} تا ${num(toItem)} از ${num(filteredQuestions.length)} (صفحه ${num(safePage)} از ${num(totalPages)})`,
             `Showing ${fromItem}–${toItem} of ${filteredQuestions.length} (Page ${safePage}/${totalPages})`
           )}
@@ -438,7 +448,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
             className="inline-flex items-center gap-1 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-1.5 font-bold text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
           >
             <PrevIcon className="h-3.5 w-3.5" />
-            <span>{t('صفحه قبل', 'Prev')}</span>
+            <span>{t('قبلی', 'Prev')}</span>
           </button>
           <button
             type="button"
@@ -446,7 +456,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
             onClick={() => changePage(safePage + 1)}
             className="inline-flex items-center gap-1 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-1.5 font-bold text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-40 dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
           >
-            <span>{t('صفحه بعد', 'Next')}</span>
+            <span>{t('بعدی', 'Next')}</span>
             <NextIcon className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -462,23 +472,24 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-extrabold text-[#102B42] dark:text-white">
           {t(
-            `ناوبری سریع شماره‌سؤال‌ها (${num(filteredQuestions.length)} سؤال کامل دفترچه)`,
-            `Quick Question Jump (${filteredQuestions.length} booklet questions)`
+            'انتخاب سؤال',
+            'Jump to question'
           )}
         </span>
         <button
           type="button"
+          aria-expanded={jumpOpen}
           onClick={() => setJumpOpen((v) => !v)}
           className="inline-flex items-center gap-1 rounded-lg border border-[#D5E3EE] bg-[#F2F6FA] px-2.5 py-1 text-[11px] font-bold text-[#516b7e] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#9AC0DC]"
         >
           {jumpOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          <span>{jumpOpen ? t('بستن جدول شماره‌ها', 'Hide grid') : t('نمایش جدول شماره‌ها', 'Show grid')}</span>
+          <span>{jumpOpen ? t('بستن', 'Hide grid') : t('شماره‌ها', 'Numbers')}</span>
         </button>
       </div>
       {jumpOpen && (
         <div className="mt-2.5 flex flex-wrap gap-1">
           {filteredQuestions.map((q, idx) => {
-            const onCurrentPage = idx >= pageStart && idx < pageStart + PAGE_SIZE;
+            const onCurrentPage = idx >= pageStart && idx < pageStart + pageSize;
             let tone =
               'border-[#D5E3EE] bg-[#F8FAFC] text-[#516b7e] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#9AC0DC]';
 
@@ -532,8 +543,73 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
       dir={fa ? 'rtl' : 'ltr'}
       data-testid="arshad-1264-exam-center"
     >
-      {/* Top Academic Control Header */}
-      <div className="rounded-[24px] border border-[#D5E3EE] bg-white p-4 shadow-[0_7px_22px_rgba(20,50,75,0.04)] dark:border-[#244766] dark:bg-[#102B42] sm:p-5">
+      <div className="jy-panel jy-exam-controls">
+        <details className="jy-years">
+          <summary data-testid="exam-year-picker">
+            <span className="jy-symbol"><GraduationCap size={24}/></span>
+            <span>
+              <strong>{t(`کنکور عمران ${num(exam.year)}`, `Civil exam · ${exam.year}`)}</strong>
+              <small>{t(`${num(exam.totalQuestions)} سؤال · ${num(exam.durationMinutes)} دقیقه`, `${exam.totalQuestions} questions · ${exam.durationMinutes} min`)}</small>
+            </span>
+            <span className="jy-year-action">{t('سال و منابع', 'Years & PDFs')}<ChevronDown size={17}/></span>
+          </summary>
+        <div
+          className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6"
+          role="tablist"
+          aria-label={t('انتخاب سال کنکور ارشد عمران', 'Select exam year')}
+        >
+          {ARSHAD_1264_EXAMS.map((item) => {
+            const active = item.year === exam.year;
+            const best = bestByYear[item.year];
+            const extractedCount = getArshadQuestionsByYear(item.year).length;
+            const bridgeProg = extractedCount === 0 ? getYearBridgeProgress(bridgeStore, item.year) : null;
+            return (
+              <button
+                key={item.year}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                disabled={inProgress && !active}
+                data-testid={`arshad-year-tab-${item.year}`}
+                onClick={event => {
+                  const panel = event.currentTarget.closest('details');
+                  if (panel) {
+                    panel.open = false;
+                    panel.querySelector('summary')?.focus({ preventScroll: true });
+                  }
+                  setSelectedYear(item.year);
+                  if (mode === 'audit') setMode('bank');
+                }}
+                className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-colors ${
+                  active
+                    ? 'border-[#0066D6] bg-[#173B59] text-white shadow-sm dark:border-[#64B5FF] dark:bg-[#1F4E75]'
+                    : 'border-[#D5E3EE] bg-[#F2F6FA] text-[#102B42] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]'
+                }`}
+              >
+                <span className="text-base font-extrabold tabular-nums">
+                  {t(`کنکور ${num(item.year)}`, String(item.year))}
+                </span>
+                <span
+                  className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
+                    active ? 'text-[#9AC0DC]' : 'text-[#516b7e] dark:text-[#9AC0DC]'
+                  }`}
+                >
+                  {best
+                    ? t(`بهترین: ${num(best.overallPercent)}٪`, `Best: ${best.overallPercent}%`)
+                    : extractedCount > 0
+                      ? t(`${num(extractedCount)} سؤال کامل`, `${extractedCount} Full Qs`)
+                      : bridgeProg && bridgeProg.completedSubjects > 0
+                        ? t(
+                            `PDF + مسیر (${num(bridgeProg.completedSubjects)}/۶)`,
+                            `PDF + Journey (${bridgeProg.completedSubjects}/6)`
+                          )
+                        : t(`${num(item.totalQuestions)} سؤال · PDF+مسیر`, `${item.totalQuestions} Qs · PDF+Link`)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <div className="flex items-start gap-2 text-xs font-bold leading-5 text-[#0066D6] dark:text-[#64B5FF]">
@@ -545,7 +621,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 )}
               </span>
             </div>
-            <h2 className="text-xl font-extrabold tracking-tight text-[#102B42] dark:text-white sm:text-2xl">
+            <h3 className="text-xl font-extrabold tracking-tight text-[#102B42] dark:text-white sm:text-2xl">
               {isPdfOnly
                 ? t(
                     `دفترچه رسمی و پاسخبرگ ۳:۱ کنکور ${num(exam.year)} (${num(exam.totalQuestions)} سؤال)`,
@@ -555,7 +631,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     `تمام ${num(yearQuestions.length)} سؤال کنکور ${num(exam.year)} با پاسخ تشریحی، شکل رسمی و پیوند به دروس دانشگاه`,
                     `All ${yearQuestions.length} Questions of ${exam.year} Konkoor · Step-by-Step Solutions & University Links`
                   )}
-            </h2>
+            </h3>
             <p className="text-xs font-medium text-[#516b7e] dark:text-[#9AC0DC] sm:text-sm">
               {isPdfOnly
                 ? t(
@@ -569,7 +645,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         : exam.keyStatus === 'solved_from_booklet'
                           ? 'حل‌شده کامل از دفترچه رسمی'
                           : 'منطبق با کلید اولیه سنجش'
-                    } (پایش علمی راه‌حل جداگانه در تب فاز ۷)`,
+                    } (پایش علمی راه‌حل جداگانه در بخش ارزیابی علمی)`,
                     `Official Booklet ${exam.bookletCode} · ${exam.dateEn} · Official ${exam.durationMinutes} min · ${
                       exam.keyStatus === 'final'
                         ? 'Final Sanjesh Key Matched'
@@ -615,64 +691,22 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
           </div>
         </div>
 
-        {/* Year Selector Bar (1405 -> 1394: 2 clean rows of 6) */}
-        <div
-          className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6"
-          role="tablist"
-          aria-label={t('انتخاب سال کنکور ارشد عمران', 'Select exam year')}
-        >
-          {ARSHAD_1264_EXAMS.map((item) => {
-            const active = item.year === exam.year;
-            const best = bestByYear[item.year];
-            const extractedCount = getArshadQuestionsByYear(item.year).length;
-            const bridgeProg = extractedCount === 0 ? getYearBridgeProgress(bridgeStore, item.year) : null;
-            return (
-              <button
-                key={item.year}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                disabled={inProgress && !active}
-                data-testid={`arshad-year-tab-${item.year}`}
-                onClick={() => {
-                  setSelectedYear(item.year);
-                  if (mode === 'audit') setMode('bank');
-                }}
-                className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-colors ${
-                  active
-                    ? 'border-[#0066D6] bg-[#173B59] text-white shadow-sm dark:border-[#64B5FF] dark:bg-[#1F4E75]'
-                    : 'border-[#D5E3EE] bg-[#F2F6FA] text-[#102B42] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]'
-                }`}
-              >
-                <span className="text-base font-extrabold tabular-nums">
-                  {t(`کنکور ${num(item.year)}`, String(item.year))}
+              {bankStats.curriculumAddedCount > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-[#0066D6] dark:text-[#64B5FF]">
+                  <Sparkles className="h-4 w-4" />
+                  {t(
+                    `${num(bankStats.curriculumAddedCount)} مبحث کنکوری تکمیل‌شده در دروس دانشگاه`,
+                    `${bankStats.curriculumAddedCount} Konkoor topics enriched in university lessons`
+                  )}
                 </span>
-                <span
-                  className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
-                    active ? 'text-[#9AC0DC]' : 'text-[#516b7e] dark:text-[#9AC0DC]'
-                  }`}
-                >
-                  {best
-                    ? t(`بهترین: ${num(best.overallPercent)}٪`, `Best: ${best.overallPercent}%`)
-                    : extractedCount > 0
-                      ? t(`${num(extractedCount)} سؤال کامل`, `${extractedCount} Full Qs`)
-                      : bridgeProg && bridgeProg.completedSubjects > 0
-                        ? t(
-                            `PDF + مسیر (${num(bridgeProg.completedSubjects)}/۶)`,
-                            `PDF + Journey (${bridgeProg.completedSubjects}/6)`
-                          )
-                        : t(`${num(item.totalQuestions)} سؤال · PDF+مسیر`, `${item.totalQuestions} Qs · PDF+Link`)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+              )}
+        </details>
 
         {/* Mode Switcher + Subject Filters */}
         <div className="mt-4 flex flex-col gap-3 border-t border-[#D5E3EE] pt-4 dark:border-[#244766]">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div
-              className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-1 dark:border-[#244766] dark:bg-[#173B59]"
+              className="jy-exam-modes inline-flex flex-wrap gap-1.5 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-1 dark:border-[#244766] dark:bg-[#173B59]"
               role="tablist"
               aria-label={t('حالت تمرین کنکور', 'Exam practice mode')}
             >
@@ -692,8 +726,8 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 <BookOpen className="h-4 w-4 shrink-0" />
                 <span>
                   {isPdfOnly
-                    ? t('دفترچه PDF و اتصال به دانشکده', 'Booklet PDF & Faculty Bridge')
-                    : t('بانک سؤالات تشریحی', 'Descriptive Question Bank')}
+                    ? t('دفترچه', 'Booklet')
+                    : t('تمرین', 'Practice')}
                 </span>
               </button>
               <button
@@ -709,7 +743,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 }`}
               >
                 <Clock className="h-4 w-4 shrink-0" />
-                <span>{t('آزمون زمان‌دار ۳:۱', 'Timed 3:1 Exam')}</span>
+                <span>{t('زمان‌دار', 'Timed')}</span>
               </button>
               <button
                 type="button"
@@ -725,11 +759,11 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 }`}
               >
                 <ClipboardCheck className="h-4 w-4 shrink-0" />
-                <span>{t('اعتبارسنجی علمی (فاز ۷)', 'Scientific Audit (Phase 7)')}</span>
+                <span>{t('ارزیابی علمی', 'Audit')}</span>
               </button>
             </div>
 
-            <span className="text-xs font-semibold text-[#516b7e] dark:text-[#9AC0DC]">
+            <span className={mode === 'bank' ? 'sr-only' : 'jy-mode-note'}>
               {mode === 'audit'
                 ? t(
                     `گزارش شفاف ${num(ARSHAD_1264_QUESTIONS.length)} سؤال استخراج‌شده (۱۳۹۴–۱۴۰۵)، پایش علمی مستقل بستهٔ ۱۴۰۵ خاک و پی (۱۵ سؤال)، و وضعیت کلید ۱۲ ساله`,
@@ -747,9 +781,10 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
           {/* Subject Filter Chips (only for Bank and Timed modes) */}
           {mode !== 'audit' && (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="jy-subjects" ref={subjects}>
               <button
                 type="button"
+                aria-pressed={subjectFilter === 'all'}
                 onClick={() => setSubjectFilter('all')}
                 disabled={inProgress}
                 data-testid="arshad-scope-all"
@@ -776,6 +811,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   <button
                     key={subj.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSubjectFilter(subj.id)}
                     disabled={inProgress}
                     data-testid={`arshad-scope-${subj.id}`}
@@ -827,14 +863,15 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
       )}
 
       {mode === 'bank' && !isPdfOnly && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] px-4 py-3 dark:border-[#244766] dark:bg-[#173B59]">
+        <div className="jy-bank space-y-4">
+          <div className="jy-question-nav">
+          <div className="jy-bank-stats flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] px-4 py-3 dark:border-[#244766] dark:bg-[#173B59]">
             <div className="flex flex-wrap items-center gap-4 text-xs font-bold sm:text-sm">
               <span className="inline-flex items-center gap-1.5 text-[#102B42] dark:text-white">
                 <Target className="h-4 w-4 text-[#0066D6] dark:text-[#64B5FF]" />
                 {t(
-                  `پاسخ‌داده‌شده: ${num(bankStats.checked)} از ${num(bankStats.total)}`,
-                  `Checked: ${bankStats.checked} / ${bankStats.total}`
+                  `پاسخ‌ها · ${num(bankStats.checked)} از ${num(bankStats.total)}`,
+                  `Checked · ${bankStats.checked} / ${bankStats.total}`
                 )}
               </span>
               {bankStats.checked > 0 && (
@@ -843,38 +880,11 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   {t(`پاسخ درست: ${num(bankStats.correct)}`, `Correct: ${bankStats.correct}`)}
                 </span>
               )}
-              {bankStats.curriculumAddedCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-[#0066D6] dark:text-[#64B5FF]">
-                  <Sparkles className="h-4 w-4" />
-                  {t(
-                    `${num(bankStats.curriculumAddedCount)} مبحث کنکوری تکمیل‌شده در دروس دانشگاه`,
-                    `${bankStats.curriculumAddedCount} Konkoor topics enriched in university lessons`
-                  )}
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const next: Record<string, boolean> = { ...openSolutions };
-                  const allOpen = visibleQuestions.every((q) => openSolutions[q.id]);
-                  for (const q of visibleQuestions) {
-                    next[q.id] = !allOpen;
-                  }
-                  setOpenSolutions(next);
-                }}
-                className="rounded-xl border border-[#D5E3EE] bg-white px-3 py-1.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
-              >
-                {visibleQuestions.every((q) => openSolutions[q.id])
-                  ? t('بستن پاسخ‌های این صفحه', 'Collapse Page Solutions')
-                  : t('نمایش پاسخ‌های این صفحه', 'Expand Page Solutions')}
-              </button>
             </div>
           </div>
 
-          {renderQuickJumpStrip()}
+            {renderQuickJumpStrip()}
+          </div>
           <div ref={listTopRef} className="scroll-mt-4" />
           {renderPaginationBar('top')}
 
@@ -882,6 +892,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
           <div className="grid grid-cols-1 gap-4">
             {visibleQuestions.map((q) => {
               const subjMeta = ARSHAD_1264_SUBJECT_MAP[q.subjectId];
+              const item = bankItem(q.id);
               const selected = bankSelections[q.id];
               const isChecked = !!bankChecked[q.id];
               const isCorrect = isChecked && selected === q.correctChoice;
@@ -905,6 +916,12 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   data-ifi-faculty={q.facultyId}
                   className="scroll-mt-20 rounded-[22px] border border-[#D5E3EE] bg-white p-4 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42] sm:p-5"
                 >
+                  {item && practice && <div className="qp-tools mb-3">
+                    <button className="qp-tool" type="button" onClick={() => practice.open(item, { year: exam.year, subject: subjectFilter, page: safePage })} data-testid="practice-question">
+                      {t('حل گام‌به‌گام با عمران‌سی', 'Practice with Omran-C')}
+                    </button>
+                    <SaveQuestion {...practice} item={item}/>
+                  </div>}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef4f7] pb-3 dark:border-[#1e3952]">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-lg bg-[#173B59] px-2.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-[#1F4E75]">
@@ -1075,16 +1092,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                             <span>
                               <RichMathText text={options[idx]} disableInteractive />
                             </span>
-                            {getGeotech1405OptionDiagram(q.id, choiceNum) ??
-                              getMathSolids1405OptionDiagram(q.id, choiceNum) ??
-                              getSolids1402OptionDiagram(q.id, choiceNum) ??
-                              getGeoFluids1402OptionDiagram(q.id, choiceNum) ??
-                              getGeoFluids1403OptionDiagram(q.id, choiceNum) ??
-                              getDesign1403OptionDiagram(q.id, choiceNum) ??
-                              getSolids1401OptionDiagram(q.id, choiceNum) ??
-                              getGeoFluids1401OptionDiagram(q.id, choiceNum) ??
-                              getDesign1401OptionDiagram(q.id, choiceNum) ??
-                              getSolids1400OptionDiagram(q.id, choiceNum)}
+                            {optionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );
@@ -1704,16 +1712,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                             <span>
                               <RichMathText text={options[idx]} disableInteractive />
                             </span>
-                            {getGeotech1405OptionDiagram(q.id, choiceNum) ??
-                              getMathSolids1405OptionDiagram(q.id, choiceNum) ??
-                              getSolids1402OptionDiagram(q.id, choiceNum) ??
-                              getGeoFluids1402OptionDiagram(q.id, choiceNum) ??
-                              getGeoFluids1403OptionDiagram(q.id, choiceNum) ??
-                              getDesign1403OptionDiagram(q.id, choiceNum) ??
-                              getSolids1401OptionDiagram(q.id, choiceNum) ??
-                              getGeoFluids1401OptionDiagram(q.id, choiceNum) ??
-                              getDesign1401OptionDiagram(q.id, choiceNum) ??
-                              getSolids1400OptionDiagram(q.id, choiceNum)}
+                            {optionDiagram(q.id, choiceNum)}
                           </span>
                         </button>
                       );

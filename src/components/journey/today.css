@@ -209,7 +209,6 @@
   .jy-date {padding-inline:18px;font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .jy-today,.jy-profile,.jy-focus {animation:jy-arrive .42s cubic-bezier(.16,.91,.38,1.1)}
   .trip :is(.jy-copy button,.jy-row,.jy-dock button,.jy-date,.jy-goal) {transition:transform .32s cubic-bezier(.2,1.6,.33,1),background-color .2s}
   .trip .jy-links button {transition:transform .28s cubic-bezier(.2,1.6,.33,1)}
   .trip :is(.jy-copy button,.jy-row,.jy-dock button,.jy-date,.jy-goal,.jy-links button):active {transform:scale(.965)}

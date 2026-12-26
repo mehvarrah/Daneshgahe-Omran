@@ -1,3 +1,4 @@
+import { bankQuestionId, validItem } from './mission_catalog.ts';
 import { z } from 'zod';
 import { focusHistoryLimit, focusRecordSchema, mergeFocus } from './focus.ts';
 
@@ -89,7 +90,34 @@ const attemptRecordSchema = z.object({
 
 export const historySchema = z.array(attemptRecordSchema).max(60);
 
+const bookmarkSchema = z.object({
+  id: z.string().max(120), slot: z.number().int(), questionId: z.string().max(120).optional(),
+  saved: z.boolean(), updatedAt: z.number().int().nonnegative(),
+}).refine(b => validItem(b.id, b.slot) && bankQuestionId(b.id, b.slot) === b.questionId);
+export type BookmarkRecord = z.infer<typeof bookmarkSchema>;
+
+// Keep removals so reconnecting an offline device cannot restore an older save.
+export function mergeBookmarks(a: BookmarkRecord[] = [], b: BookmarkRecord[] = []) {
+  const byItem = new Map<string, BookmarkRecord>();
+  for (const mark of [...a, ...b]) {
+    const key = mark.questionId ?? `${mark.id}.${mark.slot}`;
+    const prev = byItem.get(key);
+    if (!prev || mark.updatedAt > prev.updatedAt || (mark.updatedAt === prev.updatedAt && !mark.saved)) {
+      byItem.set(key, mark);
+    }
+  }
+  return [...byItem.values()].sort((x, y) => y.updatedAt - x.updatedAt || x.id.localeCompare(y.id) || x.slot - y.slot);
+}
+
+export function toggleBookmark(marks: BookmarkRecord[] = [], item: { id: string; slot: number }, now = Date.now()) {
+  const { id, slot } = item;
+  const prev = marks.find(m => m.id === id && m.slot === slot);
+  return mergeBookmarks(marks, [{ id, slot, questionId: bankQuestionId(id, slot),
+    saved: !prev?.saved, updatedAt: Math.max(now, (prev?.updatedAt ?? 0) + 1) }]);
+}
+
 export const studySchema = z.object({
+  bookmarks: z.array(bookmarkSchema).max(4096).optional(),
   focus: z.array(focusRecordSchema).max(focusHistoryLimit).optional(),
   notebook: MasteryNotebookStoreSchema.optional(),
   history: historySchema.optional(),
@@ -103,6 +131,7 @@ export function mergeStudy(a?: StudyRecords, b?: StudyRecords): StudyRecords | u
   const left = a.notebook;
   const right = b.notebook;
   const result: StudyRecords = {};
+  if (a.bookmarks || b.bookmarks) result.bookmarks = mergeBookmarks(a.bookmarks, b.bookmarks);
   if (a.focus || b.focus) result.focus = mergeFocus(a.focus, b.focus);
   if (left && right) {
     const evidence = new Map([...left.evidence, ...right.evidence].map(e => [e.id, e]));

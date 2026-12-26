@@ -64,6 +64,7 @@ export interface Question {
   english?: boolean;
   examBadge?: string;
   examTip?: string;
+  keyStatus?: ArshadExtractedQuestion['keyAlignmentStatus'];
   lessonUrl?: string;
   lessonLabel?: string;
   curriculumAdded?: boolean;
@@ -71,6 +72,7 @@ export interface Question {
   questionId?: string;
   pdfUrl?: string;
   pdfPage?: number;
+  nativeDiagramId?: string;
   figureBand?: readonly [number, number];
   passageTitle?: string;
   passageSummary?: string;
@@ -137,9 +139,11 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
           : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`,
         curriculumAdded: q.curriculumAdded,
         questionNumber: q.questionNumber,
+        keyStatus: q.keyAlignmentStatus,
         questionId: q.id,
         pdfUrl: exam?.bookletPdfUrl,
         pdfPage: q.pdfPage,
+        nativeDiagramId: q.nativeDiagramId,
         figureBand: q.figureBand,
         passageTitle: fa ? q.passageTitleFa : q.passageTitleEn,
         passageSummary: q.passageSummaryFa,

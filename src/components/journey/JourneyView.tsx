@@ -1,7 +1,6 @@
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
-  Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -41,14 +40,9 @@ import {
   type DisciplineBranchId,
 } from '../../lib/journey/phase1_plan';
 import { repairItems } from '../../lib/journey/mistake_repair';
-import {
-  bookmarkItems,
-  readBookmarks,
-  resolveArshadMissionSlot,
-  similarReviewItems,
-} from '../../lib/journey/session_bookmarks';
+import { resolveArshadMissionSlot } from '../../lib/journey/session_bookmarks';
 import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
-import { readSession, sessionKey, readPlacement } from '../../lib/journey/session_draft';
+import { readSession, sessionKey, readPlacement, type BankPosition } from '../../lib/journey/session_draft';
 import { removeSafe } from '../../platform/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { type Item } from '../../lib/journey/missions';
@@ -76,6 +70,9 @@ import { useTimedExam, type ExamController } from './useTimedExam';
 import { useJourneySync } from './useJourneySync';
 import './journey.css';
 import './today.css';
+import './practice.css';
+import './harmony.css';
+import { SavedQuestions } from './QuestionBookmarks';
 import './focus/focus.css';
 import { useFocusTimer, type FocusController } from './focus/useFocusTimer';
 import { FocusMini } from './focus/FocusClock';
@@ -424,7 +421,7 @@ function Roadmap({
   selectedInteractiveId,
   onOpenInteractiveLab,
   onClearInteractiveLab,
-  selectedArshadYear,
+  selectedArshadYear, bankPosition, profileSync,
   openArshadYear,
   selectedCustomSubject,
   onDrillCustomSubject,
@@ -461,6 +458,8 @@ function Roadmap({
   selectedInteractiveId: string | null;
   onOpenInteractiveLab: (exerciseId?: string) => void;
   onClearInteractiveLab: () => void;
+  bankPosition?: BankPosition;
+  profileSync?: React.ReactNode;
   selectedArshadYear: ArshadExamYear['year'];
   openArshadYear: (year: ArshadExamYear['year']) => void;
   selectedCustomSubject: ArshadSubjectId | null;
@@ -473,7 +472,6 @@ function Roadmap({
   returnHighlightNodeId: string | null;
   onFocusNode: (nodeId: string) => void;
 }) {
-  const owner = useJourneyOwner();
   const [now, update] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => update(new Date()), 60000);
@@ -592,7 +590,8 @@ function Roadmap({
     <>
       <JourneyDock page={examTab} go={setExamTab} lang={langMode}/>
       {examTab !== 'focus' && <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>}
-      <Suspense fallback={<p role="status">{t('در حال بارگیری…', 'Loading…')}</p>}>
+      <Suspense fallback={<p role="status" className="jy-loading">{t('در حال بارگیری…', 'Loading…')}</p>}>
+        <div key={examTab} className="jy-screen" data-page={examTab}>
         {examTab === 'today' ? (
           <TodayPlan p={p} now={now} lang={langMode} rec={rec} summary={summary}
             streak={streak} greet={motivationStore.messagesEnabled} save={commit}
@@ -628,31 +627,13 @@ function Roadmap({
               <div className="jy-profile-head">
                 <h2>{t('تنظیمات مسیر و حساب', 'Path & account settings')}</h2>
               </div>
-              {(() => {
-                const savedBookmarks = bookmarkItems(readBookmarks(owner), 10);
-                if (savedBookmarks.length === 0) return null;
-                return (
-                  <button
-                    className="jy-row"
-                    data-testid="profile-review-bookmarks"
-                    onClick={() => startReview(savedBookmarks, savedBookmarks[0].id, activeStageIndex)}
-                  >
-                    <Bookmark />
-                    <strong>
-                      {t(
-                        `مرور سؤال‌های نشان‌شده (${n(savedBookmarks.length)})`,
-                        `Review bookmarked questions (${savedBookmarks.length})`
-                      )}
-                    </strong>
-                    <Forward />
-                  </button>
-                );
-              })()}
               <button className="jy-row" onClick={() => configure()}><Target/><strong>{t('تنظیم هدف روزانه', 'Edit daily goal')}</strong><Forward/></button>
               <button className="jy-row" onClick={() => configure(true)}><Map/><strong>{t('انتخاب مسیر و فصل', 'Choose path and chapter')}</strong><Forward/></button>
               <button className="jy-row" onClick={placement}><PencilLine/><strong>{t('تعیین سطح تطبیقی', 'Adaptive placement')}</strong><Forward/></button>
               <button className="jy-row" onClick={onAccount}><GraduationCap/><strong>{t('حساب و میز مطالعه', 'Account & study desk')}</strong><Forward/></button>
             </section>
+            {profileSync}
+            <SavedQuestions p={p} commit={commit} fa={fa} open={items => startReview(items)}/>
             <OmranCCompanionBanner p={p} langMode={langMode} motivationStore={motivationStore}
               onUpdateMotivationStore={onUpdateMotivationStore}
               onOpenMotivationHub={() => setExamTab('omran_motivation')} now={now}/>
@@ -751,6 +732,9 @@ function Roadmap({
           <Arshad1264ExamCenter
             langMode={langMode}
             history={p.study?.history ?? []}
+            practice={{ p, commit, fa, returnTo: bankPosition, open: (item, position) => {
+              start({ mode: 'review', items: [item], bankPosition: position });
+            } }}
             controller={timedExam}
             initialYear={selectedArshadYear}
             onBackToRoadmap={() => setExamTab('roadmap')}
@@ -790,6 +774,7 @@ function Roadmap({
             />
           </>
         )}
+        </div>
       </Suspense>
     </>
   );
@@ -848,6 +833,7 @@ function StudentJourney(chrome: JourneyChrome) {
   const [cityStore, setCityStore] = useState<CityStore>(() => readCityStore(owner));
   const [openPlacementOnMount, setOpenPlacementOnMount] = useState(resumePlacement);
   const [selectedInteractiveId, setSelectedInteractiveId] = useState<string | null>(null);
+  const [bankPosition, setBankPosition] = useState<BankPosition | undefined>(resume?.run.bankPosition);
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
   const [selectedCustomSubject, setSelectedCustomSubject] = useState<ArshadSubjectId | null>(null);
 
@@ -859,6 +845,7 @@ function StudentJourney(chrome: JourneyChrome) {
   const fa = langMode !== 'en';
 
   const openArshadYear = (year: ArshadExamYear['year']) => {
+    setBankPosition(undefined);
     setSelectedArshadYear(year);
     setExamTab('arshad_archive');
   };
@@ -975,7 +962,7 @@ function StudentJourney(chrome: JourneyChrome) {
 
   useEffect(() => {
     const back = () => {
-      if (location.pathname !== '/journey') return;
+      if (location.pathname !== '/journey' || history.state?.lesson) return;
       configure(false);
       if (run) {
         setResume(readSession(owner));
@@ -1031,17 +1018,9 @@ function StudentJourney(chrome: JourneyChrome) {
     setReturnHighlightNodeId(null);
   };
 
-  const isWide =
-    !config &&
-    !!p &&
-    !run &&
-    (examTab === 'arshad_archive' || examTab === 'reverse_engineering');
-
-  return (
-    <div className={`trip${isWide ? ' trip-wide' : ''}`} dir={fa ? 'rtl' : 'ltr'}>
-      {!run && <JourneyHeader chrome={chrome}/>}
-      {(examTab === 'profile' || guestMigration || conflictMergedNotice ||
-        (isSignedIn && syncPhase !== 'synced' && syncPhase !== 'syncing')) && <JourneySyncBar
+  const urgentSync = guestMigration || conflictMergedNotice ||
+    (isSignedIn && syncPhase !== 'synced' && syncPhase !== 'syncing');
+  const syncBar = <JourneySyncBar
         langMode={langMode}
         isSignedIn={isSignedIn}
         authEnabled={authEnabled}
@@ -1055,7 +1034,18 @@ function StudentJourney(chrome: JourneyChrome) {
         onRetrySync={() => void retrySync()}
         onDismissConflict={dismissConflictNotice}
         compact={Boolean(run)}
-      />}
+      />;
+
+  const isWide =
+    !config &&
+    !!p &&
+    !run &&
+    (examTab === 'arshad_archive' || examTab === 'reverse_engineering');
+
+  return (
+    <div className={`trip${isWide ? ' trip-wide' : ''}`} dir={fa ? 'rtl' : 'ltr'}>
+      {!run && <JourneyHeader chrome={chrome}/>}
+      {urgentSync && syncBar}
 
       {!config && !waiting && (run || examTab !== 'focus') && <FocusMini timer={focus} fa={fa} open={() => {
         if (run) {
@@ -1126,22 +1116,6 @@ function StudentJourney(chrome: JourneyChrome) {
           onMasteryStoreChange={setMasteryStore}
           motivationStore={motivationStore}
           onMotivationStoreChange={setMotivationStore}
-          onPracticeSimilar={(questionId) => {
-            const items = similarReviewItems(questionId, 3);
-            if (items.length > 0) {
-              removeSafe(sessionKey(owner));
-              setResume(null);
-              setRun({
-                mode: 'review',
-                items,
-                originNodeId: items[0].id,
-                originStageIndex: run.originStageIndex ?? activeStageIndex,
-              });
-            } else {
-              handleCloseSession();
-              setExamTab('custom_exam');
-            }
-          }}
         />
       ) : (
         <Roadmap
@@ -1166,6 +1140,7 @@ function StudentJourney(chrome: JourneyChrome) {
             window.history.pushState({ journeyPage: examTab, lesson: true }, '');
             setResume(null);
             setReturnHighlightNodeId(null);
+            if (nextRun.bankPosition) setBankPosition(nextRun.bankPosition);
             setRun(nextRun);
           }}
           examTab={examTab}
@@ -1182,6 +1157,8 @@ function StudentJourney(chrome: JourneyChrome) {
           selectedInteractiveId={selectedInteractiveId}
           onOpenInteractiveLab={openInteractiveLab}
           onClearInteractiveLab={() => setSelectedInteractiveId(null)}
+          bankPosition={bankPosition}
+          profileSync={urgentSync ? null : syncBar}
           selectedArshadYear={selectedArshadYear}
           openArshadYear={openArshadYear}
           selectedCustomSubject={selectedCustomSubject}

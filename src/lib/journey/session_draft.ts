@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { examYearSchema, subjectIdSchema } from './study_records';
 import { missionIds, validItem } from './mission_catalog';
 import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_phase4_catalog';
 import { journeyKey, readJourneyDraft } from '../../platform/journey_sync_store';
@@ -9,10 +10,18 @@ const answer = z.object({
   mistakeId: z.string().optional(),
   taggedCategory: z.enum(MISTAKE_CATEGORIES.map(c => c.id) as MistakeCategoryId[]).optional(),
 });
+const bankPosition = z.object({
+  year: examYearSchema,
+  subject: z.union([z.literal('all'), subjectIdSchema]),
+  page: z.number().int().min(1).max(200),
+});
+export type BankPosition = z.infer<typeof bankPosition>;
+
 const session = z.object({
   run: z.object({
     mode: z.enum(['lesson', 'review', 'sprint', 'placement']),
     items: z.array(item).min(1).max(200),
+    bankPosition: bankPosition.optional(),
     originNodeId: z.string().refine(id => missionIds.includes(id)).optional(),
     originStageIndex: z.number().int().nonnegative().optional(),
   }),
@@ -22,6 +31,7 @@ const session = z.object({
   deadline: z.number().int().nonnegative(),
   results: z.record(z.string().regex(/^\d+$/), answer),
   hintUsed: z.boolean(),
+  hintStages: z.record(z.string().regex(/^\d+$/), z.number().int().min(0).max(3)).optional(),
   socraticStage: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   pending: z.object({ index: z.number().int(), text: z.string(), choice: z.number().int().optional() }).optional(),
 }).refine(s => s.index <= s.run.items.length &&

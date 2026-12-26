@@ -10,6 +10,8 @@ import {
   FileText,
   FlaskConical,
   Layers,
+  LayoutGrid,
+  X,
   Map,
   Moon,
   RotateCcw,
@@ -103,14 +105,10 @@ export function useJourneyPage(initial: JourneyPage): [JourneyPage, (page: Journ
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // History writes must run only once, outside React's replayable state updater.
   const go = useCallback((next: JourneyPage) => {
-    setPage((current) => {
-      if (current === next) return current;
-      if (typeof window !== 'undefined') {
-        window.history.pushState({ journeyPage: next }, '');
-      }
-      return next;
-    });
+    if (readHistoryPage() !== next) window.history.pushState({ journeyPage: next }, '');
+    setPage(next);
   }, []);
 
   return [page, go];
@@ -324,6 +322,9 @@ export function JourneyDock({
       className="jy-dock"
       aria-label={fa ? 'بخش‌های اصلی مسیر یادگیری' : 'Primary learning journey destinations'}
     >
+      <span className="jy-dock-lens" aria-hidden="true" style={{
+        transform: `translateX(${(fa ? -100 : 100) * DOCK_ITEMS.findIndex(it => it.id === activeGroup)}%)`,
+      }}/>
       {DOCK_ITEMS.map(({ id, fa: faLabel, en: enLabel, icon: Icon, center }) => (
         <button
           key={id}
@@ -363,7 +364,7 @@ const LINK_ITEMS: Array<{
   { id: 'quick_practice', fa: 'تمرین سریع', en: 'Quick practice', icon: Zap },
   { id: 'smart_planner', fa: 'برنامه‌ریز کنکور', en: 'Konkoor planner', icon: CalendarClock },
   { id: 'mastery_mistakes', fa: 'تسلط و اشتباهات', en: 'Mastery & mistakes', icon: BookOpenCheck },
-  { id: 'reverse_engineering', fa: 'مهندس معکوس', en: 'Reverse engineering', icon: FlaskConical },
+  { id: 'reverse_engineering', fa: 'مهندسی معکوس', en: 'Reverse engineering', icon: FlaskConical },
   { id: 'interactive_labs', fa: 'کارگاه تعاملی', en: 'Interactive labs', icon: Wrench },
   { id: 'capstone_city', fa: 'پل و شهر من', en: 'Bridge & city', icon: Building2 },
   { id: 'omran_motivation', fa: 'همراه عمران‌سی', en: 'Omran-C', icon: Sparkles },
@@ -380,31 +381,49 @@ export function JourneyLinks({
 }) {
   const fa = lang !== 'en';
   const navRef = React.useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const group = DOCK_GROUP_MAP[page];
+  const priority = (id: JourneyPage) => group === 'today'
+    ? Number(id === 'quick_practice' || id === 'smart_planner')
+    : Number(DOCK_GROUP_MAP[id] === group);
+  const links = [...LINK_ITEMS].sort((a, b) => priority(b.id) - priority(a.id));
 
   useEffect(() => {
-    const activeEl = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    activeEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  }, [page]);
+    const nav = navRef.current;
+    if (!nav || expanded) return;
+    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    // Scroll only the strip. Changing tools must never shift the whole page.
+    const delta = active ? active.getBoundingClientRect().left - nav.getBoundingClientRect().left
+      + (active.offsetWidth - nav.clientWidth) / 2 : -nav.scrollLeft;
+    nav.scrollBy({ left: delta, behavior: 'instant' });
+  }, [page, fa, expanded]);
 
   return (
+    <div className="jy-toolstrip" data-expanded={expanded}>
     <nav
       ref={navRef}
       className="jy-links"
       aria-label={fa ? 'ابزارهای تخصصی یادگیری' : 'Secondary learning tools'}
     >
-      {LINK_ITEMS.map(({ id, fa: faLabel, en: enLabel, icon: Icon }) => (
+      {links.map(({ id, fa: faLabel, en: enLabel, icon: Icon }) => (
         <button
           key={id}
           type="button"
           data-testid={`journey-tab-${id}`}
           aria-current={page === id ? 'page' : undefined}
-          onClick={() => go(id)}
+          onClick={() => { setExpanded(false); go(id); }}
         >
           <Icon size={16} aria-hidden="true" />
           <span>{fa ? faLabel : enLabel}</span>
         </button>
       ))}
     </nav>
+    <button className="jy-all-tools" type="button" aria-expanded={expanded}
+      aria-label={fa ? 'همهٔ ابزارها' : 'All tools'} data-testid="journey-all-tools"
+      onClick={() => setExpanded(open => !open)}>
+      {expanded ? <X size={20}/> : <LayoutGrid size={20}/>}
+    </button>
+    </div>
   );
 }
 

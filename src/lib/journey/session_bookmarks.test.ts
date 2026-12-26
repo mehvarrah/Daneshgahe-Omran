@@ -4,6 +4,7 @@ import { ARSHAD_1264_QUESTIONS } from '../../data/arshad_1264_questions';
 import {
   bookmarkEntryKey,
   bookmarkItems,
+  legacyBookmarkRecords,
   isBookmarked,
   resolveArshadMissionSlot,
   similarReviewItems,
@@ -64,4 +65,12 @@ test('similarReviewItems returns valid non-self Session items for an Arshad ques
     assert.ok(it.id.startsWith('k'), 'similar item should be an Arshad mission');
     assert.ok(it.slot >= 0, 'slot must be non-negative');
   }
+});
+
+test('existing owner bookmarks migrate by question identity, even with an outdated slot', () => {
+  const savedAt = '2026-04-01T10:00:00Z';
+  const mark = { key: 'q_1405_58', missionId: 'k1405_geotech', slot: 0, questionId: 'q_1405_58', prompt: 'Q58', savedAt };
+  assert.deepEqual(legacyBookmarkRecords([mark, { ...mark, questionId: 'unavailable' }]), [
+    { id: 'k1405_geotech', slot: 2, questionId: 'q_1405_58', updatedAt: Date.parse(savedAt), saved: true },
+  ]);
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, FileImage, Loader2, X, ZoomIn } from 'lucide-react';
+import { Eye, EyeOff, FileImage, Loader2, ZoomIn } from 'lucide-react';
+import { useDiagramZoom } from './DiagramZoom';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
@@ -96,11 +97,10 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
   horizontalBand,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const { open, zoomDialog } = useDiagramZoom(fa, caption, true);
   const [fullPage, setFullPage] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [zoomSrc, setZoomSrc] = useState<string | null>(null);
 
   const isPaper = variant === 'paper' && !fullPage;
   const topRatio = fullPage ? 0.04 : Math.max(0, Math.min(0.95, figureBand[0]));
@@ -147,58 +147,7 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
     };
   }, [pdfUrl, pdfPage, topRatio, bottomRatio, leftRatio, rightRatio, fullPage, variant]);
 
-  const openZoom = () => {
-    const target = canvasRef.current;
-    if (!target || loading) return;
-    try {
-      setZoomSrc(target.toDataURL('image/png'));
-      dialogRef.current?.showModal();
-    } catch {
-      // Ignore if canvas cannot export
-    }
-  };
-
-  const closeZoom = () => {
-    if (dialogRef.current?.open) dialogRef.current.close();
-    setZoomSrc(null);
-  };
-
-  const zoomDialog = (
-    <dialog
-      ref={dialogRef}
-      className="m-auto max-h-[92dvh] w-[min(96vw,1080px)] overflow-hidden rounded-3xl border border-[#D5E3EE] bg-white p-0 text-[#102B42] shadow-2xl backdrop:bg-[#041937]/75 dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
-      data-testid="arshad-pdf-zoom-dialog"
-      onCancel={() => setZoomSrc(null)}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) closeZoom();
-      }}
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-[#E5EFF6] bg-[#F2F6FA] px-4 py-2.5 dark:border-[#244766] dark:bg-[#173B59]">
-        <span className="inline-flex min-w-0 items-center gap-2 text-xs font-extrabold text-[#102B42] dark:text-[#E6EDF3] sm:text-sm">
-          <ZoomIn className="h-4 w-4 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
-          <span className="truncate">{caption}</span>
-        </span>
-        <button
-          type="button"
-          onClick={closeZoom}
-          data-testid="arshad-pdf-zoom-close"
-          aria-label={fa ? 'بستن نمای بزرگ' : 'Close zoom view'}
-          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#D5E3EE] bg-white text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#E6EDF3]"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-      <div className="max-h-[calc(92dvh-68px)] overflow-auto bg-white p-3 sm:p-5">
-        {zoomSrc && (
-          <img
-            src={zoomSrc}
-            alt={caption}
-            className="mx-auto h-auto w-full max-w-none rounded-lg sm:w-auto sm:max-w-full"
-          />
-        )}
-      </div>
-    </dialog>
-  );
+  const openZoom = () => { if (!loading) open(canvasRef.current); };
 
   if (failed) {
     return (

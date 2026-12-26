@@ -128,6 +128,15 @@ test('session restore keeps the exact slot, draft, feedback and hints with the o
     assert.deepEqual(readSession('student'), session);
     assert.equal(readSession('other'), null);
     assert.equal(readSession(null), null);
+    const guided = {
+      ...session, hintStages: { 0: 1, 1: 3 },
+      run: { ...run, bankPosition: { year: 1405, subject: 'english', page: 3 } },
+    };
+    storage.set(sessionKey('student'), JSON.stringify(guided));
+    assert.deepEqual(readSession('student'), guided);
+    guided.run.bankPosition.page = 0;
+    storage.set(sessionKey('student'), JSON.stringify(guided));
+    assert.equal(readSession('student'), null);
     const placement = { answers: [], selectedOption: 2, hintRevealed: true, feedback: null };
     storage.set(placementKey('student'), JSON.stringify(placement));
     assert.deepEqual(readPlacement('student'), placement);
