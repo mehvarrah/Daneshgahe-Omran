@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -46,18 +47,12 @@ import {
   type ArshadExtractedQuestion,
 } from '../../data/arshad_1264_questions';
 import {
-  appendArshadAttempt,
   formatCountdown,
   getArchiveSummaryStats,
   getBestAttemptByYear,
   getRecommendedDurationSeconds,
-  gradeArshadExam,
-  gradeArshadExtractedExam,
-  readArshadHistory,
   toLocaleDigits,
-  type ArshadAnswerMap,
   type ArshadAttemptRecord,
-  type ArshadExamGradeReport,
   type ArshadExtractedExamReport,
 } from '../../lib/journey/arshad_1264_engine';
 import {
@@ -72,7 +67,8 @@ import {
 } from '../../lib/journey/arshad_scientific_audit';
 import { buildArshadQuestionLessonUrl } from '../../lib/journey/missions';
 import { RichMathText } from '../TextbookMath';
-import { useAccountSession } from '../account/AccountSessionContext';
+import type { ExamController } from './useTimedExam';
+import { secondsLeft } from '../../lib/journey/timed_exam';
 import { ArshadPdfBookletExamPanel } from './ArshadPdfBookletExamPanel';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { ArshadScientificAuditHub } from './ArshadScientificAuditHub';
@@ -93,6 +89,8 @@ type ExamCenterMode = 'bank' | 'timed' | 'audit';
 
 interface Arshad1264ExamCenterProps {
   langMode: LangMode;
+  history: ArshadAttemptRecord[];
+  controller: ExamController;
   initialYear?: ArshadExamYear['year'];
   onBackToRoadmap?: () => void;
   onStartMission?: (missionId: string) => void;
@@ -103,22 +101,25 @@ const PAGE_SIZE = 10;
 
 export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   langMode,
+  history, controller,
   initialYear = 1405,
   onBackToRoadmap,
   onStartMission,
 }) => {
+  const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const t = useCallback((faText: string, enText: string) => (fa ? faText : enText), [fa]);
   const num = useCallback((val: number | string) => toLocaleDigits(val, fa), [fa]);
 
-  const account = useAccountSession();
+  const { draft, graded, act } = controller;
+  const inProgress = !!draft && !draft.finishedAt;
   const reportRef = useRef<HTMLElement | null>(null);
   const listTopRef = useRef<HTMLDivElement | null>(null);
 
-  const [selectedYear, setSelectedYear] = useState<ArshadExamYear['year']>(initialYear);
-  const [mode, setMode] = useState<ExamCenterMode>('bank');
-  const [subjectFilter, setSubjectFilter] = useState<ArshadSubjectId | 'all'>('all');
-  const [page, setPage] = useState<number>(1);
+  const [selectedYear, setSelectedYear] = useState<ArshadExamYear['year']>(inProgress ? draft.year : initialYear);
+  const [mode, setMode] = useState<ExamCenterMode>(inProgress ? 'timed' : 'bank');
+  const [subjectFilter, setSubjectFilter] = useState<ArshadSubjectId | 'all'>(inProgress ? draft.scope : 'all');
+  const [page, setPage] = useState<number>(inProgress ? draft.page : 1);
   const [jumpOpen, setJumpOpen] = useState<boolean>(true);
 
   // Mode 1: Descriptive Question Bank interactive state (keyed by question.id)
@@ -126,22 +127,24 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   const [bankChecked, setBankChecked] = useState<Record<string, boolean>>({});
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
 
-  // Mode 2: Timed 3:1 Negative-Marking Exam state
-  const [timedAnswers, setTimedAnswers] = useState<Record<string, ArshadChoice>>({});
-  const [timedReport, setTimedReport] = useState<ArshadExtractedExamReport | null>(null);
-  const [pdfTimedAnswers, setPdfTimedAnswers] = useState<ArshadAnswerMap>({});
-  const [pdfTimedReport, setPdfTimedReport] = useState<ArshadExamGradeReport | null>(null);
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
-    getRecommendedDurationSeconds(ARSHAD_1264_EXAMS[0], 'all')
-  );
-  const [timerRunning, setTimerRunning] = useState(false);
-  const [history, setHistory] = useState<ArshadAttemptRecord[]>(() => readArshadHistory());
-  const [bridgeStore, setBridgeStore] = useState<ArshadBridgeStore>(() => readArshadBridgeStore());
-  const [accountSyncNote, setAccountSyncNote] = useState<string | null>(null);
-
   useEffect(() => {
-    setSelectedYear(initialYear);
-  }, [initialYear]);
+    if (!draft || draft.finishedAt) return;
+    setSelectedYear(draft.year);
+    setSubjectFilter(draft.scope);
+    setMode('timed');
+  }, [draft?.id, draft?.year, draft?.scope, draft?.finishedAt]);
+
+  const selectedDraft = draft?.year === selectedYear && draft.scope === subjectFilter ? draft : null;
+  const report = selectedDraft ? graded?.report : null;
+  const timedAnswers = selectedDraft?.answers ?? {};
+  const pdfTimedAnswers = timedAnswers;
+  const timedReport = report && 'items' in report ? report : null;
+  const pdfTimedReport = report && 'questions' in report ? report : null;
+  const timerRunning = !!selectedDraft && !selectedDraft.pausedAt && !selectedDraft.finishedAt;
+  const [now, setNow] = useState(Date.now);
+  const [bridgeStore, setBridgeStore] = useState<ArshadBridgeStore>(() => readArshadBridgeStore(owner));
+  const accountSyncNote = controller.synced
+    ? t('کارنامه در حساب کاربری شما نیز ثبت شد.', 'Score synced to your account.') : null;
 
   const archiveSummary = useMemo(() => getArchiveSummaryStats(), []);
 
@@ -175,43 +178,28 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
     [filteredQuestions, pageStart]
   );
 
-  // Reset pagination whenever year, subject, or mode changes
   useEffect(() => {
-    setPage(1);
-  }, [exam.year, subjectFilter, mode]);
-
-  // Reset timed exam session when year or subject scope changes
-  const resetTimedSession = useCallback(
-    (targetExam: ArshadExamYear, scope: ArshadSubjectId | 'all') => {
-      setTimedAnswers({});
-      setTimedReport(null);
-      setPdfTimedAnswers({});
-      setPdfTimedReport(null);
-      setTimerRunning(false);
-      setRemainingSeconds(getRecommendedDurationSeconds(targetExam, scope));
-      setAccountSyncNote(null);
-    },
-    []
-  );
+    setPage(mode === 'timed' ? selectedDraft?.page ?? 1 : 1);
+  }, [exam.year, subjectFilter, mode, selectedDraft?.id]);
 
   useEffect(() => {
-    resetTimedSession(exam, subjectFilter);
-  }, [exam, subjectFilter, resetTimedSession]);
+    if (!timerRunning || mode !== 'timed') return;
+    const refresh = () => setNow(Date.now());
+    refresh();
+    const timer = window.setInterval(refresh, 1000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [timerRunning, mode]);
 
-  // Countdown tick for Mode 2
+  const totalBudgetSeconds = getRecommendedDurationSeconds(exam, subjectFilter);
+  const remainingSeconds = selectedDraft ? Math.min(totalBudgetSeconds, secondsLeft(selectedDraft, now)) : totalBudgetSeconds;
+  const locked = !!selectedDraft?.pausedAt || !!report || remainingSeconds === 0;
   useEffect(() => {
-    if (mode !== 'timed' || !timerRunning || activeTimedReport) return;
-    const id = window.setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [mode, timerRunning, activeTimedReport]);
+    if (report && mode === 'timed') reportRef.current?.scrollIntoView({ block: 'start' });
+  }, [report, mode]);
 
   const bestByYear = useMemo(() => getBestAttemptByYear(history), [history]);
 
@@ -281,6 +269,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
   const jumpToQuestion = (qIndex: number, qId: string) => {
     const targetPage = Math.floor(qIndex / PAGE_SIZE) + 1;
+    if (mode === 'timed' && inProgress) act({ type: 'page', page: targetPage });
     setPage(targetPage);
     window.setTimeout(() => {
       const el = document.querySelector(`[data-q-anchor="${qId}"]`);
@@ -290,6 +279,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
   const changePage = (nextPage: number) => {
     const clamped = Math.max(1, Math.min(totalPages, nextPage));
+    if (mode === 'timed' && inProgress) act({ type: 'page', page: clamped });
     setPage(clamped);
     window.setTimeout(() => {
       listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -329,120 +319,26 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
     setOpenSolutions((prev) => ({ ...prev, [qId]: !prev[qId] }));
   };
 
-  const handleTimedSelect = (qId: string, choice: ArshadChoice) => {
-    if (timedReport) return;
-    if (!timerRunning && remainingSeconds > 0) {
-      setTimerRunning(true);
-    }
-    setTimedAnswers((prev) => {
-      const next = { ...prev };
-      if (next[qId] === choice) {
-        delete next[qId];
-      } else {
-        next[qId] = choice;
-      }
-      return next;
-    });
+  const handleTimedSelect = (key: string, choice: ArshadChoice) => {
+    if (!locked) act({ type: 'select', key, choice }, exam, subjectFilter, safePage);
   };
-
   const handlePdfTimedSelect = (questionNumber: number, choice: ArshadChoice) => {
-    if (pdfTimedReport) return;
-    if (exam.answerKey[questionNumber - 1] === null) return;
-    if (!timerRunning && remainingSeconds > 0) {
-      setTimerRunning(true);
-    }
-    setPdfTimedAnswers((prev) => {
-      const next = { ...prev };
-      if (next[questionNumber] === choice) {
-        delete next[questionNumber];
-      } else {
-        next[questionNumber] = choice;
+    if (exam.answerKey[questionNumber - 1] != null) handleTimedSelect(String(questionNumber), choice);
+  };
+
+  useEffect(() => {
+    if (!pdfTimedReport) return;
+    setBridgeStore(prev => {
+      let next = prev;
+      for (const s of pdfTimedReport.subjects) {
+        if (!s.keyedTotal || (!s.correct && !s.wrong && subjectFilter === 'all')) continue;
+        next = recordPdfBookletJourneySession(next, {
+          year: exam.year, subjectId: s.subjectId, mode: 'timed_exam', percent: s.percent,
+        }, owner);
       }
       return next;
     });
-  };
-
-  const handleGradeTimedExam = () => {
-    setTimerRunning(false);
-    const report = isPdfOnly
-      ? gradeArshadExam(exam, pdfTimedAnswers, subjectFilter)
-      : gradeArshadExtractedExam(exam, yearQuestions, timedAnswers, subjectFilter);
-
-    if (isPdfOnly) {
-      setPdfTimedReport(report as ArshadExamGradeReport);
-    } else {
-      setTimedReport(report as ArshadExtractedExamReport);
-    }
-
-    const totalBudget = getRecommendedDurationSeconds(exam, subjectFilter);
-    const elapsedSeconds = Math.max(0, totalBudget - remainingSeconds);
-
-    const subjectPercents: Partial<Record<ArshadSubjectId, number>> = {};
-    for (const s of report.subjects) {
-      if (isPdfOnly && s.keyedTotal === 0) continue;
-      subjectPercents[s.subjectId] = s.percent;
-    }
-
-    if (report.total > 0) {
-      const attemptRecord: ArshadAttemptRecord = {
-        id: `arshad-${isPdfOnly ? 'pdf' : 'qbank'}-${exam.year}-${Date.now()}`,
-        year: exam.year,
-        scopeSubjectId: subjectFilter,
-        completedAt: new Date().toISOString(),
-        elapsedSeconds,
-        total: report.total,
-        correct: report.correct,
-        wrong: report.wrong,
-        blank: report.blank,
-        overallPercent: report.overallPercent,
-        subjectPercents,
-      };
-
-      const nextHistory = appendArshadAttempt(attemptRecord);
-      setHistory(nextHistory);
-
-      // Persist 1394–1399 PDF booklet answer-sheet completion into the Learning Journey bridge
-      if (isPdfOnly) {
-        let nextBridge = bridgeStore;
-        for (const s of report.subjects) {
-          if ((s.keyedTotal ?? 0) === 0) continue;
-          if (s.correct + s.wrong === 0 && subjectFilter === 'all') continue;
-          nextBridge = recordPdfBookletJourneySession(nextBridge, {
-            year: exam.year,
-            subjectId: s.subjectId,
-            mode: 'timed_exam',
-            percent: s.percent,
-          });
-        }
-        setBridgeStore(nextBridge);
-      }
-
-      if (account.status === 'signed_in') {
-        void account
-          .recordExamAttempt({
-            examKind: 'practice',
-            examId:
-              subjectFilter === 'all'
-                ? `arshad-1264-${exam.year}`
-                : `arshad-1264-${exam.year}-${subjectFilter}`,
-            score: report.normalizedScoreForAccount,
-            total: report.total,
-            wrongQuestionIds: [...report.wrongQuestionIds].slice(0, 60),
-          })
-          .then((res) => {
-            if (res.ok) {
-              setAccountSyncNote(
-                t('کارنامه در حساب کاربری شما نیز ثبت شد.', 'Score synced to your account.')
-              );
-            }
-          });
-      }
-    }
-
-    window.setTimeout(() => {
-      reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-  };
+  }, [pdfTimedReport, exam.year, subjectFilter, owner]);
 
   const handleMarkPdfSubjectPracticed = useCallback(
     (year: number, subjectId: ArshadSubjectId) => {
@@ -451,7 +347,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
           year,
           subjectId,
           mode: 'pdf_study',
-        })
+        }, owner)
       );
     },
     []
@@ -460,7 +356,6 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   const BackArrow = fa ? ArrowRight : ArrowLeft;
   const PrevIcon = fa ? ChevronRight : ChevronLeft;
   const NextIcon = fa ? ChevronLeft : ChevronRight;
-  const totalBudgetSeconds = getRecommendedDurationSeconds(exam, subjectFilter);
   const elapsedSeconds = Math.max(0, totalBudgetSeconds - remainingSeconds);
   const isLowTime = remainingSeconds > 0 && remainingSeconds <= 300 && !activeTimedReport;
 
@@ -737,6 +632,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={active}
+                disabled={inProgress && !active}
                 data-testid={`arshad-year-tab-${item.year}`}
                 onClick={() => {
                   setSelectedYear(item.year);
@@ -784,6 +680,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={mode === 'bank'}
+                disabled={inProgress}
                 data-testid="arshad-mode-bank"
                 onClick={() => setMode('bank')}
                 className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
@@ -818,6 +715,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={mode === 'audit'}
+                disabled={inProgress}
                 data-testid="arshad-mode-audit"
                 onClick={() => setMode('audit')}
                 className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
@@ -853,6 +751,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               <button
                 type="button"
                 onClick={() => setSubjectFilter('all')}
+                disabled={inProgress}
                 data-testid="arshad-scope-all"
                 className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
                   subjectFilter === 'all'
@@ -878,6 +777,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     key={subj.id}
                     type="button"
                     onClick={() => setSubjectFilter(subj.id)}
+                    disabled={inProgress}
                     data-testid={`arshad-scope-${subj.id}`}
                     className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors ${
                       active
@@ -1308,8 +1208,10 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
          ============================================================ */}
       {mode === 'timed' && (
         <div className="space-y-5">
+          {controller.saveError && <p role="alert">{t('ذخیرهٔ آزمون انجام نشد. فضای مرورگر را بررسی کن.', 'Exam not saved. Check browser storage.')}</p>}
+          {controller.syncError && <button className="min-h-11" onClick={controller.retry}>{t('تلاش دوباره برای ثبت کارنامه', 'Retry score sync')}</button>}
           {/* Sticky Exam Control Bar */}
-          <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#D5E3EE] bg-white/95 px-4 py-3 shadow-md backdrop-blur dark:border-[#244766] dark:bg-[#102B42]/95">
+          <div className="sticky top-[calc(64px+env(safe-area-inset-top))] md:top-[72px] z-20 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#D5E3EE] bg-white/95 px-4 py-3 shadow-md backdrop-blur dark:border-[#244766] dark:bg-[#102B42]/95">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
                 <Clock
@@ -1338,23 +1240,24 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 [&>button]:min-h-11">
               {!activeTimedReport && (
                 <>
                   <button
                     type="button"
-                    onClick={() => setTimerRunning((r) => !r)}
+                    data-testid="arshad-toggle-timer"
+                    onClick={() => { setNow(Date.now()); act({ type: 'toggle' }, exam, subjectFilter, safePage); }}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-2 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
                   >
                     {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                    <span>{timerRunning ? t('توقف زمان', 'Pause') : t('شروع زمان‌سنج', 'Start Timer')}</span>
+                    <span>{timerRunning ? t('توقف زمان', 'Pause') : selectedDraft?.pausedAt ? t('ادامه', 'Resume') : t('شروع زمان‌سنج', 'Start Timer')}</span>
                   </button>
 
                   <button
                     type="button"
                     disabled={timedTargetTotal === 0}
                     data-testid="arshad-grade-submit"
-                    onClick={handleGradeTimedExam}
+                    onClick={() => act({ type: 'submit' }, exam, subjectFilter, safePage)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#02458F] disabled:opacity-45"
                   >
                     <Award className="h-4 w-4" />
@@ -1366,8 +1269,9 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               {activeTimedReport && (
                 <button
                   type="button"
-                  onClick={() => resetTimedSession(exam, subjectFilter)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#02458F]"
+                  data-testid="arshad-retake"
+                  onClick={controller.retake}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#0066D6] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#02458F]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>{t('آزمون مجدد', 'Retake Timed Exam')}</span>
@@ -1382,7 +1286,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               ref={reportRef}
               data-testid="arshad-grade-report"
               aria-label={t('کارنامه تحلیلی آزمون', 'Analytical Exam Score Report')}
-              className="scroll-mt-24 rounded-[24px] border-2 border-[#0066D6]/40 bg-white p-5 shadow-[0_10px_28px_rgba(0,102,214,0.10)] dark:border-[#64B5FF]/40 dark:bg-[#102B42]"
+              className="scroll-mt-56 rounded-[24px] border-2 border-[#0066D6]/40 bg-white p-5 shadow-[0_10px_28px_rgba(0,102,214,0.10)] dark:border-[#64B5FF]/40 dark:bg-[#102B42]"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5E3EE] pb-4 dark:border-[#244766]">
                 <div>
@@ -1661,6 +1565,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               subjectFilter={subjectFilter}
               fa={fa}
               answers={pdfTimedAnswers}
+              locked={locked}
               gradedReport={pdfTimedReport}
               onSelectAnswer={handlePdfTimedSelect}
               onStartMission={onStartMission}
@@ -1773,7 +1678,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         <button
                           key={choiceNum}
                           type="button"
-                          disabled={!!graded}
+                          disabled={locked}
                           aria-pressed={isSelected}
                           onClick={() => handleTimedSelect(q.id, choiceNum)}
                           className={`flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-start text-sm font-semibold leading-7 transition-colors ${tone}`}

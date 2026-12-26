@@ -1,3 +1,4 @@
+import { journeyKey } from '../../platform/journey_sync_store';
 import { z } from 'zod';
 import { FAC13_CIVIL_GLOSSARY } from '../../data/faculties/fac13/fac13_civil_glossary';
 import {
@@ -281,9 +282,9 @@ export function validateAudioFlashState(
   return { ...parsed.data, masteredIds: uniqueIds };
 }
 
-export function readAudioFlashState(fallbackDeck: AudioDeckId = 'civil_glossary'): AudioFlashState {
+export function readAudioFlashState(fallbackDeck: AudioDeckId = 'civil_glossary', owner?: string | null): AudioFlashState {
   try {
-    const raw = getSafe(AUDIO_FLASH_STORAGE_KEY);
+    const raw = getSafe(journeyKey(AUDIO_FLASH_STORAGE_KEY, owner));
     if (!raw) return createDefaultAudioFlashState(fallbackDeck);
     return validateAudioFlashState(JSON.parse(raw), fallbackDeck);
   } catch {
@@ -291,8 +292,8 @@ export function readAudioFlashState(fallbackDeck: AudioDeckId = 'civil_glossary'
   }
 }
 
-export function saveAudioFlashState(state: AudioFlashState): boolean {
-  return saveValidatedJson(AUDIO_FLASH_STORAGE_KEY, state);
+export function saveAudioFlashState(state: AudioFlashState, owner?: string | null): boolean {
+  return saveValidatedJson(journeyKey(AUDIO_FLASH_STORAGE_KEY, owner), state);
 }
 
 export function toggleAudioMastered(state: AudioFlashState, itemId: string): AudioFlashState {

@@ -1,4 +1,6 @@
-import { z } from 'zod';
+import { MasteryNotebookStoreSchema, type MasteryNotebookStore, type MasteryEvidenceRecord, type MistakeNotebookEntry } from './study_records';
+export { MasteryNotebookStoreSchema, MasteryEvidenceSchema, MistakeEntrySchema, type MasteryNotebookStore, type MasteryEvidenceRecord, type MistakeNotebookEntry } from './study_records';
+
 import {
   MASTERY_LEVEL_MAP,
   PLACEMENT_SKILL_DOMAINS,
@@ -21,60 +23,6 @@ export type EvidenceSourceKind =
   | 'interactive'
   | 'transfer'
   | 'sprint';
-
-const MistakeCategorySchema = z.enum([
-  'conceptual',
-  'calculation',
-  'unit',
-  'sign',
-  'formula_selection',
-  'prerequisite',
-  'time',
-  'unknown',
-]);
-
-export const MasteryEvidenceSchema = z.object({
-  id: z.string().min(1),
-  skillId: z.string().min(1),
-  missionId: z.string().min(1),
-  itemKey: z.string().min(1),
-  ok: z.boolean(),
-  hintUsed: z.boolean(),
-  elapsedMs: z.number().min(0),
-  suspectedGuess: z.boolean(),
-  isFreshItem: z.boolean(),
-  source: z.enum(['mission', 'placement', 'review', 'interactive', 'transfer', 'sprint']),
-  answeredAt: z.string().datetime({ offset: true }),
-});
-
-export type MasteryEvidenceRecord = z.infer<typeof MasteryEvidenceSchema>;
-
-export const MistakeEntrySchema = z.object({
-  id: z.string().min(1),
-  skillId: z.string().min(1),
-  missionId: z.string().min(1),
-  slot: z.number().int().min(0),
-  prompt: z.string().min(1),
-  category: MistakeCategorySchema,
-  studentClassified: z.boolean(),
-  remedialMissionId: z.string().min(1),
-  remedialExerciseId: z.string().optional(),
-  lessonUrl: z.string().min(1),
-  resolved: z.boolean(),
-  createdAt: z.string().datetime({ offset: true }),
-  resolvedAt: z.string().datetime({ offset: true }).optional(),
-});
-
-export type MistakeNotebookEntry = z.infer<typeof MistakeEntrySchema>;
-
-export const MasteryNotebookStoreSchema = z.object({
-  version: z.literal(1),
-  evidence: z.array(MasteryEvidenceSchema).max(600),
-  mistakes: z.array(MistakeEntrySchema).max(300),
-  lastPlacementAt: z.string().datetime({ offset: true }).optional(),
-});
-
-export type MasteryNotebookStore = z.infer<typeof MasteryNotebookStoreSchema>;
 
 export function emptyMasteryStore(): MasteryNotebookStore {
   return { version: 1, evidence: [], mistakes: [] };
@@ -564,14 +512,17 @@ export function resolveMistakesForMission(
   store: MasteryNotebookStore,
   missionId: string,
   slot?: number,
-  nowIso: string = new Date().toISOString()
+  nowIso: string = new Date().toISOString(),
+  questionId?: string
 ): MasteryNotebookStore {
   return {
     ...store,
     mistakes: store.mistakes.map((m) => {
       if (m.resolved) return m;
       if (m.missionId !== missionId) return m;
-      if (slot !== undefined && m.slot !== slot) return m;
+      if (questionId && m.questionId) {
+        if (questionId !== m.questionId) return m;
+      } else if (slot !== undefined && m.slot !== slot) return m;
       return { ...m, resolved: true, resolvedAt: nowIso };
     }),
   };

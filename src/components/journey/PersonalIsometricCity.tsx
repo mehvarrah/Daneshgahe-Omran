@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -171,6 +172,7 @@ export function PersonalIsometricCity({
   onOpenInteractiveLab,
   onStartMission,
 }: PersonalIsometricCityProps) {
+  const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => (fa ? a : b);
@@ -187,7 +189,7 @@ export function PersonalIsometricCity({
 
   const handleToggleSimpleMode = () => {
     const next = setCitySimpleMode(cityStore, !cityStore.simpleMode);
-    saveCityStore(next);
+    saveCityStore(next, owner);
     onUpdateCityStore(next);
   };
 

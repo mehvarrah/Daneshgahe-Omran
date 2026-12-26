@@ -24,10 +24,8 @@ import {
   appendMasteryEvidence,
   appendMistakeEntry,
   mapMissionToSkillId,
-  readMasteryStore,
+  emptyMasteryStore,
   resolveMistakesForMission,
-  saveMasteryStore,
-  type MasteryNotebookStore,
 } from '../../lib/journey/mastery_engine';
 import { recordAnswer, type Progress } from '../../lib/journey/progress';
 import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
@@ -41,7 +39,6 @@ export interface InteractiveExerciseHubProps {
   langMode: LangMode;
   initialExerciseId?: string | null;
   onClearInitialExercise?: () => void;
-  onMasteryStoreChange?: (store: MasteryNotebookStore) => void;
 }
 
 const FLAGSHIP_ID = 'ex_statics_beam_6m';
@@ -56,7 +53,6 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
   langMode,
   initialExerciseId,
   onClearInitialExercise,
-  onMasteryStoreChange,
 }) => {
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
@@ -148,7 +144,7 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
     };
 
     // Phase 4: record engineering-application mastery evidence & resolve matching mistakes
-    let nextMastery = appendMasteryEvidence(readMasteryStore(), {
+    let nextMastery = appendMasteryEvidence(p.study?.notebook ?? emptyMasteryStore(), {
       skillId: mapMissionToSkillId(activeExercise.linkedItem.id),
       missionId: activeExercise.linkedItem.id,
       itemKey: `ilab_${activeExercise.id}`,
@@ -164,7 +160,7 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
       nextMastery = resolveMistakesForMission(
         nextMastery,
         activeExercise.linkedItem.id,
-        undefined,
+        activeExercise.linkedItem.slot,
         nowIso
       );
     } else {
@@ -181,10 +177,9 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
         createdAt: nowIso,
       }).store;
     }
-    saveMasteryStore(nextMastery);
-    onMasteryStoreChange?.(nextMastery);
 
-    commit(nextProgress, attemptEvent);
+
+    commit({ ...nextProgress, study: { ...p.study, notebook: nextMastery } }, attemptEvent);
     setAttemptRecorded(true);
   };
 

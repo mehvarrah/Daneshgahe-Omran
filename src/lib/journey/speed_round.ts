@@ -1,3 +1,4 @@
+import { journeyKey } from '../../platform/journey_sync_store';
 import { z } from 'zod';
 import type { ArshadSubjectId } from '../../data/arshad_1264_exams';
 import type { Goal } from '../../data/journey';
@@ -107,9 +108,9 @@ export function validateSpeedRoundHistory(raw: unknown): SpeedRoundHistoryEntry[
   return parsed.success ? parsed.data : [];
 }
 
-export function readSpeedRoundHistory(): SpeedRoundHistoryEntry[] {
+export function readSpeedRoundHistory(owner?: string | null): SpeedRoundHistoryEntry[] {
   try {
-    const raw = getSafe(SPEED_ROUND_STORAGE_KEY);
+    const raw = getSafe(journeyKey(SPEED_ROUND_STORAGE_KEY, owner));
     if (!raw) return [];
     return validateSpeedRoundHistory(JSON.parse(raw));
   } catch {
@@ -118,10 +119,10 @@ export function readSpeedRoundHistory(): SpeedRoundHistoryEntry[] {
 }
 
 export function appendSpeedRoundHistory(
-  entry: SpeedRoundHistoryEntry
+  entry: SpeedRoundHistoryEntry, owner?: string | null
 ): SpeedRoundHistoryEntry[] {
-  const next = [entry, ...readSpeedRoundHistory()].slice(0, 25);
-  saveValidatedJson(SPEED_ROUND_STORAGE_KEY, next);
+  const next = [entry, ...readSpeedRoundHistory(owner)].slice(0, 25);
+  saveValidatedJson(journeyKey(SPEED_ROUND_STORAGE_KEY, owner), next);
   return next;
 }
 

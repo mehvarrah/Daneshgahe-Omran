@@ -33,7 +33,7 @@ import {
 } from '../../data/journey_phase4_catalog';
 import {
   computeSkillMastery,
-  saveMasteryStore,
+  type MistakeNotebookEntry,
   setMistakeEntryCategory,
   type AdaptivePlacementReport,
   type MasteryNotebookStore,
@@ -50,6 +50,7 @@ export interface MasteryAndMistakesHubProps {
   onApplyPlacement: (report: AdaptivePlacementReport, nextStore: MasteryNotebookStore) => void;
   onLaunchSessionMode: (modeId: StudySessionModeId) => void;
   onLaunchRemedialMission: (missionId: string) => void;
+  onRepairMistake: (entry: MistakeNotebookEntry) => void;
   onLaunchInteractiveLab: (exerciseId: string) => void;
   initialOpenPlacement?: boolean;
   onClearInitialPlacement?: () => void;
@@ -65,6 +66,7 @@ export const MasteryAndMistakesHub: React.FC<MasteryAndMistakesHubProps> = ({
   onApplyPlacement,
   onLaunchSessionMode,
   onLaunchRemedialMission,
+  onRepairMistake,
   onLaunchInteractiveLab,
   initialOpenPlacement,
   onClearInitialPlacement,
@@ -135,7 +137,6 @@ export const MasteryAndMistakesHub: React.FC<MasteryAndMistakesHubProps> = ({
 
   const handleClassifyMistake = (mistakeId: string, cat: MistakeCategoryId) => {
     const updated = setMistakeEntryCategory(store, mistakeId, cat);
-    saveMasteryStore(updated);
     onUpdateStore(updated);
     setReclassifyId(null);
   };
@@ -585,7 +586,7 @@ export const MasteryAndMistakesHub: React.FC<MasteryAndMistakesHubProps> = ({
                       type="button"
                       className="trip-m4-btn primary"
                       data-testid={`mistake-remedial-btn-${entry.id}`}
-                      onClick={() => onLaunchRemedialMission(entry.remedialMissionId)}
+                      onClick={() => onRepairMistake(entry)}
                     >
                       <Wrench size={15} aria-hidden="true" />
                       <span>{t('تمرین جبرانی', 'Remedial Practice')}</span>

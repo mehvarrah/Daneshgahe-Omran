@@ -177,6 +177,9 @@ export interface AccountSessionValue {
     rating: ReviewRatingDto
   ) => Promise<{ ok: true } | ApiFailure>;
   recordExamAttempt: (input: {
+    attemptId?: string;
+    expectedUserId?: string;
+    attemptedAt?: string;
     examKind: ExamKindDto;
     examId: string;
     score: number;
@@ -1119,6 +1122,9 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
 
   const recordExamAttempt = useCallback(
     async (input: {
+      attemptId?: string;
+      expectedUserId?: string;
+      attemptedAt?: string;
       examKind: ExamKindDto;
       examId: string;
       score: number;

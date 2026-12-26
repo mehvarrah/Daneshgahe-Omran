@@ -1,3 +1,4 @@
+import { journeyKey } from '../../platform/journey_sync_store';
 import { z } from 'zod';
 import { PLACEMENT_SKILL_DOMAINS, type MistakeCategoryOrUnknown } from '../../data/journey_phase4_catalog';
 import {
@@ -54,9 +55,9 @@ export function emptyMotivationStore(): MotivationStore {
   };
 }
 
-export function readMotivationStore(): MotivationStore {
+export function readMotivationStore(owner?: string | null): MotivationStore {
   try {
-    const raw = getSafe(MOTIVATION_STORAGE_KEY);
+    const raw = getSafe(journeyKey(MOTIVATION_STORAGE_KEY, owner));
     if (!raw) return emptyMotivationStore();
     const parsed = MotivationStoreSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : emptyMotivationStore();
@@ -65,9 +66,9 @@ export function readMotivationStore(): MotivationStore {
   }
 }
 
-export function saveMotivationStore(store: MotivationStore): boolean {
+export function saveMotivationStore(store: MotivationStore, owner?: string | null): boolean {
   try {
-    return setSafe(MOTIVATION_STORAGE_KEY, JSON.stringify(store));
+    return setSafe(journeyKey(MOTIVATION_STORAGE_KEY, owner), JSON.stringify(store));
   } catch {
     return false;
   }

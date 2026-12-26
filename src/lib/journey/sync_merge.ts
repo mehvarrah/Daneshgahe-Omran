@@ -2,11 +2,12 @@ import { z } from 'zod';
 import {
   initialProgress,
   recordAnswer,
-  validateJourney,
   type Mode,
   type Progress,
   type Target,
-} from './progress';
+} from './progress_state.ts';
+import { mergeStudy } from './study_records.ts';
+import { placementIds, validItem } from './mission_catalog.ts';
 import type { Goal, Specialty } from '../../data/journey';
 
 export const JourneyAttemptEventSchema = z
@@ -20,7 +21,7 @@ export const JourneyAttemptEventSchema = z
     sprintGoal: z.enum(['exam', 'engineer', 'graduate']).optional(),
     sprintScore: z.number().int().min(0).max(5).optional(),
   })
-  .strict();
+  .strict().refine(e => validItem(e.itemId, e.slot) && (e.mode !== 'placement' || placementIds.has(e.itemId)));
 
 export type JourneyAttemptEvent = z.infer<typeof JourneyAttemptEventSchema>;
 
@@ -28,6 +29,7 @@ export interface JourneyPreferencesPatch {
   goal: Goal;
   target: Target;
   specialty: Specialty;
+  best?: Progress['best'];
   startAt?: string;
 }
 
@@ -81,7 +83,7 @@ export function mergeJourneyProgress(
   }
 
   const placedSet = new Set<string>([...base.placed, ...incoming.placed]);
-  const placed = Array.from(placedSet).slice(0, 3);
+  const placed = Array.from(placedSet);
 
   const best: Progress['best'] = { ...base.best };
   for (const goal of ['exam', 'engineer', 'graduate'] as const) {
@@ -113,6 +115,7 @@ export function mergeJourneyProgress(
     specialty: incoming.specialty,
     startAt: incoming.startAt ?? base.startAt,
     records: mergedRecords,
+    study: mergeStudy(base.study, incoming.study),
     placed,
     xp: Math.max(base.xp, incoming.xp),
     day,
@@ -136,7 +139,7 @@ export function applyAttemptEvents(
               goal: preferences.goal,
               target: preferences.target,
               specialty: preferences.specialty,
-              ...(preferences.startAt !== undefined ? { startAt: preferences.startAt } : {}),
+              startAt: preferences.startAt,
             }
           : {}),
       }
@@ -149,7 +152,18 @@ export function applyAttemptEvents(
         ...(preferences?.startAt ? { startAt: preferences.startAt } : {}),
       };
 
-  const ordered = [...events].sort((a, b) => a.answeredAt.localeCompare(b.answeredAt));
+  if (preferences?.best) {
+    const best = { ...state.best };
+    for (const goal of ['exam', 'engineer', 'graduate'] as const) {
+      const score = preferences.best[goal];
+      if (score !== undefined) best[goal] = Math.max(best[goal] ?? 0, score);
+    }
+    state = { ...state, best };
+  }
+
+  const unique = new Map<string, JourneyAttemptEvent>();
+  for (const event of events) if (!unique.has(event.attemptId)) unique.set(event.attemptId, event);
+  const ordered = [...unique.values()].sort((a, b) => Date.parse(a.answeredAt) - Date.parse(b.answeredAt));
   for (const ev of ordered) {
     const parsedDate = new Date(ev.answeredAt);
     const now = Number.isFinite(parsedDate.getTime()) ? parsedDate : new Date();
@@ -164,5 +178,5 @@ export function applyAttemptEvents(
       }
     }
   }
-  return validateJourney(state) ?? state;
+  return state;
 }

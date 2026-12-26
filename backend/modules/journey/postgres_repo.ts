@@ -43,6 +43,9 @@ export class PostgresJourneyRepository implements JourneyRepository {
 
   async sync(input: JourneySyncInput): Promise<JourneySyncResult> {
     return withTransaction(this.pool, async (client) => {
+      // A first sync has no journey_states row to lock. Serialize writes per
+      // account even when migration and the first answer arrive concurrently.
+      await client.query('SELECT id FROM users WHERE id = $1 FOR NO KEY UPDATE', [input.userId]);
       const stateRes = await client.query(
         `SELECT server_seq, progress_json, updated_at
            FROM journey_states
@@ -114,6 +117,9 @@ export class PostgresJourneyRepository implements JourneyRepository {
 
   async migrateGuest(input: JourneyMigrateGuestInput): Promise<JourneyMigrateGuestResult> {
     return withTransaction(this.pool, async (client) => {
+      // A first sync has no journey_states row to lock. Serialize writes per
+      // account even when migration and the first answer arrive concurrently.
+      await client.query('SELECT id FROM users WHERE id = $1 FOR NO KEY UPDATE', [input.userId]);
       const stateRes = await client.query(
         `SELECT server_seq, progress_json, updated_at
            FROM journey_states

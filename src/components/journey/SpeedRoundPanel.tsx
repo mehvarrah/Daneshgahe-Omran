@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -60,6 +61,7 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
   onSyncResults,
   onOpenMistakeBox,
 }) => {
+  const owner = useJourneyOwner();
   const t = useCallback((a: string, b: string) => (fa ? a : b), [fa]);
   const num = useCallback((v: number | string) => toLocaleDigits(v, fa), [fa]);
 
@@ -68,7 +70,7 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
     defaultNegativeMarkingForGoal(goal)
   );
   const [mistakesOnly, setMistakesOnly] = useState(false);
-  const [history, setHistory] = useState<SpeedRoundHistoryEntry[]>(() => readSpeedRoundHistory());
+  const [history, setHistory] = useState<SpeedRoundHistoryEntry[]>(() => readSpeedRoundHistory(owner));
 
   // Active round state
   const [cards, setCards] = useState<PracticeCard[] | null>(null);
@@ -156,7 +158,7 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
         negativeMarkingUsed: negativeMarking,
         elapsedSeconds: totalElapsed,
       };
-      setHistory(appendSpeedRoundHistory(entry));
+      setHistory(appendSpeedRoundHistory(entry, owner));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [flushCurrentCardTime, negativeMarking, onSyncResults, presetId, source, subject]

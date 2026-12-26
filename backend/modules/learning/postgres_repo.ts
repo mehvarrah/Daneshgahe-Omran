@@ -336,6 +336,7 @@ export class PostgresLearningRepository implements LearningRepository {
          wrong_question_ids, fingerprint, attempted_at, created_at
        )
        VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, NOW())
+       ON CONFLICT (user_id, fingerprint) WHERE fingerprint IS NOT NULL DO NOTHING
        RETURNING id, user_id, exam_kind, exam_id, source, score, total,
                  wrong_question_ids, fingerprint, attempted_at, created_at`,
       [
@@ -350,6 +351,14 @@ export class PostgresLearningRepository implements LearningRepository {
         attemptedAt,
       ]
     );
+    if (!res.rows.length && input.fingerprint) {
+      // Read the original result in a new statement after a concurrent insert commits.
+      const existing = await this.pool.query<ExamAttemptRow>(
+        'SELECT * FROM exam_attempts WHERE user_id = $1 AND fingerprint = $2',
+        [userId, input.fingerprint]
+      );
+      return mapExamAttempt(existing.rows[0]);
+    }
     return mapExamAttempt(res.rows[0]);
   }
 

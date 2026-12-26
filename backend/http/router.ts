@@ -86,7 +86,9 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
       next();
     });
   }
-  // Bounded 512kb JSON parser strictly for /imports backups, 300kb for /projects (schema enforces 256kb), 256kb everywhere else
+  // Keep the 256 KB default outside the routes with dedicated limits below.
+  // Full FSRS snapshots plus the bounded notebook can exceed the default 256 KB.
+  router.use('/learning/journey', express.json({ limit: '2mb' }));
   router.use('/imports', express.json({ limit: '512kb' }));
   router.use('/projects', express.json({ limit: '300kb' }));
   router.use(express.json({ limit: '256kb' }));

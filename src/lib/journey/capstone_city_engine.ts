@@ -1,3 +1,4 @@
+import { journeyKey } from '../../platform/journey_sync_store';
 import { z } from 'zod';
 import {
   BRIDGE_CAPSTONE_SPEC,
@@ -65,9 +66,9 @@ export function emptyCityStore(): CityStore {
   };
 }
 
-export function readCityStore(): CityStore {
+export function readCityStore(owner?: string | null): CityStore {
   try {
-    const raw = getSafe(CITY_STORAGE_KEY);
+    const raw = getSafe(journeyKey(CITY_STORAGE_KEY, owner));
     if (!raw) return emptyCityStore();
     const parsed = CityStoreSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : emptyCityStore();
@@ -76,9 +77,9 @@ export function readCityStore(): CityStore {
   }
 }
 
-export function saveCityStore(store: CityStore): boolean {
+export function saveCityStore(store: CityStore, owner?: string | null): boolean {
   try {
-    return setSafe(CITY_STORAGE_KEY, JSON.stringify(store));
+    return setSafe(journeyKey(CITY_STORAGE_KEY, owner), JSON.stringify(store));
   } catch {
     return false;
   }

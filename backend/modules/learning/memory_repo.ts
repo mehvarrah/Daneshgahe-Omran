@@ -152,6 +152,12 @@ export class InMemoryLearningRepository implements LearningRepository {
 
   async createExamAttempt(userId: string, input: CreateExamAttemptInput): Promise<ExamAttemptRecord> {
     const now = new Date();
+    if (input.fingerprint) {
+      const existing = [...this.examAttempts.values()].find(
+        row => row.userId === userId && row.fingerprint === input.fingerprint
+      );
+      if (existing) return { ...existing, wrongQuestionIds: [...existing.wrongQuestionIds] };
+    }
     const dedupWrong = [...new Set((input.wrongQuestionIds ?? []).map((q) => q.trim()).filter(Boolean))].slice(
       0,
       50

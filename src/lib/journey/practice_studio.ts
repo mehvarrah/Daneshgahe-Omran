@@ -1,3 +1,4 @@
+import { journeyKey } from '../../platform/journey_sync_store';
 import { z } from 'zod';
 import {
   ARSHAD_1264_EXAMS,
@@ -151,9 +152,9 @@ export function validatePracticeState(raw: unknown): PracticeState | null {
   return parsed.data;
 }
 
-export function readPracticeState(defaultSource: PracticeSourceFilter = 'all'): PracticeState {
+export function readPracticeState(defaultSource: PracticeSourceFilter = 'all', owner?: string | null): PracticeState {
   try {
-    const raw = getSafe(QUICK_PRACTICE_STORAGE_KEY);
+    const raw = getSafe(journeyKey(QUICK_PRACTICE_STORAGE_KEY, owner));
     if (!raw) return initialPracticeState(defaultSource);
     return validatePracticeState(JSON.parse(raw)) ?? initialPracticeState(defaultSource);
   } catch {
@@ -161,8 +162,8 @@ export function readPracticeState(defaultSource: PracticeSourceFilter = 'all'): 
   }
 }
 
-export function savePracticeState(state: PracticeState): boolean {
-  return saveValidatedJson(QUICK_PRACTICE_STORAGE_KEY, state);
+export function savePracticeState(state: PracticeState, owner?: string | null): boolean {
+  return saveValidatedJson(journeyKey(QUICK_PRACTICE_STORAGE_KEY, owner), state);
 }
 
 const LESSON_FACULTY_MAP = new Map(

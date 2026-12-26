@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -42,13 +43,14 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
   fa,
   onSelectYear,
 }) => {
+  const owner = useJourneyOwner();
   const t = (faText: string, enText: string) => (fa ? faText : enText);
   const num = (val: number | string) => toLocaleDigits(val, fa);
 
   const report = useMemo(() => runFullArshadScientificAudit(), []);
 
   const [pilotFilter, setPilotFilter] = useState<PilotFilter>('all');
-  const [notes, setNotes] = useState<AuditReviewNote[]>(() => readAuditReviewNotes());
+  const [notes, setNotes] = useState<AuditReviewNote[]>(() => readAuditReviewNotes(owner));
   const [noteYear, setNoteYear] = useState<number>(1405);
   const [noteQuestionNumber, setNoteQuestionNumber] = useState<string>('65');
   const [noteCategory, setNoteCategory] = useState<AuditNoteCategory>('discrepancy');
@@ -84,7 +86,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
       category: noteCategory,
       bookletRef: noteBookletRef.trim(),
       note: noteText.trim(),
-    });
+    }, owner);
     setNotes(next);
     setNoteBookletRef('');
     setNoteText('');
@@ -92,7 +94,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
   };
 
   const handleDeleteNote = (noteId: string) => {
-    setNotes(removeAuditReviewNote(notes, noteId));
+    setNotes(removeAuditReviewNote(notes, noteId, owner));
   };
 
   const difficultyLabel = (d: 'easy' | 'medium' | 'hard') => {

@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -56,12 +57,13 @@ interface QuickPracticeStudioProps {
 const ROUND_SIZES = [5, 10, 15] as const;
 
 export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMode, goal }) => {
+  const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const t = useCallback((a: string, b: string) => (fa ? a : b), [fa]);
   const num = useCallback((v: number | string) => toLocaleDigits(v, fa), [fa]);
 
   const [state, setState] = useState<PracticeState>(() =>
-    readPracticeState(defaultSourceForGoal(goal))
+    readPracticeState(defaultSourceForGoal(goal), owner)
   );
   const [hubMode, setHubMode] = useState<'hub' | 'radar' | 'speed' | 'audio'>('hub');
   const [source, setSource] = useState<PracticeSourceFilter>(() => state.lastSourceFilter);
@@ -89,7 +91,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
 
   const persist = useCallback((next: PracticeState) => {
     setState(next);
-    const ok = savePracticeState(next);
+    const ok = savePracticeState(next, owner);
     setStorageError(!ok);
   }, []);
 

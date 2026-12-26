@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useMemo, useState } from 'react';
 import {
   Award,
@@ -84,6 +85,7 @@ export function OmranCMotivationHub({
   motivationStore,
   onUpdateMotivationStore,
 }: OmranCMotivationHubProps) {
+  const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => (fa ? a : b);
@@ -122,7 +124,7 @@ export function OmranCMotivationHub({
   );
 
   const commitMotivation = (next: MotivationStore, notice?: string) => {
-    saveMotivationStore(next);
+    saveMotivationStore(next, owner);
     onUpdateMotivationStore(next);
     if (notice) setStatusNotice(notice);
   };

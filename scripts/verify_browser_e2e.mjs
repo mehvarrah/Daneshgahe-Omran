@@ -708,16 +708,28 @@ async function main() {
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '${value}');
           field.dispatchEvent(new Event('input', { bubbles: true }));
         })()`);
-        await waitForSelector(cdp, '.trip-primary:enabled');
-        await cdp.evalExpr("document.querySelector('.trip-primary').click()");
+        const submit = '.trip-answer .trip-primary:enabled';
+        await waitForSelector(cdp, submit);
+        if (value === '۶') {
+          await cdp.send('Page.reload');
+          assert('Refresh recovers the pending Persian input', await waitForSelector(cdp, submit) &&
+            await cdp.evalExpr("document.querySelector('.trip-answer input').value === '۶'"));
+        }
+        await cdp.evalExpr("document.querySelector('.trip-answer .trip-primary').click()");
         assert('Persian input accepted for the concrete exercise ' + value, await waitForSelector(cdp, '.trip-feedback.correct'));
         await cdp.evalExpr("document.querySelector('.trip-feedback .trip-primary').click()");
       }
       await waitForSelector(cdp, '.trip-score');
       await cdp.send('Page.reload');
-      const resumed = await waitForSelector(cdp, '.trip-node.done');
+      const resumed = await waitForSelector(cdp, '[data-node-id="volume"].done');
       assert('Reload restores earned progress and unlocks the lever mission', resumed &&
-        await cdp.evalExpr("document.querySelector('.trip-node.current')?.textContent.includes('اهرم')"));
+        await waitForSelector(cdp, '[data-node-id="moment"].current'));
+      await cdp.evalExpr("document.querySelector('.trip-heading button').click()");
+      await waitForSelector(cdp, '[data-testid="journey-save-continue"]');
+      await new Promise(resolve => setTimeout(resolve, 300));
+      assert('Goal settings stay open after earning progress', await cdp.evalExpr(
+        "Boolean(document.querySelector('[data-testid=journey-save-continue]'))"
+      ));
     }
 
     console.log('=== 8. Runtime Console & Uncaught Exception Summary ===');

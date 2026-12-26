@@ -6,7 +6,7 @@ import {
   type ArshadExtractedQuestion,
   type ArshadPassageCrop,
 } from '../../data/arshad_1264_questions';
-import { specialties, stagesFor, type Specialty, type Goal, type Pair } from '../../data/journey';
+import { type Pair } from '../../data/journey';
 import { drills, vocabulary } from '../../data/journey_drills';
 import { UNIVERSITY_FACULTIES, type FacultyId } from '../../data/university_faculties';
 import { loadFacultyLessonChunk } from '../faculty_lessons_loader';
@@ -37,15 +37,7 @@ export function getMissionLessonUrl(id: string): string {
   const facultyId = lessons.get(lessonId)?.facultyId;
   return buildCleanPath({ view: 'faculties', facultyId, lessonId });
 }
-export const trackIds = (goal: Goal, specialty?: Specialty) => stagesFor(goal, specialty).flatMap(stage => stage.ids);
-export const missionIds = [...new Set([
-  ...trackIds('exam'), ...trackIds('engineer'),
-  ...(Object.keys(specialties) as Specialty[]).flatMap(branch => trackIds('graduate', branch)),
-])];
-
-export function missionSlotCount(id: string): number {
-  return ARSHAD_1264_MISSION_MAP[id]?.questionIds.length ?? 2;
-}
+export { missionIds, missionSlotCount, trackIds } from './mission_catalog';
 
 export function missionTitle(id: string): Pair {
   const konkoor = ARSHAD_1264_MISSION_MAP[id];
@@ -76,6 +68,7 @@ export interface Question {
   lessonLabel?: string;
   curriculumAdded?: boolean;
   questionNumber?: number;
+  questionId?: string;
   pdfUrl?: string;
   pdfPage?: number;
   figureBand?: readonly [number, number];
@@ -144,6 +137,7 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
           : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`,
         curriculumAdded: q.curriculumAdded,
         questionNumber: q.questionNumber,
+        questionId: q.id,
         pdfUrl: exam?.bookletPdfUrl,
         pdfPage: q.pdfPage,
         figureBand: q.figureBand,

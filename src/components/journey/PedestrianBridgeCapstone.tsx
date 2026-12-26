@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -246,6 +247,7 @@ export function PedestrianBridgeCapstone({
   onUpdateCityStore,
   onGoToCity,
 }: PedestrianBridgeCapstoneProps) {
+  const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => (fa ? a : b);
@@ -261,7 +263,7 @@ export function PedestrianBridgeCapstone({
   const handleSaveToCity = () => {
     const res = savePassedBridgeToCity(cityStore, evaluation);
     if (!res.saved) return;
-    saveCityStore(res.store);
+    saveCityStore(res.store, owner);
     onUpdateCityStore(res.store);
     setSavedNotice(
       t(

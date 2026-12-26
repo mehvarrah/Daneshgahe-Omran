@@ -27,11 +27,13 @@ import {
   evaluateAdaptivePlacement,
   isSuspectedGuess,
   pickNextAdaptiveQuestion,
-  saveMasteryStore,
   type AdaptivePlacementAnswer,
   type AdaptivePlacementReport,
   type MasteryNotebookStore,
 } from '../../lib/journey/mastery_engine';
+import { useJourneyOwner } from './useJourneyOwner';
+import { readPlacement, placementKey } from '../../lib/journey/session_draft';
+import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
 import { RichMathText } from '../TextbookMath';
 
 export interface AdaptivePlacementRunnerProps {
@@ -77,15 +79,29 @@ export const AdaptivePlacementRunner: React.FC<AdaptivePlacementRunnerProps> = (
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
   const BackArrow = fa ? ArrowRight : ArrowLeft;
 
-  const [answers, setAnswers] = useState<AdaptivePlacementAnswer[]>([]);
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [hintRevealed, setHintRevealed] = useState(false);
+  const owner = useJourneyOwner();
+  const [resume] = useState(() => readPlacement(owner));
+  const [answers, setAnswers] = useState<AdaptivePlacementAnswer[]>(resume?.answers ?? []);
+  const [selectedOption, setSelectedOption] = useState<number | null>(resume?.selectedOption ?? null);
+  const [hintRevealed, setHintRevealed] = useState(resume?.hintRevealed ?? false);
   const [lastFeedback, setLastFeedback] = useState<{
     step: ActiveStep;
     answer: AdaptivePlacementAnswer;
     chosenIndex: number;
-  } | null>(null);
+  } | null>(() => {
+    const step = findNextAdaptiveStep(answers);
+    return step && resume?.feedback && step.question.id === resume.feedback.answer.questionId
+      ? { step, ...resume.feedback } : null;
+  });
   const [finalReport, setFinalReport] = useState<AdaptivePlacementReport | null>(null);
+
+  const [saveError, setSaveError] = useState(false);
+  React.useLayoutEffect(() => {
+    if (finalReport) return;
+    const feedback = lastFeedback && { answer: lastFeedback.answer, chosenIndex: lastFeedback.chosenIndex };
+    setSaveError(!saveValidatedJson(placementKey(owner), { answers, selectedOption, hintRevealed, feedback }));
+  }, [answers, selectedOption, hintRevealed, lastFeedback, finalReport, owner]);
+  const cancel = () => { removeSafe(placementKey(owner)); onCancel(); };
 
   const questionStartRef = useRef<number>(Date.now());
   const activeStep = useMemo(() => findNextAdaptiveStep(answers), [answers]);
@@ -136,6 +152,7 @@ export const AdaptivePlacementRunner: React.FC<AdaptivePlacementRunnerProps> = (
           skillId: domain.skillId,
           missionId: domain.missionId,
           slot: question.tier - 1,
+          questionId: question.id,
           prompt: question.prompt[i],
           category: question.likelyErrorCategory,
           studentClassified: false,
@@ -148,9 +165,9 @@ export const AdaptivePlacementRunner: React.FC<AdaptivePlacementRunnerProps> = (
       }
     }
 
-    saveMasteryStore(nextStore);
     setFinalReport(report);
     onComplete(report, nextStore);
+    removeSafe(placementKey(owner));
   };
 
   const handleSubmitAnswer = () => {
@@ -224,7 +241,7 @@ export const AdaptivePlacementRunner: React.FC<AdaptivePlacementRunnerProps> = (
             type="button"
             className="trip-ilab-back"
             data-testid="placement-close-report"
-            onClick={onCancel}
+            onClick={cancel}
           >
             <BackArrow size={17} aria-hidden="true" />
             <span>{t('بازگشت به داشبورد تسلط', 'Back to Mastery Hub')}</span>
@@ -379,6 +396,7 @@ export const AdaptivePlacementRunner: React.FC<AdaptivePlacementRunnerProps> = (
 
   return (
     <section className="trip-panel trip-m4-placement" data-testid="adaptive-placement-runner">
+      {saveError && <p role="alert">{t('ذخیرهٔ جلسه انجام نشد.', 'Session could not be saved.')}</p>}
       <div className="trip-m4-placement-head">
         <div>
           <span className="trip-m4-kicker">
@@ -405,7 +423,7 @@ export const AdaptivePlacementRunner: React.FC<AdaptivePlacementRunnerProps> = (
           <button
             type="button"
             className="trip-ilab-back"
-            onClick={onCancel}
+            onClick={cancel}
           >
             <BackArrow size={17} aria-hidden="true" />
             <span>{t('انصراف', 'Cancel')}</span>

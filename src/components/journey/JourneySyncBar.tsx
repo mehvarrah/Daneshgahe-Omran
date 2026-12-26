@@ -114,8 +114,8 @@ export const JourneySyncBar: React.FC<JourneySyncBarProps> = ({
     }
     if (pendingCount > 0) {
       return fa
-        ? `${num(pendingCount)} پاسخ روی این دستگاه نگهداری شده و پس از اتصال ارسال می‌شود.`
-        : `${pendingCount} saved answer${pendingCount === 1 ? '' : 's'} will sync automatically when online.`;
+        ? `${num(pendingCount)} تغییر روی این دستگاه نگهداری شده و پس از اتصال ارسال می‌شود.`
+        : `${pendingCount} saved change${pendingCount === 1 ? '' : 's'} will sync automatically when online.`;
     }
     if (lastSyncedAt && accountEmail) {
       const time = new Date(lastSyncedAt).toLocaleTimeString(fa ? 'fa-IR' : 'en', {
@@ -183,8 +183,8 @@ export const JourneySyncBar: React.FC<JourneySyncBarProps> = ({
               </h2>
               <p>
                 {fa
-                  ? `آیا می‌خواهی ${num(guestMigration.recordCount)} پاسخ و ${num(guestMigration.xp)} امتیاز مهمان را به حساب ${accountEmail ?? ''} منتقل کنی؟ بدون تأیید تو هیچ داده‌ای ارسال نمی‌شود.`
-                  : `Move ${guestMigration.recordCount} recorded answers and ${guestMigration.xp} XP into ${accountEmail ?? 'your account'}? Nothing is uploaded without your approval.`}
+                  ? `آیا می‌خواهی ${num(guestMigration.recordCount)} پاسخ و ${num(guestMigration.xp)} امتیاز مهمان را همراه دفترچهٔ اشتباهات و تاریخچهٔ آزمون به حساب ${accountEmail ?? ''} منتقل کنی؟ بدون تأیید تو هیچ داده‌ای ارسال نمی‌شود.`
+                  : `Move ${guestMigration.recordCount} recorded answers and ${guestMigration.xp} XP, including the notebook and exam history, into ${accountEmail ?? 'your account'}? Nothing is uploaded without your approval.`}
               </p>
               {guestMigration.doneSummary && (
                 <small>{guestMigration.doneSummary}</small>

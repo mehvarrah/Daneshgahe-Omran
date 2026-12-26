@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-26 — Codex · Journey phase 1 · reliability
+- Local only on 3899a01. Fixed placement across client and server, bank question ID and slot repair, real exam deadline and idempotent submission. Drafts resume in the same browser. An expired closed exam is graded on return. Restored goal editing and interrupted lessons, isolated local stores by account, queued offline changes and reconciled the PDF.js lockfile.
+- Shared FSRS and validation in src/lib/journey. Existing PostgreSQL journey_states and exam_attempts store notebook, history and results without schema changes. Ship the API with the UI. Disposable PostgreSQL and Chromium passed concurrent first sync, guest consent including standalone legacy history, retry, offline reconnect, account isolation and two-device recovery. No live database operations.
+- 86/86 focused checks and 7/7 mobile section assertions passed. Build passed with chunk warnings. Check reproduced the same 89 type errors as e19ac58. Unit 667/669, existing favicon and sync_queue failures. Separate learning tests reproduced baseline SM-2 interval and Chopra ID failures. Unrelated projects and generic sync routes returned 503 on the test harness.
+- Captures at 320, 360, 390, 430 and 1366 in both themes. Back/forward, slow network, sample KaTeX, SVG and PDF passed. Continue with the authorized phase 2 home and navigation only. No push.
+
 ### 2026-12-26 — Codex · Journey reliability phase 0 · shared guidance
 - Added [omran-journey](../.agents/skills/omran-journey/SKILL.md) and links in AGENTS.md, GEMINI.md, CLAUDE.md and .github/copilot-instructions.md. Documentation only, based on GitHub main e19ac58. The owner authorized publishing this phase alone.
 - Confirmed the existing React 19 / Vite / Tailwind stack, account and PostgreSQL journey repositories, FSRS, adaptive placement, notebook, map, city, WebGL labs, Frame 2D, formula explorer, Omran-C, quick practice and reverse-engineering entry points. The catalog has 1,560 questions and 72 exam missions across 1394–1405. Inventory does not establish scientific accuracy.

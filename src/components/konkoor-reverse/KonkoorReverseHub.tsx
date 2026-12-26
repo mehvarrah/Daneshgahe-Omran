@@ -1,3 +1,4 @@
+import { useJourneyOwner } from '../journey/useJourneyOwner';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -60,13 +61,14 @@ export function KonkoorReverseHub({
   onOpenArchive,
   onBackToRoadmap,
 }: KonkoorReverseHubProps) {
+  const owner = useJourneyOwner();
   const [activeTab, setActiveTab] = useState<HubTab>('overview');
-  const [progress, setProgress] = useState<PersistedProgress>(() => loadProgress());
+  const [progress, setProgress] = useState<PersistedProgress>(() => loadProgress(owner));
   const [quizPreset, setQuizPreset] = useState<QuizPreset | null>(null);
 
   useEffect(() => {
-    saveProgress(progress);
-  }, [progress]);
+    saveProgress(progress, owner);
+  }, [progress, owner]);
 
   const summary = useMemo(() => summarizeAttempts(progress.attempts), [progress.attempts]);
   const daysLeft = useMemo(
@@ -193,8 +195,8 @@ export function KonkoorReverseHub({
   }, []);
 
   const handleResetProgress = useCallback(() => {
-    setProgress(clearProgress());
-  }, []);
+    setProgress(clearProgress(owner));
+  }, [owner]);
 
   return (
     <section

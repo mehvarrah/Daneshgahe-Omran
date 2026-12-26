@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Award,
@@ -28,13 +29,13 @@ import type { LangMode } from '../../contracts/app';
 import { ARSHAD_1264_EXAMS, type ArshadExamYear } from '../../data/arshad_1264_exams';
 import { goals, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
 import type { StudySessionModeId } from '../../data/journey_phase4_catalog';
-import { getBestAttemptByYear, readArshadHistory, toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
+import { getBestAttemptByYear, toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import {
   readCityStore,
   type CityStore,
 } from '../../lib/journey/capstone_city_engine';
 import {
-  readMasteryStore,
+  emptyMasteryStore,
   type AdaptivePlacementReport,
   type MasteryNotebookStore,
 } from '../../lib/journey/mastery_engine';
@@ -49,6 +50,10 @@ import {
   DISCIPLINE_BRANCHES,
   type DisciplineBranchId,
 } from '../../lib/journey/phase1_plan';
+import { repairItems } from '../../lib/journey/mistake_repair';
+import { readSession, sessionKey, readPlacement } from '../../lib/journey/session_draft';
+import { removeSafe } from '../../platform/safe_storage';
+import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { type Item } from '../../lib/journey/missions';
 import {
   type Progress,
@@ -56,10 +61,9 @@ import {
   initialProgress,
   plan,
   missionItems,
-  recordAnswer,
   sprintItems,
 } from '../../lib/journey/progress';
-import type { JourneyAttemptEvent } from '../../lib/journey/sync_merge';
+import { createJourneyAttemptId, applyAttemptEvents, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
 import { lazyWithRetry } from '../../platform/lazy_import';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { ErrorBoundary } from '../ErrorBoundary';
@@ -74,6 +78,7 @@ import { OmranCCompanionBanner } from './OmranCCompanionBanner';
 import { OmranCMotivationHub } from './OmranCMotivationHub';
 import { QuickPracticeStudio } from './QuickPracticeStudio';
 import { Session, type Run } from './Session';
+import { useTimedExam, type ExamController } from './useTimedExam';
 import { useJourneySync } from './useJourneySync';
 import './journey.css';
 
@@ -386,6 +391,7 @@ type JourneyExamTab =
   | 'arshad_archive';
 
 function Roadmap({
+  timedExam,
   p,
   commit,
   langMode,
@@ -415,6 +421,7 @@ function Roadmap({
   onFocusNode,
 }: {
   p: Progress;
+  timedExam: ExamController;
   commit: (progress: Progress, attempt?: JourneyAttemptEvent) => void;
   langMode: LangMode;
   configure: () => void;
@@ -526,18 +533,7 @@ function Roadmap({
         }
         return;
       case 'mistake_repair': {
-        const openEntries = masteryStore.mistakes.filter((m) => !m.resolved);
-        const seenKeys = new Set<string>();
-        const notebookItems: Item[] = [];
-        for (const entry of openEntries) {
-          const slot = entry.slot === 1 ? 1 : 0;
-          const k = `${entry.remedialMissionId}.${slot}`;
-          if (!seenKeys.has(k)) {
-            seenKeys.add(k);
-            notebookItems.push({ id: entry.remedialMissionId, slot });
-          }
-          if (notebookItems.length >= 5) break;
-        }
+        const notebookItems = repairItems(masteryStore.mistakes);
         if (notebookItems.length > 0) {
           startReview(notebookItems, notebookItems[0].id, activeStageIndex);
         } else if (mistakes.length > 0) {
@@ -568,8 +564,8 @@ function Roadmap({
 
   const isExamGoal = p.goal === 'exam';
   const bestByYear = useMemo(
-    () => (isExamGoal ? getBestAttemptByYear(readArshadHistory()) : {}),
-    [isExamGoal, examTab]
+    () => (isExamGoal ? getBestAttemptByYear(p.study?.history ?? []) : {}),
+    [isExamGoal, p.study?.history]
   );
 
   const openMistakesCount = useMemo(
@@ -706,6 +702,11 @@ function Roadmap({
           onApplyPlacement={onApplyPlacement}
           onLaunchSessionMode={handleLaunchSessionMode}
           onLaunchRemedialMission={launchRemedialMission}
+          onRepairMistake={(entry) => {
+            const items = repairItems([{ ...entry, resolved: false }]);
+            if (items.length) startReview(items, items[0].id, activeStageIndex);
+            else if (entry.remedialExerciseId) onOpenInteractiveLab(entry.remedialExerciseId);
+          }}
           onLaunchInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
           initialOpenPlacement={openPlacementOnMount}
           onClearInitialPlacement={onClearOpenPlacement}
@@ -735,7 +736,6 @@ function Roadmap({
           langMode={langMode}
           initialExerciseId={selectedInteractiveId}
           onClearInitialExercise={onClearInteractiveLab}
-          onMasteryStoreChange={onUpdateMasteryStore}
         />
       ) : examTab === 'quick_practice' ? (
         <QuickPracticeStudio langMode={langMode} goal={p.goal} />
@@ -758,6 +758,8 @@ function Roadmap({
       ) : isExamGoal && examTab === 'arshad_archive' ? (
         <Arshad1264ExamCenter
           langMode={langMode}
+          history={p.study?.history ?? []}
+          controller={timedExam}
           initialYear={selectedArshadYear}
           onBackToRoadmap={() => setExamTab('roadmap')}
           onStartMission={(missionId) => {
@@ -1019,6 +1021,13 @@ function Roadmap({
 }
 
 export function JourneyView({ langMode }: { langMode: LangMode }) {
+  const session = useOptionalAccountSession();
+  if (session?.status === 'loading') return <p role="status">{langMode === 'en' ? 'Loading…' : 'در حال بارگیری…'}</p>;
+  const owner = session?.status === 'signed_in' ? session.user?.id : null;
+  return <StudentJourney key={owner ?? 'guest'} langMode={langMode} />;
+}
+
+function StudentJourney({ langMode }: { langMode: LangMode }) {
   const {
     progress: p,
     isSignedIn,
@@ -1036,13 +1045,22 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
     dismissConflictNotice,
   } = useJourneySync();
 
-  const [config, configure] = useState(!p);
-  const [run, setRun] = useState<Run | null>(null);
-  const [examTab, setExamTab] = useState<JourneyExamTab>('roadmap');
-  const [masteryStore, setMasteryStore] = useState<MasteryNotebookStore>(() => readMasteryStore());
-  const [motivationStore, setMotivationStore] = useState<MotivationStore>(() => readMotivationStore());
-  const [cityStore, setCityStore] = useState<CityStore>(() => readCityStore());
-  const [openPlacementOnMount, setOpenPlacementOnMount] = useState(false);
+  const [config, configure] = useState(false);
+  const owner = useJourneyOwner();
+  const [resume, setResume] = useState(() => readSession(owner));
+  const [run, setRun] = useState<Run | null>(() => resume?.run ?? null);
+  const [resumePlacement] = useState(() => !!readPlacement(owner));
+  const timedExam = useTimedExam(p, commit);
+  const [examTab, setExamTab] = useState<JourneyExamTab>(() =>
+    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumePlacement ? 'mastery_mistakes' : 'roadmap'
+  );
+  const masteryStore = p?.study?.notebook ?? emptyMasteryStore();
+  const setMasteryStore = (notebook: MasteryNotebookStore) => {
+    if (p) commit({ ...p, study: { ...p.study, notebook } });
+  };
+  const [motivationStore, setMotivationStore] = useState<MotivationStore>(() => readMotivationStore(owner));
+  const [cityStore, setCityStore] = useState<CityStore>(() => readCityStore(owner));
+  const [openPlacementOnMount, setOpenPlacementOnMount] = useState(resumePlacement);
   const [selectedInteractiveId, setSelectedInteractiveId] = useState<string | null>(null);
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
 
@@ -1052,20 +1070,6 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
   const [returnHighlightNodeId, setReturnHighlightNodeId] = useState<string | null>(null);
 
   const fa = langMode !== 'en';
-
-  // Keep setup view aligned when switching accounts or hydrating cloud progress
-  const prevAccountRef = React.useRef<string | null>(accountEmail);
-  useEffect(() => {
-    if (prevAccountRef.current !== accountEmail) {
-      prevAccountRef.current = accountEmail;
-      setRun(null);
-      configure(!p);
-    } else if (p && config && !run) {
-      if (isSignedIn && Object.keys(p.records).length > 0) {
-        configure(false);
-      }
-    }
-  }, [accountEmail, p, isSignedIn, config, run]);
 
   const openArshadYear = (year: ArshadExamYear['year']) => {
     setSelectedArshadYear(year);
@@ -1081,14 +1085,13 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
     report: AdaptivePlacementReport,
     nextStore: MasteryNotebookStore
   ) => {
-    setMasteryStore(nextStore);
-    if (!p || report.placedMissionIds.length === 0) return;
-    let updated = p;
-    const now = new Date();
-    for (const missionId of report.placedMissionIds) {
-      updated = recordAnswer(updated, { id: missionId, slot: 1 }, true, 'placement', now);
-    }
-    commit(updated);
+    if (!p) return;
+    const answeredAt = new Date().toISOString();
+    const attempts: JourneyAttemptEvent[] = report.placedMissionIds.map(itemId => ({
+      attemptId: createJourneyAttemptId(), itemId, slot: 1, mode: 'placement', ok: true, answeredAt,
+    }));
+    const updated = applyAttemptEvents(p, attempts);
+    commit({ ...updated, study: { ...p.study, notebook: nextStore } }, attempts);
   };
 
   // Clamp activeStageIndex if track changes
@@ -1126,8 +1129,9 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
       setFocusedNodeId(run.originNodeId);
       setReturnHighlightNodeId(run.originNodeId);
     }
-    setMasteryStore(readMasteryStore());
-    setMotivationStore(readMotivationStore());
+    setMotivationStore(readMotivationStore(owner));
+    removeSafe(sessionKey(owner));
+    setResume(null);
     setRun(null);
   };
 
@@ -1165,7 +1169,9 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
           {fa ? 'ذخیرهٔ محلی انجام نشد. فضای مرورگر را بررسی کن.' : 'Local progress could not be saved. Check browser storage.'}
         </p>
       )}
-      {config || !p ? (
+      {!p && isSignedIn && syncPhase === 'loading' ? (
+        <p role="status">{fa ? 'در حال دریافت مسیر…' : 'Loading progress…'}</p>
+      ) : config || !p ? (
         <Setup
           langMode={langMode}
           previous={p}
@@ -1204,6 +1210,7 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
       ) : run ? (
         <Session
           run={run}
+          resume={resume}
           p={p}
           commit={commit}
           langMode={langMode}
@@ -1214,6 +1221,7 @@ export function JourneyView({ langMode }: { langMode: LangMode }) {
         />
       ) : (
         <Roadmap
+          timedExam={timedExam}
           p={p}
           commit={commit}
           langMode={langMode}

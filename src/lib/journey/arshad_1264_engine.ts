@@ -1,3 +1,4 @@
+import { subjectIdSchema, examYearSchema, choiceSchema, historySchema } from './study_records';
 import { z } from 'zod';
 import {
   ARSHAD_1264_EXAMS,
@@ -90,39 +91,6 @@ export interface ArshadDraftState {
 
 const HISTORY_STORAGE_KEY = 'omran_arshad_1264_history_v1';
 const DRAFT_STORAGE_PREFIX = 'omran_arshad_1264_draft_v1_';
-
-const subjectIdSchema = z.enum(['english', 'math', 'solids', 'geotech', 'fluids', 'design']);
-const examYearSchema = z.union([
-  z.literal(1405),
-  z.literal(1404),
-  z.literal(1403),
-  z.literal(1402),
-  z.literal(1401),
-  z.literal(1400),
-  z.literal(1399),
-  z.literal(1398),
-  z.literal(1397),
-  z.literal(1396),
-  z.literal(1395),
-  z.literal(1394),
-]);
-const choiceSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
-
-const attemptRecordSchema = z.object({
-  id: z.string().min(1).max(80),
-  year: examYearSchema,
-  scopeSubjectId: z.union([z.literal('all'), subjectIdSchema]),
-  completedAt: z.string().min(4).max(40),
-  elapsedSeconds: z.number().int().min(0).max(86400),
-  total: z.number().int().min(1).max(200),
-  correct: z.number().int().min(0).max(200),
-  wrong: z.number().int().min(0).max(200),
-  blank: z.number().int().min(0).max(200),
-  overallPercent: z.number().min(-34).max(100),
-  subjectPercents: z.partialRecord(subjectIdSchema, z.number().min(-34).max(100)),
-});
-
-const historySchema = z.array(attemptRecordSchema).max(60);
 
 const draftSchema = z.object({
   year: examYearSchema,
@@ -510,6 +478,7 @@ export function readArshadHistory(): ArshadAttemptRecord[] {
 
 export function appendArshadAttempt(record: ArshadAttemptRecord): ArshadAttemptRecord[] {
   const existing = readArshadHistory();
+  if (existing.some(item => item.id === record.id)) return existing;
   const next = [record, ...existing].slice(0, 60);
   saveValidatedJson(HISTORY_STORAGE_KEY, next);
   return next;

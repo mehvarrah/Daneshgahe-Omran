@@ -1,20 +1,8 @@
-export interface JourneyAttemptEventRecord {
-  attemptId: string;
-  itemId: string;
-  slot: number;
-  ok: boolean;
-  mode: 'lesson' | 'placement' | 'review' | 'sprint';
-  answeredAt: string;
-  sprintGoal?: 'exam' | 'engineer' | 'graduate';
-  sprintScore?: number;
-}
+import type { JourneyAttemptEvent, JourneyPreferencesPatch } from '../../../src/lib/journey/sync_merge.ts';
+import type { StudyRecords } from '../../../src/lib/journey/study_records.ts';
 
-export interface JourneyPreferencesPatch {
-  goal: 'exam' | 'engineer' | 'graduate';
-  target: 2 | 4 | 8;
-  specialty: string;
-  startAt?: string;
-}
+export type JourneyAttemptEventRecord = JourneyAttemptEvent;
+export type { JourneyPreferencesPatch };
 
 export interface JourneyStateRecord {
   schemaVersion: 1;
@@ -25,8 +13,10 @@ export interface JourneyStateRecord {
 
 export interface JourneySyncInput {
   userId: string;
+  placed?: string[];
   baseServerSeq?: number;
   preferences?: JourneyPreferencesPatch;
+  study?: StudyRecords;
   clientUpdatedAt?: string;
   pendingAttempts: JourneyAttemptEventRecord[];
 }

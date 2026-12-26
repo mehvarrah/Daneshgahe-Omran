@@ -1,3 +1,4 @@
+import { journeyKey } from '../../platform/journey_sync_store';
 import type { PersistedProgress } from '../../contracts/konkoor_reverse';
 import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
 
@@ -14,9 +15,9 @@ export function createEmptyProgress(): PersistedProgress {
   };
 }
 
-export function loadProgress(): PersistedProgress {
+export function loadProgress(owner?: string | null): PersistedProgress {
   try {
-    const raw = getSafe(STORAGE_KEY);
+    const raw = getSafe(journeyKey(STORAGE_KEY, owner));
     if (!raw) return createEmptyProgress();
     const parsed = JSON.parse(raw) as Partial<PersistedProgress>;
     return {
@@ -45,12 +46,12 @@ export function loadProgress(): PersistedProgress {
   }
 }
 
-export function saveProgress(progress: PersistedProgress): void {
-  saveValidatedJson(STORAGE_KEY, progress);
+export function saveProgress(progress: PersistedProgress, owner?: string | null): void {
+  saveValidatedJson(journeyKey(STORAGE_KEY, owner), progress);
 }
 
-export function clearProgress(): PersistedProgress {
+export function clearProgress(owner?: string | null): PersistedProgress {
   const fresh = createEmptyProgress();
-  saveValidatedJson(STORAGE_KEY, fresh);
+  saveValidatedJson(journeyKey(STORAGE_KEY, owner), fresh);
   return fresh;
 }

@@ -70,6 +70,8 @@ const PutFlashcardReviewBodySchema = z
 
 const PostExamAttemptBodySchema = z
   .object({
+    attemptId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/).optional(),
+    expectedUserId: z.string().min(1).max(120).optional(),
     examKind: z.enum([
       'chopra_quiz',
       'mecmovies_exam',
@@ -433,7 +435,12 @@ export function createLearningRouter(deps: {
       }
 
       const auth = res.locals.auth as AuthContext;
+      if (parsedBody.data.expectedUserId && parsedBody.data.expectedUserId !== auth.user.id) {
+        sendApiError(res, 409, 'CONFLICT', 'Exam account changed.');
+        return;
+      }
       const saved = await deps.learningRepo.createExamAttempt(auth.user.id, {
+        fingerprint: parsedBody.data.attemptId ? 'live:' + parsedBody.data.attemptId : null,
         examKind: parsedBody.data.examKind,
         examId: parsedBody.data.examId,
         source: 'live_attempt',

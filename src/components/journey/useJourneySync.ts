@@ -6,7 +6,8 @@ import {
 } from '../../platform/account_api';
 import {
   clearGuestJourneyCache,
-  readGuestJourneyRaw,
+  GUEST_JOURNEY_STORAGE_KEY,
+  type JourneySyncMeta,
   readJourneyPendingOps,
   readJourneySyncMeta,
   readJourneyUserCache,
@@ -15,13 +16,17 @@ import {
   writeJourneySyncMeta,
   writeJourneyUserCache,
 } from '../../platform/journey_sync_store';
-import { readProgress, validateJourney, type Progress } from '../../lib/journey/progress';
+import { initialProgress, readProgress, validateJourney, type Progress } from '../../lib/journey/progress';
 import {
   applyAttemptEvents,
-  createJourneyAttemptId,
   mergeJourneyProgress,
+  createJourneyAttemptId,
   type JourneyAttemptEvent,
 } from '../../lib/journey/sync_merge';
+import { getSafe, setSafe } from '../../platform/safe_storage';
+import { readMasteryStore } from '../../lib/journey/mastery_engine';
+import { readArshadHistory } from '../../lib/journey/arshad_1264_engine';
+import { mergeStudy } from '../../lib/journey/study_records';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 
 export type JourneySyncPhase =
@@ -55,9 +60,28 @@ export interface UseJourneySyncResult {
   conflictMergedNotice: boolean;
   storageWarning: boolean;
   guestMigration: GuestMigrationState | null;
-  commitProgress: (next: Progress, attempt?: JourneyAttemptEvent) => void;
+  commitProgress: (next: Progress, attempt?: JourneyAttemptEvent | JourneyAttemptEvent[]) => void;
   retrySync: () => Promise<void>;
   dismissConflictNotice: () => void;
+}
+
+function readGuest(forTransfer = false): Progress | null {
+  const guest = readProgress();
+  if (guest?.study || getSafe('omran_journey_legacy_transferred_v1')) return guest;
+  // Signed-in v1 users could have a notebook without a guest profile. Only
+  // offer these unowned records for explicit import. Preserve invalid saves.
+  if (!guest && (!forTransfer || getSafe(GUEST_JOURNEY_STORAGE_KEY) !== null)) return null;
+  const study = { notebook: readMasteryStore(), history: readArshadHistory() };
+  if (!study.notebook.mistakes.length && !study.notebook.evidence.length && !study.history.length) return guest;
+  return { ...(guest ?? initialProgress('exam', 4)), study };
+}
+
+function preferences(p: Progress) {
+  return { goal: p.goal, target: p.target, specialty: p.specialty, startAt: p.startAt, best: p.best };
+}
+
+function pending(meta: JourneySyncMeta, count: number) {
+  return count + Number(Boolean(meta.preferencesRevision || meta.studyRevision));
 }
 
 export function useJourneySync(): UseJourneySyncResult {
@@ -68,8 +92,10 @@ export function useJourneySync(): UseJourneySyncResult {
   const accountEmail = isSignedIn ? session!.user!.email : null;
   const isOnline = session?.isOnline ?? (typeof navigator === 'undefined' ? true : navigator.onLine);
 
-  const [progress, setProgress] = useState<Progress | null>(() => readProgress());
-  const [syncPhase, setSyncPhase] = useState<JourneySyncPhase>('guest');
+  const [progress, setProgress] = useState<Progress | null>(() =>
+    userId ? validateJourney(readJourneyUserCache(userId)) : readGuest()
+  );
+  const [syncPhase, setSyncPhase] = useState<JourneySyncPhase>(userId ? 'loading' : 'guest');
   const [pendingCount, setPendingCount] = useState(0);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -82,210 +108,169 @@ export function useJourneySync(): UseJourneySyncResult {
 
   const syncingRef = useRef(false);
   const userIdRef = useRef<string | null>(userId);
-  userIdRef.current = userId;
+  useEffect(() => {
+    userIdRef.current = userId;
+    return () => { userIdRef.current = null; };
+  }, [userId]);
 
-  const flushUserSync = useCallback(
-    async (
-      targetUserId: string,
-      preferences?: { goal: Progress['goal']; target: Progress['target']; specialty: Progress['specialty']; startAt?: string }
-    ) => {
-      if (syncingRef.current) return;
-      const ops = readJourneyPendingOps(targetUserId);
-      if (ops.length === 0 && !preferences) {
-        setPendingCount(0);
-        setSyncPhase(isOnline ? 'synced' : 'offline');
-        return;
+  // Acknowledge only the revisions actually sent. A new answer or goal may
+  // have been saved while the request was in flight.
+  const acceptSnapshot = useCallback((
+    uid: string, snapshot: Progress, serverSeq: number, serverTime: string,
+    sent?: JourneySyncMeta, acknowledged: string[] = []
+  ) => {
+    const meta = readJourneySyncMeta(uid);
+    if (serverSeq < meta.serverSeq) {
+      setSyncPhase(pending(meta, readJourneyPendingOps(uid).length) ? 'pending' : 'synced');
+      return;
+    }
+    if (sent?.preferencesRevision === meta.preferencesRevision) delete meta.preferencesRevision;
+    if (sent?.studyRevision === meta.studyRevision) delete meta.studyRevision;
+    const ids = new Set(acknowledged);
+    const queued = readJourneyPendingOps(uid).filter(e => !ids.has(e.attemptId));
+    const local = validateJourney(readJourneyUserCache(uid));
+    // Keep previously unqueued v1 records on initial hydration. During a
+    // write, replay only unacknowledged events over the authoritative result.
+    const base = !sent && !queued.length && local ? mergeJourneyProgress(local, snapshot) : snapshot;
+    const merged = applyAttemptEvents(base, queued,
+      meta.preferencesRevision && local ? preferences(local) : undefined);
+    if (local) {
+      if (base === snapshot) merged.study = mergeStudy(merged.study, local.study);
+      if (!sent && !queued.length && local.placed.some(id => !snapshot.placed.includes(id))) {
+        meta.studyRevision ??= createJourneyAttemptId();
       }
-      if (!isOnline) {
-        setPendingCount(ops.length);
-        setSyncPhase('offline');
-        return;
-      }
+      merged.placed = [...new Set([...merged.placed, ...local.placed])];
+    }
+    const saved = writeJourneyUserCache(uid, merged)
+      && writeJourneyPendingOps(uid, queued)
+      && writeJourneySyncMeta(uid, { ...meta, serverSeq, lastSyncedAt: serverTime });
+    setStorageWarning(!saved);
+    setProgress(merged);
+    setLastSyncedAt(serverTime);
+    const count = pending(meta, queued.length);
+    setPendingCount(count);
+    setSyncPhase(count ? 'pending' : 'synced');
+    return saved && count > 0;
+  }, []);
 
-      syncingRef.current = true;
-      setSyncPhase('syncing');
-      setSyncError(null);
-      try {
-        const meta = readJourneySyncMeta(targetUserId);
+  const flushUserSync = useCallback(async (uid: string) => {
+    if (syncingRef.current || userIdRef.current !== uid) return;
+    if (!isOnline) { setSyncPhase('offline'); return; }
+    syncingRef.current = true;
+    setSyncPhase('syncing');
+    setSyncError(null);
+    try {
+      while (userIdRef.current === uid) {
+        const ops = readJourneyPendingOps(uid).slice(0, 200);
+        const meta = readJourneySyncMeta(uid);
+        const local = validateJourney(readJourneyUserCache(uid));
         const res = await apiSyncJourney({
-          baseServerSeq: meta.serverSeq || undefined,
-          preferences,
+          expectedUserId: uid,
+          baseServerSeq: meta.serverSeq,
+          preferences: meta.preferencesRevision && local ? preferences(local) : undefined,
+          study: meta.studyRevision ? local?.study : undefined,
+          placed: local?.placed.length ? local.placed : undefined,
           clientUpdatedAt: new Date().toISOString(),
           pendingAttempts: ops,
         });
-
-        if (userIdRef.current !== targetUserId) return;
-
-        if (!res.ok) {
-          setSyncPhase(res.status === 0 ? 'offline' : 'error');
-          setSyncError(res.message || 'Sync request failed');
-          setPendingCount(readJourneyPendingOps(targetUserId).length);
+        if (userIdRef.current !== uid) return;
+        const validated = res.ok && validateJourney(res.data.state.progress);
+        if (!res.ok || !validated) {
+          setSyncPhase(!res.ok && res.status === 0 ? 'offline' : 'error');
+          setSyncError(!res.ok ? res.message : 'Invalid Journey response');
           return;
         }
-
-        const acked = new Set([...res.data.appliedAttemptIds, ...res.data.duplicateAttemptIds]);
-        const remaining = readJourneyPendingOps(targetUserId).filter((op) => !acked.has(op.attemptId));
-        writeJourneyPendingOps(targetUserId, remaining);
-        writeJourneySyncMeta(targetUserId, {
-          ...meta,
-          serverSeq: res.data.state.serverSeq,
-          lastSyncedAt: res.data.serverTime,
-        });
-        setPendingCount(remaining.length);
-        setLastSyncedAt(res.data.serverTime);
-        if (res.data.conflictMerged) {
-          setConflictMergedNotice(true);
-        }
-
-        const serverValidated = validateJourney(res.data.state.progress);
-        if (serverValidated) {
-          const merged = remaining.length > 0 ? applyAttemptEvents(serverValidated, remaining) : serverValidated;
-          const saved = writeJourneyUserCache(targetUserId, merged);
-          if (!saved) setStorageWarning(true);
-          setProgress(merged);
-        }
-        setSyncPhase(remaining.length > 0 ? 'pending' : 'synced');
-      } finally {
-        syncingRef.current = false;
+        if (res.data.conflictMerged) setConflictMergedNotice(true);
+        const more = acceptSnapshot(uid, validated, res.data.state.serverSeq, res.data.serverTime,
+          meta, [...res.data.appliedAttemptIds, ...res.data.duplicateAttemptIds]);
+        if (!more) return;
       }
-    },
-    [isOnline]
-  );
+    } finally {
+      syncingRef.current = false;
+    }
+  }, [isOnline, acceptSnapshot]);
 
-  // Hydrate whenever auth identity changes
   useEffect(() => {
+    if (!userId) return;
     let cancelled = false;
-
-    if (!userId) {
-      setProgress(readProgress());
-      setSyncPhase('guest');
-      setPendingCount(0);
-      setLastSyncedAt(null);
-      setSyncError(null);
-      setGuestCandidate(null);
-      setMigrationError(null);
-      setMigrationSummary(null);
-      setConflictMergedNotice(false);
-      return;
-    }
-
-    const cached = validateJourney(readJourneyUserCache(userId));
-    const pendingOps = readJourneyPendingOps(userId);
     const meta = readJourneySyncMeta(userId);
-    setProgress(cached);
-    setPendingCount(pendingOps.length);
+    const count = pending(meta, readJourneyPendingOps(userId).length);
+    setPendingCount(count);
     setLastSyncedAt(meta.lastSyncedAt);
-    setSyncError(null);
-    setMigrationError(null);
-    setMigrationSummary(null);
-
-    const rawGuest = validateJourney(readGuestJourneyRaw());
-    if (rawGuest && !meta.migrationDismissed && (Object.keys(rawGuest.records).length > 0 || rawGuest.xp > 0)) {
-      setGuestCandidate(rawGuest);
-    } else {
-      setGuestCandidate(null);
-    }
-
-    if (!isOnline) {
-      setSyncPhase(pendingOps.length > 0 ? 'offline' : 'synced');
-      return;
-    }
-
+    const guest = readGuest(true);
+    if (guest && !meta.migrationDismissed && (Object.keys(guest.records).length || guest.xp || guest.placed.length ||
+        guest.study?.history?.length || guest.study?.notebook?.mistakes.length || guest.study?.notebook?.evidence.length)) setGuestCandidate(guest);
+    if (!isOnline) { setSyncPhase('offline'); return; }
+    if (count) { void flushUserSync(userId); return; }
     setSyncPhase('loading');
-    void apiGetJourneyState().then((res) => {
-      if (cancelled || userIdRef.current !== userId) return;
+    void apiGetJourneyState(userId).then(res => {
+      if (cancelled || syncingRef.current || userIdRef.current !== userId) return;
       if (!res.ok) {
         setSyncPhase(res.status === 0 ? 'offline' : 'error');
-        setSyncError(res.message || 'Unable to load journey progress');
+        setSyncError(res.message);
         return;
       }
-
-      const serverState = res.data.state;
-      const serverProgress = serverState ? validateJourney(serverState.progress) : null;
-      if (serverState) {
-        writeJourneySyncMeta(userId, {
-          ...readJourneySyncMeta(userId),
-          serverSeq: serverState.serverSeq,
-          lastSyncedAt: res.data.serverTime,
-        });
-        setLastSyncedAt(res.data.serverTime);
+      const state = res.data.state;
+      if (!state) {
+        const cached = validateJourney(readJourneyUserCache(userId));
+        if (cached?.placed.length || cached?.study) {
+          writeJourneySyncMeta(userId, { ...readJourneySyncMeta(userId),
+            studyRevision: createJourneyAttemptId(), preferencesRevision: createJourneyAttemptId() });
+          void flushUserSync(userId);
+        } else setSyncPhase('synced');
+        return;
       }
-
-      const queuedNow = readJourneyPendingOps(userId);
-      if (queuedNow.length > 0) {
-        const merged = serverProgress
-          ? applyAttemptEvents(serverProgress, queuedNow)
-          : cached
-            ? mergeJourneyProgress(null, cached)
-            : null;
-        if (merged) {
-          writeJourneyUserCache(userId, merged);
-          setProgress(merged);
-        }
-        void flushUserSync(userId);
-      } else {
-        if (serverProgress) {
-          const merged = cached ? mergeJourneyProgress(cached, serverProgress) : serverProgress;
-          writeJourneyUserCache(userId, merged);
-          setProgress(merged);
-        }
-        setSyncPhase('synced');
+      const validated = validateJourney(state.progress);
+      if (!validated) {
+        setSyncPhase('error');
+        setSyncError('Invalid Journey response');
+        return;
       }
+      if (acceptSnapshot(userId, validated, state.serverSeq, res.data.serverTime)) void flushUserSync(userId);
     });
+    return () => { cancelled = true; };
+  }, [userId, isOnline, flushUserSync, acceptSnapshot]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, isOnline, flushUserSync]);
-
-  // Auto-flush queued operations when coming back online
-  useEffect(() => {
-    if (userId && isOnline && pendingCount > 0 && !syncingRef.current) {
-      void flushUserSync(userId);
+  const commitProgress = useCallback((next: Progress, attempt?: JourneyAttemptEvent | JourneyAttemptEvent[]) => {
+    setProgress(next);
+    if (!userId) {
+      setStorageWarning(!writeGuestJourneyRaw(next));
+      return;
     }
-  }, [userId, isOnline, pendingCount, flushUserSync]);
-
-  const commitProgress = useCallback(
-    (next: Progress, attempt?: JourneyAttemptEvent) => {
-      setProgress(next);
-
-      if (!userId) {
-        const ok = writeGuestJourneyRaw(next);
-        setStorageWarning(!ok);
-        setSyncPhase('guest');
-        return;
-      }
-
-      const ok = writeJourneyUserCache(userId, next);
-      setStorageWarning(!ok);
-
-      if (attempt) {
-        const ops = [...readJourneyPendingOps(userId), attempt];
-        writeJourneyPendingOps(userId, ops);
-        setPendingCount(ops.length);
-        void flushUserSync(userId);
-      } else {
-        void flushUserSync(userId, {
-          goal: next.goal,
-          target: next.target,
-          specialty: next.specialty,
-          startAt: next.startAt,
-        });
-      }
-    },
-    [userId, flushUserSync]
-  );
+    const events = attempt ? (Array.isArray(attempt) ? attempt : [attempt]) : [];
+    const ops = [...readJourneyPendingOps(userId), ...events];
+    const meta = readJourneySyncMeta(userId);
+    if (!progress || JSON.stringify(preferences(progress)) !== JSON.stringify(preferences(next))) {
+      meta.preferencesRevision = createJourneyAttemptId();
+    }
+    if (next.study !== progress?.study) meta.studyRevision = createJourneyAttemptId();
+    const saved = writeJourneyUserCache(userId, next)
+      && writeJourneyPendingOps(userId, ops) && writeJourneySyncMeta(userId, meta);
+    setStorageWarning(!saved);
+    setPendingCount(pending(meta, ops.length));
+    if (saved) void flushUserSync(userId);
+  }, [userId, flushUserSync, progress]);
 
   const retrySync = useCallback(async () => {
-    if (!userId) return;
-    await flushUserSync(userId);
+    if (userId) await flushUserSync(userId);
   }, [userId, flushUserSync]);
+
+  useEffect(() => {
+    if (!userId || !isOnline || !pendingCount || (syncPhase !== 'offline' && syncPhase !== 'pending')) return;
+    const retry = window.setTimeout(() => void flushUserSync(userId), 5000);
+    return () => window.clearTimeout(retry);
+  }, [userId, isOnline, pendingCount, syncPhase, flushUserSync]);
 
   const handleConfirmMigration = useCallback(() => {
     if (!userId || !guestCandidate || migrationBusy) return;
+    if (JSON.stringify(readGuest(true)) !== JSON.stringify(guestCandidate)) {
+      setGuestCandidate(readGuest(true));
+      return;
+    }
     setMigrationBusy(true);
     setMigrationError(null);
     void apiMigrateGuestJourney({
+      expectedUserId: userId,
       migrationId: `guest_${createJourneyAttemptId()}`,
       guestProgress: guestCandidate,
       clientUpdatedAt: new Date().toISOString(),
@@ -296,28 +281,23 @@ export function useJourneySync(): UseJourneySyncResult {
         setMigrationError(res.message || 'Migration failed');
         return;
       }
-      if (res.data.confirmed) {
+      const validated = validateJourney(res.data.state.progress);
+      if (!res.data.confirmed || !validated) {
+        setMigrationError('Migration not confirmed');
+        return;
+      }
+      if (JSON.stringify(readGuest(true)) === JSON.stringify(guestCandidate)) {
+        // Keep old browser keys intact but do not offer them to the next owner.
+        if (guestCandidate.study) setSafe('omran_journey_legacy_transferred_v1', '1');
         clearGuestJourneyCache();
       }
-      const serverValidated = validateJourney(res.data.state.progress);
-      if (serverValidated) {
-        writeJourneyUserCache(userId, serverValidated);
-        setProgress(serverValidated);
-      }
-      const meta = readJourneySyncMeta(userId);
-      writeJourneySyncMeta(userId, {
-        ...meta,
-        serverSeq: res.data.state.serverSeq,
-        lastSyncedAt: res.data.serverTime,
-        migrationDismissed: true,
-      });
-      setLastSyncedAt(res.data.serverTime);
-      setSyncPhase('synced');
+      acceptSnapshot(userId, validated, res.data.state.serverSeq, res.data.serverTime);
+      writeJourneySyncMeta(userId, { ...readJourneySyncMeta(userId), migrationDismissed: true });
       setMigrationSummary(
         `+${res.data.summary.addedRecords} · +${res.data.summary.xpDelta} XP`
       );
     });
-  }, [userId, guestCandidate, migrationBusy]);
+  }, [userId, guestCandidate, migrationBusy, acceptSnapshot]);
 
   const handleDismissMigration = useCallback(() => {
     if (userId) {

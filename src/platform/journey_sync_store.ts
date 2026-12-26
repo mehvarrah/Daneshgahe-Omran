@@ -12,6 +12,8 @@ export interface JourneySyncMeta {
   serverSeq: number;
   lastSyncedAt: string | null;
   migrationDismissed?: boolean;
+  preferencesRevision?: string;
+  studyRevision?: string;
 }
 
 export interface StoredJourneyAttemptOp {
@@ -89,6 +91,8 @@ export function readJourneySyncMeta(userId: string): JourneySyncMeta {
           : 0,
       lastSyncedAt: typeof parsed.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
       migrationDismissed: Boolean(parsed.migrationDismissed),
+      preferencesRevision: typeof parsed.preferencesRevision === 'string' ? parsed.preferencesRevision : undefined,
+      studyRevision: typeof parsed.studyRevision === 'string' ? parsed.studyRevision : undefined,
     };
   } catch {
     return { serverSeq: 0, lastSyncedAt: null };
@@ -136,7 +140,8 @@ export function purgeJourneyUserCache(userId: string): void {
 }
 
 /**
- * Removes account-scoped Journey caches belonging to any user other than `keepUserId`.
+ * Remove other accounts’ synced caches. A background account switch must
+ * not erase offline work still waiting for that account to sign in again.
  */
 export function purgeOtherJourneyUserCaches(keepUserId: string): void {
   try {
@@ -149,7 +154,10 @@ export function purgeOtherJourneyUserCaches(keepUserId: string): void {
         if (key.startsWith(prefix)) {
           const owner = key.slice(prefix.length);
           if (owner !== keepUserId) {
-            keysToRemove.push(key);
+            const meta = readJourneySyncMeta(owner);
+            if (!meta.preferencesRevision && !meta.studyRevision && !readJourneyPendingOps(owner).length) {
+              keysToRemove.push(key);
+            }
           }
           break;
         }
@@ -161,4 +169,14 @@ export function purgeOtherJourneyUserCaches(keepUserId: string): void {
   } catch {
     // Ignore storage access errors in restricted iframes/private browsing
   }
+}
+
+// An interrupted session belongs to its original owner. Never guess ownership
+// for an old unscoped key on a shared browser.
+export function journeyKey(key: string, owner?: string | null) {
+  return owner ? `${key}::${owner}` : key;
+}
+
+export function readJourneyDraft(key: string): unknown {
+  try { return JSON.parse(getSafe(key) ?? 'null'); } catch { return null; }
 }

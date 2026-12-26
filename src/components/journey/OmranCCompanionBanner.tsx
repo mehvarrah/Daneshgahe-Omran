@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useMemo } from 'react';
 import { Bell, BellOff, ChevronLeft, ChevronRight, HardHat, ShieldCheck, Sparkles, Wrench } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -38,6 +39,7 @@ export function OmranCCompanionBanner({
   onOpenMotivationHub,
   now,
 }: OmranCCompanionBannerProps) {
+  const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => (fa ? a : b);
@@ -60,7 +62,7 @@ export function OmranCCompanionBanner({
 
   const toggleMessages = (enabled: boolean) => {
     const next = setOmranCMessagesEnabled(motivationStore, enabled);
-    saveMotivationStore(next);
+    saveMotivationStore(next, owner);
     onUpdateMotivationStore(next);
   };
 

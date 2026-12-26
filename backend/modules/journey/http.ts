@@ -10,41 +10,39 @@ import {
 import type { AuthService } from '../auth/service.ts';
 import type { JourneyRepository } from './types.ts';
 
-const AttemptSchema = z
-  .object({
-    attemptId: z.string().trim().min(1).max(120),
-    itemId: z.string().trim().min(1).max(120),
-    slot: z.number().int().min(0).max(500),
-    ok: z.boolean(),
-    mode: z.enum(['lesson', 'placement', 'review', 'sprint']),
-    answeredAt: z.string().datetime({ offset: true }),
-    sprintGoal: z.enum(['exam', 'engineer', 'graduate']).optional(),
-    sprintScore: z.number().int().min(0).max(5).optional(),
-  })
-  .strict();
+import { JourneyAttemptEventSchema } from '../../../src/lib/journey/sync_merge.ts';
+import { progressSchema } from '../../../src/lib/journey/progress_state.ts';
+import { missionIds } from '../../../src/lib/journey/mission_catalog.ts';
+import { studySchema } from '../../../src/lib/journey/study_records.ts';
+import { specialties } from '../../../src/data/journey.ts';
 
 const PreferencesSchema = z
   .object({
-    goal: z.enum(['exam', 'engineer', 'graduate']),
+    goal: progressSchema.shape.goal,
+    best: progressSchema.shape.best.optional(),
     target: z.union([z.literal(2), z.literal(4), z.literal(8)]),
-    specialty: z.string().trim().min(1).max(60),
-    startAt: z.string().trim().min(1).max(120).optional(),
+    specialty: z.enum(Object.keys(specialties) as (keyof typeof specialties)[]),
+    startAt: z.string().refine(id => missionIds.includes(id)).optional(),
   })
   .strict();
 
 const SyncBodySchema = z
   .object({
+    expectedUserId: z.string().max(120).optional(),
+    study: studySchema.optional(),
+    placed: progressSchema.shape.placed.optional(),
     baseServerSeq: z.number().int().min(0).max(1_000_000_000).optional(),
     preferences: PreferencesSchema.optional(),
     clientUpdatedAt: z.string().datetime({ offset: true }).optional(),
-    pendingAttempts: z.array(AttemptSchema).max(200),
+    pendingAttempts: z.array(JourneyAttemptEventSchema).max(200),
   })
   .strict();
 
 const MigrateGuestBodySchema = z
   .object({
     migrationId: z.string().trim().min(1).max(120),
-    guestProgress: z.record(z.string(), z.unknown()),
+    expectedUserId: z.string().max(120).optional(),
+    guestProgress: progressSchema,
     clientUpdatedAt: z.string().datetime({ offset: true }).optional(),
   })
   .strict();
@@ -61,6 +59,10 @@ export function createJourneyRouter(deps: {
   router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const auth = res.locals.auth as AuthContext;
+      if (req.query.owner && req.query.owner !== auth.user.id) {
+        sendApiError(res, 409, 'CONFLICT', 'Journey account changed.');
+        return;
+      }
       const state = await deps.journeyRepo.getState(auth.user.id);
       res.status(200).json({ state, serverTime: new Date().toISOString() });
     } catch (err) {
@@ -80,6 +82,10 @@ export function createJourneyRouter(deps: {
           return;
         }
         const auth = res.locals.auth as AuthContext;
+        if (parsed.data.expectedUserId && parsed.data.expectedUserId !== auth.user.id) {
+          sendApiError(res, 409, 'CONFLICT', 'Journey account changed.');
+          return;
+        }
         const result = await deps.journeyRepo.sync({
           userId: auth.user.id,
           ...parsed.data,
@@ -107,6 +113,10 @@ export function createJourneyRouter(deps: {
           return;
         }
         const auth = res.locals.auth as AuthContext;
+        if (parsed.data.expectedUserId && parsed.data.expectedUserId !== auth.user.id) {
+          sendApiError(res, 409, 'CONFLICT', 'Journey account changed.');
+          return;
+        }
         const result = await deps.journeyRepo.migrateGuest({
           userId: auth.user.id,
           migrationId: parsed.data.migrationId,

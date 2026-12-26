@@ -1,3 +1,4 @@
+import { journeyKey } from '../../platform/journey_sync_store';
 import { z } from 'zod';
 import {
   ARSHAD_1264_EXAMS,
@@ -568,9 +569,9 @@ export function validateAuditReviewNotes(raw: unknown): AuditReviewNote[] {
   return parsed.success ? parsed.data : [];
 }
 
-export function readAuditReviewNotes(): AuditReviewNote[] {
+export function readAuditReviewNotes(owner?: string | null): AuditReviewNote[] {
   try {
-    const raw = getSafe(AUDIT_NOTES_STORAGE_KEY);
+    const raw = getSafe(journeyKey(AUDIT_NOTES_STORAGE_KEY, owner));
     if (!raw) return [];
     return validateAuditReviewNotes(JSON.parse(raw));
   } catch {
@@ -578,14 +579,14 @@ export function readAuditReviewNotes(): AuditReviewNote[] {
   }
 }
 
-export function saveAuditReviewNotes(notes: readonly AuditReviewNote[]): boolean {
+export function saveAuditReviewNotes(notes: readonly AuditReviewNote[], owner?: string | null): boolean {
   const valid = validateAuditReviewNotes(notes);
-  return saveValidatedJson(AUDIT_NOTES_STORAGE_KEY, valid);
+  return saveValidatedJson(journeyKey(AUDIT_NOTES_STORAGE_KEY, owner), valid);
 }
 
 export function addAuditReviewNote(
   existing: readonly AuditReviewNote[],
-  input: Omit<AuditReviewNote, 'id' | 'createdAt'>
+  input: Omit<AuditReviewNote, 'id' | 'createdAt'>, owner?: string | null
 ): AuditReviewNote[] {
   const created: AuditReviewNote = {
     ...input,
@@ -595,16 +596,16 @@ export function addAuditReviewNote(
     createdAt: new Date().toISOString(),
   };
   const next = validateAuditReviewNotes([created, ...existing]);
-  saveValidatedJson(AUDIT_NOTES_STORAGE_KEY, next);
+  saveValidatedJson(journeyKey(AUDIT_NOTES_STORAGE_KEY, owner), next);
   return next;
 }
 
 export function removeAuditReviewNote(
   existing: readonly AuditReviewNote[],
-  noteId: string
+  noteId: string, owner?: string | null
 ): AuditReviewNote[] {
   const next = existing.filter((n) => n.id !== noteId);
-  saveValidatedJson(AUDIT_NOTES_STORAGE_KEY, next);
+  saveValidatedJson(journeyKey(AUDIT_NOTES_STORAGE_KEY, owner), next);
   return next;
 }
 
@@ -649,9 +650,9 @@ export function validateArshadBridgeStore(raw: unknown): ArshadBridgeStore {
   return parsed.success ? parsed.data : { entries: {} };
 }
 
-export function readArshadBridgeStore(): ArshadBridgeStore {
+export function readArshadBridgeStore(owner?: string | null): ArshadBridgeStore {
   try {
-    const raw = getSafe(ARSHAD_BRIDGE_STORAGE_KEY);
+    const raw = getSafe(journeyKey(ARSHAD_BRIDGE_STORAGE_KEY, owner));
     if (!raw) return { entries: {} };
     return validateArshadBridgeStore(JSON.parse(raw));
   } catch {
@@ -659,8 +660,8 @@ export function readArshadBridgeStore(): ArshadBridgeStore {
   }
 }
 
-export function saveArshadBridgeStore(store: ArshadBridgeStore): boolean {
-  return saveValidatedJson(ARSHAD_BRIDGE_STORAGE_KEY, validateArshadBridgeStore(store));
+export function saveArshadBridgeStore(store: ArshadBridgeStore, owner?: string | null): boolean {
+  return saveValidatedJson(journeyKey(ARSHAD_BRIDGE_STORAGE_KEY, owner), validateArshadBridgeStore(store));
 }
 
 export function recordPdfBookletJourneySession(
@@ -670,7 +671,7 @@ export function recordPdfBookletJourneySession(
     subjectId: ArshadSubjectId;
     mode: 'pdf_study' | 'timed_exam';
     percent?: number;
-  }
+  }, owner?: string | null
 ): ArshadBridgeStore {
   const key = makeBridgeEntryKey(input.year, input.subjectId);
   const prev = store.entries[key];
@@ -696,7 +697,7 @@ export function recordPdfBookletJourneySession(
       [key]: nextEntry,
     },
   };
-  saveArshadBridgeStore(nextStore);
+  saveArshadBridgeStore(nextStore, owner);
   return nextStore;
 }
 

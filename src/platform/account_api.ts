@@ -927,6 +927,9 @@ export async function apiListExamAttempts(
 }
 
 export async function apiRecordExamAttempt(input: {
+  attemptId?: string;
+  expectedUserId?: string;
+  attemptedAt?: string;
   examKind: ExamKindDto;
   examId: string;
   score: number;
@@ -1128,6 +1131,7 @@ export interface JourneyAttemptEventDto {
 }
 
 export interface JourneyPreferencesPatchDto {
+  best?: Partial<Record<'exam' | 'engineer' | 'graduate', number>>;
   goal: 'exam' | 'engineer' | 'graduate';
   target: 2 | 4 | 8;
   specialty: string;
@@ -1147,6 +1151,9 @@ export interface JourneyGetResponseDto {
 }
 
 export interface JourneySyncRequestDto {
+  expectedUserId?: string;
+  study?: unknown;
+  placed?: string[];
   baseServerSeq?: number;
   preferences?: JourneyPreferencesPatchDto;
   clientUpdatedAt?: string;
@@ -1165,6 +1172,7 @@ export interface JourneySyncResponseDto {
 }
 
 export interface JourneyMigrateGuestRequestDto {
+  expectedUserId?: string;
   migrationId: string;
   guestProgress: unknown;
   clientUpdatedAt?: string;
@@ -1182,8 +1190,8 @@ export interface JourneyMigrateGuestResponseDto {
   serverTime: string;
 }
 
-export async function apiGetJourneyState(): Promise<ApiResult<JourneyGetResponseDto>> {
-  return fetchJson('GET', '/api/v1/learning/journey');
+export async function apiGetJourneyState(owner?: string): Promise<ApiResult<JourneyGetResponseDto>> {
+  return fetchJson('GET', '/api/v1/learning/journey' + (owner ? '?owner=' + encodeURIComponent(owner) : ''));
 }
 
 export async function apiSyncJourney(

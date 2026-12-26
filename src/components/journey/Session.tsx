@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Bell, BellOff, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Infinity as InfinityIcon, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -11,9 +12,8 @@ import {
   classifyMistakeCategory,
   isSuspectedGuess,
   mapMissionToSkillId,
-  readMasteryStore,
+  emptyMasteryStore,
   resolveMistakesForMission,
-  saveMasteryStore,
   setMistakeEntryCategory,
   type MasteryNotebookStore,
 } from '../../lib/journey/mastery_engine';
@@ -31,9 +31,13 @@ import { BilingualSubtitle } from '../BilingualSubtitle';
 import { RichMathText, TextbookMath } from '../TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 
+import { sessionKey, type SessionDraft } from '../../lib/journey/session_draft';
+import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
+
 export type Run = { mode: Mode; items: Item[]; originNodeId?: string; originStageIndex?: number };
 type SessionProps = {
   run: Run;
+  resume?: SessionDraft | null;
   p: Progress;
   commit: (progress: Progress, attempt?: JourneyAttemptEvent) => void;
   langMode: LangMode;
@@ -50,11 +54,13 @@ type Response = {
   taggedCategory?: MistakeCategoryId;
 };
 
-function Answer({ q, fa, result, submit }: {
+function Answer({ q, fa, result, submit, pending, remember }: {
+  pending?: SessionDraft['pending'];
+  remember: (text: string, choice?: number) => void;
   q: Question; fa: boolean; result?: Response; submit: (value: number) => void;
 }) {
-  const [text, setText] = useState(result ? String(result.value) : '');
-  const [choice, setChoice] = useState<number | undefined>(result?.value);
+  const [text, setText] = useState(result ? String(result.value) : pending?.text ?? '');
+  const [choice, setChoice] = useState<number | undefined>(result?.value ?? pending?.choice);
   const input = q.options ? choice : parseNumber(text);
   const isOfficialExam = Boolean(q.examBadge);
   // Keep official Sanjesh option order (1..4) for Konkoor items so solutions match choice numbers exactly
@@ -143,7 +149,7 @@ function Answer({ q, fa, result, submit }: {
     {q.options ? <div className="trip-options" dir={q.english ? 'ltr' : undefined}>
       {order.map(idx => <button key={idx} type="button" disabled={!!result}
         aria-pressed={choice === idx} className={result ? idx === q.answer ? 'correct' : idx === choice ? 'incorrect' : '' : ''}
-        onClick={() => setChoice(idx)}>
+        onClick={() => { setChoice(idx); remember('', idx); }}>
         <span className="trip-radio">
           {(choice === idx || (result && idx === q.answer))
             ? <Check size={14}/>
@@ -154,7 +160,7 @@ function Answer({ q, fa, result, submit }: {
     </div> : <label>
       {fa ? 'فقط عدد را وارد کن' : 'Enter a number without units'}
       <input type="text" inputMode="decimal" dir="ltr" autoComplete="off" value={text} readOnly={!!result}
-        placeholder={fa ? 'پاسخ عددی' : 'Your answer'} onChange={event => setText(event.target.value)} />
+        placeholder={fa ? 'پاسخ عددی' : 'Your answer'} onChange={event => { setText(event.target.value); remember(event.target.value); }} />
       {text && input === undefined && <span role="alert">{fa ? 'عدد مثبت یا صفر بنویس.' : 'Enter a non-negative number.'}</span>}
     </label>}
     {!result && <button className="trip-primary" disabled={input === undefined} type="submit">{fa ? 'ثبت پاسخ' : 'Submit answer'}<Check size={19}/></button>}
@@ -163,6 +169,7 @@ function Answer({ q, fa, result, submit }: {
 
 export function Session({
   run,
+  resume,
   p,
   commit,
   langMode,
@@ -172,21 +179,38 @@ export function Session({
   onMotivationStoreChange,
 }: SessionProps) {
   const { mode, items } = run;
+  const owner = useJourneyOwner();
   const timed = mode === 'sprint';
   const [data, setData] = useState<Mission[]>([]);
   const [error, fail] = useState(false);
   const [retry, retryLoad] = useState(0);
-  const [index, setIndex] = useState(0);
-  const [intro, showIntro] = useState(mode !== 'review');
-  const [results, setResults] = useState<Record<number, Response>>({});
-  const [deadline, setDeadline] = useState(0);
-  const [seconds, setSeconds] = useState(300);
+  const [index, setIndex] = useState(resume?.index ?? 0);
+  const [intro, showIntro] = useState(resume?.intro ?? mode !== 'review');
+  const [results, setResults] = useState<Record<number, Response>>(resume?.results ?? {});
+  const [deadline, setDeadline] = useState(resume?.deadline ?? 0);
+  const [seconds, setSeconds] = useState(() => deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 300);
   const [initial] = useState(p);
-  const [hintUsed, setHintUsed] = useState(false);
-  const [socraticStage, setSocraticStage] = useState<1 | 2 | 3>(1);
+  const [hintUsed, setHintUsed] = useState(resume?.hintUsed ?? false);
+  const [socraticStage, setSocraticStage] = useState<1 | 2 | 3>(resume?.socraticStage ?? 1);
+  const [pending, setPending] = useState(resume?.pending);
+  const [saveError, setSaveError] = useState(false);
+  const initialXp = resume?.initialXp ?? initial.xp;
+  const finished = index >= items.length || seconds === 0;
+  React.useLayoutEffect(() => {
+    if (finished) {
+      setSaveError(!removeSafe(sessionKey(owner)));
+      return;
+    }
+    const snapshot: SessionDraft = {
+      run, index, results, intro, deadline, initialXp, socraticStage, hintUsed,
+      pending: !results[index] && pending?.index === index ? pending : undefined,
+    };
+    setSaveError(!saveValidatedJson(sessionKey(owner), snapshot));
+  }, [owner, run, index, results, intro, deadline, initialXp, socraticStage, hintUsed, pending, finished]);
+
   const [retryNonce, setRetryNonce] = useState(0);
   const [localMotivation, setLocalMotivation] = useState<MotivationStore>(
-    () => motivationStore ?? readMotivationStore()
+    () => motivationStore ?? readMotivationStore(owner)
   );
   const questionStartedAtRef = useRef<number>(Date.now());
   const feedback = useRef<HTMLDivElement>(null);
@@ -199,7 +223,6 @@ export function Session({
   const answeredCount = resultEntries.length;
   const correct = resultEntries.filter(r => r.correct).length;
   const result = results[index];
-  const finished = index >= items.length || seconds === 0;
   const title = {
     lesson: t('مأموریت', 'Mission'), sprint: t('چالش زمان‌دار', 'Timed challenge'),
     placement: t('تعیین سطح', 'Placement'), review: t('مرور', 'Review'),
@@ -233,11 +256,16 @@ export function Session({
     if (motivationStore) setLocalMotivation(motivationStore);
   }, [motivationStore]);
 
+  const lastIndex = useRef(index);
   useEffect(() => {
     window.scrollTo(0, 0);
     questionStartedAtRef.current = Date.now();
-    setHintUsed(false);
-    setSocraticStage(1);
+    if (lastIndex.current !== index) {
+      lastIndex.current = index;
+      setHintUsed(false);
+      setPending(undefined);
+      setSocraticStage(1);
+    }
   }, [index, intro, finished]);
   useEffect(() => {
     if (result) feedback.current?.scrollIntoView({ block: 'nearest' });
@@ -245,7 +273,7 @@ export function Session({
 
   const handleToggleOmranMessages = () => {
     const next = setOmranCMessagesEnabled(localMotivation, !localMotivation.messagesEnabled);
-    saveMotivationStore(next);
+    saveMotivationStore(next, owner);
     setLocalMotivation(next);
     onMotivationStoreChange?.(next);
   };
@@ -258,13 +286,13 @@ export function Session({
       return next;
     });
     setSocraticStage(1);
+    setPending(undefined);
     setRetryNonce((r) => r + 1);
     questionStartedAtRef.current = Date.now();
   };
 
   const handleTagSessionMistake = (idx: number, mistakeId: string, cat: MistakeCategoryId) => {
-    const updated = setMistakeEntryCategory(readMasteryStore(), mistakeId, cat);
-    saveMasteryStore(updated);
+    const updated = setMistakeEntryCategory(p.study?.notebook ?? emptyMasteryStore(), mistakeId, cat);
     onMasteryStoreChange?.(updated);
     setResults((prev) => {
       const existing = prev[idx];
@@ -275,6 +303,7 @@ export function Session({
 
   const submit = (value: number) => {
     if (deadline && Date.now() >= deadline) { setSeconds(0); return; }
+    if (results[index]) return;
     const item = items[index];
     const mission = data[index];
     const question = mission.questions[item.slot];
@@ -303,7 +332,7 @@ export function Session({
     }
 
     // Phase 4: record mastery evidence (with hint/guess signals) and Mistake Notebook entries
-    let nextMastery = appendMasteryEvidence(readMasteryStore(), {
+    let nextMastery = appendMasteryEvidence(p.study?.notebook ?? emptyMasteryStore(), {
       skillId: mapMissionToSkillId(item.id),
       missionId: item.id,
       itemKey: recordKey,
@@ -327,6 +356,7 @@ export function Session({
         missionId: item.id,
         slot: item.slot,
         prompt: question.prompt,
+        questionId: question.questionId,
         category: autoCategory,
         studentClassified: false,
         remedialMissionId: item.id,
@@ -336,20 +366,17 @@ export function Session({
       nextMastery = added.store;
       loggedMistakeId = added.entry.id;
     } else if (mode === 'review' || mode === 'lesson') {
-      nextMastery = resolveMistakesForMission(nextMastery, item.id, item.slot, answeredAt);
+      nextMastery = resolveMistakesForMission(nextMastery, item.id, item.slot, answeredAt, question.questionId);
     }
 
-    saveMasteryStore(nextMastery);
-    onMasteryStoreChange?.(nextMastery);
-
     // Phase 5: update consecutive-error tracking (zero hearts, zero lock — used only for calm Omran-C support)
-    const nextMotivation = recordMotivationAttemptOutcome(readMotivationStore(), ok);
-    saveMotivationStore(nextMotivation);
+    const nextMotivation = recordMotivationAttemptOutcome(readMotivationStore(owner), ok);
+    saveMotivationStore(nextMotivation, owner);
     setLocalMotivation(nextMotivation);
     onMotivationStoreChange?.(nextMotivation);
     setSocraticStage(1);
 
-    commit(next, event);
+    commit({ ...next, study: { ...p.study, notebook: nextMastery } }, event);
     setResults(prev => ({
       ...prev,
       [index]: {
@@ -374,7 +401,7 @@ export function Session({
         <img src="/images/omran-c/review.webp" alt="" width="320" height="240"/>
         <h1>{seconds === 0 ? t('زمان تمام شد', 'Time’s up') : built ? t('یک قطعهٔ پل ساختی!', 'A new bridge panel!') :
           correct === items.length ? t('عالی بود، مهندس!', 'Great work, engineer!') : t('یک قدم جلوتر رفتی', 'One step further')}</h1>
-        <div className="trip-score"><Trophy size={22}/>{n(correct)} {t('از', 'of')} {n(items.length)} · {n(p.xp - initial.xp)} {t('امتیاز', 'XP')}</div>
+        <div className="trip-score"><Trophy size={22}/>{n(correct)} {t('از', 'of')} {n(items.length)} · {n(p.xp - initialXp)} {t('امتیاز', 'XP')}</div>
         {mode === 'placement' && <p>{t('برای هر پاسخ درست از همان مأموریت پایه عبور کردی.', 'You placed out of each foundation mission you answered correctly.')}</p>}
         {resultEntries.some(r => !r.correct) && <p>{t('سؤال‌هایی که اشتباه جواب دادی در بخش رفع اشتباه‌ها منتظر تو هستند.',
           'You can try missed questions again under Fix mistakes.')}</p>}
@@ -477,7 +504,9 @@ export function Session({
         </div>
       )}
 
-      <Answer key={`${index}-${retryNonce}`} q={question} fa={fa} result={result} submit={submit}/>
+      <Answer key={`${index}-${retryNonce}`} q={question} fa={fa} result={result} submit={submit}
+        pending={pending?.index === index ? pending : undefined}
+        remember={(text, choice) => setPending({ index, text, choice })}/>
       {!result && mode === 'lesson' && <details onToggle={(e) => { if (e.currentTarget.open) setHintUsed(true); }}><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
         <RichMathText text={mission.hint ?? mission.notes[0]}/>
         {mission.example && <div className="trip-example" dir="ltr"><RichMathText text={mission.example}/></div>}
@@ -658,6 +687,7 @@ export function Session({
       {deadline > 0 && !finished && <span dir="ltr"><Timer size={18}/>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
       <button type="button" aria-label={t('خروج و بازگشت به مسیر', 'Exit to path')} onClick={close}><X size={20}/></button>
     </div>
+    {saveError && <p role="alert">{t('ذخیرهٔ جلسه انجام نشد.', 'Session could not be saved.')}</p>}
     {content()}
   </section>;
 }

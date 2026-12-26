@@ -41,6 +41,7 @@ interface ArshadPdfBookletExamPanelProps {
   subjectFilter: ArshadSubjectId | 'all';
   fa: boolean;
   answers: ArshadAnswerMap;
+  locked?: boolean;
   gradedReport: ArshadExamGradeReport | null;
   onSelectAnswer: (questionNumber: number, choice: ArshadChoice) => void;
   onSelectSubjectJump?: (subjectId: ArshadSubjectId) => void;
@@ -55,6 +56,7 @@ export const ArshadPdfBookletExamPanel: React.FC<ArshadPdfBookletExamPanelProps>
   subjectFilter,
   fa,
   answers,
+  locked,
   gradedReport,
   onSelectAnswer,
   onStartMission,
@@ -530,7 +532,7 @@ export const ArshadPdfBookletExamPanel: React.FC<ArshadPdfBookletExamPanelProps>
                                   <button
                                     key={choice}
                                     type="button"
-                                    disabled={!!gradedReport}
+                                    disabled={locked || !!gradedReport}
                                     aria-pressed={isSelected}
                                     aria-label={t(
                                       `سؤال ${num(qNum)} گزینه ${num(choice)}`,

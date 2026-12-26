@@ -1,3 +1,4 @@
+import { useJourneyOwner } from './useJourneyOwner';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -40,13 +41,14 @@ const RATES: readonly AudioRate[] = [0.85, 1, 1.15];
 const PAUSES: readonly AudioPauseSec[] = [2, 4, 6];
 
 export const AudioFlashPanel: React.FC<AudioFlashPanelProps> = ({ fa, goal }) => {
+  const owner = useJourneyOwner();
   const t = useCallback((a: string, b: string) => (fa ? a : b), [fa]);
   const num = useCallback((v: number | string) => toLocaleDigits(v, fa), [fa]);
 
   const speechAvailable = useMemo(() => isSpeechSupported(), []);
 
   const [audioState, setAudioState] = useState<AudioFlashState>(() =>
-    readAudioFlashState(defaultAudioDeckForGoal(goal))
+    readAudioFlashState(defaultAudioDeckForGoal(goal), owner)
   );
   const [deck, setDeck] = useState<AudioDeckId>(() => audioState.lastDeck);
   const [unmasteredOnly, setUnmasteredOnly] = useState(false);
@@ -74,7 +76,7 @@ export const AudioFlashPanel: React.FC<AudioFlashPanelProps> = ({ fa, goal }) =>
 
   const persist = useCallback((next: AudioFlashState) => {
     setAudioState(next);
-    const ok = saveAudioFlashState(next);
+    const ok = saveAudioFlashState(next, owner);
     setStorageError(!ok);
   }, []);
 
