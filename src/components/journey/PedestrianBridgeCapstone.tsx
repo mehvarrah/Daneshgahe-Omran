@@ -2,6 +2,7 @@ import { useJourneyOwner } from './useJourneyOwner';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowUpRight,
   Building2,
   Check,
   CircleCheckBig,
@@ -294,14 +295,30 @@ export function PedestrianBridgeCapstone({
             <h2>{BRIDGE_CAPSTONE_SPEC.title[i]}</h2>
             <p>{BRIDGE_CAPSTONE_SPEC.brief[i]}</p>
           </div>
-          <button
-            type="button"
-            className="trip-m6-secondary-btn"
-            onClick={onGoToCity}
-          >
-            <Building2 size={16} aria-hidden="true" />
-            <span>{t('مشاهدهٔ شهر شخصی من', 'View My Personal City')}</span>
-          </button>
+          <div className="trip-m6-head-actions">
+            <button
+              type="button"
+              className="trip-m6-secondary-btn"
+              onClick={onGoToCity}
+            >
+              <Building2 size={16} aria-hidden="true" />
+              <span>{t('مشاهدهٔ شهر شخصی من', 'View My Personal City')}</span>
+            </button>
+            <button
+              type="button"
+              className="trip-m6-secondary-btn"
+              data-testid="bridge-open-frame-2d"
+              onClick={() => {
+                if (typeof window === 'undefined') return;
+                window.history.pushState(null, '', '/calculators/frame_2d');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+            >
+              <ArrowUpRight size={16} aria-hidden="true" />
+              <span>{t('باز کردن در 2D Frame', 'Open in 2D Frame')}</span>
+            </button>
+          </div>
         </div>
 
         {/* Live 2D Structural Model Preview */}

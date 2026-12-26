@@ -4,11 +4,13 @@ import { PLACEMENT_SKILL_DOMAINS, type MistakeCategoryOrUnknown } from '../../da
 import {
   FRIENDLY_LEAGUE_COHORT,
   OMRAN_C_COSMETICS_CATALOG,
+  OMRAN_C_MOODS,
   OMRAN_C_REACTIONS,
   SOCRATIC_COACHING_PROMPTS,
   SPECIALIST_BADGES_CATALOG,
   WEEKLY_MISSIONS_CATALOG,
   type OmranCGearSpec,
+  type OmranCMoodSpec,
   type OmranCReactionMessage,
   type SocraticCategoryKey,
   type SocraticLadderSpec,
@@ -259,6 +261,31 @@ export function selectOmranCReaction(
     return OMRAN_C_REACTIONS.progress;
   }
   return OMRAN_C_REACTIONS.welcome;
+}
+
+/**
+ * Picks Omran-C's live engineering mood from the 8-mood catalog based on real learner state.
+ */
+export function selectCurrentOmranCMood(
+  p: Progress,
+  masteryStore: MasteryNotebookStore,
+  store: MotivationStore,
+  now: Date = new Date()
+): OmranCMoodSpec {
+  const todayIso = today(now);
+  const dailyToday = p.day === todayIso ? p.daily : 0;
+  const streakInfo = computeStreakWithRestDays(p, store, now);
+  const pick = (id: OmranCMoodSpec['id']) =>
+    OMRAN_C_MOODS.find((m) => m.id === id) ?? OMRAN_C_MOODS[0];
+
+  if (dailyToday >= p.target) return pick('celebrating');
+  if (store.recentConsecutiveErrors >= 1) return pick('cheering');
+  if (streakInfo.restDayActiveForYesterday && p.day !== todayIso) return pick('resting');
+  if (masteryStore.mistakes.some((m) => !m.resolved)) return pick('thinking');
+  if (masteryStore.evidence.some((e) => e.source === 'interactive')) return pick('lab_coat');
+  if (dailyToday > 0) return pick('drafting');
+  if (Object.keys(p.records).length > 0) return pick('teaching');
+  return pick('happy');
 }
 
 /**

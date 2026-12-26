@@ -5626,10 +5626,30 @@
   }
 
   .trip-m6-verdict-actions > button,
-  .trip-m6-head > button {
+  .trip-m6-head > button,
+  .trip-m6-head-actions > button,
+  .trip-m6-inspector-actions > button {
     width: 100%;
+    justify-content: center;
   }
 }
+
+.trip-m6-head-actions,
+.trip-m6-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.trip-m6-roster-actions {
+  flex-wrap: wrap;
+}
+
+.trip-m6-roster-actions > button {
+  min-height: 44px;
+}
+
 
 
 

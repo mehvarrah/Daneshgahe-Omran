@@ -218,6 +218,83 @@ export const OMRAN_C_REACTIONS: Readonly<Record<OmranCReactionKind, OmranCReacti
   },
 };
 
+export type OmranCMoodId =
+  | 'happy'
+  | 'thinking'
+  | 'teaching'
+  | 'drafting'
+  | 'lab_coat'
+  | 'resting'
+  | 'cheering'
+  | 'celebrating';
+
+export interface OmranCMoodSpec {
+  id: OmranCMoodId;
+  asset: OmranCAssetKey;
+  accent: string;
+  label: Pair;
+  caption: Pair;
+}
+
+export const OMRAN_C_MOODS: readonly OmranCMoodSpec[] = [
+  {
+    id: 'happy',
+    asset: 'avatar',
+    accent: '#0864db',
+    label: ['خوشحال', 'Happy'],
+    caption: ['آماده برای یک قدم تازه و آرام در مهندسی عمران.', 'Ready for a calm new step in civil engineering.'],
+  },
+  {
+    id: 'thinking',
+    asset: 'review',
+    accent: '#9161e9',
+    label: ['متفکر', 'Thinking'],
+    caption: ['بیا علت ریشه‌ای خطا یا ابهام را با دقت بررسی کنیم.', 'Let’s trace the root cause calmly and clearly.'],
+  },
+  {
+    id: 'teaching',
+    asset: 'tutor',
+    accent: '#0ea5c6',
+    label: ['در حال آموزش', 'Teaching'],
+    caption: ['هر مفهوم پیچیده با یک سرنخ کوچک و مثال ساده روشن می‌شود.', 'Every tough concept unlocks with one clear clue.'],
+  },
+  {
+    id: 'drafting',
+    asset: 'hero',
+    accent: '#0267db',
+    label: ['در حال نقشه‌کشی', 'Drafting'],
+    caption: ['خط‌به‌خط و با واحدهای دقیق SI سازهٔ دانشت را می‌چینیم.', 'Line by line in exact SI units, building solid mastery.'],
+  },
+  {
+    id: 'lab_coat',
+    asset: 'tutor',
+    accent: '#00977d',
+    label: ['لباس آزمایشگاه', 'Lab Coat'],
+    caption: ['آزمایش خاک، دانه بندی و رفتار تیر را عملاً امتحان کن.', 'Test soil sieves, beams, and behavior hands-on.'],
+  },
+  {
+    id: 'resting',
+    asset: 'review',
+    accent: '#64748b',
+    label: ['در حال استراحت', 'Resting'],
+    caption: ['استراحت بخشی از یادگیری پایدار است؛ استمرار تو حفظ می‌شود.', 'Rest sustains durable learning; your streak is safe.'],
+  },
+  {
+    id: 'cheering',
+    asset: 'avatar',
+    accent: '#f57b21',
+    label: ['تشویق‌کننده', 'Cheering'],
+    caption: ['اشتباه بخشی از مسیر است — هرچقدر خواستی دوباره تمرین کن.', 'Mistakes are part of mastery — retry freely anytime.'],
+  },
+  {
+    id: 'celebrating',
+    asset: 'hero',
+    accent: '#ea4b7f',
+    label: ['جشن موفقیت', 'Celebrating'],
+    caption: ['آفرین مهندس! هدف امروزت با تمرکز و دقت کامل شد.', 'Well done, engineer! Today’s goal is complete.'],
+  },
+] as const;
+
 export interface WeeklyMissionSpec {
   id: string;
   rewardKey: string;

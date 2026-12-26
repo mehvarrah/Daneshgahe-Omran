@@ -509,7 +509,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     void (async () => {
       const health = await fetchBackendHealth();
       if (!active) return;
-      if (!health.ok || !health.data.authEnabled) {
+      if (!health.ok || !health.data?.authEnabled) {
         setAuthEnabled(false);
         setStatus('guest_only');
         return;

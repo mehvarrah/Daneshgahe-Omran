@@ -1,0 +1,629 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  Filter,
+  Play,
+  RotateCcw,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+import type { LangMode } from '../../contracts/app';
+import {
+  ARSHAD_1264_EXAMS,
+  ARSHAD_1264_SUBJECTS,
+  ARSHAD_1264_SUBJECT_MAP,
+  type ArshadChoice,
+  type ArshadExamYear,
+  type ArshadSubjectId,
+} from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_QUESTIONS } from '../../data/arshad_1264_questions';
+import type { ArshadExtractedQuestion } from '../../data/arshad_1264_q_types';
+import {
+  filterArshadBank,
+  findSimilarQuestions,
+  getTopRecurringTopics,
+  gradeCustomExam,
+  pickCustomExamSet,
+  type CustomExamReport,
+  type KeyAlignmentFilter,
+} from '../../lib/journey/custom_exam';
+import { RichMathText } from '../TextbookMath';
+import './custom_exam.css';
+
+interface CustomExamBuilderProps {
+  langMode: LangMode;
+}
+
+const COUNT_CHOICES = [5, 10, 15, 20, 30] as const;
+const YEARS = ARSHAD_1264_EXAMS.map((e) => e.year);
+
+export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }) => {
+  const isEn = langMode === 'en';
+  const t = (fa: string, en: string) => (isEn ? en : fa);
+  const n = (v: number) => v.toLocaleString(isEn ? 'en-US' : 'fa-IR');
+
+  const [selectedYears, setSelectedYears] = useState<ArshadExamYear['year'][]>([]);
+  const [selectedSubjects, setSelectedSubjects] = useState<ArshadSubjectId[]>([]);
+  const [keyStatus, setKeyStatus] = useState<KeyAlignmentFilter>('all');
+  const [lessonId, setLessonId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [desiredCount, setDesiredCount] = useState<number>(10);
+  const [negativeMarking, setNegativeMarking] = useState<boolean>(true);
+  const [previewPage, setPreviewPage] = useState<number>(1);
+
+  // Active exam state (locked once submitted or timer reaches 0)
+  const [mode, setMode] = useState<'browse' | 'exam' | 'report'>('browse');
+  const [examQuestions, setExamQuestions] = useState<ArshadExtractedQuestion[]>([]);
+  const [examIdx, setExamIdx] = useState(0);
+  const [selections, setSelections] = useState<Record<string, ArshadChoice | undefined>>({});
+  const [perQMs, setPerQMs] = useState<Record<string, number>>({});
+  const [deadlineMs, setDeadlineMs] = useState<number | null>(null);
+  const [remainingSec, setRemainingSec] = useState<number>(0);
+  const [report, setReport] = useState<CustomExamReport | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'blank'>('all');
+  const [similarTarget, setSimilarTarget] = useState<ArshadExtractedQuestion | null>(null);
+
+  const qStartRef = useRef<number>(Date.now());
+  const finishedRef = useRef<boolean>(false);
+
+  const filtered = useMemo(
+    () =>
+      filterArshadBank(ARSHAD_1264_QUESTIONS, {
+        years: selectedYears,
+        subjects: selectedSubjects,
+        keyStatus,
+        lessonId,
+        query,
+      }),
+    [selectedYears, selectedSubjects, keyStatus, lessonId, query]
+  );
+
+  const recurringTopics = useMemo(
+    () => getTopRecurringTopics(ARSHAD_1264_QUESTIONS, 8),
+    []
+  );
+
+  const pageSize = 6;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(previewPage, totalPages);
+  const previewItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const flushElapsed = (qid: string, current: Record<string, number>) => {
+    const delta = Math.max(0, Date.now() - qStartRef.current);
+    qStartRef.current = Date.now();
+    return { ...current, [qid]: (current[qid] ?? 0) + delta };
+  };
+
+  const finalizeExam = (
+    questionsArg = examQuestions,
+    selArg = selections,
+    msArg = perQMs,
+    activeIdx = examIdx
+  ) => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    const activeQ = questionsArg[activeIdx];
+    const finalMs = activeQ ? flushElapsed(activeQ.id, msArg) : msArg;
+    setPerQMs(finalMs);
+    setReport(gradeCustomExam(questionsArg, selArg, finalMs, negativeMarking));
+    setDeadlineMs(null);
+    setReviewFilter('all');
+    setSimilarTarget(null);
+    setMode('report');
+  };
+
+  useEffect(() => {
+    if (mode !== 'exam' || deadlineMs === null) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      setRemainingSec(left);
+      if (left <= 0) finalizeExam();
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, deadlineMs]);
+
+  const startCustomExam = (customList?: ArshadExtractedQuestion[]) => {
+    const chosen = customList ?? pickCustomExamSet(filtered, desiredCount);
+    if (chosen.length === 0) return;
+    finishedRef.current = false;
+    setExamQuestions(chosen);
+    setExamIdx(0);
+    setSelections({});
+    setPerQMs({});
+    setReport(null);
+    setSimilarTarget(null);
+    const durSec = chosen.length * 120;
+    setDeadlineMs(Date.now() + durSec * 1000);
+    setRemainingSec(durSec);
+    qStartRef.current = Date.now();
+    setMode('exam');
+  };
+
+  const moveExam = (nextIdx: number) => {
+    const curQ = examQuestions[examIdx];
+    if (curQ) setPerQMs((prev) => flushElapsed(curQ.id, prev));
+    else qStartRef.current = Date.now();
+    setExamIdx(Math.max(0, Math.min(examQuestions.length - 1, nextIdx)));
+  };
+
+  const toggleYear = (y: ArshadExamYear['year']) => {
+    setPreviewPage(1);
+    setSelectedYears((prev) => (prev.includes(y) ? prev.filter((x) => x !== y) : [...prev, y]));
+  };
+
+  const toggleSubject = (s: ArshadSubjectId) => {
+    setPreviewPage(1);
+    setSelectedSubjects((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]));
+  };
+
+  const keyBadge = (status: ArshadExtractedQuestion['keyAlignmentStatus']) => {
+    if (status === 'matched_final') {
+      return <span className="jy-ce-badge final">{t('کلید نهایی سنجش', 'Official final key')}</span>;
+    }
+    if (status === 'matched_preliminary') {
+      return <span className="jy-ce-badge prelim">{t('کلید اولیه', 'Preliminary key')}</span>;
+    }
+    return <span className="jy-ce-badge booklet">{t('حل‌شده از دفترچه', 'Solved from booklet')}</span>;
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const activeQ = examQuestions[examIdx];
+
+  if (mode === 'exam' && activeQ) {
+    const isEnglishQ = Boolean(activeQ.english || activeQ.subjectId === 'english');
+    const picked = selections[activeQ.id];
+    const progressPct = Math.round(((examIdx + 1) / examQuestions.length) * 100);
+    const opts = isEnglishQ && activeQ.optionsEn ? activeQ.optionsEn : activeQ.optionsFa;
+
+    return (
+      <div className="jy-ce" data-testid="custom-exam-runner">
+        <section className="jy-panel">
+          <div className="jy-ce-head">
+            <div>
+              <strong>
+                {t('سؤال', 'Question')} {n(examIdx + 1)} / {n(examQuestions.length)}
+              </strong>
+              <div className="jy-ce-meta" style={{ marginTop: 4 }}>
+                <span className="jy-ce-badge">
+                  {n(activeQ.year)} · {isEn ? ARSHAD_1264_SUBJECT_MAP[activeQ.subjectId].shortEn : ARSHAD_1264_SUBJECT_MAP[activeQ.subjectId].shortFa}
+                </span>
+                {keyBadge(activeQ.keyAlignmentStatus)}
+              </div>
+            </div>
+            <span
+              className={`jy-ce-timer ${remainingSec <= 60 ? 'low' : ''}`}
+              data-testid="custom-exam-timer"
+            >
+              <Clock size={18} aria-hidden="true" />
+              <bdi dir="ltr">{formatTimer(remainingSec)}</bdi>
+            </span>
+          </div>
+
+          <div className="jy-ce-prog" aria-hidden="true">
+            <i style={{ width: `${progressPct}%` }} />
+          </div>
+
+          <div
+            style={{ margin: '16px 0', fontSize: 16, lineHeight: 1.85 }}
+            dir={isEnglishQ ? 'ltr' : 'rtl'}
+          >
+            <RichMathText text={isEnglishQ ? activeQ.promptEn || activeQ.promptFa : activeQ.promptFa} />
+          </div>
+
+          <div style={{ display: 'grid', gap: 8 }} dir={isEnglishQ ? 'ltr' : 'rtl'}>
+            {opts.map((opt, idx) => {
+              const choice = (idx + 1) as ArshadChoice;
+              const isSelected = picked === choice;
+              return (
+                <button
+                  key={choice}
+                  type="button"
+                  className="jy-ce-opt"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    setSelections((prev) => ({
+                      ...prev,
+                      [activeQ.id]: prev[activeQ.id] === choice ? undefined : choice,
+                    }))
+                  }
+                >
+                  <span className="jy-ce-opt-num">{n(choice)}</span>
+                  <span style={{ flex: 1 }}>
+                    <RichMathText text={opt} disableInteractive />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="jy-ce-launch" style={{ marginTop: 16 }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="jy-ce-btn"
+                disabled={examIdx === 0}
+                onClick={() => moveExam(examIdx - 1)}
+              >
+                {t('قبلی', 'Previous')}
+              </button>
+              <button
+                type="button"
+                className="jy-ce-btn"
+                disabled={examIdx >= examQuestions.length - 1}
+                onClick={() => moveExam(examIdx + 1)}
+              >
+                {t('بعدی', 'Next')}
+              </button>
+            </div>
+            <button
+              type="button"
+              className="jy-ce-btn primary"
+              data-testid="custom-exam-submit"
+              onClick={() => finalizeExam()}
+            >
+              <CheckCircle2 size={17} aria-hidden="true" />
+              {t('پایان و کارنامه', 'Finish & grade')}
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  if (mode === 'report' && report) {
+    const visibleItems = examQuestions.filter((q) => {
+      if (reviewFilter === 'wrong') return report.wrongQuestionIds.includes(q.id);
+      if (reviewFilter === 'blank') return report.blankQuestionIds.includes(q.id);
+      return true;
+    });
+    const similarList = similarTarget
+      ? findSimilarQuestions(similarTarget, ARSHAD_1264_QUESTIONS, 3)
+      : [];
+
+    return (
+      <div className="jy-ce" data-testid="custom-exam-report">
+        <section className="jy-panel">
+          <div className="jy-ce-head">
+            <div>
+              <h1>{t('کارنامهٔ آزمون شخصی', 'Custom exam report')}</h1>
+              <p className="jy-an-sub">
+                {report.negativeMarking
+                  ? t('محاسبه با نمره منفی استاندارد ۳:۱', 'Scored with 3:1 negative marking')
+                  : t('محاسبه بدون نمره منفی', 'Scored without negative marking')}
+              </p>
+            </div>
+            <button type="button" className="jy-ce-btn primary" onClick={() => setMode('browse')}>
+              <RotateCcw size={16} aria-hidden="true" />
+              {t('آزمون جدید', 'New custom exam')}
+            </button>
+          </div>
+
+          <div className="jy-ce-kpis" style={{ marginTop: 12 }}>
+            <div className="jy-ce-kpi">
+              <strong><bdi dir="ltr">{report.netPercent}%</bdi></strong>
+              <span>{t('درصد خالص', 'Net %')}</span>
+            </div>
+            <div className="jy-ce-kpi">
+              <strong>{n(report.correct)} / {n(report.wrong)}</strong>
+              <span>{t('درست / غلط', 'Correct / Wrong')}</span>
+            </div>
+            <div className="jy-ce-kpi">
+              <strong>{n(report.blank)}</strong>
+              <span>{t('نزده', 'Blank')}</span>
+            </div>
+            <div className="jy-ce-kpi">
+              <strong>{n(report.avgSecondsPerAnswered)} {t('ث', 's')}</strong>
+              <span>{t('میانگین زمان', 'Avg time')}</span>
+            </div>
+          </div>
+
+          <div className="jy-ce-chips" style={{ marginTop: 14 }}>
+            <button
+              type="button"
+              className="jy-ce-chip"
+              aria-pressed={reviewFilter === 'all'}
+              onClick={() => setReviewFilter('all')}
+            >
+              {t('همه', 'All')} ({n(report.total)})
+            </button>
+            <button
+              type="button"
+              className="jy-ce-chip"
+              aria-pressed={reviewFilter === 'wrong'}
+              onClick={() => setReviewFilter('wrong')}
+            >
+              {t('اشتباه‌ها', 'Wrong')} ({n(report.wrong)})
+            </button>
+            <button
+              type="button"
+              className="jy-ce-chip"
+              aria-pressed={reviewFilter === 'blank'}
+              onClick={() => setReviewFilter('blank')}
+            >
+              {t('نزده‌ها', 'Blank')} ({n(report.blank)})
+            </button>
+          </div>
+        </section>
+
+        {similarTarget && similarList.length > 0 && (
+          <section className="jy-panel">
+            <div className="jy-ce-head">
+              <strong>
+                <Sparkles size={16} style={{ verticalAlign: 'middle', marginInlineEnd: 6 }} aria-hidden="true" />
+                {t('تست‌های مشابه از سال‌های دیگر', 'Similar cross-year questions')}
+              </strong>
+              <button
+                type="button"
+                className="jy-ce-btn primary"
+                onClick={() => startCustomExam(similarList)}
+              >
+                {t('حل همین مجموعه', 'Drill these')}
+              </button>
+            </div>
+          </section>
+        )}
+
+        <div className="jy-ce-list">
+          {visibleItems.map((q) => {
+            const picked = selections[q.id];
+            const isCorrect = picked === q.correctChoice;
+            const secs = Math.round((perQMs[q.id] ?? 0) / 1000);
+            return (
+              <article className="jy-ce-card" key={q.id}>
+                <div className="jy-ce-meta">
+                  <span className="jy-ce-badge">
+                    {n(q.year)} · {t('سؤال', 'Q')} {n(q.questionNumber)}
+                  </span>
+                  {keyBadge(q.keyAlignmentStatus)}
+                  <span>{n(secs)} {t('ثانیه', 's')}</span>
+                  <span>
+                    {picked === undefined
+                      ? t('نزده', 'Blank')
+                      : isCorrect
+                      ? t('درست ✓', 'Correct ✓')
+                      : t('غلط ✗', 'Wrong ✗')}
+                  </span>
+                </div>
+                <div dir={q.english ? 'ltr' : 'rtl'} style={{ fontSize: 15, lineHeight: 1.75 }}>
+                  <RichMathText text={q.english ? q.promptEn || q.promptFa : q.promptFa} />
+                </div>
+                <div className="jy-ce-sol">
+                  <strong>{t('پاسخ صحیح: گزینه', 'Answer: option')} {n(q.correctChoice)}</strong>
+                  <div style={{ marginTop: 6 }}>
+                    <RichMathText text={q.solutionFa} />
+                  </div>
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    className="jy-ce-btn"
+                    onClick={() => setSimilarTarget(q)}
+                  >
+                    <Sparkles size={16} aria-hidden="true" />
+                    {t('پیشنهاد تست مشابه', 'Find similar questions')}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="jy-ce" data-testid="custom-exam-builder">
+      <section className="jy-panel">
+        <div className="jy-ce-head">
+          <div>
+            <h1>{t('جستجو و آزمون‌ساز شخصی ارشد', 'Custom M.Sc. Exam Builder')}</h1>
+            <p className="jy-an-sub">
+              {t(
+                `فیلتر ترکیبی در کل ${n(ARSHAD_1264_QUESTIONS.length)} سؤال سال‌های ۱۳۹۴ تا ۱۴۰۵ با شفافیت وضعیت کلید و تحلیل زمان.`,
+                `Cross-year filtering across all ${ARSHAD_1264_QUESTIONS.length} questions (1394–1405) with honest key provenance.`
+              )}
+            </p>
+          </div>
+          <span className="jy-ce-badge" data-testid="custom-exam-match-count">
+            <Filter size={13} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} aria-hidden="true" />
+            {n(filtered.length)} {t('سؤال منطبق', 'matching')}
+          </span>
+        </div>
+
+        <div style={{ position: 'relative', marginTop: 12 }}>
+          <input
+            type="search"
+            className="jy-ce-search"
+            data-testid="custom-exam-search"
+            placeholder={t('جستجو در صورت سؤال، مبحث یا سال (مثلاً دایره مور)...', 'Search prompt, topic, or year...')}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPreviewPage(1);
+            }}
+          />
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+            <Search size={14} aria-hidden="true" />
+            <span>{t('درس‌ها (انتخاب چندگانه)', 'Subjects')}</span>
+          </div>
+          <div className="jy-ce-chips">
+            {ARSHAD_1264_SUBJECTS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className="jy-ce-chip"
+                aria-pressed={selectedSubjects.includes(s.id)}
+                onClick={() => toggleSubject(s.id)}
+              >
+                {isEn ? s.shortEn : s.shortFa}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+            <span>{t('سال‌ها', 'Years')}</span>
+            {selectedYears.length > 0 && (
+              <button
+                type="button"
+                className="jy-ce-chip"
+                onClick={() => { setSelectedYears([]); setPreviewPage(1); }}
+              >
+                {t('پاک کردن', 'Clear')}
+              </button>
+            )}
+          </div>
+          <div className="jy-ce-chips">
+            {YEARS.map((y) => (
+              <button
+                key={y}
+                type="button"
+                className="jy-ce-chip"
+                aria-pressed={selectedYears.includes(y)}
+                onClick={() => toggleYear(y)}
+              >
+                {n(y)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+            <span>{t('وضعیت کلید (صداقت علمی)', 'Key provenance')}</span>
+          </div>
+          <div className="jy-ce-chips">
+            {(
+              [
+                ['all', t('همه', 'All')],
+                ['matched_final', t('کلید نهایی سنجش', 'Final key')],
+                ['matched_preliminary', t('کلید اولیه', 'Preliminary')],
+                ['solved_from_booklet', t('حل‌شده از دفترچه', 'Solved from booklet')],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="jy-ce-chip"
+                aria-pressed={keyStatus === id}
+                onClick={() => { setKeyStatus(id); setPreviewPage(1); }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <div className="jy-ce-meta" style={{ marginBottom: 6 }}>
+            <span>{t('مباحث پرتکرار ۱۲ سال', 'Top recurring topics')}</span>
+          </div>
+          <div className="jy-ce-chips">
+            {recurringTopics.map((tp) => (
+              <button
+                key={tp.lessonId}
+                type="button"
+                className="jy-ce-chip"
+                aria-pressed={lessonId === tp.lessonId}
+                onClick={() => {
+                  setLessonId((cur) => (cur === tp.lessonId ? null : tp.lessonId));
+                  setPreviewPage(1);
+                }}
+              >
+                {isEn ? tp.titleEn : tp.titleFa} ({n(tp.count)})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="jy-ce-launch" style={{ marginTop: 14 }}>
+          <div className="jy-ce-chips">
+            {COUNT_CHOICES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="jy-ce-chip"
+                aria-pressed={desiredCount === c}
+                onClick={() => setDesiredCount(c)}
+              >
+                {n(c)} {t('سؤال', 'Q')}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="jy-ce-chip"
+              aria-pressed={negativeMarking}
+              onClick={() => setNegativeMarking((v) => !v)}
+            >
+              {negativeMarking ? t('نمره منفی ۳:۱: روشن', '3:1 penalty: On') : t('نمره منفی: خاموش', '3:1 penalty: Off')}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="jy-ce-btn primary"
+            data-testid="custom-exam-start"
+            disabled={filtered.length === 0}
+            onClick={() => startCustomExam()}
+          >
+            <Play size={17} aria-hidden="true" />
+            {t('شروع آزمون شخصی', 'Start custom exam')}
+          </button>
+        </div>
+      </section>
+
+      <section className="jy-panel">
+        <div className="jy-ce-head" style={{ marginBottom: 10 }}>
+          <strong>{t('پیش‌نمایش سؤالات منطبق', 'Matching questions preview')}</strong>
+          <div className="jy-ce-meta">
+            <button
+              type="button"
+              className="jy-ce-chip"
+              disabled={safePage <= 1}
+              onClick={() => setPreviewPage((p) => Math.max(1, p - 1))}
+            >
+              {t('قبلی', 'Prev')}
+            </button>
+            <span>{n(safePage)} / {n(totalPages)}</span>
+            <button
+              type="button"
+              className="jy-ce-chip"
+              disabled={safePage >= totalPages}
+              onClick={() => setPreviewPage((p) => Math.min(totalPages, p + 1))}
+            >
+              {t('بعدی', 'Next')}
+            </button>
+          </div>
+        </div>
+
+        <div className="jy-ce-list">
+          {previewItems.map((q) => (
+            <article className="jy-ce-card" key={q.id}>
+              <div className="jy-ce-meta">
+                <span className="jy-ce-badge">
+                  {n(q.year)} · {isEn ? ARSHAD_1264_SUBJECT_MAP[q.subjectId].shortEn : ARSHAD_1264_SUBJECT_MAP[q.subjectId].shortFa} · {t('سؤال', 'Q')} {n(q.questionNumber)}
+                </span>
+                {keyBadge(q.keyAlignmentStatus)}
+              </div>
+              <div dir={q.english ? 'ltr' : 'rtl'} style={{ fontSize: 15, lineHeight: 1.7 }}>
+                <RichMathText text={q.english ? q.promptEn || q.promptFa : q.promptFa} />
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

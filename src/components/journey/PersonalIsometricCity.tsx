@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Building2,
   Check,
   Lock,
@@ -31,6 +32,47 @@ export interface PersonalIsometricCityProps {
   onOpenCapstone: () => void;
   onOpenInteractiveLab: (exerciseId: string) => void;
   onStartMission: (missionId: string) => void;
+}
+
+const LANDMARK_REAL_TOOL: Record<
+  CityLandmarkId,
+  { path: string; label: readonly [string, string] }
+> = {
+  city_bridge: {
+    path: '/calculators/frame_2d',
+    label: ['طراحی قاب ۲بعدی (2D Frame)', '2D Frame Design Studio'],
+  },
+  city_foundation: {
+    path: '/calculators/geotech_lab',
+    label: ['ابزار محاسباتی خاک و پی', 'Geotech Calculator Lab'],
+  },
+  city_frame: {
+    path: '/calculators/frame_2d',
+    label: ['طراحی قاب ۲بعدی (2D Frame)', '2D Frame Design Studio'],
+  },
+  city_tower: {
+    path: '/calculators/concrete_lab',
+    label: ['ابزار محاسباتی بتن‌آرمه', 'Concrete Calculator Lab'],
+  },
+  city_dam: {
+    path: '/calculators/water_env_lab',
+    label: ['ابزار محاسباتی آب و هیدرولیک', 'Hydraulics Calculator Lab'],
+  },
+  city_roads: {
+    path: '/calculators/highway_lab',
+    label: ['ابزار محاسباتی راه‌سازی', 'Highway Calculator Lab'],
+  },
+  city_retrofit: {
+    path: '/calculators/seismic_lab',
+    label: ['ابزار محاسباتی زلزله', 'Seismic Calculator Lab'],
+  },
+};
+
+function navigateToAppPath(path: string): void {
+  if (typeof window === 'undefined') return;
+  window.history.pushState(null, '', path);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function LandmarkIsoGraphic({
@@ -344,20 +386,31 @@ export function PersonalIsometricCity({
             </div>
           )}
 
-          <button
-            type="button"
-            className="trip-primary"
-            data-testid={`city-practice-${selected.spec.id}`}
-            onClick={() => launchLandmarkPractice(selected.spec)}
-          >
-            <Wrench size={16} aria-hidden="true" />
-            <span>
-              {selected.spec.practiceAction.kind === 'capstone'
-                ? t('بازگشت به چالش طراحی پل عابر', 'Open Pedestrian Bridge Capstone')
-                : t('رفتن به تمرین و آزمایشگاه مرتبط', 'Go to Related Practice / Lab')}
-            </span>
-            <Forward size={16} aria-hidden="true" />
-          </button>
+          <div className="trip-m6-inspector-actions">
+            <button
+              type="button"
+              className="trip-primary"
+              data-testid={`city-practice-${selected.spec.id}`}
+              onClick={() => launchLandmarkPractice(selected.spec)}
+            >
+              <Wrench size={16} aria-hidden="true" />
+              <span>
+                {selected.spec.practiceAction.kind === 'capstone'
+                  ? t('بازگشت به چالش طراحی پل عابر', 'Open Pedestrian Bridge Capstone')
+                  : t('رفتن به تمرین و آزمایشگاه مرتبط', 'Go to Related Practice / Lab')}
+              </span>
+              <Forward size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="trip-m6-secondary-btn"
+              data-testid={`city-open-real-tool-${selected.spec.id}`}
+              onClick={() => navigateToAppPath(LANDMARK_REAL_TOOL[selected.spec.id].path)}
+            >
+              <ArrowUpRight size={16} aria-hidden="true" />
+              <span>{LANDMARK_REAL_TOOL[selected.spec.id].label[i]}</span>
+            </button>
+          </div>
         </div>
 
         {/* Full 7-Discipline Landmark Roster */}
@@ -392,8 +445,18 @@ export function PersonalIsometricCity({
                   data-testid={`city-roster-practice-${lm.spec.id}`}
                   onClick={() => launchLandmarkPractice(lm.spec)}
                 >
-                  <span>{t('تمرین مرتبط', 'Practice')}</span>
+                  <span>{t('تمرین', 'Practice')}</span>
                   <Forward size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="trip-m6-chip"
+                  data-testid={`city-roster-tool-${lm.spec.id}`}
+                  aria-label={LANDMARK_REAL_TOOL[lm.spec.id].label[i]}
+                  onClick={() => navigateToAppPath(LANDMARK_REAL_TOOL[lm.spec.id].path)}
+                >
+                  <span>{t('ابزار', 'Tool')}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </button>
               </div>
             </article>

@@ -1,0 +1,540 @@
+.jy-analytics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.jy-an-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.jy-an-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  margin: 0;
+}
+
+.jy-an-head h2 svg {
+  color: var(--jy-accent);
+  flex-shrink: 0;
+}
+
+.jy-an-sub {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.55;
+  margin: 4px 0 0;
+}
+
+.jy-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--tint);
+  border: 1px solid var(--jy-line);
+  gap: 2px;
+}
+
+.jy-seg button {
+  min-height: 38px;
+  min-width: 64px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.jy-seg button[aria-pressed="true"] {
+  background: var(--jy-face);
+  color: var(--jy-accent);
+  box-shadow: 0 2px 8px #0f294a14;
+}
+
+/* Concentric Apple Fitness Activity Rings */
+.jy-rings-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.jy-rings-wrap {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin-inline: auto;
+  flex-shrink: 0;
+}
+
+.jy-rings-wrap svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.jy-rings-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.jy-rings-center strong {
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.jy-rings-center span {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--sub);
+}
+
+.jy-ring-list {
+  display: grid;
+  gap: 12px;
+}
+
+.jy-ring-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.jy-ring-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.jy-ring-item div {
+  min-width: 0;
+  flex: 1;
+}
+
+.jy-ring-item strong {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.jy-ring-item span {
+  font-size: 14px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.jy-ring-pct {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* KPI Strip */
+.jy-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border-top: 1px solid var(--jy-line);
+  padding-top: 14px;
+  margin-top: 6px;
+}
+
+.jy-kpi {
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tint) 75%, transparent);
+}
+
+.jy-kpi strong {
+  display: block;
+  font-size: 18px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.jy-kpi span {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+}
+
+/* Study Hours Bar Chart */
+.jy-bars-wrap {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  height: 126px;
+  align-items: end;
+}
+
+.jy-bars-7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.jy-bars-30 {
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.jy-bar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-height: 44px;
+  padding: 2px 0;
+  border-radius: 10px;
+  gap: 5px;
+}
+
+.jy-bar-btn[aria-pressed="true"] {
+  background: var(--foam);
+}
+
+.jy-bar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  max-width: 22px;
+  flex: 1;
+  background: var(--tint);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.jy-bars-30 .jy-bar-track {
+  max-width: 10px;
+  border-radius: 4px;
+}
+
+.jy-bar-fill {
+  width: 100%;
+  border-radius: inherit;
+  min-height: 0;
+}
+
+.jy-bar-lbl {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 650;
+  line-height: 1;
+}
+
+.jy-bar-detail {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tint) 75%, transparent);
+  font-size: 14px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 28-Day Streak Calendar */
+.jy-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.jy-cal-cell {
+  aspect-ratio: 1;
+  min-height: 36px;
+  border-radius: 11px;
+  background: var(--tint);
+  border: 1px solid var(--jy-line);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.jy-cal-cell[data-level="1"] { background: #16b89a2e; color: var(--ink); border-color: #16b89a40; }
+.jy-cal-cell[data-level="2"] { background: #16b89a66; color: #05332b; border-color: #16b89a70; }
+.jy-cal-cell[data-level="3"] { background: #0864dbb0; color: #fff; border-color: #0864db; }
+.jy-cal-cell[data-level="4"] { background: #0864db; color: #fff; border-color: #0549a6; }
+.dark .jy-cal-cell[data-level="2"] { background: #16b89a80; color: #ecfdf8; }
+
+.jy-cal-cell[aria-pressed="true"] {
+  outline: 2px solid var(--jy-accent);
+  outline-offset: 1px;
+}
+
+.jy-cal-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.jy-cal-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.jy-cal-swatches i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  display: inline-block;
+  background: var(--tint);
+}
+
+.jy-cal-swatches i[data-l="1"] { background: #16b89a2e; }
+.jy-cal-swatches i[data-l="2"] { background: #16b89a66; }
+.jy-cal-swatches i[data-l="3"] { background: #0864dbb0; }
+.jy-cal-swatches i[data-l="4"] { background: #0864db; }
+
+/* Subject Performance Bars */
+.jy-subj-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.jy-subj-row {
+  display: grid;
+  gap: 6px;
+}
+
+.jy-subj-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.jy-subj-top strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.jy-subj-top span {
+  font-size: 14px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.jy-subj-track {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--tint);
+  overflow: hidden;
+}
+
+.jy-subj-fill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* Exam Trend Sparkline */
+.jy-trend-svg {
+  width: 100%;
+  height: 136px;
+  margin-top: 10px;
+  display: block;
+}
+
+/* Strengths / Weaknesses Split */
+.jy-sw-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.jy-sw-box {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tint) 70%, transparent);
+  border: 1px solid var(--jy-line);
+}
+
+.jy-sw-box h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.jy-sw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jy-sw-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--jy-face);
+  border: 1px solid var(--jy-line);
+  color: var(--ink);
+}
+
+/* 5-Level Mastery Rows */
+.jy-mastery-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.jy-mastery-item {
+  display: grid;
+  gap: 6px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tint) 65%, transparent);
+  border: 1px solid var(--jy-line);
+}
+
+.jy-mastery-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jy-mastery-top strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.jy-mastery-top span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--jy-accent);
+}
+
+.jy-level-dots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.jy-level-dots i {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ice);
+}
+
+.jy-level-dots i[data-on="true"] {
+  background: linear-gradient(90deg, #0864db, #16b89a);
+}
+
+/* Actionable Suggestions */
+.jy-sugg-btn {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  text-align: start;
+}
+
+.jy-sugg-btn + .jy-sugg-btn {
+  border-top: 1px solid var(--jy-line);
+}
+
+.jy-sugg-btn > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.jy-sugg-btn strong {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.jy-sugg-btn span {
+  display: block;
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.45;
+}
+
+.jy-an-empty {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tint) 70%, transparent);
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+@media (min-width: 520px) {
+  .jy-rings-card {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+  .jy-sw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 820px) {
+  .jy-an-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jy-rings-wrap circle + circle {
+    transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .jy-bar-fill,
+  .jy-subj-fill {
+    transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .jy-seg button,
+  .jy-cal-cell,
+  .jy-bar-btn,
+  .jy-sugg-btn {
+    transition: transform 0.28s cubic-bezier(0.2, 1.5, 0.33, 1), background-color 0.2s;
+  }
+  .jy-seg button:active,
+  .jy-cal-cell:active,
+  .jy-bar-btn:active,
+  .jy-sugg-btn:active {
+    transform: scale(0.96);
+  }
+}

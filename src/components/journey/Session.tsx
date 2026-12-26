@@ -70,6 +70,33 @@ function Answer({ q, fa, result, submit, pending, remember }: {
   );
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en', { useGrouping: false });
 
+  React.useEffect(() => {
+    if (!q.options || result) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      const key = event.key;
+      const digitMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, '۱': 0, '۲': 1, '۳': 2, '۴': 3 };
+      if (key in digitMap) {
+        const pos = digitMap[key];
+        const idx = order[pos];
+        if (idx !== undefined) {
+          event.preventDefault();
+          setChoice(idx);
+          remember('', idx);
+        }
+        return;
+      }
+      if (key === 'Enter' && input !== undefined && (!target || target.tagName !== 'BUTTON' && target.tagName !== 'SUMMARY' && target.tagName !== 'A')) {
+        event.preventDefault();
+        submit(input);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [q.options, order, result, input, remember, submit]);
+
   return <form className="trip-answer" onSubmit={event => {
     event.preventDefault();
     if (input !== undefined && !result) submit(input);
@@ -214,6 +241,7 @@ export function Session({
   );
   const questionStartedAtRef = useRef<number>(Date.now());
   const feedback = useRef<HTMLDivElement>(null);
+  const hintDetailsRef = useRef<HTMLDetailsElement>(null);
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => fa ? a : b;
@@ -270,6 +298,30 @@ export function Session({
   useEffect(() => {
     if (result) feedback.current?.scrollIntoView({ block: 'nearest' });
   }, [result]);
+
+  useEffect(() => {
+    if (intro || finished || !data[index]) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      const key = event.key.toLowerCase();
+      if (!result && mode === 'lesson' && (key === 'h' || key === 'ا' || key === 'ه')) {
+        if (hintDetailsRef.current) {
+          event.preventDefault();
+          hintDetailsRef.current.open = !hintDetailsRef.current.open;
+          if (hintDetailsRef.current.open) setHintUsed(true);
+        }
+        return;
+      }
+      if (result && key === 'enter' && (!target || target.tagName !== 'BUTTON' && target.tagName !== 'A' && target.tagName !== 'SUMMARY')) {
+        event.preventDefault();
+        setIndex((prev) => prev + 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [intro, finished, data, index, result, mode]);
 
   const handleToggleOmranMessages = () => {
     const next = setOmranCMessagesEnabled(localMotivation, !localMotivation.messagesEnabled);
@@ -507,10 +559,23 @@ export function Session({
       <Answer key={`${index}-${retryNonce}`} q={question} fa={fa} result={result} submit={submit}
         pending={pending?.index === index ? pending : undefined}
         remember={(text, choice) => setPending({ index, text, choice })}/>
-      {!result && mode === 'lesson' && <details onToggle={(e) => { if (e.currentTarget.open) setHintUsed(true); }}><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
+      {!result && mode === 'lesson' && <details ref={hintDetailsRef} onToggle={(e) => { if (e.currentTarget.open) setHintUsed(true); }}><summary><Lightbulb size={17}/>{t('یک راهنمایی می‌خواهم', 'Give me a hint')}</summary>
         <RichMathText text={mission.hint ?? mission.notes[0]}/>
         {mission.example && <div className="trip-example" dir="ltr"><RichMathText text={mission.example}/></div>}
       </details>}
+      <p className="hidden items-center justify-center gap-2 pt-1 text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC] sm:flex" data-testid="session-keyboard-hint">
+        <span>{fa ? 'میانبر کیبورد:' : 'Shortcuts:'}</span>
+        {question.options && <kbd className="rounded border border-[#D5E3EE] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-[#244766] dark:bg-[#102B42]">1–4</kbd>}
+        {question.options && <span>{fa ? 'انتخاب گزینه' : 'select'}</span>}
+        <kbd className="rounded border border-[#D5E3EE] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-[#244766] dark:bg-[#102B42]">Enter</kbd>
+        <span>{result ? (fa ? 'بعدی' : 'next') : (fa ? 'ثبت' : 'submit')}</span>
+        {!result && mode === 'lesson' && (
+          <>
+            <kbd className="rounded border border-[#D5E3EE] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-[#244766] dark:bg-[#102B42]">H</kbd>
+            <span>{fa ? 'راهنما' : 'hint'}</span>
+          </>
+        )}
+      </p>
       {result && (() => {
         const socraticLadder = !result.correct
           ? getProgressiveSocraticLadder(result.taggedCategory, question.prompt)

@@ -214,3 +214,58 @@ test('Weekly missions and specialist badges evaluate live progress accurately', 
   assert.equal(badges.find((b) => b.spec.id === 'badge_statics_eye')?.unlocked, true);
   assert.equal(badges.find((b) => b.spec.id === 'badge_steady_builder')?.unlocked, true);
 });
+
+test('selectCurrentOmranCMood resolves all expected states across the 8-mood catalog', async () => {
+  const { OMRAN_C_MOODS } = await import('../../data/journey_phase5_catalog.ts');
+  const { selectCurrentOmranCMood } = await import('./motivation_engine.ts');
+  assert.equal(OMRAN_C_MOODS.length, 8);
+  assert.equal(new Set(OMRAN_C_MOODS.map((m) => m.id)).size, 8);
+
+  const now = new Date('2026-12-26T12:00:00Z');
+  const base = initialProgress('exam', 4);
+  assert.equal(selectCurrentOmranCMood(base, emptyMasteryStore(), emptyMotivationStore(), now).id, 'happy');
+  assert.equal(
+    selectCurrentOmranCMood(
+      { ...base, day: '2026-12-26', daily: 4 },
+      emptyMasteryStore(),
+      emptyMotivationStore(),
+      now
+    ).id,
+    'celebrating'
+  );
+  assert.equal(
+    selectCurrentOmranCMood(
+      base,
+      emptyMasteryStore(),
+      { ...emptyMotivationStore(), recentConsecutiveErrors: 2 },
+      now
+    ).id,
+    'cheering'
+  );
+  assert.equal(
+    selectCurrentOmranCMood(
+      base,
+      {
+        ...emptyMasteryStore(),
+        mistakes: [
+          {
+            id: 'm1',
+            skillId: 'skill_statics_equilibrium',
+            missionId: 'f1_equilibrium',
+            slot: 0,
+            prompt: 'Moment sign',
+            category: 'sign',
+            studentClassified: true,
+            remedialMissionId: 'f1_equilibrium',
+            lessonUrl: '/faculty/fac01',
+            resolved: false,
+            createdAt: now.toISOString(),
+          },
+        ],
+      },
+      emptyMotivationStore(),
+      now
+    ).id,
+    'thinking'
+  );
+});

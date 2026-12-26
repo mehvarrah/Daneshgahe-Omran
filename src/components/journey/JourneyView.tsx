@@ -71,6 +71,12 @@ import { useFocusTimer, type FocusController } from './focus/useFocusTimer';
 import { FocusMini } from './focus/FocusClock';
 
 const FocusRoom = lazyWithRetry(() => import('./focus/FocusRoom').then(m => ({ default: m.FocusRoom })));
+const ProfileAnalytics = lazyWithRetry(() =>
+  import('./ProfileAnalytics').then(m => ({ default: m.ProfileAnalytics })));
+const SmartPlannerPanel = lazyWithRetry(() =>
+  import('./SmartPlannerPanel').then(m => ({ default: m.SmartPlannerPanel })));
+const CustomExamBuilder = lazyWithRetry(() =>
+  import('./CustomExamBuilder').then(m => ({ default: m.CustomExamBuilder })));
 
 const QuickPracticeStudio = lazyWithRetry(() =>
   import('./QuickPracticeStudio').then(m => ({ default: m.QuickPracticeStudio })));
@@ -590,6 +596,22 @@ function Roadmap({
               <button className="jy-row" onClick={placement}><PencilLine/><strong>{t('تعیین سطح تطبیقی', 'Adaptive placement')}</strong><Forward/></button>
               <button className="jy-row" onClick={onAccount}><GraduationCap/><strong>{t('حساب و میز مطالعه', 'Account & study desk')}</strong><Forward/></button>
             </section>
+            <ProfileAnalytics
+              p={p}
+              langMode={langMode}
+              masteryStore={masteryStore}
+              streak={streak}
+              now={now}
+              onOpenMastery={() => setExamTab('mastery_mistakes')}
+              onAction={(action) => {
+                if (action === 'review') startReview(due, due[0]?.id, activeStageIndex);
+                else if (action === 'mistakes') mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes');
+                else if (action === 'placement') placement();
+                else if (action === 'focus') setExamTab('focus');
+                else if (action === 'exam') setExamTab('arshad_archive');
+                else setExamTab('roadmap');
+              }}
+            />
             <OmranCCompanionBanner p={p} langMode={langMode} motivationStore={motivationStore}
               onUpdateMotivationStore={onUpdateMotivationStore}
               onOpenMotivationHub={() => setExamTab('omran_motivation')} now={now}/>
@@ -612,6 +634,25 @@ function Roadmap({
             initialOpenPlacement={openPlacementOnMount}
             onClearInitialPlacement={onClearOpenPlacement}
           />
+        ) : examTab === 'smart_planner' ? (
+          <SmartPlannerPanel
+            p={p}
+            langMode={langMode}
+            masteryStore={masteryStore}
+            dueReviewCount={due.length}
+            now={now}
+            onSaveExamDate={(examDate) => commit({ ...p, examDate })}
+            onOpenFocus={() => setExamTab('focus')}
+            onOpenExam={() => setExamTab('arshad_archive')}
+            onOpenMistakes={() =>
+              mistakes.length
+                ? startReview(mistakes, mistakes[0].id, activeStageIndex)
+                : setExamTab('mastery_mistakes')
+            }
+            onOpenReview={() => startReview(due, due[0]?.id, activeStageIndex)}
+          />
+        ) : examTab === 'custom_exam' ? (
+          <CustomExamBuilder langMode={langMode} />
         ) : examTab === 'omran_motivation' ? (
           <OmranCMotivationHub
             p={p}
@@ -821,7 +862,9 @@ function StudentJourney(chrome: JourneyChrome) {
       examTab === 'capstone_city' ||
       examTab === 'interactive_labs' ||
       examTab === 'quick_practice' ||
-      examTab === 'reverse_engineering'
+      examTab === 'reverse_engineering' ||
+      examTab === 'smart_planner' ||
+      examTab === 'custom_exam'
     ) {
       window.scrollTo(0, 0);
     }

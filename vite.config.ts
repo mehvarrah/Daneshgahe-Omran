@@ -78,6 +78,7 @@ export default defineConfig(({ command }) => {
             if (id.includes('node_modules/three')) return 'vendor-three';
             if (id.includes('node_modules/katex')) return 'vendor-katex';
             if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
+            if (id.includes('node_modules/zod')) return 'vendor-zod';
             if (
               /[\\/]src[\\/]components[\\/]liquid-glass[\\/](engine|dom-snapshot|glass-sweep|glass-wave-renderer|glass-wave-model|glass-gather)\.ts$/.test(id)
             ) {
@@ -129,6 +130,24 @@ export default defineConfig(({ command }) => {
               )
             ) {
               return 'data-formula-kb-core';
+            }
+            if (
+              /[\\/]src[\\/]lib[\\/]journey[\\/](mission_catalog|scheduler|study_records|focus)\.ts$/.test(id) ||
+              /[\\/]src[\\/]data[\\/](journey|journey_drills|journey_phase4_catalog|arshad_1264_exams)\.ts$/.test(id)
+            ) {
+              return 'data-journey-core';
+            }
+            if (/[\\/]src[\\/]data[\\/]arshad_1264_y139\d_[ab]\.ts$/.test(id)) {
+              return 'data-arshad-1394-1399';
+            }
+            if (/[\\/]src[\\/]data[\\/]arshad_1264_y140[012]_[ab]\.ts$/.test(id)) {
+              return 'data-arshad-1400-1402';
+            }
+            if (
+              /[\\/]src[\\/]data[\\/]arshad_1264_y140[345]_[ab]\.ts$/.test(id) ||
+              /[\\/]src[\\/]data[\\/]arshad_1264_(questions|q_types)\.ts$/.test(id)
+            ) {
+              return 'data-arshad-1403-1405';
             }
             return undefined;
           },

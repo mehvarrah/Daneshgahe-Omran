@@ -24,7 +24,9 @@ import type { LangMode } from '../../contracts/app';
 import {
   OMRAN_C_ASSETS,
   OMRAN_C_COSMETICS_CATALOG,
+  OMRAN_C_MOODS,
   type OmranCGearSpec,
+  type OmranCMoodId,
   type SpecialistBadgeSpec,
 } from '../../data/journey_phase5_catalog';
 import type { MasteryNotebookStore } from '../../lib/journey/mastery_engine';
@@ -39,6 +41,7 @@ import {
   getDailyRewardId,
   MAX_STREAK_FREEZE_TOKENS,
   saveMotivationStore,
+  selectCurrentOmranCMood,
   setFriendlyLeagueMembership,
   setOmranCMessagesEnabled,
   unlockOrToggleOmranCGear,
@@ -94,8 +97,15 @@ export function OmranCMotivationHub({
   const [aliasDraft, setAliasDraft] = useState(motivationStore.leagueAlias || '');
   const [leagueError, setLeagueError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [previewMoodId, setPreviewMoodId] = useState<OmranCMoodId | null>(null);
 
   const now = useMemo(() => new Date(), []);
+  const autoMood = useMemo(
+    () => selectCurrentOmranCMood(p, masteryStore, motivationStore, now),
+    [p, masteryStore, motivationStore, now]
+  );
+  const activeMood =
+    (previewMoodId && OMRAN_C_MOODS.find((m) => m.id === previewMoodId)) || autoMood;
   const todayIso = today(now);
   const dailyToday = p.day === todayIso ? p.daily : 0;
   const dailyDone = dailyToday >= p.target;
@@ -310,13 +320,14 @@ export function OmranCMotivationHub({
 
         <div className="trip-m5-portrait-card">
           <img
-            src={OMRAN_C_ASSETS.hero}
-            alt={t('عمران‌سی با تجهیزات کارگاه', 'Omran-C with engineering gear')}
+            src={OMRAN_C_ASSETS[activeMood.asset]}
+            alt={t(`عمران‌سی در حالت ${activeMood.label[0]}`, `Omran-C in ${activeMood.label[1]} mood`)}
             width="160"
             height="212"
+            style={{ borderBottom: `3px solid ${activeMood.accent}` }}
           />
           <div className="trip-m5-equipped-list" data-testid="omran-c-equipped-gear">
-            <small>{t('تجهیزات فعال روی عمران‌سی', 'Equipped on Omran-C')}</small>
+            <small>{activeMood.label[i]} · {previewMoodId ? t('پیش‌نمایش', 'Preview') : t('حالت خودکار', 'Auto mood')}</small>
             <div className="trip-m5-equipped-chips">
               {equippedGear.length > 0 ? (
                 equippedGear.map((g) => (
@@ -341,6 +352,59 @@ export function OmranCMotivationHub({
           <span>{statusNotice}</span>
         </p>
       )}
+
+      {/* 8 Engineering Moods Switcher */}
+      <section
+        className="rounded-3xl border border-[#112e5912] dark:border-[#bbdafa1c] bg-white/90 dark:bg-[#14283ee6] p-4 sm:p-5 shadow-sm"
+        data-testid="omran-c-moods-gallery"
+        aria-label={t('۸ حالت مهندسی عمران‌سی', '8 Omran-C engineering moods')}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 className="text-lg font-extrabold m-0 text-[var(--ink)]">
+              {t('۸ حالت مهندسی عمران‌سی', '8 Omran-C engineering moods')}
+            </h2>
+            <p className="text-sm text-[var(--sub)] m-0 mt-1">
+              {activeMood.caption[i]}
+            </p>
+          </div>
+          {previewMoodId && (
+            <button
+              type="button"
+              className="min-h-[40px] px-3 rounded-xl text-sm font-bold bg-[var(--tint)] text-[var(--ink)] transition-colors hover:bg-[var(--foam)]"
+              onClick={() => setPreviewMoodId(null)}
+            >
+              {t('بازگشت به حالت خودکار', 'Back to auto')}
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {OMRAN_C_MOODS.map((mood) => {
+            const selected = activeMood.id === mood.id;
+            return (
+              <button
+                key={mood.id}
+                type="button"
+                data-testid={`omran-mood-${mood.id}`}
+                aria-pressed={selected}
+                onClick={() => setPreviewMoodId(mood.id)}
+                className={`min-h-[48px] flex items-center gap-2.5 px-3 py-2 rounded-2xl border text-start transition-colors transition-transform active:scale-[0.97] ${
+                  selected
+                    ? 'bg-[var(--foam)] border-[var(--jy-accent,#0864db)] text-[var(--ink)] font-extrabold'
+                    : 'bg-[var(--tint)] border-transparent text-[var(--sub)] font-bold hover:text-[var(--ink)]'
+                }`}
+              >
+                <span
+                  className="w-3 h-3 rounded-full shrink-0"
+                  style={{ backgroundColor: mood.accent }}
+                  aria-hidden="true"
+                />
+                <span className="text-sm truncate">{mood.label[i]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Daily Goal + Streak with Rest-Day Grace */}
       <section
