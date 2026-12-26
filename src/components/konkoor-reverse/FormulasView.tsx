@@ -29,6 +29,12 @@ import {
 } from '../../lib/konkoor_reverse/formula_engine';
 import {toPersianDigits} from '../../lib/konkoor_reverse/scoring';
 import {MathExpr, RichText} from './RichText';
+import {
+  FORMULA_IMPORTANCE_TEXT_CLASS,
+  FORMULA_STATUS_TEXT_CLASS,
+  SUBJECT_DOT_CLASS,
+  SUBJECT_TEXT_CLASS,
+} from './theme_tokens';
 import type {FormulaMemoryState, FormulaRating, SubjectId} from '../../contracts/konkoor_reverse';
 
 interface FormulasViewProps {
@@ -46,11 +52,11 @@ const FORMULA_SUBJECTS: Array<Exclude<SubjectId, 'english'>> = [
   'design',
 ];
 
-const STATUS_LABELS: Record<'new' | 'due' | 'learning' | 'mastered', {label: string; color: string}> = {
-  new: {label: 'جدید', color: '#64748B'},
-  due: {label: 'نیاز به مرور', color: '#B91C1C'},
-  learning: {label: 'در حال تثبیت', color: '#B45309'},
-  mastered: {label: 'حفظ‌شده', color: '#15803D'},
+const STATUS_LABELS: Record<'new' | 'due' | 'learning' | 'mastered', string> = {
+  new: 'جدید',
+  due: 'نیاز به مرور',
+  learning: 'در حال تثبیت',
+  mastered: 'حفظ‌شده',
 };
 
 const RATING_OPTIONS: Array<{
@@ -122,7 +128,7 @@ export function FormulasView({
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const now = Date.now();
+  const now = useMemo(() => Date.now(), [formulaProgress, mode]);
   const stats = useMemo(
     () => computeFormulaStats(KONKOOR_FORMULAS, formulaProgress, now),
     [formulaProgress, now],
@@ -223,20 +229,20 @@ export function FormulasView({
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
         <div className="space-y-1">
-          <h1 className="text-xl sm:text-[26px] font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
             فرمول‌نامه و سیستم حفظ هوشمند
-          </h1>
-          <p className="text-sm leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
+          </h2>
+          <p className="text-base sm:text-sm leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
             {toPersianDigits(stats.total)} فرمول کنکور ارشد عمران (۱۳۹۴ تا ۱۴۰۵) با دسته‌بندی اهمیت، توضیح ساده پارامترها و جعبه لایتنر.
           </p>
         </div>
 
         {/* Mode Switcher */}
-        <div className="grid grid-cols-2 sm:inline-flex rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-1 shrink-0 gap-1">
+        <div className="kr-glass grid grid-cols-2 sm:inline-flex rounded-xl p-1 shrink-0 gap-1">
           <button
             type="button"
             onClick={() => setMode('library')}
-            className={`inline-flex items-center justify-center gap-2 rounded-md px-4 min-h-[42px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-[44px] text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
               mode === 'library'
                 ? 'bg-[#0066D6] dark:bg-[#1D67A0] text-white'
                 : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -248,7 +254,7 @@ export function FormulasView({
           <button
             type="button"
             onClick={handleEnterFlashcards}
-            className={`inline-flex items-center justify-center gap-2 rounded-md px-4 min-h-[42px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-[44px] text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
               mode === 'flashcards'
                 ? 'bg-[#0066D6] dark:bg-[#1D67A0] text-white'
                 : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -269,9 +275,9 @@ export function FormulasView({
         </div>
       </div>
 
-      {/* Uniform 1px Hairline KPI Strip (Library mode; Flashcard mode uses the 6-box Leitner strip) */}
+      {/* Uniform 1px Hairline KPI Strip */}
       {mode === 'library' && (
-        <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-[#E6EFF4] dark:bg-[#1E3A56] overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px">
+        <section className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px">
           <div className="bg-white dark:bg-[#102B42] px-3.5 py-2.5 sm:p-4">
             <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">کل فرمول‌ها</div>
             <div className="text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-0.5">
@@ -312,13 +318,13 @@ export function FormulasView({
       {mode === 'library' && (
         <div className="space-y-4">
           {/* Filter Bar */}
-          <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-3.5 sm:p-4 space-y-3">
+          <section className="kr-glass rounded-2xl p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-              {/* Importance Tabs (balanced 2x2 on mobile) */}
+              {/* Importance Tabs */}
               <div
                 role="tablist"
                 aria-label="فیلتر اهمیت فرمول"
-                className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-1 gap-y-1 border-b border-[#D5E3EE] dark:border-[#244766] md:border-b-0 pb-1.5 md:pb-0"
+                className="kr-tab-rail items-center gap-x-1 border-b border-[#D5E3EE] dark:border-[#244766] md:border-b-0"
               >
                 {(
                   [
@@ -336,7 +342,7 @@ export function FormulasView({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedImportance(tab.id)}
-                      className={`px-3 py-2 min-h-[42px] sm:min-h-0 text-sm sm:text-xs font-medium text-center sm:text-right whitespace-nowrap border-b-2 transition-colors ${
+                      className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium text-center sm:text-right whitespace-nowrap border-b-2 transition-colors ${
                         active
                           ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#102B42] dark:text-[#E6EDF3] font-bold'
                           : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -357,20 +363,20 @@ export function FormulasView({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="جستجو در نام، پارامتر یا مبحث..."
                   aria-label="جستجو در فرمول‌ها"
-                  className="w-full rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] pr-9 pl-3 min-h-[44px] sm:min-h-0 sm:py-2 text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3] placeholder:text-[#6E889D] dark:placeholder:text-[#7DA4C4] focus:outline-none focus:border-[#0066D6] dark:focus:border-[#64B5FF]"
+                  className="w-full rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] pr-9 pl-3 min-h-[44px] text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3] placeholder:text-[#6E889D] dark:placeholder:text-[#7DA4C4] focus:outline-none focus:border-[#0066D6] dark:focus:border-[#64B5FF]"
                 />
               </div>
             </div>
 
             {/* Subject Pills + Status Filter */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-[#F1F5F9]">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-[#EEF4F7] dark:border-[#1E3952]">
+              <div className="kr-tab-rail sm:flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setSelectedSubject('all')}
-                  className={`px-3 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 text-sm sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium rounded-xl transition-colors whitespace-nowrap ${
                     selectedSubject === 'all'
-                      ? 'bg-[#F2F6FA] dark:bg-[#173B59] text-[#102B42] dark:text-[#E6EDF3] font-semibold'
+                      ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF] font-semibold'
                       : 'text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59]'
                   }`}
                 >
@@ -384,15 +390,14 @@ export function FormulasView({
                       key={subId}
                       type="button"
                       onClick={() => setSelectedSubject(subId)}
-                      className={`px-3 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 text-sm sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium rounded-xl transition-colors whitespace-nowrap ${
                         active
-                          ? 'bg-[#F2F6FA] dark:bg-[#173B59] text-[#102B42] dark:text-[#E6EDF3] font-semibold'
+                          ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF] font-semibold'
                           : 'text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59]'
                       }`}
                     >
                       <span
-                        className="inline-block w-2 h-2 rounded-full ml-1.5 align-middle"
-                        style={{backgroundColor: meta.color}}
+                        className={`inline-block w-2 h-2 rounded-full ml-1.5 align-middle ${SUBJECT_DOT_CLASS[subId]}`}
                       />
                       {meta.shortName}
                     </button>
@@ -404,7 +409,7 @@ export function FormulasView({
                 aria-label="فیلتر وضعیت یادگیری"
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value as FormulaStatusFilter)}
-                className="rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[44px] sm:min-h-0 sm:py-1.5 text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3] shrink-0 focus:outline-none focus:border-[#0066D6] dark:focus:border-[#64B5FF]"
+                className="rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[44px] text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3] shrink-0 focus:outline-none focus:border-[#0066D6] dark:focus:border-[#64B5FF]"
               >
                 <option value="all">همه وضعیت‌ها</option>
                 <option value="due">نیاز به مرور امروز ({toPersianDigits(stats.dueCount)})</option>
@@ -428,7 +433,7 @@ export function FormulasView({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-[#0066D6] dark:text-[#64B5FF] font-semibold hover:underline"
+                  className="inline-flex items-center min-h-[44px] text-[#0066D6] dark:text-[#64B5FF] font-semibold hover:underline"
                 >
                   پاک کردن فیلترها
                 </button>
@@ -436,7 +441,7 @@ export function FormulasView({
               <button
                 type="button"
                 onClick={handleEnterFlashcards}
-                className="inline-flex items-center gap-1.5 text-[#0066D6] dark:text-[#64B5FF] font-semibold hover:underline"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-[#0066D6] dark:text-[#64B5FF] font-semibold hover:underline"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 شروع فلش‌کارت
@@ -446,12 +451,12 @@ export function FormulasView({
 
           {/* Empty State */}
           {filtered.length === 0 ? (
-            <div className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-8 text-center space-y-3">
-              <p className="text-[15px] text-[#516B7E] dark:text-[#9AC0DC]">فرمولی با این فیلترها پیدا نشد.</p>
+            <div className="kr-glass rounded-2xl p-8 text-center space-y-3">
+              <p className="text-base sm:text-sm text-[#516B7E] dark:text-[#9AC0DC]">فرمولی با این فیلترها پیدا نشد.</p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="rounded-md bg-[#0066D6] dark:bg-[#1D67A0] px-4 py-2 min-h-[42px] text-sm font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F]"
+                className="rounded-xl bg-[#0066D6] dark:bg-[#1D67A0] px-4 py-2 min-h-[44px] text-sm font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F]"
               >
                 نمایش همه فرمول‌ها
               </button>
@@ -463,25 +468,25 @@ export function FormulasView({
                 const imp = FORMULA_IMPORTANCE_META[item.importance];
                 const state = formulaProgress[item.id];
                 const statusKey = getFormulaStatus(state, now);
-                const statusMeta = STATUS_LABELS[statusKey];
+                const statusLabel = STATUS_LABELS[statusKey];
                 const isExpanded = Boolean(expandedIds[item.id]);
 
                 return (
                   <article
                     key={item.id}
-                    className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] overflow-hidden"
+                    className="kr-glass rounded-2xl overflow-hidden"
                   >
                     <div className="p-4 sm:p-5 space-y-3.5">
                       {/* Meta Line */}
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold" style={{color: subj.color}}>
+                          <span className={`font-semibold ${SUBJECT_TEXT_CLASS[item.subject]}`}>
                             {subj.shortName}
                           </span>
-                          <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
+                          <span className="text-[#CBD5E1] dark:text-[#395570]" aria-hidden="true">·</span>
                           <span className="text-[#516B7E] dark:text-[#9AC0DC]">{item.category}</span>
-                          <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
-                          <span className="font-bold" style={{color: imp.color}}>
+                          <span className="text-[#CBD5E1] dark:text-[#395570]" aria-hidden="true">·</span>
+                          <span className={`font-bold ${FORMULA_IMPORTANCE_TEXT_CLASS[item.importance]}`}>
                             {imp.shortLabel}
                           </span>
                         </div>
@@ -489,28 +494,28 @@ export function FormulasView({
                           <span className="text-[#516B7E] dark:text-[#9AC0DC]">
                             {toPersianDigits(item.seenYears.length)} سال
                           </span>
-                          <span className="font-semibold" style={{color: statusMeta.color}}>
+                          <span className={`font-semibold ${FORMULA_STATUS_TEXT_CLASS[statusKey]}`}>
                             {state?.box ? `جعبه ${toPersianDigits(state.box)} · ` : ''}
-                            {statusMeta.label}
+                            {statusLabel}
                           </span>
                         </div>
                       </div>
 
                       {/* Title */}
-                      <h2 className="text-[17px] sm:text-base font-bold text-[#102B42] dark:text-[#E6EDF3] leading-7">
+                      <h3 className="text-[17px] sm:text-base font-bold text-[#102B42] dark:text-[#E6EDF3] leading-7">
                         <RichText text={item.title} />
-                      </h2>
+                      </h3>
 
                       {/* Display KaTeX Formula Box */}
                       <div
                         dir="ltr"
-                        className="rounded-md border border-[#D5E3EE] dark:border-[#244766] bg-[#F8FAFC] dark:bg-[#13314B] px-2.5 sm:px-3 py-3.5 overflow-x-auto text-[12.5px] sm:text-base"
+                        className="rounded-xl border border-[#D5E3EE] dark:border-[#244766] bg-[#F8FAFC] dark:bg-[#0D2235] px-2.5 sm:px-3 py-3.5 overflow-x-auto text-[13px] sm:text-base"
                       >
                         <MathExpr expr={item.latex} display />
                       </div>
 
                       {/* Simple intuition teaser */}
-                      <p className="text-[15px] sm:text-sm leading-7 text-[#173B59] dark:text-[#CFE1EE]">
+                      <p className="text-base sm:text-sm leading-7 text-[#173B59] dark:text-[#CFE1EE]">
                         <RichText text={item.eli5} />
                       </p>
 
@@ -520,7 +525,7 @@ export function FormulasView({
                           type="button"
                           onClick={() => toggleExpand(item.id)}
                           aria-expanded={isExpanded}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[42px] sm:min-h-0 sm:py-1.5 text-sm sm:text-xs font-semibold text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-semibold text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] transition-colors"
                         >
                           {isExpanded ? (
                             <ChevronUp className="w-4 h-4 text-[#516B7E] dark:text-[#9AC0DC]" />
@@ -533,7 +538,7 @@ export function FormulasView({
                         <button
                           type="button"
                           onClick={() => onStartQuiz(item.subject, item.subtopicId)}
-                          className="inline-flex items-center gap-1.5 text-sm sm:text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline min-h-[40px] sm:min-h-0"
+                          className="inline-flex items-center gap-1.5 text-sm sm:text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline min-h-[44px]"
                         >
                           <Play className="w-3.5 h-3.5 fill-current" />
                           تمرین تست
@@ -546,10 +551,10 @@ export function FormulasView({
                       <div className="border-t border-[#D5E3EE] dark:border-[#244766] bg-[#F8FAFC] dark:bg-[#13314B] p-4 sm:p-5 space-y-4">
                         {/* Parameter Breakdown */}
                         <div className="space-y-2.5">
-                          <h3 className="text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
+                          <h4 className="text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
                             توضیح ساده پارامترهای فرمول
-                          </h3>
-                          <div className="rounded-md border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] divide-y divide-[#EEF4F7] dark:divide-[#1E3952]">
+                          </h4>
+                          <div className="rounded-xl border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] divide-y divide-[#EEF4F7] dark:divide-[#1E3952]">
                             {item.parameters.map((p, idx) => (
                               <div
                                 key={`${item.id}-p-${idx}`}
@@ -579,7 +584,7 @@ export function FormulasView({
 
                         {/* Memory Hook & Trap */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          <div className="rounded-md border border-[#CCFBF1] bg-[#E5F2FF] dark:bg-[#173B59] p-3.5 space-y-1">
+                          <div className="rounded-xl border border-[#0066D6]/20 dark:border-[#64B5FF]/25 bg-[#E5F2FF] dark:bg-[#173B59] p-3.5 space-y-1">
                             <div className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF]">رمز حفظ کردن (۲ ثانیه‌ای)</div>
                             <p className="text-sm leading-7 text-[#102B42] dark:text-[#E5F2FF]">
                               <RichText text={item.memoryHook} />
@@ -651,40 +656,49 @@ export function FormulasView({
       {mode === 'flashcards' && (
         <div className="space-y-4">
           {/* Compact 5-Box Leitner Progress Bar */}
-          <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-3.5 sm:p-4 space-y-3">
+          <section className="kr-glass rounded-2xl p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
+              <h3 className="text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
                 جعبه لایتنر فرمول‌ها <span className="font-normal text-[#516B7E] dark:text-[#9AC0DC]">(تکرار هوشمند)</span>
-              </h2>
+              </h3>
               {Object.keys(formulaProgress).length > 0 && !confirmReset && (
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC] hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
+                  className="min-h-[44px] px-2 text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC] hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
                 >
                   ریست پیشرفت
                 </button>
               )}
               {confirmReset && (
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-rose-700 dark:text-rose-300 font-semibold">مطمئنی؟</span>
                   <button
                     type="button"
                     onClick={() => {
                       onResetFormulaProgress();
                       setConfirmReset(false);
+                      const rebuilt = buildMemorizationDeck(
+                        KONKOOR_FORMULAS,
+                        {},
+                        deckScope,
+                        deckSubject,
+                        Date.now(),
+                      );
+                      setDeckIds(rebuilt.map((item) => item.id));
                       setDeckIndex(0);
                       setRevealed(false);
+                      setShowHint(false);
                       setSessionReviewed(0);
                     }}
-                    className="rounded bg-[#B91C1C] text-white px-2.5 py-1 font-semibold"
+                    className="rounded-xl bg-[#B91C1C] text-white px-3 min-h-[44px] font-semibold"
                   >
                     بله، پاک کن
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="rounded border border-[#C5D6E0] dark:border-[#395570] px-2.5 py-1 text-[#516B7E] dark:text-[#9AC0DC]"
+                    className="rounded-xl border border-[#C5D6E0] dark:border-[#395570] px-3 min-h-[44px] text-[#516B7E] dark:text-[#9AC0DC]"
                   >
                     انصراف
                   </button>
@@ -692,26 +706,27 @@ export function FormulasView({
               )}
             </div>
 
-            <div className="rounded-md border border-[#D5E3EE] dark:border-[#244766] bg-[#E6EFF4] dark:bg-[#1E3A56] overflow-hidden grid grid-cols-3 sm:grid-cols-6 gap-px">
+            <div className="rounded-xl border border-[#D5E3EE] dark:border-[#244766] bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-3 sm:grid-cols-6 gap-px">
               {[
-                {idx: 0, label: 'جدید', sub: 'شروع نشده', color: '#475569'},
-                {idx: 1, label: 'جعبه ۱', sub: 'امروز', color: '#B91C1C'},
-                {idx: 2, label: 'جعبه ۲', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[2])} روز`, color: '#D97706'},
-                {idx: 3, label: 'جعبه ۳', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[3])} روز`, color: '#B45309'},
-                {idx: 4, label: 'جعبه ۴', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[4])} روز`, color: '#0066D6'},
-                {idx: 5, label: 'جعبه ۵', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[5])} روز`, color: '#15803D'},
+                {idx: 0, label: 'جدید', sub: 'شروع نشده', bar: '#64748B', textClass: 'text-[#475569] dark:text-[#CBD5E1]'},
+                {idx: 1, label: 'جعبه ۱', sub: 'امروز', bar: '#DC2626', textClass: 'text-rose-700 dark:text-rose-300'},
+                {idx: 2, label: 'جعبه ۲', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[2])} روز`, bar: '#D97706', textClass: 'text-[#98500E] dark:text-[#FFD78B]'},
+                {idx: 3, label: 'جعبه ۳', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[3])} روز`, bar: '#B45309', textClass: 'text-[#98500E] dark:text-[#FCD34D]'},
+                {idx: 4, label: 'جعبه ۴', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[4])} روز`, bar: '#0066D6', textClass: 'text-[#0066D6] dark:text-[#64B5FF]'},
+                {idx: 5, label: 'جعبه ۵', sub: `${toPersianDigits(LEITNER_INTERVAL_DAYS[5])} روز`, bar: '#15803D', textClass: 'text-emerald-700 dark:text-emerald-300'},
               ].map((b) => {
                 const count = stats.boxCounts[b.idx];
                 return (
                   <div
                     key={b.idx}
                     className="bg-white dark:bg-[#102B42] px-2 py-2 sm:py-2.5 text-center"
-                    style={count > 0 ? {boxShadow: `inset 0 2px 0 0 ${b.color}`} : undefined}
+                    style={count > 0 ? {boxShadow: `inset 0 2px 0 0 ${b.bar}`} : undefined}
                   >
                     <div className="text-[11px] font-semibold text-[#516B7E] dark:text-[#9AC0DC]">{b.label}</div>
                     <div
-                      className="text-lg font-bold tabular-nums leading-7"
-                      style={{color: count > 0 ? b.color : '#94A3B8'}}
+                      className={`text-lg font-bold tabular-nums leading-7 ${
+                        count > 0 ? b.textClass : 'text-[#94A3B8] dark:text-[#5B7B99]'
+                      }`}
                     >
                       {toPersianDigits(count)} <span className="text-[11px] font-normal">عدد</span>
                     </div>
@@ -722,8 +737,8 @@ export function FormulasView({
             </div>
 
             {/* Deck Scope Picker */}
-            <div className="pt-2 border-t border-[#F1F5F9] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap gap-1.5">
+            <div className="pt-2 border-t border-[#EEF4F7] dark:border-[#1E3952] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="kr-tab-rail sm:flex-wrap gap-1.5">
                 {(
                   [
                     {id: 'due', label: 'اولویت‌دار'},
@@ -737,7 +752,7 @@ export function FormulasView({
                     key={s.id}
                     type="button"
                     onClick={() => startDeck(s.id, deckSubject)}
-                    className={`px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       deckScope === s.id
                         ? 'bg-[#0066D6] dark:bg-[#1D67A0] text-white font-semibold'
                         : 'bg-[#F2F6FA] dark:bg-[#173B59] text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -753,7 +768,7 @@ export function FormulasView({
                   aria-label="انتخاب درس برای فلش‌کارت"
                   value={deckSubject}
                   onChange={(e) => startDeck('subject', e.target.value as FormulaSubjectFilter)}
-                  className="rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[40px] sm:min-h-0 sm:py-1.5 text-sm sm:text-xs text-[#102B42] dark:text-[#E6EDF3]"
+                  className="rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[44px] text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3]"
                 >
                   {FORMULA_SUBJECTS.map((id) => (
                     <option key={id} value={id}>
@@ -767,7 +782,7 @@ export function FormulasView({
 
           {/* Active Flashcard OR Completion Screen */}
           {activeCard ? (
-            <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-4 sm:p-6 space-y-4 max-w-3xl mx-auto">
+            <section className="kr-glass rounded-2xl p-4 sm:p-6 space-y-4 max-w-3xl mx-auto">
               {/* Progress Bar */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] tabular-nums">
@@ -778,7 +793,7 @@ export function FormulasView({
                 </div>
                 <div className="h-2 w-full rounded-full bg-[#F2F6FA] dark:bg-[#173B59] overflow-hidden">
                   <div
-                    className="h-full bg-[#0066D6] dark:bg-[#1D67A0] transition-colors"
+                    className="h-full bg-[#0066D6] dark:bg-[#64B5FF] transition-transform"
                     style={{
                       width: `${Math.min(100, Math.round((deckIndex / Math.max(1, deckIds.length)) * 100))}%`,
                     }}
@@ -789,19 +804,13 @@ export function FormulasView({
               {/* Card Meta */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                 <div className="flex items-center gap-2">
-                  <span
-                    className="font-semibold"
-                    style={{color: SUBJECT_MAP[activeCard.subject].color}}
-                  >
+                  <span className={`font-semibold ${SUBJECT_TEXT_CLASS[activeCard.subject]}`}>
                     {SUBJECT_MAP[activeCard.subject].shortName}
                   </span>
-                  <span className="text-[#CBD5E1]">·</span>
+                  <span className="text-[#CBD5E1] dark:text-[#395570]">·</span>
                   <span className="text-[#516B7E] dark:text-[#9AC0DC]">{activeCard.category}</span>
-                  <span className="text-[#CBD5E1]">·</span>
-                  <span
-                    className="font-bold"
-                    style={{color: FORMULA_IMPORTANCE_META[activeCard.importance].color}}
-                  >
+                  <span className="text-[#CBD5E1] dark:text-[#395570]">·</span>
+                  <span className={`font-bold ${FORMULA_IMPORTANCE_TEXT_CLASS[activeCard.importance]}`}>
                     {FORMULA_IMPORTANCE_META[activeCard.importance].shortLabel}
                   </span>
                 </div>
@@ -900,11 +909,11 @@ export function FormulasView({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-md border border-[#CCFBF1] bg-[#E5F2FF] dark:bg-[#173B59] p-3">
+                    <div className="rounded-xl border border-[#0066D6]/20 dark:border-[#64B5FF]/25 bg-[#E5F2FF] dark:bg-[#173B59] p-3">
                       <div className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF] mb-1">رمز حفظ کردن</div>
                       <RichText text={activeCard.memoryHook} />
                     </div>
-                    <div className="rounded-md border border-[#FFCF60] dark:border-[#805D23] bg-[#FFF5DF] dark:bg-[#45351C] p-3">
+                    <div className="rounded-xl border border-[#FFCF60] dark:border-[#805D23] bg-[#FFF5DF] dark:bg-[#45351C] p-3">
                       <div className="text-xs font-bold text-[#98500E] dark:text-[#FFD78B] mb-1">تله طراح</div>
                       <RichText text={activeCard.trap} />
                     </div>

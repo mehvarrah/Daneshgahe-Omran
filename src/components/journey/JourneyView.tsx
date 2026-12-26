@@ -740,6 +740,8 @@ function Roadmap({
             >
               <KonkoorReverseHub
                 langMode={langMode}
+                examDate={p.examDate ?? undefined}
+                onUpdateExamDate={(date) => commit({ ...p, examDate: date || undefined })}
                 onOpenArchive={() => setExamTab('arshad_archive')}
                 onBackToRoadmap={() => setExamTab('roadmap')}
               />

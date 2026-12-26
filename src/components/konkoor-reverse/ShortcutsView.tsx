@@ -23,6 +23,7 @@ import {
 } from '../../lib/konkoor_reverse/shortcuts_filter';
 import {toPersianDigits} from '../../lib/konkoor_reverse/scoring';
 import {MathExpr, RichText} from './RichText';
+import {SHORTCUT_CATEGORY_TEXT_CLASS} from './theme_tokens';
 import type {
   ShortcutCategory,
   ShortcutKind,
@@ -115,29 +116,29 @@ export function ShortcutsView({
     onlyUnmastered;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Operational Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-[26px] font-bold text-[#102B42] dark:text-[#E6EDF3] leading-9">
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
             نکات کنکوری و راه‌های سریع
-          </h1>
-          <p className="text-[15px] sm:text-sm text-[#516B7E] dark:text-[#9AC0DC] leading-7 max-w-2xl">
+          </h2>
+          <p className="text-base sm:text-sm text-[#516B7E] dark:text-[#9AC0DC] leading-7 max-w-2xl">
             تکنیک‌های حذف گزینه، محاسبات ذهنی بدون ماشین‌حساب، تبدیل واحدها و فرمول‌های پرتکرار ۶ درس. روی مواردی که حفظ شد «بلدم» بزن تا مرور شب آزمون ساده بماند.
           </p>
         </div>
       </div>
 
       {/* Hairline 3-Cell Summary Strip */}
-      <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-[#E6EFF4] dark:bg-[#1E3A56] overflow-hidden grid grid-cols-3 gap-px">
-        <div className="bg-white dark:bg-[#102B42] px-3 py-4 sm:p-4">
-          <div className="text-xs sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">کل میانبرها</div>
+      <section className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-3 gap-px">
+        <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">
+          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">کل میانبرها</div>
           <div className="text-xl font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
             {toPersianDigits(stats.total)}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#102B42] px-3 py-4 sm:p-4">
-          <div className="text-xs sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">حفظ‌شده</div>
+        <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">
+          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">حفظ‌شده</div>
           <div className="flex flex-wrap items-baseline gap-x-2 mt-1">
             <span className="text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
               {toPersianDigits(masteryPct)}٪
@@ -147,8 +148,8 @@ export function ShortcutsView({
             </span>
           </div>
         </div>
-        <div className="bg-white dark:bg-[#102B42] px-3 py-4 sm:p-4">
-          <div className="text-xs sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">ذخیره زمان</div>
+        <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">
+          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">ذخیره زمان</div>
           <div className="text-xl font-bold text-[#98500E] dark:text-[#FFD78B] tabular-nums mt-1">
             {toPersianDigits(approxMinutesSaved)}
             <span className="text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] mr-1">دقیقه</span>
@@ -157,14 +158,14 @@ export function ShortcutsView({
       </section>
 
       {/* Collapsible Exam-Room Reference Sheet */}
-      <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] overflow-hidden">
+      <section className="kr-glass rounded-2xl overflow-hidden">
         <button
           type="button"
           onClick={() => setShowRefSheet((v) => !v)}
           aria-expanded={showRefSheet}
-          className="w-full px-4 sm:px-5 py-4 sm:py-3.5 min-h-[54px] flex items-center justify-between gap-3 text-right hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] transition-colors"
+          className="w-full px-4 sm:px-5 py-4 sm:py-3.5 min-h-[54px] flex items-center justify-between gap-3 text-right hover:bg-[#F8FAFC]/80 dark:hover:bg-[#173B59]/70 transition-colors"
         >
-          <div className="flex items-center gap-2 text-[15px] sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
+          <div className="flex items-center gap-2 text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
             <Calculator className="w-4 h-4 text-[#0066D6] dark:text-[#64B5FF] shrink-0" />
             <span>برگه تقریب‌های بدون ماشین‌حساب و تبدیل واحدها</span>
           </div>
@@ -179,14 +180,14 @@ export function ShortcutsView({
           <div className="px-4 sm:px-5 pb-5 pt-4 border-t border-[#D5E3EE] dark:border-[#244766] grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Approximations List */}
             <div className="lg:col-span-6 space-y-2">
-              <h2 className="text-sm sm:text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
+              <h3 className="text-sm sm:text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
                 ثابت‌ها و رادیکال‌های طلایی
-              </h2>
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 divide-y divide-[#EEF4F7] dark:divide-[#1E3952] sm:divide-y-0 border-t border-[#D5E3EE] dark:border-[#244766]">
                 {QUICK_APPROXIMATIONS.map((item) => (
                   <div
                     key={item.expr}
-                    className="py-2.5 sm:py-2 sm:border-b sm:border-[#F1F5F9] flex items-center justify-between gap-2 text-sm sm:text-xs"
+                    className="py-2.5 sm:py-2 sm:border-b sm:border-[#EEF4F7] sm:dark:border-[#1E3952] flex items-center justify-between gap-2 text-sm sm:text-xs"
                   >
                     <div className="flex items-center gap-1.5 shrink-0" dir="ltr">
                       <span className="text-[#102B42] dark:text-[#E6EDF3] font-semibold">
@@ -232,7 +233,7 @@ export function ShortcutsView({
       </section>
 
       {/* Search & Underline Filter Controls */}
-      <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-4 sm:p-5 space-y-4">
+      <section className="kr-glass rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row gap-3 md:items-end justify-between">
           <div className="flex-1 max-w-md space-y-1.5">
             <label
@@ -249,13 +250,13 @@ export function ShortcutsView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="مارشال، مختلط، کمانش، تحکیم، درصد..."
-                className="w-full rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] pr-9 pl-3 min-h-[44px] sm:min-h-0 sm:py-2 text-base sm:text-sm text-[#102B42] dark:text-[#E6EDF3] placeholder:text-[#6E889D] dark:placeholder:text-[#7DA4C4] focus:border-[#0066D6] dark:focus:border-[#64B5FF] transition-colors"
+                className="w-full rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] pr-9 pl-3 min-h-[44px] text-base sm:text-sm text-[#102B42] dark:text-[#E6EDF3] placeholder:text-[#6E889D] dark:placeholder:text-[#7DA4C4] focus:border-[#0066D6] dark:focus:border-[#64B5FF] transition-colors"
               />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <label className="inline-flex items-center gap-2 rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[44px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] cursor-pointer hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] transition-colors">
+            <label className="inline-flex items-center gap-2 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] cursor-pointer hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] transition-colors">
               <input
                 type="checkbox"
                 checked={onlyUnmastered}
@@ -268,7 +269,7 @@ export function ShortcutsView({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[44px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3] transition-colors"
               >
                 <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 پاک‌کردن فیلتر
@@ -277,9 +278,9 @@ export function ShortcutsView({
           </div>
         </div>
 
-        {/* Category Underline Tabs */}
+        {/* Category Underline Tabs (single-row scrollable on mobile) */}
         <div
-          className="flex flex-wrap items-center gap-1 border-b border-[#D5E3EE] dark:border-[#244766] pb-1 sm:pb-0"
+          className="kr-tab-rail items-center gap-1 border-b border-[#D5E3EE] dark:border-[#244766]"
           role="tablist"
           aria-label="فیلتر دسته‌بندی میانبرها"
         >
@@ -288,7 +289,7 @@ export function ShortcutsView({
             role="tab"
             aria-selected={activeCategory === 'all'}
             onClick={() => setActiveCategory('all')}
-            className={`px-3 py-2 min-h-[42px] sm:min-h-0 text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
+            className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
               activeCategory === 'all'
                 ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#0066D6] dark:text-[#64B5FF]'
                 : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -305,7 +306,7 @@ export function ShortcutsView({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-2 min-h-[42px] sm:min-h-0 text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
+                className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
                   isActive
                     ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#0066D6] dark:text-[#64B5FF]'
                     : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -319,12 +320,12 @@ export function ShortcutsView({
 
         {/* Kind Filter Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[#516B7E] dark:text-[#9AC0DC] ml-1">نوع نکته:</span>
+          <div className="kr-tab-rail sm:flex-wrap items-center gap-1.5">
+            <span className="text-[#516B7E] dark:text-[#9AC0DC] ml-1 self-center">نوع نکته:</span>
             <button
               type="button"
               onClick={() => setActiveKind('all')}
-              className={`px-3 py-1.5 min-h-[38px] sm:min-h-0 sm:py-1 rounded-md font-medium transition-colors ${
+              className={`px-3 py-1.5 min-h-[44px] rounded-xl font-medium transition-colors whitespace-nowrap ${
                 activeKind === 'all'
                   ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF]'
                   : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -339,7 +340,7 @@ export function ShortcutsView({
                   key={k.id}
                   type="button"
                   onClick={() => setActiveKind(k.id)}
-                  className={`px-3 py-1.5 min-h-[38px] sm:min-h-0 sm:py-1 rounded-md font-medium transition-colors ${
+                  className={`px-3 py-1.5 min-h-[44px] rounded-xl font-medium transition-colors whitespace-nowrap ${
                     isActive
                       ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF]'
                       : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
@@ -358,8 +359,8 @@ export function ShortcutsView({
 
       {/* Shortcuts Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-10 text-center space-y-3">
-          <p className="text-sm font-semibold text-[#102B42] dark:text-[#E6EDF3]">
+        <div className="kr-glass rounded-2xl p-10 text-center space-y-3">
+          <p className="text-base sm:text-sm font-semibold text-[#102B42] dark:text-[#E6EDF3]">
             هیچ میانبری با این فیلتر پیدا نشد.
           </p>
           <p className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">
@@ -368,7 +369,7 @@ export function ShortcutsView({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#0066D6] dark:bg-[#1D67A0] px-4 py-2 text-xs font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] dark:bg-[#1D67A0] px-4 min-h-[44px] text-sm sm:text-xs font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F] transition-colors"
           >
             نمایش همه میانبرها
           </button>
@@ -383,17 +384,17 @@ export function ShortcutsView({
             return (
               <article
                 key={item.id}
-                className={`scroll-mt-20 rounded-lg border p-5 flex flex-col justify-between gap-4 transition-colors ${
+                className={`scroll-mt-20 rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-colors ${
                   isMastered
-                    ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40'
-                    : 'border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] hover:border-[#C5D6E0] dark:hover:border-[#395570]'
+                    ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/90 dark:bg-emerald-950/40'
+                    : 'kr-glass hover:border-[#0066D6]/35 dark:hover:border-[#64B5FF]/35'
                 }`}
               >
                 <div className="space-y-3">
                   {/* Metadata row */}
                   <div className="flex items-center justify-between gap-2 text-[13px] sm:text-xs">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <span className="font-semibold" style={{color: cat.color}}>
+                      <span className={`font-semibold ${SHORTCUT_CATEGORY_TEXT_CLASS[item.category]}`}>
                         {cat.label}
                       </span>
                       <span className={`font-medium inline-flex items-center gap-1 ${kind.textClass}`}>
@@ -410,25 +411,25 @@ export function ShortcutsView({
                   </div>
 
                   {/* Title */}
-                  <h2 className="text-[17px] sm:text-[15px] font-bold text-[#102B42] dark:text-[#E6EDF3] leading-7">
+                  <h3 className="text-[17px] sm:text-[15px] font-bold text-[#102B42] dark:text-[#E6EDF3] leading-7">
                     <RichText text={item.title} />
-                  </h2>
+                  </h3>
 
                   {/* Core LaTeX Formula Band */}
                   {item.formula && (
-                    <div dir="ltr" className="rounded-md bg-[#F8FAFC] dark:bg-[#13314B] px-3 py-2.5 overflow-x-auto text-[15px] sm:text-base">
+                    <div dir="ltr" className="rounded-xl bg-[#F8FAFC] dark:bg-[#0D2235] px-3 py-2.5 overflow-x-auto text-[15px] sm:text-base">
                       <MathExpr expr={item.formula} display className="text-[#102B42] dark:text-[#E6EDF3]" />
                     </div>
                   )}
 
                   {/* Summary */}
-                  <p className="text-[15px] sm:text-[13px] leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
+                  <p className="text-base sm:text-[13px] leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
                     <RichText text={item.summary} />
                   </p>
 
                   {/* 1-line Worked Example */}
                   {item.example && (
-                    <div className="rounded-md bg-[#F8FAFC] dark:bg-[#13314B] px-3.5 py-2.5 text-sm sm:text-xs leading-7 sm:leading-6 text-[#173B59] dark:text-[#CFE1EE]">
+                    <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#13314B] px-3.5 py-2.5 text-sm sm:text-xs leading-7 sm:leading-6 text-[#173B59] dark:text-[#CFE1EE]">
                       <span className="font-semibold text-[#102B42] dark:text-[#E6EDF3] ml-1.5">مثال:</span>
                       <RichText text={item.example} />
                     </div>
@@ -449,7 +450,7 @@ export function ShortcutsView({
                         onClick={() =>
                           onStartSubtopicQuiz(item.category as SubjectId, item.subtopicId!)
                         }
-                        className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 text-sm sm:text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline whitespace-nowrap"
+                        className="inline-flex items-center gap-1 min-h-[44px] text-sm sm:text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline whitespace-nowrap"
                       >
                         تمرین سریع
                         <ArrowLeft className="w-3.5 h-3.5" />
@@ -458,7 +459,7 @@ export function ShortcutsView({
                     <button
                       type="button"
                       onClick={() => onToggleMastered(item.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3.5 min-h-[42px] sm:min-h-0 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 min-h-[44px] text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
                         isMastered
                           ? 'bg-[#15803D] text-white hover:bg-[#166534]'
                           : 'border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'

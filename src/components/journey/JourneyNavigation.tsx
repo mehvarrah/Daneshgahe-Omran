@@ -9,7 +9,6 @@ import {
   Compass,
   FileText,
   FlaskConical,
-  Globe,
   Layers,
   Map,
   Moon,
@@ -24,10 +23,14 @@ import {
   Zap,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
+import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../../platform/bilingual';
 import {
   SESSION_MODES_CATALOG,
   type StudySessionModeId,
 } from '../../data/journey_phase4_catalog';
+import { useOptionalAccountSession } from '../account/AccountSessionContext';
+import { ProfileAvatar } from '../account/ProfileAvatar';
+import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';
 
 export type JourneyPage =
   | 'today'
@@ -116,56 +119,160 @@ export function useJourneyPage(initial: JourneyPage): [JourneyPage, (page: Journ
 export function JourneyHeader({ chrome }: { chrome: JourneyChrome }) {
   const { langMode, theme, onToggleTheme, onLangModeChange, onHome, onAccount } = chrome;
   const fa = langMode !== 'en';
-  const langLabel = langMode === 'fa' ? 'فا' : langMode === 'bi' ? 'دو' : 'EN';
+  const account = useOptionalAccountSession();
+  const isSignedIn = account?.status === 'signed_in';
+  const accountLabel = isSignedIn
+    ? account?.profile?.displayName?.trim() ||
+      account?.user?.email?.split('@')[0] ||
+      (fa ? 'حساب من' : 'Account')
+    : fa
+      ? 'ورود'
+      : 'Sign in';
 
   return (
     <header className="jy-top" data-testid="journey-header">
       <button
         type="button"
         onClick={onHome}
-        aria-label={fa ? 'بازگشت به صفحهٔ اصلی دانشگاه عمران' : 'Return to Daneshgahe Omran home'}
+        aria-label={fa ? 'صفحه اصلی دانشگاه عمران' : 'Civil Eng. University Home'}
+        className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
       >
-        <img src="/images/university_crest.webp" alt="" width={32} height={32} />
-        <strong>{fa ? 'دانشگاه عمران' : 'Daneshgahe Omran'}</strong>
+        <img
+          src="/images/university_crest.webp?v=2"
+          alt=""
+          width={30}
+          height={30}
+          decoding="async"
+          className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
+        />
+        <span className="max-[359px]:hidden sm:inline">
+          {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
+        </span>
       </button>
 
-      <div>
-        <label className="jy-lang" aria-label={fa ? 'انتخاب زبان نمایش' : 'Display language'}>
-          <Globe size={16} aria-hidden="true" />
-          <span>{langLabel}</span>
-          <select
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="hidden md:flex">
+          <UniversityGlassTabs<LangMode>
+            aria-label={fa ? 'انتخاب زبان نمایش' : 'Display language'}
+            size="md"
+            cssOnly
             value={langMode}
-            onChange={(event) => onLangModeChange(event.target.value as LangMode)}
-          >
-            <option value="fa">فارسی</option>
-            <option value="bi">دوزبانه (Bilingual)</option>
-            <option value="en">English</option>
-          </select>
-        </label>
+            onValueChange={onLangModeChange}
+            options={[
+              {
+                value: 'fa',
+                label: 'فارسی',
+                title: fa ? LANG_MODE_META.fa.descriptionFa : LANG_MODE_META.fa.descriptionEn,
+              },
+              {
+                value: 'bi',
+                label: 'دوزبانه',
+                title: fa ? LANG_MODE_META.bi.descriptionFa : LANG_MODE_META.bi.descriptionEn,
+              },
+              {
+                value: 'en',
+                label: 'EN',
+                title: fa ? LANG_MODE_META.en.descriptionFa : LANG_MODE_META.en.descriptionEn,
+              },
+            ]}
+          />
+        </div>
 
-        <button
-          type="button"
-          onClick={onToggleTheme}
+        <UniversityGlassButton
+          size="md"
+          material="clear"
+          cssOnly
+          onClick={() => onLangModeChange(nextLangMode(langMode))}
           aria-label={
-            theme === 'dark'
+            fa
+              ? `${getLangModeMeta(langMode).shortCode} — تغییر زبان نمایش`
+              : `${getLangModeMeta(langMode).shortCode} — Cycle display language`
+          }
+          title={
+            fa
+              ? getLangModeMeta(langMode).descriptionFa
+              : getLangModeMeta(langMode).descriptionEn
+          }
+          className="inline-flex md:hidden !h-11 min-w-[44px] !px-3 text-[#0F273B] dark:text-white"
+        >
+          {getLangModeMeta(langMode).shortCode}
+        </UniversityGlassButton>
+
+        <UniversityGlassButton
+          size="md"
+          material="clear"
+          cssOnly
+          tint={0.35}
+          onClick={onToggleTheme}
+          className="w-11 !h-11 md:w-10 md:!h-10 !px-0"
+          aria-label={
+            theme === 'light'
               ? fa
-                ? 'تغییر به حالت روشن'
-                : 'Switch to light theme'
+                ? 'حالت شب (راحتی چشم)'
+                : 'Dark mode'
               : fa
-                ? 'تغییر به حالت تاریک'
-                : 'Switch to dark theme'
+                ? 'حالت روز'
+                : 'Light mode'
+          }
+          title={
+            theme === 'light'
+              ? fa
+                ? 'حالت شب'
+                : 'Dark mode'
+              : fa
+                ? 'حالت روز'
+                : 'Light mode'
           }
         >
-          {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-        </button>
+          {theme === 'light' ? (
+            <Moon className="w-4 h-4 text-[#173B59]" aria-hidden="true" />
+          ) : (
+            <Sun className="w-4 h-4 text-[#7CC4FF]" aria-hidden="true" />
+          )}
+        </UniversityGlassButton>
 
-        <button
-          type="button"
+        <UniversityGlassButton
+          size="md"
+          material="clear"
+          cssOnly
+          tint={isSignedIn ? 0.48 : 0.38}
           onClick={onAccount}
-          aria-label={fa ? 'حساب کاربری و میز مطالعه' : 'Account and study desk'}
+          data-testid="journey-header-account-btn"
+          aria-label={
+            isSignedIn
+              ? fa
+                ? `حساب کاربری (${accountLabel}) — میز مطالعه`
+                : `Account (${accountLabel}) — Study Desk`
+              : fa
+                ? 'ورود یا ساخت حساب کاربری'
+                : 'Sign in or create account'
+          }
+          title={
+            isSignedIn
+              ? fa
+                ? `وارد شده با ${accountLabel} — باز کردن میز مطالعه و خروج`
+                : `Signed in as ${accountLabel} — open Study Desk`
+              : fa
+                ? 'ورود / ثبت‌نام در میز مطالعه'
+                : 'Sign in / Sign up on Study Desk'
+          }
+          className="w-11 !h-11 md:!h-10 !px-0 sm:w-auto sm:!px-3.5 font-semibold text-[#0F273B] dark:text-white"
+          icon={
+            isSignedIn ? (
+              <ProfileAvatar
+                size="xs"
+                avatarUrl={account?.profile?.avatarUrl ?? null}
+                displayName={account?.profile?.displayName}
+                email={account?.user?.email}
+              />
+            ) : (
+              <User className="w-4 h-4 text-[#173B59] dark:text-[#7CC4FF]" aria-hidden="true" />
+            )
+          }
+          iconPosition="start"
         >
-          <User aria-hidden="true" />
-        </button>
+          <span className="hidden sm:inline max-w-[104px] truncate">{accountLabel}</span>
+        </UniversityGlassButton>
       </div>
     </header>
   );

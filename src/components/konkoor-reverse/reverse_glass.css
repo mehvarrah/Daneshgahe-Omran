@@ -1,0 +1,74 @@
+/* Liquid Glass surfaces & mobile-first helpers for Konkoor Reverse Engineering Hub */
+
+.kr-shell {
+  --kr-glass-bg: rgba(255, 255, 255, 0.86);
+  --kr-glass-subtle: rgba(248, 251, 255, 0.78);
+  --kr-glass-border: rgba(186, 212, 236, 0.65);
+  --kr-glass-shadow: 0 8px 24px -14px rgba(16, 43, 66, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .kr-shell {
+  --kr-glass-bg: rgba(16, 43, 66, 0.84);
+  --kr-glass-subtle: rgba(19, 49, 75, 0.78);
+  --kr-glass-border: rgba(74, 118, 158, 0.42);
+  --kr-glass-shadow: 0 12px 28px -16px rgba(2, 12, 24, 0.65), inset 0 1px 0 rgba(148, 197, 245, 0.12);
+}
+
+.kr-glass {
+  background: var(--kr-glass-bg);
+  border: 1px solid var(--kr-glass-border);
+  box-shadow: var(--kr-glass-shadow);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.kr-glass-subtle {
+  background: var(--kr-glass-subtle);
+  border: 1px solid var(--kr-glass-border);
+}
+
+/* Single-row horizontally scrollable tab rail on mobile (prevents 4-row button walls) */
+.kr-tab-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.kr-tab-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.kr-tab-rail > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* Local overflow containment for KaTeX equations so 320px viewports never scroll horizontally */
+.kr-shell .katex-block {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.15rem;
+}
+
+.kr-shell .katex-inline {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
+.kr-shell .katex-display {
+  margin: 0.25rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kr-shell * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -7,10 +7,11 @@ import {computeOptionDistribution, computeSubjectShare, computeUniformityChiSqua
 import {toPersianDigits} from '../../lib/konkoor_reverse/scoring';
 import {AnalyticsCharts} from './AnalyticsCharts';
 import {RichText} from './RichText';
+import {SUBJECT_TEXT_CLASS} from './theme_tokens';
 import type {QuizMode, ScoreSummary, SubjectId, ViewTab} from '../../contracts/konkoor_reverse';
 
 interface OverviewViewProps {
-  daysLeft: number;
+  daysLeft: number | null;
   summary: ScoreSummary;
   missedCount: number;
   onLaunchQuiz: (mode: QuizMode, subject?: SubjectId | 'all', subtopicId?: string | 'all') => void;
@@ -45,23 +46,23 @@ export function OverviewView({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Direct Operational Header (No hero card, no eyebrow kicker) */}
+    <div className="space-y-5 sm:space-y-6">
+      {/* Direct Operational Header (Single h1 lives in Hub; child uses h2) */}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-[26px] font-bold text-[#102B42] dark:text-[#E6EDF3] tracking-tight leading-9">
-            الگوی سوالات کنکور ارشد عمران
-          </h1>
-          <p className="text-[15px] sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] tracking-tight leading-8 sm:leading-9">
+            الگوی سؤالات کنکور ارشد عمران
+          </h2>
+          <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
             تحلیل آماری ۱۲ دوره واقعی (۱۳۹۴ تا ۱۴۰۵) برای انتخاب مباحث پرسود و رفع نقطه‌ضعف
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => onNavigate('patterns')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-4 min-h-[44px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white/85 dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
           >
             <BookOpen className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#516B7E] dark:text-[#9AC0DC]" />
             یادگیری ساده
@@ -69,7 +70,7 @@ export function OverviewView({
           <button
             type="button"
             onClick={() => onNavigate('formulas')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-4 min-h-[44px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white/85 dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
           >
             <Sigma className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#516B7E] dark:text-[#9AC0DC]" />
             فرمول‌نامه
@@ -77,7 +78,7 @@ export function OverviewView({
           <button
             type="button"
             onClick={() => onNavigate('shortcuts')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-4 min-h-[44px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white/85 dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
           >
             <Zap className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#516B7E] dark:text-[#9AC0DC]" />
             جعبه میانبرها
@@ -85,7 +86,7 @@ export function OverviewView({
           <button
             type="button"
             onClick={() => onLaunchQuiz('adaptive', 'all')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0066D6] dark:bg-[#1D67A0] px-5 min-h-[44px] sm:min-h-0 sm:py-2 text-sm sm:text-xs font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F] transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0066D6] dark:bg-[#1D67A0] px-4 min-h-[44px] text-sm sm:text-xs font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F] transition-colors whitespace-nowrap"
           >
             <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current" />
             شروع تست هوشمند
@@ -93,32 +94,42 @@ export function OverviewView({
         </div>
       </header>
 
-      {/* Compact Single-Strip Summary Bar (Perfect 1px hairline grid on mobile & desktop) */}
+      {/* Compact Single-Strip Summary Bar */}
       <section
         aria-label="خلاصه وضعیت"
-        className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-[#E6EFF4] dark:bg-[#1E3A56] overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px"
+        className="kr-glass rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#D5E3EE]/70 dark:bg-[#244766]/70"
       >
-        <div className="bg-white dark:bg-[#102B42] px-4 py-4">
+        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
           <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">روز تا آزمون</div>
-          <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
-            {toPersianDigits(daysLeft)} روز
-          </div>
+          {daysLeft !== null ? (
+            <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
+              {toPersianDigits(daysLeft)} روز
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate('weakness')}
+              className="mt-1 inline-flex items-center min-h-[36px] text-sm font-bold text-[#0066D6] dark:text-[#64B5FF] hover:underline"
+            >
+              تنظیم تاریخ ←
+            </button>
+          )}
         </div>
-        <div className="bg-white dark:bg-[#102B42] px-4 py-4">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">زمان هر سوال</div>
+        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
+          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">زمان هر سؤال</div>
           <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
             {toPersianDigits('2:00')} دقیقه
           </div>
         </div>
-        <div className="bg-white dark:bg-[#102B42] px-4 py-4">
+        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
           <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">تکرار در ۸ کنکور اخیر</div>
           <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
             {toPersianDigits(everyYearCount)} از {toPersianDigits(TOPIC_PATTERNS.length)} مبحث
           </div>
         </div>
-        <div className="bg-white dark:bg-[#102B42] px-4 py-4">
+        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
           <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">
-            {summary.total === 0 ? 'سوال در صف مرور' : 'درصد کنکوری شما'}
+            {summary.total === 0 ? 'سؤال در صف مرور' : 'درصد کنکوری شما'}
           </div>
           <div
             className={`text-xl sm:text-lg font-bold tabular-nums mt-1 ${
@@ -134,7 +145,7 @@ export function OverviewView({
             }`}
           >
             {summary.total === 0
-              ? `${toPersianDigits(missedCount)} سوال`
+              ? `${toPersianDigits(missedCount)} سؤال`
               : `${toPersianDigits(summary.konkoorPercent)}٪`}
           </div>
         </div>
@@ -148,18 +159,18 @@ export function OverviewView({
 
       {/* Structural Shift & Weight Table */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-4 sm:p-5">
+        <div className="lg:col-span-7 kr-glass rounded-2xl p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#D5E3EE] dark:border-[#244766]">
             <div>
-              <h2 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
+              <h3 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
                 تغییر ساختار دفترچه (۱۳۹۴ تا ۱۴۰۵)
-              </h2>
+              </h3>
               <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-1">
-                کاهش تعداد سوالات از ۱۳۵ به ۱۱۰ باعث افزایش زمان پاسخ‌گویی به ۲ دقیقه شد
+                کاهش تعداد سؤالات از ۱۳۵ به ۱۱۰ باعث افزایش زمان پاسخ‌گویی به ۲ دقیقه شد
               </p>
             </div>
             <span className="text-sm sm:text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] tabular-nums">
-              ۱۱۰ سوال، ۲۲۰ دقیقه
+              ۱۱۰ سؤال، ۲۲۰ دقیقه
             </span>
           </div>
 
@@ -177,14 +188,14 @@ export function OverviewView({
                       )}
                     </span>
                     <span className="tabular-nums text-[#516B7E] dark:text-[#9AC0DC]">
-                      {toPersianDigits(regime.totalQuestions)} سوال
-                      <span className="mx-1.5 text-[#CBD5E1]">/</span>
+                      {toPersianDigits(regime.totalQuestions)} سؤال
+                      <span className="mx-1.5 text-[#CBD5E1] dark:text-[#395570]">/</span>
                       {toPersianDigits(regime.durationMinutes)} دقیقه
-                      <span className="mx-1.5 text-[#CBD5E1]">/</span>
+                      <span className="mx-1.5 text-[#CBD5E1] dark:text-[#395570]">/</span>
                       <span className="font-semibold text-[#102B42] dark:text-[#E6EDF3]">
                         {toPersianDigits(regime.minutesPerQuestion.toFixed(2))}
                       </span>{' '}
-                      دقیقه هر سوال
+                      دقیقه هر سؤال
                     </span>
                   </div>
                   <div className="h-7 sm:h-6 w-full rounded-sm bg-[#F2F6FA] dark:bg-[#173B59] overflow-hidden flex">
@@ -195,7 +206,7 @@ export function OverviewView({
                         <div
                           key={subj.id}
                           style={{width: `${segW}%`, backgroundColor: subj.color}}
-                          title={`${subj.shortName}: ${cnt} سوال`}
+                          title={`${subj.shortName}: ${cnt} سؤال`}
                           className="h-full flex items-center justify-center text-xs sm:text-[10px] font-semibold text-white border-l border-white/40 first:border-l-0 tabular-nums"
                         >
                           {toPersianDigits(cnt)}
@@ -210,7 +221,7 @@ export function OverviewView({
             })}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex flex-wrap gap-x-4 gap-y-2">
+          <div className="mt-4 pt-3 border-t border-[#EEF4F7] dark:border-[#1E3952] flex flex-wrap gap-x-4 gap-y-2">
             {SUBJECTS.map((s) => (
               <div key={s.id} className="inline-flex items-center gap-1.5 text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">
                 <span className="w-2.5 h-2.5 rounded-xs shrink-0" style={{backgroundColor: s.color}} />
@@ -221,10 +232,10 @@ export function OverviewView({
         </div>
 
         {/* Weight Shift Summary Table */}
-        <div className="lg:col-span-5 rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-4 sm:p-5 flex flex-col">
-          <h2 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3] pb-3 border-b border-[#D5E3EE] dark:border-[#244766]">
+        <div className="lg:col-span-5 kr-glass rounded-2xl p-4 sm:p-5 flex flex-col">
+          <h3 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3] pb-3 border-b border-[#D5E3EE] dark:border-[#244766]">
             سهم هر درس و زمان پیشنهادی
-          </h2>
+          </h3>
           <div className="overflow-x-auto mt-2 flex-1">
             <table className="w-full text-sm sm:text-xs">
               <thead>
@@ -261,8 +272,8 @@ export function OverviewView({
               </tbody>
             </table>
           </div>
-          <p className="mt-3 pt-3 border-t border-[#F1F5F9] text-sm sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
-            ریاضی با همان ۱۵ سوال اکنون{' '}
+          <p className="mt-3 pt-3 border-t border-[#EEF4F7] dark:border-[#1E3952] text-sm sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
+            ریاضی با همان ۱۵ سؤال اکنون{' '}
             <strong className="text-[#102B42] dark:text-[#E6EDF3] tabular-nums">{toPersianDigits('13.6')}٪</strong>{' '}
             از کل آزمون را تشکیل می‌دهد.
           </p>
@@ -270,7 +281,7 @@ export function OverviewView({
       </section>
 
       {/* Official Answer-Key Forensics (750 verified entries 1400-1405) */}
-      <section className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-4 sm:p-5">
+      <section className="kr-glass rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#D5E3EE] dark:border-[#244766]">
           <div>
             <h2 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
@@ -378,7 +389,7 @@ export function OverviewView({
                 <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">داده‌ای در این فیلتر ثبت نشده است.</p>
               )}
             </div>
-            <p className="text-sm sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC] pt-2 border-t border-[#F1F5F9]">
+            <p className="text-sm sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC] pt-2 border-t border-[#EEF4F7] dark:border-[#1E3952]">
               توزیع گزینه‌ها نزدیک ۲۵٪ است؛ پس پاسخ‌های مشابه پشت‌سرهم طبیعی هستند و انتخاب شانسی یک گزینه خاص مزیتی ندارد.
             </p>
           </div>
@@ -389,26 +400,26 @@ export function OverviewView({
       <section className="space-y-3.5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg sm:text-base font-bold text-[#102B42] dark:text-[#E6EDF3]">
+            <h3 className="text-lg sm:text-base font-bold text-[#102B42] dark:text-[#E6EDF3]">
               الگوهای تکرار طراحان در چند سال اخیر
-            </h2>
+            </h3>
             <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-1">
-              قالب ثابت سوال‌هایی که هر سال فقط با تغییر یک فرض یا عدد برمی‌گردند
+              قالب ثابت سؤال‌هایی که هر سال فقط با تغییر یک فرض یا عدد برمی‌گردند
             </p>
           </div>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => onNavigate('repeats')}
-              className="text-sm sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline inline-flex items-center gap-1 whitespace-nowrap min-h-[40px] sm:min-h-0"
+              className="text-sm sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline inline-flex items-center gap-1 whitespace-nowrap min-h-[44px]"
             >
-              سوالات عیناً تکراری
+              سؤالات عیناً تکراری
               <ArrowLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => onNavigate('patterns')}
-              className="text-sm sm:text-xs font-medium text-[#0066D6] dark:text-[#64B5FF] hover:underline inline-flex items-center gap-1 whitespace-nowrap min-h-[40px] sm:min-h-0"
+              className="text-sm sm:text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline inline-flex items-center gap-1 whitespace-nowrap min-h-[44px]"
             >
               همه درسنامه‌ها
               <ArrowLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -422,25 +433,25 @@ export function OverviewView({
             return (
               <article
                 key={mut.id}
-                className="rounded-lg border border-[#D5E3EE] dark:border-[#244766] bg-white dark:bg-[#102B42] p-4 sm:p-5 flex flex-col justify-between gap-3"
+                className="kr-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-sm sm:text-xs">
-                    <span className="font-semibold" style={{color: subj.color}}>
+                    <span className={`font-semibold ${SUBJECT_TEXT_CLASS[mut.subject]}`}>
                       {subj.shortName}
                     </span>
                     <span className="text-[#516B7E] dark:text-[#9AC0DC] tabular-nums">
                       {toPersianDigits(mut.examples.length)} نمونه
                     </span>
                   </div>
-                  <h3 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3] leading-7">
+                  <h4 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3] leading-7">
                     <RichText text={mut.title} />
-                  </h3>
-                  <p className="text-[15px] sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
+                  </h4>
+                  <p className="text-base sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
                     <RichText text={mut.invariantCore} />
                   </p>
 
-                  <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
+                  <div className="space-y-2 pt-2 border-t border-[#EEF4F7] dark:border-[#1E3952]">
                     {mut.examples.map((ex) => (
                       <div key={`${ex.year}-${ex.questionNumber}`} className="text-sm sm:text-xs leading-6 sm:leading-5 text-[#516B7E] dark:text-[#9AC0DC]">
                         <span className="font-semibold text-[#102B42] dark:text-[#E6EDF3] tabular-nums">
@@ -452,7 +463,7 @@ export function OverviewView({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#F1F5F9] text-sm sm:text-xs leading-7 sm:leading-6 text-[#0066D6] dark:text-[#64B5FF] font-medium">
+                <div className="pt-3 border-t border-[#EEF4F7] dark:border-[#1E3952] text-sm sm:text-xs leading-7 sm:leading-6 text-[#0066D6] dark:text-[#64B5FF] font-medium">
                   <RichText text={mut.goldenRule} />
                 </div>
               </article>

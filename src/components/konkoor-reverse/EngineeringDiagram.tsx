@@ -110,6 +110,9 @@ export function EngineeringDiagram({diagramId}: EngineeringDiagramProps) {
             <marker id="arrTeal" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
               <path d="M0,0 L6,3 L0,6 Z" fill="#0066D6" />
             </marker>
+            <marker id="arrAmberFrame" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#B45309" />
+            </marker>
           </defs>
           <line x1="85" y1="128" x2="135" y2="128" stroke="#102B42" strokeWidth="2.5" />
           <line x1="110" y1="128" x2="110" y2="45" stroke="#102B42" strokeWidth="4" />
@@ -121,7 +124,7 @@ export function EngineeringDiagram({diagramId}: EngineeringDiagramProps) {
           <text x="255" y="48" fontSize="11" fontWeight="700" fill="#B45309">C</text>
           <line x1="45" y1="45" x2="100" y2="45" stroke="#0066D6" strokeWidth="2" markerEnd="url(#arrTeal)" />
           <text x="68" y="36" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0066D6">P₁ (افقی)</text>
-          <line x1="245" y1="10" x2="245" y2="37" stroke="#B45309" strokeWidth="2" markerEnd="url(#arrTeal)" />
+          <line x1="245" y1="10" x2="245" y2="37" stroke="#B45309" strokeWidth="2" markerEnd="url(#arrAmberFrame)" />
           <text x="245" y="66" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#B45309">P₂ (قائم)</text>
         </svg>
       );
@@ -209,7 +212,7 @@ export function EngineeringDiagram({diagramId}: EngineeringDiagramProps) {
           <circle cx="50" cy="110" r="4" fill="#15803D" />
           <circle cx="200" cy="38" r="4" fill="#B45309" />
           <circle cx="350" cy="75" r="4" fill="#102B42" />
-          <text x="50" y="130" textAnchor="middle" fontSize="10" fontWeight="700" fill="#15803D">PVC (？)</text>
+          <text x="50" y="130" textAnchor="middle" fontSize="10" fontWeight="700" fill="#15803D">PVC (?)</text>
           <text x="200" y="25" textAnchor="middle" fontSize="10" fontWeight="700" fill="#B45309">PVI (1000m, 80m)</text>
           <text x="115" y="64" fontSize="10" fill="#516B7E">+4%</text>
           <text x="285" y="50" fontSize="10" fill="#516B7E">−2%</text>

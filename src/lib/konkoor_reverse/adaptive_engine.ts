@@ -191,7 +191,10 @@ export function selectQuizSession(
     pool = pool.filter((q) => q.subject === options.subject);
   }
   if (options.subtopicId && options.subtopicId !== 'all') {
-    pool = pool.filter((q) => q.subtopicId === options.subtopicId);
+    const exactSubtopic = pool.filter((q) => q.subtopicId === options.subtopicId);
+    if (exactSubtopic.length > 0) {
+      pool = exactSubtopic;
+    }
   }
   if (options.year && options.year !== 'all') {
     pool = pool.filter((q) => q.year === options.year);

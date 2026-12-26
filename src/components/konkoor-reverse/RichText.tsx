@@ -1,5 +1,6 @@
 import {Fragment, useMemo} from 'react';
 import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import {parseRichText, type RichTextToken} from '../../lib/konkoor_reverse/rich_text_parser';
 
 interface RichTextProps {
