@@ -110,7 +110,7 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
         </button>
         <div className="jy-stats">
           <div data-testid="journey-strip-streak"><Flame/><span>{t('استمرار', 'Streak')}<strong>{n(streak)} {t('روز', streak === 1 ? 'day' : 'days')}</strong></span></div>
-          <div title={t('زمان ثبت‌شده برای پاسخ‌ها و آزمون‌های امروز', 'Recorded question and exam time today')}><Timer/>
+          <div title={t('زمان ثبت‌شدهٔ تمرکز، تمرین و آزمون امروز', 'Recorded focus, practice and exam time today')}><Timer/>
             <span>{t('مطالعه امروز', 'Study today')}<strong>{duration(week[6].milliseconds, fa)}</strong></span>
           </div>
         </div>

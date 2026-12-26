@@ -40,6 +40,9 @@ export function recentStudy(p: Progress, now: Date) {
     date: addDays(today(now), i - 6), answers: 0, correct: 0, milliseconds: 0,
   }));
   const byDay = new Map(days.map(d => [d.date, d]));
+  // Count an interval only once when solving an exercise during focus.
+  // Clip spans to local calendar days, including sessions crossing midnight.
+  const ranges: [number, number][] = [];
   const add = (timestamp: string, elapsed: number, answers: number, correct: number) => {
     const date = new Date(timestamp);
     if (!Number.isFinite(date.getTime()) || date > now) return;
@@ -47,9 +50,20 @@ export function recentStudy(p: Progress, now: Date) {
     if (!day) return;
     day.answers += answers;
     day.correct += correct;
-    day.milliseconds += elapsed;
+    if (elapsed > 0) ranges.push([date.getTime() - elapsed, date.getTime()]);
   };
   for (const e of p.study?.notebook?.evidence ?? []) add(e.answeredAt, e.elapsedMs, 1, Number(e.ok));
   for (const e of p.study?.history ?? []) add(e.completedAt, e.elapsedSeconds * 1000, e.correct + e.wrong, e.correct);
+  for (const f of p.study?.focus ?? []) if (f.kind === 'work') ranges.push(...f.spans);
+  ranges.sort(([a], [b]) => a - b);
+  for (const day of days) {
+    let cursor = Date.parse(day.date + 'T00:00:00');
+    const end = Math.min(now.getTime(), Date.parse(addDays(day.date, 1) + 'T00:00:00'));
+    for (const [a, b] of ranges) {
+      if (a >= end) break;
+      day.milliseconds += Math.max(0, Math.min(b, end) - Math.max(cursor, a));
+      cursor = Math.max(cursor, b);
+    }
+  }
   return days;
 }

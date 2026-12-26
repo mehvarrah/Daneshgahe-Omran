@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-26 — Codex · Journey phase 3 · Focus room
+- Pushed the authorized phase 1 and 2 commits to main and verified 13c72d5 on GitHub. Phase 3 is local. Resume at phase 4 only when requested.
+- Added src/components/journey/focus and the focus domain timer. Omran-C drafts by the bridge in three daylight conditions. Presets, custom 1–180 minutes, pause, finish, tracked breaks and a four-round Pomodoro cycle. Each interval starts explicitly. Mini controls remain available during lessons and exams. No changes to the exam timer.
+- Active drafts belong to one browser and owner. Closed pages catch up at the deadline on return. Completed work and rest intervals use the existing study JSON in PostgreSQL, merged by ID with a 240-session history. Today counts elapsed intervals once across focus and assessments and splits them at local midnight. Time measures active timer intervals. Deploy the shared schema with the frontend. No live database operations.
+- 94/94 focused tests and 11/11 assertions in the mobile Journey browser section passed. Verified weak network, offline finish/reconnect, two-browser reports on disposable PostgreSQL, independent paused exam, Back, closure, motion and reduced motion. Before/after captures in both themes at 320, 360, 390, 430 and 1366. Build passed with chunk warnings. Check stopped on the same 89 TypeScript errors as the baseline. Unrelated projects and generic sync test harness routes still return 503.
+
 ### 2026-12-26 — Codex · Journey phase 2 · Today
 - Local only on 3be9565. App.tsx gives /journey its own header and five destinations. TodayPlan reuses the recommendation, streak, FSRS and notebook data. The initial exam track and four-answer goal are a preview until the first action. Profile retains path selection, placement and the account dashboard. Focus opens existing study modes. Six secondary tools now load on demand.
 - ExamCountdown accepts Persian calendar input without guessing an exam date. Optional examDate is a date-only value in the existing Journey preferences and PostgreSQL JSON. A null value clears it. The seven-day summary counts saved evidence and completed exams by local completion date, not unrecorded reading time. No schema or live data changes.

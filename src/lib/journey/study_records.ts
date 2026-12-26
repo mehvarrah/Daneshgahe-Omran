@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { focusHistoryLimit, focusRecordSchema, mergeFocus } from './focus.ts';
 
 const MistakeCategorySchema = z.enum([
   'conceptual',
@@ -89,6 +90,7 @@ const attemptRecordSchema = z.object({
 export const historySchema = z.array(attemptRecordSchema).max(60);
 
 export const studySchema = z.object({
+  focus: z.array(focusRecordSchema).max(focusHistoryLimit).optional(),
   notebook: MasteryNotebookStoreSchema.optional(),
   history: historySchema.optional(),
 });
@@ -101,6 +103,7 @@ export function mergeStudy(a?: StudyRecords, b?: StudyRecords): StudyRecords | u
   const left = a.notebook;
   const right = b.notebook;
   const result: StudyRecords = {};
+  if (a.focus || b.focus) result.focus = mergeFocus(a.focus, b.focus);
   if (left && right) {
     const evidence = new Map([...left.evidence, ...right.evidence].map(e => [e.id, e]));
     const mistakes = new Map(left.mistakes.map(m => [m.id, m]));

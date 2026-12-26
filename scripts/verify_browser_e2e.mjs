@@ -696,6 +696,27 @@ async function main() {
       assert('Five destinations fit without horizontal overflow', await cdp.evalExpr(
         "document.querySelectorAll('.jy-dock button').length === 5 && document.documentElement.scrollWidth <= innerWidth + 1"
       ));
+      const journeyClick = async id => {
+        const selector = '[data-testid="' + id + '"]';
+        if (!await waitForSelector(cdp, selector)) throw new Error('Missing Journey action ' + id);
+        await cdp.evalExpr(`document.querySelector(${JSON.stringify(selector)}).click()`);
+      };
+      await journeyClick('journey-tab-focus');
+      await journeyClick('focus-duration-5');
+      await journeyClick('focus-start');
+      await journeyClick('focus-toggle');
+      assert('Focus pauses without page overflow', await waitForSelector(cdp, '.fc-room[data-state=paused]') &&
+        await cdp.evalExpr("document.documentElement.scrollWidth <= innerWidth + 1"));
+      await cdp.send('Page.reload');
+      assert('Interrupted focus survives reload', await waitForSelector(cdp, '.fc-room[data-state=paused]'));
+      await journeyClick('journey-tab-today');
+      assert('Paused timer travels with the student', await waitForSelector(cdp, '[data-testid=focus-mini]'));
+      await journeyClick('journey-tab-focus');
+      await journeyClick('focus-stop');
+      await journeyClick('focus-confirm-end');
+      await journeyClick('focus-reset');
+      await journeyClick('journey-tab-today');
+      await waitForSelector(cdp, '[data-testid=journey-primary-continue]');
       await cdp.evalExpr("document.querySelector('[data-testid=journey-primary-continue]').click()");
       await waitForSelector(cdp, '.trip-example');
       await cdp.evalExpr("document.querySelector('.trip-session .trip-primary').click()");

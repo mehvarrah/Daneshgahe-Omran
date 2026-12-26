@@ -32,7 +32,7 @@ test('weekly chart counts recorded answers and elapsed time, excluding blanks an
   const evidence = { itemKey: 'volume.0', missionId: 'volume', skillId: 'volume', ok: true, elapsedMs: 12000,
     suspectedGuess: false, isFreshItem: true, hintUsed: false, source: 'mission' as const };
   const old = appendMasteryEvidence(emptyMasteryStore(), { ...evidence, answeredAt: new Date(2026, 8, 17).toISOString() });
-  const notebook = appendMasteryEvidence(old, { ...evidence, answeredAt: now.toISOString() });
+  const notebook = appendMasteryEvidence(old, { ...evidence, answeredAt: new Date(+now - 120000).toISOString() });
   p.study = { notebook, history: [{ id: 'a', year: 1405, scopeSubjectId: 'english', completedAt: now.toISOString(),
     elapsedSeconds: 100, correct: 2, wrong: 1, blank: 22, overallPercent: 6.67, total: 25, subjectPercents: {} }] };
   const days = recentStudy(p, now);

@@ -82,7 +82,7 @@ export function JourneyDock({ page, go, lang }: NavigationProps) {
 }
 
 export function JourneyLinks({ page, go, lang }: NavigationProps) {
-  if (page === 'today') return null;
+  if (page === 'today' || page === 'focus') return null;
   const group = parentPage(page);
   const defs: ReadonlyArray<readonly [JourneyPage, string, string, LucideIcon]> = [
     ...destinations.filter(([id]) => id === group),
@@ -98,8 +98,7 @@ export function JourneyLinks({ page, go, lang }: NavigationProps) {
 export function FocusChoices({ lang, launch }: { lang: LangMode; launch: (id: StudySessionModeId) => void }) {
   const fa = lang !== 'en';
   const Next = fa ? ArrowLeft : ArrowRight;
-  return <section className="jy-panel jy-focus">
-    <h1>{fa ? 'جلسهٔ تمرکز' : 'Focus session'}</h1>
+  return <section className="fc-choices">
     {([
       ['daily', 'پیشنهاد امروز', 'Today’s recommendation', Goal],
       ['deep', 'مطالعهٔ عمیق فصل جاری', 'Deep study of this chapter', Map],

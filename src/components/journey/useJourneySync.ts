@@ -8,6 +8,7 @@ import {
   clearGuestJourneyCache,
   GUEST_JOURNEY_STORAGE_KEY,
   type JourneySyncMeta,
+  readJourneyDraft,
   readJourneyPendingOps,
   readJourneySyncMeta,
   readJourneyUserCache,
@@ -23,9 +24,10 @@ import {
   createJourneyAttemptId,
   type JourneyAttemptEvent,
 } from '../../lib/journey/sync_merge';
-import { getSafe, setSafe } from '../../platform/safe_storage';
+import { getSafe, setSafe, removeSafe } from '../../platform/safe_storage';
 import { readMasteryStore } from '../../lib/journey/mastery_engine';
 import { readArshadHistory } from '../../lib/journey/arshad_1264_engine';
+import { focusStorageKey, focusDraftSchema } from '../../lib/journey/focus';
 import { mergeStudy } from '../../lib/journey/study_records';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 
@@ -199,7 +201,7 @@ export function useJourneySync(): UseJourneySyncResult {
     setLastSyncedAt(meta.lastSyncedAt);
     const guest = readGuest(true);
     if (guest && !meta.migrationDismissed && (Object.keys(guest.records).length || guest.xp || guest.placed.length ||
-        guest.study?.history?.length || guest.study?.notebook?.mistakes.length || guest.study?.notebook?.evidence.length)) setGuestCandidate(guest);
+        guest.study?.focus?.length || guest.study?.history?.length || guest.study?.notebook?.mistakes.length || guest.study?.notebook?.evidence.length)) setGuestCandidate(guest);
     if (!isOnline) { setSyncPhase('offline'); return; }
     if (count) { void flushUserSync(userId); return; }
     setSyncPhase('loading');
@@ -232,6 +234,12 @@ export function useJourneySync(): UseJourneySyncResult {
   }, [userId, isOnline, flushUserSync, acceptSnapshot]);
 
   const commitProgress = useCallback((next: Progress, attempt?: JourneyAttemptEvent | JourneyAttemptEvent[]) => {
+    // A focus interval and a timed exam can finish during the same render.
+    // Keep both writes even if each callback received the previous snapshot.
+    if (next.study !== progress?.study) {
+      const current = userId ? validateJourney(readJourneyUserCache(userId)) : readProgress();
+      if (current?.study) next = { ...next, study: mergeStudy(current.study, next.study) };
+    }
     setProgress(next);
     if (!userId) {
       setStorageWarning(!writeGuestJourneyRaw(next));
@@ -289,6 +297,10 @@ export function useJourneySync(): UseJourneySyncResult {
       if (JSON.stringify(readGuest(true)) === JSON.stringify(guestCandidate)) {
         // Keep old browser keys intact but do not offer them to the next owner.
         if (guestCandidate.study) setSafe('omran_journey_legacy_transferred_v1', '1');
+        const guestTimer = focusDraftSchema.safeParse(readJourneyDraft(focusStorageKey)).data;
+        if (guestTimer?.state === 'done' && validated.study?.focus?.some(f => f.id === guestTimer.id)) {
+          removeSafe(focusStorageKey);
+        }
         clearGuestJourneyCache();
       }
       acceptSnapshot(userId, validated, res.data.state.serverSeq, res.data.serverTime);

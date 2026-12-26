@@ -66,6 +66,11 @@ import { useTimedExam, type ExamController } from './useTimedExam';
 import { useJourneySync } from './useJourneySync';
 import './journey.css';
 import './today.css';
+import './focus/focus.css';
+import { useFocusTimer, type FocusController } from './focus/useFocusTimer';
+import { FocusMini } from './focus/FocusClock';
+
+const FocusRoom = lazyWithRetry(() => import('./focus/FocusRoom').then(m => ({ default: m.FocusRoom })));
 
 const QuickPracticeStudio = lazyWithRetry(() =>
   import('./QuickPracticeStudio').then(m => ({ default: m.QuickPracticeStudio })));
@@ -379,6 +384,7 @@ function Setup({
 
 function Roadmap({
   timedExam,
+  focus,
   onAccount,
   placement,
   resumeLesson,
@@ -412,6 +418,7 @@ function Roadmap({
 }: {
   p: Progress;
   timedExam: ExamController;
+  focus: FocusController;
   onAccount: () => void;
   placement: () => void;
   resumeLesson?: { run: Run; index: number; launch: () => void };
@@ -569,7 +576,10 @@ function Roadmap({
             onMistakes={() => mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes')}
             onPlacement={placement} onPath={() => setExamTab('roadmap')}/>
         ) : examTab === 'focus' ? (
-          <FocusChoices lang={langMode} launch={handleLaunchSessionMode}/>
+          <FocusRoom lang={langMode} timer={focus} records={p.study?.focus}
+            study={resumeLesson?.launch ?? handlePrimaryRecommendation} practice={() => setExamTab('quick_practice')}>
+            <FocusChoices lang={langMode} launch={handleLaunchSessionMode}/>
+          </FocusRoom>
         ) : examTab === 'profile' ? (
           <div className="jy-profile">
             <section className="jy-panel">
@@ -732,8 +742,10 @@ function StudentJourney(chrome: JourneyChrome) {
   const [run, setRun] = useState<Run | null>(() => resume?.run ?? null);
   const [resumePlacement] = useState(() => !!readPlacement(owner));
   const timedExam = useTimedExam(waiting ? null : p, commit);
+  const focus = useFocusTimer(owner, waiting ? null : p, commit);
   const [examTab, setExamTab] = useJourneyPage(
-    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumePlacement ? 'mastery_mistakes' : 'today'
+    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumePlacement ? 'mastery_mistakes'
+      : focus.draft && focus.draft.state !== 'done' ? 'focus' : 'today'
   );
   const masteryStore = p?.study?.notebook ?? emptyMasteryStore();
   const setMasteryStore = (notebook: MasteryNotebookStore) => {
@@ -866,7 +878,14 @@ function StudentJourney(chrome: JourneyChrome) {
         compact={Boolean(run)}
       />}
 
-      {unsaved && (
+      {!config && !waiting && (run || examTab !== 'focus') && <FocusMini timer={focus} fa={fa} open={() => {
+        if (run) {
+          setResume(readSession(owner));
+          setRun(null);
+        }
+        setExamTab('focus');
+      }}/>}
+      {(unsaved || focus.failed) && (
         <p role="alert" className="trip-sync-notice error">
           {fa ? 'ذخیرهٔ محلی انجام نشد. فضای مرورگر را بررسی کن.' : 'Local progress could not be saved. Check browser storage.'}
         </p>
@@ -931,6 +950,7 @@ function StudentJourney(chrome: JourneyChrome) {
       ) : (
         <Roadmap
           timedExam={timedExam}
+          focus={focus}
           resumeLesson={resume ? { run: resume.run, index: resume.index, launch: () => {
             window.history.pushState({ journeyPage: examTab, lesson: true }, '');
             setRun(resume.run);
