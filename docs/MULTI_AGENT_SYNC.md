@@ -76,6 +76,13 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-26 — Codex · Journey reliability phase 0 · shared guidance
+- Added [omran-journey](../.agents/skills/omran-journey/SKILL.md) and links in AGENTS.md, GEMINI.md, CLAUDE.md and .github/copilot-instructions.md. Documentation only, based on GitHub main e19ac58. The owner authorized publishing this phase alone.
+- Confirmed the existing React 19 / Vite / Tailwind stack, account and PostgreSQL journey repositories, FSRS, adaptive placement, notebook, map, city, WebGL labs, Frame 2D, formula explorer, Omran-C, quick practice and reverse-engineering entry points. The catalog has 1,560 questions and 72 exam missions across 1394–1405. Inventory does not establish scientific accuracy.
+- Reference clip, 408 frames at 30 fps. The clock stops at 05:41 during rest, resumes with the running pose, then switches to a finish state near 11 s. Keep the clock readable, controls stable and profile charts compact in later design work.
+- Baseline verification with missing pdfjs-dist installed locally without manifest changes. Journey and architecture 74/74 passed. Build passed with chunk warnings. Check stopped on 89 existing type errors outside Journey. Unit suite 658/660 passed with existing brand favicon and sync_queue.test failures.
+- Resume phase 1 locally. Reproduced rejected placement credits, lost question slots and editable answers at zero. Keep the live SQL connection and test against isolated data.
+
 ### 2026-12-26 — Journey / Exam Center Lane — Full 1394–1399 Konkoor Arshad Code 1264 Extraction (810 Questions) & Complete 12-Year Unified Integration (1,560 Questions / 72 Missions)
 - **Scope:** Extracted all 6 older official Sanjesh M.Sc. Civil Engineering (Code 1264) booklets (`1399` `533B`, `1398` `933C`, `1397` `332B`, `1396` `320C`, `1395` `322A`, `1394` `209C` — `135` questions/year × `6` years = `810` questions) into the exact `CompactArshadQ` / `ArshadYearBankSpec` architecture used by `1400–1405`, unifying all **12 years (`1394–1405`, `1,560` questions, `72` Learning Journey missions)** across the Question Bank, 3:1 Timed Exam Simulator, Learning Journey, University Faculties/Lessons, Quick Practice Studio, Speed Round, 80/20 Pattern Radar, and Phase 7 Scientific Audit Hub.
 - **Honest Scientific & Key Provenance:** Extended `ArshadKeyStatus` / `ArshadKeyAlignmentStatus` with `'solved_from_booklet'` (`حل‌شده از دفترچه رسمی`) for `1394–1399` (keeping full 135-choice keys + honest provenance notes while preserving scientific verification strictly at the `15`-item `1405` Geotech pilot: `13` verified, `2` discrepancies, `1,545` remaining across 12 years).
