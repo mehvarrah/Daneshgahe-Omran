@@ -185,6 +185,22 @@ const DOCK_ITEMS: Array<{
   { id: 'profile', fa: 'پروفایل', en: 'Profile', icon: User },
 ];
 
+const DOCK_GROUP_MAP: Record<JourneyPage, JourneyPage> = {
+  today: 'today',
+  roadmap: 'roadmap',
+  interactive_labs: 'roadmap',
+  capstone_city: 'roadmap',
+  smart_planner: 'roadmap',
+  focus: 'focus',
+  quick_practice: 'quick_practice',
+  arshad_archive: 'quick_practice',
+  custom_exam: 'quick_practice',
+  reverse_engineering: 'quick_practice',
+  profile: 'profile',
+  mastery_mistakes: 'profile',
+  omran_motivation: 'profile',
+};
+
 export function JourneyDock({
   page,
   go,
@@ -195,6 +211,7 @@ export function JourneyDock({
   lang: LangMode;
 }) {
   const fa = lang !== 'en';
+  const activeGroup = DOCK_GROUP_MAP[page] ?? page;
   return (
     <nav
       className="jy-dock"
@@ -207,6 +224,7 @@ export function JourneyDock({
           className={center ? 'jy-center' : undefined}
           data-testid={`journey-tab-${id}`}
           aria-current={page === id ? 'page' : undefined}
+          data-group-active={page !== id && activeGroup === id ? 'true' : undefined}
           onClick={() => go(id)}
         >
           {center ? (
@@ -234,13 +252,13 @@ const LINK_ITEMS: Array<{
   en: string;
   icon: typeof BookOpenCheck;
 }> = [
-  { id: 'mastery_mistakes', fa: 'تسلط و اشتباهات', en: 'Mastery & mistakes', icon: BookOpenCheck },
   { id: 'arshad_archive', fa: 'آرشیو ارشد', en: 'Konkoor archive', icon: FileText },
   { id: 'custom_exam', fa: 'آزمون‌ساز شخصی', en: 'Custom exam', icon: SlidersHorizontal },
+  { id: 'smart_planner', fa: 'برنامه‌ریز کنکور', en: 'Konkoor planner', icon: CalendarClock },
+  { id: 'mastery_mistakes', fa: 'تسلط و اشتباهات', en: 'Mastery & mistakes', icon: BookOpenCheck },
   { id: 'reverse_engineering', fa: 'مهندس معکوس', en: 'Reverse engineering', icon: FlaskConical },
   { id: 'interactive_labs', fa: 'کارگاه تعاملی', en: 'Interactive labs', icon: Wrench },
   { id: 'capstone_city', fa: 'پل و شهر من', en: 'Bridge & city', icon: Building2 },
-  { id: 'smart_planner', fa: 'برنامه‌ریز کنکور', en: 'Konkoor planner', icon: CalendarClock },
   { id: 'omran_motivation', fa: 'همراه عمران‌سی', en: 'Omran-C', icon: Sparkles },
 ];
 
@@ -254,8 +272,16 @@ export function JourneyLinks({
   lang: LangMode;
 }) {
   const fa = lang !== 'en';
+  const navRef = React.useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const activeEl = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    activeEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [page]);
+
   return (
     <nav
+      ref={navRef}
       className="jy-links"
       aria-label={fa ? 'ابزارهای تخصصی یادگیری' : 'Secondary learning tools'}
     >
@@ -267,7 +293,7 @@ export function JourneyLinks({
           aria-current={page === id ? 'page' : undefined}
           onClick={() => go(id)}
         >
-          <Icon size={17} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
           <span>{fa ? faLabel : enLabel}</span>
         </button>
       ))}

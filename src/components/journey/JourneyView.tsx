@@ -14,9 +14,10 @@ import {
   Target,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import type { ArshadExamYear } from '../../data/arshad_1264_exams';
+import type { ArshadExamYear, ArshadSubjectId } from '../../data/arshad_1264_exams';
 import { goals, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
 import type { StudySessionModeId } from '../../data/journey_phase4_catalog';
+import { computeSanjeshPercent } from '../../lib/journey/arshad_1264_engine';
 import {
   readCityStore,
   type CityStore,
@@ -59,6 +60,7 @@ import { BridgeChapterMap } from './BridgeChapterMap';
 import { Crossing } from './Crossing';
 import { FocusChoices, JourneyDock, JourneyHeader, JourneyLinks, useJourneyPage, type JourneyPage as JourneyExamTab, type JourneyChrome } from './JourneyNavigation';
 import { TodayPlan } from './TodayPlan';
+import type { CustomExamCompletionPayload } from './CustomExamBuilder';
 import { JourneySyncBar } from './JourneySyncBar';
 import { OmranCCompanionBanner } from './OmranCCompanionBanner';
 import { Session, type Run } from './Session';
@@ -416,6 +418,10 @@ function Roadmap({
   onClearInteractiveLab,
   selectedArshadYear,
   openArshadYear,
+  selectedCustomSubject,
+  onDrillCustomSubject,
+  onClearCustomSubject,
+  onCustomExamComplete,
   activeStageIndex,
   onSelectStage,
   focusedNodeId,
@@ -449,6 +455,10 @@ function Roadmap({
   onClearInteractiveLab: () => void;
   selectedArshadYear: ArshadExamYear['year'];
   openArshadYear: (year: ArshadExamYear['year']) => void;
+  selectedCustomSubject: ArshadSubjectId | null;
+  onDrillCustomSubject: (subjectId: ArshadSubjectId) => void;
+  onClearCustomSubject: () => void;
+  onCustomExamComplete: (payload: CustomExamCompletionPayload) => void;
   activeStageIndex: number;
   onSelectStage: (stageIndex: number) => void;
   focusedNodeId: string | null;
@@ -572,7 +582,7 @@ function Roadmap({
   return (
     <>
       <JourneyDock page={examTab} go={setExamTab} lang={langMode}/>
-      <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>
+      {examTab !== 'focus' && <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>}
       <Suspense fallback={<p role="status">{t('در حال بارگیری…', 'Loading…')}</p>}>
         {examTab === 'today' ? (
           <TodayPlan p={p} now={now} lang={langMode} rec={rec} summary={summary}
@@ -580,7 +590,8 @@ function Roadmap({
             configure={() => configure()} resume={resumeLesson} onContinue={resumeLesson?.launch ?? handlePrimaryRecommendation}
             onReview={() => startReview(due, due[0]?.id, activeStageIndex)}
             onMistakes={() => mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes')}
-            onPlacement={placement} onPath={() => setExamTab('roadmap')}/>
+            onPlacement={placement} onPath={() => setExamTab('roadmap')}
+            onPlanner={() => setExamTab('smart_planner')}/>
         ) : examTab === 'focus' ? (
           <FocusRoom lang={langMode} timer={focus} records={p.study?.focus}
             study={resumeLesson?.launch ?? handlePrimaryRecommendation} practice={() => setExamTab('quick_practice')}>
@@ -588,14 +599,6 @@ function Roadmap({
           </FocusRoom>
         ) : examTab === 'profile' ? (
           <div className="jy-profile">
-            <section className="jy-panel">
-              <h1>{t('پروفایل من', 'My profile')}</h1>
-              <p>{n(p.xp)} {t('امتیاز', 'XP')} · {n(streak)} {t('روز استمرار', 'day streak')}</p>
-              <button className="jy-row" onClick={() => configure()}><Target/><strong>{t('تنظیم هدف روزانه', 'Edit daily goal')}</strong><Forward/></button>
-              <button className="jy-row" onClick={() => configure(true)}><Map/><strong>{t('انتخاب مسیر و فصل', 'Choose path and chapter')}</strong><Forward/></button>
-              <button className="jy-row" onClick={placement}><PencilLine/><strong>{t('تعیین سطح تطبیقی', 'Adaptive placement')}</strong><Forward/></button>
-              <button className="jy-row" onClick={onAccount}><GraduationCap/><strong>{t('حساب و میز مطالعه', 'Account & study desk')}</strong><Forward/></button>
-            </section>
             <ProfileAnalytics
               p={p}
               langMode={langMode}
@@ -612,6 +615,15 @@ function Roadmap({
                 else setExamTab('roadmap');
               }}
             />
+            <section className="jy-panel">
+              <div className="jy-profile-head">
+                <h2>{t('تنظیمات مسیر و حساب', 'Path & account settings')}</h2>
+              </div>
+              <button className="jy-row" onClick={() => configure()}><Target/><strong>{t('تنظیم هدف روزانه', 'Edit daily goal')}</strong><Forward/></button>
+              <button className="jy-row" onClick={() => configure(true)}><Map/><strong>{t('انتخاب مسیر و فصل', 'Choose path and chapter')}</strong><Forward/></button>
+              <button className="jy-row" onClick={placement}><PencilLine/><strong>{t('تعیین سطح تطبیقی', 'Adaptive placement')}</strong><Forward/></button>
+              <button className="jy-row" onClick={onAccount}><GraduationCap/><strong>{t('حساب و میز مطالعه', 'Account & study desk')}</strong><Forward/></button>
+            </section>
             <OmranCCompanionBanner p={p} langMode={langMode} motivationStore={motivationStore}
               onUpdateMotivationStore={onUpdateMotivationStore}
               onOpenMotivationHub={() => setExamTab('omran_motivation')} now={now}/>
@@ -644,6 +656,7 @@ function Roadmap({
             onSaveExamDate={(examDate) => commit({ ...p, examDate })}
             onOpenFocus={() => setExamTab('focus')}
             onOpenExam={() => setExamTab('arshad_archive')}
+            onDrillSubject={onDrillCustomSubject}
             onOpenMistakes={() =>
               mistakes.length
                 ? startReview(mistakes, mistakes[0].id, activeStageIndex)
@@ -652,7 +665,13 @@ function Roadmap({
             onOpenReview={() => startReview(due, due[0]?.id, activeStageIndex)}
           />
         ) : examTab === 'custom_exam' ? (
-          <CustomExamBuilder langMode={langMode} />
+          <CustomExamBuilder
+            langMode={langMode}
+            initialSubject={selectedCustomSubject}
+            onClearInitialSubject={onClearCustomSubject}
+            onOpenArchive={() => setExamTab('arshad_archive')}
+            onComplete={onCustomExamComplete}
+          />
         ) : examTab === 'omran_motivation' ? (
           <OmranCMotivationHub
             p={p}
@@ -797,6 +816,7 @@ function StudentJourney(chrome: JourneyChrome) {
   const [openPlacementOnMount, setOpenPlacementOnMount] = useState(resumePlacement);
   const [selectedInteractiveId, setSelectedInteractiveId] = useState<string | null>(null);
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
+  const [selectedCustomSubject, setSelectedCustomSubject] = useState<ArshadSubjectId | null>(null);
 
   const initialChapter = useMemo(() => (p ? plan(p, new Date()).chapter : 0), [p]);
   const [activeStageIndex, setActiveStageIndex] = useState<number>(initialChapter);
@@ -813,6 +833,89 @@ function StudentJourney(chrome: JourneyChrome) {
   const openInteractiveLab = (exerciseId?: string) => {
     setSelectedInteractiveId(exerciseId ?? null);
     setExamTab('interactive_labs');
+  };
+
+  const handleDrillCustomSubject = (subjectId: ArshadSubjectId) => {
+    setSelectedCustomSubject(subjectId);
+    setExamTab('custom_exam');
+  };
+
+  const handleCustomExamComplete = ({
+    questions,
+    selections,
+    report: customReport,
+    elapsedSeconds,
+  }: CustomExamCompletionPayload) => {
+    if (!p || questions.length === 0) return;
+    const completedAt = new Date().toISOString();
+    const subjectsInExam = [...new Set(questions.map((q) => q.subjectId))];
+    const scopeSubjectId = subjectsInExam.length === 1 ? subjectsInExam[0] : 'all';
+    const subjectPercents: Partial<Record<ArshadSubjectId, number>> = {};
+    for (const sid of subjectsInExam) {
+      const subQs = questions.filter((q) => q.subjectId === sid);
+      let c = 0;
+      let w = 0;
+      for (const q of subQs) {
+        const picked = selections[q.id];
+        if (picked === undefined) continue;
+        if (picked === q.correctChoice) c += 1;
+        else w += 1;
+      }
+      subjectPercents[sid] = customReport.negativeMarking
+        ? computeSanjeshPercent(c, w, subQs.length)
+        : Math.round((c / Math.max(1, subQs.length)) * 1000) / 10;
+    }
+
+    const attemptRecord = {
+      id: `ce_${Date.now().toString(36)}`,
+      year: questions[0].year,
+      scopeSubjectId,
+      completedAt,
+      elapsedSeconds: Math.min(86400, Math.max(1, elapsedSeconds)),
+      total: customReport.total,
+      correct: customReport.correct,
+      wrong: customReport.wrong,
+      blank: customReport.blank,
+      overallPercent: customReport.netPercent,
+      subjectPercents,
+    } as const;
+
+    const wrongSet = new Set(customReport.wrongQuestionIds);
+    const existingIds = new Set(masteryStore.mistakes.map((m) => m.id));
+    const newMistakes = questions
+      .filter((q) => wrongSet.has(q.id))
+      .map((q) => {
+        const missionId = `k${q.year}_${q.subjectId}`;
+        return {
+          id: `ce_${q.id}`,
+          skillId: q.subjectId,
+          missionId,
+          slot: Math.max(0, q.questionNumber - 1),
+          questionId: q.id,
+          prompt: (q.english ? q.promptEn || q.promptFa : q.promptFa).slice(0, 180),
+          category: 'unknown' as const,
+          studentClassified: false,
+          remedialMissionId: missionId,
+          lessonUrl: `/faculty/${q.facultyId}?lesson=${q.lessonId}`,
+          resolved: false,
+          createdAt: completedAt,
+        };
+      })
+      .filter((entry) => !existingIds.has(entry.id));
+
+    const nextNotebook: MasteryNotebookStore = {
+      ...masteryStore,
+      mistakes: [...newMistakes, ...masteryStore.mistakes].slice(0, 300),
+    };
+    const nextHistory = [attemptRecord, ...(p.study?.history ?? [])].slice(0, 60);
+    commit({
+      ...p,
+      study: {
+        ...p.study,
+        history: nextHistory,
+        notebook: nextNotebook,
+      },
+    });
   };
 
   const handleApplyPlacement = (
@@ -1031,6 +1134,10 @@ function StudentJourney(chrome: JourneyChrome) {
           onClearInteractiveLab={() => setSelectedInteractiveId(null)}
           selectedArshadYear={selectedArshadYear}
           openArshadYear={openArshadYear}
+          selectedCustomSubject={selectedCustomSubject}
+          onDrillCustomSubject={handleDrillCustomSubject}
+          onClearCustomSubject={() => setSelectedCustomSubject(null)}
+          onCustomExamComplete={handleCustomExamComplete}
           activeStageIndex={activeStageIndex}
           onSelectStage={handleSelectStage}
           focusedNodeId={focusedNodeId}

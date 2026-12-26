@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, ChartNoAxesColumn, ChevronLeft, ChevronRight, Clock3,
+import { ArrowLeft, ArrowRight, BookOpenCheck, CalendarClock, ChartNoAxesColumn, ChevronLeft, ChevronRight, Clock3,
   Flame, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Target, Timer } from 'lucide-react';
 import type { Run } from './Session';
 import type { LangMode } from '../../contracts/app';
@@ -16,7 +16,9 @@ type TodayProps = {
   p: Progress; now: Date; lang: LangMode; rec: DailyRecommendation;
   summary: ReturnType<typeof plan>; streak: number; greet: boolean;
   onContinue: () => void; configure: () => void; onReview: () => void;
-  onMistakes: () => void; onPlacement: () => void; onPath: () => void; resume?: { run: Run; index: number }; save: (p: Progress) => void;
+  onMistakes: () => void; onPlacement: () => void; onPath: () => void;
+  onPlanner?: () => void;
+  resume?: { run: Run; index: number }; save: (p: Progress) => void;
 };
 
 function duration(ms: number, fa: boolean) {
@@ -56,7 +58,7 @@ export function StudyWeek({ week, fa }: { week: ReturnType<typeof recentStudy>; 
 }
 
 export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinue, configure,
-  onReview, onMistakes, onPlacement, onPath, resume, save }: TodayProps) {
+  onReview, onMistakes, onPlacement, onPath, onPlanner, resume, save }: TodayProps) {
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
@@ -91,7 +93,13 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
           <span><Sparkles size={16}/>{label}</span>
           <h2 data-testid="journey-hero-skill">{title[fa ? 0 : 1]}</h2>
           {lang === 'bi' && title[0] !== title[1] && <small lang="en" dir="ltr">{title[1]}</small>}
-          <div className="jy-meta"><Clock3 size={16}/>{!resume && <>{n(rec.estimatedMinutes)} {t('دقیقه', 'min')} · </>}{n(remaining)} {t('پرسش', 'questions')}</div>
+          <div className="jy-meta">
+            <Clock3 size={16} aria-hidden="true" />
+            <span>
+              {!resume ? `${n(rec.estimatedMinutes)} ${t('دقیقه', 'min')} · ` : ''}
+              {n(remaining)} {t('پرسش', 'questions')}
+            </span>
+          </div>
           <button data-testid="journey-primary-continue" onClick={onContinue}>
             <Play size={16} fill="currentColor"/>{t('ادامه مطالعه', 'Continue')}<Arrow size={19}/>
           </button>
@@ -131,6 +139,18 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
           <span><strong>{newLearner ? t('تعیین سطح', 'Placement') : t('نقشهٔ یادگیری', 'Learning map')}</strong>
             {newLearner ? t('نقطهٔ شروع خودت را پیدا کن', 'Find your starting point') : t(n(summary.finished.length) + ' مرحله کامل شده', n(summary.finished.length) + ' steps complete')}</span><Go/>
         </button>
+        {onPlanner && p.goal === 'exam' && (
+          <button className="jy-row" data-testid="today-open-planner" onClick={onPlanner}>
+            <span className="jy-symbol mint"><CalendarClock/></span>
+            <span>
+              <strong>{t('برنامه‌ریز هوشمند کنکور', 'Smart Konkoor planner')}</strong>
+              {p.examDate
+                ? t('برنامهٔ روزانه، هفتگی و جمع‌بندی تا روز آزمون', 'Daily, weekly & final-review schedule')
+                : t('تاریخ کنکور و گرایش هدفت را تنظیم کن', 'Set your exam date & target specialty')}
+            </span>
+            <Go/>
+          </button>
+        )}
       </section>
       <StudyWeek week={week} fa={fa}/>
     </div>

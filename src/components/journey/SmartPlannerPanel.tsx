@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarClock,
   CalendarRange,
@@ -41,6 +41,7 @@ interface SmartPlannerPanelProps {
   onSaveExamDate: (iso: string | null) => void;
   onOpenFocus: () => void;
   onOpenExam: () => void;
+  onDrillSubject?: (subjectId: ArshadSubjectId) => void;
   onOpenMistakes: () => void;
   onOpenReview: () => void;
 }
@@ -74,6 +75,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
   onSaveExamDate,
   onOpenFocus,
   onOpenExam,
+  onDrillSubject,
   onOpenMistakes,
   onOpenReview,
 }) => {
@@ -91,6 +93,11 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
     p.examDate ? jalaliDate(`${p.examDate}T12:00:00Z`) : ''
   );
   const [dateError, setDateError] = useState<string>('');
+
+  useEffect(() => {
+    setDateInput(p.examDate ? jalaliDate(`${p.examDate}T12:00:00Z`) : '');
+    setDateError('');
+  }, [p.examDate]);
 
   const updateConfig = (next: PlannerConfig) => {
     setConfig(next);
@@ -436,6 +443,8 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
                       ? onOpenMistakes
                       : b.kind === 'review'
                       ? onOpenReview
+                      : b.subjectId && b.subjectId !== 'review' && onDrillSubject
+                      ? () => onDrillSubject(b.subjectId as ArshadSubjectId)
                       : onOpenExam
                   }
                 >

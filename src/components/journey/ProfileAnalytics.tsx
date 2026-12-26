@@ -85,6 +85,12 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
     return new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(dt);
   };
   const fmtDayLabel = (iso: string) => (isEn ? iso : jalaliDate(`${iso}T12:00:00Z`));
+  const fmtCalDay = (iso: string) => {
+    if (isEn) return n(Number(iso.slice(-2)));
+    const parts = jalaliDate(`${iso}T12:00:00Z`).split('/');
+    const dayStr = parts[2] ?? iso.slice(-2);
+    return dayStr.replace(/^۰/, '');
+  };
 
   const formatHours = (mins: number) => {
     if (mins < 60) return `${n(mins)} ${t('دقیقه', 'min')}`;
@@ -286,7 +292,6 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
           </div>
           <div className="jy-cal-grid">
             {report.calendar.map((cell) => {
-              const dayNum = cell.date.slice(-2);
               const label = `${fmtDayLabel(cell.date)} — ${formatHours(cell.minutes)} · ${n(cell.answers)} ${t('پاسخ', 'answers')}`;
               return (
                 <button
@@ -298,7 +303,7 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                   aria-label={label}
                   onClick={() => setSelectedCalDate(cell.date)}
                 >
-                  {n(Number(dayNum))}
+                  {fmtCalDay(cell.date)}
                 </button>
               );
             })}

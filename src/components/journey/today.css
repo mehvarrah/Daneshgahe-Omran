@@ -119,7 +119,7 @@
   border:1px solid var(--jy-line);box-shadow:0 9px 35px #032d5e25, inset 0 1px #ffffff45;border-radius:32px
 }
 .jy-dock button {flex:1;display:grid;justify-items:center;align-content:center;gap:3px;height:100%;font-size:13px;line-height:1.5;font-weight:680;position:relative;color:var(--sub);border-radius:26px}
-.jy-dock button[aria-current] {background:var(--foam);color:var(--jy-accent)}
+.jy-dock button[aria-current],.jy-dock button[data-group-active] {background:var(--foam);color:var(--jy-accent)}
 .jy-dock .jy-center {align-content:end;padding-bottom:5px}
 .jy-dock .jy-center span {
   position:absolute;bottom:27px;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;
@@ -127,34 +127,44 @@
 }
 .jy-dock .jy-center svg {width:27px;height:27px}
 .jy-links {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  align-items:stretch;
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+  scroll-snap-type:x proximity;
   gap:8px;
-  margin-bottom:16px;
+  padding:2px 2px 6px;
+  margin:-2px -2px 12px;
 }
+.jy-links::-webkit-scrollbar {display:none}
 .jy-links button {
-  width:100%;
-  min-width:0;
+  flex:0 0 auto;
+  scroll-snap-align:start;
   min-height:44px;
-  padding:8px 12px;
-  justify-content:flex-start;
-  gap:8px;
-  font-size:14.5px;
-  line-height:1.3;
+  padding:0 13px;
+  justify-content:center;
+  gap:7px;
+  font-size:14px;
+  line-height:1.2;
   font-weight:700;
-  border-radius:16px;
+  border-radius:15px;
   background:var(--jy-face);
   border:1px solid var(--jy-line);
   box-shadow:var(--jy-shadow);
-  text-align:start;
+  color:var(--ink);
+  white-space:nowrap;
 }
-.jy-links button svg {width:18px;height:18px;flex-shrink:0;display:block}
-.jy-links button span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jy-links button svg {width:16px;height:16px;flex-shrink:0;display:block;color:var(--jy-accent)}
+.jy-links button span {white-space:nowrap}
 .jy-links button[aria-current] {background:#0267db;color:white;border-color:#0267db}
+.jy-links button[aria-current] svg {color:white}
 .dark .jy-links button[aria-current] {background:#0b6de2;border-color:#3a90f7}
 .jy-profile,.jy-focus {max-width:760px;margin:auto}
 .jy-profile p {color:var(--sub)}
+.jy-profile-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.jy-profile-head h2 {font-size:18px;margin:0}
 .jy-cancel {margin-bottom:12px}
 .jy-dialog {width:min(380px,92vw);margin:auto;padding:21px;border-radius:24px;color:var(--ink);background:var(--card);box-shadow:0 16px 70px #02173444}
 .jy-dialog::backdrop {background:#04193780}
@@ -172,7 +182,7 @@
   .jy-copy button {padding:0 10px;gap:5px}
   .jy-date {font-size:13px;padding-inline:9px}
   .jy-links {gap:6px}
-  .jy-links button {padding:8px 10px;gap:6px;font-size:13.5px}
+  .jy-links button {padding:0 11px;gap:6px;font-size:13.5px}
   .jy-panel {padding:13px}
   .jy-chart {margin-inline:-19px}
   .jy-stats>div {gap:5px}
@@ -186,11 +196,11 @@
 }
 @media(min-width:800px) {
   .journey-shell {padding-top:18px;padding-bottom:128px}
-  .jy-top {margin-bottom:26px}
+  .jy-top {margin-bottom:18px}
   .jy-top>button {font-size:19px}
-  .jy-title {margin-bottom:21px}
-  .jy-links {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-  .jy-links button {padding:9px 14px;font-size:15px}
+  .jy-title {margin-bottom:20px}
+  .jy-links {gap:8px;margin-bottom:18px}
+  .jy-links button {padding:0 14px;font-size:14px}
   .jy-grid {grid-template-columns:minmax(0,1.58fr) minmax(320px,1fr);gap:20px}
   .jy-hero {min-height:286px}
   .jy-copy {width:59%;padding-inline-start:clamp(24px,3vw,40px)}

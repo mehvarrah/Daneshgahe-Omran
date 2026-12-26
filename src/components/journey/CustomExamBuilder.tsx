@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
+  FileText,
   Filter,
   Play,
   RotateCcw,
@@ -31,20 +32,39 @@ import {
 import { RichMathText } from '../TextbookMath';
 import './custom_exam.css';
 
+export interface CustomExamCompletionPayload {
+  questions: ArshadExtractedQuestion[];
+  selections: Record<string, ArshadChoice | undefined>;
+  report: CustomExamReport;
+  elapsedSeconds: number;
+}
+
 interface CustomExamBuilderProps {
   langMode: LangMode;
+  initialSubject?: ArshadSubjectId | null;
+  onClearInitialSubject?: () => void;
+  onOpenArchive?: () => void;
+  onComplete?: (payload: CustomExamCompletionPayload) => void;
 }
 
 const COUNT_CHOICES = [5, 10, 15, 20, 30] as const;
 const YEARS = ARSHAD_1264_EXAMS.map((e) => e.year);
 
-export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }) => {
+export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
+  langMode,
+  initialSubject,
+  onClearInitialSubject,
+  onOpenArchive,
+  onComplete,
+}) => {
   const isEn = langMode === 'en';
   const t = (fa: string, en: string) => (isEn ? en : fa);
   const n = (v: number) => v.toLocaleString(isEn ? 'en-US' : 'fa-IR');
 
   const [selectedYears, setSelectedYears] = useState<ArshadExamYear['year'][]>([]);
-  const [selectedSubjects, setSelectedSubjects] = useState<ArshadSubjectId[]>([]);
+  const [selectedSubjects, setSelectedSubjects] = useState<ArshadSubjectId[]>(() =>
+    initialSubject ? [initialSubject] : []
+  );
   const [keyStatus, setKeyStatus] = useState<KeyAlignmentFilter>('all');
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -65,7 +85,30 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }
   const [similarTarget, setSimilarTarget] = useState<ArshadExtractedQuestion | null>(null);
 
   const qStartRef = useRef<number>(Date.now());
+  const examStartRef = useRef<number>(Date.now());
   const finishedRef = useRef<boolean>(false);
+  const examQuestionsRef = useRef<ArshadExtractedQuestion[]>(examQuestions);
+  const selectionsRef = useRef<Record<string, ArshadChoice | undefined>>(selections);
+  const perQMsRef = useRef<Record<string, number>>(perQMs);
+  const examIdxRef = useRef<number>(examIdx);
+  const negativeMarkingRef = useRef<boolean>(negativeMarking);
+  const onCompleteRef = useRef(onComplete);
+
+  examQuestionsRef.current = examQuestions;
+  selectionsRef.current = selections;
+  perQMsRef.current = perQMs;
+  examIdxRef.current = examIdx;
+  negativeMarkingRef.current = negativeMarking;
+  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    if (!initialSubject) return;
+    setSelectedSubjects([initialSubject]);
+    setLessonId(null);
+    setPreviewPage(1);
+    setMode('browse');
+    onClearInitialSubject?.();
+  }, [initialSubject, onClearInitialSubject]);
 
   const filtered = useMemo(
     () =>
@@ -95,22 +138,29 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }
     return { ...current, [qid]: (current[qid] ?? 0) + delta };
   };
 
-  const finalizeExam = (
-    questionsArg = examQuestions,
-    selArg = selections,
-    msArg = perQMs,
-    activeIdx = examIdx
-  ) => {
+  const finalizeExam = () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    const questionsArg = examQuestionsRef.current;
+    const selArg = selectionsRef.current;
+    const msArg = perQMsRef.current;
+    const activeIdx = examIdxRef.current;
     const activeQ = questionsArg[activeIdx];
     const finalMs = activeQ ? flushElapsed(activeQ.id, msArg) : msArg;
+    const gradedReport = gradeCustomExam(questionsArg, selArg, finalMs, negativeMarkingRef.current);
+    const elapsedSeconds = Math.max(1, Math.round((Date.now() - examStartRef.current) / 1000));
     setPerQMs(finalMs);
-    setReport(gradeCustomExam(questionsArg, selArg, finalMs, negativeMarking));
+    setReport(gradedReport);
     setDeadlineMs(null);
     setReviewFilter('all');
     setSimilarTarget(null);
     setMode('report');
+    onCompleteRef.current?.({
+      questions: questionsArg,
+      selections: selArg,
+      report: gradedReport,
+      elapsedSeconds,
+    });
   };
 
   useEffect(() => {
@@ -123,7 +173,6 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, deadlineMs]);
 
   const startCustomExam = (customList?: ArshadExtractedQuestion[]) => {
@@ -136,10 +185,12 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }
     setPerQMs({});
     setReport(null);
     setSimilarTarget(null);
+    const nowMs = Date.now();
     const durSec = chosen.length * 120;
-    setDeadlineMs(Date.now() + durSec * 1000);
+    examStartRef.current = nowMs;
+    qStartRef.current = nowMs;
+    setDeadlineMs(nowMs + durSec * 1000);
     setRemainingSec(durSec);
-    qStartRef.current = Date.now();
     setMode('exam');
   };
 
@@ -236,7 +287,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }
                     }))
                   }
                 >
-                  <span className="jy-ce-opt-num">{n(choice)}</span>
+                  <span className="jy-ce-opt-num">{isEnglishQ ? choice : n(choice)}</span>
                   <span style={{ flex: 1 }}>
                     <RichMathText text={opt} disableInteractive />
                   </span>
@@ -433,10 +484,18 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({ langMode }
               )}
             </p>
           </div>
-          <span className="jy-ce-badge" data-testid="custom-exam-match-count">
-            <Filter size={13} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} aria-hidden="true" />
-            {n(filtered.length)} {t('سؤال منطبق', 'matching')}
-          </span>
+          <div className="jy-ce-meta">
+            <span className="jy-ce-badge" data-testid="custom-exam-match-count">
+              <Filter size={13} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} aria-hidden="true" />
+              {n(filtered.length)} {t('سؤال منطبق', 'matching')}
+            </span>
+            {onOpenArchive && (
+              <button type="button" className="jy-ce-btn" onClick={onOpenArchive}>
+                <FileText size={16} aria-hidden="true" />
+                {t('دفترچه‌های ۱۲ سال', '12-year archive')}
+              </button>
+            )}
+          </div>
         </div>
 
         <div style={{ position: 'relative', marginTop: 12 }}>
