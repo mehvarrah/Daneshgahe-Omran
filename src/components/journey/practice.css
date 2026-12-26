@@ -54,6 +54,7 @@
 .qp-solution small { display: block; color: var(--sub); }
 .qp-solution li > div, .trip-answer .katex-display, .qp-hint li { overflow-x: auto; }
 .trip .trip-feedback { scroll-margin-top: 20px; }
+.trip:has(.fc-mini) .trip-feedback { scroll-margin-top: calc(58px + env(safe-area-inset-top)); }
 .trip .trip-feedback .trip-mentor { flex-wrap: wrap; }
 .trip-feedback .trip-mentor strong { flex: 1 1 115px; }
 .trip .trip-m5-feedback-actions { flex-wrap: wrap; }
@@ -92,4 +93,4 @@
 .trip [data-testid="arshad-jump-strip"] button, .trip [data-testid^="arshad-pagination-"] button,
 .trip [data-q-anchor] :is(button,summary) { min-width: 44px; min-height: 44px; }
 .qp-pan:has(svg) { background: var(--card); }
-.qp-solution li[dir=ltr] { text-align: left; }
+.qp-solution li > div[dir=ltr] { text-align: left; }

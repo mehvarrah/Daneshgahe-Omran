@@ -46,7 +46,7 @@ export function Solution({ q, mission, item, fa }: Props) {
     <h3>{fa ? 'مسیر حل' : 'Worked solution'}</h3>
     <ol>
       {!q.options && <li><RichMathText text={mission.notes[0]}/></li>}
-      {formula && !q.options && <li dir="ltr"><RichMathText text={'$' + formula + '$'}/></li>}
+      {formula && !q.options && <li><div dir="ltr"><RichMathText text={'$' + formula + '$'}/></div></li>}
       {steps.map((text, i) => <li key={i}><div dir={q.options ? 'auto' : 'ltr'}><RichMathText text={text}/></div></li>)}
       {q.options && <li><strong>{fa ? 'پاسخ درست' : 'Correct answer'}{q.examBadge ? ' · ' + (q.answer + 1).toLocaleString(fa ? 'fa-IR' : 'en') : ''}</strong>
         <div dir="auto"><RichMathText text={q.options[q.answer]}/></div></li>}

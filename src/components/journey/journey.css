@@ -4954,6 +4954,11 @@
     align-items: stretch;
   }
 
+  .trip-m5-feedback-actions > :is(.trip-primary, .trip-m5-retry-btn) {
+    /* The desktop flex bases are widths, not mobile button heights. */
+    flex: none;
+  }
+
   .trip-m5-hub-btn,
   .trip-m5-retry-btn,
   .trip-m5-feedback-actions .trip-primary,
