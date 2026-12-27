@@ -8,6 +8,7 @@ import { F11_INDUSTRIAL_LESSON } from './f11_industrial_lesson';
 import { F11_OFFSHORE_LESSON } from './f11_offshore_lesson';
 import { F11_COASTAL_LESSON } from './f11_coastal_lesson';
 import { F11_SPECIAL_LESSON } from './f11_special_lesson';
+import { FAC11_MSC_MARINE_LESSONS } from './fac11_msc_marine_lessons';
 
 export const FAC11_SPECIAL_LESSONS: Record<string, StandardUniversityLesson> = {
   f11_bridges: F11_BRIDGES_LESSON,
@@ -27,4 +28,6 @@ export const FAC11_SPECIAL_LESSONS: Record<string, StandardUniversityLesson> = {
   f11_coastal: F11_COASTAL_LESSON,
 
   f11_special: F11_SPECIAL_LESSON,
+
+  ...FAC11_MSC_MARINE_LESSONS,
 };

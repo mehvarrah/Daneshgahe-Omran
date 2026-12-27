@@ -664,7 +664,7 @@ export interface AcademicModuleMetadata {
   version?: string;
   authorFa?: string;
   authorEn?: string;
-  waterGroupId?: 'group_a' | 'group_b' | 'group_c' | 'group_d' | 'group_e' | 'group_f' | 'group_g';
+  waterGroupId?: 'group_a' | 'group_b' | 'group_c' | 'group_d' | 'group_e' | 'group_f' | 'group_g' | 'msc';
   interactiveWalkthroughs?: InteractiveWalkthroughProblem[];
   physicalInterpretationFa?: string;
   physicalInterpretationEn?: string;

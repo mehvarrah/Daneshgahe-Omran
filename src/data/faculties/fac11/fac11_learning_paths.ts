@@ -17,7 +17,7 @@ export interface Fac11LearningPath {
 
 /**
  * Canonical 3-path learning structure for Faculty 11 (Special Structures, CE-990).
- * Keeps all 9 existing subtopics reachable while organizing them into clear thematic tracks.
+ * Keeps all existing subtopics (incl. the 8-lesson MSc marine series) reachable while organizing them into clear thematic tracks.
  */
 export const FAC11_LEARNING_PATHS: readonly Fac11LearningPath[] = [
   {
@@ -57,7 +57,7 @@ export const FAC11_LEARNING_PATHS: readonly Fac11LearningPath[] = [
       'امواج دریا، معادله پراکندگی خطی و نیروی هیدرودینامیکی موریسون روی شمع‌های فراساحلی، اسکله‌ها و سازه‌های حفاظتی سواحل.',
     summaryEn:
       'Ocean wave mechanics, linear dispersion and Morison hydrodynamic pile forces, piers, breakwaters, and coastal protection.',
-    subtopicIds: ['f11_offshore', 'f11_coastal'],
+    subtopicIds: ['f11_offshore', 'f11_coastal', 'f11_msc_wave_hydro', 'f11_msc_platforms', 'f11_msc_quay_breakwater', 'f11_msc_port_eng', 'f11_msc_subsea_pipeline', 'f11_msc_corrosion_cp', 'f11_msc_offshore_wind', 'f11_msc_coastal_sediment'],
   },
 ] as const;
 

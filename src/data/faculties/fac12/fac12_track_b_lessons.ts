@@ -294,12 +294,14 @@ export const FAC12_TRACK_B_LESSONS: Record<string, StandardUniversityLesson> = {
     introductionEn:
       'The derivative is the heartbeat of civil mechanics: shear is the spatial rate of change of bending moment ($V = dM/dx$), curvature is the second spatial derivative of deflection ($v\'\'$), and seismic velocity/acceleration are the first and second time derivatives of displacement. Use the embedded Derivative Lab below to watch secant lines converge into the tangent live.',
     conceptualExplanationFa: [
+      '۰. از صفر، با یک تصویر ساده: مشتق یعنی «شیب در همین نقطه». روی سرسره، در هر نقطه شیب زیر پای شما فرق می‌کند؛ مشتق همان شیب لحظه‌ای است. مثال عددی: برای $y = x^2$ مشتق $y\' = 2x$ است؛ در $x = 3$ شیب $6$ (تند و رو به بالا) و در $x = -2$ شیب $-4$ (رو به پایین) است و در $x = 0$ شیب صفر است (کف سهمی). هر قاعدهٔ مشتق‌گیری در ادامه فقط راه میان‌بُر رسیدن به همین شیب است، بدون حد گرفتن هر بار.',
       '۱. از میانگین به لحظه‌ای: نرخ تغییر متوسط بین $x_0$ و $x_0 + \\Delta x$ برابر شیب خط قاطع $\\dfrac{f(x_0+\\Delta x) - f(x_0)}{\\Delta x}$ است. وقتی گام $\\Delta x \\to 0$ میل می‌کند، خط قاطع روی خط مماس می‌افتد و «مشتق» $f\'(x_0)$ به دست می‌آید.',
       '۲. قاعده زنجیره‌ای (Chain Rule) — مهم‌ترین قاعده مهندسی: هرگاه تابعی درون تابع دیگر باشد (مانند $u(t) = A\\sin(\\omega_n t)$ در ارتعاش سازه)، مشتق تابع بیرونی را در مشتق تابع درونی ضرب می‌کنیم: $\\dfrac{d}{dt}[\\sin(\\omega_n t)] = \\omega_n \\cos(\\omega_n t)$. فراموش کردن ضریب $\\omega_n$ یعنی فراموش کردن کل فرکانس سازه!',
       '۳. مشتق مراتب بالا و نردبان تیر اویلر-برنولی: با ۴ بار مشتق‌گیری از خیز تیر $v(x)$ از هندسه به بار می‌رسیم: $v$ (خیز) $\\xrightarrow{d/dx}$ $\\theta = v\'$ (شیب) $\\xrightarrow{EI\\,d/dx}$ $M = EI v\'\'$ (لنگر) $\\xrightarrow{d/dx}$ $V = EI v\'\'\'$ (برش) $\\xrightarrow{-d/dx}$ $w = -EI v^{(4)}$ (بار گسترده).',
       '۴. مشتق ضمنی (Implicit Differentiation): وقتی رابطه بین $x$ و $y$ به صورت بسته باشد (مثلاً معادله دایره یا قوس بیضوی $x^2/a^2 + y^2/b^2 = 1$)، بدون نیاز به حل صریح برای $y$، از دو طرف نسبت به $x$ مشتق می‌گیریم و هرجا از $y$ مشتق گرفتیم، در $dy/dx$ ضرب می‌کنیم.',
     ],
     conceptualExplanationEn: [
+      '0. From zero, one picture: the derivative is the slope at this exact point, like the steepness under your feet on a slide. For $y=x^2$, $y\'=2x$: slope $6$ at $x=3$, $-4$ at $x=-2$, and $0$ at the vertex $x=0$. Every differentiation rule below is just a shortcut to that slope without taking limits each time.',
       '1. Secant to Tangent: shrinking $\\Delta x \\to 0$ turns average change into instantaneous derivative $f\'(x_0)$.',
       '2. Chain Rule: for composite functions like seismic oscillation $A\\sin(\\omega_n t)$, differentiating brings out the inner derivative $\\omega_n$.',
       '3. Higher-order derivatives form the Euler-Bernoulli beam ladder linking deflection $v$, slope $v\'$, moment $EIv\'\'$, shear $EIv\'\'\'$, and load $w$.',
@@ -339,6 +341,20 @@ export const FAC12_TRACK_B_LESSONS: Record<string, StandardUniversityLesson> = {
         latex: '(uv)\' = u\'v + uv\', \\quad \\left(\\dfrac{u}{v}\\right)\' = \\dfrac{u\'v - uv\'}{v^2}, \\quad \\dfrac{dy}{dx} = \\dfrac{dy}{du}\\cdot\\dfrac{du}{dx}',
         symbolsFa: '$u, v$ توابع مشتق‌پذیر ($v \\ne 0$).',
         symbolsEn: '$u, v$ differentiable functions ($v \\ne 0$).',
+      },
+      {
+        nameFa: 'جدول قواعد پایه (توان، مثلثاتی، نمایی، لگاریتمی) — با مثال عددی',
+        nameEn: 'Basic Rules Table (Power, Trigonometric, Exponential, Logarithmic)',
+        latex: '(x^n)\' = n x^{n-1},\\quad (\\sin x)\' = \\cos x,\\quad (\\cos x)\' = -\\sin x,\\quad (e^x)\' = e^x,\\quad (\\ln x)\' = \\dfrac{1}{x},\\quad (a^x)\' = a^x \\ln a',
+        symbolsFa: 'مثال‌ها: $(x^3)\' = 3x^2$ (در $x=2$ شیب $12$)؛ $(\\sin x)\'$ در $x=0$ برابر $\\cos 0 = 1$؛ $(e^{2t})\' = 2e^{2t}$ با قاعدهٔ زنجیره‌ای؛ $(\\ln(3x))\' = 1/x$. توجه: مشتق $\\sin/\\cos$ فقط وقتی زاویه بر حسب رادیان است همین فرم ساده را دارد.',
+        symbolsEn: 'Examples: $(x^3)\'=3x^2$ (slope $12$ at $x=2$); $(\\sin x)\'$ at $0$ is $1$; $(e^{2t})\'=2e^{2t}$ by the chain rule; $(\\ln(3x))\'=1/x$. Trig derivatives take this simple form only in radians.',
+      },
+      {
+        nameFa: 'ترکیب قواعد: ضرب + زنجیره‌ای (الگوی تمرین‌های این درس)',
+        nameEn: 'Combining Rules: Product + Chain (pattern of this lesson\'s exercises)',
+        latex: '\\left(e^{-0.5t}\\cos(4t)\\right)\' = -0.5e^{-0.5t}\\cos(4t) - 4e^{-0.5t}\\sin(4t) = -e^{-0.5t}\\left(0.5\\cos(4t) + 4\\sin(4t)\\right)',
+        symbolsFa: 'گام‌ها: اول قاعدهٔ ضرب $(uv)\' = u\'v + uv\'$، بعد در هر جمله قاعدهٔ زنجیره‌ای برای توان و آرگومان مثلثاتی. همین الگو پاسخ ارتعاش میرای سازه است: دامنهٔ نمایی کاهنده ضرب‌در نوسان.',
+        symbolsEn: 'Steps: product rule first, then chain rule inside each term. This is exactly the damped-vibration response shape: decaying exponential times oscillation.',
       },
       {
         nameFa: 'زنجیره مشتق در تیرها و دینامیک سازه',

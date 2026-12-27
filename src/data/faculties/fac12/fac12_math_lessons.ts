@@ -15,10 +15,11 @@ import { FAC12_TRACK_H_LESSONS } from './fac12_track_h_lessons';
 import { FAC12_TRACK_I_LESSONS } from './fac12_track_i_lessons';
 import { FAC12_TRACK_J_LESSONS } from './fac12_track_j_lessons';
 import { FAC12_TRACK_K_LESSONS } from './fac12_track_k_lessons';
+import { FAC12_MSC_LESSONS } from './fac12_msc_lessons';
 
 export const FAC12_MATH_LESSONS: Record<string, StandardUniversityLesson> = {
   // Phase 3: Track A (Prerequisites), Track B (Calculus I), Track C (Calculus II)
-  ...FAC12_TRACK_A_LESSONS,
+  ...Object.fromEntries(Object.entries(FAC12_TRACK_A_LESSONS).filter(([id]) => !id.startsWith('f12_physics') && !id.startsWith('f12_chemistry'))),
   ...FAC12_TRACK_B_LESSONS,
   ...FAC12_TRACK_C_LESSONS,
   // Phase 4: Track D (Linear Algebra & Matrices)
@@ -34,4 +35,6 @@ export const FAC12_MATH_LESSONS: Record<string, StandardUniversityLesson> = {
   // Phase 8: Track I (Optimization) & Track K (Advanced Civil Math)
   ...FAC12_TRACK_I_LESSONS,
   ...FAC12_TRACK_K_LESSONS,
+  // MSc shared graduate core (CORE-501..505)
+  ...FAC12_MSC_LESSONS,
 };

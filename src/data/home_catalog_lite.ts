@@ -36,9 +36,9 @@ export interface HomeChapterLite {
 export const HOME_STUDY_PROGRESS_EVENT = 'daneshkade-study-progress-updated';
 
 export const HOME_STATS = {
-  totalFaculties: 13,
-  totalSubtopics: 341,
-  activeSubtopics: 325,
+  totalFaculties: 14,
+  totalSubtopics: 450,
+  activeSubtopics: 434,
   sharedToolSubtopics: 16,
   upcomingSubtopics: 0,
 } as const;
@@ -74,8 +74,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'تحلیل سازه‌های معین و نامعین استاتیکی، خرپا و قاب، روش‌های انرژی و کار مجازی، تحلیل ماتریسی، مبانی اجزای محدود و تحلیل مرتبه دوم P-Δ.',
     summaryEn:
       'Determinate & indeterminate structures, trusses, frames, energy & virtual work methods, matrix stiffness analysis, FEM basics, and 2nd-order P-Δ analysis.',
-    totalLessons: 22,
-    activeLessons: 22,
+    totalLessons: 35,
+    activeLessons: 35,
     canonicalAssetsCount: 11,
   },
   {
@@ -88,8 +88,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'فیزیک و طبقه‌بندی خاک، نفوذپذیری و تراوش، تنش مؤثر، تحکیم، مقاومت برشی، فشار جانبی، دیوار حائل، ظرفیت باربری، نشست و طراحی پی سطحی و عمیق.',
     summaryEn:
       'Soil classification, seepage, effective stress, consolidation, shear strength, earth pressure, retaining walls, bearing capacity, settlement, and shallow/deep foundations.',
-    totalLessons: 25,
-    activeLessons: 25,
+    totalLessons: 36,
+    activeLessons: 36,
     canonicalAssetsCount: 7,
   },
   {
@@ -102,8 +102,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'مطالعات مسیر، طراحی هندسی قوس‌های افقی و قائم، دید توقف و سبقت، روسازی انعطاف‌پذیر و صلب، مهندسی ترافیک، زهکشی و عملیات خاکی.',
     summaryEn:
       'Route selection, horizontal & vertical alignment, sight distance, flexible & rigid pavements, traffic engineering, drainage, earthwork, and pavement maintenance.',
-    totalLessons: 33,
-    activeLessons: 33,
+    totalLessons: 39,
+    activeLessons: 39,
     canonicalAssetsCount: 14,
   },
   {
@@ -144,8 +144,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'لرزه‌شناسی مهندسی، ارتعاش سیستم‌های SDOF و MDOF، طیف پاسخ، تحلیل طیفی و تاریخچه زمانی، رفتار غیرخطی، شکل‌پذیری، جداسازهای لرزه‌ای و بهسازی.',
     summaryEn:
       'Engineering seismology, SDOF/MDOF vibration, response spectra, modal & time-history analysis, inelastic behavior, ductility, base isolation, dampers, and seismic retrofit.',
-    totalLessons: 46,
-    activeLessons: 46,
+    totalLessons: 50,
+    activeLessons: 50,
     canonicalAssetsCount: 6,
   },
   {
@@ -158,8 +158,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'مکانیک سیالات، هیدرولیک کانال‌های باز و لوله‌های تحت فشار، هیدرولوژی، سازه‌های هیدرولیکی، منابع آب و تصفیه آب و فاضلاب.',
     summaryEn:
       'Fluid mechanics, open-channel & pipe hydraulics, engineering hydrology, hydraulic structures, water resources, water/wastewater treatment, and environmental engineering.',
-    totalLessons: 16,
-    activeLessons: 16,
+    totalLessons: 27,
+    activeLessons: 27,
     canonicalAssetsCount: 8,
   },
   {
@@ -186,8 +186,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'اصول اجرای ساختمان، برنامه‌ریزی و کنترل پروژه (CPM/PERT/EVM)، متره و برآورد، صورت‌وضعیت، مدیریت هزینه و منابع، ایمنی کارگاه و BIM.',
     summaryEn:
       'Building construction practices, scheduling & control (CPM/PERT/EVM), quantity take-off, progress billing, cost & resource management, site safety, QA/QC, and BIM.',
-    totalLessons: 34,
-    activeLessons: 34,
+    totalLessons: 51,
+    activeLessons: 51,
     canonicalAssetsCount: 5,
   },
   {
@@ -200,8 +200,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'پل‌سازی و طراحی مقدماتی پل، تونل و سازه‌های زیرزمینی، ساختمان‌های بلندمرتبه، سازه‌های صنعتی، دریایی و مهندسی سواحل.',
     summaryEn:
       'Bridge engineering, tunnels & underground structures, tall buildings, industrial facilities, offshore structures, coastal engineering, and special shells/spatial structures.',
-    totalLessons: 9,
-    activeLessons: 9,
+    totalLessons: 17,
+    activeLessons: 17,
     canonicalAssetsCount: 7,
   },
   {
@@ -214,8 +214,8 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
       'مرجع مرکزی ریاضیات دانشگاه عمران از پایه تا تحصیلات تکمیلی: پیش‌نیازها، ریاضی ۱ و ۲، جبر خطی و ماتریس‌ها، معادلات دیفرانسیل، ریاضیات مهندسی، محاسبات عددی، آمار و احتمال، بهینه‌سازی، برنامه‌نویسی علمی و ریاضیات پیشرفته عمران.',
     summaryEn:
       'Central mathematics hub for civil engineering from zero prerequisites to graduate modeling: Calculus I & II, Linear Algebra, ODEs, Engineering Math (Fourier/Laplace/PDE), Numerical Methods, Probability & Statistics, Optimization, Scientific Computing, and Continuum/FEM Foundations.',
-    totalLessons: 58,
-    activeLessons: 58,
+    totalLessons: 63,
+    activeLessons: 63,
     canonicalAssetsCount: 3,
   },
   {
@@ -232,6 +232,20 @@ export const HOME_FACULTIES_LITE: readonly HomeFacultySummary[] = [
     activeLessons: 9,
     canonicalAssetsCount: 6,
   },
+  {
+    id: 'fac14',
+    num: 14,
+    code: 'CE-050',
+    titleFa: 'علوم پایه و مکانیک مهندسی',
+    titleEn: 'Basic Sciences & Engineering Mechanics',
+    summaryFa:
+      'دانشکدهٔ علوم پایه و مکانیک مهندسی: فیزیک ۱ و ۲، شیمی عمومی و شیمی مصالح، رسم فنی و نقشه‌کشی ساختمان، دینامیک مهندسی (سینماتیک و سینتیک ذره و جسم صلب و ارتعاش مقدماتی) و دروس عمومی و حرفه‌ای؛ پایهٔ علمی همهٔ دانشکده‌های تخصصی عمران.',
+    summaryEn:
+      'Basic Sciences & Engineering Mechanics faculty: Physics I & II, general and materials chemistry, technical drawing & building drafting, engineering dynamics (particle and rigid-body kinematics/kinetics and introductory vibration), and general & professional courses — the scientific foundation of every civil specialty faculty.',
+    totalLessons: 34,
+    activeLessons: 34,
+    canonicalAssetsCount: 2,
+  },
 ];
 
 export const HOME_FACULTIES_LITE_MAP = new Map<string, HomeFacultySummary>(
@@ -247,7 +261,7 @@ export const VALID_FACULTY_IDS = new Set<string>(HOME_FACULTIES_LITE.map((f) => 
 export type FacultyCluster = 'all' | 'foundations' | 'structures' | 'infra' | 'mgmt_special';
 
 export const HOME_FACULTY_CLUSTERS: Record<Exclude<FacultyCluster, 'all'>, readonly FacultyId[]> = {
-  foundations: ['fac12', 'fac13', 'fac01'],
+  foundations: ['fac14', 'fac12', 'fac13', 'fac01'],
   structures: ['fac02', 'fac05', 'fac06', 'fac07'],
   infra: ['fac03', 'fac04', 'fac08'],
   mgmt_special: ['fac09', 'fac10', 'fac11'],

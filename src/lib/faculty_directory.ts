@@ -1,5 +1,6 @@
 import { UNIVERSITY_FACULTIES, type FacultyId } from '../data/university_faculties';
 import { createSearchMatcher, normalizeSearchText, tokenizeSearchQuery } from '../platform/search_normalize';
+import { sortFacultiesForDisplay } from './faculty_display_order';
 
 export const FACULTY_FILTERS = [
   { id: 'all', fa: 'همه', en: 'All' },
@@ -23,10 +24,11 @@ const guide: Record<FacultyId, { group: Exclude<FacultyFilter, 'all'>; fa: strin
   fac10: { group: 'projects', fa: 'قبل از شروع کارگاه، زمان و هزینهٔ ساخت را چطور برآورد کنیم؟', en: 'How do you estimate the time and cost of a project before construction?' },
   fac11: { group: 'structures', fa: 'چطور روی رودخانه‌ای عریض، بدون پایه در وسط آب، پل بسازیم؟', en: 'How can a bridge cross a wide river without a pier in the middle?' },
   fac12: { group: 'basics', fa: 'چطور از روی چند نقطه، شیب مسیر یک جاده را حساب کنیم؟', en: 'How do you calculate the slope of a road from a few points?' },
+  fac14: { group: 'basics', fa: 'چرا ترمز گرفتن با سرعت دوبرابر، چهار برابر مسافت می‌خواهد؟', en: 'Why does braking from twice the speed take four times the distance?' },
   fac13: { group: 'basics', fa: 'چطور یک نقشهٔ انگلیسی را بخوانیم و جزئیاتش را برای همکارمان توضیح بدهیم؟', en: 'How do you read a drawing in English and explain it to a colleague?' },
 };
 
-const directory = UNIVERSITY_FACULTIES.map(fac => {
+const directory = sortFacultiesForDisplay(UNIVERSITY_FACULTIES).map(fac => {
   const prompt = guide[fac.id];
   const names = [fac.titleFa, fac.titleEn, fac.code];
   // Several syllabus topics point to the same lesson. English has its own studio.

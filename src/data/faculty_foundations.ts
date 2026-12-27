@@ -1,7 +1,7 @@
 /**
  * Civil Engineering Digital University — Faculty Pre-Chapters & Descriptive Textbooks
  *
- * Placed FIRST inside every faculty view (/faculty/fac01 .. /faculty/fac13) so students learn
+ * Placed FIRST inside every faculty view (/faculty/fac01 .. /faculty/fac14) so students learn
  * the plain-language intuition, high-school bridge, and complete descriptive theory
  * BEFORE jumping into 16-section specialized lessons or numerical calculators.
  *
@@ -936,4 +936,55 @@ export const FACULTY_FOUNDATIONS: Record<FacultyId, FacultyFoundationGuide> = {
       },
     ],
   },
+  fac14: {
+    facultyId: 'fac14',
+    highSchoolBridgeFa: [
+      'علوم پایه همان فیزیک و شیمی دبیرستان است که این بار با چشم مهندس عمران خوانده می‌شود: حرکت و نیرو و انرژی، گرما و برق، پیوند و خوردگی و شیمی سیمان. رسم فنی زبان مشترک مهندس و کارگاه است و دینامیک پلی است میان استاتیک و دنیای واقعیِ سازه‌های در حال حرکت و ارتعاش.',
+      'در برنامهٔ کارشناسی عمران ایران این درس‌ها در ترم‌های اول می‌آیند و پیش‌نیاز مکانیک سیالات، مکانیک خاک، تحلیل سازه و دینامیک سازه‌اند؛ پس هر چه این پایه محکم‌تر باشد، درس‌های تخصصی بعدی آسان‌تر می‌شوند.',
+    ],
+    highSchoolBridgeEn: [
+      'Basic sciences are high-school physics and chemistry read through a civil engineer\'s eyes: motion, force and energy; heat and electricity; bonding, corrosion and cement chemistry. Technical drawing is the shared language of engineer and site, and dynamics bridges statics to real moving, vibrating structures.',
+      'In the Iranian civil BSc curriculum these courses come in the first terms and are prerequisites for fluid mechanics, soil mechanics, structural analysis and structural dynamics.',
+    ],
+    analogyTitleFa: 'تشبیه ساده: پی ساختمان دانش مهندسی',
+    analogyTitleEn: 'Simple Analogy: The Foundation of Engineering Knowledge',
+    analogyTextFa:
+      'همان‌طور که ساختمان روی پی می‌ایستد، همهٔ درس‌های تخصصی عمران روی علوم پایه می‌ایستند: بدون فیزیک، دینامیک سازه معنا ندارد؛ بدون شیمی، دوام بتن و خوردگی فولاد فهمیده نمی‌شود؛ و بدون رسم فنی، هیچ نقشه‌ای به کارگاه نمی‌رسد.',
+    analogyTextEn:
+      'Just as a building stands on its foundation, every civil specialty stands on basic sciences: no physics, no structural dynamics; no chemistry, no concrete durability or steel corrosion; no technical drawing, no drawing reaches the site.',
+    theorySections: [
+      {
+        num: '۰۱',
+        titleFa: 'فیزیک و دینامیک: از حرکت ذره تا ارتعاش سازه',
+        titleEn: 'Physics & Dynamics: From Particle Motion to Structural Vibration',
+        paragraphsFa: [
+          'فیزیک ۱ حرکت، نیرو، انرژی و مومنتوم را می‌سازد و فیزیک ۲ گرما، برق و نور را در حد نیاز عمران کامل می‌کند. دینامیک مهندسی همین ابزارها را به ذره و جسم صلب می‌برد: سینماتیک، سینتیک، کار و انرژی، ضربه و مومنتوم و در پایان ارتعاش سیستم یک درجه آزادی که درِ ورود به دینامیک سازه و مهندسی زلزله است.',
+        ],
+        paragraphsEn: [
+          'Physics I builds motion, force, energy and momentum; Physics II completes heat, electricity and optics for civil needs. Engineering dynamics carries these tools to particles and rigid bodies — kinematics, kinetics, work-energy, impulse-momentum — ending with SDOF vibration, the doorway to structural dynamics and earthquake engineering.',
+        ],
+        keyIdeaFa: 'دینامیک یعنی استاتیک به‌علاوهٔ شتاب: برآیند نیروها دیگر صفر نیست و خرج حرکت می‌شود.',
+        keyIdeaEn: 'Dynamics is statics plus acceleration: the resultant force is no longer zero; it buys motion.',
+        formulaLatex: '\\sum F = ma \\; , \\quad \\sum M_O = I_O\\alpha',
+        formulaMeaningFa: 'برآیند نیروها برابر جرم ضرب‌در شتاب و برآیند گشتاورها برابر ممان اینرسی جرمی ضرب‌در شتاب زاویه‌ای است.',
+        formulaMeaningEn: 'Resultant force equals mass times acceleration; resultant moment equals mass moment of inertia times angular acceleration.',
+        everydayExampleFa: 'مثال: ترمز خودرو، سقوط وزنهٔ جرثقیل و تاب‌خوردن ساختمان در باد هر سه با همین دو معادله شروع می‌شوند.',
+        everydayExampleEn: 'Example: A braking car, a falling crane load and a building swaying in wind all start from these two equations.',
+      },
+      {
+        num: '۰۲',
+        titleFa: 'شیمی مصالح و رسم فنی: دوام و زبان نقشه',
+        titleEn: 'Materials Chemistry & Technical Drawing: Durability and the Language of Drawings',
+        paragraphsFa: [
+          'شیمی عمومی از ساختار اتم و پیوند تا اسید و باز، خوردگی فولاد و شیمی سیمان و هیدراتاسیون پیش می‌رود تا مهندس بداند بتن و فولاد چرا و چطور در طول عمر سازه تغییر می‌کنند. رسم فنی هم از خط و مقیاس و تصویر قائم تا نقشهٔ معماری و سازه و جدول میلگرد، زبان دقیق انتقال طرح به اجراست.',
+        ],
+        paragraphsEn: [
+          'General chemistry runs from atomic structure and bonding to acids and bases, steel corrosion, and cement chemistry and hydration, so the engineer knows how concrete and steel change over a structure\'s life. Technical drawing runs from linework, scale and orthographic projection to architectural and structural drawings and bar schedules — the precise language that carries design into construction.',
+        ],
+        keyIdeaFa: 'دوام سازه از شیمی می‌آید و ساخت درست آن از نقشهٔ درست.',
+        keyIdeaEn: 'Durability comes from chemistry; building it right comes from correct drawings.',
+      },
+    ],
+  },
+
 };

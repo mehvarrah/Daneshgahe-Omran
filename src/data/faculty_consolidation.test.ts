@@ -14,10 +14,10 @@ import { parseAppLocation } from '../lib/hash_route';
 
 const ROOT = process.cwd();
 
-test('RM-08: UNIVERSITY_FACULTIES, HOME_FACULTIES_LITE, and FACULTY_FOUNDATIONS stay in exact 13-faculty parity', () => {
-  assert.equal(UNIVERSITY_FACULTIES.length, 13);
-  assert.equal(HOME_FACULTIES_LITE.length, 13);
-  assert.equal(VALID_FACULTY_IDS.size, 13);
+test('RM-08: UNIVERSITY_FACULTIES, HOME_FACULTIES_LITE, and FACULTY_FOUNDATIONS stay in exact 14-faculty parity', () => {
+  assert.equal(UNIVERSITY_FACULTIES.length, 14);
+  assert.equal(HOME_FACULTIES_LITE.length, 14);
+  assert.equal(VALID_FACULTY_IDS.size, 14);
 
   const seenIds = new Set<string>();
   const seenCodes = new Set<string>();
@@ -90,8 +90,8 @@ test('RM-08: Every subtopic with hasLesson=true resolves in its faculty lesson l
   }
 });
 
-test('RM-08: HOME_FACULTY_CLUSTERS forms an exact disjoint partition of all 13 faculties (3+4+3+3)', () => {
-  assert.equal(HOME_FACULTY_CLUSTERS.foundations.length, 3);
+test('RM-08: HOME_FACULTY_CLUSTERS forms an exact disjoint partition of all 14 faculties (4+4+3+3)', () => {
+  assert.equal(HOME_FACULTY_CLUSTERS.foundations.length, 4);
   assert.equal(HOME_FACULTY_CLUSTERS.structures.length, 4);
   assert.equal(HOME_FACULTY_CLUSTERS.infra.length, 3);
   assert.equal(HOME_FACULTY_CLUSTERS.mgmt_special.length, 3);
@@ -102,17 +102,17 @@ test('RM-08: HOME_FACULTY_CLUSTERS forms an exact disjoint partition of all 13 f
     ...HOME_FACULTY_CLUSTERS.infra,
     ...HOME_FACULTY_CLUSTERS.mgmt_special,
   ];
-  assert.equal(flat.length, 13);
-  assert.equal(new Set(flat).size, 13, 'HOME_FACULTY_CLUSTERS must not overlap');
+  assert.equal(flat.length, 14);
+  assert.equal(new Set(flat).size, 14, 'HOME_FACULTY_CLUSTERS must not overlap');
   for (const id of VALID_FACULTY_IDS) {
     assert.ok(flat.includes(id as typeof flat[number]), `Faculty ${id} missing from HOME_FACULTY_CLUSTERS`);
   }
 });
 
-test('RM-05 Part 2: public/sitemap.xml covers all 13 clean faculty URLs and every app route parses cleanly', () => {
+test('RM-05 Part 2: public/sitemap.xml covers all 14 clean faculty URLs and every app route parses cleanly', () => {
   const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
   const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1].trim());
-  assert.ok(locs.length >= 20, 'sitemap.xml should list core views and all 13 faculties');
+  assert.ok(locs.length >= 20, 'sitemap.xml should list core views and all 14 faculties');
 
   const pathnames = new Set(locs.map((u) => new URL(u).pathname));
   for (const required of ['/', '/faculties', '/calculators', '/animations', '/chapters', '/civil-intro']) {

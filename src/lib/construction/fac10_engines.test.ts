@@ -237,9 +237,9 @@ test('Faculty 10 curriculum, skill tree, recall deck, sources, workshops & capst
 
   assert.equal(FAC10_TRACKS.length, 13);
   assert.equal(FAC10_COMPETENCIES.length, 6);
-  assert.equal(FAC10_MODULES.length, 34);
-  assert.equal(fac10.subtopics.length, 34);
-  assert.equal(lessonIds.size, 34);
+  assert.equal(FAC10_MODULES.length, 46);
+  assert.equal(fac10.subtopics.length, 51); // 46 core + 5 MSc (CM-501..505)
+  assert.equal(lessonIds.size, 51);
   assert.equal(FAC10_CAREER_ROLES.length, 10);
   assert.equal(FAC10_WORKSHOPS.length, 10);
   assert.equal(FAC10_SKILL_NODES.length, 18);
