@@ -45,7 +45,7 @@ import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
 import { readSession, sessionKey, readPlacement, type BankPosition } from '../../lib/journey/session_draft';
 import { removeSafe } from '../../platform/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
-import { type Item } from '../../lib/journey/missions';
+import { canonicalLessonId, type Item } from '../../lib/journey/missions';
 import {
   type Progress,
   type Target as GoalTarget,
@@ -931,7 +931,7 @@ function StudentJourney(chrome: JourneyChrome) {
           category: 'unknown' as const,
           studentClassified: false,
           remedialMissionId: missionId,
-          lessonUrl: `/faculty/${q.facultyId}?lesson=${q.lessonId}`,
+          lessonUrl: `/faculty/${q.facultyId}?lesson=${canonicalLessonId(q.lessonId)}`,
           resolved: false,
           createdAt: completedAt,
         };

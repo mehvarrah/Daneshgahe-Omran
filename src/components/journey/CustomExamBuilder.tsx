@@ -48,6 +48,7 @@ import {
 import { RichMathText } from '../TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { useJourneyOwner } from './useJourneyOwner';
+import { canonicalLessonId } from '../../lib/journey/missions';
 import './custom_exam.css';
 
 export interface CustomExamCompletionPayload {
@@ -610,7 +611,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
             const picked = selections[q.id];
             const isCorrect = picked === q.correctChoice;
             const secs = Math.round((perQMs[q.id] ?? 0) / 1000);
-            const lessonUrl = `/faculty/${q.facultyId}?lesson=${q.lessonId}`;
+            const lessonUrl = `/faculty/${q.facultyId}?lesson=${canonicalLessonId(q.lessonId)}`;
             return (
               <article className="jy-ce-card" key={q.id}>
                 <div className="jy-ce-meta">

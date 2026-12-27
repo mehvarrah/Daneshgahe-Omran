@@ -887,3 +887,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - Track hero images fac12-math-{a..k}-hero.webp (textbook-style diagrams, 13-49 KB WebP) mapped in lessonHeroImage via resolveMediaRepoUrls; files ready in ~/workspace/bug-hunt/media-images/ for parent upload to media repo lessons/ (component hides until uploaded).
 - Learning-science path map/retrieval already in UniversityLessonView; civil links (centroid, moment of inertia, beam slope, stiffness matrix) present in lesson content and lab text.
 - Verification: typecheck 0, unit 739/739, backend 51/51, calculators 990, content 3313, ui 841, schema 4005 (total 9939, 0 fail), build OK dist ~42MB. Journey (Codex) untouched.
+
+### Muse — journey audit: canonical lesson links + graduate prerequisite stages (2026-12-27)
+- Baseline cd0100c. Deep audit of zero-to-MSc paths (exam/engineer/graduate x 7 specialties, 334 unique mission ids): all missions load, all paths completable, all 125 linked tool assets (incl. every frame2d variant -> calculator frame_2d) resolve to valid calculators.
+- Bug found: 147 of 1560 konkoor question lesson links and 4 mission lesson URLs pointed at subtopic aliases (e.g. f8_pipe_flow, f3_atterberg) instead of real lesson ids (f8_hydraulics, f3_classification); portal alias resolution masked it in-app but URLs were non-canonical. Fixed with canonicalLessonId() in src/lib/journey/missions.ts, applied in getMissionLessonUrl, buildArshadQuestionLessonUrl, JourneyView and CustomExamBuilder.
+- Prerequisite gaps filled: structures branch now includes Reinforced concrete + Steel frame stages before advanced analysis; marine includes Flow & channels; transport includes Below ground + Soil to foundation.
+- Guard tests added in src/lib/journey/journey.test.ts (canonical links, frame2d asset validity, branch prerequisites).
+- Verification: typecheck 0, unit 741/741, backend 51/51, calculators 990, content 3313, ui 841, schema 4005 (total 9941, 0 fail), build OK. Codex journey preserved; only additive stage/link fixes.

@@ -129,3 +129,42 @@ test('Numeric responses accept Persian and Arabic digits and reject blank and mi
   for (const text of ['۶', ' ۶٫۰ ', '٦', '6.0']) assert.equal(parseNumber(text), 6);
   for (const text of ['', ' ', '6e0', '۶ کیلو', '0x6', '∞']) assert.equal(parseNumber(text), undefined);
 });
+
+test('Journey lesson links resolve to real lessons and frame2d asset targets are valid calculators', async () => {
+  const { UNIVERSITY_FACULTIES } = await import('../../data/university_faculties');
+  const { VALID_CALC_IDS } = await import('../../data/home_catalog_lite');
+  const { canonicalLessonId, getMissionLessonUrl } = await import('./missions');
+  const lessonIds = new Set(UNIVERSITY_FACULTIES.flatMap(f => f.subtopics.map(s => s.lessonId ?? s.id)));
+  // Subtopic aliases must canonicalize to the real lesson (the 2D-frame style bug:
+  // links pointed at subtopic ids that are not lessons).
+  assert.equal(canonicalLessonId('f8_pipe_flow'), 'f8_hydraulics');
+  assert.equal(canonicalLessonId('f3_atterberg'), 'f3_classification');
+  for (const id of missionIds) {
+    const url = new URL(getMissionLessonUrl(id), 'https://localhost');
+    const lesson = url.searchParams.get('lesson');
+    if (lesson) assert.ok(lessonIds.has(lesson), `${id} -> ${lesson} is not a real lesson`);
+  }
+  // Every linked tool asset (incl. all frame2d variants) targets a valid calculator.
+  for (const f of UNIVERSITY_FACULTIES) {
+    for (const a of f.canonicalAssets ?? []) {
+      if (a.target.kind === 'calculator') {
+        assert.ok(VALID_CALC_IDS.has(a.target.calcId), `${f.id}/${a.id} -> ${a.target.calcId}`);
+      }
+    }
+    for (const s of f.subtopics) {
+      if (s.linkedAssetId) {
+        assert.ok((f.canonicalAssets ?? []).some(a => a.id === s.linkedAssetId), `${f.id}/${s.id} -> ${s.linkedAssetId}`);
+      }
+    }
+  }
+  assert.ok(VALID_CALC_IDS.has('frame_2d'));
+});
+
+test('Graduate branches include their prerequisite bachelor stages', () => {
+  const titles = (branch: Specialty) => stagesFor('graduate', branch).map(s => s.title[1]);
+  assert.ok(titles('structures').includes('Reinforced concrete'));
+  assert.ok(titles('structures').includes('Steel frame'));
+  assert.ok(titles('marine').includes('Flow & channels'));
+  assert.ok(titles('transport').includes('Below ground'));
+  assert.ok(titles('transport').includes('Soil to foundation'));
+});

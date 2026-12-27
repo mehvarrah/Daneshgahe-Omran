@@ -15,6 +15,11 @@ import { buildCleanPath } from '../hash_route';
 
 const lessons = new Map(UNIVERSITY_FACULTIES.flatMap(f => f.subtopics.map(s => [s.id, { ...s, facultyId: f.id }] as const)));
 
+/** Resolve a subtopic alias (e.g. f8_pipe_flow) to its real lesson id (f8_hydraulics). */
+export function canonicalLessonId(id: string): string {
+  return lessons.get(id)?.lessonId ?? id;
+}
+
 export function getMissionFacultyId(id: string): FacultyId | undefined {
   const konkoor = ARSHAD_1264_MISSION_MAP[id];
   if (konkoor) return konkoor.facultyId as FacultyId;
@@ -35,7 +40,7 @@ export function getMissionLessonUrl(id: string): string {
     return buildCleanPath({ view: 'chapter', chapterId: lessonId });
   }
   const facultyId = lessons.get(lessonId)?.facultyId;
-  return buildCleanPath({ view: 'faculties', facultyId, lessonId });
+  return buildCleanPath({ view: 'faculties', facultyId, lessonId: canonicalLessonId(lessonId) });
 }
 export { missionIds, missionSlotCount, trackIds } from './mission_catalog';
 
@@ -52,7 +57,7 @@ export function buildArshadQuestionLessonUrl(
   if (q.chapterId) {
     return buildCleanPath({ view: 'chapter', chapterId: q.chapterId });
   }
-  return buildCleanPath({ view: 'faculties', facultyId: q.facultyId, lessonId: q.lessonId });
+  return buildCleanPath({ view: 'faculties', facultyId: q.facultyId, lessonId: q.lessonId ? canonicalLessonId(q.lessonId) : q.lessonId });
 }
 
 export interface Question {
