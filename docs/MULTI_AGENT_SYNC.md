@@ -76,6 +76,14 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Codex · Highway machinery workshop (local, based on 9c48f24)
+- Open /faculty/fac04 → Studio → 3D Machinery Lab. The existing Machinery & Layers Studio opens the selected machine and keeps the selection on return. Its SVG demo is retained. The hub and the 3D viewer share the catalog in src/data/faculties/fac04/machines.ts.
+- src/components/road-lab/ builds seven original articulated Three.js models with moving hydraulic links, crawler belts, tools and material flows. src/lib/road_lab/ provides motion, accessible marker layout and FA/EN lessons. Each model has four phases, three inspectable parts and one repeatable question. Timing, soil response and geometry are illustrative. No operating limits, acceptance tests or OEM simulation are implied.
+- The lab loads on demand. Reduced motion starts paused. Loss of WebGL leaves the steps and quiz available with a retry. The workshop uses no student records, API writes or database changes.
+- npm run check passed with 776 unit tests, 51 backend tests, 990 calculator assertions, 3,313 content assertions, 841 rendered views and 4,005 schema/link checks. The focused run passed 18/18 including 12 new tests. The final marker remount was also checked with npm run lint, npm run build (existing large-chunk warnings) and a repeat of all seven browser marker exercises.
+- Chromium checks covered 320, 360, 390, 430, 844 landscape and 1366 px, light/dark, FA/EN/BI, reduced motion, delayed lab load, offline use after loading, WebGL loss and retry, part selection, quiz retries, orbit, phase scrubbing, pause/replay, Back, Escape and 2D selection handoff. Evidence is outside the repo in /workspace/road-qa/road-lab-views.zip and road-lab.mp4. The video was recorded before the last marker spacing fix.
+- Next step for review is a physical Android/iOS device with a hardware GPU. Local browser evidence used Chromium with SwiftShader and mocked unavailable account endpoints.
+
 ### 2026-12-27 — Muse · Weak-student walkthrough (entry to MSc): human-capacity + bug fixes, pushed with owner approval
 - **Baseline:** origin/main 5a47699. Method: headless mobile journey (45 screenshots), programmatic capacity audit of 395 lessons, code audit. Design kept faithful; Codex journey work preserved; no force-push.
 - **Data-loss fixes:** Journey validation salvages valid records instead of all-or-nothing null (unknown/renamed records dropped only); guest study writers return real success and UI no longer claims «ذخیره شد» on failure; unsaved lesson note draft autosaves per-lesson and restores.

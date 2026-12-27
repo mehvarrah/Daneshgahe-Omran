@@ -1,0 +1,542 @@
+.road-launch {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border-radius: 17px;
+  color: white;
+  background: #0668d4;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 1px #ffffff42,
+    0 4px 14px #005ba231;
+}
+.road-launch:hover {
+  background: #005ec3;
+}
+dialog.road-lab {
+  --bg: #f4f7fc;
+  --panel: #fff;
+  --ink: #122945;
+  --soft: #50647c;
+  --edge: #dce5ef;
+  --primary: #075fc9;
+  --tint: #e1efff;
+  --glass: #ffffffeb;
+  --green: #017747;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  font-family: inherit;
+  line-height: 1.75;
+  text-align: start;
+}
+.dark dialog.road-lab {
+  --bg: #0e1929;
+  --panel: #162438;
+  --ink: #f3f8ff;
+  --soft: #b6c8dd;
+  --edge: #32465e;
+  --primary: #86c0ff;
+  --tint: #183e69;
+  --glass: #142237ea;
+  --green: #59eec0;
+  color-scheme: dark;
+}
+.road-lab::backdrop {
+  background: #0a1c30;
+}
+.road-lab [hidden] {
+  display: none;
+}
+.road-lab button {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border-radius: 14px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.road-lab :is(button, input, select):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+.road-lab button:active {
+  transform: scale(0.97);
+}
+.road-lab .rl-close {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: calc(10px + env(safe-area-inset-top));
+  z-index: 4;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+}
+.rl-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.rl-shell {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.rl-shell header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 12px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  padding-inline-end: 66px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--edge);
+}
+.rl-brand {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.rl-picker {
+  display: flex;
+  min-width: 0;
+  position: relative;
+  flex: 1;
+  max-width: 475px;
+}
+.rl-picker select {
+  width: 100%;
+  min-width: 0;
+  appearance: none;
+  padding: 5px 12px;
+  padding-inline-end: 35px;
+  height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 760;
+  color: inherit;
+  background: var(--bg);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.rl-picker svg {
+  position: absolute;
+  top: 13px;
+  inset-inline-end: 11px;
+  color: var(--primary);
+  pointer-events: none;
+}
+.rl-viewer {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+}
+.rl-stage {
+  position: relative;
+  height: clamp(195px, 38dvh, 450px);
+  background: var(--tint);
+  overflow: hidden;
+  isolation: isolate;
+}
+.rl-surface,
+.rl-pins {
+  position: absolute;
+  inset: 0;
+}
+.rl-surface canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.rl-surface canvas:active {
+  cursor: grabbing;
+}
+.rl-pins {
+  pointer-events: none;
+}
+.rl-pins button {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.road-lab b {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex: none;
+  border-radius: 50%;
+  font-size: 15px;
+  background: var(--tint);
+  color: var(--primary);
+}
+/* Wait for the first projection of this model before exposing its new targets. */
+.rl-pins button:not([style]) {
+  visibility: hidden;
+}
+.rl-pins button::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  height: 2px;
+  width: var(--leader-length, 0);
+  transform-origin: left center;
+  transform: rotate(var(--leader-angle, 0rad));
+  background: white;
+  box-shadow: 0 1px 3px #0024448c;
+}
+.rl-pins b {
+  position: relative;
+  background: #0667d6;
+  color: white;
+  border: 2px solid white;
+  box-shadow:
+    0 2px 6px #0024446b,
+    0 0 0 5px #ffffff50;
+}
+.rl-pins [aria-pressed='true'] b {
+  background: #12304c;
+  box-shadow: 0 0 0 5px #26ccf68f;
+}
+.rl-camera,
+.rl-orbit {
+  position: absolute;
+  background: var(--glass);
+  border: 1px solid #ffffff55;
+  box-shadow: 0 4px 14px #071d361a;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+}
+.rl-camera {
+  top: 8px;
+  inset-inline-end: 8px;
+  flex-direction: column;
+}
+.rl-camera button:hover,
+.rl-close:hover,
+.rl-rate:hover {
+  color: var(--primary);
+}
+.rl-orbit {
+  bottom: 10px;
+  inset-inline-start: 10px;
+  font-size: 13px;
+  padding: 4px 10px;
+  gap: 6px;
+  pointer-events: none;
+}
+.rl-retry {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 7px;
+  padding: 12px;
+}
+.rl-retry button {
+  background: var(--panel);
+  padding: 0 15px;
+}
+.rl-transport {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 14px;
+  color: var(--soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--edge);
+}
+.rl-play {
+  background: #0569d6;
+  color: white;
+  box-shadow: 0 3px 9px #005bc72e;
+}
+.rl-rate {
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+}
+.rl-transport input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  background:
+    linear-gradient(var(--primary), var(--primary)) left center no-repeat,
+    linear-gradient(var(--edge), var(--edge)) center / 100% 5px no-repeat;
+}
+.rl-transport input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--panel);
+  box-shadow: 0 1px 4px #12437f47;
+}
+.rl-transport input::-moz-range-thumb {
+  background: var(--primary);
+  border: 2px solid var(--panel);
+}
+.rl-sheet {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px clamp(12px, 4vw, 25px) calc(18px + env(safe-area-inset-bottom));
+  background: var(--panel);
+}
+.rl-sheet nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 17px;
+  border: 1px solid var(--edge);
+}
+.rl-sheet nav button {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.rl-sheet nav [aria-pressed='true'] {
+  color: var(--primary);
+  background: var(--panel);
+  box-shadow: 0 2px 7px #132e4a1a;
+}
+.rl-sheet h2,
+.rl-sub {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 15px 0 10px;
+}
+.rl-sub {
+  color: var(--primary);
+  font-size: 14px;
+}
+.rl-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.rl-steps button {
+  border: 1px solid var(--edge);
+  color: var(--soft);
+  line-height: 1.55;
+  padding: 5px 2px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.rl-steps [aria-pressed='true'],
+.rl-options [aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.rl-sheet p {
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 0;
+  text-wrap: pretty;
+}
+.rl-sheet .rl-explanation {
+  margin: 14px 0 18px;
+}
+.rl-options button {
+  scroll-margin-top: 65px;
+}
+.rl-role {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  color: var(--soft);
+}
+.rl-role small {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.rl-sheet strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.rl-en {
+  display: block;
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--soft);
+  margin-top: 3px;
+}
+.rl-options {
+  display: grid;
+  gap: 6px;
+}
+.rl-options button {
+  padding: 8px 12px;
+  border: 1px solid var(--edge);
+  text-align: start;
+}
+.rl-options span {
+  flex: 1;
+}
+.rl-options [aria-pressed='true'] b {
+  background: #0667d6;
+  color: white;
+}
+.rl-feedback {
+  margin-top: 12px;
+}
+.rl-feedback .rl-success {
+  color: var(--green);
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .rl-stage {
+    height: 32dvh;
+    min-height: 188px;
+  }
+  .rl-camera {
+    top: 4px;
+    inset-inline-end: 4px;
+  }
+  .rl-sheet {
+    padding-top: 7px;
+  }
+}
+@media (min-width: 850px), (orientation: landscape) and (max-height: 550px) {
+  .rl-shell {
+    grid-template-columns: min(35%, 390px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .rl-shell header {
+    grid-column: span 2;
+    padding-inline-start: 20px;
+    padding-inline-end: 80px;
+  }
+  .rl-viewer {
+    grid-column: 2;
+    grid-row: 2;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .rl-stage {
+    height: auto;
+    flex: 1;
+  }
+  .rl-sheet {
+    grid-column: 1;
+    grid-row: 2;
+    border-inline-end: 1px solid var(--edge);
+    padding-top: 23px;
+  }
+  .rl-transport {
+    padding: 14px 24px;
+    gap: 16px;
+  }
+  .rl-camera {
+    top: 18px;
+    inset-inline-end: 18px;
+  }
+  .rl-orbit {
+    bottom: 18px;
+    inset-inline-start: 18px;
+  }
+}
+@media (min-width: 850px) {
+  .rl-brand {
+    display: flex;
+  }
+  .rl-sheet h2,
+  .rl-sub {
+    margin: 24px 0 13px;
+  }
+  .rl-sheet .rl-explanation {
+    margin: 21px 0 26px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .rl-sheet {
+    padding: 8px;
+  }
+  .rl-sheet nav button {
+    font-size: 13px;
+  }
+  .rl-sheet nav svg {
+    display: none;
+  }
+  .rl-camera {
+    flex-direction: row;
+    top: 6px;
+    inset-inline-end: 6px;
+  }
+  .rl-transport {
+    padding: 5px 9px;
+    gap: 8px;
+  }
+  .rl-orbit {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-explanation,
+  .rl-feedback p {
+    animation: rl-in 0.24s ease-out;
+  }
+  .road-lab button {
+    transition:
+      color 0.18s,
+      background-color 0.18s,
+      border-color 0.18s;
+  }
+  @keyframes rl-in {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+}
