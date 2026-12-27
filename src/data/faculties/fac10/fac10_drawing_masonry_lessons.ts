@@ -3,7 +3,7 @@ import type { StandardUniversityLesson } from '../../university_lessons_types';
 /**
  * Faculty 10 — Technical Drawing & Masonry Deep Expansion (DR-101…MS-106)
  * Companion to CM-090 (`f10_technical_drawing`) and CM-091 (`f10_masonry`) in
- * fac10_phase3_lessons.ts. New lessons live in this file to avoid parallel-edit
+ * fac10_cm_planning_quality_lessons.ts. New lessons live in this file to avoid parallel-edit
  * conflicts; registry/loader/journey wiring is done by the coordinator.
  * Codes CM-101/CM-102 are already taken (execution/PM), hence the jump
  * MS-103 -> MS-104 in the masonry sequence.

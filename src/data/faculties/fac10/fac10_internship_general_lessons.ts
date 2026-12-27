@@ -3,7 +3,7 @@ import type { StandardUniversityLesson } from '../../university_lessons_types';
 /**
  * Faculty 10 — Internship & General/Professional completion lessons.
  * Extends the existing CM-092 (`f10_internship`) and CM-093
- * (`f10_general_courses`) lessons in fac10_phase3_lessons.ts:
+ * (`f10_general_courses`) lessons in fac10_cm_planning_quality_lessons.ts:
  * - Internship (CM-094..CM-098): placement & site safety (Code Ch. 12),
  *   drawings/minutes/daily report, site takeoff & introductory interim
  *   billing, materials QC site tests, technical report/defense, supervisor
