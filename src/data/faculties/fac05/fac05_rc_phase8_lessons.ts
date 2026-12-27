@@ -285,6 +285,13 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
     ],
     formulas: [
       {
+        nameFa: 'ظرفیت اسمی تیر مستطیلی تک‌آرماتوره (حالت پایه)',
+        nameEn: 'Singly Reinforced Rectangular Beam Nominal Strength (base case)',
+        latex: 'a = \\frac{A_s f_y}{0.85 f\'_c b},\\qquad M_n = A_s f_y\\left(d - \\frac{a}{2}\\right),\\qquad \\varepsilon_t = 0.003\\left(\\frac{d-c}{c}\\right),\\; c = a/\\beta_1',
+        symbolsFa: '$b$: عرض مقطع، $d$: عمق مؤثر، $\\beta_1$: ضریب بلوک ویتنی ($0.85$ تا $f\'_c = 28\\;\\text{MPa}$). شرط استفاده: فولاد کششی تسلیم شده باشد و $\\varepsilon_t$ برای $\\phi$ کنترل شود.',
+        symbolsEn: '$b$: section width, $d$: effective depth, $\\beta_1$: Whitney block factor. Requires yielded tension steel and an $\\varepsilon_t$ check for $\\phi$.',
+      },
+      {
         nameFa: 'ظرفیت اسمی تیر T واقعی (وقتی محور خنثی در جان باشد: $a > h_f$)',
         nameEn: 'True T-Beam Nominal Strength ($a > h_f$)',
         latex: 'C_{cf} = 0.85 f\'_c (b_f - b_w) h_f, \\qquad a = \\frac{A_s f_y - C_{cf}}{0.85 f\'_c b_w}, \\qquad M_n = C_{cf}\\left(d - \\frac{h_f}{2}\\right) + 0.85 f\'_c b_w a\\left(d - \\frac{a}{2}\\right)',
@@ -318,11 +325,11 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
       steps: [
         { fa: 'آزمون فرض تسلیم آرماتور فشاری ($f\'_s = 400\\;\\text{MPa}$ با کسر بتن جابه‌جاشده $0.85\\times 30 = 25.5\\;\\text{MPa}$):', en: 'Trial equilibrium assuming compression steel yields:', latex: 'C\'_s = 942(400 - 25.5) = 352.8\\;\\text{kN}, \\quad T_s = 2945(400) = 1178.0\\;\\text{kN} \\implies a = \\frac{1178.0 - 352.8}{0.85(30)(300)} \\times 10^3 = 107.9\\;\\text{mm}' },
         { fa: 'محاسبه عمق تار خنثی $c$ و کنترل واقعی کرنش آرماتور فشاری $\\varepsilon\'_s$:', en: 'Compute $c$ and check actual compression steel strain $\\varepsilon\'_s$:', latex: 'c = \\frac{107.9}{0.836} = 129.1\\;\\text{mm} \\implies \\varepsilon\'_s = 0.003\\left(\\frac{129.1 - 60}{129.1}\\right) = 0.00161 < \\varepsilon_y = 0.0020\\;(\\text{Did NOT yield!})' },
-        { fa: 'حل دقیق سازگاری کرنش ($f\'_s = 600(c-60)/c$، قابل بررسی زنده در آزمایشگاه ۱۱):', en: 'Exact strain-compatibility solution (verified live in Lab 11):', latex: 'c = 136.6\\;\\text{mm},\\quad a = 114.2\\;\\text{mm},\\quad f\'_s = 336.5\\;\\text{MPa},\\quad \\varepsilon_t = 0.003\\left(\\frac{530-136.6}{136.6}\\right)=0.00864 > 0.005 \\implies \\phi=0.90' },
-        { fa: 'محاسبه ظرفیت اسمی و طراحی:', en: 'Compute nominal and factored design capacity:', latex: 'M_n = 873.4(0.530 - 0.0571) + 293.0(0.530 - 0.060) = 550.8\\;\\text{kN}\\cdot\\text{m} \\implies \\phi M_n = 495.7\\;\\text{kN}\\cdot\\text{m}' },
+        { fa: 'حل دقیق سازگاری کرنش ($f\'_s = 600(c-60)/c$، قابل بررسی زنده در آزمایشگاه ۱۱):', en: 'Exact strain-compatibility solution (verified live in Lab 11):', latex: 'c = 138.0\\;\\text{mm},\\quad a = 0.836(138.0) = 115.4\\;\\text{mm},\\quad f\'_s = 600\\frac{138.0-60}{138.0} = 339.2\\;\\text{MPa},\\quad \\varepsilon_t = 0.003\\left(\\frac{530-138.0}{138.0}\\right)=0.00852 > 0.005 \\implies \\phi=0.90' },
+        { fa: 'محاسبه ظرفیت اسمی و طراحی:', en: 'Compute nominal and factored design capacity:', latex: 'C_c = 0.85(30)(300)(115.4)\\times 10^{-3} = 882.5\\;\\text{kN},\\quad C\'_s = 942(339.2-25.5)\\times 10^{-3} = 295.5\\;\\text{kN},\\quad C_c + C\'_s = 1178.0 = T_s\\;\\checkmark,\\quad M_n = 882.5(0.530 - 0.0577) + 295.5(0.530 - 0.060) = 555.7\\;\\text{kN}\\cdot\\text{m} \\implies \\phi M_n = 500.1\\;\\text{kN}\\cdot\\text{m}' },
       ],
-      answerFa: 'اگر تسلیم $A\'_s$ کنترل نمی‌شد، ظرفیت بیش‌برآورد می‌شد؛ با حل دقیق سازگاری کرنش، $\\phi M_n = 495.7\\;\\text{kN}\\cdot\\text{m}$ و رفتار کاملاً کشش‌کنترل ($\\phi = 0.90$) است.',
-      answerEn: 'Exact strain compatibility reveals $f\'_s = 336.5\\;\\text{MPa} < f_y$, yielding $\\phi M_n = 495.7\\;\\text{kN}\\cdot\\text{m}$ with ductile $\\varepsilon_t = 0.00864$ ($\\phi = 0.90$).',
+      answerFa: 'اگر تسلیم $A\'_s$ کنترل نمی‌شد، ظرفیت بیش‌برآورد می‌شد؛ با حل دقیق سازگاری کرنش، $\\phi M_n = 500.1\\;\\text{kN}\\cdot\\text{m}$ و رفتار کاملاً کشش‌کنترل ($\\phi = 0.90$) است.',
+      answerEn: 'Exact strain compatibility reveals $f\'_s = 339.2\\;\\text{MPa} < f_y$, yielding $\\phi M_n = 500.1\\;\\text{kN}\\cdot\\text{m}$ with ductile $\\varepsilon_t = 0.00852$ ($\\phi = 0.90$).',
     },
     diagramType: 'conc_beam_flexure',
     diagramCaptionFa: 'تعادل بلوک مستطیلی ویتنی ($0.85 f\'_c$ روی ارتفاع $a$) و سازگاری کرنش خطی در تیرهای مستطیلی، T و دوبل‌آرماتوره.',
@@ -346,6 +353,14 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
       'When tension bars form two layers, use centroid depth $d$ for $M_n$ and outermost layer depth $d_t$ for $\\varepsilon_t$.',
     ],
     exercises: [
+      {
+        id: 'rc03_ex0_rect',
+        questionFa: 'تیر مستطیلی تک‌آرماتوره با $b = 300\\;\\text{mm}$، $d = 500\\;\\text{mm}$، $f\'_c = 28\\;\\text{MPa}$ ($\\beta_1 = 0.85$)، $f_y = 400\\;\\text{MPa}$ و $A_s = 1521\\;\\text{mm}^2$ ($4\\varnothing 22$) داده شده است. $a$، $\\varepsilon_t$ و $\\phi M_n$ را حساب کنید.',
+        questionEn: 'Singly reinforced rectangle: $b=300\\;\\text{mm}$, $d=500\\;\\text{mm}$, $f\'_c=28\\;\\text{MPa}$ ($\\beta_1=0.85$), $f_y=400\\;\\text{MPa}$, $A_s=1521\\;\\text{mm}^2$. Find $a$, $\\varepsilon_t$, and $\\phi M_n$.',
+        solutionFa: '$a = A_s f_y/(0.85 f\'_c b) = 1521(400)/(0.85\\times28\\times300) = 85.2\\;\\text{mm}$ و $c = a/0.85 = 100.2\\;\\text{mm}$. کرنش فولاد $\\varepsilon_t = 0.003(500-100.2)/100.2 = 0.0120 > 0.005$ پس مقطع کشش‌کنترل و $\\phi = 0.90$ است. $M_n = 1521(400)(500 - 42.6)\\times10^{-6} = 278.3\\;\\text{kN}\\cdot\\text{m}$ و $\\phi M_n = 250.5\\;\\text{kN}\\cdot\\text{m}$.',
+        solutionEn: '$a=85.2\\;\\text{mm}$, $c=100.2\\;\\text{mm}$, $\\varepsilon_t=0.0120>0.005$ so $\\phi=0.90$; $M_n=278.3$ and $\\phi M_n=250.5\\;\\text{kN}\\cdot\\text{m}$.',
+        solutionLatex: 'a = 85.2\\;\\text{mm},\\quad \\varepsilon_t = 0.0120,\\quad \\phi M_n = 250.5\\;\\text{kN}\\cdot\\text{m}',
+      },
       {
         id: 'rc03_ex1',
         questionFa: 'تیر T با $b_f = 1200\\;\\text{mm}$، $h_f = 120\\;\\text{mm}$، $b_w = 300\\;\\text{mm}$، $f\'_c = 28\\;\\text{MPa}$ و $A_s f_y = 1400\\;\\text{kN}$ دارد. آیا عمق بلوک ویتنی درون بال می‌افتد یا وارد جان می‌شود؟',

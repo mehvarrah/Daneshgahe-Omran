@@ -1,4 +1,5 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
+import { FAC07_MSC_LESSONS } from './fac07_msc_lessons';
 import { FAC07_CHOPRA_STRUCTURE_LESSONS } from './fac07_chopra_structure_lessons';
 import { FAC07_CHOPRA_PART1A_LESSONS } from './fac07_chopra_part1a_lessons';
 import { FAC07_CHOPRA_PART1B_LESSONS } from './fac07_chopra_part1b_lessons';
@@ -114,11 +115,13 @@ const FAC07_EXISTING_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> =
       'در تعادل دینامیکی دالامبر، سه نیروی مقاوم در سازه با تحریک خارجی مقابله می‌کنند: نیروی لختی (اینرسی) $f_I = m\\ddot{u}$، نیروی میرایی ویسکوز $f_D = c\\dot{u}$ و نیروی بازگرداننده سختی $f_S = k u$.',
       'زمانی که بسامد تحریک زمین یا ماشین‌آلات به بسامد طبیعی سازه نزدیک شود ($\\beta = \\omega/\\omega_n \\approx 1$)، نیروهای اینرسی و فنر یکدیگر را خنثی می‌کنند و تنها نیروی میرایی مانع واگرایی می‌شود؛ در تشدید، $\\text{DAF} \\approx 1/(2\\zeta)$ (برای $\\zeta=5\\%$ برابر ۱۰ برابر استاتیک!).',
       'میرایی بحرانی ($c_{cr} = 2\\sqrt{km}$) کمترین میرایی لازم برای بازگشت سیستم بدون نوسان به تعادل است. سازه‌های متعارف دارای نسبت میرایی $\\zeta = c/c_{cr}$ حدود ۲٪ (فولاد جوشی) تا ۵٪ (بتن و فولاد پیچی) هستند.',
+      'ارتعاش آزاد میرا ($p(t)=0$، $\\zeta<1$) پاسخ $u(t) = e^{-\\zeta\\omega_n t}\\left(u_0\\cos\\omega_d t + \\frac{\\dot{u}_0 + \\zeta\\omega_n u_0}{\\omega_d}\\sin\\omega_d t\\right)$ دارد: نوسان با بسامد میراشده $\\omega_d = \\omega_n\\sqrt{1-\\zeta^2}$ و دامنه‌ای که نمایی کم می‌شود. از روی دو قلهٔ پیاپی هم‌جهت، کاهش لگاریتمی $\\delta = \\ln(u_i/u_{i+1}) = 2\\pi\\zeta/\\sqrt{1-\\zeta^2} \\approx 2\\pi\\zeta$ به دست می‌آید؛ این همان روش آزمایشگاهی اندازه‌گیری میرایی واقعی سازه است (رهاکردن و ثبت زوال دامنه).',
     ],
     conceptualExplanationEn: [
       'Dynamic equilibrium balances inertial ($m\\ddot{u}$), damping ($c\\dot{u}$), and elastic restoring ($ku$) forces against applied excitation.',
       'At resonance ($\\beta=1$), inertia and stiffness forces cancel in phase, leaving damping alone to bound peak amplification at $\\text{DAF} \\approx 1/(2\\zeta)$.',
       'Real buildings exhibit undercritical damping ($\\zeta \\approx 2\\%\\text{–}5\\%$), quantifiable from free-decay peak ratios via logarithmic decrement $\\delta$.',
+      'Underdamped free vibration decays as $u(t)=e^{-\\zeta\\omega_n t}(u_0\\cos\\omega_d t + \\frac{\\dot{u}_0+\\zeta\\omega_n u_0}{\\omega_d}\\sin\\omega_d t)$ with $\\omega_d=\\omega_n\\sqrt{1-\\zeta^2}$. Successive same-direction peaks give the logarithmic decrement $\\delta=\\ln(u_i/u_{i+1})=2\\pi\\zeta/\\sqrt{1-\\zeta^2}\\approx2\\pi\\zeta$ — the standard experimental route to real structural damping.',
     ],
     definitions: [
       { termFa: 'نسبت میرایی ($\\zeta$)', termEn: 'Damping Ratio $\\zeta$', defFa: 'نسبت میرایی واقعی سیستم به میرایی بحرانی: $\\zeta = c / (2m\\omega_n)$؛ برای ساختمان‌های متعارف معمولاً ۰.۰۵ فرض می‌شود.', defEn: 'Ratio of actual viscous damping to critical damping ($\\zeta = c / c_{cr}$).' },
@@ -127,6 +130,7 @@ const FAC07_EXISTING_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> =
     formulas: [
       { nameFa: 'بسامد طبیعی، میرایی بحرانی و بسامد میراشده SDOF', nameEn: 'Natural Frequency, Critical Damping & Period', latex: '\\omega_n = \\sqrt{\\frac{k}{m}},\\qquad T_n = \\frac{2\\pi}{\\omega_n},\\qquad c_{cr} = 2m\\omega_n,\\qquad \\omega_d = \\omega_n\\sqrt{1-\\zeta^2}', symbolsFa: '$m$: جرم سازه (تن = $10^3\\;\\text{kg}$)، $k$: سختی جانبی ($\\text{kN/m}$)، $\\zeta$: نسبت میرایی بی‌بعد.', symbolsEn: '$m$: mass ($\\text{t}$), $k$: lateral stiffness ($\\text{kN/m}$), $\\zeta$: damping ratio.' },
       { nameFa: 'ضریب بزرگنمایی دینامیکی در بارگذاری هارمونیک', nameEn: 'Harmonic Dynamic Amplification Factor (DAF)', latex: '\\text{DAF} = \\frac{u_{\\max}}{F_0/k} = \\frac{1}{\\sqrt{(1-\\beta^2)^2 + (2\\zeta\\beta)^2}},\\qquad \\beta = \\frac{\\omega}{\\omega_n}', symbolsFa: '$\\omega$: بسامد تحریک ($\\text{rad/s}$)، $F_0$: دامنه نیروی هارمونیک ($\\text{kN}$).', symbolsEn: '$\\omega$: forcing frequency ($\\text{rad/s}$), $F_0$: harmonic force amplitude ($\\text{kN}$).' },
+      { nameFa: 'ارتعاش آزاد میرا و کاهش لگاریتمی', nameEn: 'Damped Free Vibration & Logarithmic Decrement', latex: 'u(t) = e^{-\\zeta\\omega_n t}\\left(u_0\\cos\\omega_d t + \\frac{\\dot{u}_0 + \\zeta\\omega_n u_0}{\\omega_d}\\sin\\omega_d t\\right),\\qquad \\delta = \\ln\\frac{u_i}{u_{i+1}} = \\frac{2\\pi\\zeta}{\\sqrt{1-\\zeta^2}} \\approx 2\\pi\\zeta', symbolsFa: '$u_i, u_{i+1}$: دو قلهٔ پیاپی هم‌جهت دامنه در ارتعاش آزاد؛ $\\omega_d$: بسامد میراشده.', symbolsEn: '$u_i, u_{i+1}$: successive same-direction free-vibration peaks; $\\omega_d$: damped frequency.' },
     ],
     units: [
       { quantityFa: 'بسامد دایره‌ای $\\omega_n$', quantityEn: 'Circular Frequency $\\omega_n$', siUnit: 'rad/s', noteFa: 'با $k$ بر حسب $\\text{kN/m}$ و $m$ بر حسب تن، مستقیماً $\\sqrt{k/m}$ است', noteEn: 'Directly $\\sqrt{k/m}$ using kN/m and tonnes' },
@@ -139,10 +143,10 @@ const FAC07_EXISTING_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> =
       givenEn: 'An SDOF industrial frame ($m=45\\;\\text{t}, k=8000\\;\\text{kN/m}, \\zeta=5\\%$) is excited by $F_0=120\\;\\text{kN}$ at $\\omega=11.0\\;\\text{rad/s}$. Compute $T_n, c_{cr}, DAF,$ and $u_{\\max}$.',
       steps: [
         { fa: 'بسامد طبیعی و زمان تناوب:', en: 'Natural frequency and period:', latex: '\\omega_n = \\sqrt{\\frac{8000}{45}} = 13.33\\;\\text{rad/s},\\qquad T_n = \\frac{2\\pi}{13.33} = 0.471\\;\\text{s},\\qquad c_{cr} = 2(45)(13.33) = 1200\\;\\text{kN}\\cdot\\text{s/m}' },
-        { fa: 'نسبت بسامد، DAF و جابه‌جایی پایا ($u_{st} = 120/8000 = 15\\;\\text{mm}$):', en: 'Frequency ratio, DAF & peak displacement:', latex: '\\beta = \\frac{11.0}{13.33} = 0.825,\\qquad \\text{DAF} = \\frac{1}{\\sqrt{(1-0.825^2)^2 + (2\\times 0.05\\times 0.825)^2}} = 3.03,\\qquad u_{\\max} = 15(3.03) = 45.4\\;\\text{mm}' },
+        { fa: 'نسبت بسامد، DAF و جابه‌جایی پایا ($u_{st} = 120/8000 = 15\\;\\text{mm}$):', en: 'Frequency ratio, DAF & peak displacement:', latex: '\\beta = \\frac{11.0}{13.33} = 0.825,\\qquad \\text{DAF} = \\frac{1}{\\sqrt{(1-0.825^2)^2 + (2\\times 0.05\\times 0.825)^2}} = 3.03,\\qquad u_{\\max} = 15(3.032) = 45.5\\;\\text{mm}' },
       ],
-      answerFa: 'زمان تناوب قاب $0.471\\;\\text{s}$، بزرگنمایی دینامیکی $3.03$ و دامنه ارتعاش پایا برابر $45.4\\;\\text{mm}$ است.',
-      answerEn: 'Natural period is $0.471\\;\\text{s}$ with $DAF = 3.03$ and steady-state peak displacement $u_{\\max} = 45.4\\;\\text{mm}$.',
+      answerFa: 'زمان تناوب قاب $0.471\\;\\text{s}$، بزرگنمایی دینامیکی $3.03$ و دامنه ارتعاش پایا برابر $45.5\\;\\text{mm}$ است.',
+      answerEn: 'Natural period is $0.471\\;\\text{s}$ with $DAF = 3.03$ and steady-state peak displacement $u_{\\max} = 45.5\\;\\text{mm}$.',
     },
     diagramType: 'seis_sdof_resonance',
     diagramCaptionFa: 'مدل جرم–فنر–میراگر SDOF و منحنی تشدید DAF در برابر نسبت بسامد $\\beta = \\omega/\\omega_n$.',
@@ -166,6 +170,68 @@ const FAC07_EXISTING_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> =
     references: ['Chopra, A.K. Dynamics of Structures (5th Ed.), Chapters 2 & 3.'],
     recommendedCalcId: 'seismic_lab',
     recommendedSeismicMode: 'sdof_vibration',
+    academicExt: {
+      lastReviewedDate: '2026-12-27',
+      reviewStatus: 'published',
+      version: '1.1-foundations',
+      standardDisclaimerFa: 'مقادیر میرایی آموزشی‌اند؛ میرایی طراحی باید از آیین‌نامهٔ زلزلهٔ جاری و نوع سیستم سازه‌ای گرفته شود.',
+      standardDisclaimerEn: 'Damping values are for teaching; design damping must come from the current seismic code and structural system.',
+      tieredExercises: [
+        {
+          id: 'f7_dyn_t1_conceptual',
+          category: 'conceptual',
+          categoryFa: 'مفهومی',
+          categoryEn: 'Conceptual',
+          questionFa: 'اگر سختی یک قاب چهار برابر شود ولی جرمش ثابت بماند، زمان تناوب طبیعی چه تغییری می‌کند؟ اگر جرم چهار برابر شود چطور؟',
+          questionEn: 'If frame stiffness quadruples at constant mass, what happens to the natural period? What if mass quadruples instead?',
+          solutionFa: 'چون $T_n = 2\\pi\\sqrt{m/k}$، چهار برابر شدن $k$ دوره را نصف می‌کند ($T_n/2$) و چهار برابر شدن $m$ دوره را دو برابر می‌کند ($2T_n$). پس برای کوتاه‌کردن دوره، افزایش سختی مؤثر است نه سبک‌سازی تنها.',
+          solutionEn: 'Since $T_n=2\\pi\\sqrt{m/k}$, quadrupling $k$ halves the period; quadrupling $m$ doubles it.',
+          solutionLatex: 'T_n = 2\\pi\\sqrt{m/k}',
+        },
+        {
+          id: 'f7_dyn_t2_numerical',
+          category: 'numerical',
+          categoryFa: 'عددی پایه',
+          categoryEn: 'Basic numerical',
+          questionFa: 'یک مخزن هوایی جرم $m = 2.0\\;\\text{t}$ و سختی جانبی $k = 800\\;\\text{kN/m}$ دارد. $\\omega_n$، $T_n$ و بسامد طبیعی $f_n$ را حساب کنید.',
+          questionEn: 'An elevated tank has $m=2.0\\;\\text{t}$, $k=800\\;\\text{kN/m}$. Find $\\omega_n$, $T_n$, and $f_n$.',
+          solutionFa: '$\\omega_n = \\sqrt{k/m} = \\sqrt{800/2.0} = 20.0\\;\\text{rad/s}$ (با $k$ بر حسب kN/m و $m$ بر حسب تن واحدها سازگارند)، $T_n = 2\\pi/20 = 0.314\\;\\text{s}$ و $f_n = 1/T_n = 3.18\\;\\text{Hz}$.',
+          solutionEn: '$\\omega_n=\\sqrt{800/2.0}=20.0\\;\\text{rad/s}$, $T_n=0.314\\;\\text{s}$, $f_n=3.18\\;\\text{Hz}$.',
+          solutionLatex: '\\omega_n = 20.0\\;\\text{rad/s},\\quad T_n = 0.314\\;\\text{s},\\quad f_n = 3.18\\;\\text{Hz}',
+        },
+        {
+          id: 'f7_dyn_t3_combined',
+          category: 'combined',
+          categoryFa: 'ترکیبی (کاهش لگاریتمی)',
+          categoryEn: 'Combined (logarithmic decrement)',
+          questionFa: 'در آزمایش ارتعاش آزاد یک قاب، دو قلهٔ پیاپی هم‌جهت $u_i = 20.0\\;\\text{mm}$ و $u_{i+1} = 16.0\\;\\text{mm}$ ثبت شده‌اند. کاهش لگاریتمی و نسبت میرایی $\\zeta$ را برآورد کنید.',
+          questionEn: 'Free-vibration peaks measure $u_i=20.0\\;\\text{mm}$ and $u_{i+1}=16.0\\;\\text{mm}$. Estimate $\\delta$ and $\\zeta$.',
+          solutionFa: '$\\delta = \\ln(20.0/16.0) = \\ln 1.25 = 0.223$. از $\\delta = 2\\pi\\zeta/\\sqrt{1-\\zeta^2}$ حل دقیق $\\zeta = \\delta/\\sqrt{4\\pi^2 + \\delta^2} = 0.0355$ یعنی میرایی حدود $3.5\\%$؛ تقریب $\\zeta \\approx \\delta/(2\\pi) = 0.0355$ هم همین را می‌دهد.',
+          solutionEn: '$\\delta=\\ln(1.25)=0.223$ and $\\zeta=\\delta/\\sqrt{4\\pi^2+\\delta^2}=0.0355$, about $3.5\\%$ damping.',
+          solutionLatex: '\\delta = 0.223,\\quad \\zeta \\approx 3.5\\%',
+        },
+        {
+          id: 'f7_dyn_t4_quiz',
+          category: 'quiz',
+          categoryFa: 'کوئیز',
+          categoryEn: 'Quiz',
+          questionFa: 'قابی با $u_{st} = 20\\;\\text{mm}$ تحت تحریک هارمونیک با $\\beta = 0.5$ و $\\zeta = 0.05$ است. دامنهٔ پایا تقریباً چقدر است؟',
+          questionEn: 'A frame with $u_{st}=20\\;\\text{mm}$ is driven at $\\beta=0.5$, $\\zeta=0.05$. Approximate steady-state amplitude?',
+          optionsFa: ['$20.0\\;\\text{mm}$', '$26.6\\;\\text{mm}$', '$40.0\\;\\text{mm}$', '$200\\;\\text{mm}$'],
+          optionsEn: ['$20.0\\;\\text{mm}$', '$26.6\\;\\text{mm}$', '$40.0\\;\\text{mm}$', '$200\\;\\text{mm}$'],
+          correctIndex: 1,
+          solutionFa: '$\\text{DAF} = 1/\\sqrt{(1-0.5^2)^2 + (2\\times0.05\\times0.5)^2} = 1/\\sqrt{0.5625+0.0025} = 1.33$ پس $u_{\\max} = 1.33\\times20 = 26.6\\;\\text{mm}$. گزینهٔ $200\\;\\text{mm}$ مربوط به تشدید ($\\beta=1$) است، نه این حالت.',
+          solutionEn: '$\\text{DAF}=1/\\sqrt{(1-0.25)^2+(0.05)^2}=1.33$, so $u_{\\max}=26.6\\;\\text{mm}$; $200\\;\\text{mm}$ would be resonance.',
+          solutionLatex: '\\text{DAF} = 1.33,\\quad u_{\\max} = 26.6\\;\\text{mm}',
+        },
+      ],
+      flashcards: [
+        { id: 'f7_dyn_fc1', category: 'formula', frontFa: 'بسامد و دورهٔ طبیعی SDOF؟', frontEn: 'SDOF natural frequency and period?', backFa: '$\\omega_n = \\sqrt{k/m}$ و $T_n = 2\\pi\\sqrt{m/k}$؛ با $k$ بر حسب kN/m و $m$ بر حسب تن، $\\omega_n$ مستقیم rad/s است.', backEn: '$\\omega_n=\\sqrt{k/m}$, $T_n=2\\pi\\sqrt{m/k}$; kN/m with tonnes gives rad/s directly.', latex: '\\omega_n = \\sqrt{k/m},\\; T_n = 2\\pi/\\omega_n' },
+        { id: 'f7_dyn_fc2', category: 'formula', frontFa: 'کاهش لگاریتمی و رابطه‌اش با $\\zeta$؟', frontEn: 'Logarithmic decrement vs $\\zeta$?', backFa: '$\\delta = \\ln(u_i/u_{i+1}) = 2\\pi\\zeta/\\sqrt{1-\\zeta^2} \\approx 2\\pi\\zeta$ برای میرایی کم.', backEn: '$\\delta=\\ln(u_i/u_{i+1})\\approx2\\pi\\zeta$ for light damping.', latex: '\\delta \\approx 2\\pi\\zeta' },
+        { id: 'f7_dyn_fc3', category: 'conceptual', frontFa: 'در تشدید ($\\beta=1$) چه نیرویی دامنه را محدود می‌کند؟', frontEn: 'At resonance, what limits the amplitude?', backFa: 'فقط نیروی میرایی؛ نیروهای اینرسی و فنر هم‌فاز خنثی می‌شوند و $\\text{DAF} = 1/(2\\zeta)$ می‌شود.', backEn: 'Damping alone; inertia and stiffness cancel, giving $\\text{DAF}=1/(2\\zeta)$.' },
+        { id: 'f7_dyn_fc4', category: 'comparison', frontFa: '$\\omega_d$ در برابر $\\omega_n$: کدام بزرگ‌تر است و چقدر؟', frontEn: '$\\omega_d$ vs $\\omega_n$: which is larger?', backFa: '$\\omega_d = \\omega_n\\sqrt{1-\\zeta^2}$ همیشه کوچک‌تر است، ولی برای $\\zeta=5\\%$ اختلاف فقط $0.13\\%$ است و عملاً $\\omega_d \\approx \\omega_n$.', backEn: '$\\omega_d$ is always smaller, but at $\\zeta=5\\%$ by only $0.13\\%$, so $\\omega_d\\approx\\omega_n$ in practice.' },
+      ],
+    },
   },
 
   f7_mdof: {
@@ -898,4 +964,5 @@ export const FAC07_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> = {
   ...FAC07_CHOPRA_PART2B_LESSONS,
   ...FAC07_CHOPRA_PART3_LESSONS,
   ...FAC07_CHOPRA_APPENDICES_LESSONS,
+  ...FAC07_MSC_LESSONS,
 };

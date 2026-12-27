@@ -49,7 +49,7 @@ export const FAC02_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
       {
         termFa: 'نیروی برشی مثبت ($+V$)',
         termEn: 'Positive Beam Shear ($+V$)',
-        defFa: 'برشی که قطعه سمت چپ برش را به سمت بالا براند (یا در سمت راست المان رو به پایین باشد و قطعه را ساعتگرد بچرخاند).',
+        defFa: 'برشی که روی وجه راست قطعهٔ سمت چپ برش رو به پایین و روی وجه چپ قطعهٔ سمت راست رو به بالا باشد؛ این زوج نیرو المان را ساعتگرد می‌چرخاند و با قرارداد $dV/dx=-w$ و لنگر لبخندی مثبت سازگار است.',
         defEn: 'Internal shear acting downward on the right face of a left-hand cut segment (clockwise rotation tendency).',
       },
       {

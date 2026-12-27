@@ -1,4 +1,5 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
+import { FAC02_MSC_LESSONS } from './fac02_msc_lessons';
 import { FAC02_PHASE3_LESSONS, F2_DET_INDET_ACADEMIC_EXT } from './fac02_phase3_lessons';
 import { FAC02_PHASE4_LESSONS } from './fac02_phase4_lessons';
 import { FAC02_PHASE5_UPGRADES } from './fac02_phase5_extensions';
@@ -10,7 +11,7 @@ import { FAC02_PHASE10_LESSONS } from './fac02_phase10_lessons';
 import { FAC02_PHASE11_LESSONS } from './fac02_phase11_lessons';
 import { FAC02_PHASE12_LESSONS } from './fac02_phase12_lessons';
 
-export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> = {
+const FAC02_STRUCTURAL_LESSONS_BASE: Record<string, StandardUniversityLesson> = {
   ...FAC02_PHASE3_LESSONS,
   ...FAC02_PHASE4_LESSONS,
   ...FAC02_PHASE6_LESSONS,
@@ -696,4 +697,9 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
     recommendedStructuralMode: 'moment_dist',
     ...FAC02_PHASE5_UPGRADES.f2_moment_dist,
   },
+};
+
+export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> = {
+  ...FAC02_STRUCTURAL_LESSONS_BASE,
+  ...FAC02_MSC_LESSONS,
 };
