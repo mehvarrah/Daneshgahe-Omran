@@ -589,7 +589,7 @@ function Roadmap({
   return (
     <>
       <JourneyDock page={examTab} go={setExamTab} lang={langMode}/>
-      {examTab !== 'focus' && <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>}
+      {examTab !== 'focus' && examTab !== 'reverse_engineering' && <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>}
       <Suspense fallback={<p role="status" className="jy-loading">{t('در حال بارگیری…', 'Loading…')}</p>}>
         <div key={examTab} className="jy-screen" data-page={examTab}>
         {examTab === 'today' ? (
@@ -715,16 +715,16 @@ function Roadmap({
             <Suspense
               fallback={
                 <div className="rounded-2xl border border-[#D5E3EE] bg-white p-8 text-center text-sm font-medium text-[#516B7E] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]">
-                  {t('در حال بارگذاری ابزار مهندس معکوس...', 'Loading Reverse Engineering Hub...')}
+                  {t('در حال بارگذاری مهندسی معکوس…', 'Loading Reverse Engineering Hub...')}
                 </div>
               }
             >
               <KonkoorReverseHub
                 langMode={langMode}
                 examDate={p.examDate ?? undefined}
-                onUpdateExamDate={(date) => commit({ ...p, examDate: date || undefined })}
+                onUpdateExamDate={(date) => commit({ ...p, examDate: date || null })}
                 onOpenArchive={() => setExamTab('arshad_archive')}
-                onBackToRoadmap={() => setExamTab('roadmap')}
+                onPractice={item => start({ mode: 'review', items: [item] })}
               />
             </Suspense>
           </ErrorBoundary>
@@ -815,7 +815,13 @@ function StudentJourney(chrome: JourneyChrome) {
   const [chooseStart, setChooseStart] = useState(false);
   const owner = useJourneyOwner();
   const [resume, setResume] = useState(() => readSession(owner));
-  const [run, setRun] = useState<Run | null>(() => resume?.run ?? null);
+  const [run, setRun] = useState<Run | null>(() => {
+    // A bank question left via Back remains resumable from Today. It must not
+    // displace the reverse-engineering quiz or report on a page reload.
+    const state = typeof window !== 'undefined' ? window.history.state : null;
+    if (state?.journeyPage === 'reverse_engineering' && !state.lesson) return null;
+    return resume?.run ?? null;
+  });
   const [resumePlacement] = useState(() => !!readPlacement(owner));
   const [resumeCustomExam] = useState(() => !!readCustomExamDraft(owner));
   const timedExam = useTimedExam(waiting ? null : p, commit);

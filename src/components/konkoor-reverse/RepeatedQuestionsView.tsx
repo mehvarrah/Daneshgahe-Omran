@@ -1,3 +1,5 @@
+import {ARSHAD_1264_EXAMS} from '../../data/arshad_1264_exams';
+import {ResultsPage} from './ResultsPage';
 import {useMemo, useState} from 'react';
 import {ExternalLink, Search} from 'lucide-react';
 import {ARCHIVE_BOOKLETS, SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
@@ -32,9 +34,11 @@ const MATCH_TYPE_META: Record<
   },
 };
 
-export function RepeatedQuestionsView() {
-  const [selectedMatch, setSelectedMatch] = useState<RepeatMatchType | 'all'>('all');
-  const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>('all');
+export function RepeatedQuestionsView({practice}: {practice: (id: string) => void}) {
+  const [resume] = useState(() => history.state?.reverseRepeat);
+
+  const [selectedMatch, setSelectedMatch] = useState<RepeatMatchType | 'all'>(resume?.match ?? 'all');
+  const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>(resume?.subject ?? 'all');
   const [query, setQuery] = useState('');
 
   const bookletByYear = useMemo(
@@ -54,48 +58,13 @@ export function RepeatedQuestionsView() {
     [selectedSubject, selectedMatch, query],
   );
 
+  const initialPage = Math.max(0, Math.floor(filtered.findIndex(g => g.id === resume?.group) / 2));
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Header */}
-      <header className="space-y-1">
-        <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] tracking-tight leading-8 sm:leading-9">
-          سؤالات تکراری ۱۲ دوره کنکور (۱۳۹۴ تا ۱۴۰۵)
-        </h2>
-        <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-          نتیجه بررسی مستقیم هر ۱۲ دفترچه رسمی و تفکیک صادقانه بین تکرار عینی، تغییر عدد و قالب پرتکرار
-        </p>
+    <div className="space-y-4">
+      <header>
+        <h2>مقایسهٔ سؤال‌های تکراری</h2>
+        <p>در {toPersianDigits(stats.sameQuestionNumberCount)} گروه، حتی شمارهٔ سؤال هم تکرار شده است.</p>
       </header>
-
-      {/* Single-Strip Summary Bar */}
-      <section
-        aria-label="آمار سؤالات تکراری"
-        className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px"
-      >
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">تکرار عیناً</div>
-          <div className="text-xl sm:text-lg font-bold text-emerald-700 dark:text-emerald-300 tabular-nums mt-1">
-            {toPersianDigits(stats.exactCount)} گروه
-          </div>
-        </div>
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">تقریباً عیناً</div>
-          <div className="text-xl sm:text-lg font-bold text-[#98500E] dark:text-[#FFD78B] tabular-nums mt-1">
-            {toPersianDigits(stats.nearExactCount)} گروه
-          </div>
-        </div>
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">قالب تکراری</div>
-          <div className="text-xl sm:text-lg font-bold text-[#0066D6] dark:text-[#64B5FF] tabular-nums mt-1">
-            {toPersianDigits(stats.templateCount)} گروه
-          </div>
-        </div>
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">شماره سؤال ثابت</div>
-          <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
-            {toPersianDigits(stats.sameQuestionNumberCount)} مورد
-          </div>
-        </div>
-      </section>
 
       {/* Filter Bar (Underline Tabs + Search) */}
       <section className="kr-glass rounded-2xl p-4 space-y-3.5">
@@ -207,8 +176,8 @@ export function RepeatedQuestionsView() {
           موردی با این فیلتر پیدا نشد. عبارت جستجو یا درس را تغییر دهید.
         </div>
       ) : (
-        <div className="space-y-4">
-          {filtered.map((group) => {
+        <ResultsPage key={JSON.stringify([selectedSubject,selectedMatch,query])} items={filtered} size={2} initialPage={initialPage}>
+              {(group) => {
             const subj = SUBJECT_MAP[group.subject];
             const meta = MATCH_TYPE_META[group.matchType];
 
@@ -270,6 +239,8 @@ export function RepeatedQuestionsView() {
                 <div className="divide-y divide-[#EEF4F7] dark:divide-[#1E3952]">
                   {group.occurrences.map((occ) => {
                     const booklet = bookletByYear.get(occ.year);
+                    const status = ARSHAD_1264_EXAMS.find(e => e.year === occ.year)?.keyStatus;
+                    const source = status === 'final' ? 'کلید نهایی' : status === 'preliminary' ? 'کلید اولیه' : 'استنتاج از دفترچه';
                     return (
                       <div
                         key={`${group.id}-${occ.year}-${occ.questionNumber}`}
@@ -282,12 +253,12 @@ export function RepeatedQuestionsView() {
                             </span>
                             {occ.verifiedAnswer && (
                               <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                                پاسخ: <RichText text={occ.verifiedAnswer} />
+                                پاسخ <RichText text={occ.verifiedAnswer} />
                               </span>
                             )}
                             {!occ.verifiedAnswer && occ.officialOption !== undefined && (
                               <span className="font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                                کلید رسمی: گزینه {toPersianDigits(occ.officialOption)}
+                                {source} · گزینه {toPersianDigits(occ.officialOption)}
                               </span>
                             )}
                           </div>
@@ -311,6 +282,14 @@ export function RepeatedQuestionsView() {
                           )}
                         </div>
 
+                        <div className="kr-source-links">
+                          <button type="button" data-testid={'reverse-solve-' + occ.year + '-' + occ.questionNumber}
+                            onClick={() => {
+                              history.replaceState({...history.state, reverseRepeat: {
+                                group: group.id, subject: selectedSubject, match: selectedMatch,
+                              }}, '');
+                              practice(`q_${occ.year}_${occ.questionNumber}`);
+                            }}>حل همین سؤال</button>
                         {booklet && (
                           <a
                             href={booklet.bookletFile}
@@ -322,6 +301,7 @@ export function RepeatedQuestionsView() {
                             <ExternalLink className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                           </a>
                         )}
+                        </div>
                       </div>
                     );
                   })}
@@ -334,13 +314,13 @@ export function RepeatedQuestionsView() {
                 </div>
               </article>
             );
-          })}
-        </div>
+          }}
+          </ResultsPage>
       )}
 
       {/* Honest Methodology Note */}
       <footer className="kr-glass rounded-2xl px-4 py-3.5 text-sm sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
-        تمام موارد بخش «تکرار عیناً» و «تقریباً عیناً» مستقیماً از روی ۱۲ دفترچه PDF پیوست‌شده (۱۳۹۴ تا ۱۴۰۵) استخراج شده‌اند و لینک دفترچه هر سال مستقیماً به فایل اصلی همان آزمون باز می‌شود.
+        بازهٔ مقایسه ۱۳۹۴ تا ۱۴۰۵ است. برای بررسی متن کامل و شکل‌ها، دفترچهٔ همان سال را باز کن.
       </footer>
     </div>
   );

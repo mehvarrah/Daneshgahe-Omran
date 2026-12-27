@@ -38,7 +38,9 @@ test('reverse-engineering progress and quiz drafts stay strictly isolated by own
   g.localStorage = mem;
   g.window = { localStorage: mem };
   try {
+    assert.equal(loadProgress('guest').targetExamDate, '');
     const guest = createEmptyProgress();
+    guest.targetExamDate = '2027-05-02';
     guest.bookmarkedIds = ['math-q1'];
     guest.dailyStudyMinutes = 15;
     saveProgress(guest, 'guest');
@@ -50,6 +52,8 @@ test('reverse-engineering progress and quiz drafts stay strictly isolated by own
 
     assert.deepEqual(loadProgress('guest').bookmarkedIds, ['math-q1']);
     assert.equal(loadProgress('guest').dailyStudyMinutes, 15);
+    assert.equal(loadProgress('guest').targetExamDate, '2027-05-02');
+    assert.equal(loadProgress('user-a').targetExamDate, '');
     assert.deepEqual(loadProgress('user-a').bookmarkedIds, ['geo-q1', 'geo-q2']);
     assert.equal(loadProgress('user-a').dailyStudyMinutes, 60);
 
@@ -75,6 +79,7 @@ test('reverse-engineering progress and quiz drafts stay strictly isolated by own
     assert.equal(loadQuizDraft('user-a')?.currentIndex, 1);
 
     clearProgress('guest');
+    assert.equal(loadProgress('guest').targetExamDate, '');
     assert.deepEqual(loadProgress('guest').bookmarkedIds, []);
     assert.deepEqual(loadProgress('user-a').bookmarkedIds, ['geo-q1', 'geo-q2']);
 

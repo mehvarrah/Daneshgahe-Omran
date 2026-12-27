@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QuizSetup, modes } from './QuizSetup';
+import { DiagramZoom } from '../journey/DiagramZoom';
+import { answerFeedback } from '../journey/answerFeedback';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  Archive,
   ArrowLeft,
   ArrowRight,
   Bookmark,
@@ -9,14 +11,11 @@ import {
   Clock,
   HelpCircle,
   Lightbulb,
-  Play,
   RotateCcw,
-  Target,
-  Timer,
   XCircle,
   Zap,
 } from 'lucide-react';
-import { SUBJECTS, SUBJECT_MAP } from '../../data/konkoor_reverse/exam_meta';
+import { SUBJECT_MAP } from '../../data/konkoor_reverse/exam_meta';
 import { QUESTION_BANK } from '../../data/konkoor_reverse/question_bank';
 import { selectQuizSession } from '../../lib/konkoor_reverse/adaptive_engine';
 import {
@@ -49,7 +48,8 @@ export interface QuizPreset {
   subject?: SubjectId | 'all';
   subtopicId?: string | 'all';
   autoStart?: boolean;
-  stamp?: number;
+  limit?: number;
+  missedOnly?: boolean;
 }
 
 interface QuizViewProps {
@@ -59,60 +59,19 @@ interface QuizViewProps {
   onRecordAttempt: (attempt: AttemptRecord) => void;
   onRecordAttemptsBatch: (attempts: AttemptRecord[]) => void;
   onToggleBookmark: (questionId: string) => void;
-  onOpenArchive?: () => void;
+  onLeave: () => void;
   onClearPreset: () => void;
 }
 
-const MODE_LABELS: Array<{
-  id: QuizMode;
-  title: string;
-  desc: string;
-  limit: number;
-  icon: typeof Target;
-}> = [
-  {
-    id: 'adaptive',
-    title: 'رفع ضعف هوشمند',
-    desc: 'سؤال‌های غلط‌زده و مباحث پرتکرار که هنوز تثبیت نشده‌اند را اول می‌آورد.',
-    limit: 8,
-    icon: Target,
-  },
-  {
-    id: 'sprint',
-    title: 'دور تند پرتکرارها',
-    desc: 'سریع‌ترین تست‌های زیر ۱ دقیقه با بیشترین امتیاز در کنکور.',
-    limit: 8,
-    icon: Zap,
-  },
-  {
-    id: 'simulator',
-    title: 'شبیه‌ساز زمان‌دار',
-    desc: 'دقیقاً ۲ دقیقه به ازای هر سؤال با نمره منفی واقعی کنکور و قفل خودکار در پایان زمان.',
-    limit: 10,
-    icon: Timer,
-  },
-  {
-    id: 'custom',
-    title: 'انتخاب درس یا سال',
-    desc: 'فیلتر دقیق بر اساس درس یا سال آزمون برای تمرین هدفمند.',
-    limit: 15,
-    icon: Play,
-  },
-];
-
 const QUESTION_BY_ID = new Map(QUESTION_BANK.map((q) => [q.id, q]));
-const AVAILABLE_YEARS = Array.from(new Set(QUESTION_BANK.map((q) => q.year))).sort(
-  (a, b) => b - a
-);
-
 export function QuizView({
-  owner,
+  owner = null,
   progress,
   preset,
   onRecordAttempt,
   onRecordAttemptsBatch,
   onToggleBookmark,
-  onOpenArchive,
+  onLeave,
   onClearPreset,
 }: QuizViewProps) {
   const [selectedMode, setSelectedMode] = useState<QuizMode>('adaptive');
@@ -129,6 +88,13 @@ export function QuizView({
   const [questionElapsed, setQuestionElapsed] = useState(0);
   const [restoredBanner, setRestoredBanner] = useState(false);
 
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [requested, setRequested] = useState<QuizPreset | null>(null);
+  const discard = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  const seenPreset = useRef<QuizPreset | null>(null);
   const startedAtRef = useRef<number>(Date.now());
   const questionStartRef = useRef<number>(Date.now());
   const committedRef = useRef<boolean>(false);
@@ -197,21 +163,26 @@ export function QuizView({
       mode: QuizMode,
       subject: SubjectId | 'all' = 'all',
       subtopicId: string | 'all' = 'all',
-      year: number | 'all' = 'all'
+      year: number | 'all' = 'all',
+      onlyBookmarks = savedOnly,
+      presetOptions?: QuizPreset
     ) => {
-      const limit = MODE_LABELS.find((m) => m.id === mode)?.limit ?? 10;
-      const picked = selectQuizSession(QUESTION_BANK, progress, {
+      const limit = presetOptions?.limit ?? modes[mode].limit;
+      const pool = onlyBookmarks ? QUESTION_BANK.filter(q => progress.bookmarkedIds.includes(q.id)) : QUESTION_BANK;
+      const picked = selectQuizSession(pool, progress, {
         mode,
         subject,
         subtopicId,
         year,
         limit,
+        missedOnly: presetOptions?.missedOnly,
       });
       if (picked.length === 0) return;
 
       const now = Date.now();
       const deadline = mode === 'simulator' ? now + picked.length * 120_000 : null;
 
+      setSavedOnly(onlyBookmarks);
       setSelectedMode(mode);
       setSelectedSubject(subject);
       setSelectedSubtopic(subtopicId);
@@ -229,31 +200,15 @@ export function QuizView({
       questionStartRef.current = now;
       committedRef.current = false;
 
-      saveQuizDraft(
-        {
-          version: 1,
-          mode,
-          subject,
-          subtopicId,
-          year,
-          questionIds: picked.map((q) => q.id),
-          currentIndex: 0,
-          answers: {},
-          deadlineMs: deadline,
-          startedAtMs: now,
-          questionStartedAtMs: now,
-          committed: false,
-        },
-        owner
-      );
+      setRequested(null);
     },
-    [progress, owner]
+    [progress, savedOnly]
   );
 
   // Persist active draft whenever answers or question index change.
   useEffect(() => {
     if (!sessionQuestions || finished) return;
-    saveQuizDraft(
+    const saved = saveQuizDraft(
       {
         version: 1,
         mode: selectedMode,
@@ -270,6 +225,7 @@ export function QuizView({
       },
       owner
     );
+    setSaveFailed(!saved);
   }, [
     sessionQuestions,
     finished,
@@ -284,9 +240,13 @@ export function QuizView({
   ]);
 
   useEffect(() => {
-    if (!preset) return;
-    if (preset.autoStart) {
-      startSession(preset.mode, preset.subject ?? 'all', preset.subtopicId ?? 'all', 'all');
+    if (!preset || seenPreset.current === preset) return;
+    seenPreset.current = preset;
+    // The restore effect and a direct launch can happen in the same React commit.
+    if (loadQuizDraft(owner) || committedRef.current) {
+      setRequested(preset);
+    } else if (preset.autoStart) {
+      startSession(preset.mode, preset.subject, preset.subtopicId, 'all', false, preset);
     } else {
       setSelectedMode(preset.mode);
       setSelectedSubject(preset.subject ?? 'all');
@@ -294,11 +254,15 @@ export function QuizView({
       setSelectedYear('all');
     }
     onClearPreset();
-  }, [preset, startSession, onClearPreset]);
+  }, [preset, startSession, onClearPreset, owner]);
+
+  const currentQuestion = sessionQuestions?.[currentIndex] ?? null;
+  const currentAnswer = currentQuestion ? sessionAnswers[currentQuestion.id] : undefined;
+  const isRevealed = Boolean(currentAnswer) && selectedMode !== 'simulator';
 
   // Wall-clock timer + visibility/focus resync so screen sleep never drifts the deadline.
   useEffect(() => {
-    if (!sessionQuestions || finished) return;
+    if (!sessionQuestions || finished || isRevealed) return;
 
     const syncClock = () => {
       const now = Date.now();
@@ -321,11 +285,8 @@ export function QuizView({
       window.removeEventListener('focus', syncClock);
       document.removeEventListener('visibilitychange', syncClock);
     };
-  }, [sessionQuestions, finished, selectedMode, simDeadlineMs, sessionAnswers, finalizeSimulator]);
+  }, [sessionQuestions, finished, isRevealed, selectedMode, simDeadlineMs, sessionAnswers, finalizeSimulator]);
 
-  const currentQuestion = sessionQuestions?.[currentIndex] ?? null;
-  const currentAnswer = currentQuestion ? sessionAnswers[currentQuestion.id] : undefined;
-  const isRevealed = Boolean(currentAnswer) && selectedMode !== 'simulator';
   const isLocked =
     finished || isSimulatorExpired(selectedMode, simDeadlineMs) || isRevealed;
 
@@ -351,6 +312,7 @@ export function QuizView({
 
       // Practice modes record immediately once per question; simulator commits all answers once on finish.
       if (selectedMode !== 'simulator') {
+        answerFeedback(isCorrect);
         onRecordAttempt({
           questionId: currentQuestion.id,
           subject: currentQuestion.subject,
@@ -387,6 +349,11 @@ export function QuizView({
 
   const exitSession = useCallback(() => {
     clearQuizDraft(owner);
+    setRequested(null);
+    setSelectedSubject('all');
+    setSelectedYear('all');
+    setSelectedSubtopic('all');
+    setSavedOnly(false);
     setSessionQuestions(null);
     setFinished(false);
     setRestoredBanner(false);
@@ -416,7 +383,7 @@ export function QuizView({
   useEffect(() => {
     if (!sessionQuestions || finished) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
       const t = e.target as HTMLElement | null;
       if (
         t &&
@@ -429,7 +396,7 @@ export function QuizView({
       }
       if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
         chooseOption(Number(e.key) as 1 | 2 | 3 | 4);
-      } else if (e.key === 'Enter' && (currentAnswer || selectedMode === 'simulator')) {
+      } else if (e.key === 'Enter' && !t?.closest('a,button,summary') && (currentAnswer || selectedMode === 'simulator')) {
         e.preventDefault();
         goToNext();
       }
@@ -438,155 +405,32 @@ export function QuizView({
     return () => window.removeEventListener('keydown', onKey);
   }, [sessionQuestions, finished, currentAnswer, selectedMode, chooseOption, goToNext]);
 
-  const availablePoolCount = useMemo(() => {
-    return selectQuizSession(QUESTION_BANK, progress, {
-      mode: 'custom',
-      subject: selectedSubject,
-      subtopicId: selectedSubtopic,
-      year: selectedYear,
-      limit: QUESTION_BANK.length,
-    }).length;
-  }, [progress, selectedSubject, selectedSubtopic, selectedYear]);
+  useEffect(() => {
+    if (finished || !sessionQuestions) window.scrollTo({top: 0, behavior:'instant'});
+    else {
+      panel.current?.scrollIntoView({block: 'start', behavior: 'instant'});
+      panel.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({block:'nearest',inline:'center'});
+    }
+  }, [sessionQuestions, currentIndex, finished]);
 
-  // ================= SETUP SCREEN =================
+  useEffect(() => {
+    if (isRevealed && !restoredBanner && feedback.current) {
+      const node = feedback.current;
+      if (node.getBoundingClientRect().top > window.innerHeight * .66) {
+        node.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+    }
+  }, [isRevealed, restoredBanner]);
+
   if (!sessionQuestions) {
-    return (
-      <div className="space-y-5">
-        <div className="space-y-1.5">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
-            آزمون هوشمند و رفع ضعف
-          </h2>
-          <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-            هر تست بر اساس الگوهای پرتکرار کنکور ۱۳۹۸ تا ۱۴۰۵ طراحی شده و کنارش سرنخ ساده و راه‌حل قدم‌به‌قدم دارد.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {MODE_LABELS.map((mode) => {
-            const Icon = mode.icon;
-            const active = selectedMode === mode.id;
-            return (
-              <button
-                key={mode.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedMode(mode.id)}
-                className={`text-right rounded-2xl border p-4 sm:p-5 min-h-[96px] transition-colors flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066D6] ${
-                  active
-                    ? 'border-[#0066D6] dark:border-[#64B5FF] bg-[#E5F2FF] dark:bg-[#173B59]'
-                    : 'kr-glass hover:border-[#0066D6]/40 dark:hover:border-[#64B5FF]/40'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 font-bold text-[#102B42] dark:text-[#E6EDF3] text-base sm:text-sm">
-                    <Icon
-                      className={`w-5 h-5 sm:w-4 sm:h-4 shrink-0 ${
-                        active
-                          ? 'text-[#0066D6] dark:text-[#64B5FF]'
-                          : 'text-[#516B7E] dark:text-[#9AC0DC]'
-                      }`}
-                    />
-                    {mode.title}
-                  </span>
-                  <span className="text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC] tabular-nums shrink-0">
-                    تا {toPersianDigits(mode.limit)} سؤال
-                  </span>
-                </div>
-                <p className="text-sm sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
-                  {mode.desc}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="kr-glass rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:w-auto md:flex md:items-end">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="quiz-subject-select"
-                className="block text-sm sm:text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]"
-              >
-                فیلتر درس
-              </label>
-              <select
-                id="quiz-subject-select"
-                value={selectedSubject}
-                onChange={(e) => {
-                  setSelectedSubject(e.target.value as SubjectId | 'all');
-                  setSelectedSubtopic('all');
-                }}
-                className="w-full sm:w-auto rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[44px] text-base sm:text-sm text-[#102B42] dark:text-[#E6EDF3] sm:min-w-[190px]"
-              >
-                <option value="all">همه ۶ درس (ترکیبی)</option>
-                {SUBJECTS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="quiz-year-select"
-                className="block text-sm sm:text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]"
-              >
-                فیلتر سال الگو
-              </label>
-              <select
-                id="quiz-year-select"
-                value={String(selectedYear)}
-                onChange={(e) =>
-                  setSelectedYear(e.target.value === 'all' ? 'all' : Number(e.target.value))
-                }
-                className="w-full sm:w-auto rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[44px] text-base sm:text-sm text-[#102B42] dark:text-[#E6EDF3] sm:min-w-[140px]"
-              >
-                <option value="all">همه سال‌ها</option>
-                {AVAILABLE_YEARS.map((y) => (
-                  <option key={y} value={String(y)}>
-                    الگوی {toPersianDigits(y)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] md:pb-2.5 tabular-nums sm:col-span-2 md:col-span-1">
-              {toPersianDigits(availablePoolCount)} سؤال آماده در این فیلتر
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={availablePoolCount === 0}
-            data-testid="reverse-quiz-start"
-            onClick={() =>
-              startSession(selectedMode, selectedSubject, selectedSubtopic, selectedYear)
-            }
-            className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0066D6] dark:bg-[#1D67A0] px-6 min-h-[48px] text-base sm:text-sm font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F] disabled:opacity-50 transition-colors whitespace-nowrap"
-          >
-            <Play className="w-4 h-4 fill-current" />
-            شروع آزمون
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] leading-7">
-          <span>
-            سؤال‌های تمرینی این بخش با الهام از تیپ‌های پرتکرار دفترچه‌های ۱۳۹۸ تا ۱۴۰۵ و با اعداد جدید بازسازی شده‌اند.
-          </span>
-          {onOpenArchive && (
-            <button
-              type="button"
-              onClick={onOpenArchive}
-              className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline whitespace-nowrap"
-            >
-              <Archive className="w-4 h-4 shrink-0" />
-              حل دفترچه‌های رسمی ۱۲‌ساله
-            </button>
-          )}
-        </div>
-      </div>
-    );
+    const pool = savedOnly ? QUESTION_BANK.filter(q => progress.bookmarkedIds.includes(q.id)) : QUESTION_BANK;
+    const count = selectQuizSession(pool, progress, {
+      mode: selectedMode, subject: selectedSubject, year: selectedYear, limit: modes[selectedMode].limit,
+    }).length;
+    return <QuizSetup mode={selectedMode} change={setSelectedMode}
+      subject={selectedSubject} changeSubject={setSelectedSubject} year={selectedYear} changeYear={setSelectedYear}
+      savedCount={progress.bookmarkedIds.length} saved={savedOnly} toggleSaved={() => setSavedOnly(!savedOnly)}
+      count={count} start={() => startSession(selectedMode, selectedSubject, 'all', selectedYear)}/>;
   }
 
   // ================= SUMMARY SCREEN =================
@@ -610,7 +454,7 @@ export function QuizView({
             کارنامه همین جلسه با نمره منفی واقعی کنکور
           </div>
           <div
-            data-testid="reverse-quiz-score"
+            dir="ltr" data-testid="reverse-quiz-score"
             className={`text-4xl font-bold tabular-nums ${
               pct >= 40
                 ? 'text-emerald-700 dark:text-emerald-300'
@@ -633,7 +477,7 @@ export function QuizView({
             </span>
           </div>
           <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] max-w-md mx-auto leading-6">
-            فرمول سازمان سنجش:
+            محاسبهٔ درصد خالص
             <MathExpr
               display
               expr={`\\frac{3 \\times ${correct} - ${wrong}}{3 \\times ${total}} \\times 100 = ${pct}\\%`}
@@ -644,7 +488,7 @@ export function QuizView({
           <div className="pt-3 flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              onClick={() => startSession('adaptive', selectedSubject, 'all', 'all')}
+              onClick={() => startSession('adaptive', selectedSubject, 'all', 'all', false)}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0066D6] dark:bg-[#1D67A0] px-5 min-h-[44px] text-sm font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F] transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
@@ -721,30 +565,49 @@ export function QuizView({
   ).length;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
+    <div ref={panel} className="kr-session max-w-3xl mx-auto space-y-4">
+      {saveFailed && <p role="alert">ذخیرهٔ جلسه روی این دستگاه ممکن نشد. پیش از خروج فضا و مجوز ذخیره را بررسی کن.</p>}
+      <dialog ref={discard} className="jy-dialog" aria-label="کنار گذاشتن جلسه">
+        <form method="dialog">
+          <h2>جلسه را کنار می‌گذاری؟</h2>
+          <p>دیگر امکان ادامهٔ این جلسه را نداری. پاسخ‌های ثبت‌شده در گزارش می‌مانند.</p>
+          <div>
+            <button type="submit">ادامهٔ جلسه</button>
+            <button className="jy-save" type="button" onClick={() => {
+              discard.current?.close();
+              if (isSimulatorExpired(selectedMode, simDeadlineMs)) {
+                finalizeSimulator(sessionQuestions, sessionAnswers);
+              } else if (requested) {
+                startSession(requested.mode, requested.subject, requested.subtopicId, 'all', false, requested);
+              } else exitSession();
+            }}>{requested ? 'شروع تمرین جدید' : 'کنار گذاشتن'}</button>
+          </div>
+        </form>
+      </dialog>
       {restoredBanner && (
-        <div className="rounded-xl border border-[#0066D6]/30 bg-[#E5F2FF] dark:border-[#64B5FF]/30 dark:bg-[#173B59] px-4 py-2.5 text-sm sm:text-xs text-[#102B42] dark:text-[#E6EDF3] flex items-center justify-between gap-2">
-          <span>جلسه نیمه‌کاره شما دقیقاً از همان سؤال و زمان باقی‌مانده بازیابی شد.</span>
+        <div className="kr-restore rounded-xl border border-[#0066D6]/30 bg-[#E5F2FF] dark:border-[#64B5FF]/30 dark:bg-[#173B59] px-4 py-2.5 text-sm sm:text-xs text-[#102B42] dark:text-[#E6EDF3] flex items-center justify-between gap-2">
+          <span>{requested ? 'جلسهٔ قبلی هنوز تمام نشده است.' : 'از آخرین سؤال ادامه بده.'}</span>
           <button
             type="button"
-            onClick={() => setRestoredBanner(false)}
+            onClick={() => { setRestoredBanner(false); setRequested(null); }}
             className="min-h-[44px] px-2 font-bold text-[#0066D6] dark:text-[#64B5FF] shrink-0"
           >
-            باشه
+            ادامه
           </button>
+          {requested && <button type="button" className="kr-text" onClick={() => discard.current?.showModal()}>تمرین جدید</button>}
         </div>
       )}
 
       {/* Top Progress Strip */}
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <div className="flex items-center gap-3 sm:gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <div className="flex items-center gap-2 sm:gap-4">
           <button
             type="button"
-            onClick={exitSession}
+            onClick={onLeave} disabled={saveFailed} data-testid="reverse-leave"
             className="inline-flex items-center gap-1 min-h-[44px] px-2 -mr-2 text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3] font-medium whitespace-nowrap transition-colors"
           >
             <ArrowRight className="w-4 h-4" />
-            خروج
+            ذخیره و خروج
           </button>
           <span className="font-semibold text-[#102B42] dark:text-[#E6EDF3] tabular-nums">
             سؤال {toPersianDigits(currentIndex + 1)} از {toPersianDigits(sessionQuestions.length)}
@@ -763,8 +626,8 @@ export function QuizView({
               {formatDurationMMSS(simSecondsLeft)}
             </span>
           ) : (
-            <span>
-              {formatDurationMMSS(questionElapsed)} / {toPersianDigits(currentQuestion!.targetSeconds)}ث
+            <span data-testid="reverse-practice-time" dir="ltr">
+              {formatDurationMMSS(currentAnswer?.timeSpentSeconds ?? questionElapsed)} / {toPersianDigits(currentQuestion!.targetSeconds)}ث
             </span>
           )}
         </div>
@@ -772,8 +635,8 @@ export function QuizView({
 
       <div className="h-2 sm:h-1.5 w-full rounded-full bg-[#E6EFF4] dark:bg-[#1E3A56] overflow-hidden">
         <div
-          className="h-full bg-[#0066D6] dark:bg-[#64B5FF] transition-transform"
-          style={{ width: `${progressPct}%` }}
+          className="kr-fill h-full bg-[#0066D6] dark:bg-[#64B5FF]"
+          style={{ transform: `scaleX(${progressPct / 100})` }}
         />
       </div>
 
@@ -788,7 +651,7 @@ export function QuizView({
               <button
                 key={q.id}
                 type="button"
-                onClick={() => goToIndex(idx)}
+                aria-current={isCurrent ? "step" : undefined} onClick={() => goToIndex(idx)}
                 className={`min-w-[44px] min-h-[44px] rounded-xl text-xs font-bold tabular-nums border transition-colors ${
                   isCurrent
                     ? 'border-[#0066D6] bg-[#0066D6] text-white dark:border-[#64B5FF] dark:bg-[#1D67A0]'
@@ -805,7 +668,7 @@ export function QuizView({
       )}
 
       {/* Question Surface */}
-      <article className="kr-glass rounded-2xl p-4 sm:p-7 space-y-5">
+      <article key={currentQuestion!.id} className="kr-glass rounded-2xl p-4 sm:p-7 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:text-xs">
             <span className={`font-semibold ${SUBJECT_TEXT_CLASS[currentQuestion!.subject]}`}>
@@ -855,7 +718,7 @@ export function QuizView({
         {currentQuestion!.diagramId && (
           <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#13314B] p-3 sm:p-4">
             <div className="rounded-xl border border-[#D5E3EE] bg-white p-2 dark:border-[#244766]">
-              <EngineeringDiagram diagramId={currentQuestion!.diagramId} />
+              <DiagramZoom fa><EngineeringDiagram diagramId={currentQuestion!.diagramId} /></DiagramZoom>
             </div>
           </div>
         )}
@@ -870,7 +733,7 @@ export function QuizView({
                 className="inline-flex items-center gap-1.5 min-h-[44px] text-sm sm:text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline"
               >
                 <HelpCircle className="w-4 h-4 shrink-0" />
-                هیچی یادم نیست! یک سرنخ خیلی ساده بده
+                راهنمای حل
               </button>
             ) : (
               <div className="rounded-xl bg-[#E5F2FF] dark:bg-[#173B59] px-4 py-3 text-base sm:text-sm leading-7 text-[#102B42] dark:text-[#E6EDF3] flex items-start gap-2.5">
@@ -912,7 +775,7 @@ export function QuizView({
               <button
                 key={optNum}
                 type="button"
-                disabled={isLocked}
+                disabled={isLocked} aria-pressed={isPicked}
                 data-testid={`reverse-quiz-opt-${optNum}`}
                 onClick={() => chooseOption(optNum)}
                 className={`w-full rounded-xl border p-3.5 sm:p-4 min-h-[54px] text-base sm:text-sm font-medium transition-colors flex items-center justify-between gap-3 ${classes}`}
@@ -958,7 +821,7 @@ export function QuizView({
 
         {/* Instant Plain-Language Feedback */}
         {isRevealed && (
-          <div className="pt-4 border-t border-[#D5E3EE] dark:border-[#244766] space-y-4">
+          <div ref={feedback} role="status" className="kr-answer pt-4 border-t border-[#D5E3EE] dark:border-[#244766] space-y-4">
             <div className="text-base sm:text-sm font-bold">
               <span
                 className={
@@ -1068,6 +931,7 @@ export function QuizView({
           </div>
         </div>
       </article>
+      <button type="button" className="kr-discard" onClick={() => discard.current?.showModal()}>کنار گذاشتن جلسه</button>
     </div>
   );
 }

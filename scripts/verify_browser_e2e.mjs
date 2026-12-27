@@ -745,6 +745,26 @@ async function main() {
       const resumed = await waitForSelector(cdp, '[data-node-id="volume"].done');
       assert('Reload restores earned progress and unlocks the lever mission', resumed &&
         await waitForSelector(cdp, '[data-node-id="moment"].current'));
+      await journeyClick('journey-all-tools');
+      await journeyClick('journey-tab-reverse_engineering');
+      await journeyClick('reverse-subject-geotech');
+      await journeyClick('reverse-practice-first');
+      assert('Subject drill opens the first original geotech question', await waitForSelector(cdp, '.trip-answer') &&
+        await cdp.evalExpr("document.querySelector('.trip-answer').innerText.includes('۵۶')"));
+      await cdp.evalExpr('history.back()');
+      await journeyClick('reverse-primary');
+      await journeyClick('reverse-quiz-opt-1');
+      await waitForSelector(cdp, '.kr-answer');
+      await journeyClick('reverse-leave');
+      await journeyClick('reverse-primary');
+      await cdp.send('Page.reload');
+      const restored = await waitForSelector(cdp, '.kr-restore');
+      assert('Reverse quiz retains its answer across exit and reload with an unrelated lesson draft', restored &&
+        await cdp.evalExpr("document.querySelector('[data-testid=reverse-quiz-opt-1]')?.getAttribute('aria-pressed') === 'true'"));
+      assert('Reverse quiz fits the narrow viewport', restored && await cdp.evalExpr(
+        "document.documentElement.scrollWidth <= innerWidth + 1"
+      ));
+      await journeyClick('reverse-leave');
       await cdp.evalExpr("document.querySelector('[data-testid=journey-tab-today]').click()");
       await waitForSelector(cdp, '[data-testid=journey-strip-goal]');
       await cdp.evalExpr("document.querySelector('[data-testid=journey-strip-goal]').click()");

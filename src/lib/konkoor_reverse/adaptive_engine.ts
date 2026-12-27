@@ -27,6 +27,7 @@ export interface QuizFilterOptions {
   subtopicId?: string | 'all';
   year?: number | 'all';
   limit?: number;
+  missedOnly?: boolean;
 }
 
 /**
@@ -186,6 +187,10 @@ export function selectQuizSession(
   nowMs: number = Date.now(),
 ): QuizQuestion[] {
   let pool = [...questions];
+  if (options.missedOnly) {
+    const ids = new Set(getMissedQuestionIds(progress.attempts));
+    pool = pool.filter(q => ids.has(q.id));
+  }
 
   if (options.subject && options.subject !== 'all') {
     pool = pool.filter((q) => q.subject === options.subject);
@@ -277,7 +282,8 @@ export function generateWeeklyPlan(
   masteryList: SubtopicMastery[],
   missedCount: number,
   dailyMinutes: 15 | 30 | 60,
-  daysLeft: number,
+  daysLeft: number | null,
+  questions?: QuizQuestion[],
 ): StudyPlanDay[] {
   const questionBase = dailyMinutes === 15 ? 4 : dailyMinutes === 30 ? 8 : 14;
   const fallbackTopic: SubtopicMastery = masteryList[0] ?? {
@@ -299,7 +305,7 @@ export function generateWeeklyPlan(
     return masteryList[offset % masteryList.length];
   };
 
-  const isSprintWindow = daysLeft <= 30;
+  const isSprintWindow = daysLeft !== null && daysLeft >= 0 && daysLeft <= 30;
   const plan: StudyPlanDay[] = [];
 
   for (let i = 0; i < 7; i++) {
@@ -357,14 +363,16 @@ export function generateWeeklyPlan(
     const topicOffset = i < 4 ? i : i - 1;
     const topic = pickTopic(missedCount > 0 ? Math.max(0, topicOffset - 1) : topicOffset);
     const shouldLearnFirst = topic.attempts === 0 || topic.masteryScore < 55;
-    const targetQ = Math.max(3, Math.round(questionBase * 0.75));
+    const requested = Math.max(3, Math.round(questionBase * 0.75));
+    const available = questions?.filter(q => q.subtopicId === topic.subtopicId).length ?? requested;
+    const targetQ = Math.min(requested, available);
 
     plan.push({
       dayIndex,
       title: `روز ${dayFa} · ${shouldLearnFirst ? 'یادگیری + تست' : 'تثبیت و تمرین'}`,
       taskLabel: shouldLearnFirst
         ? `اول داستان ساده «${topic.subtopicLabel}» رو بخون، بعد ${toPersianDigits(targetQ)} تست بزن`
-        : `تمرین زمان‌دار روی «${topic.subtopicLabel}» برای بالا بردن دقت و سرعت`,
+        : `تمرین روی «${topic.subtopicLabel}» برای بالا بردن دقت و سرعت`,
       actionType: shouldLearnFirst ? 'learn' : 'drill',
       minutes: dailyMinutes,
       targetQuestions: targetQ,

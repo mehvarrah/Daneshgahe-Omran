@@ -80,8 +80,8 @@ export function buildSimulatorAttempts(
   });
 }
 
-export function saveQuizDraft(draft: PersistedQuizDraft, owner?: string | null): void {
-  saveValidatedJson(journeyKey(QUIZ_DRAFT_KEY, owner), draft);
+export function saveQuizDraft(draft: PersistedQuizDraft, owner?: string | null): boolean {
+  return saveValidatedJson(journeyKey(QUIZ_DRAFT_KEY, owner), draft);
 }
 
 export function loadQuizDraft(owner?: string | null): PersistedQuizDraft | null {

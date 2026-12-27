@@ -1,29 +1,25 @@
+import type { ComponentProps } from 'react';
+import { ReverseDashboard } from './ReverseDashboard';
+import { ARSHAD_1264_EXAMS } from '../../data/arshad_1264_exams';
 import {useMemo, useState} from 'react';
-import {ArrowLeft, BookOpen, Play, Sigma, Zap} from 'lucide-react';
+import {ArrowLeft, ChartNoAxesCombined, ChevronDown, Layers, Lightbulb, ListChecks} from 'lucide-react';
 import {OFFICIAL_KEYS} from '../../data/konkoor_reverse/official_keys';
 import {EXAM_REGIMES, SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
-import {DESIGNER_MUTATIONS, TOPIC_PATTERNS} from '../../data/konkoor_reverse/patterns';
+import {DESIGNER_MUTATIONS} from '../../data/konkoor_reverse/patterns';
 import {computeOptionDistribution, computeSubjectShare, computeUniformityChiSquare} from '../../lib/konkoor_reverse/analytics';
 import {toPersianDigits} from '../../lib/konkoor_reverse/scoring';
 import {AnalyticsCharts} from './AnalyticsCharts';
 import {RichText} from './RichText';
 import {SUBJECT_TEXT_CLASS} from './theme_tokens';
-import type {QuizMode, ScoreSummary, SubjectId, ViewTab} from '../../contracts/konkoor_reverse';
+import type {QuizMode, SubjectId, ViewTab} from '../../contracts/konkoor_reverse';
 
-interface OverviewViewProps {
-  daysLeft: number | null;
-  summary: ScoreSummary;
-  missedCount: number;
+interface OverviewViewProps extends ComponentProps<typeof ReverseDashboard> {
   onLaunchQuiz: (mode: QuizMode, subject?: SubjectId | 'all', subtopicId?: string | 'all') => void;
   onNavigate: (tab: ViewTab) => void;
 }
 
 export function OverviewView({
-  daysLeft,
-  summary,
-  missedCount,
-  onLaunchQuiz,
-  onNavigate,
+  onLaunchQuiz, onNavigate, ...dashboard
 }: OverviewViewProps) {
   const [selectedKeyYear, setSelectedKeyYear] = useState<number | 'all'>('all');
   const [selectedKeySubject, setSelectedKeySubject] = useState<SubjectId | 'all'>('all');
@@ -40,124 +36,19 @@ export function OverviewView({
 
   const currentRegime = EXAM_REGIMES[2];
   const oldRegime = EXAM_REGIMES[0];
-  const everyYearCount = useMemo(
-    () => TOPIC_PATTERNS.filter((p) => p.frequency8Y === 8).length,
-    [],
-  );
-
-  return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Direct Operational Header (Single h1 lives in Hub; child uses h2) */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] tracking-tight leading-8 sm:leading-9">
-            الگوی سؤالات کنکور ارشد عمران
-          </h2>
-          <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-            تحلیل آماری ۱۲ دوره واقعی (۱۳۹۴ تا ۱۴۰۵) برای انتخاب مباحث پرسود و رفع نقطه‌ضعف
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onNavigate('patterns')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white/85 dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
-          >
-            <BookOpen className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#516B7E] dark:text-[#9AC0DC]" />
-            یادگیری ساده
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('formulas')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white/85 dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
-          >
-            <Sigma className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#516B7E] dark:text-[#9AC0DC]" />
-            فرمول‌نامه
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shortcuts')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white/85 dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] transition-colors whitespace-nowrap"
-          >
-            <Zap className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#516B7E] dark:text-[#9AC0DC]" />
-            جعبه میانبرها
-          </button>
-          <button
-            type="button"
-            onClick={() => onLaunchQuiz('adaptive', 'all')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0066D6] dark:bg-[#1D67A0] px-4 min-h-[44px] text-sm sm:text-xs font-semibold text-white hover:bg-[#02458F] dark:hover:bg-[#02458F] transition-colors whitespace-nowrap"
-          >
-            <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current" />
-            شروع تست هوشمند
-          </button>
-        </div>
-      </header>
-
-      {/* Compact Single-Strip Summary Bar */}
-      <section
-        aria-label="خلاصه وضعیت"
-        className="kr-glass rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#D5E3EE]/70 dark:bg-[#244766]/70"
-      >
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">روز تا آزمون</div>
-          {daysLeft !== null ? (
-            <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
-              {toPersianDigits(daysLeft)} روز
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onNavigate('weakness')}
-              className="mt-1 inline-flex items-center min-h-[36px] text-sm font-bold text-[#0066D6] dark:text-[#64B5FF] hover:underline"
-            >
-              تنظیم تاریخ ←
-            </button>
-          )}
-        </div>
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">زمان هر سؤال</div>
-          <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
-            {toPersianDigits('2:00')} دقیقه
-          </div>
-        </div>
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">تکرار در ۸ کنکور اخیر</div>
-          <div className="text-xl sm:text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
-            {toPersianDigits(everyYearCount)} از {toPersianDigits(TOPIC_PATTERNS.length)} مبحث
-          </div>
-        </div>
-        <div className="bg-white/95 dark:bg-[#102B42]/95 px-4 py-3.5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">
-            {summary.total === 0 ? 'سؤال در صف مرور' : 'درصد کنکوری شما'}
-          </div>
-          <div
-            className={`text-xl sm:text-lg font-bold tabular-nums mt-1 ${
-              summary.total === 0
-                ? missedCount > 0
-                  ? 'text-rose-700 dark:text-rose-300'
-                  : 'text-[#102B42] dark:text-[#E6EDF3]'
-                : summary.konkoorPercent >= 40
-                  ? 'text-emerald-700 dark:text-emerald-300'
-                  : summary.konkoorPercent >= 0
-                    ? 'text-[#98500E] dark:text-[#FFD78B]'
-                    : 'text-rose-700 dark:text-rose-300'
-            }`}
-          >
-            {summary.total === 0
-              ? `${toPersianDigits(missedCount)} سؤال`
-              : `${toPersianDigits(summary.konkoorPercent)}٪`}
-          </div>
-        </div>
-      </section>
-
-      {/* Primary Interactive Charts (Above the fold) */}
+  const en = dashboard.lang === 'en';
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const items = [
+    [ChartNoAxesCombined, 'مقایسهٔ زمان و تکرار مباحث', 'Frequency and time'],
+    [Layers, 'تغییرات دفترچه و بودجهٔ زمان', 'Exam format and timing'],
+    [ListChecks, 'توزیع گزینه‌ها در کلیدها', 'Answer key distribution'],
+    [Lightbulb, 'تغییر تیپ سؤال‌ها', 'Recurring question types'],
+  ] as const;
+  const panels = [
       <AnalyticsCharts
         onOpenPatterns={() => onNavigate('patterns')}
         onDrillTopic={(subject, subtopicId) => onLaunchQuiz('custom', subject, subtopicId)}
-      />
-
-      {/* Structural Shift & Weight Table */}
+      />,
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 kr-glass rounded-2xl p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#D5E3EE] dark:border-[#244766]">
@@ -278,17 +169,15 @@ export function OverviewView({
             از کل آزمون را تشکیل می‌دهد.
           </p>
         </div>
-      </section>
-
-      {/* Official Answer-Key Forensics (750 verified entries 1400-1405) */}
+      </section>,
       <section className="kr-glass rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#D5E3EE] dark:border-[#244766]">
           <div>
             <h2 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
-              توزیع ۷۵۰ کلید رسمی سنجش (۱۴۰۰ تا ۱۴۰۵)
+              توزیع گزینه‌های کلید سنجش (۱۴۰۰ تا ۱۴۰۵)
             </h2>
             <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-1">
-              بررسی فراوانی گزینه‌های ۱ تا ۴ و بیشترین تکرار پشت‌سرهم
+              کلیدهای اولیه ممکن است در بازبینی تغییر کنند.
             </p>
           </div>
 
@@ -308,7 +197,7 @@ export function OverviewView({
                 <option value="all">همه سال‌ها (۱۴۰۰ تا ۱۴۰۵)</option>
                 {OFFICIAL_KEYS.map((k) => (
                   <option key={k.year} value={String(k.year)}>
-                    سال {toPersianDigits(k.year)} ({toPersianDigits(k.totalQuestions)} سوال)
+                    سال {toPersianDigits(k.year)} · {ARSHAD_1264_EXAMS.find(a => a.year === k.year)?.keyStatus === 'final' ? 'نهایی' : 'اولیه'}
                   </option>
                 ))}
               </select>
@@ -340,7 +229,7 @@ export function OverviewView({
             {[1, 2, 3, 4].map((opt) => {
               const count = keyDist.counts[opt - 1];
               const pct = keyDist.percentages[opt - 1];
-              const barWidth = Math.min(100, Math.round((pct / 35) * 100));
+              const barWidth = pct;
               return (
                 <div key={opt} className="space-y-1.5">
                   <div className="flex items-center justify-between text-sm sm:text-xs">
@@ -358,7 +247,7 @@ export function OverviewView({
                     />
                     <div
                       className="absolute top-0 bottom-0 w-px bg-[#B45309]"
-                      style={{right: `${Math.round((25 / 35) * 100)}%`}}
+                      style={{right: '25%'}}
                       title="حد تعادل ۲۵٪"
                     />
                   </div>
@@ -390,13 +279,11 @@ export function OverviewView({
               )}
             </div>
             <p className="text-sm sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC] pt-2 border-t border-[#EEF4F7] dark:border-[#1E3952]">
-              توزیع گزینه‌ها نزدیک ۲۵٪ است؛ پس پاسخ‌های مشابه پشت‌سرهم طبیعی هستند و انتخاب شانسی یک گزینه خاص مزیتی ندارد.
+              این توزیع پاسخ سؤال بعدی را پیش‌بینی نمی‌کند. برای انتخاب گزینه به راه‌حل سؤال تکیه کن.
             </p>
           </div>
         </div>
-      </section>
-
-      {/* Designer Mutation Patterns */}
+      </section>,
       <section className="space-y-3.5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -471,6 +358,21 @@ export function OverviewView({
           })}
         </div>
       </section>
+  ];
+  return <div className="kr-overview">
+    <ReverseDashboard {...dashboard}/>
+    <div className="kr-insights" dir={en ? 'ltr' : 'rtl'}>
+      {items.map(([Icon, fa, english], i) => <section key={english}>
+        <button type="button" className="kr-line" aria-expanded={expanded === i}
+          onClick={e => {
+            const trigger = e.currentTarget;
+            setExpanded(expanded === i ? null : i);
+            requestAnimationFrame(() => trigger.scrollIntoView({block: expanded === i ? 'nearest' : 'start'}));
+          }}>
+          <Icon size={20}/>{en ? english : fa}<ChevronDown size={18}/>
+        </button>
+        {expanded === i && <div dir="rtl" className="kr-analysis">{panels[i]}</div>}
+      </section>)}
     </div>
-  );
+  </div>;
 }

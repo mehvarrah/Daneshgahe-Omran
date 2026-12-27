@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useMemo, useState, useRef, useEffect} from 'react';
 import {AlertTriangle, ArrowLeft, BookOpen, ChevronDown, ChevronUp, Lightbulb, Play, Zap} from 'lucide-react';
 import {SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {TOPIC_PATTERNS} from '../../data/konkoor_reverse/patterns';
@@ -11,13 +11,23 @@ import type {SubjectId, TopicPattern} from '../../contracts/konkoor_reverse';
 const HEATMAP_YEARS = [1398, 1399, 1400, 1401, 1402, 1403, 1404, 1405];
 
 interface PatternsViewProps {
+  initialSubject?: SubjectId;
   onStartSubtopicQuiz: (subject: SubjectId, subtopicId: string) => void;
 }
 
-export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
-  const [activeSubject, setActiveSubject] = useState<SubjectId | 'all'>('all');
+export function PatternsView({initialSubject, onStartSubtopicQuiz}: PatternsViewProps) {
+  const [activeSubject, setActiveSubject] = useState<SubjectId | 'all'>(initialSubject ?? 'all');
   const [simpleMode, setSimpleMode] = useState(true);
-  const [expandedId, setExpandedId] = useState<string>(TOPIC_PATTERNS[8]?.id ?? TOPIC_PATTERNS[0].id);
+  const [expandedId, setExpandedId] = useState<string>('');
+
+  const subjects = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = subjects.current;
+    const active = row?.querySelector<HTMLElement>('[aria-selected=true]');
+    if (row && active) {
+      row.scrollBy({left: active.getBoundingClientRect().left - row.getBoundingClientRect().left + (active.offsetWidth - row.clientWidth) / 2});
+    }
+  }, [activeSubject]);
 
   const ranked = useMemo(() => {
     const filtered =
@@ -38,7 +48,7 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
     const isExpanded = expandedId === p.id;
     return (
       <article
-        key={p.id}
+        key={p.id} id={'kr-topic-' + p.id}
         className="kr-glass rounded-2xl overflow-hidden transition-colors hover:border-[#0066D6]/35 dark:hover:border-[#64B5FF]/35"
       >
         <button
@@ -57,7 +67,7 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
                 تکرار {toPersianDigits(p.frequency8Y)} از ۸ سال
               </span>
               <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-300">
-                ارزش نمره {toPersianDigits(p.roiScore)}٪
+                اولویت {toPersianDigits(p.roiScore)} از ۱۰۰
               </span>
             </div>
             <h3 className="text-[17px] sm:text-base font-bold text-[#102B42] dark:text-[#E6EDF3] leading-7">
@@ -179,7 +189,7 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
             یادگیری ساده پرتکرارترین‌ها
           </h2>
           <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-            به ترتیب سوددهی مرتب شده؛ اول مباحثی که سریع یاد گرفته می‌شوند و تقریباً هر سال سؤال دارند.
+            امتیاز اولویت از ۱۰۰ برآورد آموزشی است و ضریب رسمی کنکور نیست.
           </p>
         </div>
 
@@ -198,7 +208,7 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
       {/* Subject Underline Tabs (single-row scrollable on mobile) */}
       <div
         className="kr-tab-rail items-center gap-1 border-b border-[#D5E3EE] dark:border-[#244766]"
-        role="tablist"
+        ref={subjects} role="tablist"
         aria-label="فیلتر درس‌ها"
       >
         <button
@@ -232,7 +242,8 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
         ))}
       </div>
 
-      {/* Frequency Heatmap (1398 - 1405) */}
+      <details className="kr-matrix">
+        <summary>جدول تکرار مباحث در ۸ کنکور اخیر</summary>
       <section className="kr-glass rounded-2xl p-4 sm:p-5 overflow-x-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">جدول تکرار مباحث در ۸ کنکور اخیر</h3>
@@ -257,7 +268,7 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
                   {toPersianDigits(String(y).slice(2))}
                 </th>
               ))}
-              <th className="py-2 text-center font-medium w-16">سوددهی</th>
+              <th className="py-2 text-center font-medium w-16">اولویت</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EEF4F7] dark:divide-[#1E3952]">
@@ -266,7 +277,12 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
                 <td className="py-1.5 pr-1">
                   <button
                     type="button"
-                    onClick={() => setExpandedId(p.id)}
+                    onClick={e => {
+                      setExpandedId(p.id);
+                      const table = e.currentTarget.closest('details');
+                      if (table) table.open = false;
+                      requestAnimationFrame(() => document.getElementById('kr-topic-' + p.id)?.scrollIntoView({block: 'start'}));
+                    }}
                     className="inline-flex items-center min-h-[44px] text-right font-medium text-[#102B42] dark:text-[#E6EDF3] hover:text-[#0066D6] dark:hover:text-[#64B5FF] transition-colors"
                   >
                     {p.subtopic}
@@ -285,13 +301,14 @@ export function PatternsView({onStartSubtopicQuiz}: PatternsViewProps) {
                   );
                 })}
                 <td className="py-2 text-center font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                  {toPersianDigits(p.roiScore)}٪
+                  {toPersianDigits(p.roiScore)}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </section>
+      </details>
 
       {/* Expandable Plain-Language Topic Cards */}
       <div className="space-y-3">{ranked.map(renderCard)}</div>

@@ -8,7 +8,7 @@ export function createEmptyProgress(): PersistedProgress {
   return {
     attempts: [],
     bookmarkedIds: [],
-    targetExamDate: '2027-04-29',
+    targetExamDate: '',
     dailyStudyMinutes: 30,
     masteredShortcutIds: [],
     formulaProgress: {},
@@ -26,7 +26,7 @@ export function loadProgress(owner?: string | null): PersistedProgress {
       targetExamDate:
         typeof parsed.targetExamDate === 'string' && parsed.targetExamDate.length >= 8
           ? parsed.targetExamDate
-          : '2027-04-29',
+          : '',
       dailyStudyMinutes:
         parsed.dailyStudyMinutes === 15 ||
         parsed.dailyStudyMinutes === 30 ||
@@ -46,8 +46,13 @@ export function loadProgress(owner?: string | null): PersistedProgress {
   }
 }
 
-export function saveProgress(progress: PersistedProgress, owner?: string | null): void {
-  saveValidatedJson(journeyKey(STORAGE_KEY, owner), progress);
+export function saveProgress(progress: PersistedProgress, owner?: string | null): boolean {
+  return saveValidatedJson(journeyKey(STORAGE_KEY, owner), progress);
+}
+
+/** The report reset is narrower than a full account reset. */
+export function withoutAttemptHistory(progress: PersistedProgress): PersistedProgress {
+  return { ...progress, attempts: [] };
 }
 
 export function clearProgress(owner?: string | null): PersistedProgress {

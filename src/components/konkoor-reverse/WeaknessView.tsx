@@ -1,9 +1,11 @@
+import { ExamCountdown } from '../journey/ExamCountdown';
 import {useMemo, useState} from 'react';
 import {AlertCircle, BookOpen, CalendarCheck, Clock, Play, RotateCcw, Trash2} from 'lucide-react';
 import {SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {TOPIC_PATTERNS} from '../../data/konkoor_reverse/patterns';
 import {QUESTION_BANK} from '../../data/konkoor_reverse/question_bank';
 import {
+  type StudyPlanDay,
   computeSubtopicMastery,
   generateWeeklyPlan,
   getMissedQuestionIds,
@@ -21,7 +23,8 @@ interface WeaknessViewProps {
   onResetProgress: () => void;
   onDrillSubtopic: (subject: SubjectId, subtopicId: string) => void;
   onStartAdaptive: () => void;
-  onStartSprint: () => void;
+  onStudyDay: (day: StudyPlanDay) => void;
+  onReview: () => void;
   onOpenPatterns: () => void;
 }
 
@@ -49,7 +52,8 @@ export function WeaknessView({
   onResetProgress,
   onDrillSubtopic,
   onStartAdaptive,
-  onStartSprint,
+  onStudyDay,
+  onReview,
   onOpenPatterns,
 }: WeaknessViewProps) {
   const [confirmReset, setConfirmReset] = useState(false);
@@ -77,13 +81,12 @@ export function WeaknessView({
     [missedIds],
   );
 
-  const effectiveDaysLeft = daysLeft ?? 60;
   const jalaliExamLabel = useMemo(() => formatPersianDateLabel(examDate), [examDate]);
   const dailyMinutes: 15 | 30 | 60 = progress.dailyStudyMinutes ?? 30;
   const topPriority = masteryList.slice(0, 3);
   const weeklyPlan = useMemo(
-    () => generateWeeklyPlan(masteryList, missedQuestions.length, dailyMinutes, effectiveDaysLeft),
-    [masteryList, missedQuestions.length, dailyMinutes, effectiveDaysLeft],
+    () => generateWeeklyPlan(masteryList, missedQuestions.length, dailyMinutes, daysLeft, QUESTION_BANK),
+    [masteryList, missedQuestions.length, dailyMinutes, daysLeft],
   );
 
   return (
@@ -94,23 +97,13 @@ export function WeaknessView({
             تحلیل نقاط ضعف و برنامه مطالعه
           </h2>
           <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-            تمام آمار فقط از تست‌هایی ساخته می‌شود که اینجا زده‌ای و به حساب کاربری یا دستگاه فعلی متصل است.
+            این گزارش بر اساس آزمون‌های هوشمند همین دستگاه است. حل دفترچه‌ها در مسیر یادگیری ثبت می‌شود.
           </p>
         </div>
 
         <div className="space-y-1 shrink-0">
-          <label htmlFor="target-exam-date" className="block text-sm sm:text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
-            تاریخ آزمون {jalaliExamLabel ? `(${jalaliExamLabel})` : '(تنظیم نشده)'}
-          </label>
-          <div className="flex items-center rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[44px]">
-            <input
-              id="target-exam-date"
-              type="date"
-              value={examDate}
-              onChange={(e) => onUpdateTargetDate(e.target.value)}
-              className="text-base sm:text-xs font-mono text-[#102B42] dark:text-[#E6EDF3] bg-transparent w-full focus:outline-none"
-            />
-          </div>
+          <ExamCountdown date={examDate} fa now={new Date()} save={date => onUpdateTargetDate(date ?? '')}/>
+          {jalaliExamLabel && <p className="text-center text-sm">{jalaliExamLabel}</p>}
         </div>
       </div>
 
@@ -164,7 +157,7 @@ export function WeaknessView({
         <div className="bg-white dark:bg-[#102B42] p-4 sm:p-5">
           <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">روز باقی‌مانده</div>
           <div className="text-2xl font-bold tabular-nums text-[#98500E] dark:text-[#FFD78B] mt-1">
-            {daysLeft !== null ? `${toPersianDigits(daysLeft)} روز` : 'تنظیم نشده'}
+            {daysLeft == null ? 'تنظیم نشده' : daysLeft < 0 ? 'گذشته' : `${toPersianDigits(daysLeft)} روز`}
           </div>
           <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-0.5 tabular-nums">
             {toPersianDigits(missedQuestions.length)} سؤال در صف مرور
@@ -177,7 +170,7 @@ export function WeaknessView({
         <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D5E3EE] dark:border-[#244766]">
           <div>
             <h2 className="text-base font-bold text-[#102B42] dark:text-[#E6EDF3]">
-              ۳ اولویت فوری شما
+              ۳ پیشنهاد برای تمرین
             </h2>
             <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-1">
               مرتب‌شده بر اساس سوددهی در کنکور و نقاطی که غلط زده‌ای یا هنوز شروع نکرده‌ای.
@@ -210,7 +203,7 @@ export function WeaknessView({
                   <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] tabular-nums">
                     {item.attempts === 0
                       ? 'هنوز تستی نزدی'
-                      : `تسلط فعلی: ${toPersianDigits(item.masteryScore)}٪ (${toPersianDigits(item.wrong)} غلط)`}
+                      : `برآورد تسلط ${toPersianDigits(item.masteryScore)}٪ (${toPersianDigits(item.wrong)} غلط)`}
                   </div>
                 </div>
                 <button
@@ -235,7 +228,7 @@ export function WeaknessView({
               برنامه ۷ روزه بر اساس وقت و نقاط ضعف
             </h3>
             <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-1">
-              {daysLeft !== null
+              {daysLeft !== null && daysLeft >= 0
                 ? `زمان مطالعه روزانه را انتخاب کن تا برنامه برای ${toPersianDigits(daysLeft)} روز باقی‌مانده چیده شود.`
                 : 'زمان مطالعه روزانه را انتخاب کن تا برنامه ۷ روزه برای هفته پیش‌رو چیده شود.'}
             </p>
@@ -271,22 +264,6 @@ export function WeaknessView({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {weeklyPlan.map((day, idx) => {
             const isToday = idx === 0;
-            const handleDayAction = () => {
-              if (day.actionType === 'review' || day.subtopicId === 'all') {
-                if (day.actionType === 'sprint') {
-                  onStartSprint();
-                } else {
-                  onStartAdaptive();
-                }
-                return;
-              }
-              if (day.subject !== 'all') {
-                onDrillSubtopic(day.subject, day.subtopicId);
-              } else {
-                onStartAdaptive();
-              }
-            };
-
             return (
               <div
                 key={day.dayIndex}
@@ -311,7 +288,7 @@ export function WeaknessView({
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={handleDayAction}
+                    onClick={() => onStudyDay(day)}
                     className={`inline-flex items-center justify-center gap-1.5 text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
                       isToday
                         ? 'rounded-xl bg-[#0066D6] dark:bg-[#1D67A0] text-white px-4 min-h-[44px] hover:bg-[#02458F] dark:hover:bg-[#02458F]'
@@ -370,7 +347,7 @@ export function WeaknessView({
                   <div
                     className="h-full rounded-full transition-colors"
                     style={{
-                      width: `${m.attempts === 0 ? 3 : Math.max(8, m.masteryScore)}%`,
+                      width: `${m.masteryScore}%`,
                       backgroundColor: barColor,
                     }}
                   />
@@ -398,12 +375,12 @@ export function WeaknessView({
               className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-sm sm:text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
             >
               <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-              پاک کردن سابقه
+              پاک کردن سابقهٔ پاسخ‌ها
             </button>
           )}
           {confirmReset && (
             <div className="flex flex-wrap items-center gap-2 text-sm sm:text-xs">
-              <span className="text-rose-700 dark:text-rose-300 font-semibold">کل سابقه پاک شود؟</span>
+              <span className="text-rose-700 dark:text-rose-300 font-semibold">فقط سابقهٔ پاسخ‌های آزمون هوشمند حذف شود؟</span>
               <button
                 type="button"
                 onClick={() => {
@@ -443,6 +420,9 @@ export function WeaknessView({
           </div>
         ) : (
           <div className="divide-y divide-[#EEF4F7] dark:divide-[#1E3952]">
+            <button type="button" className="kr-start" data-testid="reverse-review-missed" onClick={onReview}>
+              <RotateCcw size={17}/>مرور سؤال‌های غلط و نزده
+            </button>
             {missedQuestions.map((q) => (
               <div key={q.id} className="p-4 sm:p-5 space-y-2">
                 <div className="flex items-start justify-between gap-3">

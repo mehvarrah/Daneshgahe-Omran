@@ -145,7 +145,7 @@ export interface AttemptRecord {
 export interface PersistedProgress {
   attempts: AttemptRecord[];
   bookmarkedIds: string[];
-  targetExamDate: string; // YYYY-MM-DD (Gregorian for Ordibehesht 1406 ≈ 2027-04-29)
+  targetExamDate: string; // YYYY-MM-DD or empty when unset
   dailyStudyMinutes?: 15 | 30 | 60;
   masteredShortcutIds?: string[];
   formulaProgress?: Record<string, FormulaMemoryState>;

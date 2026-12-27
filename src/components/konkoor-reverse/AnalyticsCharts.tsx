@@ -1,4 +1,5 @@
-import {useMemo, useState} from 'react';
+import {ARSHAD_1264_EXAMS} from '../../data/arshad_1264_exams';
+import {useMemo, useState, useRef} from 'react';
 import {ArrowLeft, Play} from 'lucide-react';
 import {SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {TOPIC_PATTERNS} from '../../data/konkoor_reverse/patterns';
@@ -14,24 +15,14 @@ interface AnalyticsChartsProps {
   onDrillTopic: (subject: SubjectId, subtopicId: string) => void;
 }
 
-const TREND_YEARS = [
-  {year: 1394, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1395, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1396, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1397, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1398, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1399, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1400, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1401, total: 135, minutes: 250, minPerQ: 1.85},
-  {year: 1402, total: 130, minutes: 250, minPerQ: 1.92},
-  {year: 1403, total: 130, minutes: 250, minPerQ: 1.92},
-  {year: 1404, total: 110, minutes: 220, minPerQ: 2.0},
-  {year: 1405, total: 110, minutes: 220, minPerQ: 2.0},
-];
+const TREND_YEARS = [...ARSHAD_1264_EXAMS].reverse().map(({year, totalQuestions, durationMinutes}) => ({
+  year, total: totalQuestions, minutes: durationMinutes, minPerQ: durationMinutes / totalQuestions,
+}));
 
 export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsProps) {
+  const selectionPanel = useRef<HTMLSelectElement>(null);
   const [chartSubject, setChartSubject] = useState<SubjectId | 'all'>('all');
-  const [selectedPattern, setSelectedPattern] = useState<TopicPattern>(
+  const [selection, setSelectedPattern] = useState<TopicPattern>(
     TOPIC_PATTERNS.find((p) => p.id === 'design-pavement-marshall') ?? TOPIC_PATTERNS[0],
   );
 
@@ -42,6 +33,9 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
         : TOPIC_PATTERNS.filter((p) => p.subject === chartSubject);
     return rankPatternsByROI(base).slice(0, 10);
   }, [chartSubject]);
+
+  const visible = chartSubject === 'all' ? TOPIC_PATTERNS : filteredRanked;
+  const selectedPattern = visible.includes(selection) ? selection : filteredRanked[0];
 
   // Dual-line trend chart coordinates
   const trendW = 560;
@@ -86,10 +80,10 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
           <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#D5E3EE] dark:border-[#244766]">
             <div>
               <h3 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
-                فراوانی و سوددهی مباحث پرتکرار
+                اولویت پیشنهادی مباحث
               </h3>
               <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-1">
-                با کلیک روی هر ردیف، نکته ساده و ترفند حل آن نمایش داده می‌شود
+                امتیازهای آموزشی از ۱۰۰ هستند. هر ردیف، زمان تقریبی حل را هم نشان می‌دهد.
               </p>
             </div>
             <button
@@ -147,21 +141,25 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setSelectedPattern(p)}
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setSelectedPattern(p);
+                    selectionPanel.current?.scrollIntoView({block:'center'});
+                  }}
                   className={`w-full text-right px-2.5 py-3 sm:py-2 min-h-[52px] transition-colors ${
                     isSelected ? 'bg-[#E5F2FF] dark:bg-[#173B59]' : 'hover:bg-[#F8FAFC] dark:hover:bg-[#173B59]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-xs mb-1.5">
-                    <span className="font-medium text-[#102B42] dark:text-[#E6EDF3] truncate inline-flex items-center gap-1.5 min-w-0">
+                    <span className="font-medium text-[#102B42] dark:text-[#E6EDF3] inline-flex flex-wrap items-center gap-1.5 min-w-0">
                       <span className="text-[#516B7E] dark:text-[#9AC0DC] shrink-0">{subj.shortName}</span>
                       <span className="text-[#CBD5E1] dark:text-[#395570] shrink-0" aria-hidden="true">·</span>
-                      <span className="truncate">{p.subtopic}</span>
+                      <span>{p.subtopic}</span>
                     </span>
                     <span className="tabular-nums text-[#516B7E] dark:text-[#9AC0DC] shrink-0 inline-flex items-center gap-3">
                       <span>{toPersianDigits(p.avgSeconds)}ث</span>
                       <strong className={`w-10 text-left ${SUBJECT_TEXT_CLASS[p.subject]}`}>
-                        {toPersianDigits(p.roiScore)}٪
+                        {toPersianDigits(p.roiScore)}
                       </strong>
                     </span>
                   </div>
@@ -169,7 +167,7 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
                     <div
                       className="h-full rounded-xs"
                       style={{
-                        width: `${Math.max(12, (p.roiScore - 70) * 3.33)}%`,
+                        width: `${p.roiScore}%`,
                         backgroundColor: subj.color,
                       }}
                     />
@@ -184,10 +182,10 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
         <div className="xl:col-span-5 kr-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div className="pb-3 border-b border-[#D5E3EE] dark:border-[#244766]">
             <h3 className="text-base sm:text-sm font-bold text-[#102B42] dark:text-[#E6EDF3]">
-              سرعت حل در برابر ارزش نمره
+              سرعت حل در برابر اولویت تمرین
             </h3>
             <p className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-1">
-              نقاط داخل محدوده آبی: تست‌های سریع (زیر ۷۰ ثانیه) و پرتکرار
+              ناحیهٔ آبی شامل مباحث تا ۷۰ ثانیه با امتیاز ۹۱ به بالاست.
             </p>
           </div>
 
@@ -196,8 +194,8 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
               viewBox={`0 0 ${scW} ${scH}`}
               direction="ltr"
               className="w-full h-auto"
-              role="img"
-              aria-label="نمودار پراکندگی سرعت حل و ارزش نمره مباحث"
+              role="group"
+              aria-label="نمودار پراکندگی سرعت حل و اولویت تمرین مباحث"
             >
               <rect
                 x={sx(35)}
@@ -236,7 +234,7 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
                     fontSize="9.5"
                     className="fill-[#516B7E] dark:fill-[#9AC0DC]"
                   >
-                    {toPersianDigits(v)}٪
+                    {toPersianDigits(v)}
                   </text>
                 </g>
               ))}
@@ -273,7 +271,7 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
                 زمان تقریبی حل هر تست (چپ‌تر = سریع‌تر)
               </text>
 
-              {TOPIC_PATTERNS.map((p) => {
+              {visible.map((p) => {
                 const subj = SUBJECT_MAP[p.subject];
                 const isSel = selectedPattern.id === p.id;
                 const cx = sx(Math.max(38, Math.min(115, p.avgSeconds)));
@@ -283,7 +281,7 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
                     key={`dot-${p.id}`}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${p.subtopic} — سوددهی ${p.roiScore} درصد، زمان ${p.avgSeconds} ثانیه`}
+                    aria-label={`${p.subtopic} — اولویت ${p.roiScore} از ۱۰۰، زمان ${p.avgSeconds} ثانیه`}
                     className="cursor-pointer focus:outline-none"
                     onClick={() => setSelectedPattern(p)}
                     onKeyDown={(e) => {
@@ -305,14 +303,17 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
                       stroke="#FFFFFF"
                       strokeWidth="1.5"
                     />
-                    <title>{`${p.subtopic} — سوددهی ${p.roiScore}% · زمان ${p.avgSeconds}ث`}</title>
+                    <title>{`${p.subtopic} — اولویت ${p.roiScore} از ۱۰۰ · زمان ${p.avgSeconds}ث`}</title>
                   </g>
                 );
               })}
             </svg>
           </div>
 
-          {/* Selected Pattern Detail Band */}
+          <select ref={selectionPanel} className="kr-pick" aria-label="انتخاب مبحث نمودار" value={selectedPattern.id}
+            onChange={event => setSelectedPattern(visible.find(p => p.id === event.target.value)!)}>
+            {visible.map(p => <option value={p.id} key={p.id}>{p.subtopic}</option>)}
+          </select>
           <div className="pt-3 border-t border-[#D5E3EE] dark:border-[#244766] space-y-2.5">
             <div className="flex items-center justify-between gap-2 text-sm sm:text-xs">
               <span className="font-semibold text-[#102B42] dark:text-[#E6EDF3]">
@@ -322,7 +323,7 @@ export function AnalyticsCharts({onOpenPatterns, onDrillTopic}: AnalyticsChartsP
                 </span>
               </span>
               <span className="tabular-nums text-[#516B7E] dark:text-[#9AC0DC]">
-                {toPersianDigits(selectedPattern.avgSeconds)}ث / {toPersianDigits(selectedPattern.roiScore)}٪
+                {toPersianDigits(selectedPattern.avgSeconds)}ث / {toPersianDigits(selectedPattern.roiScore)} از ۱۰۰
               </span>
             </div>
             <p className="text-base sm:text-xs leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">

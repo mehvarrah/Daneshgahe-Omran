@@ -1,3 +1,4 @@
+import {ResultsPage} from './ResultsPage';
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   AlertTriangle,
@@ -196,7 +197,8 @@ export function FormulasView({
     if (mode !== 'flashcards' || !activeCard) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || target?.closest('input,textarea,select,dialog,[contenteditable]')) return;
+      if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button,a,summary')) return;
       if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         setRevealed(true);
@@ -228,14 +230,7 @@ export function FormulasView({
     <div className="space-y-4 sm:space-y-5">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
-            فرمول‌نامه و سیستم حفظ هوشمند
-          </h2>
-          <p className="text-base sm:text-sm leading-7 sm:leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
-            {toPersianDigits(stats.total)} فرمول کنکور ارشد عمران (۱۳۹۴ تا ۱۴۰۵) با دسته‌بندی اهمیت، توضیح ساده پارامترها و جعبه لایتنر.
-          </p>
-        </div>
+        <h2>فرمول‌نامه و جعبهٔ لایتنر</h2>
 
         {/* Mode Switcher */}
         <div className="kr-glass grid grid-cols-2 sm:inline-flex rounded-xl p-1 shrink-0 gap-1">
@@ -462,8 +457,8 @@ export function FormulasView({
               </button>
             </div>
           ) : (
-            <div className="space-y-4">
-              {filtered.map((item) => {
+            <ResultsPage key={JSON.stringify([selectedSubject,selectedImportance,selectedStatus,query])} items={filtered} size={6}>
+              {(item) => {
                 const subj = SUBJECT_MAP[item.subject];
                 const imp = FORMULA_IMPORTANCE_META[item.importance];
                 const state = formulaProgress[item.id];
@@ -646,8 +641,8 @@ export function FormulasView({
                     )}
                   </article>
                 );
-              })}
-            </div>
+              }}
+          </ResultsPage>
           )}
         </div>
       )}

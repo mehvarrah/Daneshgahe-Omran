@@ -1,3 +1,4 @@
+import {ResultsPage} from './ResultsPage';
 import {useMemo, useState} from 'react';
 import {
   AlertTriangle,
@@ -77,7 +78,7 @@ export function ShortcutsView({
   const [activeKind, setActiveKind] = useState<ShortcutKind | 'all'>('all');
   const [query, setQuery] = useState('');
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
-  const [showRefSheet, setShowRefSheet] = useState(true);
+  const [showRefSheet, setShowRefSheet] = useState(false);
 
   const masteredSet = useMemo(() => new Set(masteredIds), [masteredIds]);
   const stats = useMemo(
@@ -117,18 +118,7 @@ export function ShortcutsView({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* Operational Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
-            نکات کنکوری و راه‌های سریع
-          </h2>
-          <p className="text-base sm:text-sm text-[#516B7E] dark:text-[#9AC0DC] leading-7 max-w-2xl">
-            تکنیک‌های حذف گزینه، محاسبات ذهنی بدون ماشین‌حساب، تبدیل واحدها و فرمول‌های پرتکرار ۶ درس. روی مواردی که حفظ شد «بلدم» بزن تا مرور شب آزمون ساده بماند.
-          </p>
-        </div>
-      </div>
-
+      <h2>میان‌برها و دام‌های محاسباتی</h2>
       {/* Hairline 3-Cell Summary Strip */}
       <section className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-3 gap-px">
         <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">
@@ -149,7 +139,7 @@ export function ShortcutsView({
           </div>
         </div>
         <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">
-          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">ذخیره زمان</div>
+          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">برآورد صرفه‌جویی</div>
           <div className="text-xl font-bold text-[#98500E] dark:text-[#FFD78B] tabular-nums mt-1">
             {toPersianDigits(approxMinutesSaved)}
             <span className="text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] mr-1">دقیقه</span>
@@ -375,8 +365,8 @@ export function ShortcutsView({
           </button>
         </div>
       ) : (
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((item) => {
+        <ResultsPage key={JSON.stringify([activeCategory,activeKind,query,onlyUnmastered])} items={filtered} size={4} grid>
+              {(item) => {
             const cat = CATEGORY_MAP[item.category];
             const kind = KIND_META[item.kind];
             const isMastered = masteredSet.has(item.id);
@@ -472,8 +462,8 @@ export function ShortcutsView({
                 </div>
               </article>
             );
-          })}
-        </section>
+          }}
+          </ResultsPage>
       )}
     </div>
   );
