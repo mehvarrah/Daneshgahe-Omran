@@ -1,32 +1,71 @@
 /* Shared main navigation. Keep the route indicator distinct from language tabs. */
-.campus-nav, .campus-dock, .campus-sheet {
-  --nav-blue: #0965d4;
+.lg-header, .campus-dock, .campus-sheet {
   --nav-ink: #153652;
   --nav-muted: #506981;
   --nav-line: #1536521a;
 }
-.dark :is(.campus-nav, .campus-dock, .campus-sheet) {
-  --nav-blue: #1264bd;
+.dark :is(.lg-header, .campus-dock, .campus-sheet) {
   --nav-ink: #eff8ff;
   --nav-muted: #b6cee2;
   --nav-line: #ddebff20;
 }
 .campus-nav .campus-tab-icon { display: none; }
-.campus-nav button[role=radio] { gap: 7px; height: 38px; }
-.campus-nav [aria-checked=true] { color: white; }
-.campus-nav .lg-tab-active-pill, .campus-dock [data-selected=true] {
-  background: var(--nav-blue);
-  box-shadow: inset 0 1px 2px #ffffff42, 0 3px 8px #0758b72b;
-  color: white;
-}
-.campus-nav button[aria-expanded] {
-  min-height: 38px;
-  background: none;
-  border-color: transparent;
+/* One glass header with flat controls. Leave the resources popup independent. */
+.lg-header :is(.campus-nav, .header-utilities) .lg-tabs-fallback {
+  padding: 0;
+  background: transparent;
+  border: none;
   box-shadow: none;
-  color: var(--nav-ink);
+  backdrop-filter: none;
 }
-.campus-nav button[aria-expanded=true] { background: #1985ff1a; }
+.lg-header :is(.header-utilities > button, [role=radio], .campus-nav button[aria-expanded]) {
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 6px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--nav-ink);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+  transform: none;
+}
+.lg-header .header-utilities > button svg { width: 18px; height: 18px; color: inherit; }
+.lg-header .lg-tab-active-pill { display: none; }
+.lg-header :is(.header-utilities > button, [role=radio], .campus-nav button[aria-expanded]):focus-visible {
+  outline: 2px solid #388aff;
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .lg-header :is(.header-utilities > button, [role=radio], .campus-nav button[aria-expanded]):hover {
+    background: var(--nav-line);
+    box-shadow: none;
+  }
+}
+.lg-header :is(.campus-nav, .header-utilities) :is(button[aria-checked=true],button[aria-expanded=true]) {
+  background: #007aff1a;
+  color: #0058bc;
+  font-weight: 750;
+}
+.dark .lg-header :is(.campus-nav, .header-utilities) :is(button[aria-checked=true],button[aria-expanded=true]) {
+  color: #91cbff;
+  background: #3291ff29;
+}
+.header-utilities > div:first-child {
+  border-inline-end: 1px solid var(--nav-line);
+  padding-inline-end: 10px;
+  margin-inline-end: 6px;
+}
+.header-utilities [role=radio] { padding-inline: 9px; }
+@media (width < 80rem) {
+  .lg-header .header-utilities > button { padding-inline: 0 !important; }
+  .lg-header [data-testid="header-pwa-update-btn"] > span:last-child { display: none; }
+}
+.campus-dock [data-selected=true] {
+  box-shadow: inset 0 1px 2px #ffffff42, 0 3px 8px #0758b72b;
+}
 @media (width >= 80rem) {
   .campus-nav .campus-tab-icon { display: block; }
   .campus-nav button[role=radio] { padding-inline: 12px; }

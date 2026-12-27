@@ -79,14 +79,14 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
       className="sticky top-0 z-30 lg-header text-[#0F273B] dark:text-white"
     >
       <div
-        className={`${maxWidthClass} mx-auto px-3.5 sm:px-6 lg:px-8 h-15 md:h-[68px] flex items-center justify-between gap-2 lg:gap-4`}
+        className={`${maxWidthClass} mx-auto px-3.5 max-[350px]:px-2 sm:px-6 lg:px-8 h-15 md:h-[68px] flex items-center justify-between gap-2 lg:gap-4`}
       >
         {/* Zone 1: Clean Brand Wordmark with Custom Civil Engineering University Crest */}
         <button
           type="button"
           onClick={onOpenHome}
           aria-label={langMode === 'en' ? 'Civil Eng. University Home' : 'صفحه اصلی دانشگاه عمران'}
-          className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap min-w-0 md:shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
+          className="text-[15px] max-[350px]:text-[14px] max-[350px]:gap-1 lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap min-w-0 md:shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
         >
           <img
             src="/images/university_crest.webp?v=2"
@@ -97,14 +97,14 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
           />
           <span className="truncate md:hidden lg:inline">
-            {langMode === 'en' ? <>Civil Eng.<span className="max-[359px]:hidden"> University</span></> : 'دانشگاه عمران'}
+            {langMode === 'en' ? <>Civil Eng.<span className="max-[390px]:hidden"> University</span></> : 'دانشگاه عمران'}
           </span>
         </button>
 
         {/* Zone 2: Floating macOS 26 Liquid Glass Navigation Capsule */}
         <nav
           aria-label={uiLang === 'fa' ? 'ناوبری اصلی دانشگاه' : 'Primary university navigation'}
-          className="hidden md:flex items-center gap-2 rounded-full campus-nav lg-nav-capsule p-1"
+          className="hidden md:flex items-center gap-1 campus-nav"
         >
           <UniversityGlassTabs<'home' | 'faculties' | 'calculators' | 'animations'>
             aria-label={uiLang === 'fa' ? 'بخش‌های اصلی دانشگاه' : 'Main sections'}
@@ -171,7 +171,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
         </nav>
 
         {/* Zone 3: Utility Controls */}
-        <div className="header-utilities flex items-center gap-0 md:gap-2 shrink-0">
+        <div className="header-utilities flex items-center gap-0 xl:gap-1 shrink-0">
           <div className="hidden xl:flex">
             <UniversityGlassTabs<LangMode>
               aria-label={uiLang === 'fa' ? 'انتخاب زبان نمایش' : 'Display language'}
@@ -261,7 +261,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             aria-label={uiLang === 'fa' ? 'جستجو' : 'Search'}
             className="w-11 min-h-[44px] !px-0 xl:w-auto xl:!px-4 text-[#0F273B] dark:text-white font-semibold"
             icon={
-              <Search className="w-4 h-4 xl:w-3.5 xl:h-3.5 text-[#173B59] dark:text-[#7CC4FF]" />
+              <Search className="w-4 h-4 text-[#173B59] dark:text-[#7CC4FF]" />
             }
             iconPosition="start"
           >
@@ -314,7 +314,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             }
             iconPosition="start"
           >
-            <span className="hidden lg:inline max-w-[104px] truncate">{accountLabel}</span>
+            <span className="hidden min-[1366px]:inline max-w-[88px] truncate">{accountLabel}</span>
           </UniversityGlassButton>
         </div>
       </div>

@@ -2409,17 +2409,6 @@ button.plate-inspect { min-height: 40px; cursor: zoom-in; }
   background: #0058bc;
 }
 
-@media screen and (width < 48rem) {
-  /* Keep a single glass surface across the mobile header. */
-  .lg-header .header-utilities .lg-btn-clear {
-    min-width: 44px;
-    min-height: 44px;
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-  }
-}
-
 /* ============================================================================
    University-Wide Journey Semantic Tone Helpers & Subject Identity Hues
    ============================================================================ */

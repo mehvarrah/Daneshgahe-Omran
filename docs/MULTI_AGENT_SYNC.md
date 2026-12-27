@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Codex · Header consistency
+
+- Unified header controls at 44px on one glass surface, retaining PWA and language actions. Bottom navigation unchanged. Build and typecheck passed. Guest Chromium verified header geometry at nine widths from 320 to 1536px in Persian light and English dark, plus desktop dropdown and Escape. Signed-in and native installation states remain unverified.
+
 ### 2026-12-27 — Codex · University menus (rebased onto 0712bb9)
 
 - Merged upstream PWA install, progress export, license and GitHub links, and semantic colors. Post-rebase checks passed for build, TypeScript, 13 PWA/architecture/routing tests and 11 Chromium menu configurations. Full check below was run before rebase.
