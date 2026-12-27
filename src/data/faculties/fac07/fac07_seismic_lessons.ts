@@ -1,11 +1,11 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
 import { FAC07_MSC_LESSONS } from './fac07_msc_lessons';
 import { FAC07_CHOPRA_STRUCTURE_LESSONS } from './fac07_chopra_structure_lessons';
-import { FAC07_CHOPRA_PART1A_LESSONS } from './fac07_chopra_part1a_lessons';
-import { FAC07_CHOPRA_PART1B_LESSONS } from './fac07_chopra_part1b_lessons';
-import { FAC07_CHOPRA_PART2A_LESSONS } from './fac07_chopra_part2a_lessons';
-import { FAC07_CHOPRA_PART2B_LESSONS } from './fac07_chopra_part2b_lessons';
-import { FAC07_CHOPRA_PART3_LESSONS } from './fac07_chopra_part3_lessons';
+import { FAC07_CHOPRA_SDOF_FOUNDATIONS_LESSONS } from './fac07_chopra_sdof_foundations_lessons';
+import { FAC07_CHOPRA_SDOF_RESPONSE_LESSONS } from './fac07_chopra_sdof_response_lessons';
+import { FAC07_CHOPRA_MDOF_LESSONS } from './fac07_chopra_mdof_lessons';
+import { FAC07_CHOPRA_EARTHQUAKE_RESPONSE_LESSONS } from './fac07_chopra_earthquake_response_lessons';
+import { FAC07_CHOPRA_ADVANCED_LESSONS } from './fac07_chopra_advanced_lessons';
 import { FAC07_CHOPRA_APPENDICES_LESSONS } from './fac07_chopra_appendices_lessons';
 
 const FAC07_EXISTING_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> = {
@@ -958,11 +958,11 @@ const FAC07_EXISTING_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> =
 export const FAC07_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> = {
   ...FAC07_EXISTING_SEISMIC_LESSONS,
   ...FAC07_CHOPRA_STRUCTURE_LESSONS,
-  ...FAC07_CHOPRA_PART1A_LESSONS,
-  ...FAC07_CHOPRA_PART1B_LESSONS,
-  ...FAC07_CHOPRA_PART2A_LESSONS,
-  ...FAC07_CHOPRA_PART2B_LESSONS,
-  ...FAC07_CHOPRA_PART3_LESSONS,
+  ...FAC07_CHOPRA_SDOF_FOUNDATIONS_LESSONS,
+  ...FAC07_CHOPRA_SDOF_RESPONSE_LESSONS,
+  ...FAC07_CHOPRA_MDOF_LESSONS,
+  ...FAC07_CHOPRA_EARTHQUAKE_RESPONSE_LESSONS,
+  ...FAC07_CHOPRA_ADVANCED_LESSONS,
   ...FAC07_CHOPRA_APPENDICES_LESSONS,
   ...FAC07_MSC_LESSONS,
 };
