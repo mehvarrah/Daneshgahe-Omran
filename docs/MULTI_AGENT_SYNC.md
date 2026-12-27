@@ -76,6 +76,13 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Codex · Illustrated university home (local on 3094334)
+
+- Updated the boot shell and React home to share a local SVG suspension bridge. The hero uses a responsive light/dark palette, compact journey and resume links, and distinct shortcut colors. Existing truss activity, mobile disclosures, data and observatory loading remain intact.
+- The SVG is static by default. Keep the #motion fragment on the picture source gated by the page media query. Chromium frame comparisons confirmed moving, stationary and moving frames again when toggling reduced motion.
+- Checked guest layouts in Chromium at 320, 360, 390, 430, 768, 1024 and 1366px with additional English, bilingual and dark samples. Tested the truss dialog, stats disclosure, Journey and Back. Physical devices were not tested.
+- Build and typecheck passed. npm run check passed 779 unit tests then stopped on backend load p95 of 188ms during concurrent work. Reran backend and remaining stages serially with unchanged thresholds. Passed 51 backend tests including load, 990 calculator assertions, 3313 content checks, 841 UI views and 4005 schema/link checks. Vite still warns about large chunks.
+
 ### 2026-12-27 — Codex · Mobile university navigation and study layout (local on d7f7bc8)
 
 - Below 768px the header uses the existing More language picker. Home keeps primary actions visible and groups stats, live simulation, study paths and resources in four disclosures. Desktop keeps these sections visible. Preserve the observatory lazy loader and Gemini's error boundary.

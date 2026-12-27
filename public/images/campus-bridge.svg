@@ -1,0 +1,184 @@
+<svg id="motion" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 600" preserveAspectRatio="none">
+  <title>Suspension bridge at the foot of the mountains</title>
+  <style>
+    svg {
+      --sky:#83c9ff; --haze:#e8f6ff; --horizon:#ffedd2; --sun:#fff4bb;
+      --peak:#87bdf0; --snow:#f7fdff; --ridge:#5799d7; --city:#427fbf;
+      --water:#91dafe; --deep:#1782db; --light:#ebf9ff; --face:#539ce0;
+      --shade:#1059ac; --steel:#093d83; --ink:#082e63; --leaf:#067685;
+      --glass:#c7ebff; --mist:.74; --stars:0;
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --sky:#061838; --haze:#164889; --horizon:#ef997f; --sun:#ffedbb;
+        --peak:#345991; --snow:#b3caee; --ridge:#1c4181; --city:#102e60;
+        --water:#3263a1; --deep:#071c44; --light:#81c1fa; --face:#29599e;
+        --shade:#112e67; --steel:#051d45; --ink:#061633; --leaf:#104555;
+        --glass:#ffc474; --mist:.25; --stars:.72;
+      }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      #motion:target .van { animation: drive 26s linear infinite -8s }
+      #motion:target .car { animation: drive 19s linear infinite reverse -15s }
+      #motion:target .flock { animation: glide 22s ease-in-out infinite alternate }
+      #motion:target .ripples { animation: glint 5s ease-in-out infinite alternate }
+    }
+    @keyframes drive { from { transform:translate(-80px,0) scale(1.16) } to { transform:translate(820px,0) scale(.38) } }
+    @keyframes glide { to { transform:translate(76px,-16px) } }
+    @keyframes glint { from { opacity:.28 } to { opacity:.75 } }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="var(--sky)"/><stop offset=".62" stop-color="var(--haze)"/><stop offset="1" stop-color="var(--horizon)"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".2" y2="1">
+      <stop stop-color="var(--water)"/><stop offset="1" stop-color="var(--deep)"/>
+    </linearGradient>
+    <linearGradient id="tower" x2="0" y2="1">
+      <stop stop-color="var(--light)"/><stop offset=".6" stop-color="var(--face)"/><stop offset="1" stop-color="var(--shade)"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffce71" stop-opacity=".85"/><stop offset="1" stop-color="#ffe2a1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="windows" width="8" height="10" patternUnits="userSpaceOnUse">
+      <path fill="var(--glass)" opacity=".72" d="M1 0h4v5H1z"/>
+    </pattern>
+    <pattern id="truss" width="38" height="18" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="var(--light)" stroke-width="2.4" d="M0 0l19 18L38 0v18"/>
+    </pattern>
+    <pattern id="rail" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path stroke="var(--steel)" stroke-width="1.5" d="M1 0v8"/>
+    </pattern>
+    <g id="block">
+      <path fill="var(--city)" d="M0 100V5l14-5 24 6v94z"/>
+      <path fill="var(--light)" opacity=".42" d="M14 0l24 6v94H14z"/>
+      <path fill="url(#windows)" d="M15 8h22v92H15z"/>
+    </g>
+    <g id="district">
+      <use href="#block" transform="translate(0 46) scale(.8 .54)"/>
+      <use href="#block" x="30"/>
+      <use href="#block" transform="translate(53 23) scale(.74 .77)"/>
+      <use href="#block" transform="translate(80 52) scale(1 .48)"/>
+    </g>
+    <g id="leg">
+      <path fill="var(--steel)" d="M0 0l11 5 7 367-12 5z"/>
+      <path fill="url(#tower)" d="M-14 3L0 0l6 377-30 4Z"/>
+      <path fill="var(--light)" d="M-14 3l3-1-8 374-5 5Z"/>
+      <path fill="var(--shade)" opacity=".6" d="M-7 12l4-1-1 250-8 2Z"/>
+      <path fill="var(--ink)" d="M-16 3l1-7L1-7l12 5v8L0 2Z"/>
+      <path fill="#ff9560" d="M-6-10h4v5h-4z"/>
+    </g>
+    <g id="pier">
+      <path fill="var(--ink)" d="M-30 379l90-6 34 8-77 9-47-5Z"/>
+      <path fill="var(--face)" d="M-29 354l38 8v22l-38-5Z"/>
+      <path fill="var(--steel)" d="M9 362l82-9v23l-82 8Z"/>
+      <path fill="var(--light)" d="M-29 354l69-7 51 6-82 9Z"/>
+    </g>
+    <path id="cable" d="M-94 357Q90 276 165 83Q335 444 508 215Q609 302 792 317" fill="none"/>
+    <!-- Vertical hangers terminate on the deck line y = 391 - .093x. -->
+    <path id="hangers" d="M-76 348.7V398.1M-58 339.5V396.4M-40 329.4V394.7M-22 318.3V393.0M-4 306.1V391.4M14 292.6V389.7M32 277.6V388.0M50 261.0V386.4M68 242.4V384.7M86 221.4V383.0M104 197.7V381.3M122 170.4V379.7M140 138.5V378.0M183 119.6V374.0M201 152.8V372.3M219 182.7V370.6M237 209.2V369.0M255 232.5V367.3M273 252.5V365.6M291 269.2V363.9M309 282.6V362.3M327 292.7V360.6M345 299.6V358.9M363 303.3V357.2M381 303.6V355.6M399 300.8V353.9M417 294.7V352.2M435 285.4V350.5M453 273.0V348.9M471 257.3V347.2M489 238.4V345.5M526 229.4V342.1M544 242.0V340.4M562 253.1V338.7M580 262.8V337.1M598 271.4V335.4M616 278.9V333.7M634 285.6V332.0M652 291.5V330.4M670 296.6V328.7M688 301.2V327.0M706 305.1V325.3M724 308.5V323.7M742 311.3V322.0M760 313.8V320.3M778 315.7V318.6" fill="none"/>
+    <path id="bird" d="M0 0Q7-1 11 5Q15-4 24-5Q15 0 12 9Z"/>
+    <path id="fir" d="M0 0l-10 32 6-2-12 27 8-3-15 33 10-3-18 36h62L13 84l10 3L8 54l8 3L4 30l6 2Z"/>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h840v397H0z"/>
+  <path stroke="white" opacity="var(--stars)" stroke-linecap="round" stroke-width="2.6"
+    d="M56 35h.1M116 94h.1M192 30h.1M288 52h.1M363 19h.1M391 86h.1M482 56h.1M530 117h.1M645 39h.1M601 66h.1"/>
+  <circle cx="405" cy="205" r="189" fill="url(#halo)"/>
+  <circle cx="405" cy="205" r="57" fill="var(--sun)"/>
+  <g fill="white" opacity="var(--mist)">
+    <path d="M0 126q59-14 84 1l61 6H0ZM255 174l73-9 28 3 22 5 93 4H253ZM460 92l89-8 48 2 44 8H440ZM22 69l78-6 59 7Z"/>
+  </g>
+  <g class="flock" fill="var(--steel)">
+    <use href="#bird" transform="translate(299 91) rotate(9)"/>
+    <use href="#bird" transform="translate(261 77) scale(.65)"/>
+    <use href="#bird" transform="translate(328 68) scale(.54)"/>
+    <use href="#bird" transform="translate(353 101) scale(.5)"/>
+    <use href="#bird" transform="translate(284 114) scale(.45)"/>
+  </g>
+  <!-- Rock faces, permanent snow and successive foothills -->
+  <path fill="var(--peak)" d="M0 211l52-19 30 9 65-48 53 33 32-5 92 65 33-15 61 34 46-17 42-35 20 3 76-61 24 12 62 53 59-15 93 40v150H0Z"/>
+  <path fill="var(--snow)" d="M69 218l78-65 53 33 32-5 43 33-51-17-2 12-29-18 25 40-48-38-23-40-7 33-26 27 9-26Zm429 11 104-74 24 12 65 56-46-18-27-25 16 32-31-31-6 19-17-5-51 49 24-36Z"/>
+  <path fill="var(--ridge)" opacity=".47" d="M0 239l75-17 38 25 34-52 45 37 40-1 45 35 82 20 64-14 47 7 99-47 34-28 60 51 83-26 94 54v113H0Z"/>
+  <path fill="var(--ridge)" opacity=".72" d="M0 223l34 23 43-7 54 37 25-11 45 11 61-16 41 36 44-5 65 24 49-21 27 5 83-30 30 6 84-26 155 2v139H0Z"/>
+  <g opacity=".82">
+    <use href="#district" transform="translate(-60 266) scale(1 1.18)"/>
+    <use href="#district" transform="translate(45 295) scale(.9)"/>
+    <use href="#district" transform="translate(162 303) scale(.8)"/>
+    <use href="#district" transform="translate(254 310) scale(.72)"/>
+    <use href="#district" transform="translate(338 332) scale(.49)"/>
+    <use href="#district" transform="translate(386 313) scale(.66)"/>
+    <use href="#district" transform="translate(464 326) scale(.56)"/>
+    <use href="#district" transform="translate(540 286) scale(.94)"/>
+    <use href="#district" transform="translate(652 249) scale(1.34)"/>
+    <path fill="var(--city)" d="M75 366l9-109-7-14v-8l6-3 3-10 2-59 2 59 4 10 6 3v8l-7 14 8 109Z"/>
+    <path stroke="var(--glass)" stroke-width="3" d="M77 240h22m-10 18 2 80"/>
+  </g>
+  <path fill="var(--shade)" d="M0 360l91 19 177-12 73 10 184-9 35 7 150-22 130 13v36H0Z"/>
+  <path fill="url(#lake)" d="M0 386h840v214H0z"/>
+  <path fill="var(--light)" opacity=".36" d="M0 387h758l-351 15-181-9-226 5Z"/>
+  <path fill="var(--shade)" opacity=".33" d="M0 413l622-28 59 14-148 16-33 10-348 72L0 505Z"/>
+  <path fill="var(--steel)" opacity=".35" d="M167 445h116l-66 37 36 6-58 17 20 4-100 27 58-38-22-8 35-27h-66Zm334-25h79l-52 9 10 6-48 9 24-12-17-1Z"/>
+  <path class="ripples" stroke="var(--light)" stroke-width="2" fill="none" d="M330 405h95m-33 6h72m-185 21h41m56-5h69m140-14h57m-199 26h70m-176 12h74m-128 24h146m38 12h57m-180 17h82m46 31h175m-145 10h81m-284 14h90m-62 12h44M82 480h67m91-25h45M450 471h24m24-15h45"/>
+  <!-- Far edge of the suspension bridge -->
+  <use href="#pier" transform="translate(506 210) scale(.56)"/>
+  <use href="#pier" transform="translate(162 80)"/>
+  <g stroke="var(--shade)">
+    <use href="#hangers" stroke-width="1.25"/>
+    <use href="#cable" stroke-width="4"/>
+  </g>
+  <use href="#leg" transform="translate(165 83)"/>
+  <use href="#leg" transform="translate(508 215) scale(.53)"/>
+  <g fill="var(--shade)" stroke="var(--light)" stroke-width="2">
+    <path d="M165 117l77-10v19l-77 9Zm0 104 77-11v20l-77 10Zm-4 109 88-10v19l-88 11Z"/>
+    <path d="M506 237l43-6v10l-43 5Zm0 54 43-6v10l-43 5Z"/>
+  </g>
+  <!-- Deck, railings and passing traffic -->
+  <g transform="matrix(1 -.093 0 1 0 391)">
+    <path fill="var(--steel)" d="M0 0h840v29L0 39Z"/>
+    <path fill="var(--face)" d="M0 0h840v7L0 19Z"/>
+    <path stroke="var(--light)" stroke-width="2" d="M0 1h840"/>
+    <g transform="translate(0 9)">
+      <g class="van" transform="translate(296 0) scale(.8)">
+        <path fill="#ff8c35" d="M0-27h45V0H0zm46 6h13l9 12v9H46z"/>
+        <path fill="#fff3cd" d="M0-27h45v4H0zM48-18h9l5 8H48Z"/>
+        <path stroke="var(--ink)" stroke-width="8" stroke-linecap="round" d="M9 0h1m23 0h1m21 0h1"/>
+      </g>
+      <g class="car" transform="translate(67 0)">
+        <path fill="white" d="M-3-7l8-2 6-6h15l8 6 5 1v8H-3Z"/>
+        <path fill="#124481" d="M8-9l5-5h12l6 5Z"/>
+        <path stroke="var(--ink)" stroke-width="6" stroke-linecap="round" d="M5 0h1m23 0h1"/>
+      </g>
+    </g>
+    <g transform="matrix(1 -.012 0 1 0 18)">
+      <path fill="url(#rail)" d="M0-8h840v8H0Z"/>
+      <path stroke="var(--light)" stroke-width="2" d="M0-8h840M0 0h840"/>
+      <path fill="url(#truss)" d="M0 0h840v18H0Z"/>
+      <path stroke="var(--face)" stroke-width="4" d="M0 18h840M0 0h840"/>
+    </g>
+
+  </g>
+  <g transform="matrix(.92 .004 0 1.08 90 -23.7)">
+    <use href="#hangers" stroke="var(--steel)" stroke-width="1.65"/>
+    <use href="#cable" stroke="var(--steel)" stroke-width="5"/>
+    <use href="#cable" stroke="var(--light)" stroke-width="1.7" y="-2"/>
+  </g>
+  <use href="#leg" transform="translate(242 67) scale(1.07 1.05)"/>
+  <use href="#leg" transform="translate(551 212) scale(.55)"/>
+  <path fill="var(--steel)" d="M211 457l52-6 7 17-57 9Zm326-42 26-4 4 10-29 4Z"/>
+  <!-- Abutment at the eastern shore -->
+  <path fill="var(--steel)" d="M761 338l79-8v62h-92v-31h13Z"/>
+  <path fill="var(--shade)" d="M761 345l26-4v49h-26Z"/>
+  <path fill="var(--leaf)" d="M727 384l45-17 68-4v34l-113-5Z"/>
+  <!-- Shoreline -->
+  <path fill="var(--leaf)" d="M840 392l-129 16-43 12-36 19-68 5 30 17 246 40Z"/>
+  <g fill="var(--ink)">
+    <path d="M0 449l60 36 66 8 66 55 74 11 72 41H0ZM840 425l-141 16-58 38-41 22-18 26-101 28-68 45h427Z"/>
+    <use href="#fir" transform="translate(8 374) scale(1.45)"/>
+    <use href="#fir" transform="translate(55 425) scale(.93)"/>
+    <use href="#fir" transform="translate(93 455) scale(.68)"/>
+    <use href="#fir" transform="translate(662 381) scale(1.1)"/>
+    <use href="#fir" transform="translate(611 440) scale(.78)"/>
+    <use href="#fir" transform="translate(574 489) scale(.58)"/>
+  </g>
+</svg>

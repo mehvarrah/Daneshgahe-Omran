@@ -301,26 +301,19 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       <section aria-labelledby="campus-title">
         <div className="campus-hero">
           <div className="campus-copy">
-            <div className="campus-eyebrow">
+            <div className="campus-eyebrow" data-testid="hero-free-note">
               <GraduationCap size={21} aria-hidden="true"/>
-              {text('دانشگاه جامع و تعاملی مهندسی عمران', 'Civil Engineering Digital University')}
+              {text('آموزش رایگان، بدون نیاز به ثبت‌نام', 'Free to start. No sign-up needed.')}
             </div>
             <h1 id="campus-title">
               {text('مهندسی عمران،', 'Civil engineering')}{' '}
               <span>{text('از کلاس تا کارگاه', 'in practice')}</span>
             </h1>
             <BilingualSubtitle langMode={langMode} fa="مهندسی عمران، از کلاس تا کارگاه" en="Civil engineering in practice" />
-            <p className="campus-lead hidden md:block">{text(
-              'از تحلیل اولین خرپا تا طراحی پل، با درس‌های تعاملی، شبیه‌سازی و آزمایشگاه‌های سه‌بعدی یاد بگیرید.',
-              'From your first truss to bridge design, learn by experimenting with interactive lessons, simulations and 3D labs.'
+            <p className="campus-lead">{text(
+              'از تحلیل یک خرپا تا طراحی پل، با درس‌های تعاملی و آزمایشگاه‌های سه‌بعدی یاد بگیرید.',
+              'Explore structures from trusses to bridges with interactive lessons and 3D labs.'
             )}</p>
-            <p className="campus-lead" data-testid="hero-free-note">
-              <span className="md:hidden">{text('رایگان، بدون نیاز به ثبت‌نام', 'Free to start. No sign-up needed.')}</span>
-              <span className="hidden md:inline">{text(
-                'برای دانشجوی کارشناسی از ترم اول تا داوطلب ارشد و مهندس شاغل — رایگان است و برای شروع نیازی به ثبت‌نام نیست.',
-                'For undergraduates from term one to graduate applicants and working engineers — free, and no sign-up needed to start.'
-              )}</span>
-            </p>
             <div className="campus-actions">
               <UniversityGlassActionButton
                 size="lg" material="tinted" isRtl={isRtl}
@@ -341,36 +334,38 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 <span className="hidden md:inline">{text(`ورود به ${number(stats.totalFaculties)} دانشکده`, `Explore ${stats.totalFaculties} faculties`)}</span>
               </UniversityGlassButton>
             </div>
-            <button type="button" className="campus-journey" onClick={onOpenJourney}>
-              <img src="/images/omran-c/avatar.webp" alt="" width={50} height={50}/>
-              <span><strong>{text('مسیر یادگیری من', 'My learning journey')}</strong>
-                <span className="hidden md:inline">{text('با عمران‌سی برای کارشناسی، کنکور ارشد یا کار تمرین کن', 'Train with Omran-C for your degree, graduate exam or work')}</span></span>
-              <Arrow size={19}/>
-            </button>
-            {lastStudied && lastStudiedFaculty ? (
-              <button type="button" className="campus-resume" onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}>
-                <Play size={15}/>
-                <span>{text('ادامهٔ مطالعهٔ ', 'Continue ')}
-                  <b>{text((lastStudiedSubtopic ?? lastStudiedFaculty).titleFa,
-                    (lastStudiedSubtopic ?? lastStudiedFaculty).titleEn)}</b>
-                </span>
-                <Arrow size={15}/>
+            <div className="campus-links">
+              <button type="button" className="campus-journey" onClick={onOpenJourney}>
+                <img src="/images/omran-c/avatar.webp" alt="" width={36} height={36}/>
+                {text('مسیر یادگیری من', 'My learning journey')}
+                <Arrow size={16} aria-hidden="true"/>
               </button>
-            ) : (
-              <button type="button" className="campus-resume campus-math" onClick={() => onOpenFaculties('fac12')}>
-                <Sigma size={16}/>
-                <span>{text('ریاضیات مهندسی', 'Engineering math')}</span>
-                <span>{text(`${number(fac12ActiveLessons)} درس و ${number(activeMathLabsCount)} آزمایشگاه`,
-                  `${fac12ActiveLessons} lessons and ${activeMathLabsCount} labs`)}</span>
-                <Arrow size={15}/>
-              </button>
-            )}
+              {lastStudied && lastStudiedFaculty ? (
+                <button type="button" className="campus-resume" onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}>
+                  <Play size={15}/>
+                  <span>{text('ادامهٔ مطالعهٔ ', 'Continue ')}
+                    <b>{text((lastStudiedSubtopic ?? lastStudiedFaculty).titleFa,
+                      (lastStudiedSubtopic ?? lastStudiedFaculty).titleEn)}</b>
+                  </span>
+                  <Arrow size={15}/>
+                </button>
+              ) : (
+                <button type="button" className="campus-resume campus-math"
+                  title={text(`${number(fac12ActiveLessons)} درس و ${number(activeMathLabsCount)} آزمایشگاه`,
+                    `${fac12ActiveLessons} lessons and ${activeMathLabsCount} labs`)} onClick={() => onOpenFaculties('fac12')}>
+                  <Sigma size={16}/>
+                  <span>{text('ریاضیات مهندسی', 'Engineering math')}</span>
+                </button>
+              )}
+            </div>
           </div>
           <div className="campus-workshop">
-            <img src="/images/bridge_workshop.webp" width={960} height={480}
-              loading="eager" fetchPriority="high" decoding="sync"
-              alt={text('دانشجویان عمران در حال بررسی اتصال‌های یک ماکت پل خرپایی در کارگاه',
-                'Civil engineering students inspecting the joints of a model truss bridge in the workshop')}/>
+            <picture>
+              <source media="(prefers-reduced-motion: no-preference)" srcSet="/images/campus-bridge.svg#motion" />
+              <img src="/images/campus-bridge.svg" width={840} height={600}
+                loading="eager" fetchPriority="high" decoding="sync"
+                alt={text('تصویرسازی پل معلق در دامنهٔ کوهستان', 'An illustrated suspension bridge below snow-capped mountains')}/>
+            </picture>
             <TrussPreview langMode={langMode} onLesson={() => onOpenFaculties('fac01', 'f1_trusses')}/>
           </div>
         </div>
@@ -395,7 +390,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
       <section id="start-here" className="scroll-mt-24" aria-labelledby="start-here-heading">
         <div className="campus-start-heading">
-          <img src="/images/omran-c/avatar.webp" alt={text('عمران‌سی', 'Omran-C')} width="58" height="58" decoding="async"/>
+          <Compass className="campus-compass" size={26} aria-hidden="true" />
           <div>
             <h2 id="start-here-heading">{text('از اینجا شروع کنید', 'Start here')}</h2>
             <BilingualSubtitle langMode={langMode} fa="از اینجا شروع کنید" en="Start here"/>
