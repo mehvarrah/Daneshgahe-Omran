@@ -1,7 +1,7 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
-import { FAC05_RC_PHASE8_LESSONS } from './fac05_rc_phase8_lessons';
-import { FAC05_RC_PHASE9_LESSONS } from './fac05_rc_phase9_lessons';
-import { FAC05_RC_PHASE10_LESSONS } from './fac05_rc_phase10_lessons';
+import { FAC05_RC_SHEAR_TORSION_LESSONS } from './fac05_rc_shear_torsion_lessons';
+import { FAC05_RC_SHEAR_WALL_LESSONS } from './fac05_rc_shear_wall_lessons';
+import { FAC05_RC_ETABS_PUSHOVER_LESSONS } from './fac05_rc_etabs_pushover_lessons';
 
 export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = {
   f5_cement_agg: {
@@ -2439,14 +2439,14 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
 
 
   // Track B Phase 8 Upgraded RC Lessons (RC-01..RC-09, RC-11, RC-13 + Labs 11–17)
-  ...FAC05_RC_PHASE8_LESSONS,
+  ...FAC05_RC_SHEAR_TORSION_LESSONS,
 
   // Track B Phase 9 Upgraded & New Advanced RC Lessons (RC-10, RC-12, RC-14..RC-19 + Labs 18–19)
   // Provides upgraded f5_shear_wall, f5_prestressed and new f5_seismic_smf, f5_precast_tall
-  ...FAC05_RC_PHASE9_LESSONS,
+  ...FAC05_RC_SHEAR_WALL_LESSONS,
 
   // Track B Phase 10 Final Advanced RC Lessons (RC-20 & RC-21 + Capstone Projects 9–10 + 4-Tab Phase 10 Studio)
-  ...FAC05_RC_PHASE10_LESSONS,
+  ...FAC05_RC_ETABS_PUSHOVER_LESSONS,
 
   // ============================================================================
   // PHASE 5 — TRACK A (CONCRETE TECHNOLOGY): MICROSTRUCTURE (ITZ), HARDENED MECHANICS & CONCRETE LAB / NDT
