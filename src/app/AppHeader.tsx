@@ -156,7 +156,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
               <>
                 <span>{uiLang === 'fa' ? 'پیشرفت مطالعه' : 'Study Progress'}</span>
                 <span className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#7CC4FF]">
-                  {completedTotal.toLocaleString(uiLang === 'fa' ? 'fa-IR' : 'en')} {uiLang === 'fa' ? 'تکمیل‌شده' : 'done'}
+                  {completedTotal.toLocaleString(uiLang === 'fa' ? 'fa-IR' : 'en')} {uiLang === 'fa' ? 'درس و ماژول تکمیل‌شده' : 'lessons & modules done'}
                 </span>
               </>
             }

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import {
   ArrowLeft,
   ArrowRight,
@@ -51,6 +52,10 @@ import {
   type MathCourseNode,
   type MathTrackId,
 } from '../data/faculties/fac12/fac12_core_curriculum';
+
+// Shuffled for display; answers are stored as authored indices via optionOrder
+// so evaluateMathPlacement and previously saved answers stay valid.
+const PLACEMENT_QUIZ = balanceBilingualQuiz(FAC12_PLACEMENT_QUIZ);
 import {
   STUDY_PROGRESS_EVENT,
   readCompletedLessonIds,
@@ -557,7 +562,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
           </div>
 
           <div className="space-y-4">
-            {FAC12_PLACEMENT_QUIZ.map((q, qIdx) => {
+            {PLACEMENT_QUIZ.map((q, qIdx) => {
               const picked = placementAnswers[q.id];
               return (
                 <div
@@ -574,7 +579,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {(uiLang === 'fa' ? q.optionsFa : q.optionsEn).map((opt, oIdx) => {
-                      const isSelected = picked === oIdx;
+                      const isSelected = picked === q.optionOrder[oIdx];
                       const isCorrect = oIdx === q.correctIndex;
                       let btnCls =
                         'bg-slate-50 dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#173B59]';
@@ -597,7 +602,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
  type="button"
  onClick={() => {
  if (placementSubmitted) return;
- setPlacementAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
+ setPlacementAnswers((prev) => ({ ...prev, [q.id]: q.optionOrder[oIdx] }));
  }}
  className={`text-start min-h-[40px] px-3 py-2 rounded-lg text-xs border transition-colors cursor-pointer ${btnCls}`}
  >
@@ -625,7 +630,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               <button
  type="button"
  onClick={handleSubmitPlacement}
- disabled={Object.keys(placementAnswers).length < FAC12_PLACEMENT_QUIZ.length}
+ disabled={Object.keys(placementAnswers).length < PLACEMENT_QUIZ.length}
  className="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#173B59] hover:bg-[#1F4E75] disabled:opacity-45 text-white cursor-pointer transition-colors"
  >
                 {t('ارزیابی و دریافت مسیر پیشنهادی', 'Evaluate & Get Study Path')}
@@ -647,7 +652,28 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {placementEvaluation.remedialCourseIds[0] &&
+                    availableLessonIds.has(placementEvaluation.remedialCourseIds[0]) && (
+                      <button
+                        type="button"
+                        data-testid="math-placement-next-lesson"
+                        onClick={() => onOpenLesson(placementEvaluation.remedialCourseIds[0])}
+                        className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0066D6] hover:bg-[#0055B3] text-white cursor-pointer transition-colors"
+                      >
+                        {t('شروع درس جبرانی بعدی', 'Start next remedial lesson')}
+                      </button>
+                    )}
+                  {onOpenCrossFacultyLesson && (
+                    <button
+                      type="button"
+                      data-testid="math-placement-to-statics"
+                      onClick={() => onOpenCrossFacultyLesson('fac01', 'f1_statics_basics')}
+                      className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold border border-[#173B59]/30 dark:border-white/30 text-[#173B59] dark:text-white cursor-pointer transition-colors"
+                    >
+                      {t('ادامه در مسیر اصلی: مبانی استاتیک', 'Continue on main path: Statics')}
+                    </button>
+                  )}
                   <button
  type="button"
  onClick={() => {

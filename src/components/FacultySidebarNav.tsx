@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { UNIVERSITY_FACULTIES, type UniversityFaculty } from '../data/university_faculties';
+import { sortFacultiesForDisplay } from '../lib/faculty_display_order';
 import type { FacultyCurriculumNode } from '../lib/study_progress';
 import { RichMathText } from './TextbookMath';
 
@@ -250,7 +251,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
 
           {facultyDropdownOpen && (
             <div className="absolute start-0 end-0 top-full mt-2 z-30 rounded-[22px] lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.98)] dark:[--lg-surface-elevated-bg:rgb(18_33_48/0.98)] max-h-[min(18rem,55dvh)] overflow-y-auto overscroll-contain sidebar-scroll p-1.5 space-y-0.5">
-              {UNIVERSITY_FACULTIES.map((fac) => {
+              {sortFacultiesForDisplay(UNIVERSITY_FACULTIES).map((fac) => {
                 const isCurr = fac.id === activeFaculty.id;
                 return (
                   <button

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import {
   ArrowLeft,
   ArrowRight,
@@ -55,6 +56,9 @@ import {
   type Fac05DifficultyLevel,
   type Fac05GlossaryTerm,
 } from '../data/faculties/fac05/fac05_core_curriculum';
+
+// Options shuffled + correct positions balanced (authored keys cluster in slot 1/2).
+const READINESS_QUIZ = balanceBilingualQuiz(FAC05_CORE_ORIENTATION.readinessQuestions);
 import {
   computeConcreteDualTrackProgress,
   readCompletedLessonIds,
@@ -225,7 +229,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
 
   const quizScore = useMemo(() => {
     let correct = 0;
-    for (const q of FAC05_CORE_ORIENTATION.readinessQuestions) {
+    for (const q of READINESS_QUIZ) {
       if (quizAnswers[q.id] === q.correctIndex) correct += 1;
     }
     return correct;
@@ -932,8 +936,8 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 {quizChecked && (
                   <span className="text-sm font-bold font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                     {uiLang === 'fa'
-                      ? `امتیاز: ${quizScore} از ${FAC05_CORE_ORIENTATION.readinessQuestions.length}`
-                      : `Score: ${quizScore} / ${FAC05_CORE_ORIENTATION.readinessQuestions.length}`}
+                      ? `امتیاز: ${quizScore} از ${READINESS_QUIZ.length}`
+                      : `Score: ${quizScore} / ${READINESS_QUIZ.length}`}
                   </span>
                 )}
                 <button
@@ -958,7 +962,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
 
             <div className="space-y-3">
-              {FAC05_CORE_ORIENTATION.readinessQuestions.map((q, qIdx) => {
+              {READINESS_QUIZ.map((q, qIdx) => {
                 const chosen = quizAnswers[q.id];
                 const isCorrect = quizChecked && chosen === q.correctIndex;
                 const isWrong = quizChecked && chosen !== undefined && chosen !== q.correctIndex;

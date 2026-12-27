@@ -1203,6 +1203,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                             eng_general: { fa: 'مسیر ۱ · انگلیسی عمومی', en: 'Track 1 · General English' },
                             eng_esp: { fa: 'مسیر ۲ · تخصصی عمران', en: 'Track 2 · Civil ESP' },
                             eng_msc: { fa: 'مسیر ۳ · ارشد ۱۲۶۴', en: 'Track 3 · M.Sc. 1264' },
+                            msc_graduate: { fa: 'ارشد · تحصیلات تکمیلی', en: 'MSc · Graduate' },
                           };
                           const label = trackLabels[sub.track];
                           if (!label) return null;

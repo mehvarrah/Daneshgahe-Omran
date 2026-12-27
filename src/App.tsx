@@ -78,6 +78,7 @@ import { formatBilingualInline, getLangModeMeta } from './platform/bilingual';
 import {
   AdvancedTopicsView,
   AppendicesReference,
+  AuthModal,
   CivilIntroView,
   EngineeringCalculatorsView,
   FacultiesPortalView,
@@ -177,6 +178,15 @@ function AppShell() {
   );
 
   const [activeView, setActiveView] = useState<ActiveView>(() => initialRoute.activeView);
+  const [authLink, setAuthLink] = useState<{
+    action: 'verify' | 'reset';
+    token: string | null;
+  } | null>(() =>
+    initialRoute.authAction
+      ? { action: initialRoute.authAction, token: initialRoute.authToken }
+      : null
+  );
+  const [routeNotice, setRouteNotice] = useState<boolean>(() => initialRoute.routeNotFound);
   const [selectedChapterId, setSelectedChapterId] = useState<string>(
     () => initialRoute.selectedChapterId
   );
@@ -278,9 +288,11 @@ function AppShell() {
     };
   }, [activeView, isSearchOpen, fullCatalog]);
 
-  // Upgrade legacy `#...` deep links on mount to canonical History API clean URLs
+  // Upgrade legacy `#...` deep links on mount to canonical History API clean URLs.
+  // Email links also canonicalize so the one-time code leaves the address bar.
   useEffect(() => {
-    if (typeof window === 'undefined' || !initialRoute.isLegacyHash) return;
+    if (typeof window === 'undefined') return;
+    if (!initialRoute.isLegacyHash && !initialRoute.authAction) return;
     window.history.replaceState(null, '', initialRoute.canonicalPath);
   }, [initialRoute]);
 
@@ -441,8 +453,12 @@ function AppShell() {
   useEffect(() => {
     const syncFromLocation = () => {
       const parsed = parseAppLocation(window.location, chaptersList);
-      if (parsed.isLegacyHash) {
+      if (parsed.isLegacyHash || parsed.authAction) {
         window.history.replaceState(null, '', parsed.canonicalPath);
+      }
+      setRouteNotice(parsed.routeNotFound);
+      if (parsed.authAction) {
+        setAuthLink({ action: parsed.authAction, token: parsed.authToken });
       }
 
       if (parsed.activeView === 'player') {
@@ -1322,6 +1338,56 @@ function AppShell() {
                   </div>
                 )}
 
+                {routeNotice && (
+                  <div
+                    role="status"
+                    data-testid="route-not-found-notice"
+                    className="mb-4 rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-[#E5F2FF] dark:bg-[#173B59]/40 px-4 py-3 text-sm text-[#0F273B] dark:text-[#EDF4FA] flex flex-wrap items-center gap-3"
+                  >
+                    <span className="font-semibold">
+                      {t(
+                        'این نشانی پیدا نشد؛ شاید لینک اشتباه یا قدیمی باشد.',
+                        'That address was not found; the link may be wrong or outdated.'
+                      )}
+                    </span>
+                    <span className="inline-flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => { setRouteNotice(false); openCivilIntro(); }}
+                        className="min-h-[40px] px-3.5 rounded-lg bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm font-bold transition-colors cursor-pointer"
+                      >
+                        {t('از صفر شروع کن', 'Start from zero')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setRouteNotice(false); openFaculties(null); }}
+                        className="min-h-[40px] px-3.5 rounded-lg border border-[#173B59]/25 dark:border-white/25 text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        {t('همهٔ دانشکده‌ها', 'All faculties')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRouteNotice(false)}
+                        className="min-h-[40px] px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        {t('بستن', 'Dismiss')}
+                      </button>
+                    </span>
+                  </div>
+                )}
+
+                {authLink && (
+                  <Suspense fallback={null}>
+                    <AuthModal
+                      isOpen
+                      langMode={langMode}
+                      initialTab={authLink.action}
+                      initialToken={authLink.token}
+                      onClose={() => setAuthLink(null)}
+                    />
+                  </Suspense>
+                )}
+
                 <ErrorBoundary langMode={langMode} onReset={openHome}>
                   <Suspense fallback={viewLoadingFallback}>
                     {activeView === 'home' && (
@@ -1446,6 +1512,8 @@ function AppShell() {
                           langMode={langMode}
                           onBackHome={openHome}
                           onOpenFaculty={(facId) => openFaculties(facId)}
+                          onOpenFacultyLesson={(facId, lessonId) => openFaculties(facId, lessonId)}
+                          onOpenJourney={openJourney}
                           onOpenMechanicsIntro={openIntro}
                         />
                       </div>
@@ -1581,6 +1649,8 @@ function AppShell() {
                           onOpenHome={openHome}
                           onOpenFaculties={openFaculties}
                           onOpenSaved={openSaved}
+                          onOpenCivilIntro={openCivilIntro}
+                          onOpenJourney={openJourney}
                           onOpenFrame2DProject={openFrame2DProject}
                         />
                       </div>

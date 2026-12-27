@@ -1,4 +1,5 @@
 import { SoilLabLauncher } from './soil-lab/SoilLabLauncher';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -47,6 +48,9 @@ import {
   FAC03_ROADMAP_15,
   type GeotechGlossaryCategory,
 } from '../data/faculties/fac03/fac03_core_curriculum';
+
+// Options shuffled + correct positions balanced (authored keys cluster in slot 1/2).
+const READINESS_QUIZ = balanceBilingualQuiz(FAC03_CORE_ORIENTATION.readinessQuestions);
 import {
   readLastStudiedLesson,
   readLessonBookmarks,
@@ -141,7 +145,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
 
   const quizScore = useMemo(() => {
     let correct = 0;
-    for (const q of FAC03_CORE_ORIENTATION.readinessQuestions) {
+    for (const q of READINESS_QUIZ) {
       if (quizAnswers[q.id] === q.correctIndex) correct += 1;
     }
     return correct;
@@ -628,11 +632,11 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {FAC03_CORE_ORIENTATION.readinessQuestions.map((q, idx) => {
+              {READINESS_QUIZ.map((q, idx) => {
                 const selected = quizAnswers[q.id];
                 const opts = langMode === 'en' ? q.optionsEn : q.optionsFa;
                 const isCorrect = selected === q.correctIndex;
-                const qSpan = getBalancedTwoColSpan(idx, FAC03_CORE_ORIENTATION.readinessQuestions.length);
+                const qSpan = getBalancedTwoColSpan(idx, READINESS_QUIZ.length);
                 return (
                   <div
                     key={q.id}

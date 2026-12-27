@@ -204,6 +204,7 @@ export class InMemorySyncRepository implements SyncRepository {
           status: 'applied',
           serverSeq: seq,
           duplicate: false,
+          staleIgnored: false,
           position: syncedPos,
         });
         continue;
@@ -340,6 +341,12 @@ export class InMemorySyncRepository implements SyncRepository {
     };
   }
 
+  purgeUser(userId: string): void {
+    for (const [opId, op] of this.operationsById.entries()) {
+      if (op.userId === userId) this.operationsById.delete(opId);
+    }
+  }
+
   exportSnapshot(): { seqCounter: number; operations: Array<[string, StoredSyncOp]> } {
     return {
       seqCounter: this.seqCounter,
@@ -350,6 +357,11 @@ export class InMemorySyncRepository implements SyncRepository {
   importSnapshot(snap: { seqCounter?: number; operations?: Array<[string, StoredSyncOp]> } | undefined): void {
     this.operationsById.clear();
     this.seqCounter = typeof snap?.seqCounter === 'number' && Number.isFinite(snap.seqCounter) ? snap.seqCounter : 0;
-    for (const [k, v] of snap?.operations ?? []) this.operationsById.set(k, v);
+    for (const [k, v] of snap?.operations ?? []) {
+      this.operationsById.set(k, {
+        ...v,
+        receivedAt: v.receivedAt instanceof Date ? v.receivedAt : new Date(v.receivedAt),
+      });
+    }
   }
 }

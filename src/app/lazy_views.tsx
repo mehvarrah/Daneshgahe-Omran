@@ -68,6 +68,9 @@ export const ChapterStudyGuide = lazyWithRetry(importChapterStudyGuide);
 export const EngineeringDiagram = lazyWithRetry(importEngineeringDiagram);
 export const GlobalSearchModal = lazyWithRetry(importGlobalSearchModal);
 export const StudyDeskDashboardView = lazyWithRetry(importStudyDeskDashboardView);
+export const AuthModal = lazyWithRetry(() =>
+  import('../components/dashboard/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
 
 /** Defers heavy non-critical subtrees (e.g. WebGL 3D preview inside chapter view) until after first paint so LCP & main thread stay responsive. */
 export const DeferredMount: React.FC<{

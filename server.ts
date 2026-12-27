@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import fs from 'fs';
@@ -155,12 +156,62 @@ function sendCompressedBuffer(
   res.status(200).send(rawBuf);
 }
 
-// Baseline HTTP security & agent-discovery headers (iframe-compatible: omit X-Frame-Options)
+// Baseline HTTP security & agent-discovery headers.
+// X-Frame-Options is omitted because the app is embedded in the AI Studio
+// preview iframe; CSP frame-ancestors below carries the allowlist instead
+// (modern browsers prefer it over X-Frame-Options).
+let cachedContentSecurityPolicy: string | null = null;
+function buildContentSecurityPolicy(): string {
+  if (cachedContentSecurityPolicy) return cachedContentSecurityPolicy;
+  // Hash the exact inline <script> blocks of the built index.html (boot
+  // notice) so script-src needs no 'unsafe-inline'.
+  const scriptHashes: string[] = [];
+  try {
+    const indexHtml = fs.readFileSync(path.resolve(__dirname, 'dist', 'index.html'), 'utf-8');
+    for (const match of indexHtml.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+      const body = match[1];
+      if (!body.trim()) continue;
+      const hash = crypto.createHash('sha256').update(body, 'utf-8').digest('base64');
+      scriptHashes.push(`'sha256-${hash}'`);
+    }
+  } catch {
+    // No dist build yet; fall back to self-only scripts.
+  }
+  const mediaCdn = 'https://cdn.jsdelivr.net';
+  cachedContentSecurityPolicy = [
+    "default-src 'self'",
+    `script-src 'self' ${scriptHashes.join(' ')}`.trim(),
+    // React/KaTeX inline styles require 'unsafe-inline' for styles.
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob: ${mediaCdn}`,
+    `media-src 'self' blob: ${mediaCdn}`,
+    "font-src 'self' data:",
+    `connect-src 'self' ${mediaCdn}`,
+    "worker-src 'self' blob:",
+    "frame-src 'self' blob:",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    // Clickjacking guard that still allows the AI Studio preview embed.
+    "frame-ancestors 'self' https://ai.studio https://aistudio.google.com",
+  ].join('; ');
+  return cachedContentSecurityPolicy;
+}
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('X-DNS-Prefetch-Control', 'off');
+  const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  if (req.secure || forwardedProto === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  if (isProdEnv) {
+    // Dev (Vite HMR) needs inline/eval/ws; CSP is enforced in production.
+    res.setHeader('Content-Security-Policy', buildContentSecurityPolicy());
+  }
   if (req.path === '/' || req.path === '/index.html') {
     res.setHeader('Link', '</.well-known/ard.json>; rel="ard"');
   }
@@ -354,10 +405,23 @@ app.get('/api/chapters', (req: Request, res: Response) => {
 // DATABASE_URL on any VPS/Docker host switches seamlessly to PostgreSQL 16.
 const backendEnv: Record<string, string | undefined> = { ...process.env };
 if (backendEnv.AUTH_ENABLED === undefined && !backendEnv.DATABASE_URL) {
-  backendEnv.AUTH_ENABLED = 'true';
-  backendEnv.STORAGE_MODE = backendEnv.STORAGE_MODE || 'local_file';
-  backendEnv.REQUIRE_EMAIL_VERIFICATION = backendEnv.REQUIRE_EMAIL_VERIFICATION || 'false';
-  backendEnv.TRUST_PROXY = backendEnv.TRUST_PROXY || 'true';
+  if (isProdEnv) {
+    // Never silently enable unverified local_file accounts (or trust
+    // forwarded headers) in production: run guest-only and say so loudly.
+    backendEnv.AUTH_ENABLED = 'false';
+    console.error(
+      '[server] WARNING: production start without DATABASE_URL and without explicit AUTH_ENABLED. ' +
+        'Student accounts are DISABLED (guest-only mode). Set DATABASE_URL for PostgreSQL accounts, ' +
+        'or explicitly set AUTH_ENABLED=true STORAGE_MODE=local_file with SMTP + REQUIRE_EMAIL_VERIFICATION=true.'
+    );
+  } else {
+    // Development convenience only: zero-config local accounts.
+    // TRUST_PROXY is deliberately NOT defaulted: trusting X-Forwarded-For
+    // without a real proxy lets clients spoof IPs past rate limits.
+    backendEnv.AUTH_ENABLED = 'true';
+    backendEnv.STORAGE_MODE = backendEnv.STORAGE_MODE || 'local_file';
+    backendEnv.REQUIRE_EMAIL_VERIFICATION = backendEnv.REQUIRE_EMAIL_VERIFICATION || 'false';
+  }
 }
 const backendRuntime = mountBackendOnExpress(app, backendEnv);
 

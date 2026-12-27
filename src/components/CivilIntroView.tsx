@@ -15,6 +15,8 @@ interface CivilIntroViewProps {
   langMode: LangMode;
   onBackHome: () => void;
   onOpenFaculty: (facId: string) => void;
+  onOpenFacultyLesson?: (facId: string, lessonId: string) => void;
+  onOpenJourney?: () => void;
   onOpenMechanicsIntro: () => void;
 }
 
@@ -42,7 +44,7 @@ const team = [
   },
 ] as const;
 
-export function CivilIntroView({ langMode, onBackHome, onOpenFaculty, onOpenMechanicsIntro }: CivilIntroViewProps) {
+export function CivilIntroView({ langMode, onBackHome, onOpenFaculty, onOpenFacultyLesson, onOpenJourney, onOpenMechanicsIntro }: CivilIntroViewProps) {
   const t = (fa: string, en: string) => pickLangText(langMode, fa, en);
   const Arrow = langMode === 'en' ? ArrowRight : ArrowLeft;
   const Chevron = langMode === 'en' ? ChevronRight : ChevronLeft;
@@ -126,6 +128,38 @@ export function CivilIntroView({ langMode, onBackHome, onOpenFaculty, onOpenMech
           'This morning you only looked at your watch. Now you stop halfway across the bridge. You notice the blue beams, the waterline on the wall and the places where the bridge meets the ground. A new question occurs to you. Would those beams still be as stiff if you changed their shape?')}</p>
       </div>
       <PaperBridge langMode={langMode} onOpenMechanicsIntro={onOpenMechanicsIntro}/>
+
+      <section className="day-more" data-testid="civil-intro-next-step">
+        <h2>{t('قدم بعدی تو', 'Your next step')}</h2>
+        <p>{t('روز اول تمام شد. از اینجا مسیر اصلی شروع می‌شود؛ رایگان و بدون ثبت‌نام هم می‌توانی ادامه بدهی و پیشرفتت روی همین مرورگر ذخیره می‌شود.',
+          'Your first day is done. The main path starts here; you can continue free without signing up, and your progress is saved in this browser.')}</p>
+        <div className="day-cards">
+          <article className="lg-card">
+            <h3>{t('مسیر یادگیری من', 'My learning journey')}</h3>
+            <p>{t('عمران‌سی فصل‌به‌فصل کنارت است؛ از صفر یا با چند سؤال کوتاه برای پیدا کردن نقطهٔ شروع.',
+              'Omran-C walks with you chapter by chapter, from zero or with a few short questions to find your starting point.')}</p>
+            <button type="button" onClick={() => onOpenJourney?.()}>
+              {t('ساختن مسیر یادگیری', 'Build my learning path')}<Arrow/>
+            </button>
+          </article>
+          <article className="lg-card">
+            <h3>{t('ریاضی جبرانی، از پایه', 'Math foundations, from basics')}</h3>
+            <p>{t('اگر جبر و مثلثات دبیرستان یادت رفته، از درس اول مسیر جبرانی شروع کن؛ بعدش حسابان و استاتیک راحت‌تر می‌شوند.',
+              'If school algebra and trigonometry feel rusty, start with the first remedial lesson; calculus and statics get easier after it.')}</p>
+            <button type="button" onClick={() => onOpenFacultyLesson?.('fac12', 'f12_a1')}>
+              {t('درس اول ریاضی جبرانی', 'First remedial math lesson')}<Arrow/>
+            </button>
+          </article>
+          <article className="lg-card">
+            <h3>{t('درس اول استاتیک', 'First statics lesson')}</h3>
+            <p>{t('همان سؤال پل: نیروها چطور همدیگر را متعادل می‌کنند؟ از مبانی استاتیک شروع کن.',
+              'The bridge question itself: how do forces balance? Start with statics fundamentals.')}</p>
+            <button type="button" onClick={() => onOpenFacultyLesson?.('fac01', 'f1_statics_basics')}>
+              {t('شروع مبانی استاتیک', 'Start statics fundamentals')}<Arrow/>
+            </button>
+          </article>
+        </div>
+      </section>
 
       <section className="day-more">
         <h2>{t('دوست داری از کجا ادامه بدهی؟', 'What would you like to try next?')}</h2>

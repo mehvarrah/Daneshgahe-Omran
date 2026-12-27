@@ -3,7 +3,7 @@
   "info": {
     "title": "Daneshgahe Omran · Civil Engineering Digital University API",
     "version": "4.1.0",
-    "description": "Machine-readable REST catalog and service status API for Daneshgahe Omran (دانشگاه عمران), a trilingual (Persian RTL, Bilingual FA+EN, English LTR) Civil Engineering digital university with 13 faculties, 16 Mechanics of Materials chapters (164 interactive modules), and 28 engineering solvers.",
+    "description": "Machine-readable REST catalog and service status API for Daneshgahe Omran (دانشگاه عمران), a trilingual (Persian RTL, Bilingual FA+EN, English LTR) Civil Engineering digital university with 14 faculties, 16 Mechanics of Materials chapters (164 interactive modules), and 28 engineering solvers.",
     "contact": {
       "name": "Morteza Abdi",
       "email": "morteza.abdi@gmail.com"

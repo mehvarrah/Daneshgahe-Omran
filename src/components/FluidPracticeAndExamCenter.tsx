@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import {
   AlertTriangle,
   Award,
@@ -102,6 +103,11 @@ export const FluidPracticeAndExamCenter: React.FC<FluidPracticeAndExamCenterProp
   const activeExam = useMemo(
     () => FLUID_SELF_ASSESSMENT_EXAMS.find((e) => e.id === activeExamId) ?? FLUID_SELF_ASSESSMENT_EXAMS[0],
     [activeExamId]
+  );
+  // Shuffled for display; answers are stored as authored indices.
+  const displayQuestions = useMemo(
+    () => balanceBilingualQuiz(activeExam.questions),
+    [activeExam]
   );
 
   const savedAttempt = assessmentState.examAttempts[activeExam.id];
@@ -690,10 +696,10 @@ export const FluidPracticeAndExamCenter: React.FC<FluidPracticeAndExamCenterProp
 
           {/* Questions List */}
           <div className="space-y-3.5">
-            {activeExam.questions.map((q, qIdx) => {
+            {displayQuestions.map((q, qIdx) => {
               const picked = currentAnswers[q.id];
-              const isCorrect = isCurrentSubmitted && picked === q.correctIndex;
-              const isWrong = isCurrentSubmitted && picked !== q.correctIndex;
+              const isCorrect = isCurrentSubmitted && picked === q.optionOrder[q.correctIndex];
+              const isWrong = isCurrentSubmitted && picked !== q.optionOrder[q.correctIndex];
 
               return (
                 <div
@@ -727,7 +733,7 @@ export const FluidPracticeAndExamCenter: React.FC<FluidPracticeAndExamCenterProp
                     className="grid grid-cols-1 md:grid-cols-2 gap-2"
                   >
                     {q.optionsFa.map((optFa, optIdx) => {
-                      const selected = picked === optIdx;
+                      const selected = picked === q.optionOrder[optIdx];
                       const showAsRight = isCurrentSubmitted && optIdx === q.correctIndex;
                       const showAsWrong = isCurrentSubmitted && selected && optIdx !== q.correctIndex;
 
@@ -751,7 +757,7 @@ export const FluidPracticeAndExamCenter: React.FC<FluidPracticeAndExamCenterProp
                           role="radio"
                           aria-checked={selected}
                           disabled={isCurrentSubmitted}
-                          onClick={() => handleSelectOption(q.id, optIdx)}
+                          onClick={() => handleSelectOption(q.id, q.optionOrder[optIdx])}
                           className={`text-start rounded-lg border px-3 py-2.5 text-xs leading-relaxed transition-colors flex items-start gap-2 ${cls}`}
                         >
                           <span dir="ltr" className="font-mono-tabular font-bold shrink-0">

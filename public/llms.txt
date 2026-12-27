@@ -1,11 +1,11 @@
 # دانشگاه عمران · Daneshgahe Omran (Civil Engineering Digital University)
 
-> Daneshgahe Omran is a free, trilingual (Persian RTL, Bilingual FA+EN, English LTR) browser-native digital university and computational laboratory for Civil Engineering, featuring 13 specialized academic faculties, 164 interactive Mechanics of Materials modules, 28 engineering SI solvers, 15 Engineering Math virtual labs, an 8-station Three.js 3D Soil Mechanics Lab, 19 Three.js 3D steel connection models, Chopra 4e Structural Dynamics studios with Persian audio lectures, and the CE-801 Civil Engineering Fluid Mechanics course.
+> Daneshgahe Omran is a free, trilingual (Persian RTL, Bilingual FA+EN, English LTR) browser-native digital university and computational laboratory for Civil Engineering, featuring 14 specialized academic faculties, 164 interactive Mechanics of Materials modules, 28 engineering SI solvers, 15 Engineering Math virtual labs, an 8-station Three.js 3D Soil Mechanics Lab, 19 Three.js 3D steel connection models, Chopra 4e Structural Dynamics studios with Persian audio lectures, and the CE-801 Civil Engineering Fluid Mechanics course.
 
 ## Core Navigation & Machine-Readable Endpoints
 
 - [Daneshgahe Omran Home](/): Main digital campus portal, bilingual overview, and live engineering observatory bench
-- [13 Academic Faculties Portal](/#faculties): Structured undergraduate and graduate Civil Engineering faculties (`CE-000` through `ENG-000`)
+- [14 Academic Faculties Portal](/#faculties): Structured undergraduate and graduate Civil Engineering faculties (`CE-050` through `ENG-000`)
 - [Engineering Solvers & Virtual Labs](/#calculators): 28 browser-native civil engineering calculators and computational simulators
 - [2D Frame & Truss FEM Analyzer](/#calculators/frame_2d): Direct stiffness solver with end releases, rotated springs, settlements, thermal loads, P-Delta stability, and calculation reports
 - [16 Mechanics of Materials Chapters](/#chapters): Complete 164 interactive MecMovies modules and concept walkthroughs
@@ -17,7 +17,7 @@
 - [OpenAPI 3.1 Specification](/openapi.json): Machine-readable REST schema for catalog, health, and readiness endpoints
 - [Agentic Resource Discovery Manifest](/.well-known/ard.json): ARD v0.91 manifest describing discoverable site resources
 
-## 13 Academic Faculties
+## 14 Academic Faculties
 
 - [CE-000: Engineering Mathematics & Computation](/#faculty/fac12): Calculus, Linear Algebra, ODE/Fourier, Numerical Methods, Probability/Stats, and Optimization
 - [CE-100: Statics & Mechanics of Materials](/#faculty/fac01): Equilibrium, 16 MecMovies chapters (164 modules), 48 standard beams, Stress-Strain Lab, Mohr's Circle, Torsion, and Buckling
@@ -31,6 +31,7 @@
 - [CE-900: Surveying & Geomatics](/#faculty/fac09): Differential Leveling, Bowditch Traverse, Curve Stakeout, Prismoidal Earthwork, Photogrammetry GSD, and GNSS
 - [CE-950: Construction Management](/#faculty/fac10): CPM/PERT Scheduling, Earned Value Management (EVM), Quantity Takeoff, Fleet Productivity, HSE & Concrete QC
 - [CE-990: Special Structures](/#faculty/fac11): HL-93 Girder Bridges, Tunneling (Barton Q-System), Tall Building Drift/P-Delta, Offshore Wave Loads, Domes & Cables
+- [CE-050: Basic Sciences & Engineering Mechanics](/#faculty/fac14): Physics I & II, Chemistry, Technical Drawing, Engineering Dynamics, General & Professional Courses
 - [ENG-000: General & Civil Engineering English](/#faculty/fac13): Placement Test, Civil ESP Glossary, SRS Flashcards, MSc 1264 Track, and Interactive Reading Coach
 
 ## Service Operations & Attribution

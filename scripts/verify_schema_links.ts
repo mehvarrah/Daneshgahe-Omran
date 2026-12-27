@@ -356,7 +356,7 @@ console.log('=== 7. Verifying Faculty 2 (Structural Analysis â€” CE-200) Phases 
   const fac02Meta = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac02');
   check('fac02 exists in UNIVERSITY_FACULTIES', Boolean(fac02Meta));
   const subtopics = fac02Meta?.subtopics ?? [];
-  check('fac02 has 22 complete subtopics (SA-101 through SA-420)', subtopics.length === 22, `found ${subtopics.length}`);
+  check('fac02 has 35 complete subtopics (22 core SA-101..SA-420 + 13 MSc STR/FEM)', subtopics.length === 35, `found ${subtopics.length}`);
   assertUniqueIds('fac02.subtopics', subtopics.map((s) => s.id));
 
   for (const st of subtopics) {
@@ -866,9 +866,9 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   assertUniqueIds('COACH_GRAMMAR_TOPICS', COACH_GRAMMAR_TOPICS.map((g) => g.id));
   assertUniqueIds('COACH_SPEAKING_SCENARIOS', COACH_SPEAKING_SCENARIOS.map((s) => s.id));
   check(
-    'FAC13 Offline Smart Coach datasets complete (25 AWL, 8 grammar, 6 speaking, 4 passages, 2 drafts)',
-    COACH_AWL_LEXICON.length === 25 &&
-      COACH_GRAMMAR_TOPICS.length === 8 &&
+    'FAC13 Offline Smart Coach datasets complete (45 AWL, 12 grammar, 6 speaking, 4 passages, 2 drafts)',
+    COACH_AWL_LEXICON.length === 45 &&
+      COACH_GRAMMAR_TOPICS.length === 12 &&
       COACH_SPEAKING_SCENARIOS.length === 6 &&
       COACH_SAMPLE_PASSAGES.length === 4 &&
       COACH_SAMPLE_DRAFTS.length === 2
@@ -897,12 +897,12 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   const fac10TrackIds = new Set(FAC10_TRACKS.map((tr) => tr.id));
 
   check(
-    'FAC10 core counts complete (13 tracks, 6 competencies, 34 modules/lessons/subtopics, 10 roles, 10 workshops, 18 skills, 43 recall cards, 3 capstones)',
+    'FAC10 core counts complete (13 tracks, 6 competencies, 46 modules, 51 lessons/subtopics incl. 5 MSc, 10 roles, 10 workshops, 18 skills, 43 recall cards, 3 capstones)',
     FAC10_TRACKS.length === 13 &&
       FAC10_COMPETENCIES.length === 6 &&
-      FAC10_MODULES.length === 34 &&
-      fac10LessonIds.size === 34 &&
-      fac10SubtopicIds.size === 34 &&
+      FAC10_MODULES.length === 46 &&
+      fac10LessonIds.size === 51 &&
+      fac10SubtopicIds.size === 51 &&
       FAC10_CAREER_ROLES.length === 10 &&
       FAC10_WORKSHOPS.length === 10 &&
       FAC10_SKILL_NODES.length === 18 &&
@@ -983,15 +983,15 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   const fac08SubtopicIds = new Set((fac08?.subtopics || []).map((s) => s.id));
   const fac08LessonIds = new Set(Object.keys(FAC08_WATER_LESSONS));
   check(
-    'fac08 has >= 16 modular lessons (12 core + 4 FM chapters) across 7 groups and 16 mapped subtopics',
-    fac08LessonIds.size >= 16 && fac08SubtopicIds.size === 16,
+    'fac08 has 27 modular lessons (12 core + 4 FM chapters + 11 MSc) across 7 groups + MSc and 27 mapped subtopics',
+    fac08LessonIds.size === 27 && fac08SubtopicIds.size === 27,
     `lessons=${fac08LessonIds.size}, subtopics=${fac08SubtopicIds.size}`
   );
 
   for (const st of fac08?.subtopics || []) {
     const targetId = st.lessonId ?? st.id;
     check(`fac08 subtopic ${st.id} -> ${targetId} resolves`, fac08LessonIds.has(targetId));
-    check(`fac08 subtopic ${st.id} has valid water_group track`, Boolean(st.track && st.track.startsWith('water_group_')));
+    check(`fac08 subtopic ${st.id} has valid water_group/msc track`, Boolean(st.track && (st.track.startsWith('water_group_') || st.track === 'msc_graduate')));
   }
 
   for (const [lid, les] of Object.entries(FAC08_WATER_LESSONS)) {
@@ -1074,8 +1074,8 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   const fac08Nodes = buildFacultyCurriculum('fac08', FAC08_WATER_LESSONS);
   const fac08Groups = new Set(fac08Nodes.map((n) => n.groupFa));
   check(
-    'buildFacultyCurriculum(fac08) yields 12 grouped lessons spanning all 7 groups',
-    fac08Nodes.length === 12 && fac08Groups.size === 7 && fac08Nodes.every((n) => n.groupFa.startsWith('Ú¯Ø±ÙˆÙ‡'))
+    'buildFacultyCurriculum(fac08) yields 23 grouped lessons spanning 7 core groups + MSc group',
+    fac08Nodes.length === 23 && fac08Groups.size === 8
   );
 
   // Full 12-lesson published 24-element & cross-faculty link validation

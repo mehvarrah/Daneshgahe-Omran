@@ -32,6 +32,7 @@ import {
   type QuestionDifficulty,
 } from '../data/faculties/fac07/chopra_study_pack';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import { UniversityTabBar } from './UniversityUiPrimitives';
 
 type StudyTabId = 'notes' | 'flashcards' | 'chapter_quiz' | 'exam_bank';
@@ -90,14 +91,43 @@ const DIFFICULTY_META: Record<QuestionDifficulty, { fa: string; en: string; badg
   },
 };
 
-function readStorageJson<T>(key: string, fallback: T): T {
+function readStorageJson<T>(key: string, fallback: T, sanitize: (raw: unknown) => T): T {
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return sanitize(JSON.parse(raw));
   } catch {
     return fallback;
   }
+}
+
+/** Corrupt/hand-edited storage must not crash the studio: keep valid entries only. */
+function sanitizeFlashcardProgress(raw: unknown): Record<string, FlashcardStatus> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
+  const out: Record<string, FlashcardStatus> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (value === 'mastered' || value === 'review') out[key] = value;
+  }
+  return out;
+}
+
+function sanitizeExamBestScores(raw: unknown): Record<string, StoredExamBest> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
+  const out: Record<string, StoredExamBest> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value !== 'object' || value === null) continue;
+    const v = value as Record<string, unknown>;
+    const nums = [v.bestPct, v.bestCorrect, v.total, v.attempts];
+    if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n))) continue;
+    out[key] = {
+      bestPct: Math.max(0, Math.min(100, v.bestPct as number)),
+      bestCorrect: Math.max(0, Math.floor(v.bestCorrect as number)),
+      total: Math.max(0, Math.floor(v.total as number)),
+      attempts: Math.max(0, Math.floor(v.attempts as number)),
+      updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : '',
+    };
+  }
+  return out;
 }
 
 function writeStorageJson<T>(key: string, value: T): void {
@@ -130,6 +160,10 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
   langMode = 'bi',
 }) => {
   const pack = useMemo(() => getChopraStudyPack(lessonId), [lessonId]);
+  const chapterMcqs = useMemo(
+    () => (pack ? balanceBilingualQuiz(pack.mcqs) : []),
+    [pack]
+  );
   const showEn = langMode === 'bi' || langMode === 'bilingual' || langMode === 'en';
   const isEnOnly = langMode === 'en';
 
@@ -142,7 +176,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
   const [showCardHint, setShowCardHint] = useState<boolean>(false);
   const [isCardFlipped, setIsCardFlipped] = useState<boolean>(false);
   const [flashcardProgress, setFlashcardProgress] = useState<Record<string, FlashcardStatus>>(() =>
-    typeof window !== 'undefined' ? readStorageJson(FLASHCARD_STORAGE_KEY, {}) : {},
+    typeof window !== 'undefined' ? readStorageJson(FLASHCARD_STORAGE_KEY, {}, sanitizeFlashcardProgress) : {},
   );
 
   // --- Chapter Quiz, Step Problem & Essay State ---
@@ -160,7 +194,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
   const [examHintsOpen, setExamHintsOpen] = useState<Record<string, boolean>>({});
   const [examSubmitted, setExamSubmitted] = useState<boolean>(false);
   const [examBestScores, setExamBestScores] = useState<Record<string, StoredExamBest>>(() =>
-    typeof window !== 'undefined' ? readStorageJson(EXAM_SCORES_STORAGE_KEY, {}) : {},
+    typeof window !== 'undefined' ? readStorageJson(EXAM_SCORES_STORAGE_KEY, {}, sanitizeExamBestScores) : {},
   );
 
   // Reset per-lesson transient UI state when lesson changes
@@ -201,7 +235,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
   );
 
   // Filtered exam bank questions
-  const activeExamQuestions: ChopraMcqQuestion[] = useMemo(() => {
+  const activeExamQuestions = useMemo(() => {
     let base: ChopraMcqQuestion[];
     if (selectedExamId === 'all_bank') {
       base = ALL_CHOPRA_EXAM_MCQS;
@@ -209,8 +243,9 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
       const spec = CHOPRA_PART_EXAMS.find((e) => e.id === selectedExamId);
       base = spec ? getQuestionsForPartExam(spec) : [];
     }
-    if (examDifficulty === 'all') return base;
-    return base.filter((q) => q.difficulty === examDifficulty);
+    const filtered =
+      examDifficulty === 'all' ? base : base.filter((q) => q.difficulty === examDifficulty);
+    return balanceBilingualQuiz(filtered);
   }, [selectedExamId, examDifficulty]);
 
   if (!pack) return null;
@@ -265,8 +300,8 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
   };
 
   // --- Chapter Quiz Computed ---
-  const chapterAnsweredCount = pack.mcqs.filter((q) => chapterAnswers[q.id] !== undefined).length;
-  const chapterCorrectCount = pack.mcqs.filter((q) => chapterAnswers[q.id] === q.correctIndex).length;
+  const chapterAnsweredCount = chapterMcqs.filter((q) => chapterAnswers[q.id] !== undefined).length;
+  const chapterCorrectCount = chapterMcqs.filter((q) => chapterAnswers[q.id] === q.correctIndex).length;
 
   // --- Exam Bank Handlers ---
   const handleSelectExam = (id: ExamFilterId) => {
@@ -321,7 +356,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
       labelFa: 'آزمون و تمرین فصل',
       labelEn: 'Chapter Practice',
       icon: <ClipboardCheck className="w-4 h-4" />,
-      count: `${pack.mcqs.length}+2`,
+      count: `${chapterMcqs.length}+2`,
     },
     {
       id: 'exam_bank',
@@ -742,7 +777,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                 </h4>
                 <div className="flex items-center gap-3 text-xs font-mono-tabular">
                   <span className="font-bold text-teal-700 dark:text-teal-300">
-                    امتیاز فعلی: {chapterCorrectCount} از {pack.mcqs.length} (پاسخ داده‌شده: {chapterAnsweredCount})
+                    امتیاز فعلی: {chapterCorrectCount} از {chapterMcqs.length} (پاسخ داده‌شده: {chapterAnsweredCount})
                   </span>
                   {chapterAnsweredCount > 0 && (
                     <button
@@ -761,7 +796,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
               </div>
 
               <div className="space-y-4">
-                {pack.mcqs.map((q, qIdx) => {
+                {chapterMcqs.map((q, qIdx) => {
                   const chosen = chapterAnswers[q.id];
                   const isAnswered = chosen !== undefined;
                   const isCorrect = chosen === q.correctIndex;
