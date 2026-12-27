@@ -78,6 +78,7 @@ export class InMemoryLearningRepository implements LearningRepository {
     return [...this.progress.values()]
       .filter((r) => r.userId === userId)
       .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+      .slice(0, 10000)
       .map((r) => ({ ...r }));
   }
 
@@ -147,6 +148,7 @@ export class InMemoryLearningRepository implements LearningRepository {
     return [...this.flashcardReviews.values()]
       .filter((r) => r.userId === userId)
       .sort((a, b) => a.nextReviewAt.getTime() - b.nextReviewAt.getTime())
+      .slice(0, 10000)
       .map((r) => ({ ...r }));
   }
 
@@ -344,5 +346,52 @@ export class InMemoryLearningRepository implements LearningRepository {
         importedExamsCount,
       },
     };
+  }
+
+  exportSnapshot(): {
+    progress: Array<[string, LessonProgressRecord]>;
+    positions: Array<[string, StudyPositionRecord]>;
+    flashcardReviews: Array<[string, FlashcardReviewRecord]>;
+    examAttempts: Array<[string, ExamAttemptRecord]>;
+    serverSeqCounter: number;
+  } {
+    return {
+      progress: Array.from(this.progress.entries()),
+      positions: Array.from(this.positions.entries()),
+      flashcardReviews: Array.from(this.flashcardReviews.entries()),
+      examAttempts: Array.from(this.examAttempts.entries()),
+      serverSeqCounter: this.serverSeqCounter,
+    };
+  }
+
+  importSnapshot(snap: ReturnType<InMemoryLearningRepository['exportSnapshot']> | undefined): void {
+    const d = (v: Date | string | null | undefined): Date | null =>
+      v === null || v === undefined ? null : v instanceof Date ? v : new Date(v);
+    this.progress.clear();
+    this.positions.clear();
+    this.flashcardReviews.clear();
+    this.examAttempts.clear();
+    for (const [k, v] of snap?.progress ?? []) {
+      this.progress.set(k, { ...v, completedAt: d(v.completedAt), updatedAt: d(v.updatedAt) ?? new Date() });
+    }
+    for (const [k, v] of snap?.positions ?? []) {
+      this.positions.set(k, { ...v, lastStudiedAt: d(v.lastStudiedAt) ?? new Date() });
+    }
+    for (const [k, v] of snap?.flashcardReviews ?? []) {
+      this.flashcardReviews.set(k, {
+        ...v,
+        nextReviewAt: d(v.nextReviewAt) ?? new Date(),
+        lastReviewedAt: d(v.lastReviewedAt),
+      });
+    }
+    for (const [k, v] of snap?.examAttempts ?? []) {
+      this.examAttempts.set(k, {
+        ...v,
+        attemptedAt: d(v.attemptedAt) ?? new Date(),
+        createdAt: d(v.createdAt) ?? new Date(),
+      });
+    }
+    const maxPositionSeq = Math.max(0, ...[...this.positions.values()].map((pos) => pos.serverSeq));
+    this.serverSeqCounter = Math.max(snap?.serverSeqCounter ?? 0, maxPositionSeq);
   }
 }

@@ -203,7 +203,7 @@ export class PostgresLearningRepository implements LearningRepository {
               status, completion_source, version, completed_at, updated_at
        FROM lesson_progress
        WHERE user_id = $1
-       ORDER BY updated_at DESC`,
+       ORDER BY updated_at DESC LIMIT 10000`,
       [userId]
     );
     return res.rows.map(mapProgress);
@@ -315,7 +315,7 @@ export class PostgresLearningRepository implements LearningRepository {
               repetitions, lapses, next_review_at, last_reviewed_at, version
        FROM flashcard_reviews
        WHERE user_id = $1
-       ORDER BY next_review_at ASC`,
+       ORDER BY next_review_at ASC LIMIT 10000`,
       [userId]
     );
     return res.rows.map(mapFlashcardReview);

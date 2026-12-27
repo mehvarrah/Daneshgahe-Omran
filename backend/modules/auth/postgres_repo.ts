@@ -224,6 +224,24 @@ export class PostgresAuthRepository implements AuthRepository {
     return res.rows[0] ? { userId: String(res.rows[0].user_id) } : null;
   }
 
+  async revokeAuthTokensForUser(
+    userId: string,
+    purpose?: AuthTokenPurpose
+  ): Promise<number> {
+    const res = purpose
+      ? await this.pool.query(
+          `UPDATE auth_tokens SET used_at = NOW()
+           WHERE user_id = $1 AND purpose = $2 AND used_at IS NULL`,
+          [userId, purpose]
+        )
+      : await this.pool.query(
+          `UPDATE auth_tokens SET used_at = NOW()
+           WHERE user_id = $1 AND used_at IS NULL`,
+          [userId]
+        );
+    return res.rowCount ?? 0;
+  }
+
   async createSession(input: {
     userId: string;
     tokenHash: Buffer;

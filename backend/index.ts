@@ -82,7 +82,22 @@ export function mountBackendOnExpress(
     syncRepo = localStore.syncRepo;
     projectsRepo = localStore.projectsRepo;
     privacyRepo = localStore.privacyRepo;
-    const mail = new InMemoryMailTransport();
+    const smtpConfigured = Boolean(rawEnv.SMTP_HOST);
+    if (config.REQUIRE_EMAIL_VERIFICATION && !smtpConfigured) {
+      const message =
+        'REQUIRE_EMAIL_VERIFICATION=true with STORAGE_MODE=local_file needs SMTP_HOST configured; ' +
+        'otherwise verification/reset emails can never be delivered and accounts stay locked out.';
+      if (config.NODE_ENV === 'production') {
+        throw new Error(message);
+      }
+      console.error(`[backend] WARNING (development): ${message}`);
+    }
+    if (!smtpConfigured && config.NODE_ENV === 'production') {
+      console.error(
+        '[backend] WARNING: local_file mode without SMTP_HOST: verification and password-reset emails will NOT be delivered.'
+      );
+    }
+    const mail = smtpConfigured ? new SmtpMailTransport(config) : new InMemoryMailTransport();
     authService = new AuthService({ repo: localStore.authRepo, mail, config });
   } else if (config.AUTH_ENABLED && config.DATABASE_URL) {
     pool = createDatabasePool(config);

@@ -93,7 +93,7 @@ export class PostgresLibraryRepository implements LibraryRepository {
       `SELECT id, user_id, content_kind, content_id, anchor_id, label, is_deleted, version, updated_at
        FROM lesson_bookmarks
        WHERE user_id = $1 AND is_deleted = FALSE
-       ORDER BY updated_at DESC, id ASC`,
+       ORDER BY updated_at DESC, id ASC LIMIT 10000`,
       [userId]
     );
     return res.rows.map(mapBookmark);
@@ -104,7 +104,7 @@ export class PostgresLibraryRepository implements LibraryRepository {
       `SELECT id, user_id, content_id, body, is_deleted, version, conflict_parent_id, updated_at
        FROM lesson_notes
        WHERE user_id = $1 AND is_deleted = FALSE
-       ORDER BY updated_at DESC, id ASC`,
+       ORDER BY updated_at DESC, id ASC LIMIT 10000`,
       [userId]
     );
     return res.rows.map(mapNote);

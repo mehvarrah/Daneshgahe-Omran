@@ -2,6 +2,9 @@ import type { InMemoryAuthRepository } from '../auth/memory_repo.ts';
 import type { InMemoryLearningRepository } from '../learning/memory_repo.ts';
 import type { InMemoryLibraryRepository } from '../library/memory_repo.ts';
 import type { InMemoryProjectsRepository } from '../projects/memory_repo.ts';
+import type { InMemoryImportsRepository } from '../imports/memory_repo.ts';
+import type { InMemoryJourneyRepository } from '../journey/memory_repo.ts';
+import type { InMemorySyncRepository } from '../sync/memory_repo.ts';
 import {
   DATA_RETENTION_POLICY,
   type AccountExportDocument,
@@ -15,6 +18,9 @@ export interface InMemoryPrivacyDeps {
   learningRepo?: InMemoryLearningRepository;
   libraryRepo?: InMemoryLibraryRepository;
   projectsRepo?: InMemoryProjectsRepository;
+  importsRepo?: InMemoryImportsRepository;
+  journeyRepo?: InMemoryJourneyRepository;
+  syncRepo?: InMemorySyncRepository;
 }
 
 /**
@@ -26,6 +32,9 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
   private readonly learningRepo?: InMemoryLearningRepository;
   private readonly libraryRepo?: InMemoryLibraryRepository;
   private readonly projectsRepo?: InMemoryProjectsRepository;
+  private readonly importsRepo?: InMemoryImportsRepository;
+  private readonly journeyRepo?: InMemoryJourneyRepository;
+  private readonly syncRepo?: InMemorySyncRepository;
   readonly tombstones = new Map<string, DeletedAccountTombstone>();
 
   constructor(deps: InMemoryPrivacyDeps) {
@@ -33,6 +42,9 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
     this.learningRepo = deps.learningRepo;
     this.libraryRepo = deps.libraryRepo;
     this.projectsRepo = deps.projectsRepo;
+    this.importsRepo = deps.importsRepo;
+    this.journeyRepo = deps.journeyRepo;
+    this.syncRepo = deps.syncRepo;
   }
 
   async buildUserExport(userId: string): Promise<AccountExportDocument | null> {
@@ -217,6 +229,9 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
     if (this.projectsRepo) {
       await this.projectsRepo.purgeUserProjects(input.userId);
     }
+    this.importsRepo?.purgeUser(input.userId);
+    this.journeyRepo?.purgeUser(input.userId);
+    this.syncRepo?.purgeUser(input.userId);
 
     this.tombstones.set(userIdHashHex, {
       userIdHashHex,
@@ -247,5 +262,14 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
       if (item.emailHashHex === target) return { ...item };
     }
     return null;
+  }
+
+  exportSnapshot(): Array<[string, DeletedAccountTombstone]> {
+    return Array.from(this.tombstones.entries());
+  }
+
+  importSnapshot(entries: Array<[string, DeletedAccountTombstone]> | undefined): void {
+    this.tombstones.clear();
+    for (const [k, v] of entries ?? []) this.tombstones.set(k, v);
   }
 }

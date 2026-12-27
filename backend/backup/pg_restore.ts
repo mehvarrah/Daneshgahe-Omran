@@ -25,6 +25,12 @@ export interface EncryptedPgRestoreOptions {
   tombstoneLedgerManifestPath?: string;
   allowNonEmptyTarget?: boolean;
   appRoleName?: string;
+  /**
+   * Restoring without the off-host tombstone ledger can resurrect
+   * accounts deleted after the backup. Refused by default; set only
+   * for a deliberate, documented exception.
+   */
+  allowMissingTombstoneLedger?: boolean;
 }
 
 export interface EncryptedPgRestoreReport {
@@ -53,6 +59,12 @@ export async function runEncryptedPgRestore(
   options: EncryptedPgRestoreOptions
 ): Promise<EncryptedPgRestoreReport> {
   const startedAt = Date.now();
+  if (!options.tombstoneLedgerArchivePath && !options.allowMissingTombstoneLedger) {
+    throw new Error(
+      'Refusing to restore without the tombstone ledger: accounts deleted after this backup could be resurrected. ' +
+        'Provide tombstoneLedgerArchivePath (RESTORE_TOMBSTONE_ARCHIVE_PATH) or explicitly pass allowMissingTombstoneLedger / --allow-no-tombstone-ledger.'
+    );
+  }
   const conn = parsePostgresUrlForCli(options.targetDatabaseUrl);
 
   // 1. Read, verify manifest SHA-256 & decrypt archive BEFORE modifying target database
@@ -175,6 +187,7 @@ async function runCli(): Promise<void> {
     process.env.RESTORE_TOMBSTONE_MANIFEST_PATH ||
     (tombstoneLedgerArchivePath ? `${tombstoneLedgerArchivePath}.manifest.json` : undefined);
   const allowNonEmptyTarget = process.argv.includes('--allow-clean');
+  const allowMissingTombstoneLedger = process.argv.includes('--allow-no-tombstone-ledger');
 
   if (!targetDatabaseUrl) {
     throw new Error('RESTORE_TARGET_DATABASE_URL (or DATABASE_MIGRATOR_URL) is required');
@@ -194,6 +207,7 @@ async function runCli(): Promise<void> {
     tombstoneLedgerArchivePath,
     tombstoneLedgerManifestPath,
     allowNonEmptyTarget,
+    allowMissingTombstoneLedger,
   });
   console.log(JSON.stringify({ ok: true, ...report }, null, 2));
 }

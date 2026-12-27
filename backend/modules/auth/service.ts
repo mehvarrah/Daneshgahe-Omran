@@ -79,35 +79,84 @@ export class AuthService {
       throw err;
     }
 
+    const mailSent = await this.issueAndSendVerificationEmail(createdUser);
+
+    await this.repo.writeAuditLog({
+      actorUserId: createdUser.id,
+      action: 'auth.register',
+      outcome: mailSent ? 'ok' : 'error',
+      metadataRedacted: mailSent ? undefined : { reason: 'verification_mail_failed' },
+    });
+
+    return { accepted: true };
+  }
+
+  /**
+   * Issues a fresh verification token (invalidating earlier ones) and
+   * mails it. Mail failures are audited and reported as `false` instead
+   * of throwing: the account must not be stranded by an SMTP outage and
+   * callers must not leak whether the email exists. The user can recover
+   * via resend-verification or password reset.
+   */
+  private async issueAndSendVerificationEmail(user: UserRecord): Promise<boolean> {
+    await this.repo.revokeAuthTokensForUser(user.id, 'email_verify');
     const rawVerifyToken = generateOpaqueToken(32);
     await this.repo.createAuthToken({
-      userId: createdUser.id,
+      userId: user.id,
       purpose: 'email_verify',
       tokenHash: sha256Buffer(rawVerifyToken),
       expiresAt: new Date(Date.now() + EMAIL_VERIFY_TTL_MS),
     });
 
     const verifyUrl = `${this.config.APP_URL.replace(/\/$/, '')}/verify-email?token=${encodeURIComponent(rawVerifyToken)}`;
-    await this.mail.send({
-      to: email,
-      category: 'email_verify',
-      subject: 'تأیید ایمیل حساب کاربری — دانشگاه عمران',
-      text: [
-        'سلام،',
-        'برای تأیید ایمیل خود در دانشگاه عمران، لینک زیر را باز کنید (اعتبار ۲۴ ساعت، یک‌بارمصرف):',
-        verifyUrl,
-        '',
-        'اگر این درخواست از طرف شما نبوده است، این پیام را نادیده بگیرید.',
-      ].join('\n'),
-    });
+    try {
+      await this.mail.send({
+        to: user.email,
+        category: 'email_verify',
+        subject: 'تأیید ایمیل حساب کاربری — دانشگاه عمران',
+        text: [
+          'سلام،',
+          'برای تأیید ایمیل خود در دانشگاه عمران، لینک زیر را باز کنید (اعتبار ۲۴ ساعت، یک‌بارمصرف):',
+          verifyUrl,
+          '',
+          'اگر این درخواست از طرف شما نبوده است، این پیام را نادیده بگیرید.',
+        ].join('\n'),
+      });
+      return true;
+    } catch {
+      await this.repo.writeAuditLog({
+        actorUserId: user.id,
+        action: 'auth.verification_mail_failed',
+        outcome: 'error',
+      });
+      return false;
+    }
+  }
 
+  /**
+   * Anti-enumeration resend: always accepted. Only an active, still
+   * unverified account receives a fresh verification link (sent to the
+   * account's own email, so this cannot be used to probe or hijack).
+   */
+  async resendVerificationEmail(emailRaw: string): Promise<{ accepted: true }> {
+    const email = normalizeEmail(emailRaw);
+    const user = await this.repo.findUserByEmail(email);
+    if (!user || user.status !== 'active' || user.emailVerifiedAt) {
+      // Equalize work with the eligible path without sending mail.
+      sha256Buffer(generateOpaqueToken(32));
+      return { accepted: true };
+    }
+    const mailSent = await this.issueAndSendVerificationEmail(user);
     await this.repo.writeAuditLog({
-      actorUserId: createdUser.id,
-      action: 'auth.register',
-      outcome: 'ok',
+      actorUserId: user.id,
+      action: 'auth.resend_verification',
+      outcome: mailSent ? 'ok' : 'error',
     });
-
     return { accepted: true };
+  }
+
+  async verifyOwnPassword(user: UserRecord, password: string): Promise<boolean> {
+    return verifyPassword(user.passwordHash, password);
   }
 
   async verifyEmail(rawToken: string): Promise<{ verified: true }> {
@@ -116,6 +165,7 @@ export class AuthService {
       throw new ApiHttpError(400, 'BAD_REQUEST', 'Verification link is invalid or expired');
     }
     await this.repo.markEmailVerified(consumed.userId);
+    await this.repo.revokeAuthTokensForUser(consumed.userId, 'email_verify');
     await this.repo.writeAuditLog({
       actorUserId: consumed.userId,
       action: 'auth.verify_email',
@@ -235,10 +285,12 @@ export class AuthService {
     const user = await this.repo.findUserByEmail(email);
 
     if (!user || user.status !== 'active') {
-      // Never disclose whether the email exists
+      // Never disclose whether the email exists; do comparable token work.
+      sha256Buffer(generateOpaqueToken(32));
       return { accepted: true };
     }
 
+    await this.repo.revokeAuthTokensForUser(user.id, 'password_reset');
     const rawResetToken = generateOpaqueToken(32);
     await this.repo.createAuthToken({
       userId: user.id,
@@ -248,23 +300,30 @@ export class AuthService {
     });
 
     const resetUrl = `${this.config.APP_URL.replace(/\/$/, '')}/reset-password?token=${encodeURIComponent(rawResetToken)}`;
-    await this.mail.send({
-      to: email,
-      category: 'password_reset',
-      subject: 'بازیابی گذرواژه — دانشگاه عمران',
-      text: [
-        'سلام،',
-        'برای تعیین گذرواژهٔ جدید در دانشگاه عمران، لینک زیر را باز کنید (اعتبار ۳۰ دقیقه، یک‌بارمصرف):',
-        resetUrl,
-        '',
-        'پس از تغییر گذرواژه، همهٔ نشست‌های فعال روی دستگاه‌های دیگر بسته می‌شوند.',
-      ].join('\n'),
-    });
+    let mailSent = true;
+    try {
+      await this.mail.send({
+        to: email,
+        category: 'password_reset',
+        subject: 'بازیابی گذرواژه — دانشگاه عمران',
+        text: [
+          'سلام،',
+          'برای تعیین گذرواژهٔ جدید در دانشگاه عمران، لینک زیر را باز کنید (اعتبار ۳۰ دقیقه، یک‌بارمصرف):',
+          resetUrl,
+          '',
+          'پس از تغییر گذرواژه، همهٔ نشست‌های فعال روی دستگاه‌های دیگر بسته می‌شوند.',
+        ].join('\n'),
+      });
+    } catch {
+      // SMTP failure must not reveal that the account exists.
+      mailSent = false;
+    }
 
     await this.repo.writeAuditLog({
       actorUserId: user.id,
       action: 'auth.forgot_password',
-      outcome: 'ok',
+      outcome: mailSent ? 'ok' : 'error',
+      metadataRedacted: mailSent ? undefined : { reason: 'reset_mail_failed' },
     });
 
     return { accepted: true };
@@ -278,6 +337,10 @@ export class AuthService {
 
     const newHash = await hashPassword(newPassword, getArgon2Options(this.config.NODE_ENV));
     await this.repo.updatePasswordHashAndRevokeSessions(consumed.userId, newHash);
+    // Completing a reset proves mailbox ownership, so an unverified
+    // account is verified here instead of staying locked out.
+    await this.repo.markEmailVerified(consumed.userId);
+    await this.repo.revokeAuthTokensForUser(consumed.userId);
 
     await this.repo.writeAuditLog({
       actorUserId: consumed.userId,

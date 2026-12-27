@@ -162,6 +162,24 @@ export class InMemoryAuthRepository implements AuthRepository {
     return { userId: rec.userId };
   }
 
+  async revokeAuthTokensForUser(
+    userId: string,
+    purpose?: AuthTokenPurpose
+  ): Promise<number> {
+    let count = 0;
+    for (const token of this.tokens.values()) {
+      if (
+        token.userId === userId &&
+        token.usedAt === null &&
+        (purpose === undefined || token.purpose === purpose)
+      ) {
+        token.usedAt = new Date();
+        count += 1;
+      }
+    }
+    return count;
+  }
+
   async createSession(input: {
     userId: string;
     tokenHash: Buffer;
@@ -298,13 +316,47 @@ export class InMemoryAuthRepository implements AuthRepository {
     this.sessions.clear();
     this.tokens.clear();
     this.auditLogs.length = 0;
-    for (const [k, v] of snap.users ?? []) this.users.set(k, v);
-    for (const [k, v] of snap.profiles ?? []) {
-      this.profiles.set(k, { ...v, avatarUrl: v.avatarUrl ?? null });
+    const reviveDate = (v: Date | string | null | undefined): Date | null =>
+      v === null || v === undefined ? null : v instanceof Date ? v : new Date(v);
+    const reviveBuffer = (v: Buffer | { type?: string; data?: number[] }): Buffer =>
+      Buffer.isBuffer(v) ? v : Buffer.from(v?.data ?? []);
+    for (const [k, v] of snap.users ?? []) {
+      this.users.set(k, {
+        ...v,
+        emailVerifiedAt: reviveDate(v.emailVerifiedAt),
+        createdAt: reviveDate(v.createdAt) ?? new Date(),
+        updatedAt: reviveDate(v.updatedAt) ?? new Date(),
+      });
     }
-    for (const [k, v] of snap.sessions ?? []) this.sessions.set(k, v);
-    for (const [k, v] of snap.tokens ?? []) this.tokens.set(k, v);
-    for (const entry of snap.auditLogs ?? []) this.auditLogs.push(entry);
+    for (const [k, v] of snap.profiles ?? []) {
+      this.profiles.set(k, {
+        ...v,
+        avatarUrl: v.avatarUrl ?? null,
+        updatedAt: reviveDate(v.updatedAt) ?? new Date(),
+      });
+    }
+    for (const [k, v] of snap.sessions ?? []) {
+      this.sessions.set(k, {
+        ...v,
+        tokenHash: reviveBuffer(v.tokenHash),
+        expiresAt: reviveDate(v.expiresAt) ?? new Date(0),
+        lastSeenAt: reviveDate(v.lastSeenAt) ?? new Date(),
+        revokedAt: reviveDate(v.revokedAt),
+        createdAt: reviveDate(v.createdAt) ?? new Date(),
+      });
+    }
+    for (const [k, v] of snap.tokens ?? []) {
+      this.tokens.set(k, {
+        ...v,
+        tokenHash: reviveBuffer(v.tokenHash),
+        expiresAt: reviveDate(v.expiresAt) ?? new Date(0),
+        usedAt: reviveDate(v.usedAt),
+        createdAt: reviveDate(v.createdAt) ?? new Date(),
+      });
+    }
+    for (const entry of snap.auditLogs ?? []) {
+      this.auditLogs.push({ ...entry, createdAt: reviveDate(entry.createdAt) ?? new Date() });
+    }
   }
 }
 

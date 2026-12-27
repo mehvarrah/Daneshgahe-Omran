@@ -26,6 +26,9 @@ export class SmtpMailTransport implements MailTransport {
       host: config.SMTP_HOST,
       port: config.SMTP_PORT,
       secure: config.SMTP_SECURE,
+      // Never send SMTP credentials over a plaintext connection: when
+      // auth is configured, require STARTTLS if not already implicit TLS.
+      requireTLS: Boolean(config.SMTP_USER) && !config.SMTP_SECURE,
       ...(config.SMTP_USER
         ? {
             auth: {

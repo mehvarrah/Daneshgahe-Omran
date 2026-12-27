@@ -153,6 +153,10 @@ export class InMemoryJourneyRepository implements JourneyRepository {
     };
   }
 
+  purgeUser(userId: string): void {
+    this.users.delete(userId);
+  }
+
   exportSnapshot(): SnapshotEnvelope {
     const out: Record<string, StoredJourneyUserData> = {};
     for (const [userId, data] of this.users.entries()) {

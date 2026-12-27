@@ -50,7 +50,8 @@ export class InMemoryLibraryRepository implements LibraryRepository {
   async listActiveBookmarks(userId: string): Promise<LessonBookmarkRecord[]> {
     return [...this.bookmarks.values()]
       .filter((b) => b.userId === userId && !b.isDeleted)
-      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id));
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id))
+      .slice(0, 10000);
   }
 
   getActiveCounts(userId: string): { bookmarksCount: number; notesCount: number } {
@@ -68,7 +69,8 @@ export class InMemoryLibraryRepository implements LibraryRepository {
   async listActiveNotes(userId: string): Promise<LessonNoteRecord[]> {
     return [...this.notes.values()]
       .filter((n) => n.userId === userId && !n.isDeleted)
-      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id));
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id))
+      .slice(0, 10000);
   }
 
   async listLibraryItems(userId: string, opts: LibraryQueryOptions = {}): Promise<LibraryItemsPage> {
@@ -123,7 +125,8 @@ export class InMemoryLibraryRepository implements LibraryRepository {
         }
         return true;
       })
-      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id));
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id))
+      .slice(0, 10000);
 
     const pageItems = filtered.slice(offset, offset + limit);
     const nextCursor = offset + limit < filtered.length ? encodeCursorOffset(offset + limit) : null;
@@ -266,5 +269,27 @@ export class InMemoryLibraryRepository implements LibraryRepository {
     };
     this.notes.set(deleted.id, deleted);
     return deleted;
+  }
+
+  exportSnapshot(): {
+    bookmarks: Array<[string, LessonBookmarkRecord]>;
+    notes: Array<[string, LessonNoteRecord]>;
+  } {
+    return {
+      bookmarks: Array.from(this.bookmarks.entries()),
+      notes: Array.from(this.notes.entries()),
+    };
+  }
+
+  importSnapshot(snap: ReturnType<InMemoryLibraryRepository['exportSnapshot']> | undefined): void {
+    const d = (v: Date | string): Date => (v instanceof Date ? v : new Date(v));
+    this.bookmarks.clear();
+    this.notes.clear();
+    for (const [k, v] of snap?.bookmarks ?? []) {
+      this.bookmarks.set(k, { ...v, updatedAt: d(v.updatedAt) });
+    }
+    for (const [k, v] of snap?.notes ?? []) {
+      this.notes.set(k, { ...v, updatedAt: d(v.updatedAt) });
+    }
   }
 }

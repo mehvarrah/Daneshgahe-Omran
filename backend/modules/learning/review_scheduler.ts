@@ -35,7 +35,8 @@ export function computeNextReviewSchedule(
   if (rating === 'again') {
     repetitions = 0;
     lapses += 1;
-    intervalDays = 1;
+    // SM-2 lapse: card is due again the same day (interval 0).
+    intervalDays = 0;
     easeFactor = Math.max(1.3, baseEase - 0.2);
   } else if (rating === 'hard') {
     repetitions += 1;
@@ -64,6 +65,12 @@ export function computeNextReviewSchedule(
 }
 
 export function resolveLearningAnchorForReview(deckOrExamId: string): ReviewLearningAnchor {
+  // Chopra decks/exams (fac07) use chopra_chNN ids; the lesson content id
+  // is f7_chNN (e.g. chopra_ch08_checkpoint -> f7_ch08).
+  const chopra = deckOrExamId.match(/^chopra_(ch\d{1,2})(?:_|$)/i);
+  if (chopra) {
+    return { facultyId: 'fac07', contentId: `f7_${chopra[1].toLowerCase()}` };
+  }
   const match = deckOrExamId.match(/f(\d{1,2})_([a-z0-9_]+)/i);
   if (match) {
     const num = Number.parseInt(match[1], 10);

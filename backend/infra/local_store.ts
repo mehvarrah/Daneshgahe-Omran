@@ -10,8 +10,11 @@ import { InMemoryLearningRepository } from '../modules/learning/memory_repo.ts';
 import type { LearningRepository } from '../modules/learning/types.ts';
 import { InMemoryLibraryRepository } from '../modules/library/memory_repo.ts';
 import type { LibraryRepository } from '../modules/library/types.ts';
+import { InMemoryPrivacyRepository } from '../modules/privacy/memory_repo.ts';
 import type { PrivacyRepository } from '../modules/privacy/types.ts';
+import { InMemoryProjectsRepository } from '../modules/projects/memory_repo.ts';
 import type { ProjectsRepository } from '../modules/projects/types.ts';
+import { InMemorySyncRepository } from '../modules/sync/memory_repo.ts';
 import type { SyncRepository } from '../modules/sync/types.ts';
 
 export interface LocalFileBackendStore {
@@ -28,53 +31,121 @@ export interface LocalFileBackendStore {
   persistNow: () => void;
 }
 
+export const LOCAL_STATE_FILENAME = 'omran_state_v1.json';
+const LEGACY_JOURNEY_FILENAME = 'journey_store_v1.json';
+
+/**
+ * Self-contained local_file storage: every repository (accounts, sessions,
+ * tokens, learning, library, imports, journey, sync, projects, privacy
+ * tombstones) is snapshotted to one JSON state file with 0600 permissions
+ * after each mutation, so a restart loses nothing. The file contains
+ * password hashes and session token hashes — treat the data directory as
+ * a secret. A corrupt state file fails loudly instead of silently
+ * starting empty (which would lose accounts and free their emails).
+ */
 export function createLocalFileBackendStore(dataDir: string): LocalFileBackendStore {
   const resolvedDir = path.resolve(dataDir);
-  const journeyFilePath = path.resolve(resolvedDir, 'journey_store_v1.json');
-  if (!journeyFilePath.startsWith(resolvedDir + path.sep)) {
-    throw new Error('Invalid local store dataDir boundary');
+  const stateFilePath = path.resolve(resolvedDir, LOCAL_STATE_FILENAME);
+  const legacyJourneyPath = path.resolve(resolvedDir, LEGACY_JOURNEY_FILENAME);
+  for (const candidate of [stateFilePath, legacyJourneyPath]) {
+    if (!candidate.startsWith(resolvedDir + path.sep)) {
+      throw new Error('Invalid local store dataDir boundary');
+    }
   }
 
   const authRepo = new InMemoryAuthRepository();
   const rateLimiter = new InMemoryRateLimiter();
   const libraryRepo = new InMemoryLibraryRepository();
   const learningRepo = new InMemoryLearningRepository({
-    libraryCountsProvider: (userId) => {
-      let bookmarksCount = 0;
-      let notesCount = 0;
-      for (const b of libraryRepo.bookmarks.values()) {
-        if (b.userId === userId && !b.isDeleted) bookmarksCount += 1;
-      }
-      for (const n of libraryRepo.notes.values()) {
-        if (n.userId === userId && !n.isDeleted) notesCount += 1;
-      }
-      return { bookmarksCount, notesCount };
-    },
+    libraryCountsProvider: (userId) => libraryRepo.getActiveCounts(userId),
   });
   const importsRepo = new InMemoryImportsRepository({ learningRepo, libraryRepo });
   const journeyRepo = new InMemoryJourneyRepository();
+  const syncRepo = new InMemorySyncRepository({ learningRepo, libraryRepo });
+  const projectsRepo = new InMemoryProjectsRepository();
+  const privacyRepo = new InMemoryPrivacyRepository({
+    authRepo,
+    learningRepo,
+    libraryRepo,
+    projectsRepo,
+    importsRepo,
+    journeyRepo,
+    syncRepo,
+  });
 
-  try {
-    if (fs.existsSync(journeyFilePath)) {
-      const raw = fs.readFileSync(journeyFilePath, 'utf8');
-      if (raw.trim()) {
-        journeyRepo.hydrateSnapshot(JSON.parse(raw));
+  const loadState = (): void => {
+    if (fs.existsSync(stateFilePath)) {
+      const raw = fs.readFileSync(stateFilePath, 'utf8');
+      if (!raw.trim()) return;
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        throw new Error(
+          `Local state file ${stateFilePath} is corrupt (invalid JSON). ` +
+            'Refusing to start with empty accounts; restore the file from backup or move it aside deliberately.'
+        );
+      }
+      if (parsed.version !== 1) {
+        throw new Error(
+          `Local state file ${stateFilePath} has unsupported version ${String(parsed.version)}.`
+        );
+      }
+      authRepo.importSnapshot((parsed.auth ?? {}) as Parameters<typeof authRepo.importSnapshot>[0]);
+      learningRepo.importSnapshot(
+        parsed.learning as Parameters<typeof learningRepo.importSnapshot>[0]
+      );
+      libraryRepo.importSnapshot(
+        parsed.library as Parameters<typeof libraryRepo.importSnapshot>[0]
+      );
+      importsRepo.importSnapshot(
+        parsed.imports as Parameters<typeof importsRepo.importSnapshot>[0]
+      );
+      syncRepo.importSnapshot(parsed.sync as Parameters<typeof syncRepo.importSnapshot>[0]);
+      projectsRepo.importSnapshot(
+        parsed.projects as Parameters<typeof projectsRepo.importSnapshot>[0]
+      );
+      privacyRepo.importSnapshot(
+        parsed.privacyTombstones as Parameters<typeof privacyRepo.importSnapshot>[0]
+      );
+      journeyRepo.hydrateSnapshot(parsed.journey);
+      return;
+    }
+
+    // Legacy migration: older builds persisted only the journey snapshot.
+    if (fs.existsSync(legacyJourneyPath)) {
+      try {
+        const raw = fs.readFileSync(legacyJourneyPath, 'utf8');
+        if (raw.trim()) journeyRepo.hydrateSnapshot(JSON.parse(raw));
+      } catch {
+        // Legacy journey-only file is best-effort; accounts never lived there.
       }
     }
-  } catch {
-    // Start fresh if snapshot file is unreadable or corrupt
-  }
+  };
 
-  const persistNow = () => {
-    try {
-      fs.mkdirSync(resolvedDir, { recursive: true });
-      const tmpPath = path.resolve(resolvedDir, `journey_store_v1.${process.pid}.tmp`);
-      if (!tmpPath.startsWith(resolvedDir + path.sep)) return;
-      fs.writeFileSync(tmpPath, JSON.stringify(journeyRepo.exportSnapshot()), 'utf8');
-      fs.renameSync(tmpPath, journeyFilePath);
-    } catch {
-      // Best-effort persistence in local_file mode
+  loadState();
+
+  const persistNow = (): void => {
+    fs.mkdirSync(resolvedDir, { recursive: true, mode: 0o700 });
+    const state = {
+      version: 1,
+      savedAt: new Date().toISOString(),
+      auth: authRepo.exportSnapshot(),
+      learning: learningRepo.exportSnapshot(),
+      library: libraryRepo.exportSnapshot(),
+      imports: importsRepo.exportSnapshot(),
+      sync: syncRepo.exportSnapshot(),
+      projects: projectsRepo.exportSnapshot(),
+      privacyTombstones: privacyRepo.exportSnapshot(),
+      journey: journeyRepo.exportSnapshot(),
+    };
+    const tmpPath = path.resolve(resolvedDir, `${LOCAL_STATE_FILENAME}.${process.pid}.tmp`);
+    if (!tmpPath.startsWith(resolvedDir + path.sep)) {
+      throw new Error('Invalid local store temp path boundary');
     }
+    fs.writeFileSync(tmpPath, JSON.stringify(state), { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(tmpPath, stateFilePath);
+    fs.chmodSync(stateFilePath, 0o600);
   };
 
   return {
@@ -85,9 +156,9 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
     journeyRepo,
     libraryRepo,
     importsRepo,
-    syncRepo: { kind: 'unavailable' },
-    projectsRepo: { kind: 'unavailable' },
-    privacyRepo: { kind: 'unavailable' },
+    syncRepo,
+    projectsRepo,
+    privacyRepo,
     persistNow,
   };
 }

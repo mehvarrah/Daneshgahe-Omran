@@ -2,7 +2,7 @@ import express, { type Router, type Request, type Response, type NextFunction } 
 import { z } from 'zod';
 import type { BackendConfig } from '../../config/env.ts';
 import { sendApiError } from '../../http/errors.ts';
-import { minimizeIpAddress } from './crypto.ts';
+import { minimizeIpAddress, sha256Buffer } from './crypto.ts';
 import {
   clearSessionCookie,
   createCsrfAndOriginMiddleware,
@@ -103,6 +103,40 @@ export function createAuthRouter(deps: {
     maxHits: 20,
     windowSec: 15 * 60,
   });
+  // Per-account limits on top of the per-IP ones above, so distributed
+  // credential stuffing / mail bombing against one email is still capped.
+  // Bucket keys carry only a SHA-256 of the normalized email.
+  const emailKeyFn = (req: Request): string => {
+    const raw =
+      req.body && typeof req.body === 'object' && typeof req.body.email === 'string'
+        ? req.body.email.trim().toLowerCase()
+        : '';
+    return raw ? sha256Buffer(raw).toString('hex') : 'no-email';
+  };
+  const loginAccountLimiter = createRateLimitMiddleware(deps.rateLimiter, {
+    scope: 'auth_login_account',
+    maxHits: 20,
+    windowSec: 15 * 60,
+    keyFn: emailKeyFn,
+  });
+  const registerAccountLimiter = createRateLimitMiddleware(deps.rateLimiter, {
+    scope: 'auth_register_account',
+    maxHits: 5,
+    windowSec: 60 * 60,
+    keyFn: emailKeyFn,
+  });
+  const forgotAccountLimiter = createRateLimitMiddleware(deps.rateLimiter, {
+    scope: 'auth_forgot_account',
+    maxHits: 3,
+    windowSec: 60 * 60,
+    keyFn: emailKeyFn,
+  });
+  const resendAccountLimiter = createRateLimitMiddleware(deps.rateLimiter, {
+    scope: 'auth_resend_account',
+    maxHits: 3,
+    windowSec: 60 * 60,
+    keyFn: emailKeyFn,
+  });
 
   // Issue/return CSRF token for same-origin clients
   router.get('/csrf', (req: Request, res: Response) => {
@@ -136,6 +170,7 @@ export function createAuthRouter(deps: {
     '/register',
     csrfGuard,
     registerLimiter,
+    registerAccountLimiter,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const body = parseBody(RegisterBodySchema, req, res);
@@ -168,9 +203,31 @@ export function createAuthRouter(deps: {
   );
 
   router.post(
+    '/resend-verification',
+    csrfGuard,
+    forgotLimiter,
+    resendAccountLimiter,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const body = parseBody(ForgotPasswordBodySchema, req, res);
+        if (!body) return;
+        await deps.authService.resendVerificationEmail(body.email);
+        res.status(202).json({
+          ok: true,
+          message:
+            'If an unverified account matches that email, a new verification link has been sent.',
+        });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.post(
     '/login',
     csrfGuard,
     loginLimiter,
+    loginAccountLimiter,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const body = parseBody(LoginBodySchema, req, res);
@@ -247,6 +304,7 @@ export function createAuthRouter(deps: {
     '/forgot-password',
     csrfGuard,
     forgotLimiter,
+    forgotAccountLimiter,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const body = parseBody(ForgotPasswordBodySchema, req, res);

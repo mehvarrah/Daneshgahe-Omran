@@ -86,6 +86,8 @@ export interface AuthRepository {
     expiresAt: Date;
   }): Promise<AuthTokenRecord>;
   consumeAuthToken(purpose: AuthTokenPurpose, tokenHash: Buffer): Promise<{ userId: string } | null>;
+  /** Invalidate outstanding (unused) tokens, optionally for one purpose. */
+  revokeAuthTokensForUser(userId: string, purpose?: AuthTokenPurpose): Promise<number>;
 
   createSession(input: {
     userId: string;

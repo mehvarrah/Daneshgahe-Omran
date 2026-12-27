@@ -1,4 +1,5 @@
-import express, { type Router, type Request, type Response } from 'express';
+import crypto from 'node:crypto';
+import express, { type Router, type Request, type Response, type NextFunction } from 'express';
 import type { BackendConfig } from '../config/env.ts';
 import type { DatabaseReadinessReport } from '../db/pool.ts';
 import { createAuthRouter } from '../modules/auth/http.ts';
@@ -84,6 +85,41 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
         });
       }
       next();
+    });
+  }
+  // Per-session write quota for authenticated mutations (auth routes have
+  // their own stricter IP + per-account limits). Keyed by a hash of the
+  // session cookie so no raw token is stored in limiter buckets.
+  if (deps.rateLimiter) {
+    const limiter = deps.rateLimiter;
+    router.use(async (req: Request, res: Response, next: NextFunction) => {
+      const method = req.method.toUpperCase();
+      const isWrite = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+      if (!isWrite || req.path.startsWith('/auth/')) {
+        next();
+        return;
+      }
+      const cookieHeader = req.headers.cookie ?? '';
+      const sessionMatch = /(?:^|;\s*)omran_sid=([^;]+)/.exec(cookieHeader);
+      if (!sessionMatch) {
+        next();
+        return;
+      }
+      try {
+        const bucketKey = `write_quota_session:${crypto
+          .createHash('sha256')
+          .update(sessionMatch[1])
+          .digest('hex')}`;
+        const result = await limiter.consume(bucketKey, 900, 15 * 60);
+        if (!result.allowed) {
+          res.setHeader('Retry-After', String(result.retryAfterSec));
+          sendApiError(res, 429, 'RATE_LIMITED', 'Too many write requests; please try again later');
+          return;
+        }
+        next();
+      } catch (err) {
+        next(err);
+      }
     });
   }
   // Keep the 256 KB default outside the routes with dedicated limits below.

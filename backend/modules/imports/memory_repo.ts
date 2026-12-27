@@ -439,4 +439,44 @@ export class InMemoryImportsRepository implements ImportsRepository {
       preservedNewerEdits,
     };
   }
+
+  purgeUser(userId: string): void {
+    for (const [id, batch] of this.batches.entries()) {
+      if (batch.userId === userId) this.batches.delete(id);
+    }
+    for (const [id, attempt] of this.examAttempts.entries()) {
+      if (attempt.userId === userId) this.examAttempts.delete(id);
+    }
+    for (const [id, card] of this.flashcards.entries()) {
+      if (card.userId === userId) this.flashcards.delete(id);
+    }
+  }
+
+  exportSnapshot(): {
+    batches: Array<[string, ImportBatchRecord]>;
+    examAttempts: Array<[string, InMemoryExamAttempt]>;
+    flashcards: Array<[string, InMemoryFlashcardReview]>;
+  } {
+    return {
+      batches: Array.from(this.batches.entries()),
+      examAttempts: Array.from(this.examAttempts.entries()),
+      flashcards: Array.from(this.flashcards.entries()),
+    };
+  }
+
+  importSnapshot(snap: ReturnType<InMemoryImportsRepository['exportSnapshot']> | undefined): void {
+    const d = (v: Date | string): Date => (v instanceof Date ? v : new Date(v));
+    this.batches.clear();
+    this.examAttempts.clear();
+    this.flashcards.clear();
+    for (const [k, v] of snap?.batches ?? []) {
+      this.batches.set(k, { ...v, createdAt: d(v.createdAt) });
+    }
+    for (const [k, v] of snap?.examAttempts ?? []) {
+      this.examAttempts.set(k, { ...v, attemptedAt: d(v.attemptedAt) });
+    }
+    for (const [k, v] of snap?.flashcards ?? []) {
+      this.flashcards.set(k, { ...v, nextReviewAt: d(v.nextReviewAt) });
+    }
+  }
 }

@@ -85,6 +85,17 @@ export function buildApiV1OpenApiSpec() {
           },
         },
       },
+      '/auth/resend-verification': {
+        post: {
+          summary: 'Resend email verification link (anti-enumeration)',
+          responses: {
+            '202': { description: 'Accepted; a new link is sent only if an unverified account matches' },
+            '400': { description: 'Validation error' },
+            '403': { description: 'CSRF or Origin check failed' },
+            '429': { description: 'Rate limit exceeded' },
+          },
+        },
+      },
       '/auth/login': {
         post: {
           summary: 'Authenticate with email and password; rotates HttpOnly session cookie (omran_sid)',

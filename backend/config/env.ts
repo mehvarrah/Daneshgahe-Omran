@@ -46,6 +46,8 @@ const BackendEnvSchema = z
     SMTP_PORT: positiveInt(1025, 1, 65535),
     SMTP_SECURE: booleanStringWithDefault(false),
     SMTP_FROM: z.string().trim().default('no-reply@daneshkade-omran.local'),
+    ALLOW_UNVERIFIED_LOCAL_FILE: booleanStringWithDefault(false),
+    ALLOW_PLAINTEXT_DB_CONNECTION: booleanStringWithDefault(false),
     SMTP_USER: z.string().trim().optional(),
     SMTP_PASS: z.string().optional(),
   })
@@ -72,6 +74,61 @@ const BackendEnvSchema = z
         path: ['DATABASE_URL'],
         message: 'DATABASE_URL is required when AUTH_ENABLED=true',
       });
+    }
+    if (
+      cfg.NODE_ENV === 'production' &&
+      cfg.AUTH_ENABLED &&
+      cfg.STORAGE_MODE === 'local_file' &&
+      !cfg.REQUIRE_EMAIL_VERIFICATION &&
+      !cfg.ALLOW_UNVERIFIED_LOCAL_FILE
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['REQUIRE_EMAIL_VERIFICATION'],
+        message:
+          'Production local_file accounts without email verification allow registering other people\'s emails. ' +
+          'Set REQUIRE_EMAIL_VERIFICATION=true with working SMTP, or explicitly set ALLOW_UNVERIFIED_LOCAL_FILE=true to accept the risk.',
+      });
+    }
+    if (
+      cfg.NODE_ENV === 'production' &&
+      cfg.AUTH_ENABLED &&
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(cfg.APP_URL)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['APP_URL'],
+        message:
+          'APP_URL must be the public https origin in production when accounts are enabled ' +
+          '(verification/reset links and cookie security depend on it).',
+      });
+    }
+    if (
+      cfg.NODE_ENV === 'production' &&
+      cfg.DATABASE_URL &&
+      cfg.DATABASE_SSL === 'disable' &&
+      !cfg.ALLOW_PLAINTEXT_DB_CONNECTION
+    ) {
+      let hostname = '';
+      try {
+        hostname = new URL(cfg.DATABASE_URL).hostname.toLowerCase();
+      } catch {
+        hostname = '';
+      }
+      const isLocalHost =
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname === '::1' ||
+        !hostname.includes('.');
+      if (!isLocalHost) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['DATABASE_SSL'],
+          message:
+            'Production DATABASE_URL points at a remote host with DATABASE_SSL=disable. ' +
+            'Set DATABASE_SSL=require (or prefer), or ALLOW_PLAINTEXT_DB_CONNECTION=true for a trusted private network.',
+        });
+      }
     }
     if (cfg.NODE_ENV === 'production' && cfg.AUTH_ENABLED && cfg.DATABASE_URL) {
       const lower = cfg.DATABASE_URL.toLowerCase();
@@ -109,6 +166,8 @@ export function loadBackendConfig(
     SMTP_PORT: rawEnv.SMTP_PORT,
     SMTP_SECURE: rawEnv.SMTP_SECURE,
     SMTP_FROM: rawEnv.SMTP_FROM || undefined,
+    ALLOW_UNVERIFIED_LOCAL_FILE: rawEnv.ALLOW_UNVERIFIED_LOCAL_FILE,
+    ALLOW_PLAINTEXT_DB_CONNECTION: rawEnv.ALLOW_PLAINTEXT_DB_CONNECTION,
     SMTP_USER: rawEnv.SMTP_USER || undefined,
     SMTP_PASS: rawEnv.SMTP_PASS || undefined,
   };
