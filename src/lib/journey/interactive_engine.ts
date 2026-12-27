@@ -9,7 +9,7 @@ import type {
   SieveSelectionExercise,
   SolutionCompletionExercise,
   SymbolUnitMatchExercise,
-} from '../../data/journey_interactive_exercises';
+} from '../../data/journey/journey_interactive_exercises';
 
 export type NumericErrorKind =
   | 'empty'

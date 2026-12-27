@@ -1,17 +1,17 @@
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
-import { getArshadExamByYear } from '../../data/arshad_1264_exams';
+import { getArshadExamByYear } from '../../data/arshad/arshad_1264_exams';
 import {
   ARSHAD_1264_MISSION_MAP,
   ARSHAD_1264_QUESTION_MAP,
   type ArshadExtractedQuestion,
   type ArshadPassageCrop,
-} from '../../data/arshad_1264_questions';
+} from '../../data/arshad/arshad_1264_questions';
 import { type Pair } from '../../data/journey';
-import { drills, vocabulary } from '../../data/journey_drills';
+import { drills, vocabulary } from '../../data/journey/journey_drills';
 import { UNIVERSITY_FACULTIES, type FacultyId } from '../../data/university_faculties';
-import { loadFacultyLessonChunk } from '../faculty_lessons_loader';
-import { getPracticeGroups } from '../lesson_practice';
-import { buildCleanPath } from '../hash_route';
+import { loadFacultyLessonChunk } from '../faculty/faculty_lessons_loader';
+import { getPracticeGroups } from '../learning/lesson_practice';
+import { buildCleanPath } from '../routing/hash_route';
 
 const lessons = new Map(UNIVERSITY_FACULTIES.flatMap(f => f.subtopics.map(s => [s.id, { ...s, facultyId: f.id }] as const)));
 

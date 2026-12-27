@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { ArshadExtractedQuestion } from '../../data/arshad_1264_q_types.ts';
+import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_q_types.ts';
 import {
   computeNetPercent,
   filterArshadBank,

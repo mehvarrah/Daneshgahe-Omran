@@ -11,7 +11,7 @@ import {
   type FluidExamQuestion,
   type FluidSelfAssessmentExam,
 } from '../../data/fluids_course/assessment_and_resources';
-import { STUDY_PROGRESS_EVENT } from '../study_progress';
+import { STUDY_PROGRESS_EVENT } from '../learning/study_progress';
 
 export const FLUIDS_ASSESSMENT_STORAGE_KEY = 'daneshkade_fluids_assessment_v1';
 

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ARSHAD_1264_EXAMS, getArshadExamByYear } from '../../data/arshad_1264_exams';
-import { ARSHAD_1264_QUESTIONS } from '../../data/arshad_1264_questions';
+import { ARSHAD_1264_EXAMS, getArshadExamByYear } from '../../data/arshad/arshad_1264_exams';
+import { ARSHAD_1264_QUESTIONS } from '../../data/arshad/arshad_1264_questions';
 import {
   ARSHAD_SUBJECT_FACULTY_BRIDGE,
   CM_PILOT_AUDIT_ITEMS,
-} from '../../data/arshad_1264_audit_catalog';
+} from '../../data/arshad/arshad_1264_audit_catalog';
 import { KONKOOR_FORMULAS } from '../../data/konkoor_reverse/formulas';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
 import { missionIds } from './missions';

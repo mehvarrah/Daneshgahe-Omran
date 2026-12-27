@@ -1,5 +1,5 @@
 import type { ArchiveBooklet, ExamRegime, SubjectId, SubjectMeta } from '../../contracts/konkoor_reverse';
-import { ARSHAD_1264_EXAMS } from '../arshad_1264_exams';
+import { ARSHAD_1264_EXAMS } from '../arshad/arshad_1264_exams';
 
 /**
  * Subject metadata aligned with Daneshgahe Omran's academic blue/slate palette.

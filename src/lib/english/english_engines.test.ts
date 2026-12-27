@@ -48,7 +48,7 @@ import {
   FAC13_CURRICULUM_NODES,
   getFac13CompletedTargetIds,
   resolveFac13ActiveNodeKey,
-} from '../study_progress';
+} from '../learning/study_progress';
 import {
   FAC13_CIVIL_GLOSSARY,
   FAC13_GLOSSARY_MAP,

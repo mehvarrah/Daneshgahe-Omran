@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { ArshadChoice } from '../../data/arshad_1264_exams';
-import type { ArshadExtractedQuestion } from '../../data/arshad_1264_q_types';
-import { journeyKey, readJourneyDraft } from '../../platform/journey_sync_store';
-import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
+import type { ArshadChoice } from '../../data/arshad/arshad_1264_exams';
+import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_q_types';
+import { journeyKey, readJourneyDraft } from '../../platform/storage/journey_sync_store';
+import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 const choiceSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 

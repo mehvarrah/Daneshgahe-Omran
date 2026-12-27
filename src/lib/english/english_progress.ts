@@ -17,9 +17,9 @@ import type {
   PlacementResult,
   SrsRating,
 } from '../../data/faculties/fac13/fac13_english_types';
-import { getSafe, setSafe } from '../../platform/safe_storage';
+import { getSafe, setSafe } from '../../platform/storage/safe_storage';
 import { createSrsCard, getDueSrsCards, reviewSrsCard } from './english_srs';
-import { STUDY_PROGRESS_EVENT } from '../study_progress';
+import { STUDY_PROGRESS_EVENT } from '../learning/study_progress';
 
 export const ENGLISH_STORAGE_KEY = 'daneshkade_english_state_v1';
 

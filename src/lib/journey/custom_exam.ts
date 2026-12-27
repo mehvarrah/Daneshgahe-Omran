@@ -1,6 +1,6 @@
-import type { ArshadChoice, ArshadExamYear, ArshadSubjectId } from '../../data/arshad_1264_exams';
-import type { ArshadExtractedQuestion } from '../../data/arshad_1264_q_types';
-import { matchesSearchQuery } from '../../platform/search_normalize';
+import type { ArshadChoice, ArshadExamYear, ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
+import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_q_types';
+import { matchesSearchQuery } from '../../platform/i18n/search_normalize';
 
 export type KeyAlignmentFilter =
   | 'all'

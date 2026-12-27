@@ -33,7 +33,7 @@ import {
   enhanceKatexPersianHtml,
   sanitizeUnicodeInLatex,
   splitFormulaClauses,
-} from '../../components/TextbookMath';
+} from '../../components/lesson/TextbookMath';
 
 describe('Interactive Formula Intelligence — AST Parser & Semantic Mapper', () => {
   it('parses implicit multi-symbol products such as M = EI\\kappa accurately', () => {

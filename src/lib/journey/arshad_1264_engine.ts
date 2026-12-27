@@ -7,8 +7,8 @@ import {
   type ArshadExamSubjectSlice,
   type ArshadExamYear,
   type ArshadSubjectId,
-} from '../../data/arshad_1264_exams';
-import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
+} from '../../data/arshad/arshad_1264_exams';
+import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 export type ArshadAnswerMap = Record<number, ArshadChoice>;
 

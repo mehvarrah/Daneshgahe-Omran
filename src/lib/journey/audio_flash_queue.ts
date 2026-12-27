@@ -1,4 +1,4 @@
-import { journeyKey } from '../../platform/journey_sync_store';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
 import { z } from 'zod';
 import { FAC13_CIVIL_GLOSSARY } from '../../data/faculties/fac13/fac13_civil_glossary';
 import {
@@ -7,8 +7,8 @@ import {
   FAC13_MSC1264_VOCAB_BANK,
 } from '../../data/faculties/fac13/fac13_msc1264_bank';
 import type { Goal } from '../../data/journey';
-import { drills, vocabulary } from '../../data/journey_drills';
-import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
+import { drills, vocabulary } from '../../data/journey/journey_drills';
+import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 export const AUDIO_FLASH_STORAGE_KEY = 'omran_audio_flash_v1';
 

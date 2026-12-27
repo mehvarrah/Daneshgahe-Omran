@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { journeyKey, readJourneyDraft } from '../../platform/journey_sync_store';
-import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
+import { journeyKey, readJourneyDraft } from '../../platform/storage/journey_sync_store';
+import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 import { sanitizeSelectionsForDraft } from './custom_exam_draft';
-import type { ArshadChoice } from '../../data/arshad_1264_exams';
+import type { ArshadChoice } from '../../data/arshad/arshad_1264_exams';
 
 /**
  * Last completed custom-exam report card, owner-scoped like the draft.

@@ -9,8 +9,8 @@ import {
   type MistakeCategoryOrUnknown,
   type PlacementQuestionSpec,
   type PlacementSkillDomain,
-} from '../../data/journey_mastery_catalog';
-import { getSafe, setSafe } from '../../platform/safe_storage';
+} from '../../data/journey/journey_mastery_catalog';
+import { getSafe, setSafe } from '../../platform/storage/safe_storage';
 import type { Progress } from './progress';
 
 export const MASTERY_STORAGE_KEY = 'omran_journey_mastery_v1';

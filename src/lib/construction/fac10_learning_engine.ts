@@ -18,7 +18,7 @@ import {
   computeFac10DashboardSnapshot,
   FAC10_PROGRESS_EVENT,
 } from './fac10_progress';
-import { getSafe, saveValidatedJson, setSafe } from '../../platform/safe_storage';
+import { getSafe, saveValidatedJson, setSafe } from '../../platform/storage/safe_storage';
 
 export interface Sm2CardRecord {
   cardId: string;

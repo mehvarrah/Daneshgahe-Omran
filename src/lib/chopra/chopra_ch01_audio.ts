@@ -1,4 +1,4 @@
-import { resolveMediaRepoUrls } from '../../platform/media_resolver';
+import { resolveMediaRepoUrls } from '../../platform/media/media_resolver';
 
 export interface ChopraAudioChapter {
   id: string;

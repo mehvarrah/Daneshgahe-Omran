@@ -1,6 +1,6 @@
 import { FACULTY_CURRICULUM_GRAPH } from '../../data/curriculum_graph';
 import { stagesFor, type Goal, type Pair, type Specialty, type Stage } from '../../data/journey';
-import { drills, vocabulary } from '../../data/journey_drills';
+import { drills, vocabulary } from '../../data/journey/journey_drills';
 import { UNIVERSITY_FACULTIES, type FacultyId } from '../../data/university_faculties';
 import {
   getMissionFacultyId,

@@ -8,7 +8,7 @@ import { initialProgress, validateJourney } from './progress';
 import { mergeStudy } from './study_records';
 import { recentStudy } from './today';
 import { startExam, secondsLeft, updateExam } from './timed_exam';
-import { ARSHAD_1264_EXAMS } from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_EXAMS } from '../../data/arshad/arshad_1264_exams';
 
 const now = +new Date(2026, 8, 24, 11);
 const settings = { ...initialFocus, workMinutes: 5 };

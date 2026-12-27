@@ -5,7 +5,7 @@ import { analyzeFormulaDimensions } from './dimensional_analysis';
 import { renderSafeStaticKatex } from './prose_math_formatter';
 import { CANONICAL_CALCULATORS, resolveQuickCalculator, resolveQuickCalculators } from './quick_calculator';
 import { compileScalarEquation, parseFormulaNumber } from './scalar_algebra';
-import { sanitizeUnicodeInLatex } from '../katex_latex_engine';
+import { sanitizeUnicodeInLatex } from '../math/katex_latex_engine';
 
 function model(tex: string) {
   return resolveQuickCalculator(parseFormulaAst(tex), 'general_math', { fullTex: tex });

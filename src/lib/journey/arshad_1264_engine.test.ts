@@ -7,12 +7,12 @@ import {
   ARSHAD_1264_SUBDISCIPLINES,
   ARSHAD_1264_SUBJECTS,
   getArshadExamByYear,
-} from '../../data/arshad_1264_exams';
+} from '../../data/arshad/arshad_1264_exams';
 import {
   ARSHAD_1264_MISSIONS,
   ARSHAD_1264_QUESTIONS,
   getArshadQuestionsByYear,
-} from '../../data/arshad_1264_questions';
+} from '../../data/arshad/arshad_1264_questions';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
 import { loadMission } from './missions';
 import {

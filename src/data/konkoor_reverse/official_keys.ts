@@ -1,5 +1,5 @@
 import type { OfficialKeyRecord, SubjectId } from '../../contracts/konkoor_reverse';
-import { ARSHAD_1264_EXAMS } from '../arshad_1264_exams';
+import { ARSHAD_1264_EXAMS } from '../arshad/arshad_1264_exams';
 
 /**
  * Single-source-of-truth adapter exposing complete official Sanjesh keys (1400–1405, 750 answers)

@@ -1,4 +1,4 @@
-import { journeyKey } from '../../platform/journey_sync_store';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
 import { z } from 'zod';
 import {
   BRIDGE_CAPSTONE_SPEC,
@@ -12,8 +12,8 @@ import {
   type BridgeTopologyId,
   type CityLandmarkId,
   type CityLandmarkSpec,
-} from '../../data/journey_bridge_catalog';
-import { getSafe, setSafe } from '../../platform/safe_storage';
+} from '../../data/journey/journey_bridge_catalog';
+import { getSafe, setSafe } from '../../platform/storage/safe_storage';
 import {
   solveFrame2D,
   type FrameMember,

@@ -10,8 +10,8 @@ import {
   getAvailableBranchesForTrack,
 } from './journey_plan';
 import { initialProgress, recordAnswer, missionItems } from './progress';
-import { drills } from '../../data/journey_drills';
-import { sanitizeUnicodeInLatex } from '../katex_latex_engine';
+import { drills } from '../../data/journey/journey_drills';
+import { sanitizeUnicodeInLatex } from '../math/katex_latex_engine';
 
 const DAY = new Date('2026-04-20T12:00:00Z');
 const LATER = new Date('2026-04-23T12:00:00Z');

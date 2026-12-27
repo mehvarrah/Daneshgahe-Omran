@@ -9,8 +9,8 @@ import {
   HOME_FACULTY_CLUSTERS,
   VALID_FACULTY_IDS,
 } from './home_catalog_lite';
-import { hasFacultyLessonsLoader, loadFacultyLessons } from '../lib/faculty_lessons_loader';
-import { parseAppLocation } from '../lib/hash_route';
+import { hasFacultyLessonsLoader, loadFacultyLessons } from '../lib/faculty/faculty_lessons_loader';
+import { parseAppLocation } from '../lib/routing/hash_route';
 
 const ROOT = process.cwd();
 

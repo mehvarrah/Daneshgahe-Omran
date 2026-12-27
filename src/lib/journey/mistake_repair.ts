@@ -1,4 +1,4 @@
-import { ARSHAD_1264_MISSION_MAP } from '../../data/arshad_1264_questions';
+import { ARSHAD_1264_MISSION_MAP } from '../../data/arshad/arshad_1264_questions';
 import type { MistakeNotebookEntry } from './study_records';
 import type { Item } from './missions';
 import { validItem } from './mission_catalog';

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
-import { parseAppLocation } from '../hash_route';
-import { validateProgressBackup } from '../../platform/safe_storage';
+import { parseAppLocation } from '../routing/hash_route';
+import { validateProgressBackup } from '../../platform/storage/safe_storage';
 import { missionIds, loadMission, parseNumber, trackIds } from './missions';
 import { completed, initialProgress, missionItems, plan, recordAnswer, sprintItems, validateJourney } from './progress';
 import { fromSql, addDays, today } from './scheduler';

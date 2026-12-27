@@ -12,7 +12,7 @@ import {
   type SieveSelectionExercise,
   type SolutionCompletionExercise,
   type SymbolUnitMatchExercise,
-} from '../../data/journey_interactive_exercises';
+} from '../../data/journey/journey_interactive_exercises';
 import { missionIds, missionSlotCount } from './missions';
 import {
   computeSimplySupportedBeam,

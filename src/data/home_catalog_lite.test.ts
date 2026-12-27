@@ -6,7 +6,7 @@ import mecmoviesRaw from './mecmovies.json';
 import { UNIVERSITY_FACULTIES, getFacultyStats } from './university_faculties';
 import { CALCULATORS } from './calculators_catalog';
 import { FA_CHAPTERS } from './translations_fa';
-import { FAC12_ACTIVE_VIRTUAL_LABS_COUNT } from '../lib/faculty_lessons_loader';
+import { FAC12_ACTIVE_VIRTUAL_LABS_COUNT } from '../lib/faculty/faculty_lessons_loader';
 import { stations as SOIL_LAB_STATIONS } from '../lib/soil_lab/experiments';
 import { STEEL_CONNECTIONS_CATALOG as STEEL_CONNECTIONS } from '../lib/steel_connections_3d/catalog';
 import {

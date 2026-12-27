@@ -23,12 +23,12 @@ import {
   loadValidatedEnum,
   saveValidatedJson,
   setSafe,
-} from '../../platform/safe_storage';
+} from '../../platform/storage/safe_storage';
 import {
   readCompletedLessonIds,
   readLastStudiedLesson,
   readLessonBookmarks,
-} from '../study_progress';
+} from '../learning/study_progress';
 
 export const FAC10_STORAGE_KEYS = {
   activeRoleId: 'daneshkade_fac10_active_role_v1',
