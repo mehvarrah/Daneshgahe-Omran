@@ -38,3 +38,26 @@ test('hero image mapping covers dynamics, geology, MSc groups and every faculty'
   }
   assert.equal(covered, 450);
 });
+
+test('every mathematics lesson (fac12 tracks A-K and MSc core) has an interactive lab and a track hero image', () => {
+  const math = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac12');
+  assert.ok(math, 'fac12 exists');
+  let labs = 0;
+  for (const sub of math.subtopics) {
+    const id = sub.lessonId ?? sub.id;
+    if (/^f12_[a-k]\d/.test(id) || id.startsWith('f12_msc_')) {
+      assert.ok(conceptLabForLesson(id), `${id} has no interactive math lab`);
+      labs += 1;
+    }
+    assert.ok(lessonHeroImage(id), `${id} has no hero image`);
+  }
+  assert.equal(labs, 63);
+  assert.ok(lessonHeroImage('f12_b5')?.src.endsWith('lessons/fac12-math-b-hero.webp'));
+  assert.ok(lessonHeroImage('f12_h2')?.src.endsWith('lessons/fac12-math-h-hero.webp'));
+  assert.equal(conceptLabForLesson('f12_b1'), 'limit');
+  assert.equal(conceptLabForLesson('f12_b5'), 'integral');
+  assert.equal(conceptLabForLesson('f12_a2'), 'trig');
+  assert.equal(conceptLabForLesson('f12_d6'), 'matrix');
+  assert.equal(conceptLabForLesson('f12_f2'), 'fourier');
+  assert.equal(conceptLabForLesson('f12_h6'), 'normal');
+});

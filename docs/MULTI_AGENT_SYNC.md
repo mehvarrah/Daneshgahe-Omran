@@ -880,3 +880,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - Heavy media migration complete: all 53 aistudio files live in media repo `aistudio/` (CDN verified 200); DEFAULT_MEDIA_* and AISTUDIO_MEDIA_BASE_URL now point at the media repo; local `public/assets/aistudio/` deleted (public/ 171.9MB -> 5.8MB).
 - New README (14 faculties / 450 subtopics, media repo structure) and LICENSE changed to GPL-3.0-only (package.json updated).
 - Verification: full check + build (see refactor report). Journey (Codex) untouched except renamed imports.
+
+### Muse — interactive mathematics labs for every fac12 lesson (2026-12-27)
+- Baseline e675806 (tree identical). Audit: fac12 tracks A-K + MSc core (63 lessons) had only the generic fac12 hero image and no interactive lab (conceptLabForLesson only matched calculus/derivative/limit ids).
+- New `src/components/math_interactive_lab.tsx`: 12 slider labs (growth/log, limit, Riemann integral, unit-circle trig, vectors, matrix shear, ODE direction field, Fourier square wave, normal distribution, series convergence, gradient/contours, optimization valley), each with ELI5 Persian intuition first, formula, and civil-engineering application. Wired in `InteractiveConceptLab.tsx` via MATH_LAB_BY_LESSON so every fac12 A-K and MSc-core lesson has a lab; derivative lab reused for B2/G2, FEM lab for K4.
+- Track hero images fac12-math-{a..k}-hero.webp (textbook-style diagrams, 13-49 KB WebP) mapped in lessonHeroImage via resolveMediaRepoUrls; files ready in ~/workspace/bug-hunt/media-images/ for parent upload to media repo lessons/ (component hides until uploaded).
+- Learning-science path map/retrieval already in UniversityLessonView; civil links (centroid, moment of inertia, beam slope, stiffness matrix) present in lesson content and lab text.
+- Verification: typecheck 0, unit 739/739, backend 51/51, calculators 990, content 3313, ui 841, schema 4005 (total 9939, 0 fail), build OK dist ~42MB. Journey (Codex) untouched.

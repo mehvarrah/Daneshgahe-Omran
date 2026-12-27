@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { resolveMediaRepoUrls } from '../platform/media_resolver';
+import MathInteractiveLab, { type MathLabKind } from './math_interactive_lab';
 
 /**
  * Interactive concept lab: drag a slider, see the hard idea move.
@@ -7,15 +8,35 @@ import { resolveMediaRepoUrls } from '../platform/media_resolver';
  * - derivative: point on y=x^2 -> live tangent slope (calculus intuition)
  * Lightweight inline SVG, no extra dependencies, mobile friendly.
  */
-export type ConceptLabKind = 'projectile' | 'derivative' | 'wave' | 'fem';
+export type ConceptLabKind = 'projectile' | 'derivative' | 'wave' | 'fem' | MathLabKind;
+
+const MATH_LAB_BY_LESSON: Record<string, ConceptLabKind> = {
+  f12_a1: 'growth', f12_a2: 'trig', f12_a3: 'vectors', f12_a4: 'growth',
+  f12_b1: 'limit', f12_b2: 'derivative', f12_b3: 'optimization', f12_b4: 'integral', f12_b5: 'integral',
+  f12_c1: 'trig', f12_c2: 'gradient', f12_c3: 'optimization', f12_c4: 'integral', f12_c5: 'vectors',
+  f12_d1: 'matrix', f12_d2: 'matrix', f12_d3: 'matrix', f12_d4: 'matrix', f12_d5: 'matrix', f12_d6: 'matrix',
+  f12_e1: 'ode', f12_e2: 'ode', f12_e3: 'ode', f12_e4: 'ode', f12_e5: 'fourier', f12_e6: 'ode',
+  f12_f1: 'trig', f12_f2: 'fourier', f12_f3: 'fourier', f12_f4: 'ode', f12_f5: 'series', f12_f6: 'fourier',
+  f12_g1: 'limit', f12_g2: 'derivative', f12_g3: 'integral', f12_g4: 'matrix', f12_g5: 'ode', f12_g6: 'ode',
+  f12_h1: 'normal', f12_h2: 'normal', f12_h3: 'normal', f12_h4: 'normal', f12_h5: 'normal', f12_h6: 'normal',
+  f12_i1: 'optimization', f12_i2: 'optimization', f12_i3: 'optimization', f12_i4: 'optimization', f12_i5: 'optimization',
+  f12_j1: 'matrix', f12_j2: 'matrix', f12_j3: 'integral', f12_j4: 'series',
+  f12_k1: 'matrix', f12_k2: 'optimization', f12_k3: 'fourier', f12_k4: 'fem', f12_k5: 'normal',
+  f12_msc_probabilistic_uncertainty: 'normal', f12_msc_ml_civil: 'optimization',
+  f12_msc_optimization: 'optimization', f12_msc_resilience_climate: 'normal',
+  f12_msc_research_methods: 'normal',
+};
 
 export function conceptLabForLesson(subtopicId: string): ConceptLabKind | null {
+  if (MATH_LAB_BY_LESSON[subtopicId]) return MATH_LAB_BY_LESSON[subtopicId];
   if (subtopicId.startsWith('f2_msc_fem_') || subtopicId === 'f2_fem_basics') return 'fem';
   if (subtopicId.includes('dynamics') || subtopicId.includes('physics1')) return 'projectile';
   if (subtopicId.includes('physics2')) return 'wave';
   if (subtopicId.includes('calculus') || subtopicId.includes('derivative') || subtopicId.includes('limit')) return 'derivative';
   return null;
 }
+
+const MATH_LAB_KINDS: MathLabKind[] = ['growth', 'limit', 'integral', 'trig', 'vectors', 'matrix', 'ode', 'fourier', 'normal', 'series', 'gradient', 'optimization'];
 
 const faNum = (value: number, digits = 1) =>
   value.toLocaleString('fa-IR', { maximumFractionDigits: digits, minimumFractionDigits: digits });
@@ -170,6 +191,7 @@ export default function InteractiveConceptLab({ kind, fa }: { kind: ConceptLabKi
           </label>
         </>
       )}
+      {MATH_LAB_KINDS.includes(kind as MathLabKind) && <MathInteractiveLab kind={kind as MathLabKind} fa={fa} />}
       {kind === 'fem' && (
         <>
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-[1.85]">
@@ -245,6 +267,8 @@ export function lessonHeroImage(subtopicId: string): { src: string; fallbackSrc:
   if (facNum === 9) return heroImage('fac09-surveying-hero.webp', 'تصویر آموزشی نقشه‌برداری: توتال‌استیشن، ترازیابی و منحنی میزان', 'Surveying illustration: total station, levelling and contour lines');
   if (facNum === 10) return heroImage('fac10-construction-hero.webp', 'تصویر آموزشی مدیریت ساخت و کارگاه: جرثقیل، برنامهٔ زمان‌بندی و متره', 'Construction management illustration: crane, schedule and quantity takeoff');
   if (facNum === 11) return heroImage('fac11-special-hero.webp', 'تصویر آموزشی سازه‌های خاص: پل، تونل و ساختمان بلند', 'Special structures illustration: bridge, tunnel and tall building');
+  const mathTrack = /^f12_([a-k])\d/.exec(subtopicId);
+  if (mathTrack) return heroImage(`fac12-math-${mathTrack[1]}-hero.webp`, 'نمودار آموزشی ریاضیات مهندسی این مسیر: منحنی، بردار و شکل کتابی مبحث', 'Engineering mathematics textbook diagram for this track');
   if (facNum === 12) return heroImage('fac12-math-hero.webp', 'تصویر آموزشی ریاضیات مهندسی: منحنی، ماتریس و نمودار آماری', 'Engineering mathematics illustration: curves, matrices and statistics charts');
   if (subtopicId.startsWith('eng_')) return heroImage('fac13-english-hero.webp', 'تصویر آموزش زبان تخصصی عمران: واژگان کارگاه و نقشه', 'Civil engineering English illustration: site vocabulary and drawings');
   return null;
