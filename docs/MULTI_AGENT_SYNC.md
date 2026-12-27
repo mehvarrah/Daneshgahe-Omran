@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### Codex · Faculty illustrations (review branch)
+
+- Inline vector scenes for 14 faculty headers with bilingual figure notes, native disclosure and reduced motion. No external images. Pending browser and build checks because the cloud runtime was unavailable.
+
 ### 2026-12-27 — Codex · Header consistency
 
 - Unified header controls at 44px on one glass surface, retaining PWA and language actions. Bottom navigation unchanged. Build and typecheck passed. Guest Chromium verified header geometry at nine widths from 320 to 1536px in Persian light and English dark, plus desktop dropdown and Escape. Signed-in and native installation states remain unverified.

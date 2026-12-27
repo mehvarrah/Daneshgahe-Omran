@@ -1,4 +1,5 @@
 import './faculty-campus.css';
+import { FacultyScene } from './FacultyScene';
 import React from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, ChevronLeft, ChevronRight, FlaskConical, GraduationCap, Home, List, Menu, Play } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -187,6 +188,8 @@ export function FacultyOverviewHeader({
             )}
           </div>
         </div>
+
+        <FacultyScene key={faculty.id} id={faculty.id} fa={fa} />
 
         {/* Concise welcoming lead visible directly inside the mobile editorial hero */}
         <p className="faculty-hero-lead lg:hidden line-clamp-2">
