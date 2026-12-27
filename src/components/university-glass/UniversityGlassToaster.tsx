@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   detectLiquidGlassWebGLEligibility,
   scheduleIdleWebGLGlassActivation,
-} from '../../platform/liquid_glass_policy';
+} from '../../platform/design/liquid_glass_policy';
 
 const LazyWebGLGlassToaster = lazy(() =>
   import('../liquid-glass/glass-toast').then((m) => ({
