@@ -68,6 +68,8 @@ export interface StudyDeskDashboardViewProps {
   onOpenHome: () => void;
   onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
   onOpenSaved: () => void;
+  onOpenCivilIntro?: () => void;
+  onOpenJourney?: () => void;
   onOpenFrame2DProject?: (projectId?: string) => void;
 }
 
@@ -93,6 +95,8 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
   onOpenHome,
   onOpenFaculties,
   onOpenSaved,
+  onOpenCivilIntro,
+  onOpenJourney,
   onOpenFrame2DProject,
 }) => {
   const {
@@ -858,8 +862,8 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                     </h2>
                     <p className={`text-sm ${mutedTextClass}`}>
                       {isFa
-                        ? 'یک درس را باز کنید تا بخش دقیق متن و زمان پادکست شما اینجا آمادهٔ ادامه بماند.'
-                        : 'Start any lesson — your exact reading section and podcast timestamp will stay ready here.'}
+                        ? 'از صفر شروع کنید؛ رایگان و بدون ثبت‌نام هم می‌شود. بعد از اولین درس، نقطهٔ ادامهٔ مطالعه همین‌جا آماده می‌ماند.'
+                        : 'Start from zero — free, no sign-up needed. After your first lesson, your resume point will stay ready here.'}
                     </p>
                   </>
                 )}
@@ -878,15 +882,28 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                     <DirArrow className="w-4 h-4" />
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => onOpenFaculties('fac07', 'f7_ch08')}
-                    className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <BookOpen className="w-4 h-4" />
-                    <span>{isFa ? 'شروع از فصل ۸ چوپرا' : 'Start Chopra Ch. 8'}</span>
-                    <DirArrow className="w-4 h-4" />
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      data-testid="dashboard-empty-start-zero"
+                      onClick={() => (onOpenCivilIntro ? onOpenCivilIntro() : onOpenFaculties('fac12', 'f12_a1'))}
+                      className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      <span>{isFa ? 'از صفر شروع کن' : 'Start from zero'}</span>
+                      <DirArrow className="w-4 h-4" />
+                    </button>
+                    {onOpenJourney && (
+                      <button
+                        type="button"
+                        data-testid="dashboard-empty-journey"
+                        onClick={onOpenJourney}
+                        className={`min-h-[48px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
+                      >
+                        {isFa ? 'مسیر یادگیری من' : 'My learning journey'}
+                      </button>
+                    )}
+                  </>
                 )}
 
                 <button
@@ -904,7 +921,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
           <div className={`rounded-2xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-current/10 ${surfaceCardClass}`}>
             <div className="p-4 space-y-1">
               <div className={`text-xs ${mutedTextClass}`}>
-                {isFa ? 'تکمیل کل برنامه' : 'Curriculum completed'}
+                {isFa ? 'درس‌های دانشکده تکمیل‌شده' : 'Faculty lessons completed'}
               </div>
               <div data-testid="overall-progress-fraction" className="text-xl font-extrabold tabular-nums">
                 {fmtNum(universityProgress.completed)} / {fmtNum(universityProgress.total)}
@@ -967,6 +984,24 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               </div>
             </button>
           </div>
+
+          <p className={`text-xs leading-relaxed ${mutedTextClass}`} data-testid="progress-systems-note">
+            {isFa
+              ? 'این اعداد پیشرفت درس‌های دانشکده را نشان می‌دهند. زنجیره، هدف روزانه و تمرین‌های «مسیر یادگیری» جدا شمرده می‌شوند و در '
+              : 'These numbers count faculty lessons. Streak, daily goal and practice in the learning journey are counted separately, in '}
+            {onOpenJourney ? (
+              <button
+                type="button"
+                onClick={onOpenJourney}
+                className="font-bold text-[#0066D6] dark:text-[#7CC4FF] hover:underline cursor-pointer"
+              >
+                {isFa ? 'مسیر یادگیری من' : 'My learning journey'}
+              </button>
+            ) : (
+              <span>{isFa ? 'مسیر یادگیری من' : 'My learning journey'}</span>
+            )}
+            {isFa ? ' می‌بینیدشان.' : '.'}
+          </p>
 
           {/* Balanced Two-Column Overview: Transparent Progress (7) + Today's Review Preview (5) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -1117,7 +1152,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   <p className={`text-sm leading-relaxed ${mutedTextClass}`}>
                     {isSignedIn
                       ? isFa
-                        ? 'فعلاً مورد سررسیدی ندارید. برای مرور کارت‌های فصل ۸ چوپرا یا دیدن تاریخچهٔ آزمون‌ها وارد بخش «مرور و آزمون‌ها» شوید.'
+                        ? 'فعلاً مورد سررسیدی ندارید. برای مرور کارت‌ها یا دیدن تاریخچهٔ آزمون‌ها وارد بخش «مرور و آزمون‌ها» شوید.'
                         : 'Nothing overdue right now. Open Review & Exams to practice Chopra Ch. 8 cards or inspect exam history.'
                       : isFa
                         ? 'با ورود به حساب، کارت‌های مرور و خطاهای خودآزمایی به‌صورت خودکار زمان‌بندی و همگام می‌شوند.'

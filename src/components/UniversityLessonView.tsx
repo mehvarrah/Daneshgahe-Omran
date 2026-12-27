@@ -1,4 +1,6 @@
 import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
+import { metacognitionPrompts, retrievalPrompts } from '../lib/learning_science';
+import InteractiveConceptLab, { LessonHeroImage, conceptLabForLesson } from './InteractiveConceptLab';
 import {
   AlertTriangle,
   ArrowUp,
@@ -1048,6 +1050,59 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       </section>
 
         </MobileStudyDetails>
+
+      <LessonHeroImage subtopicId={lesson.subtopicId} fa={uiLang === 'fa'} />
+
+      {/* Mental map / advance organizer (Ausubel; Novak concept maps):
+          where you came from, where you are, where this leads, and why. */}
+      <section
+        aria-label={uiLang === 'fa' ? 'نقشه مسیر این درس' : 'Path map for this lesson'}
+        className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-6 space-y-3"
+      >
+        <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+          <Compass className="w-4 h-4 text-[#007AFF] shrink-0" />
+          <span>{t('نقشه مسیر: کجایی، از کجا آمدی، به کجا می‌روی؟', 'Path Map: Where You Are, Where You Came From, Where This Leads')}</span>
+        </h2>
+        <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13.5px] sm:text-sm leading-[1.8]">
+          <li className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1">
+            <div className="text-xs font-bold text-teal-800 dark:text-teal-300">{t('از کجا آمدی', 'Where you came from')}</div>
+            <div className="text-slate-700 dark:text-slate-300">
+              {prevNode
+                ? <>{prevNode.code} · {langMode === 'en' ? prevNode.titleEn : prevNode.titleFa}</>
+                : t('شروع این مسیر؛ پیش‌نیازها را در بخش ۲ ببین.', 'Start of this path; see the prerequisites in section 2.')}
+            </div>
+          </li>
+          <li className="rounded-xl border-2 border-teal-600/50 dark:border-teal-500/50 bg-teal-50/60 dark:bg-teal-950/30 p-3.5 space-y-1" aria-current="step">
+            <div className="text-xs font-bold text-teal-800 dark:text-teal-300">{t('الان اینجایی', 'You are here')}</div>
+            <div className="font-bold text-[#173B59] dark:text-white">{lesson.code} · {langMode === 'en' ? lesson.titleEn : lesson.titleFa}</div>
+          </li>
+          <li className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1">
+            <div className="text-xs font-bold text-teal-800 dark:text-teal-300">{t('به کجا می‌روی', 'Where this leads')}</div>
+            <div className="text-slate-700 dark:text-slate-300">
+              {nextNode
+                ? <>{nextNode.code} · {langMode === 'en' ? nextNode.titleEn : nextNode.titleFa}</>
+                : t('پایان این مسیر؛ کاربردهای بعدی را در پیوندهای این درس ببین.', 'End of this path; see this lesson’s links for what it unlocks.')}
+            </div>
+          </li>
+        </ol>
+        {ext?.crossFacultyLinks && ext.crossFacultyLinks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-slate-600 dark:text-slate-300">{t('این درس در حرفه به کجا وصل می‌شود:', 'Where this connects in the profession:')}</span>
+            {ext.crossFacultyLinks.slice(0, 4).map((lnk) => (
+              <button
+                key={`${lnk.facultyId}:${lnk.lessonId}`}
+                type="button"
+                disabled={!onNavigateCrossFacultyLesson}
+                onClick={() => onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)}
+                className="px-2.5 py-1 rounded-full border border-teal-600/40 text-teal-800 dark:text-teal-300 font-semibold hover:bg-teal-50 dark:hover:bg-teal-950/40 disabled:opacity-50 cursor-pointer disabled:cursor-default"
+              >
+                {langMode === 'en' ? lnk.labelEn : lnk.labelFa}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
 
       {/* Integrated 14-Chapter Fluid Mechanics Course Shell + 7-Tab Live SI Workbench for CE-801 (f8_fluids) */}
       {lesson.subtopicId === 'f8_fluids' && (
@@ -2659,7 +2714,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
       <ViewportSection id="lesson-exercises" className={`study-pane ${jumpTarget}`} resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
         <LessonPractice key={lesson.subtopicId} fa={isRtl}
-          source={{ exercises: lesson.exercises, tiered: ext?.tieredExercises }} />
+          source={{ exercises: lesson.exercises, tiered: ext?.tieredExercises, flashcards: ext?.flashcards }} />
       </ViewportSection>
       </div>
         </>
@@ -2784,6 +2839,40 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </ViewportSection>
         );
       })()}
+
+      {conceptLabForLesson(lesson.subtopicId) && (
+        <InteractiveConceptLab kind={conceptLabForLesson(lesson.subtopicId)!} fa={uiLang === 'fa'} />
+      )}
+
+      {/* Retrieval practice + metacognition (Make It Stick; Zimmerman SRL) */}
+      <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:retrieval`} minHeight={200}>
+        <section
+          aria-label={uiLang === 'fa' ? 'بازیابی فعال و خودارزیابی پایان درس' : 'End-of-lesson retrieval practice and self-assessment'}
+          className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4"
+        >
+          <h2 className="text-base font-bold text-[#173B59] dark:text-white">
+            {t('بازیابی فعال: بدون نگاه به متن پاسخ بده', 'Retrieval Practice: Answer Without Looking')}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            {t('تلاش برای به‌یادآوردن، حتی اگر سخت باشد، حافظه را قوی‌تر از دوباره‌خواندن می‌کند. اول پاسخ بده، بعد خلاصه درس را برای کنترل باز کن.', 'Trying to recall, even when it feels hard, strengthens memory more than rereading. Answer first, then open the summary to check.')}
+          </p>
+          <ol className="list-decimal ps-5 space-y-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            {retrievalPrompts(langMode === 'en' ? lesson.learningObjectivesEn : lesson.learningObjectivesFa, uiLang === 'fa').map((prompt, i) => (
+              <li key={i}><RichMathText text={prompt} /></li>
+            ))}
+          </ol>
+          <div className="pt-3 border-t border-[#647783]/18 dark:border-[#243B4E] space-y-2">
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              {t('خودارزیابی و برنامه مرور بعدی', 'Self-Assessment & Next Review Plan')}
+            </h3>
+            <ul className="list-disc ps-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              {metacognitionPrompts(uiLang === 'fa').map((prompt, i) => (
+                <li key={i}>{prompt}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </ViewportSection>
 
       {/* 15. خلاصه درس + 16. منابع معتبر */}
       <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s15`} minHeight={280} className="space-y-5">

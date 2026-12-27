@@ -1,4 +1,5 @@
 import { useJourneyOwner } from './useJourneyOwner';
+import { shouldIgnoreShortcut } from '../../lib/keyboard_shortcut';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -300,16 +301,7 @@ export const AudioFlashPanel: React.FC<AudioFlashPanelProps> = ({ fa, goal }) =>
   // Keyboard shortcuts for quick hands-free or desktop review
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
+      if (shouldIgnoreShortcut(e)) return;
       if (e.code === 'Space') {
         e.preventDefault();
         handleTogglePlay();

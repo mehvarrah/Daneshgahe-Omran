@@ -12,9 +12,9 @@ import { VALID_CALC_IDS, VALID_FACULTY_IDS } from './home_catalog_lite';
 import { hasFacultyLessonsLoader, loadFacultyLessons } from '../lib/faculty_lessons_loader';
 import { FLUID_CHAPTERS_14 } from './fluids_course/curriculum_map';
 
-test('Audit Stage 3: 13-faculty curriculum prerequisite graph is complete, valid, and strictly acyclic (DAG)', () => {
+test('Audit Stage 3: 14-faculty curriculum prerequisite graph is complete, valid, and strictly acyclic (DAG)', () => {
   const graphIds = Object.keys(FACULTY_CURRICULUM_GRAPH) as FacultyId[];
-  assert.equal(graphIds.length, 13);
+  assert.equal(graphIds.length, 14);
   assert.equal(hasCurriculumCycle(), false, 'Curriculum prerequisite graph must not contain cycles');
 
   for (const fac of UNIVERSITY_FACULTIES) {

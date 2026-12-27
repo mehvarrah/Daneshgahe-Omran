@@ -10,6 +10,7 @@ import type { LangMode } from '../ChapterSandbox';
 import { FAC13_PLACEMENT_QUESTIONS } from '../../data/faculties/fac13/fac13_placement_and_skills';
 import type { PlacementResult } from '../../data/faculties/fac13/fac13_english_types';
 import { evaluateEnglishPlacement } from '../../lib/english/english_placement';
+import { balanceMcqSet } from '../../lib/quiz_options';
 import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 
 interface EnglishPlacementViewProps {
@@ -20,6 +21,9 @@ interface EnglishPlacementViewProps {
   onCompletePlacement: (result: PlacementResult) => void;
   onJumpToSkillTree: () => void;
 }
+
+// Shuffled for display; answers stay authored indices via optionOrder.
+const PLACEMENT_QUESTIONS = balanceMcqSet(FAC13_PLACEMENT_QUESTIONS);
 
 const SECTION_LABELS: Record<
   'grammar' | 'vocabulary' | 'reading' | 'esp_civil',
@@ -259,7 +263,7 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
       </div>
 
       <div className="space-y-4">
-        {FAC13_PLACEMENT_QUESTIONS.map((q, idx) => {
+        {PLACEMENT_QUESTIONS.map((q, idx) => {
           const selected = answers[q.id];
           return (
             <fieldset
@@ -307,12 +311,12 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
 
               <div dir="ltr" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
                 {q.options.map((opt, optIdx) => {
-                  const isActive = selected === optIdx;
+                  const isActive = selected === q.optionOrder[optIdx];
                   return (
                     <button
  key={optIdx}
  type="button"
- onClick={() => handleSelectOption(q.id, optIdx)}
+ onClick={() => handleSelectOption(q.id, q.optionOrder[optIdx])}
  aria-pressed={isActive}
  className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-left transition-colors cursor-pointer ${
  isActive

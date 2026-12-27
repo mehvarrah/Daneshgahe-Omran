@@ -1,4 +1,5 @@
 import { useJourneyOwner } from './useJourneyOwner';
+import { shouldIgnoreShortcut } from '../../lib/keyboard_shortcut';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -270,9 +271,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
   useEffect(() => {
     if (!activeCard) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
-      if (isInput) return;
+      if (shouldIgnoreShortcut(e)) return;
 
       if (answered === null && activeCard.kind === 'mcq' && ['1', '2', '3', '4'].includes(e.key)) {
         const idx = Number(e.key) - 1;

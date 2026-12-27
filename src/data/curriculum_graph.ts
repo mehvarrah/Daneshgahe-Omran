@@ -1,7 +1,7 @@
 import type { FacultyId } from './university_faculties';
 
 /**
- * Canonical 13-Faculty Curriculum Progression DAG & 16-Chapter Bridge Registry
+ * Canonical 14-Faculty Curriculum Progression DAG & 16-Chapter Bridge Registry
  * (Audit Stage 3 — Pedagogical Structure & Prerequisite Coherence).
  *
  * Pure data module (zero React/DOM dependencies) providing:
@@ -25,6 +25,13 @@ export interface FacultyCurriculumNode {
 }
 
 export const FACULTY_CURRICULUM_GRAPH: Record<FacultyId, FacultyCurriculumNode> = {
+  fac14: {
+    facultyId: 'fac14',
+    prerequisiteFaculties: ['fac12'],
+    recommendedTermFa: 'ترم ۱ تا ۳ (علوم پایه و مکانیک مهندسی)',
+    recommendedTermEn: 'Sem. 1–3 (Basic sciences & engineering mechanics)',
+    contentDepthKind: 'full_lessons_plus_labs',
+  },
   fac12: {
     facultyId: 'fac12',
     prerequisiteFaculties: [],
@@ -41,7 +48,7 @@ export const FACULTY_CURRICULUM_GRAPH: Record<FacultyId, FacultyCurriculumNode> 
   },
   fac01: {
     facultyId: 'fac01',
-    prerequisiteFaculties: ['fac12'],
+    prerequisiteFaculties: ['fac12', 'fac14'],
     recommendedTermFa: 'ترم ۲ تا ۳',
     recommendedTermEn: 'Sem. 2–3',
     contentDepthKind: 'full_lessons_plus_modules',
@@ -129,7 +136,7 @@ export function getNextFaculties(facultyId: FacultyId): FacultyId[] {
 }
 
 /**
- * Detects any circular prerequisite dependency across the 13-faculty curriculum DAG.
+ * Detects any circular prerequisite dependency across the 14-faculty curriculum DAG.
  */
 export function hasCurriculumCycle(): boolean {
   const visiting = new Set<FacultyId>();

@@ -28,6 +28,7 @@ const CORE_STRUCTURAL_FACULTIES: readonly FacultyId[] = [
   'fac06',
   'fac07',
   'fac12',
+  'fac14',
 ];
 
 const INFRA_SPECIALIZED_FACULTIES: readonly FacultyId[] = [
@@ -221,7 +222,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
               </span>
               <span aria-hidden="true">·</span>
               <span className="font-mono-tabular">
-                {isFa ? `${completedCount} واحد تکمیل‌شده` : `${completedCount} completed`}
+                {isFa ? `${completedCount} درس و ماژول تکمیل‌شده` : `${completedCount} lessons & modules completed`}
               </span>
               <span aria-hidden="true">·</span>
               <span className="font-mono-tabular">

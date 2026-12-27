@@ -5,6 +5,7 @@ import { HOME_FACULTIES_LITE } from '../../data/home_catalog_lite';
 import type { FacultyId } from '../../data/university_faculties';
 import { pickLangText } from '../../platform/bilingual';
 import { lazyWithRetry } from '../../platform/lazy_import';
+import { sortFacultiesForDisplay } from '../../lib/faculty_display_order';
 import { BilingualSubtitle } from '../BilingualSubtitle';
 import { FacultyEmblemBadge } from '../FacultyEmblem';
 
@@ -23,6 +24,7 @@ const questions: Record<FacultyId, [string, string]> = {
   fac10: ['وقتی جرثقیل دیر می‌رسد، کدام کار را می‌شود جلو انداخت؟', 'If the crane is late, which job can start early?'],
   fac11: ['چطور وسط یک درهٔ عمیق، بدون ستون پل می‌سازند؟', 'How do you span a deep valley without a middle pier?'],
   fac12: ['از روی چند اندازه‌گیری چطور حجم خاک یک تپه را تخمین می‌زنیم؟', 'Can a few measurements tell us the volume of a hill?'],
+  fac14: ['چرا وقتی ماشین ناگهان ترمز می‌کند، به جلو پرت می‌شویم؟', 'Why do we lurch forward when a car brakes suddenly?'],
   fac13: ['روی نقشهٔ انگلیسی از کجا بفهمیم کدام خط، تیر است؟', 'How do you recognise a beam on an English drawing?'],
 };
 
@@ -58,7 +60,7 @@ export function FurtherReading({ langMode, onOpenFaculty }: { langMode: LangMode
       <details className="lg-card">
         <summary><Compass/>{t(`از روی یک سؤال، بین ${count.toLocaleString('fa-IR')} دانشکده انتخاب کن`, `Explore ${count} faculties by question`)}<ChevronDown/></summary>
         <div className="day-links">
-          {HOME_FACULTIES_LITE.map(fac => (
+          {sortFacultiesForDisplay(HOME_FACULTIES_LITE).map(fac => (
             <button type="button" key={fac.id} onClick={() => onOpenFaculty(fac.id)}>
               <FacultyEmblemBadge facultyId={fac.id} size="sm"/>
               <span>

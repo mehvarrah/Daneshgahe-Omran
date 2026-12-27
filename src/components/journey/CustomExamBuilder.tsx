@@ -40,6 +40,11 @@ import {
   sanitizeSelectionsForDraft,
   saveCustomExamDraft,
 } from '../../lib/journey/custom_exam_draft';
+import {
+  readCustomExamReport,
+  saveCustomExamReport,
+  type SavedCustomExamReport,
+} from '../../lib/journey/custom_exam_report';
 import { RichMathText } from '../TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { useJourneyOwner } from './useJourneyOwner';
@@ -123,6 +128,9 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
       : 0
   );
   const [report, setReport] = useState<CustomExamReport | null>(null);
+  const [savedReport, setSavedReport] = useState<SavedCustomExamReport | null>(() =>
+    readCustomExamReport(owner)
+  );
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'blank'>('all');
   const [similarTarget, setSimilarTarget] = useState<ArshadExtractedQuestion | null>(null);
 
@@ -211,6 +219,16 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
     const activeQ = questionsArg[activeIdx];
     const finalMs = activeQ ? flushElapsed(activeQ.id, msArg) : msArg;
     const gradedReport = gradeCustomExam(questionsArg, selArg, finalMs, negativeMarkingRef.current);
+    saveCustomExamReport(
+      {
+        questionIds: questionsArg.map((q) => q.id),
+        selections: selArg,
+        perQMs: finalMs,
+        negativeMarking: negativeMarkingRef.current,
+      },
+      ownerRef.current
+    );
+    setSavedReport(readCustomExamReport(ownerRef.current));
     const elapsedSeconds = Math.max(1, Math.round((Date.now() - examStartRef.current) / 1000));
     setPerQMs(finalMs);
     setReport(gradedReport);
@@ -224,6 +242,26 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
       report: gradedReport,
       elapsedSeconds,
     });
+  };
+
+  const openSavedReport = () => {
+    if (!savedReport) return;
+    const byId = new Map(ARSHAD_1264_QUESTIONS.map((q) => [q.id, q] as const));
+    const questions = savedReport.questionIds
+      .map((id) => byId.get(id))
+      .filter((q): q is ArshadExtractedQuestion => Boolean(q));
+    if (questions.length === 0) return;
+    finishedRef.current = true;
+    setExamQuestions(questions);
+    setSelections(savedReport.selections);
+    setPerQMs(savedReport.perQMs);
+    setNegativeMarking(savedReport.negativeMarking);
+    setReport(
+      gradeCustomExam(questions, savedReport.selections, savedReport.perQMs, savedReport.negativeMarking)
+    );
+    setReviewFilter('all');
+    setSimilarTarget(null);
+    setMode('report');
   };
 
   const abandonExam = () => {
@@ -643,6 +681,17 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               <Filter size={13} className="jy-ce-icon-inline" aria-hidden="true" />
               {n(filtered.length)} {t('سؤال منطبق', 'matching')}
             </span>
+            {savedReport && (
+              <button
+                type="button"
+                className="jy-ce-btn"
+                data-testid="custom-exam-last-report"
+                onClick={openSavedReport}
+              >
+                <CheckCircle2 size={16} aria-hidden="true" />
+                {t('آخرین کارنامه', 'Last report')}
+              </button>
+            )}
             {onOpenArchive && (
               <button type="button" className="jy-ce-btn" onClick={onOpenArchive}>
                 <FileText size={16} aria-hidden="true" />

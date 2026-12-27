@@ -125,7 +125,7 @@ function Setup({
   ) => void;
   cancel: () => void;
 }) {
-  const [goal, choose] = useState<Goal>(previous?.goal ?? 'exam');
+  const [goal, choose] = useState<Goal>(previous?.goal ?? 'engineer');
   const [specialty, setSpecialty] = useState<Specialty>(previous?.specialty ?? 'structures');
   const [target, setTarget] = useState<GoalTarget>(previous?.target ?? 4);
   const [freeOpen, setFreeOpen] = useState(false);
@@ -203,7 +203,7 @@ function Setup({
         <h2>{t('هدفت چیه؟', 'Where are you headed?')}</h2>
         <BilingualSubtitle langMode={langMode} fa="هدفت چیه؟" en="Where are you headed?" />
         <div className="trip-goals">
-          {(Object.keys(goals) as Goal[]).map((id) => {
+          {(['engineer', 'exam', 'graduate'] as Goal[]).map((id) => {
             const Icon = icons[id];
             return (
               <button key={id} type="button" aria-pressed={goal === id} onClick={() => choose(id)}>
@@ -211,8 +211,17 @@ function Setup({
                   <Icon />
                 </span>
                 <span>
-                  <strong>{goals[id].title[i]}</strong>
-                  <small>{goals[id].description[i]}</small>
+                  <strong>
+                    {id === 'engineer'
+                      ? t('دانشجوی کارشناسی — از صفر تا مهندسی عمران', 'Undergraduate — civil engineering from scratch')
+                      : goals[id].title[i]}
+                  </strong>
+                  <small>
+                    {id === 'engineer'
+                      ? t('از ترم اول و ریاضی پایه تا درس‌های تخصصی و اجرا؛ مناسب تازه‌واردها',
+                          'From term one and basic math to specialist courses and site work; made for newcomers')
+                      : goals[id].description[i]}
+                  </small>
                 </span>
                 <span className="trip-radio">
                   {goal === id && <Check size={15} strokeWidth={3} />}

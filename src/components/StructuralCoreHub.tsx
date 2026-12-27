@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import {
   ArrowLeft,
   ArrowRight,
@@ -45,6 +46,9 @@ import {
   FAC02_STANDARDS_FAMILIES,
   FAC02_VIRTUAL_LABS_PLAN,
 } from '../data/faculties/fac02/fac02_core_curriculum';
+
+// Options shuffled + correct positions balanced (authored keys cluster in slot 1/2).
+const READINESS_QUIZ = balanceBilingualQuiz(FAC02_CORE_ORIENTATION.readinessQuestions);
 import {
   readLastStudiedLesson,
   readLessonBookmarks,
@@ -148,7 +152,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
   const quizScore = useMemo(() => {
     let correct = 0;
-    for (const q of FAC02_CORE_ORIENTATION.readinessQuestions) {
+    for (const q of READINESS_QUIZ) {
       if (quizAnswers[q.id] === q.correctIndex) correct += 1;
     }
     return correct;
@@ -626,7 +630,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               <div className="flex items-center gap-2">
                 {quizChecked && (
                   <span className="font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300">
-                    {quizScore}/{FAC02_CORE_ORIENTATION.readinessQuestions.length}
+                    {quizScore}/{READINESS_QUIZ.length}
                   </span>
                 )}
                 <button
@@ -651,7 +655,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
             </div>
 
             <div className="space-y-3">
-              {FAC02_CORE_ORIENTATION.readinessQuestions.map((q, qIdx) => {
+              {READINESS_QUIZ.map((q, qIdx) => {
                 const chosen = quizAnswers[q.id];
                 const isCorrect = chosen === q.correctIndex;
                 return (

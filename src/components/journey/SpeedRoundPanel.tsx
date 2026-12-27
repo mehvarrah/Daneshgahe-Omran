@@ -1,4 +1,5 @@
 import { useJourneyOwner } from './useJourneyOwner';
+import { shouldIgnoreShortcut } from '../../lib/keyboard_shortcut';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -82,6 +83,8 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
 
   const roundStartedAtRef = useRef<number>(0);
+  const deadlineAtRef = useRef<number>(0);
+  const limitSecRef = useRef<number>(0);
   const cardEnteredAtRef = useRef<number>(0);
   const timeByCardRef = useRef<Record<string, number>>({});
   const finishedRef = useRef<boolean>(false);
@@ -119,7 +122,13 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
       finishedRef.current = true;
       flushCurrentCardTime(roundCards[currentIdx]);
 
-      const totalElapsed = Math.max(1, Math.round((Date.now() - roundStartedAtRef.current) / 1000));
+      const totalElapsed = Math.max(
+        1,
+        Math.min(
+          limitSecRef.current || Number.MAX_SAFE_INTEGER,
+          Math.round((Date.now() - roundStartedAtRef.current) / 1000)
+        )
+      );
       const evaluated = evaluateSpeedRound(
         roundCards,
         roundAnswers,
@@ -164,19 +173,24 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
     [flushCurrentCardTime, negativeMarking, onSyncResults, presetId, source, subject]
   );
 
-  // Countdown timer tick
+  // Deadline-based countdown: remaining time is always derived from the
+  // wall-clock deadline, so a backgrounded/throttled tab cannot stretch the
+  // round past its limit; returning to the tab finishes it immediately.
   useEffect(() => {
     if (!cards || report) return;
-    const timer = window.setInterval(() => {
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
+    const tick = () => {
+      setRemainingSec(Math.max(0, Math.ceil((deadlineAtRef.current - Date.now()) / 1000)));
+    };
+    tick();
+    const timer = window.setInterval(tick, 250);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [cards, report]);
 
   // Auto-submit when timer expires
@@ -206,6 +220,8 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
         ? Math.max(60, Math.round((built.length / activePreset.count) * activePreset.minutes * 60))
         : activePreset.minutes * 60;
 
+    limitSecRef.current = proportionalSec;
+    deadlineAtRef.current = roundStartedAtRef.current + proportionalSec * 1000;
     setAnswers({});
     setRiskyFlags({});
     setIndex(0);
@@ -252,8 +268,7 @@ export const SpeedRoundPanel: React.FC<SpeedRoundPanelProps> = ({
   useEffect(() => {
     if (!activeCard || !cards || report) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (shouldIgnoreShortcut(e)) return;
 
       if (['1', '2', '3', '4'].includes(e.key)) {
         const optIdx = Number(e.key) - 1;

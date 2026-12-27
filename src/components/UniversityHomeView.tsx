@@ -49,8 +49,9 @@ import {
   UniversityGlassButton,
   UniversityGlassPlate,
 } from './university-glass';
-import { lazyWithRetry, retryDynamicImport } from '../platform/lazy_import';
+import { lazyWithRetry } from '../platform/lazy_import';
 import { prefetchOnce } from '../lib/route_prefetch';
+import { sortFacultiesForDisplay } from '../lib/faculty_display_order';
 
 const preloadFacultiesPortalView = () => import('./FacultiesPortalView');
 
@@ -61,6 +62,15 @@ const LazyLiveEngineeringObservatory = lazyWithRetry(() =>
 );
 
 const FACULTY_SWEEP_PALETTE = ['#02458F', '#0066D6', '#007AFF', '#E5F2FF'] as const;
+
+// Level labels for the start-here cards so newcomers are not dropped into
+// upper-term topics unknowingly (authored card data stays unchanged).
+const START_HERE_LEVEL: Record<string, [string, string]> = {
+  'zero-roadmap': ['بدون پیش‌نیاز · ترم ۱', 'No prerequisites · Term 1'],
+  'frame-fem-live': ['ترم ۴ به بعد · بعد از تحلیل سازه ۱', 'Term 4+ · after Structural Analysis I'],
+  'soil-3d-lab': ['ترم ۵ به بعد · مکانیک خاک', 'Term 5+ · Soil mechanics'],
+  'studio-3d-mechanics': ['ترم ۶ به بعد · فولاد', 'Term 6+ · Steel design'],
+};
 
 export interface HomeChapterSummary {
   id: string;
@@ -183,9 +193,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   const fac12ActiveLessons = getHomeFacultyLiteById('fac12')?.activeLessons ?? 0;
 
   const visibleFaculties = useMemo(() => {
-    if (facultyCluster === 'all') return HOME_FACULTIES_LITE;
+    // Math/English first (prerequisites), then authored order.
+    if (facultyCluster === 'all') return sortFacultiesForDisplay(HOME_FACULTIES_LITE);
     const allowed = new Set<string>(HOME_FACULTY_CLUSTERS[facultyCluster]);
-    return HOME_FACULTIES_LITE.filter((f) => allowed.has(f.id));
+    return sortFacultiesForDisplay(HOME_FACULTIES_LITE.filter((f) => allowed.has(f.id)));
   }, [facultyCluster]);
 
   const scrollToSection = (elementId: string) => {
@@ -300,29 +311,33 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               'از تحلیل اولین خرپا تا طراحی پل، با درس‌های تعاملی، شبیه‌سازی و آزمایشگاه‌های سه‌بعدی یاد بگیرید.',
               'From your first truss to bridge design, learn by experimenting with interactive lessons, simulations and 3D labs.'
             )}</p>
+            <p className="campus-lead" data-testid="hero-free-note">{text(
+              'برای دانشجوی کارشناسی از ترم اول تا داوطلب ارشد و مهندس شاغل — رایگان است و برای شروع نیازی به ثبت‌نام نیست.',
+              'For undergraduates from term one to graduate applicants and working engineers — free, and no sign-up needed to start.'
+            )}</p>
             <div className="campus-actions">
               <UniversityGlassActionButton
                 size="lg" material="tinted" isRtl={isRtl}
                 className="bg-[#006de5] hover:bg-[#0062cc] text-white dark:bg-[#006adf]"
                 pendingLabel={isRtl ? <span dir="rtl">در حال ورود…</span> : 'Opening…'}
                 successLabel={isRtl ? <span dir="rtl">خوش آمدید</span> : 'Welcome'}
-                onMouseEnter={() => prefetchOnce('view:faculties', preloadFacultiesPortalView)}
-                onAction={() => retryDynamicImport(preloadFacultiesPortalView).catch(() => undefined)}
+                onAction={() => undefined}
                 sweep={{ from: 'center', colors: FACULTY_SWEEP_PALETTE, tune: { gather: 850 },
-                  change: () => onOpenFaculties(null) }}
+                  change: () => onOpenCivilIntro() }}
               >
-                {isRtl ? <span dir="rtl">ورود به {number(stats.totalFaculties)} دانشکده</span>
-                  : `Explore ${stats.totalFaculties} faculties`}
+                {isRtl ? <span dir="rtl">از صفر شروع کن</span> : 'Start from zero'}
               </UniversityGlassActionButton>
-              <UniversityGlassButton size="lg" material="clear" onClick={onOpenCivilIntro}
-                icon={<Compass size={18}/>} iconPosition="start">
-                {text('شروع از صفر', 'Start here')}
+              <UniversityGlassButton size="lg" material="clear"
+                onMouseEnter={() => prefetchOnce('view:faculties', preloadFacultiesPortalView)}
+                onClick={() => onOpenFaculties(null)}
+                icon={<Landmark size={18}/>} iconPosition="start">
+                {text(`ورود به ${number(stats.totalFaculties)} دانشکده`, `Explore ${stats.totalFaculties} faculties`)}
               </UniversityGlassButton>
             </div>
             <button type="button" className="campus-journey" onClick={onOpenJourney}>
               <img src="/images/omran-c/avatar.webp" alt="" width={50} height={50}/>
               <span><strong>{text('مسیر یادگیری من', 'My learning journey')}</strong>
-                {text('با عمران‌سی برای کنکور، کار یا ارشد تمرین کن', 'Train for exams, work or graduate study with Omran-C')}</span>
+                {text('با عمران‌سی برای کارشناسی، کنکور ارشد یا کار تمرین کن', 'Train with Omran-C for your degree, graduate exam or work')}</span>
               <Arrow size={19}/>
             </button>
             {lastStudied && lastStudiedFaculty ? (
@@ -389,7 +404,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               onClick={() => handleOpenStartHere(item.target)}>
               <span className="campus-cover campus-photo">
                 <img src={item.image} width={600} height={448} alt="" loading="lazy" decoding="async" fetchPriority="low"/>
-                <span>{text(item.audienceFa, item.audienceEn)}</span>
+                <span>{text(...(START_HERE_LEVEL[item.id] ?? [item.audienceFa, item.audienceEn]))}</span>
               </span>
               <span className="campus-path-title">{text(item.titleFa, item.titleEn)}</span>
               <BilingualSubtitle as="span" langMode={langMode} fa={item.titleFa} en={item.titleEn} />

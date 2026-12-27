@@ -14,6 +14,7 @@ import {
   apiDeleteSavedProject,
   apiExportAccountData,
   apiForgotPassword,
+  apiResendVerification,
   apiGetDashboardSummary,
   apiGetLibraryItems,
   apiGetSavedProject,
@@ -128,6 +129,7 @@ export interface AccountSessionValue {
   logout: () => Promise<{ ok: true } | ApiFailure>;
   logoutAll: () => Promise<{ ok: true; revokedCount: number } | ApiFailure>;
   forgotPassword: (email: string) => Promise<{ ok: true; message: string } | ApiFailure>;
+  resendVerificationEmail: (email: string) => Promise<{ ok: true; message: string } | ApiFailure>;
   resetPassword: (token: string, newPassword: string) => Promise<{ ok: true } | ApiFailure>;
   updateProfile: (patch: {
     displayName?: string;
@@ -682,6 +684,12 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
 
   const forgotPassword = useCallback(async (email: string) => {
     const res = await apiForgotPassword(email);
+    if (!res.ok) return res;
+    return { ok: true as const, message: res.data.message };
+  }, []);
+
+  const resendVerificationEmail = useCallback(async (email: string) => {
+    const res = await apiResendVerification(email);
     if (!res.ok) return res;
     return { ok: true as const, message: res.data.message };
   }, []);
@@ -1358,6 +1366,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       logout,
       logoutAll,
       forgotPassword,
+      resendVerificationEmail,
       resetPassword,
       updateProfile,
       saveExplicitLessonProgress,
@@ -1412,6 +1421,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       logout,
       logoutAll,
       forgotPassword,
+      resendVerificationEmail,
       resetPassword,
       updateProfile,
       saveExplicitLessonProgress,

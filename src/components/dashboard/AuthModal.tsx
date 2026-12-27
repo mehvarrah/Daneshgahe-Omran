@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { DEFAULT_PROFILE_AVATARS } from '../../platform/profile_avatars';
@@ -11,6 +11,10 @@ export interface AuthModalProps {
   langMode: LangMode;
   onClose: () => void;
   onLoginSuccess?: () => void;
+  /** Tab to open on (e.g. from an email link). */
+  initialTab?: AuthTab;
+  /** One-time code carried by the email link; hidden from the user. */
+  initialToken?: string | null;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -18,22 +22,56 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   langMode,
   onClose,
   onLoginSuccess,
+  initialTab,
+  initialToken,
 }) => {
-  const { login, register, updateProfile, verifyEmail, forgotPassword, resetPassword } =
+  const { login, register, updateProfile, verifyEmail, forgotPassword, resendVerificationEmail, resetPassword } =
     useAccountSession();
   const isFa = langMode !== 'en';
 
-  const [tab, setTab] = useState<AuthTab>('login');
+  const [tab, setTab] = useState<AuthTab>(initialTab ?? 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [selectedAvatarUrl, setSelectedAvatarUrl] = useState<string | null>(
     DEFAULT_PROFILE_AVATARS[0]?.url ?? null
   );
-  const [token, setToken] = useState('');
+  const [token, setToken] = useState(initialToken ?? '');
+  const cameFromEmailLink = Boolean(initialToken);
+  const autoVerifyStartedRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialTab) setTab(initialTab);
+    if (initialToken) setToken(initialToken);
+  }, [isOpen, initialTab, initialToken]);
+
+  // Email verification link: confirm automatically, no code to copy/paste.
+  useEffect(() => {
+    if (!isOpen || initialTab !== 'verify' || !initialToken) return;
+    if (autoVerifyStartedRef.current) return;
+    autoVerifyStartedRef.current = true;
+    setBusy(true);
+    void verifyEmail(initialToken.trim())
+      .then((res) => {
+        if (!res.ok) {
+          setErrorMsg(res.message);
+          return;
+        }
+        setToken('');
+        setInfoMsg(
+          isFa
+            ? 'ایمیل شما با موفقیت تأیید شد. اکنون می‌توانید وارد حساب خود شوید.'
+            : 'Your email has been verified. You can now sign in.'
+        );
+        setTab('login');
+      })
+      .finally(() => setBusy(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialTab, initialToken]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -95,7 +133,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         }
         setInfoMsg(
           isFa
-            ? 'درخواست ثبت‌نام دریافت شد. اگر ایمیل قابل ثبت باشد، لینک/توکن تأیید ارسال شده است.'
+            ? 'درخواست ثبت‌نام دریافت شد. اگر ایمیل قابل ثبت باشد، لینک تأیید به ایمیل شما ارسال شده است؛ روی همان لینک کلیک کنید.'
             : res.message
         );
         return;
@@ -140,11 +178,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           }
           setInfoMsg(
             isFa
-              ? 'اگر حساب فعالی با این ایمیل وجود داشته باشد، لینک/توکن بازیابی ارسال شده است.'
+              ? 'اگر حساب فعالی با این ایمیل وجود داشته باشد، لینک بازیابی به ایمیل شما ارسال شده است؛ روی همان لینک کلیک کنید.'
               : res.message
           );
         }
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setErrorMsg(
+        isFa
+          ? 'اول نشانی ایمیل خود را وارد کنید تا لینک تأیید دوباره ارسال شود.'
+          : 'Enter your email address first so we can resend the confirmation link.'
+      );
+      return;
+    }
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setBusy(true);
+    try {
+      const res = await resendVerificationEmail(trimmedEmail);
+      if (!res.ok) {
+        setErrorMsg(res.message);
+        return;
+      }
+      setInfoMsg(
+        isFa
+          ? 'اگر حسابی با این ایمیل در انتظار تأیید باشد، لینک تأیید تازه‌ای به ایمیل شما ارسال شده است؛ روی همان لینک کلیک کنید.'
+          : 'If an account with this email is awaiting confirmation, a fresh confirmation link has been sent to your email.'
+      );
     } finally {
       setBusy(false);
     }
@@ -308,7 +375,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
-          {(tab === 'login' || tab === 'register' || tab === 'reset') && (
+          {(tab === 'login' || tab === 'register' || (tab === 'verify' && !cameFromEmailLink) || (tab === 'reset' && !(cameFromEmailLink && token.trim().length > 0))) && (
             <div>
               <label
                 htmlFor="auth-email"
@@ -321,7 +388,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 data-testid="auth-email-input"
                 type="email"
                 dir="ltr"
-                required={tab !== 'reset' || token.trim().length === 0}
+                required={tab === 'login' || tab === 'register' || (tab === 'reset' && token.trim().length === 0)}
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -331,7 +398,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
-          {(tab === 'verify' || tab === 'reset') && (
+          {(tab === 'verify' || tab === 'reset') && cameFromEmailLink && token.trim().length > 0 && (
+            <p className="text-sm leading-relaxed text-[#4B6170] dark:text-[#9BB2C4]">
+              {tab === 'verify'
+                ? isFa
+                  ? 'لینک تأیید ایمیل شما دریافت شد؛ نیازی به وارد کردن هیچ کدی نیست.'
+                  : 'Your email confirmation link was received; no code to enter.'
+                : isFa
+                  ? 'لینک بازیابی شما دریافت شد؛ فقط گذرواژهٔ جدید را انتخاب کنید.'
+                  : 'Your recovery link was received; just choose a new password.'}
+            </p>
+          )}
+
+          {(tab === 'verify' || tab === 'reset') && !(cameFromEmailLink && token.trim().length > 0) && (
             <div>
               <label
                 htmlFor="auth-token"
@@ -339,11 +418,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               >
                 {tab === 'verify'
                   ? isFa
-                    ? 'توکن تأیید ایمیل'
-                    : 'Email verification token'
+                    ? 'کد تأیید ایمیل'
+                    : 'Email confirmation code'
                   : isFa
-                    ? 'توکن بازیابی (اگر ایمیل را دریافت کرده‌اید)'
-                    : 'Reset token (if already received)'}
+                    ? 'کد بازیابی (فقط اگر لینک ایمیل باز نشد)'
+                    : 'Recovery code (only if the email link did not open)'}
               </label>
               <input
                 id="auth-token"
@@ -352,10 +431,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 required={tab === 'verify'}
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder={isFa ? 'توکن یک‌بارمصرف را وارد کنید' : 'Paste single-use token'}
+                placeholder={isFa ? 'کد داخل ایمیل را اینجا بچسبانید' : 'Paste the code from your email'}
                 className="w-full min-h-[44px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] px-3.5 text-base font-mono focus-visible:outline-2 focus-visible:outline-[#0066D6]"
               />
             </div>
+          )}
+
+          {(tab === 'verify' || tab === 'reset') && !cameFromEmailLink && (
+            <p className="text-sm leading-relaxed text-[#4B6170] dark:text-[#9BB2C4]">
+              {tab === 'verify'
+                ? isFa
+                  ? 'ساده‌ترین راه: روی لینک تأییدی که به ایمیل شما فرستاده شده کلیک کنید. اگر لینک باز نشد، کد داخل همان ایمیل را اینجا بچسبانید.'
+                  : 'Easiest: click the confirmation link in your email. If it does not open, paste the code from that email here.'
+                : isFa
+                  ? 'ایمیل خود را وارد کنید تا لینک بازیابی برایتان ارسال شود؛ بعد روی همان لینک کلیک کنید و گذرواژهٔ جدید بگذارید.'
+                  : 'Enter your email to receive a recovery link, then click it to set a new password.'}
+            </p>
           )}
 
           {(tab === 'login' || tab === 'register' || (tab === 'reset' && token.trim().length > 0)) && (
@@ -427,6 +518,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           : 'Send reset link'}
             </span>
           </button>
+
+          {tab === 'verify' && !cameFromEmailLink && (
+            <button
+              type="button"
+              data-testid="auth-resend-verification-btn"
+              disabled={busy}
+              onClick={() => void handleResendVerification()}
+              className="w-full min-h-[44px] rounded-xl border border-[#0066D6]/40 dark:border-[#7CC4FF]/40 text-[#0066D6] dark:text-[#7CC4FF] hover:bg-[#0066D6]/8 dark:hover:bg-white/10 disabled:opacity-60 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <MailCheck className="w-4 h-4" />
+              <span>{isFa ? 'ارسال مجدد ایمیل تأیید' : 'Resend confirmation email'}</span>
+            </button>
+          )}
 
           <p className="text-xs leading-relaxed text-[#4B6170] dark:text-[#9BB2C4] flex items-start gap-2 pt-1">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#0066D6] dark:text-[#7CC4FF]" />

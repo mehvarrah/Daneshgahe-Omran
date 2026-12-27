@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import {
   ArrowLeft,
   ArrowRight,
@@ -52,6 +53,9 @@ import {
   FAC06_VIRTUAL_LABS_PLAN,
   type Fac06GlossaryTerm,
 } from '../data/faculties/fac06/fac06_core_curriculum';
+
+// Options shuffled + correct positions balanced (authored keys cluster in slot 1/2).
+const READINESS_QUIZ = balanceBilingualQuiz(FAC06_CORE_ORIENTATION.readinessQuestions);
 import {
   readCompletedLessonIds,
   readLastStudiedLesson,
@@ -215,7 +219,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
 
   const quizScore = useMemo(() => {
     let correct = 0;
-    for (const q of FAC06_CORE_ORIENTATION.readinessQuestions) {
+    for (const q of READINESS_QUIZ) {
       if (quizAnswers[q.id] === q.correctIndex) correct += 1;
     }
     return correct;
@@ -748,7 +752,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               <div className="flex items-center gap-2">
                 {quizChecked && (
                   <span className="font-mono-tabular text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                    {quizScore}/{FAC06_CORE_ORIENTATION.readinessQuestions.length}
+                    {quizScore}/{READINESS_QUIZ.length}
                   </span>
                 )}
                 <button
@@ -773,7 +777,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             </div>
 
             <div className="space-y-3">
-              {FAC06_CORE_ORIENTATION.readinessQuestions.map((q, qIdx) => {
+              {READINESS_QUIZ.map((q, qIdx) => {
                 const chosen = quizAnswers[q.id];
                 const isRight = quizChecked && chosen === q.correctIndex;
                 return (

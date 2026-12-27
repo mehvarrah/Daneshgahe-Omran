@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import {
   Activity,
   ArrowLeft,
@@ -77,6 +78,9 @@ import {
   type WaterReviewStatus,
   type WaterTrackId,
 } from '../data/faculties/fac08/fac08_core_curriculum';
+
+// Options shuffled + correct positions balanced (authored keys cluster in slot 1/2).
+const READINESS_QUIZ = balanceBilingualQuiz(FAC08_CORE_ORIENTATION.readinessQuestions);
 import {
   readCompletedLessonIds,
   readLastStudiedLesson,
@@ -249,7 +253,7 @@ export const WaterCoreHub: React.FC<WaterCoreHubProps> = ({
 
   const quizScore = useMemo(() => {
     let correct = 0;
-    for (const q of FAC08_CORE_ORIENTATION.readinessQuestions) {
+    for (const q of READINESS_QUIZ) {
       if (quizAnswers[q.id] === q.correctIndex) correct += 1;
     }
     return correct;
@@ -678,21 +682,21 @@ export const WaterCoreHub: React.FC<WaterCoreHubProps> = ({
               {quizChecked && (
                 <div className="text-xs font-mono-tabular font-bold text-[#007AFF]">
                   {t(
-                    `امتیاز: ${quizScore} از ${FAC08_CORE_ORIENTATION.readinessQuestions.length}`,
-                    `Score: ${quizScore}/${FAC08_CORE_ORIENTATION.readinessQuestions.length}`
+                    `امتیاز: ${quizScore} از ${READINESS_QUIZ.length}`,
+                    `Score: ${quizScore}/${READINESS_QUIZ.length}`
                   )}
                 </div>
               )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {FAC08_CORE_ORIENTATION.readinessQuestions.map((q, qIdx) => {
+              {READINESS_QUIZ.map((q, qIdx) => {
                 const chosen = quizAnswers[q.id];
                 const isCorrect = quizChecked && chosen === q.correctIndex;
                 return (
                   <div
                     key={q.id}
-                    className={`rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722]/60 p-4 space-y-2.5 ${getBalancedTwoColSpan(qIdx, FAC08_CORE_ORIENTATION.readinessQuestions.length)}`}
+                    className={`rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722]/60 p-4 space-y-2.5 ${getBalancedTwoColSpan(qIdx, READINESS_QUIZ.length)}`}
                   >
                     <p className="text-xs sm:text-sm font-semibold text-[#173B59] dark:text-[#E6EDF3] leading-relaxed">
                       <span dir="ltr" className="font-mono-tabular text-[#007AFF] me-1.5">

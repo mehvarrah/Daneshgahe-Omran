@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { balanceBilingualQuiz } from '../lib/quiz_options';
 import {
   ArrowLeft,
   ArrowRight,
@@ -36,6 +37,9 @@ import {
   FAC01_STATICS_TRACK,
   type Fac01GlossaryTerm,
 } from '../data/faculties/fac01/fac01_core_curriculum';
+
+// Options shuffled + correct positions balanced (authored keys cluster in slot 1/2).
+const READINESS_QUIZ = balanceBilingualQuiz(FAC01_CORE_ORIENTATION.readinessQuestions);
 
 export type StaticsMechanicsHubTabId =
   | 'roadmap'
@@ -583,7 +587,7 @@ export const StaticsMechanicsCoreHub: React.FC<StaticsMechanicsCoreHubProps> = (
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {FAC01_CORE_ORIENTATION.readinessQuestions.map((rq, qIdx) => {
+              {READINESS_QUIZ.map((rq, qIdx) => {
                 const picked = quizAnswers[rq.id];
                 const isCorrect = picked === rq.correctIndex;
                 const opts = langMode === 'en' ? rq.optionsEn : rq.optionsFa;
