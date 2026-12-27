@@ -1,13 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { UniversityGlassDropdownList } from '../../components/university-glass/UniversityGlassDropdown';
 import {
-  Building2,
-  Calculator,
   Download,
   Github,
-  Home,
-  Menu,
   Scale,
+  Landmark,
+  FlaskConical,
+  House,
+  LayoutGrid,
   X,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -51,6 +51,13 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
   const number = new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format;
   const inFaculty = ['faculties', 'intro', 'chapter', 'chapters'].includes(activeView);
 
+  const destinations = [
+    { id: 'home', tone: 'sky', title: fa ? 'خانه' : 'Home', Icon: House, current: activeView === 'home', open: onOpenHome },
+    { id: 'faculties', tone: 'violet', title: fa ? 'دانشکده‌ها' : 'Faculties', Icon: Landmark, current: inFaculty, open: () => onOpenFaculties(null) },
+    { id: 'calculators', tone: 'mint', title: fa ? 'آزمایشگاه' : 'Labs', Icon: FlaskConical, current: activeView === 'calculators', open: onOpenCalculators },
+    { id: 'more', tone: 'rose', title: fa ? 'بیشتر' : 'More', Icon: isOpen ? X : LayoutGrid, current: items.some(item => item.current), open: onToggleOpen },
+  ];
+
   useEffect(() => {
     const sheet = dialog.current;
     if (!isOpen || !sheet) return;
@@ -79,70 +86,19 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
       <nav
         data-reader-chrome="hide"
         aria-label={uiLang === 'fa' ? 'ناوبری سریع موبایل' : 'Mobile bottom navigation'}
-        className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 max-w-md mx-auto rounded-[28px] lg-mobile-dock p-1.5"
+        className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 max-w-md mx-auto rounded-[28px] campus-dock lg-mobile-dock p-1.5"
       >
         <div className="grid grid-cols-4 gap-1">
-          <button
-            type="button"
-            data-tone="sky"
-            onClick={onOpenHome}
-            aria-current={activeView === 'home' ? 'page' : undefined}
-            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
-              activeView === 'home' && !isOpen
-                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
-                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
-            }`}
-          >
-            <Home className="w-5 h-5" />
-            <span>{uiLang === 'fa' ? 'خانه' : 'Home'}</span>
-          </button>
-
-          <button
-            type="button"
-            data-tone="violet"
-            onClick={() => onOpenFaculties(null)}
-            aria-current={inFaculty ? 'page' : undefined}
-            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
-              inFaculty && !isOpen
-                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
-                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
-            }`}
-          >
-            <Building2 className="w-5 h-5" />
-            <span>{uiLang === 'fa' ? 'دانشکده‌ها' : 'Faculties'}</span>
-          </button>
-
-          <button
-            type="button"
-            data-tone="mint"
-            onClick={onOpenCalculators}
-            aria-current={activeView === 'calculators' ? 'page' : undefined}
-            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
-              activeView === 'calculators' && !isOpen
-                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
-                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
-            }`}
-          >
-            <Calculator className="w-5 h-5" />
-            <span>{uiLang === 'fa' ? 'آزمایشگاه' : 'Labs'}</span>
-          </button>
-
-          <button
-            type="button"
-            data-tone="rose"
-            onClick={onToggleOpen}
-            aria-expanded={isOpen}
-            aria-controls="mobile-resources"
-            aria-haspopup="dialog"
-            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
-              isOpen || items.some(item => item.current)
-                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
-                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
-            }`}
-          >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            <span>{uiLang === 'fa' ? 'بیشتر' : 'More'}</span>
-          </button>
+          {destinations.map(({ id, tone, title, Icon, current, open }) => (
+            <button type="button" key={id} onClick={open} aria-current={current ? 'page' : undefined}
+              data-tone={tone} data-selected={isOpen ? id === 'more' : current}
+              aria-expanded={id === 'more' ? isOpen : undefined}
+              aria-controls={id === 'more' ? 'mobile-resources' : undefined}
+              aria-haspopup={id === 'more' ? 'dialog' : undefined}>
+              <Icon size={20} aria-hidden="true"/>
+              <span>{title}</span>
+            </button>
+          ))}
         </div>
       </nav>
 
@@ -155,7 +111,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
         className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent open:flex items-end justify-center backdrop:bg-[#0C2133]/50 backdrop:backdrop-blur-xs"
       >
         {isOpen && (
-          <div className="uni-drawer-sheet lg-surface-elevated flex flex-col w-full max-w-lg max-h-[92dvh] rounded-t-[28px] text-[#0F273B] dark:text-white pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="campus-sheet uni-drawer-sheet lg-surface-elevated flex flex-col w-full max-w-lg max-h-[92dvh] rounded-t-[28px] text-[#0F273B] dark:text-white pb-[max(1rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#173B59]/10 dark:border-white/15">
               <div>
                 <h2 id="resources-title" className="font-bold text-lg">{fa ? 'منابع دانشگاه' : 'University resources'}</h2>
@@ -170,25 +126,12 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
                 <X size={19}/>
               </button>
             </div>
-            <div className="overflow-y-auto overscroll-contain px-3 pt-2">
+            <div className="campus-scroll overflow-y-auto overscroll-contain px-3 pt-2">
               <UniversityGlassDropdownList items={items} onDismiss={onClose}/>
               <PWAInstallButton uiLang={uiLang} variant="mobile_sheet" onAfterTrigger={onClose} />
               <div className="mt-2 mx-2 pt-3 border-t border-[#173B59]/10 dark:border-white/15 space-y-3">
-                <UniversityGlassTabs<LangMode>
-                  cssOnly
-                  aria-label={fa ? 'زبان نمایش محتوا' : 'Display language'}
-                  size="md"
-                  className="w-full justify-between"
-                  value={langMode}
-                  onValueChange={onLangModeChange}
-                  options={[
-                    { value: 'fa', label: 'فارسی' },
-                    { value: 'bi', label: 'دوزبانه' },
-                    { value: 'en', label: 'English' },
-                  ]}
-                />
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#4B6170] dark:text-[#9CB6CB]">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {onExportProgress && (
                       <button
                         type="button"
@@ -196,7 +139,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
                           onExportProgress();
                           onClose();
                         }}
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-11 px-2 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA] cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF]" />
                         <span>{fa ? 'پشتیبان' : 'Backup'}</span>
@@ -206,7 +149,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
                       href="https://github.com/mehvarrah/Daneshgahe-Omran"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA]"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-2 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA]"
                     >
                       <Github className="w-3.5 h-3.5" />
                       <span>GitHub</span>
@@ -215,7 +158,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
                       href="https://github.com/mehvarrah/Daneshgahe-Omran/blob/main/LICENSE"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA]"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-2 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA]"
                     >
                       <Scale className="w-3.5 h-3.5 text-[#B8860B] dark:text-[#FFD166]" />
                       <span>GPL-3.0</span>
@@ -226,6 +169,21 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
                   </span>
                 </div>
               </div>
+            </div>
+            <div className="campus-language mx-4 pt-2 border-t border-[#173B59]/10 dark:border-white/15">
+              <UniversityGlassTabs<LangMode>
+                cssOnly
+                aria-label={fa ? 'زبان نمایش محتوا' : 'Display language'}
+                size="md"
+                className="w-full justify-between"
+                value={langMode}
+                onValueChange={onLangModeChange}
+                options={[
+                  { value: 'fa', label: 'فارسی' },
+                  { value: 'bi', label: 'دوزبانه' },
+                  { value: 'en', label: 'English' },
+                ]}
+              />
             </div>
           </div>
         )}

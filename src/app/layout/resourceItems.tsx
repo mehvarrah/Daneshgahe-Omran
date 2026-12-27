@@ -41,16 +41,24 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
     {
       id: 'journey', icon: <Map/>, tone: 'mint',
       title: fa ? 'مسیر یادگیری من' : 'My learning journey',
-      subtitle: fa ? 'تمرین روزانه، مرور و چالش زمان‌دار' : 'Daily practice, review and timed challenges',
+      subtitle: fa ? 'تمرین روزانه و مرور' : 'Daily practice and review',
       onSelect: actions.onOpenJourney,
       onPrefetch: () => prefetchOnce('view:journey', importJourneyView),
     },
     {
       id: 'dashboard', icon: <LayoutDashboard/>, tone: 'sky',
       title: fa ? 'میز مطالعهٔ من' : 'My Study Desk',
-      subtitle: fa ? 'ادامهٔ درس، پیشرفت واقعی و حساب کاربری' : 'Resume study, verified progress and account',
+      subtitle: fa ? 'ادامهٔ درس و پیشرفت' : 'Progress & account',
       onSelect: actions.onOpenDashboard,
       onPrefetch: () => prefetchOnce('view:dashboard', importStudyDeskDashboardView),
+    },
+    {
+      id: 'saved', icon: <Bookmark/>, tone: 'rose',
+      title: fa ? 'نشان‌شده‌ها' : 'Bookmarks',
+      subtitle: fa
+        ? `${actions.savedCount.toLocaleString('fa-IR')} مورد · پشتیبان‌گیری`
+        : `${actions.savedCount} saved · Backup`,
+      onSelect: actions.onOpenSaved,
     },
     {
       id: 'civil_intro', icon: <GraduationCap/>, tone: 'amber',
@@ -58,14 +66,6 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
       subtitle: fa ? 'اولین روز دانشگاه و تجربهٔ ساخت پل' : 'Your first day and a bridge experiment',
       onSelect: actions.onOpenCivilIntro,
       onPrefetch: () => prefetchOnce('view:civil_intro', importCivilIntroView),
-    },
-    {
-      id: 'saved', icon: <Bookmark/>, tone: 'rose',
-      title: fa ? 'نشان‌شده‌ها و پشتیبان‌گیری' : 'Bookmarks & backup',
-      subtitle: fa
-        ? `${actions.savedCount.toLocaleString('fa-IR')} نشان‌شده · انتقال پیشرفت مطالعه`
-        : `${actions.savedCount} saved · Transfer study progress`,
-      onSelect: actions.onOpenSaved,
     },
     {
       id: 'assignments', icon: <BookOpenCheck/>, tone: 'mint',
@@ -90,7 +90,7 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
     },
   ];
   // The desktop header already has a dedicated studio tab.
-  if (mobile) items.splice(3, 0, {
+  if (mobile) items.splice(4, 0, {
     id: 'animations', icon: <Box/>, tone: 'violet',
     title: fa ? 'استودیو سه‌بعدی' : '3D Studio',
     subtitle: fa ? 'انیمیشن سازه‌ها و اتصالات فولادی' : 'Structural animations and steel connections',

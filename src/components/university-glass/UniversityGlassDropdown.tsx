@@ -93,36 +93,41 @@ export function UniversityGlassDropdownList({ items, onDismiss }: {
   items: readonly UniversityGlassDropdownItem[];
   onDismiss: () => void;
 }) {
-  return items.map(item => (
-    <button
-      key={item.id}
-      type="button"
-      data-tone={item.tone ?? 'sky'}
-      aria-current={item.current ? 'page' : undefined}
-      onPointerEnter={e => { if (e.pointerType === 'mouse') item.onPrefetch?.(); }}
-      onFocus={item.onPrefetch}
-      onClick={() => { onDismiss(); item.onSelect(); }}
-      className="w-full flex items-center gap-3 text-start px-3 py-2.5 rounded-2xl cursor-pointer transition-colors text-[#112e46] dark:text-[#eff7ff] hover:bg-[#173b59]/[0.045] dark:hover:bg-white/[0.06] aria-[current=page]:bg-[var(--tone-bg)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#007aff]"
-    >
-      <span
-        className={`grid size-10 shrink-0 place-items-center rounded-[14px] [&_svg]:size-[19px] ${
-          item.current
-            ? 'bg-[var(--tone-ink)] text-white dark:text-[#071522] shadow-xs'
-            : 'uni-tone-tile'
-        }`}
-        aria-hidden="true"
-      >
-        {item.icon}
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block font-bold text-sm">{item.title}</span>
-        {item.subtitle && <span className="block mt-0.5 text-xs leading-5 text-[#455e73] dark:text-[#b4ccdf]">{item.subtitle}</span>}
-      </span>
-      {item.current
-        ? <Check aria-hidden="true" size={18} className="text-[var(--tone-ink)]"/>
-        : <ChevronRight aria-hidden="true" size={16} className="opacity-60 rtl:rotate-180"/>}
-    </button>
-  ));
+  return (
+    <div className="glass-menu-list">
+      {items.map(item => (
+        <button
+          key={item.id}
+          data-menu-item={item.id}
+          type="button"
+          data-tone={item.tone ?? 'sky'}
+          aria-current={item.current ? 'page' : undefined}
+          onPointerEnter={e => { if (e.pointerType === 'mouse') item.onPrefetch?.(); }}
+          onFocus={item.onPrefetch}
+          onClick={() => { onDismiss(); item.onSelect(); }}
+          className="w-full flex items-center gap-3 text-start px-3 py-2.5 rounded-2xl cursor-pointer transition-colors text-[#112e46] dark:text-[#eff7ff] hover:bg-[#173b59]/[0.045] dark:hover:bg-white/[0.06] aria-[current=page]:bg-[var(--tone-bg)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#007aff]"
+        >
+          <span
+            className={`menu-item-icon grid size-10 shrink-0 place-items-center rounded-[14px] [&_svg]:size-[19px] ${
+              item.current
+                ? 'bg-[var(--tone-ink)] text-white dark:text-[#071522] shadow-xs'
+                : 'uni-tone-tile'
+            }`}
+            aria-hidden="true"
+          >
+            {item.icon}
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="menu-item-title block font-bold text-sm">{item.title}</span>
+            {item.subtitle && <span className="menu-item-description block mt-0.5 text-xs leading-5 text-[#455e73] dark:text-[#b4ccdf]">{item.subtitle}</span>}
+          </span>
+          {item.current
+            ? <Check aria-hidden="true" size={18} className="text-[var(--tone-ink)]"/>
+            : <ChevronRight aria-hidden="true" size={16} className="opacity-60 rtl:rotate-180"/>}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export interface UniversityGlassDropdownProps {
@@ -205,7 +210,7 @@ export const UniversityGlassDropdown: React.FC<UniversityGlassDropdownProps> = (
       </button>
 
       {open && (
-        <div id={menuId} className="absolute top-full mt-2.5 end-0 z-40 w-[21rem] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-[24px] lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.97)] dark:[--lg-surface-elevated-bg:rgb(18_33_48/0.97)] p-2">
+        <div id={menuId} className="glass-menu-panel absolute top-full mt-2.5 end-0 z-40 w-[21rem] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-[24px] lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.97)] dark:[--lg-surface-elevated-bg:rgb(18_33_48/0.97)] p-2">
           {headerSummary && (
             <div className="px-3 py-2 mb-1 rounded-2xl bg-[#0F273B]/[0.045] dark:bg-white/[0.06] flex items-center justify-between text-xs text-[#455e73] dark:text-[#b4ccdf]">
               {headerSummary}

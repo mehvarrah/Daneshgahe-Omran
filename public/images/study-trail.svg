@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 112" preserveAspectRatio="xMinYMid slice">
+  <title>Mountain trail</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#57bafb"/><stop offset="1" stop-color="#fffad5"/>
+    </linearGradient>
+    <g id="tree">
+      <path d="M0 0l-7 19h4l-9 17h24L3 19h4Z" fill="#083d6c"/>
+      <path d="M0 0l-7 19h4l-9 17H0Z" fill="#037a79"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h200v112H0z"/>
+  <circle fill="#ffefac" cx="47" cy="33" r="20"/>
+  <path fill="#fff" opacity=".8" d="M0 24l23-2 22 3H0Zm67 8 9-2 32 2Z"/>
+  <path fill="#478eda" d="M0 59l28-18 17 11 36-32 31 29 24-19 64 24v58H0Z"/>
+  <path fill="#e1f6ff" d="M53 45l28-25 23 22-18-10-2 7-6-10-8 12 1-6Z"/>
+  <path fill="#1e6ac0" d="M0 52l39 13 43-21 34 8 36-10 48 19v51H0z"/>
+  <path fill="#0b9197" d="M0 66q47-21 122-5l78-6v57H0z"/>
+  <path fill="#45c3a9" d="M0 75q32-8 57-6t52-15q34-14 91 19v39H0Z"/>
+  <path fill="#08758a" d="M0 91q29-21 84-10t89-17l27 10v38H0Z"/>
+  <path fill="#fff6cd" d="M44 112c-13-25 70-18 47-31-30-14-2-22 26-28-21 7-39 14-14 24 43 18-40 20-29 35Z"/>
+  <path d="M116 54V23" stroke="#154472" stroke-width="2.5"/>
+  <path fill="#ff752e" d="M117 23l24 7-24 8z"/>
+  <circle cx="116" cy="22" r="2" fill="#fff6cf"/>
+  <use href="#tree" transform="translate(30 45) scale(1.25)"/>
+  <use href="#tree" x="48" y="52"/>
+  <use href="#tree" transform="translate(8 39) scale(1.65)"/>
+  <use href="#tree" transform="translate(137 57) scale(.8)"/>
+  <path fill="#0a4b70" d="M0 80l29-1 35 8-47 25H0Zm200-3-63 2-52 33h115Z"/>
+  <use href="#tree" transform="translate(14 67) scale(1.5)"/>
+  <use href="#tree" x="126" y="73"/>
+</svg>

@@ -1,5 +1,10 @@
 import React from 'react';
+import './campus-navigation.css';
 import {
+  Box,
+  FlaskConical,
+  House,
+  Landmark,
   Moon,
   Search,
   Sun,
@@ -99,7 +104,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
         {/* Zone 2: Floating macOS 26 Liquid Glass Navigation Capsule */}
         <nav
           aria-label={uiLang === 'fa' ? 'ناوبری اصلی دانشگاه' : 'Primary university navigation'}
-          className="hidden md:flex items-center gap-2 rounded-full lg-nav-capsule p-1"
+          className="hidden md:flex items-center gap-2 rounded-full campus-nav lg-nav-capsule p-1"
         >
           <UniversityGlassTabs<'home' | 'faculties' | 'calculators' | 'animations'>
             aria-label={uiLang === 'fa' ? 'بخش‌های اصلی دانشگاه' : 'Main sections'}
@@ -128,20 +133,20 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
               else if (next === 'animations') onOpenAnimations('tension_comp');
             }}
             options={[
-              { value: 'home', label: uiLang === 'fa' ? 'خانه' : 'Home' },
+              { value: 'home', icon: <House className="campus-tab-icon" size={17} aria-hidden="true"/>, label: uiLang === 'fa' ? 'خانه' : 'Home' },
               {
-                value: 'faculties',
+                value: 'faculties', icon: <Landmark className="campus-tab-icon" size={17} aria-hidden="true"/>,
                 label: uiLang === 'fa' ? 'دانشکده‌ها' : 'Faculties',
                 onPrefetch: () => prefetchOnce('view:faculties', importFacultiesPortalView),
               },
               {
-                value: 'calculators',
+                value: 'calculators', icon: <FlaskConical className="campus-tab-icon" size={17} aria-hidden="true"/>,
                 label: uiLang === 'fa' ? 'آزمایشگاه‌ها' : 'Labs',
                 onPrefetch: () =>
                   prefetchOnce('view:calculators', importEngineeringCalculatorsView),
               },
               {
-                value: 'animations',
+                value: 'animations', icon: <Box className="campus-tab-icon" size={17} aria-hidden="true"/>,
                 label: uiLang === 'fa' ? 'استودیو ۳بعدی' : '3D Studio',
                 onPrefetch: () =>
                   prefetchOnce('view:animations', importStructuralAnimationStudio),
@@ -309,7 +314,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             }
             iconPosition="start"
           >
-            <span className="hidden sm:inline max-w-[104px] truncate">{accountLabel}</span>
+            <span className="hidden lg:inline max-w-[104px] truncate">{accountLabel}</span>
           </UniversityGlassButton>
         </div>
       </div>
