@@ -461,7 +461,7 @@ export interface AcademicModuleMetadata {
     | 'concrete_durability_special_lab'
     | 'concrete_rc_members_lab'
     | 'concrete_rc_advanced_lab'
-    | 'concrete_phase10_studio'
+    | 'concrete_advanced_studio'
     | 'math_calculus_lab'
     | 'math_linalg_lab'
     | 'math_ode_fourier_lab'

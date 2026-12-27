@@ -31,7 +31,7 @@ function omitByPrefix(map: FacultyLessonsMap, prefixes: readonly string[]): Facu
 
 const FAC14_FROM_FAC01 = ['f1_dynamics'] as const;
 const FAC14_FROM_FAC12 = ['f12_physics', 'f12_chemistry'] as const;
-const FAC14_FROM_FAC10_PHASE3 = ['f10_technical_drawing', 'f10_general_courses'] as const;
+const FAC14_FROM_FAC10_CM_PLANNING = ['f10_technical_drawing', 'f10_general_courses'] as const;
 const FAC14_FROM_DRAWING = ['f10_drawing'] as const;
 const FAC14_FROM_GENERAL = ['f10_general'] as const;
 
@@ -43,13 +43,13 @@ const FAC14_FROM_GENERAL = ['f10_general'] as const;
  *  2) Parallel HTTP/2 fetching and smaller JS parse units when opening the faculty hub.
  */
 const FAC04_CHUNK_LOADERS: Record<string, ChunkLoader> = {
-  part1: () => import('../data/faculties/fac04/fac04_part1_geometric_lessons').then((m) => m.FAC04_PART1_GEOMETRIC_LESSONS),
-  part2: () => import('../data/faculties/fac04/fac04_part2_pavement_lessons').then((m) => m.FAC04_PART2_PAVEMENT_LESSONS),
-  part3: () => import('../data/faculties/fac04/fac04_part3_traffic_lessons').then((m) => m.FAC04_PART3_TRAFFIC_LESSONS),
+  part1: () => import('../data/faculties/fac04/fac04_geometric_design_lessons').then((m) => m.FAC04_GEOMETRIC_DESIGN_LESSONS),
+  part2: () => import('../data/faculties/fac04/fac04_pavement_lessons').then((m) => m.FAC04_PAVEMENT_LESSONS),
+  part3: () => import('../data/faculties/fac04/fac04_traffic_lessons').then((m) => m.FAC04_TRAFFIC_LESSONS),
   part4: () =>
-    import('../data/faculties/fac04/fac04_part4_drainage_earthwork_lessons').then((m) => m.FAC04_PART4_DRAINAGE_EARTHWORK_LESSONS),
+    import('../data/faculties/fac04/fac04_drainage_earthwork_lessons').then((m) => m.FAC04_DRAINAGE_EARTHWORK_LESSONS),
   part5: () =>
-    import('../data/faculties/fac04/fac04_part5_transit_capstone_lessons').then((m) => m.FAC04_PART5_TRANSIT_CAPSTONE_LESSONS),
+    import('../data/faculties/fac04/fac04_transit_capstone_lessons').then((m) => m.FAC04_TRANSIT_CAPSTONE_LESSONS),
   msc: () => import('../data/faculties/fac04/fac04_msc_lessons').then((m) => m.FAC04_MSC_LESSONS),
 };
 
@@ -93,17 +93,17 @@ const FAC04_LESSON_TO_CHUNK: Record<string, keyof typeof FAC04_CHUNK_LOADERS> = 
 
 const FAC10_CHUNK_LOADERS: Record<string, ChunkLoader> = {
   phase3: () =>
-    import('../data/faculties/fac10/fac10_phase3_lessons').then((m) => omitByPrefix(m.FAC10_PHASE3_LESSONS, FAC14_FROM_FAC10_PHASE3)),
-  phase4: () => import('../data/faculties/fac10/fac10_phase4_lessons').then((m) => m.FAC10_PHASE4_LESSONS),
-  phase5: () => import('../data/faculties/fac10/fac10_phase5_lessons').then((m) => m.FAC10_PHASE5_LESSONS),
-  phase6: () => import('../data/faculties/fac10/fac10_phase6_lessons').then((m) => m.FAC10_PHASE6_LESSONS),
-  phase7: () => import('../data/faculties/fac10/fac10_phase7_lessons').then((m) => m.FAC10_PHASE7_LESSONS),
-  phase8: () => import('../data/faculties/fac10/fac10_phase8_lessons').then((m) => m.FAC10_PHASE8_LESSONS),
-  phase9: () => import('../data/faculties/fac10/fac10_phase9_lessons').then((m) => m.FAC10_PHASE9_LESSONS),
-  phase10: () => import('../data/faculties/fac10/fac10_phase10_lessons').then((m) => m.FAC10_PHASE10_LESSONS),
-  phase11: () => import('../data/faculties/fac10/fac10_phase11_lessons').then((m) => m.FAC10_PHASE11_LESSONS),
-  phase12: () => import('../data/faculties/fac10/fac10_phase12_lessons').then((m) => m.FAC10_PHASE12_LESSONS),
-  phase13: () => import('../data/faculties/fac10/fac10_phase13_lessons').then((m) => m.FAC10_PHASE13_LESSONS),
+    import('../data/faculties/fac10/fac10_cm_planning_quality_lessons').then((m) => omitByPrefix(m.FAC10_CM_PLANNING_QUALITY_LESSONS, FAC14_FROM_FAC10_CM_PLANNING)),
+  phase4: () => import('../data/faculties/fac10/fac10_cm_quantity_takeoff_lessons').then((m) => m.FAC10_CM_QUANTITY_TAKEOFF_LESSONS),
+  phase5: () => import('../data/faculties/fac10/fac10_cm_cost_estimation_lessons').then((m) => m.FAC10_CM_COST_ESTIMATION_LESSONS),
+  phase6: () => import('../data/faculties/fac10/fac10_cm_contracts_billing_lessons').then((m) => m.FAC10_CM_CONTRACTS_BILLING_LESSONS),
+  phase7: () => import('../data/faculties/fac10/fac10_cm_statements_lessons').then((m) => m.FAC10_CM_STATEMENTS_LESSONS),
+  phase8: () => import('../data/faculties/fac10/fac10_cm_statements_corrections_lessons').then((m) => m.FAC10_CM_STATEMENTS_CORRECTIONS_LESSONS),
+  phase9: () => import('../data/faculties/fac10/fac10_cm_risk_documents_lessons').then((m) => m.FAC10_CM_RISK_DOCUMENTS_LESSONS),
+  phase10: () => import('../data/faculties/fac10/fac10_cm_scheduling_cpm_lessons').then((m) => m.FAC10_CM_SCHEDULING_CPM_LESSONS),
+  phase11: () => import('../data/faculties/fac10/fac10_cm_earthwork_equipment_lessons').then((m) => m.FAC10_CM_EARTHWORK_EQUIPMENT_LESSONS),
+  phase12: () => import('../data/faculties/fac10/fac10_cm_finance_cashflow_lessons').then((m) => m.FAC10_CM_FINANCE_CASHFLOW_LESSONS),
+  phase13: () => import('../data/faculties/fac10/fac10_cm_bim_quantity_lessons').then((m) => m.FAC10_CM_BIM_QUANTITY_LESSONS),
   masonry: () =>
     import('../data/faculties/fac10/fac10_drawing_masonry_lessons').then((m) =>
       pickByPrefix(m.FAC10_DRAWING_MASONRY_LESSONS, ['f10_masonry'])
@@ -320,7 +320,7 @@ const FACULTY_LESSON_LOADERS: Record<string, () => Promise<FacultyLessonsMap>> =
     Promise.all([
       import('../data/faculties/fac01/fac01_statics_lessons').then((m) => pickByPrefix(m.FAC01_STATICS_LESSONS, FAC14_FROM_FAC01)),
       import('../data/faculties/fac12/fac12_track_a_lessons').then((m) => pickByPrefix(m.FAC12_TRACK_A_LESSONS, FAC14_FROM_FAC12)),
-      import('../data/faculties/fac10/fac10_phase3_lessons').then((m) => pickByPrefix(m.FAC10_PHASE3_LESSONS, FAC14_FROM_FAC10_PHASE3)),
+      import('../data/faculties/fac10/fac10_cm_planning_quality_lessons').then((m) => pickByPrefix(m.FAC10_CM_PLANNING_QUALITY_LESSONS, FAC14_FROM_FAC10_CM_PLANNING)),
       import('../data/faculties/fac10/fac10_drawing_masonry_lessons').then((m) => pickByPrefix(m.FAC10_DRAWING_MASONRY_LESSONS, FAC14_FROM_DRAWING)),
       import('../data/faculties/fac10/fac10_internship_general_lessons').then((m) => pickByPrefix(m.FAC10_INTERNSHIP_GENERAL_LESSONS, FAC14_FROM_GENERAL)),
     ]).then((parts) => Object.assign({}, ...parts)),

@@ -4,7 +4,7 @@ import { ARSHAD_1264_EXAMS, getArshadExamByYear } from '../../data/arshad_1264_e
 import { ARSHAD_1264_QUESTIONS } from '../../data/arshad_1264_questions';
 import {
   ARSHAD_SUBJECT_FACULTY_BRIDGE,
-  PHASE7_PILOT_AUDIT_ITEMS,
+  CM_PILOT_AUDIT_ITEMS,
 } from '../../data/arshad_1264_audit_catalog';
 import { KONKOOR_FORMULAS } from '../../data/konkoor_reverse/formulas';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
@@ -140,7 +140,7 @@ describe('Phase 7 Arshad 1264 Scientific Audit & 1394–1399 Faculty/Journey Bri
       }
     }
 
-    for (const item of PHASE7_PILOT_AUDIT_ITEMS) {
+    for (const item of CM_PILOT_AUDIT_ITEMS) {
       const fac = facMap.get(item.facultyId as never);
       assert.ok(fac?.subtopics.some((s) => s.id === item.lessonId));
       for (const fid of item.relatedFormulaIds) {

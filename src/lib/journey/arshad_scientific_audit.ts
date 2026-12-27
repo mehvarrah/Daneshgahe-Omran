@@ -12,8 +12,8 @@ import {
 } from '../../data/arshad_1264_questions';
 import {
   ARSHAD_SUBJECT_FACULTY_BRIDGE,
-  PHASE7_PILOT_AUDIT_ITEMS,
-  PHASE7_PILOT_PACKAGE_META,
+  CM_PILOT_AUDIT_ITEMS,
+  CM_PILOT_PACKAGE_META,
   type ArshadKeyAlignmentStatus,
   type ArshadScientificStatus,
   type ScientificAuditItem,
@@ -44,7 +44,7 @@ const SUBTOPIC_MAP = new Map<
 );
 const FORMULA_MAP = new Map(KONKOOR_FORMULAS.map((f) => [f.id, f]));
 const PILOT_AUDIT_BY_ID = new Map<string, ScientificAuditItem>(
-  PHASE7_PILOT_AUDIT_ITEMS.map((item) => [item.questionId, item])
+  CM_PILOT_AUDIT_ITEMS.map((item) => [item.questionId, item])
 );
 
 export interface EnrichedPilotAuditItem extends ScientificAuditItem {
@@ -83,7 +83,7 @@ export interface ArshadYearAuditRow {
 }
 
 export interface FullArshadScientificAuditReport {
-  readonly pilotMeta: typeof PHASE7_PILOT_PACKAGE_META;
+  readonly pilotMeta: typeof CM_PILOT_PACKAGE_META;
   readonly pilotSummary: {
     readonly total: number;
     readonly reviewed: number;
@@ -267,7 +267,7 @@ export function runFullArshadScientificAudit(): FullArshadScientificAuditReport 
     }
   }
 
-  const pilotItems: EnrichedPilotAuditItem[] = PHASE7_PILOT_AUDIT_ITEMS.map((item) => {
+  const pilotItems: EnrichedPilotAuditItem[] = CM_PILOT_AUDIT_ITEMS.map((item) => {
     const liveQ = ARSHAD_1264_QUESTION_MAP[item.questionId];
     const exam = examByYear.get(item.year);
     const liveOfficialKey = exam?.answerKey[item.questionNumber - 1] ?? null;
@@ -365,7 +365,7 @@ export function runFullArshadScientificAudit(): FullArshadScientificAuditReport 
   );
 
   return {
-    pilotMeta: PHASE7_PILOT_PACKAGE_META,
+    pilotMeta: CM_PILOT_PACKAGE_META,
     pilotSummary: {
       total: pilotItems.length,
       reviewed: pilotReviewed,

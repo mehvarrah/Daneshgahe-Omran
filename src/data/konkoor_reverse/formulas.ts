@@ -1,5 +1,5 @@
-import {FORMULAS_PART_1} from './formulas_part1';
-import {FORMULAS_PART_2} from './formulas_part2';
+import {FORMULAS_PART_1} from './formulas_core';
+import {FORMULAS_PART_2} from './formulas_advanced';
 import type {FormulaImportance, FormulaItem} from '../../contracts/konkoor_reverse';
 
 export const FORMULA_IMPORTANCE_META: Record<

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   BRIDGE_CAPSTONE_SPEC,
   PERSONAL_CITY_LANDMARKS,
-} from '../../data/journey_phase6_catalog';
+} from '../../data/journey_bridge_catalog';
 import { emptyMasteryStore } from './mastery_engine';
 import {
   CityStoreSchema,

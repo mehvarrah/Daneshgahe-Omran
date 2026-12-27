@@ -69,17 +69,20 @@ test('Arshad 1264 archive includes all 12 years (1405 down to 1394) with verifie
   }
 });
 
-test('All 24 official Sanjesh booklet and answer-key PDFs exist on disk with non-zero bytes', () => {
-  const publicDir = path.join(process.cwd(), 'public');
+test('All 24 official Sanjesh booklet and answer-key PDFs resolve to the media repo', () => {
+  // Heavy media lives in mehvarrah/daneshkade-omran-media under aistudio/;
+  // the build rewrites /assets/aistudio/… to that CDN base (vite.config.ts),
+  // so the local public/ copies must NOT come back into the main repo.
+  const urls = new Set<string>();
   for (const exam of ARSHAD_1264_EXAMS) {
     for (const url of [exam.bookletPdfUrl, exam.keyPdfUrl]) {
       assert.ok(url.startsWith('/assets/aistudio/') && url.endsWith('.pdf'), `Unexpected asset path: ${url}`);
-      const diskPath = path.join(publicDir, url.replace(/^\//, ''));
-      assert.equal(fs.existsSync(diskPath), true, `Missing PDF on disk: ${diskPath}`);
-      const stat = fs.statSync(diskPath);
-      assert.ok(stat.size > 10_000, `PDF file unexpectedly tiny (${stat.size} bytes): ${diskPath}`);
+      urls.add(url);
+      const diskPath = path.join(process.cwd(), 'public', url.replace(/^\//, ''));
+      assert.equal(fs.existsSync(diskPath), false, `Heavy PDF must stay in the media repo, not on disk: ${diskPath}`);
     }
   }
+  assert.equal(urls.size, 24, 'Expected 24 distinct booklet/key PDFs');
 });
 
 test('Sanjesh 3:1 negative marking formula handles perfect, blank, all-wrong, and mixed cases accurately', () => {

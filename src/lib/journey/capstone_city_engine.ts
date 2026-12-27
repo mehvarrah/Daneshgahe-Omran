@@ -12,7 +12,7 @@ import {
   type BridgeTopologyId,
   type CityLandmarkId,
   type CityLandmarkSpec,
-} from '../../data/journey_phase6_catalog';
+} from '../../data/journey_bridge_catalog';
 import { getSafe, setSafe } from '../../platform/safe_storage';
 import {
   solveFrame2D,
