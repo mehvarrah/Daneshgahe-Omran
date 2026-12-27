@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Codex · Focus while studying
+- Owner authorized publication through 9b3bdac only. Pushed 3f31b89 and 9b3bdac together and verified main at 9b3bdac on GitHub. The following work stays local.
+- In Journey focus, share the animated companion and digit display with the small watch. Its progress arc uses the same elapsed time and its controls use the existing timer. Session now animates the recorded XP gain, progressive hints and a successful lesson finish. Kept grading, student records, API and exam behavior unchanged.
+- Production build passed with existing bundle warnings. Check reproduced the baseline 89 TypeScript errors. 164 focused tests and 24 mobile Journey assertions passed. Corrected the entrance animation so a touch target retains 44 px. Captured 40 before and 40 after views in Chromium at 320/360/390/430/1366 in both themes with no document overflow. Verified a three-digit timer, keyboard, reduced motion, throttled lesson loading, offline return and Back. Test on physical mobile browsers next. Recheck upstream before publishing further changes.
+
 ### 2026-12-27 — Codex · Journey motion and focus
 - Baseline local main 3f31b89, upstream 3ce4eb2. This work and the previous reverse engineering commit remain local. No new dependencies, database changes or edits to exam timing, focus deadlines and saved progress formats.
 - Under src/components/journey, Today and the focus trail share the articulated Omran-C. The focus clock rolls changed digits and the riverside responds to work, rest, pause and completion. Students can switch to drafting or freeze motion across tabs. The map marker uses finished missions. Profile ticks, rings and bars use recorded data. Opening a new destination resets scroll after render.

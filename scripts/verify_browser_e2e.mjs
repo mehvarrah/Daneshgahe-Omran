@@ -739,6 +739,14 @@ async function main() {
       assert('Interrupted focus survives reload', await waitForSelector(cdp, '.fc-room[data-state=paused]'));
       await journeyClick('journey-tab-today');
       assert('Paused timer travels with the student', await waitForSelector(cdp, '[data-testid=focus-mini]'));
+      assert('Mini watch reflects the paused interval', await cdp.evalExpr(`
+        (() => {
+          const arc = document.querySelector('.fc-mini[data-state=paused] .fc-watch circle + circle');
+          return arc && +arc.getAttribute('stroke-dashoffset') > 0 && +arc.getAttribute('stroke-dashoffset') <= 1;
+        })()`));
+      await journeyClick('focus-mini-toggle');
+      assert('Study resumes inside the mini watch', await waitForSelector(cdp, '.fc-mini[data-state=running]'));
+      await journeyClick('focus-mini-toggle');
       await journeyClick('journey-tab-focus');
       await journeyClick('focus-stop');
       await journeyClick('focus-confirm-end');
@@ -767,6 +775,7 @@ async function main() {
         await cdp.evalExpr("document.querySelector('.trip-feedback .trip-primary').click()");
       }
       await waitForSelector(cdp, '.trip-score');
+      assert('Perfect lesson celebrates with Omran-C', await waitForSelector(cdp, '.trip-result .qp-achievement .or-actor'));
       await cdp.send('Page.reload');
       await waitForSelector(cdp, '[data-testid=journey-tab-roadmap]');
       await cdp.evalExpr("document.querySelector('[data-testid=journey-tab-roadmap]').click()");

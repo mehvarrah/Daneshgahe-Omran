@@ -1,0 +1,30 @@
+.trip .fc-mini {
+  --watch:#007b6a;
+  position:sticky;top:env(safe-area-inset-top);width:fit-content;max-width:100%;
+  margin:0 auto 10px;padding-inline:3px;z-index:29;gap:4px;
+  color:var(--ink);background:var(--card);border-radius:26px;
+  border:1px solid var(--jy-line);box-shadow:0 5px 16px #042c5217;
+}
+.dark .trip .fc-mini {--watch:#4ce1c3}
+.trip .fc-mini[data-state=paused] {--watch:var(--orange)}
+.trip .fc-mini[data-state=done] {--watch:var(--jy-accent)}
+.trip .fc-mini button {min-width:44px;min-height:44px;border-radius:24px}
+.trip .fc-mini button:first-child {padding-inline-end:5px;gap:7px;line-height:1.35}
+.fc-mini .fc-watch {order:-1;color:var(--watch)}
+.fc-mini .fc-digits {margin:0;font-size:20px;line-height:1.35;flex-shrink:0;letter-spacing:0}
+.fc-mini-label {font-size:15px;color:var(--watch)}
+.fc-mini button+button {color:var(--watch);position:relative;isolation:isolate}
+.fc-mini button+button::before {
+  content:"";position:absolute;inset:5px;z-index:-1;background:currentColor;opacity:.11;border-radius:50%;
+}
+.fc-mini[data-state=running] .ft-happy,.fc-mini:not([data-state=running]) .ft-open {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .fc-mini[data-still=false] {animation:fc-fold .55s var(--jy-spring)}
+  .fc-mini[data-still=false] .fc-watch circle+circle {transition:stroke-dashoffset 1s linear}
+  .fc-mini[data-still=false] .fc-watch {animation:jy-pick .62s var(--jy-spring) .12s}
+  .fc-mini[data-still=false] button+button svg {animation:jy-pick .42s var(--jy-spring)}
+  .fc-mini[data-still=false][data-state=done] .fc-watch {animation:fc-report .69s var(--jy-spring)}
+  .fc-mini[data-still=false] button:active svg {transform:scale(.94)}
+  @keyframes fc-fold {from {opacity:0;transform:translateY(12px)}}
+  @keyframes fc-report {36% {transform:translateY(-5px) rotate(12deg)} 72% {transform:rotate(-9deg)}}
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { OmranRunner } from '../OmranRunner';
 import './trail.css';
+import { FocusCompanion } from './FocusCompanion';
 
 // Tile the illustrated riverbank in SVG units. Each plane moves exactly one
 // tile per cycle, so pausing preserves its position even on a wide screen.
@@ -27,28 +28,9 @@ function Bridge() {
   </g>;
 }
 
-function Companion() {
-  return <g className="ft-pal">
-    <path fill="none" stroke="#142e58" strokeWidth="5" d="M-28 1V-8a28 28 0 0 1 56 0V1"/>
-    <rect x="-25" y="-25" width="50" height="49" rx="17" fill="url(#ft-enamel)" stroke="#d3faff" strokeWidth="2"/>
-    <path d="M-18-13Q-16-19-9-19" fill="none" stroke="#baf4ff" strokeLinecap="round" strokeWidth="3"/>
-    <rect x="-33" y="-6" width="10" height="22" rx="5" fill="#163360"/>
-    <rect x="23" y="-6" width="10" height="22" rx="5" fill="#163360"/>
-    <g fill="#fff" className="ft-open">
-      <rect x="-7" y="-8" width="6" height="13" rx="3"/><rect x="10" y="-8" width="6" height="13" rx="3"/>
-    </g>
-    <path className="ft-happy" d="M-9 0q4-9 9 0m8 0q4-9 9 0" stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none"/>
-    <path d="M1 8q4 5 8 0" stroke="white" fill="none" strokeWidth="2.5" strokeLinecap="round"/>
-    <path d="M-13 6h3m28 0h1" stroke="#ffacbe" strokeWidth="4" strokeLinecap="round"/>
-  </g>;
-}
-
 export function FocusTrail({ night }: { night: boolean }) {
   return <svg className="ft-scene" data-testid="focus-trail" viewBox="0 0 400 306" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <defs>
-      <linearGradient id="ft-enamel" x2=".35" y2="1">
-        <stop stopColor="#31d4ff"/><stop offset="1" stopColor="#0551df"/>
-      </linearGradient>
       <linearGradient id="ft-water" x2="0" y2="1">
         <stop stopColor="var(--ft-river)"/><stop offset="1" stopColor="var(--ft-edge)"/>
       </linearGradient>
@@ -117,7 +99,7 @@ export function FocusTrail({ night }: { night: boolean }) {
     <ellipse cx="145" cy="255" rx="51" ry="7" fill="var(--ft-shadow)"/>
     <ellipse cx="261" cy="250" rx="32" ry="6" fill="var(--ft-shadow)"/>
     <g transform="translate(145 201) scale(.92)"><OmranRunner/></g>
-    <g transform="translate(261 211)"><Companion/></g>
+    <g transform="translate(261 211)"><FocusCompanion/></g>
     <g className="ft-confetti">
       {Array.from({length:36},(_,i) => <rect key={i} x={18+i*47%365} y={i*13%81} width="5" height="10" rx="2"
         fill={['#ffd746','#fe649a','#12e6b3','#6782ff','#ff9741','#fff'][i%6]} style={{animationDelay: (i%9)*.13+'s'}}/>)}

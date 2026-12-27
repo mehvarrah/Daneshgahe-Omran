@@ -94,3 +94,30 @@
 .trip [data-q-anchor] :is(button,summary) { min-width: 44px; min-height: 44px; }
 .qp-pan:has(svg) { background: var(--card); }
 .qp-solution li > div[dir=ltr] { text-align: left; }
+
+.trip .qp-achievement { width: min(212px,100%); margin: 0 auto 6px; overflow: visible; }
+.trip .trip-feedback.correct { background: color-mix(in srgb,#19c59c 11%,var(--card)); }
+.trip .trip-feedback .trip-mentor .qp-earned {
+  font-size: 15px; color: #006c55; background: #d1f6e8; font-variant-numeric: tabular-nums;
+  border-radius: 22px; gap: 5px; font-weight: 800; padding: 5px 9px;
+}
+.dark .trip .trip-feedback .trip-mentor .qp-earned { color: #83fada; background: #125247; }
+.trip .trip-feedback .trip-mentor .qp-earned bdi { white-space: nowrap; }
+.trip-feedback.correct .trip-mentor img {border-radius:50%;background:var(--card)}
+@media(max-width:365px) {
+  .trip-feedback.correct .trip-mentor {gap:6px}
+  .trip-feedback.correct .trip-mentor strong {flex-basis:80px}
+  .trip .trip-feedback .trip-mentor .qp-earned {font-size:14px;padding-inline:6px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .qp-achievement .qp-star { animation:qp-stars .76s var(--jy-spring) backwards;transform-box:fill-box;transform-origin:center; }
+  .trip-result .trip-score,.trip-feedback.correct .qp-earned { animation:qp-reward .66s var(--jy-spring) .12s backwards; }
+  .trip-feedback.correct .trip-mentor img { animation:qp-nod .68s var(--jy-spring) .08s; }
+  .trip-feedback .trip-m5-socratic-step { animation:qp-enter .43s var(--jy-spring); }
+  .trip-feedback .qp-solution li::before { animation:qp-reward .52s var(--jy-spring) .12s backwards; }
+  .trip-feedback .qp-solution li:nth-child(2)::before {animation-delay:.21s}
+  .trip-feedback .qp-solution li:nth-child(3)::before {animation-delay:.30s}
+  @keyframes qp-stars {from {transform:translateY(25px) rotate(60deg) scale(0)}}
+  @keyframes qp-reward {from {transform:translateY(8px) scale(.75);opacity:0} 50% {transform:translateY(-3px) scale(1.09);opacity:1}}
+  @keyframes qp-nod {30% {transform:translateY(-7px) rotate(-8deg)} 65% {transform:rotate(6deg)}}
+}

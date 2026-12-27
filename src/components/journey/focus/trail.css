@@ -20,7 +20,7 @@
   min-height:calc(var(--scene) + 188px); padding-top:12px;
 }
 .ft-scene { position:absolute; width:100%;height:var(--scene);bottom:-.5px;left:0;overflow:visible;pointer-events:none; }
-.ft-confetti,.ft-happy,.ft-flag { opacity:0 }
+.ft-confetti,.ft-scene .ft-happy,.ft-flag { opacity:0 }
 .fc-room[data-celebrate=yes] :is(.ft-confetti,.ft-happy),
 .fc-room[data-state=paused] .ft-happy,
 .fc-room[data-kind=break] .ft-happy,
@@ -76,7 +76,7 @@
   .fc-room[data-kind=break] .ft-plane {animation-duration:calc(2 * var(--duration))}
   .fc-room[data-state=running][data-still=false] .ft-plane {animation-play-state:running}
   .fc-room[data-state=idle][data-still=false] .ft-clouds {animation-play-state:running}
-  .ft-pal { animation:ft-float 2.4s ease-in-out infinite }
+  .ft-scene .ft-pal { animation:ft-float 2.4s ease-in-out infinite }
   .fc-room[data-state=running] .ft-pal {animation:ft-hop .78s ease-in-out infinite}
   .fc-room[data-kind=break] .ft-pal {animation-duration:1.42s}
   .fc-room[data-state=paused] .ft-pal {animation:none;transform:translateY(11px) rotate(-8deg)}

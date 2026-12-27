@@ -40,7 +40,7 @@
 .fc-room[data-still=true] :is(.ft-confetti,.fc-party) {display:none}
 .fc-motion[aria-checked=false] {position:relative}
 .fc-motion[aria-checked=false]::after {content:"";position:absolute;background:currentColor;width:2px;height:26px;transform:rotate(-43deg)}
-.fc-room[data-still=true] .fc-digits b {animation:none}
+.trip [data-still=true] .fc-digits b {animation:none}
 .fc-window h1 svg,.fc-controls button svg,.fc-log svg {width:19px;height:19px}
 .fc-window h1 span {font-weight:780;font-size:17px}
 .fc-digits {display:flex;justify-content:center;font-size:clamp(62px,21vw,88px);line-height:1.23;font-variant-numeric:tabular-nums;font-weight:720;z-index:1;margin:7px auto}
@@ -48,7 +48,7 @@
 .fc-digits b {position:relative;display:block;font-weight:inherit}
 .fc-digits .fc-colon {width:.32em;transform:translateY(-.05em)}
 .fc-digits:lang(en) .fc-colon {transform:none}
-.fc-digits:has(span:nth-child(6)) {font-size:clamp(58px,18vw,82px)}
+.fc-window .fc-digits:has(span:nth-child(6)) {font-size:clamp(58px,18vw,82px)}
 .fc-meter {position:relative;z-index:1;width:min(70%,305px);height:9px;background:#1a467324;border-radius:20px;margin-top:3px}
 .fc-meter span {display:block;position:relative;border-radius:inherit;height:100%;color:#076eea;background:currentColor}
 .fc-meter span::after {content:"";position:absolute;right:-8px;top:-4px;background:white;width:17px;height:17px;border:4px solid currentColor;box-shadow:0 2px 6px #0338713b;border-radius:50%}
@@ -96,15 +96,10 @@
 .fc-log>div {min-height:51px;justify-content:start;flex-wrap:wrap;font-size:15px}
 .fc-log>div+div {border-top:1px solid var(--jy-line)}
 .fc-log svg {color:var(--jy-accent)}
-.fc-log bdi,.fc-mini bdi {margin-inline-start:auto;font-weight:760;font-variant-numeric:tabular-nums}
+.fc-log bdi {margin-inline-start:auto;font-weight:760;font-variant-numeric:tabular-nums}
 .fc-room .jy-save {display:flex;gap:6px}
 .fc-room .jy-save:disabled {opacity:.55}
 .fc-room dialog p {margin-block:12px}
-.fc-mini {position:sticky;top:env(safe-area-inset-top);width:fit-content;max-width:100%;padding:0 6px;z-index:29;
-  margin:0 auto 10px;background:var(--card);color:var(--jy-accent);border:1px solid var(--jy-line);box-shadow:0 4px 16px #042c521a;border-radius:27px}
-.fc-mini button {min-width:44px;padding-inline:10px}
-.fc-mini button+button {border-inline-start:1px solid var(--edge);border-radius:0}
-.fc-mini bdi {font-size:19px}
 .journey-shell .trip:has(.fc-mini) .sticky:has([data-testid=arshad-timer-display]) {top:calc(47px + env(safe-area-inset-top))}
 @media(max-width:365px) {
   .fc-controls {padding:13px 12px 8px;gap:8px}

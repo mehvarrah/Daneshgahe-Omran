@@ -1,3 +1,4 @@
+import { SessionAchievement } from './SessionAchievement';
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bell, BellOff, BookOpen, Check, ChevronLeft, ChevronRight, CircleCheckBig, Infinity as InfinityIcon, Lightbulb, RotateCcw, Timer, Trophy, X } from 'lucide-react';
@@ -317,8 +318,10 @@ export function Session({
       const after = plan(p, new Date());
       const before = plan(initial, new Date());
       const built = after.chapter !== before.chapter || (!after.next && !!before.next);
+      const celebrate = seconds !== 0 && items.length > 0 && (built || correct === items.length);
       return <div className="trip-result">
-        <img src="/images/omran-c/review.webp" alt="" width="320" height="240"/>
+        {celebrate ? <SessionAchievement/> :
+          <img src="/images/omran-c/review.webp" alt="" width="320" height="240"/>}
         <h1>{seconds === 0 ? t('زمان تمام شد', 'Time’s up') : built ? t('یک قطعهٔ پل ساختی!', 'A new bridge panel!') :
           correct === items.length ? t('عالی بود، مهندس!', 'Great work, engineer!') : t('یک قدم جلوتر رفتی', 'One step further')}</h1>
         <div className="trip-score"><Trophy size={22}/>{n(correct)} {t('از', 'of')} {n(items.length)} · {n(p.xp - initialXp)} {t('امتیاز', 'XP')}</div>
@@ -492,9 +495,9 @@ export function Session({
                     : t('پاسخ و راه‌حل کامل', 'Solution & review')}
               </strong>
               {result.correct && (
-                <span>
-                  <CircleCheckBig size={18}/>
-                  {result.gain > 0 && '+' + n(result.gain)}
+                <span className="qp-earned" data-testid="session-earned">
+                  <CircleCheckBig size={18} aria-hidden="true"/>
+                  {result.gain > 0 && <bdi dir="ltr">+{n(result.gain)} XP</bdi>}
                 </span>
               )}
               {!result.correct && (
