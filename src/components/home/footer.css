@@ -24,6 +24,44 @@
   border: 1px solid var(--footer-chip-border);
   box-shadow: 0 18px 44px -28px rgb(21 78 142 / 0.45);
 }
+/* Mobile disclosure bar: the whole footer collapses into this slim,
+   eye-catching strip until the visitor chooses to open it. */
+.campus-footer-disclosure { display: none; }
+@media (width < 40rem) {
+.campus-footer-disclosure {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  text-align: start;
+  cursor: pointer;
+  color: var(--footer-ink);
+}
+.campus-footer-disclosure-chevron {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  background: var(--footer-chip);
+  border: 1px solid var(--footer-chip-border);
+  color: var(--footer-blue);
+}
+.campus-footer-disclosure-chevron svg {
+  transition: transform 180ms ease;
+}
+.campus-footer-disclosure[aria-expanded="true"] .campus-footer-disclosure-chevron svg {
+  transform: rotate(180deg);
+}
+.campus-footer-disclosure:focus-visible {
+  outline: 3px solid var(--brand-gold, #f2b705);
+  outline-offset: -3px;
+}
+}
 .campus-footer-bridge {
   position: relative;
   height: 86px;
@@ -81,6 +119,7 @@
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .campus-footer-disclosure-chevron svg { transition: none; }
   .campus-footer-chip { transition: none; }
   .campus-footer-chip:hover { transform: none; }
 }

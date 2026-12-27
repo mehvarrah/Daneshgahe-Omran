@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useId, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -132,6 +132,10 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
   const isFa = langMode !== 'en';
   const NavChevron = isFa ? ArrowLeft : ArrowRight;
   const [openMobileSection, setOpenMobileSection] = useState<FooterSectionId | null>(null);
+  // Mobile footer starts collapsed into a slim disclosure bar (like the
+  // compact home sections) so it adds no long scroll; desktop stays open.
+  const [footerOpen, setFooterOpen] = useState(false);
+  const footerPanelId = useId();
 
   const toggleMobileSection = (id: FooterSectionId) => {
     setOpenMobileSection((prev) => (prev === id ? null : id));
@@ -185,6 +189,48 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
       {/* Bottom padding on mobile keeps the card clear of the bottom dock. */}
       <div className={`${containerWidthClass} mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-24 sm:pt-6 md:pb-6`}>
        <div className="campus-footer-card">
+        {/* Mobile-only disclosure bar: slim and eye-catching while collapsed. */}
+        <button
+          type="button"
+          onClick={() => setFooterOpen((open) => !open)}
+          aria-expanded={footerOpen}
+          aria-controls={footerPanelId}
+          aria-label={
+            footerOpen
+              ? isFa
+                ? 'بستن پاورقی و پیوندها'
+                : 'Close footer and links'
+              : isFa
+                ? 'باز کردن پاورقی و پیوندها'
+                : 'Open footer and links'
+          }
+          className="campus-footer-disclosure sm:hidden"
+        >
+          <img
+            src="/images/university_crest.webp?v=2"
+            alt=""
+            width={36}
+            height={36}
+            loading="lazy"
+            decoding="async"
+            className="w-9 h-9 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/40 shadow-xs shrink-0"
+          />
+          <span className="min-w-0 text-start">
+            <span className="block text-[15px] font-extrabold tracking-tight text-[#0F273B] dark:text-white">
+              {isFa ? 'دانشگاه عمران' : 'Civil Engineering University'}
+            </span>
+            <span className="block text-xs text-[#556773] dark:text-[#94A8B6]">
+              {isFa ? 'پاورقی و پیوندهای دانشگاه' : 'Footer & university links'}
+            </span>
+          </span>
+          <span className="campus-footer-disclosure-chevron" aria-hidden="true">
+            <ChevronDown className="w-5 h-5" />
+          </span>
+        </button>
+        <div
+          id={footerPanelId}
+          className={`${footerOpen ? 'block' : 'hidden'} sm:block`}
+        >
         <div className="campus-footer-bridge" aria-hidden="true">
           <img src="/images/campus-bridge.svg" alt="" loading="lazy" decoding="async" />
         </div>
@@ -593,6 +639,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
               morteza.abdi@gmail.com
             </a>
           </div>
+        </div>
         </div>
         </div>
        </div>

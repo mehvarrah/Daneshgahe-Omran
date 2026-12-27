@@ -29,6 +29,21 @@ test('footer essential links stay wired', () => {
   }
 });
 
+test('footer collapses into a disclosure bar on mobile, open on desktop', () => {
+  // Collapsed by default so mobile visitors get no long footer scroll.
+  assert.match(footer, /const \[footerOpen, setFooterOpen\] = useState\(false\)/);
+  assert.match(footer, /aria-expanded=\{footerOpen\}/);
+  assert.match(footer, /aria-controls=\{footerPanelId\}/);
+  assert.match(footer, /campus-footer-disclosure sm:hidden/);
+  // Panel hidden while collapsed on mobile, always visible from sm up.
+  assert.match(footer, /\$\{footerOpen \? 'block' : 'hidden'\} sm:block/);
+  assert.ok(footer.includes('پاورقی و پیوندهای دانشگاه'));
+  // Disclosure bar only exists below the sm breakpoint.
+  assert.match(css, /\.campus-footer-disclosure \{ display: none; \}/);
+  assert.match(css, /@media \(width < 40rem\) \{[^}]*\.campus-footer-disclosure \{\s*display: flex;/);
+  assert.match(css, /aria-expanded="true"[^}]*rotate\(180deg\)/);
+});
+
 test('footer quick chips stay thumb-friendly on mobile', () => {
   assert.match(css, /\.campus-footer-chip \{[^}]*min-height: 48px/);
   assert.match(css, /\.campus-footer-quick \{[^}]*grid-template-columns: repeat\(2,/);
