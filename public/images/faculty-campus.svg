@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 196" preserveAspectRatio="xMinYMax slice">
+  <title>Engineering campus</title>
+  <style>
+    svg { --sky:#96d6ff;--stone:#fff9e9;--roof:#1755a1;--glass:#52b1e3;--mist:#eaf6ff;--shade:#8abbe5;--pine:#095676 }
+    @media(prefers-color-scheme:dark) {
+      svg { --sky:#0b2854;--stone:#c1def9;--roof:#0a2454;--glass:#f4b975;--mist:#326496;--shade:#4778b0;--pine:#081f3d }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--mist)"/>
+    </linearGradient>
+    <pattern id="window" width="17" height="22" patternUnits="userSpaceOnUse">
+      <path fill="var(--glass)" d="M1 0h14v19H1z"/>
+      <path fill="#fff" opacity=".22" d="M1 0h14L1 15Z"/>
+    </pattern>
+    <g id="column">
+      <path fill="var(--stone)" d="M0 0h18v6h-3l1 67h3v7H-1v-7h3L3 6H0Z"/>
+      <path fill="var(--shade)" d="M10 6h5l1 67h-6ZM0 5h18v2H0ZM0 72h18v2H0Z"/>
+    </g>
+    <g id="tree">
+      <path fill="var(--pine)" d="M0 0l-10 29h5l-10 22h6l-12 25h42L9 51h6L5 29h5Z"/>
+      <path fill="#12aaa5" opacity=".52" d="M0 0l-10 29h5l-10 22h6l-12 25H0Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h540v196H0z"/>
+  <circle fill="#fff2b7" cx="92" cy="58" r="32"/>
+  <path fill="#fff" opacity=".6" d="M0 47l67-2 14 4H0ZM296 71l23-6 28 3 26 6h-83Z"/>
+  <path fill="var(--shade)" d="M0 91l50-25 67 38 84-17 63 12 99-59 83 52 94 18v86H0Z"/>
+  <path fill="var(--mist)" d="M312 70l51-30 52 33-38-16 6 13-21-19-9 12-6-4Z"/>
+  <path fill="var(--roof)" opacity=".42" d="M0 95l96 16 73-25 87 36 114-43 170 46v71H0Z"/>
+  <path fill="var(--roof)" d="M0 104h392v84H0Z"/>
+  <path fill="url(#window)" d="M0 108h390v66H0Z"/>
+  <path fill="var(--stone)" d="M0 101h395v7H0Zm0 34h396v5H0Z"/>
+  <g transform="translate(113 0)">
+    <path fill="var(--roof)" d="M12 85h173v96H12Z"/>
+    <path fill="url(#window)" d="M18 98h160v79H18Z"/>
+    <path fill="var(--roof)" d="M0 74l99-44 99 44v9H0Z"/>
+    <path fill="var(--stone)" d="M0 79l99-43 99 43v11H0Z"/>
+    <path fill="var(--shade)" d="M23 76l76-32 75 32Z"/>
+    <circle cx="99" cy="63" r="11" fill="var(--stone)"/>
+    <path fill="none" stroke="var(--roof)" stroke-width="2" d="M99 55v8l6 3"/>
+    <path fill="var(--shade)" d="M1 85h196v4H1Z"/>
+    <use href="#column" x="10" y="90"/><use href="#column" x="40" y="90"/>
+    <use href="#column" x="70" y="90"/><use href="#column" x="110" y="90"/>
+    <use href="#column" x="140" y="90"/><use href="#column" x="170" y="90"/>
+    <path fill="var(--stone)" d="M0 170h198v6h7v7h7v7H-14v-7h7v-7h7Z"/>
+    <path stroke="var(--shade)" stroke-width="3" d="M0 176h198m-205 7h212"/>
+  </g>
+  <use href="#tree" transform="translate(43 67) scale(1.55)"/>
+  <use href="#tree" x="79" y="111"/>
+  <use href="#tree" transform="translate(344 91) scale(1.21)"/>
+  <use href="#tree" x="380" y="114"/>
+  <path fill="var(--pine)" d="M0 158l111 24 93 14H0Zm540 2-172 6-84 30h256Z"/>
+  <path fill="var(--roof)" d="M276 26q6-1 9 3 4-6 10-5-7 2-10 9-3-5-9-7Zm24 11q5-1 7 2 2-4 8-4-5 2-8 7Z"/>
+</svg>

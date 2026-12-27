@@ -324,6 +324,17 @@ export const FacultyEmblemSvg: React.FC<FacultyEmblemProps> = ({
         </svg>
       );
 
+    // fac14: Basic sciences
+    case 'fac14':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          {[0, 60, 120].map(angle => (
+            <ellipse key={angle} cx="20" cy="20" rx="17" ry="6.5"
+              stroke="currentColor" strokeWidth="1.5" transform={`rotate(${angle} 20 20)`} />
+          ))}
+          <circle cx="20" cy="20" r="3" className={goldFill} />
+        </svg>
+      );
     // fac12: Mathematics & Computational Civil Engineering — Integral Curve + Coordinate Axes + Sigma
     case 'fac12':
     default:

@@ -1,3 +1,4 @@
+import './faculty-campus.css';
 import React from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, FlaskConical, GraduationCap, Home, List, Menu, Play } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -62,7 +63,7 @@ export function FacultyOverviewHeader({
               {fa ? `${number(step.completed)} از ${number(step.total)} درس تکمیل شده`
                 : `${step.completed} of ${step.total} lessons completed`}
             </p>
-            <div className="my-1.5 lg:my-2 rounded-full bg-[#173b59]/10 dark:bg-white/15 h-1.5 overflow-hidden" aria-hidden="true">
+            <div className="school-track my-1.5 lg:my-2 rounded-full bg-[#173b59]/10 dark:bg-white/15 h-1.5 overflow-hidden" aria-hidden="true">
               <div className="bg-[#007aff] dark:bg-[#64b5ff] h-full rounded-full" style={{ width: `${step.completed / step.total * 100}%` }} />
             </div>
             <div className="font-bold text-sm leading-6 [overflow-wrap:anywhere]" data-new-study={step.action === 'start'}>
@@ -80,7 +81,7 @@ export function FacultyOverviewHeader({
       ) : loading && <p role="status">{fa ? 'در حال آماده‌سازی درس‌ها…' : 'Loading lessons…'}</p>;
 
   return (
-    <section className="faculty-intro lg-card rounded-[26px] p-3 sm:p-5 space-y-3 lg:space-y-4 text-[#102b42] dark:text-[#eff7ff]">
+    <section data-school={faculty.id} className="faculty-intro lg-card rounded-[26px] p-3 sm:p-5 space-y-3 lg:space-y-4 text-[#102b42] dark:text-[#eff7ff]">
       <div className="flex items-center justify-between gap-2 flex-wrap border-b uni-divider pb-3">
         <nav aria-label={fa ? 'مسیر دانشکده' : 'Faculty navigation'} className="flex gap-2 items-center text-xs font-semibold">
           {onOpenHome && (
@@ -108,11 +109,11 @@ export function FacultyOverviewHeader({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 lg:gap-3 justify-between items-center">
+      <div className="faculty-banner school-banner flex flex-wrap gap-2 lg:gap-3 items-center">
         <div className="flex gap-3 items-center min-w-0 flex-auto sm:flex-1">
-          <FacultyEmblemBadge facultyId={faculty.id} size="md" interactive={false} />
+          <FacultyEmblemBadge facultyId={faculty.id} size="md" className="school-seal" interactive={false} />
           <div className="min-w-0">
-            <p className="text-xs leading-5 text-[#476177] dark:text-[#b4ccdf]">
+            <p className="school-term text-xs leading-5 text-[#476177] dark:text-[#b4ccdf]">
               <bdi dir="ltr" className="font-bold text-[#0056b8] dark:text-[#8dcaff]">{faculty.code}</bdi>
               {' · '}{fa ? graph.recommendedTermFa : graph.recommendedTermEn}
             </p>

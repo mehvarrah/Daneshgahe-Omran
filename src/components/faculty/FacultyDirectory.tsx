@@ -1,3 +1,4 @@
+import './faculty-campus.css';
 import React, { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Compass, GraduationCap, LayoutGrid, List, Play, Search, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -42,7 +43,7 @@ export function FacultyDirectory({
   return (
     <div className="faculty-directory faculty-study space-y-3 sm:space-y-5 text-[#102b42] dark:text-[#eff7ff]">
       <section className="lg-card rounded-[26px] p-3 sm:p-6 space-y-3 lg:space-y-4">
-        <div className="flex flex-wrap gap-3 justify-between items-center">
+        <div className="faculty-banner directory-banner">
           <div>
             <h1 className="uni-h1">{fa ? 'دانشکده‌های عمران' : 'Civil engineering faculties'}</h1>
             <p className="hidden md:block mt-1 text-sm leading-6 text-[#476177] dark:text-[#b4ccdf]">
@@ -143,12 +144,12 @@ export function FacultyDirectory({
             : completedCount === total ? (fa ? 'مرور از ابتدا' : 'Review from start')
             : (fa ? 'درس بعدی' : 'Next lesson');
           return (
-            <article key={fac.id} onPointerMove={handleIosCardPointerMove}
+            <article key={fac.id} data-school={fac.id} onPointerMove={handleIosCardPointerMove}
               style={{ '--ios-enter-delay': `${Math.min(idx * 24, 192)}ms` } as React.CSSProperties}
               className={`${getBalancedMd2Xl3Span(idx, results.length)} relative lg-faculty-card ios-card-enter group rounded-[26px] flex gap-3 ${compact ? 'p-3 items-center lg:items-stretch lg:flex-col lg:p-5' : 'p-4 sm:p-5 flex-col'}`}>
               <FacultyCardHoverChrome isRtl={fa} />
-              <div className="flex items-center gap-3 min-w-0 flex-auto lg:flex-initial">
-                <FacultyEmblemBadge facultyId={fac.id} size="md" />
+              <div className="school-heading flex items-center gap-3 min-w-0 flex-auto lg:flex-initial">
+                <FacultyEmblemBadge facultyId={fac.id} size="md" className="school-seal" />
                 <div className="min-w-0">
                   <div className="directory-meta text-xs leading-5 text-[#476177] dark:text-[#b4ccdf]">
                     <bdi dir="ltr" className="font-bold text-[#0056b8] dark:text-[#8dcaff]">{fac.code}</bdi>

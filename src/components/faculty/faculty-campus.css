@@ -1,0 +1,110 @@
+/* Each subject keeps its color between the directory and its syllabus. */
+[data-school] { --hue: 253; }
+:is([data-school=fac03], [data-school=fac10]) { --hue: 52; }
+:is([data-school=fac04], [data-school=fac09]) { --hue: 164; }
+:is([data-school=fac02], [data-school=fac12]) { --hue: 293; }
+:is([data-school=fac07], [data-school=fac13]) { --hue: 355; }
+:is([data-school=fac08], [data-school=fac14]) { --hue: 203; }
+:is([data-school=fac05], [data-school=fac11]) { --hue: 226; }
+
+[data-school] {
+  --school-ink: oklch(43% .12 var(--hue));
+  --school-accent: oklch(56% .16 var(--hue));
+  --school-wash: oklch(94% .04 var(--hue));
+}
+.dark [data-school] {
+  --school-ink: oklch(84% .11 var(--hue));
+  --school-accent: oklch(76% .15 var(--hue));
+  --school-wash: oklch(28% .044 var(--hue));
+}
+[data-school] .school-seal {
+  background: var(--school-wash);
+  border: 1px solid color-mix(in srgb, var(--school-accent) 15%, transparent);
+  color: var(--school-ink);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 2px #ffffff38;
+}
+.school-seal svg { width: 70%; height: 70%; }
+[data-school] .directory-meta bdi, [data-school] .school-term bdi { color: var(--school-ink); }
+[data-school] .school-track > div { background: var(--school-accent); }
+.faculty-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 18px 22px;
+  padding-inline-end: 40%;
+  background: #eaf5ff;
+}
+.dark .faculty-banner { background: #0e2640; color-scheme: dark; }
+.faculty-banner::before, .directory-banner > div:first-child::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  height: 100%;
+  width: auto;
+  max-width: 52%;
+  aspect-ratio: 540 / 196;
+  background: url('/images/faculty-campus.svg') 32% center / cover no-repeat;
+  mask-image: linear-gradient(90deg, black 54%, transparent);
+}
+.faculty-banner:dir(ltr)::before, .directory-banner:dir(ltr) > div:first-child::before { transform: scaleX(-1); }
+.faculty-banner .uni-h1 { line-height: 1.48; text-wrap: balance; }
+.faculty-directory .directory-shortcuts { margin-top: 10px; }
+.faculty-intro .school-banner {
+  background: var(--school-wash);
+  min-height: 126px;
+}
+.school-banner > div:first-child { flex-basis: 100%; }
+.school-banner .school-seal { background: color-mix(in srgb, white 60%, var(--school-wash)); }
+.dark .school-banner .school-seal { background: #0a1c30aa; }
+.faculty-intro .faculty-next {
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.faculty-intro .school-track {
+  height: 7px;
+  background: color-mix(in srgb, var(--school-accent) 15%, transparent);
+}
+@media (width >= 48rem) {
+  .directory-banner > div:first-child::before { display: none; }
+  .faculty-directory > section:first-child { padding: 14px; }
+  .directory-banner .uni-h1 { font-size: clamp(24px, 2.2vw, 34px); }
+  .faculty-directory .school-heading { align-items: flex-start; }
+  .faculty-study .school-seal { width: 60px; height: 60px; }
+  .faculty-directory [data-school] .school-heading h3 { font-size: 18px; }
+  .faculty-directory .lg-faculty-card {
+    box-shadow: 0 6px 20px -12px #16386633;
+    border-color: color-mix(in srgb, var(--school-accent) 17%, transparent);
+  }
+  .faculty-directory .lg-faculty-card:is(:hover, :focus-within) {
+    border-color: var(--school-accent);
+  }
+}
+@media screen and (width < 48rem) {
+  .faculty-banner { padding: 12px; border-radius: 18px; }
+  .faculty-directory .directory-banner { padding: 0; background: transparent; overflow: visible; }
+  .directory-banner::before { content: none; }
+  .directory-banner > div:first-child {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: 88px;
+    padding: 12px;
+    padding-inline-end: 40%;
+    border-radius: 18px;
+    background: #eaf5ff;
+  }
+  .dark .directory-banner > div:first-child { background: #0e2640; }
+  .directory-banner > div:first-child::before { max-width: 48%; }
+  .faculty-directory .directory-shortcuts { margin-top: 4px; justify-content: space-between; }
+  .faculty-intro .school-banner { min-height: 94px; }
+  .school-banner::before { opacity: .1; }
+  .faculty-study .school-banner .uni-h1 { font-size: 1.25rem; }
+  .faculty-directory [data-directory-list=true] .directory-meta { line-height: 1.35; }
+}

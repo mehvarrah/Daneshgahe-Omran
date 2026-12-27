@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Codex · Faculty directory and overview (local on 3b76c68)
+
+- Added a local day/night campus illustration and subject colors shared by directory badges, course codes and overview progress. Added the missing fac14 atom emblem. Kept compact mobile rows, search, topic filters, course actions and lab launchers. No changes to data or persistence.
+- Build and npm run check passed (779 unit, 51 backend, 990 calculator, 3313 content, 841 UI and 4005 schema/link checks). Existing chunk-size warning remains.
+- Guest Chromium screenshots at 320/360/390/430/1366px for directory and fac04, plus dark bilingual fac03 and English fac13 at 320/1366px. Verified 14 entries, filters, search, Back, first lesson and no horizontal page overflow. No physical devices or authenticated sessions tested.
+
 ### 2026-12-27 — Codex · Illustrated university home (local on 3094334)
 
 - Updated the boot shell and React home to share a local SVG suspension bridge. The hero uses a responsive light/dark palette, compact journey and resume links, and distinct shortcut colors. Existing truss activity, mobile disclosures, data and observatory loading remain intact.
