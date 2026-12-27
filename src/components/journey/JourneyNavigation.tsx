@@ -29,7 +29,7 @@ import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../../platform/bi
 import {
   SESSION_MODES_CATALOG,
   type StudySessionModeId,
-} from '../../data/journey_phase4_catalog';
+} from '../../data/journey_mastery_catalog';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';

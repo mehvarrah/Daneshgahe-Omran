@@ -6,7 +6,7 @@ import {
   OMRAN_C_ASSETS,
   OMRAN_C_COSMETICS_CATALOG,
   type OmranCGearSpec,
-} from '../../data/journey_phase5_catalog';
+} from '../../data/journey_mascot_assets';
 import {
   computeStreakWithRestDays,
   saveMotivationStore,

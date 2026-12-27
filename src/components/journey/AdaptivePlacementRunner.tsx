@@ -20,7 +20,7 @@ import {
   PLACEMENT_SKILL_DOMAINS,
   type PlacementQuestionSpec,
   type PlacementSkillDomain,
-} from '../../data/journey_phase4_catalog';
+} from '../../data/journey_mastery_catalog';
 import {
   appendMasteryEvidence,
   appendMistakeEntry,

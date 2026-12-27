@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpenCheck, CalendarClock, ChartNoAxesColumn,
   Flame, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Target, Timer } from 'lucide-react';
 import type { Run } from './Session';
 import type { LangMode } from '../../contracts/app';
-import type { DailyRecommendation } from '../../lib/journey/phase1_plan';
+import type { DailyRecommendation } from '../../lib/journey/journey_plan';
 import type { Progress, plan } from '../../lib/journey/progress';
 import { recentStudy } from '../../lib/journey/today';
 import { missionTitle } from '../../lib/journey/missions';

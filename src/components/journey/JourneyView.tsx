@@ -16,7 +16,7 @@ import {
 import type { LangMode } from '../../contracts/app';
 import type { ArshadExamYear, ArshadSubjectId } from '../../data/arshad_1264_exams';
 import { goals, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
-import type { StudySessionModeId } from '../../data/journey_phase4_catalog';
+import type { StudySessionModeId } from '../../data/journey_mastery_catalog';
 import { computeSanjeshPercent } from '../../lib/journey/arshad_1264_engine';
 import {
   readCityStore,
@@ -38,7 +38,7 @@ import {
   classifyStageBranch,
   DISCIPLINE_BRANCHES,
   type DisciplineBranchId,
-} from '../../lib/journey/phase1_plan';
+} from '../../lib/journey/journey_plan';
 import { repairItems } from '../../lib/journey/mistake_repair';
 import { resolveArshadMissionSlot } from '../../lib/journey/session_bookmarks';
 import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';

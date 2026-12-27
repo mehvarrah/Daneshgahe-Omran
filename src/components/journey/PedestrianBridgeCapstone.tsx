@@ -22,7 +22,7 @@ import {
   BRIDGE_TOPOLOGY_OPTIONS,
   DEFAULT_BRIDGE_DESIGN,
   type BridgeDesignConfig,
-} from '../../data/journey_phase6_catalog';
+} from '../../data/journey_bridge_catalog';
 import {
   evaluatePedestrianBridgeDesign,
   saveCityStore,

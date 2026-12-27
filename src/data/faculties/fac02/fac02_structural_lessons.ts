@@ -1,26 +1,26 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
 import { FAC02_MSC_LESSONS } from './fac02_msc_lessons';
-import { FAC02_PHASE3_LESSONS, F2_DET_INDET_ACADEMIC_EXT } from './fac02_phase3_lessons';
-import { FAC02_PHASE4_LESSONS } from './fac02_phase4_lessons';
-import { FAC02_PHASE5_UPGRADES } from './fac02_phase5_extensions';
-import { FAC02_PHASE6_LESSONS } from './fac02_phase6_lessons';
-import { FAC02_PHASE7_LESSONS } from './fac02_phase7_lessons';
-import { FAC02_PHASE8_LESSONS } from './fac02_phase8_lessons';
-import { FAC02_PHASE9_LESSONS } from './fac02_phase9_lessons';
-import { FAC02_PHASE10_LESSONS } from './fac02_phase10_lessons';
-import { FAC02_PHASE11_LESSONS } from './fac02_phase11_lessons';
-import { FAC02_PHASE12_LESSONS } from './fac02_phase12_lessons';
+import { FAC02_LOAD_PATH_BEAMS_LESSONS, F2_DET_INDET_ACADEMIC_EXT } from './fac02_load_path_beams_lessons';
+import { FAC02_DETERMINATE_BEAMS_LESSONS } from './fac02_determinate_beams_lessons';
+import { FAC02_INDETERMINATE_BEAM_UPGRADES } from './fac02_indeterminate_beam_extensions';
+import { FAC02_BEAM_DEFLECTION_LAB_LESSONS } from './fac02_beam_deflection_lab_lessons';
+import { FAC02_STIFFNESS_MATRIX_LESSONS } from './fac02_stiffness_matrix_lessons';
+import { FAC02_MOVING_LOADS_BRIDGES_LESSONS } from './fac02_moving_loads_bridges_lessons';
+import { FAC02_COLUMNS_BUCKLING_LESSONS } from './fac02_columns_buckling_lessons';
+import { FAC02_DYNAMICS_DAMPING_LESSONS } from './fac02_dynamics_damping_lessons';
+import { FAC02_FEM_MESH_LESSONS } from './fac02_fem_mesh_lessons';
+import { FAC02_TRUSS_FRAME_CHECKS_LESSONS } from './fac02_truss_frame_checks_lessons';
 
 const FAC02_STRUCTURAL_LESSONS_BASE: Record<string, StandardUniversityLesson> = {
-  ...FAC02_PHASE3_LESSONS,
-  ...FAC02_PHASE4_LESSONS,
-  ...FAC02_PHASE6_LESSONS,
-  ...FAC02_PHASE7_LESSONS,
-  ...FAC02_PHASE8_LESSONS,
-  ...FAC02_PHASE9_LESSONS,
-  ...FAC02_PHASE10_LESSONS,
-  ...FAC02_PHASE11_LESSONS,
-  ...FAC02_PHASE12_LESSONS,
+  ...FAC02_LOAD_PATH_BEAMS_LESSONS,
+  ...FAC02_DETERMINATE_BEAMS_LESSONS,
+  ...FAC02_BEAM_DEFLECTION_LAB_LESSONS,
+  ...FAC02_STIFFNESS_MATRIX_LESSONS,
+  ...FAC02_MOVING_LOADS_BRIDGES_LESSONS,
+  ...FAC02_COLUMNS_BUCKLING_LESSONS,
+  ...FAC02_DYNAMICS_DAMPING_LESSONS,
+  ...FAC02_FEM_MESH_LESSONS,
+  ...FAC02_TRUSS_FRAME_CHECKS_LESSONS,
   f2_det_indet: {
     subtopicId: 'f2_det_indet',
     facultyId: 'fac02',
@@ -285,7 +285,7 @@ const FAC02_STRUCTURAL_LESSONS_BASE: Record<string, StandardUniversityLesson> = 
       'Ghali, A., Neville, A. M., & Brown, T. G. (2017). Structural Analysis: A Unified Classical and Matrix Approach.',
     ],
     recommendedCalcId: 'frame_2d',
-    ...FAC02_PHASE5_UPGRADES.f2_force_method,
+    ...FAC02_INDETERMINATE_BEAM_UPGRADES.f2_force_method,
   },
 
   f2_disp_method: {
@@ -421,7 +421,7 @@ const FAC02_STRUCTURAL_LESSONS_BASE: Record<string, StandardUniversityLesson> = 
       'Kassimali, A. (2020). Structural Analysis (6th Ed.), Chapters 17–18.',
     ],
     recommendedCalcId: 'frame_2d',
-    ...FAC02_PHASE5_UPGRADES.f2_disp_method,
+    ...FAC02_INDETERMINATE_BEAM_UPGRADES.f2_disp_method,
   },
 
   f2_slope_deflection: {
@@ -558,7 +558,7 @@ const FAC02_STRUCTURAL_LESSONS_BASE: Record<string, StandardUniversityLesson> = 
     ],
     recommendedCalcId: 'structural_lab',
     recommendedStructuralMode: 'slope_deflection',
-    ...FAC02_PHASE5_UPGRADES.f2_slope_deflection,
+    ...FAC02_INDETERMINATE_BEAM_UPGRADES.f2_slope_deflection,
   },
 
   f2_moment_dist: {
@@ -695,7 +695,7 @@ const FAC02_STRUCTURAL_LESSONS_BASE: Record<string, StandardUniversityLesson> = 
     ],
     recommendedCalcId: 'structural_lab',
     recommendedStructuralMode: 'moment_dist',
-    ...FAC02_PHASE5_UPGRADES.f2_moment_dist,
+    ...FAC02_INDETERMINATE_BEAM_UPGRADES.f2_moment_dist,
   },
 };
 

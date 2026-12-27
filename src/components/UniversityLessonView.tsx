@@ -1,4 +1,96 @@
 import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
+import {
+  HighwayVisualStudio,
+  StaticsLessonDiagram,
+  StructuralDiagram,
+  StructuralIntroSandbox,
+  DeterminateStructuresLab,
+  IndeterminateStructuresLab,
+  EnergyMethodsLab,
+  MatrixStiffnessLab,
+  MovingLoadSpecialLab,
+  BridgeSystemsInteractiveLab,
+  BridgeGirderDesignLab,
+  TunnelRockSupportLab,
+  UndergroundStationExcavationLab,
+  TallBuildingWindLab,
+  CraneRunwayGirderLab,
+  OffshoreWaveMorisonLab,
+  CoastalBreakwaterScourLab,
+  ShellCableSpatialLab,
+  StabilityNonlinearLab,
+  DynamicsSeismicLab,
+  FemSoftwareLab,
+  ChopraMultimediaStudio,
+  ChopraCh01MasteryStudio,
+  ChopraCh01TextbookStudio,
+  ChopraCh02MasteryStudio,
+  ChopraCh03TextbookStudio,
+  ChopraCh04TextbookStudio,
+  PeriodComparison,
+  ChopraCh05TextbookStudio,
+  ChopraCh01AudioPlayer,
+  ChopraCh02AudioPlayer,
+  ChopraCh03AudioPlayer,
+  ChopraCh04AudioPlayer,
+  ChopraCh06AudioPlayer,
+  ChopraCh06TextbookStudio,
+  ChopraCh07AudioPlayer,
+  ChopraCh07TextbookStudio,
+  ChopraCh08AudioPlayer,
+  ChopraCh08TextbookStudio,
+  studyChapters,
+  ChopraStudyPackStudio,
+  CapstoneProjectsLab,
+  SteelMaterialsIntroLab,
+  SteelSectionsDesignLab,
+  SteelConnectionsDesignLab,
+  SteelMembersDesignLab,
+  SteelSeismicFramesLab,
+  SteelIndustrialStructuresLab,
+  SteelFabricationDurabilityLab,
+  SteelAdvancedAnalysisLab,
+  SteelSoftwareWorkflowLab,
+  SteelCapstoneProjectsLab,
+  ConcreteMaterialsLab,
+  ConcreteMixFreshLab,
+  ConcreteHardenedLab,
+  ConcreteExecutionQcLab,
+  ConcreteDurabilitySpecialLab,
+  ConcreteRcMembersLab,
+  ConcreteRcAdvancedLab,
+  ConcreteAdvancedStudio,
+  GeotechDiagram,
+  HighwayDiagram,
+  ConcreteDiagram,
+  SteelDiagram,
+  SeismicDiagram,
+  WaterEnvDiagram,
+  FluidMechanicsStudio,
+  FluidMechanicsCourseHub,
+  SurveyingDiagram,
+  ConstructionDiagram,
+  SpecialStructuresDiagram,
+  MathLessonDiagram,
+  MathCalculusLab,
+  MathLinearAlgebraLab,
+  MathOdeFourierLab,
+  MathNumericalLab,
+  MathStatsLab,
+  MathOptimizationLab,
+  MathCivilModelingLab,
+  ConstructionFoundationsLab,
+  ConstructionTakeoffLab,
+  ConstructionEstimatingLab,
+  ConstructionPriceListLab,
+  ConstructionEscalationLab,
+  ConstructionBillingLab,
+  ConstructionContractsLab,
+  ConstructionPlanningControlLab,
+  ConstructionSiteExecutionLab,
+  ConstructionCostRiskSafetyLab,
+  ConstructionBimInfoLab,
+} from './lesson/lesson_lab_registry';
 import { metacognitionPrompts, retrievalPrompts } from '../lib/learning_science';
 import InteractiveConceptLab, { LessonHeroImage, conceptLabForLesson } from './InteractiveConceptLab';
 import {
@@ -31,9 +123,6 @@ import {
   X,
 } from 'lucide-react';
 import type { VisualStudioTabId } from './HighwayVisualStudio';
-const HighwayVisualStudio = lazy(() =>
-  import('./HighwayVisualStudio').then((m) => ({ default: m.HighwayVisualStudio }))
-);
 import type { LangMode } from './ChapterSandbox';
 import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FluidWorkbenchTabId } from '../data/fluids_course/types';
@@ -49,6 +138,9 @@ import { ReaderModeToggleButton } from './reader/ReaderModeToggleButton';
 import { useOptionalAccountSession } from './account/AccountSessionContext';
 import { MobileStudyDetails, MobileStudyNav, useStudySection } from './MobileStudyNav';
 import { LessonNavigation } from './LessonNavigation';
+import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
+import type { CalculatorId } from './EngineeringCalculatorsView';
+import type { MathDiagramType } from './MathLessonDiagram';
 import { LessonPractice } from './LessonPractice';
 import { LessonEquation } from './LessonEquation';
 import { ViewportSection } from './ViewportSection';
@@ -71,106 +163,6 @@ import {
   writeLastStudiedLesson,
   type FacultyCurriculumNode,
 } from '../lib/study_progress';
-const StaticsLessonDiagram = lazy(() =>
-  import('./StaticsLessonDiagram').then((m) => ({ default: m.StaticsLessonDiagram }))
-);
-const StructuralDiagram = lazy(() =>
-  import('./StructuralDiagram').then((m) => ({ default: m.StructuralDiagram }))
-);
-const StructuralIntroSandbox = lazy(() =>
-  import('./StructuralIntroSandbox').then((m) => ({ default: m.StructuralIntroSandbox }))
-);
-const DeterminateStructuresLab = lazy(() =>
-  import('./DeterminateStructuresLab').then((m) => ({ default: m.DeterminateStructuresLab }))
-);
-const IndeterminateStructuresLab = lazy(() =>
-  import('./IndeterminateStructuresLab').then((m) => ({ default: m.IndeterminateStructuresLab }))
-);
-const EnergyMethodsLab = lazy(() =>
-  import('./EnergyMethodsLab').then((m) => ({ default: m.EnergyMethodsLab }))
-);
-const MatrixStiffnessLab = lazy(() =>
-  import('./MatrixStiffnessLab').then((m) => ({ default: m.MatrixStiffnessLab }))
-);
-const MovingLoadSpecialLab = lazy(() =>
-  import('./MovingLoadSpecialLab').then((m) => ({ default: m.MovingLoadSpecialLab }))
-);
-const BridgeSystemsInteractiveLab = lazy(() =>
-  import('./fac11/BridgeSystemsInteractiveLab').then((m) => ({
-    default: m.BridgeSystemsInteractiveLab,
-  }))
-);
-const BridgeGirderDesignLab = lazy(() =>
-  import('./fac11/BridgeGirderDesignLab').then((m) => ({
-    default: m.BridgeGirderDesignLab,
-  }))
-);
-const TunnelRockSupportLab = lazy(() =>
-  import('./fac11/TunnelRockSupportLab').then((m) => ({
-    default: m.TunnelRockSupportLab,
-  }))
-);
-const UndergroundStationExcavationLab = lazy(() =>
-  import('./fac11/UndergroundStationExcavationLab').then((m) => ({
-    default: m.UndergroundStationExcavationLab,
-  }))
-);
-const TallBuildingWindLab = lazy(() =>
-  import('./fac11/TallBuildingWindLab').then((m) => ({
-    default: m.TallBuildingWindLab,
-  }))
-);
-const CraneRunwayGirderLab = lazy(() =>
-  import('./fac11/CraneRunwayGirderLab').then((m) => ({
-    default: m.CraneRunwayGirderLab,
-  }))
-);
-const OffshoreWaveMorisonLab = lazy(() =>
-  import('./fac11/OffshoreWaveMorisonLab').then((m) => ({
-    default: m.OffshoreWaveMorisonLab,
-  }))
-);
-const CoastalBreakwaterScourLab = lazy(() =>
-  import('./fac11/CoastalBreakwaterScourLab').then((m) => ({
-    default: m.CoastalBreakwaterScourLab,
-  }))
-);
-const ShellCableSpatialLab = lazy(() =>
-  import('./fac11/ShellCableSpatialLab').then((m) => ({
-    default: m.ShellCableSpatialLab,
-  }))
-);
-const StabilityNonlinearLab = lazy(() =>
-  import('./StabilityNonlinearLab').then((m) => ({ default: m.StabilityNonlinearLab }))
-);
-const DynamicsSeismicLab = lazy(() =>
-  import('./DynamicsSeismicLab').then((m) => ({ default: m.DynamicsSeismicLab }))
-);
-const FemSoftwareLab = lazy(() =>
-  import('./FemSoftwareLab').then((m) => ({ default: m.FemSoftwareLab }))
-);
-const ChopraMultimediaStudio = lazy(() =>
-  import('./ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
-);
-const ChopraCh01MasteryStudio = lazy(() =>
-  import('./ChopraCh01MasteryStudio').then((m) => ({ default: m.ChopraCh01MasteryStudio }))
-);
-const ChopraCh01TextbookStudio = lazy(() =>
-  import('./ChopraCh01TextbookStudio').then((m) => ({ default: m.ChopraCh01TextbookStudio }))
-);
-const ChopraCh02MasteryStudio = lazy(() =>
-  import('./ChopraCh02MasteryStudio').then((m) => ({ default: m.ChopraCh02MasteryStudio }))
-);
-const ChopraCh03TextbookStudio = lazy(() =>
-  import('./ChopraCh03TextbookStudio').then((m) => ({ default: m.ChopraCh03TextbookStudio }))
-);
-const ChopraCh04TextbookStudio = lazy(() =>
-  import('./ChopraCh04TextbookStudio').then((m) => ({ default: m.ChopraCh04TextbookStudio }))
-);
-const PeriodComparison = lazy(() =>
-  import('./chopra/TimeStepLab').then(m => ({ default: m.PeriodComparison }))
-);
-const ChopraCh05TextbookStudio = lazy(() => import('./chopra/ChopraCh05TextbookStudio'));
 
 function LessonSupplement({ label, children }: { label?: string; children: React.ReactNode }) {
   if (!label) return <>{children}</>;
@@ -183,40 +175,6 @@ function LessonSupplement({ label, children }: { label?: string; children: React
     </details>
   );
 }
-
-const ChopraCh01AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh01AudioPlayer }))
-);
-const ChopraCh02AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh02AudioPlayer }))
-);
-const ChopraCh03AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh03AudioPlayer }))
-);
-const ChopraCh04AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh04AudioPlayer }))
-);
-const ChopraCh06AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh06AudioPlayer }))
-);
-const ChopraCh06TextbookStudio = lazy(() => import('./chopra/ChopraCh06TextbookStudio'));
-const ChopraCh07AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh07AudioPlayer }))
-);
-const ChopraCh07TextbookStudio = lazy(() => import('./chopra/ChopraCh07TextbookStudio'));
-const ChopraCh08AudioPlayer = lazy(() =>
-  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh08AudioPlayer }))
-);
-const ChopraCh08TextbookStudio = lazy(() => import('./chopra/ChopraCh08TextbookStudio'));
-const studyChapters = {
-  f7_ch01: { fa: 'معادلهٔ حرکت و مدل‌سازی سازه', en: 'Modelling and equations of motion', Player: ChopraCh01AudioPlayer, Studio: ChopraCh01TextbookStudio },
-  f7_ch02: { fa: 'ارتعاش آزاد و میرایی', en: 'Free vibration and damping', Player: ChopraCh02AudioPlayer, Studio: ChopraCh02MasteryStudio },
-  f7_ch03: { fa: 'پاسخ به تحریک هارمونیک و تناوبی', en: 'Harmonic and periodic excitation', Player: ChopraCh03AudioPlayer, Studio: ChopraCh03TextbookStudio },
-  f7_ch04: { fa: 'پاسخ به بار دلخواه، پله‌ای و پالسی', en: 'Arbitrary, step and pulse loads', Player: ChopraCh04AudioPlayer, Studio: ChopraCh04TextbookStudio },
-  f7_ch06: { fa: 'پاسخ لرزه‌ای سازه‌های خطی و طیف پاسخ', en: 'Linear earthquake response and spectra', Player: ChopraCh06AudioPlayer, Studio: ChopraCh06TextbookStudio },
-  f7_ch07: { fa: 'تسلیم سازه و شکل‌پذیری در زلزله', en: 'Yielding and ductility in earthquakes', Player: ChopraCh07AudioPlayer, Studio: ChopraCh07TextbookStudio },
-  f7_ch08: { fa: 'سیستم‌های تعمیم‌یافته و روش ریلی', en: 'Generalized SDOF systems and Rayleigh’s method', Player: ChopraCh08AudioPlayer, Studio: ChopraCh08TextbookStudio },
-};
 
 function ChapterResources({ label, children }: { label?: string; children: React.ReactNode }) {
   const { isReaderActive } = useAcademicReader();
@@ -237,159 +195,6 @@ const ChopraCh05AudioPlayer = lazy(() =>
 const ChopraLessonAudioPlayer = lazy(() =>
   import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraLessonAudioPlayer }))
 );
-const ChopraStudyPackStudio = lazy(() =>
-  import('./ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
-);
-const CapstoneProjectsLab = lazy(() =>
-  import('./CapstoneProjectsLab').then((m) => ({ default: m.CapstoneProjectsLab }))
-);
-const SteelMaterialsIntroLab = lazy(() =>
-  import('./SteelMaterialsIntroLab').then((m) => ({ default: m.SteelMaterialsIntroLab }))
-);
-const SteelSectionsDesignLab = lazy(() =>
-  import('./SteelSectionsDesignLab').then((m) => ({ default: m.SteelSectionsDesignLab }))
-);
-const SteelConnectionsDesignLab = lazy(() =>
-  import('./SteelConnectionsDesignLab').then((m) => ({ default: m.SteelConnectionsDesignLab }))
-);
-const SteelMembersDesignLab = lazy(() =>
-  import('./SteelMembersDesignLab').then((m) => ({ default: m.SteelMembersDesignLab }))
-);
-const SteelSeismicFramesLab = lazy(() =>
-  import('./SteelSeismicFramesLab').then((m) => ({ default: m.SteelSeismicFramesLab }))
-);
-const SteelIndustrialStructuresLab = lazy(() =>
-  import('./SteelIndustrialStructuresLab').then((m) => ({ default: m.SteelIndustrialStructuresLab }))
-);
-const SteelFabricationDurabilityLab = lazy(() =>
-  import('./SteelFabricationDurabilityLab').then((m) => ({ default: m.SteelFabricationDurabilityLab }))
-);
-const SteelAdvancedAnalysisLab = lazy(() =>
-  import('./SteelAdvancedAnalysisLab').then((m) => ({ default: m.SteelAdvancedAnalysisLab }))
-);
-const SteelSoftwareWorkflowLab = lazy(() =>
-  import('./SteelSoftwareWorkflowLab').then((m) => ({ default: m.SteelSoftwareWorkflowLab }))
-);
-const SteelCapstoneProjectsLab = lazy(() =>
-  import('./SteelCapstoneProjectsLab').then((m) => ({ default: m.SteelCapstoneProjectsLab }))
-);
-const ConcreteMaterialsLab = lazy(() =>
-  import('./ConcreteMaterialsLab').then((m) => ({ default: m.ConcreteMaterialsLab }))
-);
-const ConcreteMixFreshLab = lazy(() =>
-  import('./ConcreteMixFreshLab').then((m) => ({ default: m.ConcreteMixFreshLab }))
-);
-const ConcreteHardenedLab = lazy(() =>
-  import('./ConcreteHardenedLab').then((m) => ({ default: m.ConcreteHardenedLab }))
-);
-const ConcreteExecutionQcLab = lazy(() =>
-  import('./ConcreteExecutionQcLab').then((m) => ({ default: m.ConcreteExecutionQcLab }))
-);
-const ConcreteDurabilitySpecialLab = lazy(() =>
-  import('./ConcreteDurabilitySpecialLab').then((m) => ({ default: m.ConcreteDurabilitySpecialLab }))
-);
-const ConcreteRcMembersLab = lazy(() =>
-  import('./ConcreteRcMembersLab').then((m) => ({ default: m.ConcreteRcMembersLab }))
-);
-const ConcreteRcAdvancedLab = lazy(() =>
-  import('./ConcreteRcAdvancedLab').then((m) => ({ default: m.ConcreteRcAdvancedLab }))
-);
-const ConcretePhase10Studio = lazy(() =>
-  import('./ConcretePhase10Studio').then((m) => ({ default: m.ConcretePhase10Studio }))
-);
-import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
-const GeotechDiagram = lazy(() =>
-  import('./GeotechDiagram').then((m) => ({ default: m.GeotechDiagram }))
-);
-const HighwayDiagram = lazy(() =>
-  import('./HighwayDiagram').then((m) => ({ default: m.HighwayDiagram }))
-);
-const ConcreteDiagram = lazy(() =>
-  import('./ConcreteDiagram').then((m) => ({ default: m.ConcreteDiagram }))
-);
-const SteelDiagram = lazy(() =>
-  import('./SteelDiagram').then((m) => ({ default: m.SteelDiagram }))
-);
-const SeismicDiagram = lazy(() =>
-  import('./SeismicDiagram').then((m) => ({ default: m.SeismicDiagram }))
-);
-const WaterEnvDiagram = lazy(() =>
-  import('./WaterEnvDiagram').then((m) => ({ default: m.WaterEnvDiagram }))
-);
-const FluidMechanicsStudio = lazy(() =>
-  import('./FluidMechanicsStudio').then((m) => ({ default: m.FluidMechanicsStudio }))
-);
-const FluidMechanicsCourseHub = lazy(() =>
-  import('./FluidMechanicsCourseHub').then((m) => ({ default: m.FluidMechanicsCourseHub }))
-);
-const SurveyingDiagram = lazy(() =>
-  import('./SurveyingDiagram').then((m) => ({ default: m.SurveyingDiagram }))
-);
-const ConstructionDiagram = lazy(() =>
-  import('./ConstructionDiagram').then((m) => ({ default: m.ConstructionDiagram }))
-);
-const SpecialStructuresDiagram = lazy(() =>
-  import('./SpecialStructuresDiagram').then((m) => ({ default: m.SpecialStructuresDiagram }))
-);
-import type { MathDiagramType } from './MathLessonDiagram';
-const MathLessonDiagram = lazy(() =>
-  import('./MathLessonDiagram').then((m) => ({ default: m.MathLessonDiagram }))
-);
-const MathCalculusLab = lazy(() =>
-  import('./MathCalculusLab').then((m) => ({ default: m.MathCalculusLab }))
-);
-const MathLinearAlgebraLab = lazy(() =>
-  import('./MathLinearAlgebraLab').then((m) => ({ default: m.MathLinearAlgebraLab }))
-);
-const MathOdeFourierLab = lazy(() =>
-  import('./MathOdeFourierLab').then((m) => ({ default: m.MathOdeFourierLab }))
-);
-const MathNumericalLab = lazy(() =>
-  import('./MathNumericalLab').then((m) => ({ default: m.MathNumericalLab }))
-);
-const MathStatsLab = lazy(() =>
-  import('./MathStatsLab').then((m) => ({ default: m.MathStatsLab }))
-);
-const MathOptimizationLab = lazy(() =>
-  import('./MathOptimizationLab').then((m) => ({ default: m.MathOptimizationLab }))
-);
-const MathCivilModelingLab = lazy(() =>
-  import('./MathCivilModelingLab').then((m) => ({ default: m.MathCivilModelingLab }))
-);
-const ConstructionFoundationsLab = lazy(() =>
-  import('./construction/ConstructionFoundationsLab').then((m) => ({ default: m.ConstructionFoundationsLab }))
-);
-const ConstructionTakeoffLab = lazy(() =>
-  import('./construction/ConstructionTakeoffLab').then((m) => ({ default: m.ConstructionTakeoffLab }))
-);
-const ConstructionEstimatingLab = lazy(() =>
-  import('./construction/ConstructionEstimatingLab').then((m) => ({ default: m.ConstructionEstimatingLab }))
-);
-const ConstructionPriceListLab = lazy(() =>
-  import('./construction/ConstructionPriceListLab').then((m) => ({ default: m.ConstructionPriceListLab }))
-);
-const ConstructionEscalationLab = lazy(() =>
-  import('./construction/ConstructionEscalationLab').then((m) => ({ default: m.ConstructionEscalationLab }))
-);
-const ConstructionBillingLab = lazy(() =>
-  import('./construction/ConstructionBillingLab').then((m) => ({ default: m.ConstructionBillingLab }))
-);
-const ConstructionContractsLab = lazy(() =>
-  import('./construction/ConstructionContractsLab').then((m) => ({ default: m.ConstructionContractsLab }))
-);
-const ConstructionPlanningControlLab = lazy(() =>
-  import('./construction/ConstructionPlanningControlLab').then((m) => ({ default: m.ConstructionPlanningControlLab }))
-);
-const ConstructionSiteExecutionLab = lazy(() =>
-  import('./construction/ConstructionSiteExecutionLab').then((m) => ({ default: m.ConstructionSiteExecutionLab }))
-);
-const ConstructionCostRiskSafetyLab = lazy(() =>
-  import('./construction/ConstructionCostRiskSafetyLab').then((m) => ({ default: m.ConstructionCostRiskSafetyLab }))
-);
-const ConstructionBimInfoLab = lazy(() =>
-  import('./construction/ConstructionBimInfoLab').then((m) => ({ default: m.ConstructionBimInfoLab }))
-);
-import type { CalculatorId } from './EngineeringCalculatorsView';
 import type { StaticsModeId } from '../lib/mechanics/statics_calculator';
 import type { StructuralLabModeId } from '../lib/structural/structural_analysis_calculator';
 import type { GeotechModeId } from '../lib/civil_calculators/geotech_calculator';
@@ -2027,8 +1832,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           }
         />
       )}
-      {ext?.interactiveSandboxType === 'concrete_phase10_studio' && (
-        <ConcretePhase10Studio
+      {ext?.interactiveSandboxType === 'concrete_advanced_studio' && (
+        <ConcreteAdvancedStudio
           langMode={langMode}
           defaultTab={
             ext.interactiveSandboxDefaultTab === 'rc_retrofit_frp_jacketing' ||

@@ -1,5 +1,5 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
-import { FAC01_STATICS_LESSONS_PART2 } from './fac01_statics_lessons_part2';
+import { FAC01_STATICS_ADVANCED_LESSONS } from './fac01_statics_advanced_lessons';
 
 export const FAC01_STATICS_LESSONS: Record<string, StandardUniversityLesson> = {
   f1_statics_basics: {
@@ -951,7 +951,7 @@ export const FAC01_STATICS_LESSONS: Record<string, StandardUniversityLesson> = {
     recommendedCalcId: 'statics_lab',
     recommendedStaticsMode: 'friction',
   },
-  ...FAC01_STATICS_LESSONS_PART2,
+  ...FAC01_STATICS_ADVANCED_LESSONS,
   f1_dynamics_basics: {
     subtopicId: 'f1_dynamics_basics',
     facultyId: 'fac14',

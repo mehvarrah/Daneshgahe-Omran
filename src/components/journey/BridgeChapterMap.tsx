@@ -35,7 +35,7 @@ import {
   type JourneyNodeKind,
   type NodeMetadata,
   type StageMetadata,
-} from '../../lib/journey/phase1_plan';
+} from '../../lib/journey/journey_plan';
 import { type Item } from '../../lib/journey/missions';
 import { type Progress } from '../../lib/journey/progress';
 import { prefersReducedMotion } from '../../platform/motion_preferences';

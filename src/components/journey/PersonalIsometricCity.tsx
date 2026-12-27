@@ -12,7 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { type CityLandmarkId, type CityLandmarkSpec } from '../../data/journey_phase6_catalog';
+import { type CityLandmarkId, type CityLandmarkSpec } from '../../data/journey_bridge_catalog';
 import type { MasteryNotebookStore } from '../../lib/journey/mastery_engine';
 import {
   evaluatePersonalCityLandmarks,

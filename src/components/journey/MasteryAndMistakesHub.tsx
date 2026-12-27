@@ -30,7 +30,7 @@ import {
   type MistakeCategoryId,
   type MistakeCategoryOrUnknown,
   type StudySessionModeId,
-} from '../../data/journey_phase4_catalog';
+} from '../../data/journey_mastery_catalog';
 import {
   computeSkillMastery,
   type MistakeNotebookEntry,

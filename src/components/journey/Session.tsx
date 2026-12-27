@@ -5,8 +5,8 @@ import { ArrowUpRight, Bell, BellOff, BookOpen, Check, ChevronLeft, ChevronRight
 import type { LangMode } from '../../contracts/app';
 import { loadMission, missionTitle, type Item, type Mission } from '../../lib/journey/missions';
 import { plan, recordAnswer, type Progress } from '../../lib/journey/progress';
-import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_phase4_catalog';
-import { OMRAN_C_ASSETS } from '../../data/journey_phase5_catalog';
+import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_mastery_catalog';
+import { OMRAN_C_ASSETS } from '../../data/journey_mascot_assets';
 import {
   appendMasteryEvidence,
   appendMistakeEntry,

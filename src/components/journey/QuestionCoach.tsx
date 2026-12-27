@@ -1,5 +1,5 @@
 import { BookOpen, Lightbulb, Sigma } from 'lucide-react';
-import { OMRAN_C_ASSETS } from '../../data/journey_phase5_catalog';
+import { OMRAN_C_ASSETS } from '../../data/journey_mascot_assets';
 import { coaching, practiceFormula, solutionSteps } from '../../lib/journey/question_practice';
 import type { Item, Mission, Question } from '../../lib/journey/missions';
 import { useFormulaIntelligence } from '../formula_intelligence/FormulaIntelligenceContext';

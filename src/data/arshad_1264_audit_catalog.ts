@@ -237,7 +237,7 @@ export interface ScientificAuditItem {
  * SI units, honest translation status, difficulty, target solve time, university lesson, and formula links.
  * Discrepancies are explicitly flagged with booklet reference and engineering rationale.
  */
-export const PHASE7_PILOT_PACKAGE_META = {
+export const CM_PILOT_PACKAGE_META = {
   packageId: 'pkg_1405_geotech_q56_q70',
   year: 1405 as const,
   bookletCode: '132A',
@@ -251,7 +251,7 @@ export const PHASE7_PILOT_PACKAGE_META = {
   auditedDate: '2026-12-25',
 };
 
-export const PHASE7_PILOT_AUDIT_ITEMS: readonly ScientificAuditItem[] = [
+export const CM_PILOT_AUDIT_ITEMS: readonly ScientificAuditItem[] = [
   {
     questionId: 'q_1405_56',
     year: 1405,
