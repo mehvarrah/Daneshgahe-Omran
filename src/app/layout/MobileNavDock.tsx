@@ -3,8 +3,11 @@ import { UniversityGlassDropdownList } from '../../components/university-glass/U
 import {
   Building2,
   Calculator,
+  Download,
+  Github,
   Home,
   Menu,
+  Scale,
   X,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -23,6 +26,7 @@ export interface MobileNavDockProps extends ResourceActions {
   onOpenHome: () => void;
   onOpenFaculties: (facId?: string | null) => void;
   onOpenCalculators: () => void;
+  onExportProgress?: () => void;
 }
 
 export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
@@ -39,6 +43,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
     onOpenHome,
     onOpenFaculties,
     onOpenCalculators,
+    onExportProgress,
   } = props;
   const items = resourceItems(props, true);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -164,7 +169,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
             <div className="overflow-y-auto overscroll-contain px-3 pt-2">
               <UniversityGlassDropdownList items={items} onDismiss={onClose}/>
               <PWAInstallButton uiLang={uiLang} variant="mobile_sheet" onAfterTrigger={onClose} />
-              <div className="mt-2 mx-2 pt-3 border-t border-[#173B59]/10 dark:border-white/15">
+              <div className="mt-2 mx-2 pt-3 border-t border-[#173B59]/10 dark:border-white/15 space-y-3">
                 <UniversityGlassTabs<LangMode>
                   cssOnly
                   aria-label={fa ? 'زبان نمایش محتوا' : 'Display language'}
@@ -178,6 +183,44 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
                     { value: 'en', label: 'English' },
                   ]}
                 />
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#4B6170] dark:text-[#9CB6CB]">
+                  <div className="flex items-center gap-1.5">
+                    {onExportProgress && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onExportProgress();
+                          onClose();
+                        }}
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA] cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF]" />
+                        <span>{fa ? 'پشتیبان' : 'Backup'}</span>
+                      </button>
+                    )}
+                    <a
+                      href="https://github.com/mehvarrah/Daneshgahe-Omran"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA]"
+                    >
+                      <Github className="w-3.5 h-3.5" />
+                      <span>GitHub</span>
+                    </a>
+                    <a
+                      href="https://github.com/mehvarrah/Daneshgahe-Omran/blob/main/LICENSE"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[#173B59]/[0.06] dark:bg-white/[0.08] font-semibold text-[#102B42] dark:text-[#EAF2FA]"
+                    >
+                      <Scale className="w-3.5 h-3.5 text-[#B8860B] dark:text-[#FFD166]" />
+                      <span>GPL-3.0</span>
+                    </a>
+                  </div>
+                  <span className="w-full text-center text-[11.5px] opacity-80 pt-1">
+                    {fa ? '© ۲۰۲۶ دانشگاه عمران · مرتضی عبدی' : '© 2026 Civil Engineering University · Morteza Abdi'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

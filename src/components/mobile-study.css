@@ -2,8 +2,9 @@
    keep the full continuous document, including the original detailed syllabus. */
 @media screen and (width < 64rem) {
   html:not([data-reader-mode="true"]) .faculty-study {
-    --study-offset: 8.5rem;
+    --study-offset: 4.35rem;
     overflow-wrap: anywhere;
+    padding-bottom: 1rem;
   }
 
   html:not([data-reader-mode="true"]) .faculty-study [data-study-inactive="true"] {
@@ -11,7 +12,7 @@
   }
 
   .faculty-study :is(.study-pane, #fac06-connections-3d-panel) {
-    scroll-margin-top: var(--study-offset, 5rem);
+    scroll-margin-top: var(--study-offset, 4.35rem);
   }
 
   .faculty-study .study-pane:focus-visible {
@@ -19,28 +20,158 @@
     outline-offset: 2px;
   }
 
-  /* Keep the same hierarchy for short labels across all faculty hubs. */
+  /* Flatten outer pane chrome on mobile so content breathes edge-to-edge like CivilIntroView
+     instead of trapping paragraphs in narrow cards-inside-cards. */
+  html:not([data-reader-mode="true"]) .faculty-study .study-pane.uni-panel,
+  html:not([data-reader-mode="true"]) .faculty-study .study-pane > section.uni-panel,
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell > section,
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell > div > section {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    padding-inline: 2px;
+    padding-block: 4px;
+    backdrop-filter: none;
+  }
+
+  /* CivilIntroView-grade Persian editorial typography scale across ALL 14 faculties & 12 hubs */
   html:not([data-reader-mode="true"]) .faculty-study :is(
     .text-xs, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\], .uni-kicker, .uni-muted
   ):not(:where(svg *, .katex *, .faculty-study [role="dialog"] *)) {
     font-size: 0.875rem;
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
   html:not([data-reader-mode="true"]) .faculty-study :is(
     .uni-body, .uni-lead, .text-\[13\.5px\], .text-sm, .text-\[15px\], p, li
   ):not(:where(button, nav *, svg *, .katex *, .faculty-study [role="dialog"] *)) {
     font-size: 1rem;
-    line-height: 1.85;
+    line-height: 2;
   }
 
-  .faculty-study .uni-h1 { font-size: 1.375rem; line-height: 1.55; }
-  .faculty-study :is(h2, .uni-h2) { font-size: 1.125rem; line-height: 1.6; }
-  .faculty-study :is(input[type="text"], input[type="search"], textarea) { font-size: 1rem; }
+  html:not([data-reader-mode="true"]) .faculty-study:dir(ltr) :is(
+    .uni-body, .uni-lead, .text-\[13\.5px\], .text-sm, .text-\[15px\], p, li
+  ):not(:where(button, nav *, svg *, .katex *, .faculty-study [role="dialog"] *)) {
+    line-height: 1.68;
+  }
+
+  /* Lift tiny button labels inside faculty panes & core hubs to a readable 14px–15px floor */
+  html:not([data-reader-mode="true"]) .faculty-study :is(.study-pane, .faculty-hub-shell) button:not(:where(.katex *, [role="dialog"] *)) {
+    font-size: max(0.875rem, 14px);
+    min-height: 44px;
+  }
+
+  .faculty-study .uni-h1 { font-size: 1.5rem; font-weight: 850; line-height: 1.42; text-wrap: balance; }
+  .faculty-study :is(h2, .uni-h2) { font-size: 1.25rem; font-weight: 850; line-height: 1.5; text-wrap: balance; }
+  .faculty-study :is(h3, .uni-h3) { font-size: 1.075rem; font-weight: 800; line-height: 1.55; }
+  .faculty-study :is(input[type="text"], input[type="search"], textarea, select) { font-size: 1rem; }
+
+  /* Calm editorial callouts inside Foundations & Lessons (matches CivilIntroView's .day-note) */
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-editorial-note {
+    border-radius: 18px;
+    padding: 16px 18px;
+    background: rgba(0, 122, 255, 0.055);
+    border: 1px solid rgba(23, 59, 89, 0.1);
+  }
+  .dark html:not([data-reader-mode="true"]) .faculty-study .faculty-editorial-note,
+  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-editorial-note {
+    background: rgba(65, 159, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  /* Core Hubs (استودیو): calm editorial rhythm — no boxed prose, no clipped capsules */
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .overflow-x-auto {
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .overflow-x-auto::-webkit-scrollbar {
+    display: none;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell article.rounded-xl {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(23, 59, 89, 0.1);
+    border-radius: 0;
+    padding: 12px 2px 18px;
+  }
+  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell article.rounded-xl {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@media screen and (width < 40rem) {
+  /* Core Hub mobile actions: 1 calm full-width primary CTA + soft-tinted 2-column secondary shortcuts
+     (never 3 loud stacked neon blue pills with heavy drop shadows) */
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > * {
+    width: 100%;
+    min-width: 0;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:first-child {
+    grid-column: 1 / -1;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:only-child {
+    grid-column: 1 / -1;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:first-child,
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:first-child button {
+    width: 100%;
+    justify-content: center;
+    border-radius: 14px;
+    box-shadow: none;
+    min-height: 46px;
+    font-size: 14.5px;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child),
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) button {
+    width: 100%;
+    height: auto;
+    min-height: 46px;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.38;
+    border-radius: 14px;
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(0, 122, 255, 0.08);
+    color: #0b4f9c;
+    border: 1px solid rgba(0, 122, 255, 0.16);
+    box-shadow: none;
+    backdrop-filter: none;
+    overflow: hidden;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) span {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) svg {
+    color: #0066d6;
+    flex-shrink: 0;
+  }
+  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child),
+  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) button {
+    background: rgba(50, 145, 255, 0.14);
+    color: #d6ecff;
+    border-color: rgba(124, 196, 255, 0.22);
+  }
+  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) svg {
+    color: #7cc4ff;
+  }
+  /* Prevent double border when a wrapper div (e.g. SoilLabLauncher) wraps the actual button */
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > div:not(:first-child) {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    min-height: 0;
+    overflow: visible;
+  }
 }
 
 @media screen and (width < 48rem) {
-  /* Let the search and syllabus share the page surface. */
+  /* Let the search, hero container, and syllabus share the calm page surface. */
   .faculty-directory > section:first-child,
   .faculty-study .faculty-intro,
   .faculty-study #lesson-top {
@@ -52,28 +183,43 @@
     backdrop-filter: none;
   }
 
-  .faculty-directory .directory-shortcuts button {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
+  .faculty-directory .directory-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .faculty-directory [role=group] { gap: 0; }
+  .faculty-directory .directory-shortcuts button {
+    justify-content: center;
+    background: rgba(0, 122, 255, 0.08);
+    border: 1px solid rgba(0, 122, 255, 0.14);
+    border-radius: 14px;
+    box-shadow: none;
+    font-size: 13.5px;
+    padding-inline: 10px;
+  }
+  .dark .faculty-directory .directory-shortcuts button {
+    background: rgba(50, 145, 255, 0.14);
+    border-color: rgba(124, 196, 255, 0.2);
+  }
+
+  .faculty-directory [role=group] { gap: 4px; }
   .faculty-directory [role=group] button {
     background: transparent;
     box-shadow: none;
     border-radius: 0;
     border-bottom: 2px solid transparent;
     min-width: 44px;
-    padding-inline: 4px;
+    padding-inline: 6px;
+    font-size: 14.5px;
   }
   .faculty-directory [role=group] button[aria-pressed=true] {
     border-color: currentColor;
   }
   .faculty-directory [data-directory-list=true] {
     gap: 0;
-    border-radius: 20px;
+    border-radius: 22px;
     background: var(--lg-header-bg);
     border: 1px solid var(--lg-header-border);
+    overflow: hidden;
   }
   [data-directory-list=true] .lg-faculty-card {
     border: 0;
@@ -81,6 +227,7 @@
     border-radius: 0;
     box-shadow: none;
     backdrop-filter: none;
+    padding: 14px 16px;
   }
   [data-directory-list=true] .lg-faculty-card + .lg-faculty-card {
     border-top: 1px solid var(--lg-header-border);
@@ -88,14 +235,6 @@
   [data-directory-list=true] .lg-faculty-card:active { background: #007aff0c; }
   [data-directory-list=true] .directory-meta > span { display: none; }
 
-  .faculty-intro .faculty-next {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
   .faculty-next [data-new-study=true] { display: none; }
   .faculty-study #lesson-top > div:first-child { margin: 0; }
   #lesson-top button { min-height: 44px; min-width: 44px; }

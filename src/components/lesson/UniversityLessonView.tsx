@@ -670,8 +670,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             {onOpenMobileOutline && (
               <button type="button" onClick={onOpenMobileOutline}
                 aria-label={isRtl ? 'فهرست دروس' : 'Lesson outline'}
-                className="lg:hidden lg-btn-clear rounded-full inline-flex items-center gap-1.5 min-h-10 px-3 text-xs font-bold cursor-pointer">
-                <Menu size={16} aria-hidden="true" />
+                className="lg:hidden rounded-full inline-flex items-center gap-1.5 min-h-11 px-3.5 text-sm font-bold bg-[#007aff]/8 hover:bg-[#007aff]/14 text-[#102b42] dark:text-[#eff7ff] transition-colors cursor-pointer">
+                <Menu size={17} aria-hidden="true" />
                 <span className="hidden min-[370px]:inline">{isRtl ? 'فهرست' : 'Outline'}</span>
               </button>
             )}
@@ -948,9 +948,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       {/* Mental map / advance organizer (Ausubel; Novak concept maps):
           where you came from, where you are, where this leads, and why. */}
+      <MobileStudyDetails
+        key={`path-${lesson.subtopicId}`}
+        id="lesson-path-map"
+        label={isRtl ? 'نقشه مسیر این درس' : 'Path map for this lesson'}
+      >
       <section
         aria-label={uiLang === 'fa' ? 'نقشه مسیر این درس' : 'Path map for this lesson'}
-        className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-6 space-y-3"
+        className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-4 sm:p-6 space-y-3"
       >
         <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
           <Compass className="w-4 h-4 text-[#007AFF] shrink-0" />
@@ -987,7 +992,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 type="button"
                 disabled={!onNavigateCrossFacultyLesson}
                 onClick={() => onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)}
-                className="px-2.5 py-1 rounded-full border border-teal-600/40 text-teal-800 dark:text-teal-300 font-semibold hover:bg-teal-50 dark:hover:bg-teal-950/40 disabled:opacity-50 cursor-pointer disabled:cursor-default"
+                className="px-3 py-1.5 rounded-full border border-teal-600/40 text-teal-800 dark:text-teal-300 font-semibold hover:bg-teal-50 dark:hover:bg-teal-950/40 disabled:opacity-50 cursor-pointer disabled:cursor-default"
               >
                 {langMode === 'en' ? lnk.labelEn : lnk.labelFa}
               </button>
@@ -995,6 +1000,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
         )}
       </section>
+      </MobileStudyDetails>
 
 
       {/* Integrated 14-Chapter Fluid Mechanics Course Shell + 7-Tab Live SI Workbench for CE-801 (f8_fluids) */}

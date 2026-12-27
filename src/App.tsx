@@ -1688,7 +1688,7 @@ function AppShell() {
             </div>
 
             {activeView !== 'journey' && <>
-            <div data-reader-chrome="hide">
+            <div data-reader-chrome="hide" className="hidden md:block">
               <UniversityFooter
                 langMode={langMode}
                 theme={theme}
@@ -1740,6 +1740,7 @@ function AppShell() {
               onOpenSaved={openSaved}
               onOpenDashboard={openDashboard}
               onOpenJourney={openJourney}
+              onExportProgress={handleExportProgress}
             />
             </>}
 

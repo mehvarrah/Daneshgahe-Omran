@@ -56,7 +56,7 @@ export const UniversityHubHeader: React.FC<UniversityHubHeaderProps> = ({
   actions,
   sideSlot,
 }) => (
-  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 pb-5 border-b uni-divider">
+  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 lg:gap-5 pb-4 lg:pb-5 border-b uni-divider">
     <div className={`space-y-2 min-w-0 flex-1 ${sideSlot ? 'lg:min-w-[280px] max-w-3xl' : ''}`}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 uni-kicker">
         {code && (
@@ -72,8 +72,8 @@ export const UniversityHubHeader: React.FC<UniversityHubHeaderProps> = ({
         </span>
         {reviewDate && (
           <>
-            <span aria-hidden="true" className="opacity-50">·</span>
-            <span className="inline-flex items-center gap-1">
+            <span aria-hidden="true" className="hidden sm:inline opacity-50">·</span>
+            <span className="hidden sm:inline-flex items-center gap-1">
               <CalendarCheck className="w-3.5 h-3.5 text-[#007AFF] shrink-0" />
               <span>
                 {reviewLabel ? `${reviewLabel}: ` : ''}
@@ -86,17 +86,17 @@ export const UniversityHubHeader: React.FC<UniversityHubHeaderProps> = ({
         )}
         {metaSummary && (
           <>
-            <span aria-hidden="true" className="opacity-50">·</span>
-            <span className="font-mono-tabular">{metaSummary}</span>
+            <span aria-hidden="true" className="hidden sm:inline opacity-50">·</span>
+            <span className="hidden sm:inline font-mono-tabular">{metaSummary}</span>
           </>
         )}
       </div>
 
       <h2 className="uni-h2">{title}</h2>
-      <p className="uni-lead max-w-4xl">{description}</p>
+      <p className="uni-lead max-w-4xl text-[#455F75] dark:text-[#A9C2D6]">{description}</p>
 
       {actions && (
-        <div className="flex flex-wrap items-center gap-2 pt-2">
+        <div className="hub-header-actions grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 pt-2">
           {actions}
         </div>
       )}
@@ -135,27 +135,60 @@ export function UniversityTabBar<T extends string>({
   cssOnly = false,
 }: UniversityTabBarProps<T>) {
   return (
-    <div className={`overflow-x-auto no-scrollbar max-w-full ${className}`}>
-      <UniversityGlassTabs<T>
+    <div className={`max-w-full ${className}`}>
+      {/* Mobile: clean borderless editorial underline rail (never clips a chunky glass capsule) */}
+      <div
+        role="tablist"
         aria-label={ariaLabel}
-        size="md"
-        value={activeId}
-        onValueChange={onChange}
-        cssOnly={cssOnly}
-        options={tabs.map((tab) => ({
-          value: tab.id,
-          icon: tab.icon,
-          label:
-            tab.badge !== undefined && tab.badge !== null ? (
-              <span className="inline-flex items-center gap-1.5">
-                <span>{tab.label}</span>
-                <span className="font-mono-tabular text-[11px] opacity-80">{tab.badge}</span>
-              </span>
-            ) : (
-              tab.label
-            ),
-        }))}
-      />
+        className="md:hidden flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-[#173B59]/12 dark:border-white/12 -mx-1 px-1"
+      >
+        {tabs.map((tab) => {
+          const active = tab.id === activeId;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onChange(tab.id)}
+              className={`hub-mobile-tab relative shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 text-[14px] whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer ${
+                active
+                  ? 'border-[#007AFF] dark:border-[#64B5FF] font-extrabold text-[#005BBF] dark:text-[#7CC4FF]'
+                  : 'border-transparent font-semibold text-[#4B6478] dark:text-[#9CB6CB] hover:text-[#102B42] dark:hover:text-white'
+              }`}
+            >
+              <span>{tab.label}</span>
+              {tab.badge !== undefined && tab.badge !== null && (
+                <span className="font-mono-tabular text-xs opacity-75">{tab.badge}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Desktop & tablet: liquid glass segmented control */}
+      <div className="hidden md:block overflow-x-auto no-scrollbar max-w-full">
+        <UniversityGlassTabs<T>
+          aria-label={ariaLabel}
+          size="md"
+          value={activeId}
+          onValueChange={onChange}
+          cssOnly={cssOnly}
+          options={tabs.map((tab) => ({
+            value: tab.id,
+            icon: tab.icon,
+            label:
+              tab.badge !== undefined && tab.badge !== null ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{tab.label}</span>
+                  <span className="font-mono-tabular text-[11px] opacity-80">{tab.badge}</span>
+                </span>
+              ) : (
+                tab.label
+              ),
+          }))}
+        />
+      </div>
     </div>
   );
 }
@@ -181,17 +214,44 @@ export function UniversityFilterStrip<T extends string>({
   className = '',
 }: UniversityFilterStripProps<T>) {
   return (
-    <div className={`overflow-x-auto no-scrollbar max-w-full ${className}`}>
-      <UniversityGlassTabs<T>
+    <div className={`max-w-full ${className}`}>
+      <div
+        role="radiogroup"
         aria-label={ariaLabel}
-        size="sm"
-        value={activeId}
-        onValueChange={onChange}
-        options={options.map((opt) => ({
-          value: opt.id,
-          label: opt.label,
-        }))}
-      />
+        className="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
+      >
+        {options.map((opt) => {
+          const active = opt.id === activeId;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(opt.id)}
+              className={`hub-mobile-chip shrink-0 inline-flex items-center min-h-[40px] px-3.5 rounded-full text-[13.5px] whitespace-nowrap transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#0C2944] text-white dark:bg-[#64B5FF] dark:text-[#04182B] font-bold'
+                  : 'bg-[#173B59]/[0.06] dark:bg-white/[0.08] text-[#35526B] dark:text-[#C5D8E8] font-semibold'
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="hidden md:block overflow-x-auto no-scrollbar max-w-full">
+        <UniversityGlassTabs<T>
+          aria-label={ariaLabel}
+          size="sm"
+          value={activeId}
+          onValueChange={onChange}
+          options={options.map((opt) => ({
+            value: opt.id,
+            label: opt.label,
+          }))}
+        />
+      </div>
     </div>
   );
 }

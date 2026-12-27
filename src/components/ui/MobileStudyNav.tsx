@@ -30,13 +30,21 @@ interface Props {
 
 export function MobileStudyNav({ label, items, active, select }: Props) {
   return (
-    <nav aria-label={label} data-reader-chrome="hide"
-      className="sticky top-16 md:top-[72px] z-20 flex lg:hidden print:hidden gap-0.5 p-1 rounded-[20px] border border-[#173b59]/10 dark:border-white/15 bg-white/95 dark:bg-[#11263a]/95 shadow-sm backdrop-blur-xl">
+    <nav
+      aria-label={label}
+      data-reader-chrome="hide"
+      className="mobile-study-tabs flex lg:hidden print:hidden gap-1 p-1 rounded-[18px] bg-[#173b59]/[0.07] dark:bg-white/[0.08] border border-[#173b59]/[0.08] dark:border-white/[0.1]"
+    >
       {items.map(item => (
-        <button key={item.id} type="button" disabled={item.disabled} aria-pressed={active === item.id}
+        <button
+          key={item.id}
+          type="button"
+          disabled={item.disabled}
+          aria-pressed={active === item.id}
           aria-controls={item.disabled ? undefined : item.id}
           onClick={() => select(item.id)}
-          className="flex-1 min-w-0 min-h-11 rounded-2xl text-sm font-bold text-[#264b69] dark:text-[#d4e9ff] aria-pressed:bg-[#0062cb] aria-pressed:text-white dark:aria-pressed:text-white cursor-pointer [overflow-wrap:anywhere]">
+          className="flex-1 min-w-0 min-h-[44px] px-2 rounded-[14px] text-[14.5px] font-bold text-[#2b4c68] dark:text-[#c7dff4] aria-pressed:bg-white dark:aria-pressed:bg-[#0A84FF] aria-pressed:text-[#0056b8] dark:aria-pressed:text-white aria-pressed:shadow-xs transition-colors cursor-pointer [overflow-wrap:anywhere] disabled:opacity-40"
+        >
           {item.label}
         </button>
       ))}
@@ -47,12 +55,26 @@ export function MobileStudyNav({ label, items, active, select }: Props) {
 export function MobileStudyDetails({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div>
-      <button type="button" className="lg:hidden print:hidden w-full flex justify-between gap-2 items-center text-start min-h-12 px-4 py-2 rounded-2xl lg-btn-clear text-base font-semibold cursor-pointer"
-        data-reader-chrome="hide" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
-        {label}<span aria-hidden="true" className="text-xl text-[#0065cf] dark:text-[#91ceff]">{expanded ? '−' : '+'}</span>
+    <div className="mobile-study-details">
+      <button
+        type="button"
+        className="lg:hidden print:hidden w-full flex justify-between gap-3 items-center text-start min-h-[52px] px-4 py-3 rounded-[18px] bg-white/80 dark:bg-[#112538]/85 border border-[#173b59]/12 dark:border-white/12 text-[15.5px] font-bold leading-snug text-[#0f273b] dark:text-[#eef6ff] transition-colors active:bg-[#007aff]/8 cursor-pointer"
+        data-reader-chrome="hide"
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={() => setExpanded(!expanded)}
+      >
+        <span className="min-w-0 flex-1">{label}</span>
+        <span
+          aria-hidden="true"
+          className="size-8 rounded-full bg-[#007aff]/10 dark:bg-[#3291ff]/18 text-[#005dc3] dark:text-[#84c6ff] grid place-items-center text-lg font-bold shrink-0"
+        >
+          {expanded ? '−' : '+'}
+        </span>
       </button>
-      <div id={id} data-study-inactive={!expanded} className="space-y-4 mt-3 lg:mt-0">{children}</div>
+      <div id={id} data-study-inactive={!expanded} className="space-y-4 mt-4 lg:mt-0">
+        {children}
+      </div>
     </div>
   );
 }

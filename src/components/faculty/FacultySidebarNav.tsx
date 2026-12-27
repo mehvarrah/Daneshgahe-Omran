@@ -10,6 +10,7 @@ import {
   Layers,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import type { LangMode } from '../views/ChapterSandbox';
 import { UNIVERSITY_FACULTIES, type UniversityFaculty } from '../../data/university_faculties';
 import { sortFacultiesForDisplay } from '../../lib/faculty/faculty_display_order';
 import type { FacultyCurriculumNode } from '../../lib/learning/study_progress';
+import { matchesSearchTokens, tokenizeSearchQuery } from '../../platform/i18n/search_normalize';
 import { RichMathText } from '../lesson/TextbookMath';
 
 interface FacultySidebarNavProps {
@@ -55,6 +57,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const [facultyDropdownOpen, setFacultyDropdownOpen] = useState(false);
+  const [mobileQuery, setMobileQuery] = useState('');
   const desktopListRef = useRef<HTMLDivElement | null>(null);
   const mobileListRef = useRef<HTMLDivElement | null>(null);
   const desktopSwitcherRef = useRef<HTMLDivElement | null>(null);
@@ -66,12 +69,13 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
     setDrawerMounted(true);
   }, []);
 
-  // Reset faculty dropdown when mobile drawer closes
+  // Reset faculty dropdown & search query when mobile drawer closes or faculty changes
   useEffect(() => {
     if (!mobileOpen) {
       setFacultyDropdownOpen(false);
+      setMobileQuery('');
     }
-  }, [mobileOpen]);
+  }, [mobileOpen, activeFaculty.id]);
 
   // Close faculty switcher dropdown on Escape or outside click
   useEffect(() => {
@@ -176,6 +180,19 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
     return groups;
   }, [nodes]);
 
+  const filteredMobileGroups = useMemo(() => {
+    const tokens = tokenizeSearchQuery(mobileQuery);
+    if (!tokens.length) return groupedNodes;
+    return groupedNodes
+      .map((grp) => ({
+        ...grp,
+        items: grp.items.filter((n) =>
+          matchesSearchTokens(tokens, [n.code, n.titleFa, n.titleEn, n.groupFa, n.groupEn])
+        ),
+      }))
+      .filter((grp) => grp.items.length > 0);
+  }, [groupedNodes, mobileQuery]);
+
   const completedLessonSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
   const completedModuleSet = useMemo(() => new Set(completedModuleKeys), [completedModuleKeys]);
 
@@ -196,6 +213,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
   );
 
   const pct = nodes.length > 0 ? Math.round((doneCount / nodes.length) * 100) : 0;
+  const fmtNum = (n: number) => (uiLang === 'fa' ? n.toLocaleString('fa-IR') : String(n));
 
   const renderBody = (isMobileDrawer = false) => (
     <>
@@ -393,18 +411,232 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
     </>
   );
 
+  const renderMobileDrawerBody = () => (
+    <>
+      {/* Compact Native-Style Mobile Drawer Header */}
+      <div className="shrink-0 relative z-20 px-4 pt-3.5 pb-3 border-b border-[#173B59]/10 dark:border-white/10 bg-white/95 dark:bg-[#0F2032]/95 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <div ref={mobileSwitcherRef} className="relative flex-1 min-w-0">
+            <button
+              type="button"
+              aria-expanded={facultyDropdownOpen}
+              aria-haspopup="listbox"
+              onClick={() => setFacultyDropdownOpen((o) => !o)}
+              className="w-full min-h-[46px] px-3 py-2 rounded-2xl bg-[#F2F6FA] dark:bg-[#162C42] border border-[#173B59]/10 dark:border-white/10 text-start flex items-center justify-between gap-2 cursor-pointer transition-colors hover:border-[#007AFF]/45"
+            >
+              <div className="min-w-0">
+                <div className="text-[11.5px] font-mono-tabular font-bold text-[#005BBF] dark:text-[#7CC4FF] leading-tight">
+                  <bdi dir="ltr">{activeFaculty.code}</bdi>
+                  <span className="mx-1.5 opacity-45">·</span>
+                  <span className="font-sans">
+                    {uiLang === 'fa' ? `دانشکده ${fmtNum(activeFaculty.num)}` : `Faculty ${activeFaculty.num}`}
+                  </span>
+                </div>
+                <div className="text-[14px] font-extrabold text-[#102B42] dark:text-white truncate mt-0.5">
+                  {langMode === 'en' ? activeFaculty.titleEn : activeFaculty.titleFa}
+                </div>
+              </div>
+              <ChevronDown className={`w-4 h-4 text-[#526D82] dark:text-[#9FC2DF] shrink-0 transition-transform ${facultyDropdownOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {facultyDropdownOpen && (
+              <div className="absolute start-0 end-0 top-full mt-2 z-30 rounded-2xl bg-white dark:bg-[#112436] border border-[#173B59]/14 dark:border-white/14 shadow-xl max-h-[min(20rem,55dvh)] overflow-y-auto overscroll-contain sidebar-scroll p-1.5 space-y-0.5">
+                {sortFacultiesForDisplay(UNIVERSITY_FACULTIES).map((fac) => {
+                  const isCurr = fac.id === activeFaculty.id;
+                  return (
+                    <button
+                      key={fac.id}
+                      type="button"
+                      onClick={() => {
+                        setFacultyDropdownOpen(false);
+                        onSelectFaculty(fac.id);
+                        onCloseMobile?.();
+                      }}
+                      className={`w-full min-h-[44px] text-start px-3 py-2 rounded-xl text-[13.5px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                        isCurr
+                          ? 'bg-[#007AFF] text-white font-bold'
+                          : 'text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#007AFF]/[0.07] dark:hover:bg-white/[0.07] font-medium'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {fmtNum(fac.num)}. {langMode === 'en' ? fac.titleEn : fac.titleFa}
+                      </span>
+                      <span dir="ltr" className={`font-mono-tabular text-[11px] shrink-0 ${isCurr ? 'text-white/90' : 'text-[#526D82] dark:text-[#8FB0CA]'}`}>
+                        {fac.code}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label={uiLang === 'fa' ? 'بستن فهرست' : 'Close menu'}
+              className="size-11 shrink-0 flex items-center justify-center rounded-full bg-[#173B59]/[0.07] dark:bg-white/10 text-[#102B42] dark:text-[#EAF2FA] hover:bg-[#173B59]/12 dark:hover:bg-white/16 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+
+        {/* Slim progress + inline search */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[12px] text-[#4B6478] dark:text-[#9CB6CB]">
+            <span>{uiLang === 'fa' ? 'پیشرفت دانشکده' : 'Faculty progress'}</span>
+            <span className="font-semibold text-[#102B42] dark:text-[#7CC4FF]">
+              {uiLang === 'fa'
+                ? `${fmtNum(doneCount)} از ${fmtNum(nodes.length)} (${fmtNum(pct)}٪)`
+                : `${doneCount}/${nodes.length} (${pct}%)`}
+            </span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-[#E5EDF4] dark:bg-[#1C3348] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#007AFF] dark:bg-[#5BB3FF] transition-[width] duration-300"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
+
+        {nodes.length > 5 && (
+          <label className="relative block">
+            <Search size={16} aria-hidden="true" className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#52718C] dark:text-[#9FC2DF]" />
+            <input
+              type="search"
+              value={mobileQuery}
+              onChange={(e) => setMobileQuery(e.target.value)}
+              placeholder={uiLang === 'fa' ? 'جست‌وجوی درس در این دانشکده...' : 'Filter lessons...'}
+              aria-label={uiLang === 'fa' ? 'جست‌وجوی درس در فهرست' : 'Filter course outline'}
+              className="w-full min-h-[40px] ps-9 pe-3 py-1.5 rounded-xl bg-[#F2F6FA] dark:bg-[#162C42] border border-[#173B59]/10 dark:border-white/10 text-[14px] text-[#102B42] dark:text-white placeholder:text-[#688399] focus:outline-none focus:border-[#007AFF]"
+            />
+          </label>
+        )}
+      </div>
+
+      {/* Scrollable Outline Tree — full remaining height, zero dead gap */}
+      <div
+        ref={mobileListRef}
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain sidebar-scroll px-3.5 py-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4"
+      >
+        {/* Overview Shortcut Row */}
+        <button
+          type="button"
+          onClick={() => {
+            onSelectOverview();
+            onCloseMobile?.();
+          }}
+          className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-2xl text-[14px] font-bold flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
+            activeNodeKey === 'overview' || !activeNodeKey
+              ? 'bg-[#0C2944] text-white dark:bg-[#0A84FF] dark:text-white'
+              : 'bg-white dark:bg-[#112538] border border-[#173B59]/10 dark:border-white/10 text-[#102B42] dark:text-[#EAF2FA] hover:border-[#007AFF]/45'
+          }`}
+        >
+          <span className="flex items-center gap-2.5 min-w-0">
+            <Building2 className={`w-4 h-4 shrink-0 ${activeNodeKey === 'overview' || !activeNodeKey ? 'text-[#7CC4FF] dark:text-white' : 'text-[#007AFF] dark:text-[#7CC4FF]'}`} />
+            <span className="truncate">
+              {uiLang === 'fa' ? 'نمای کلی و درسنامه دانشکده' : 'Faculty Overview & Theory'}
+            </span>
+          </span>
+          {isRtl ? (
+            <ChevronLeft className="w-4 h-4 shrink-0 opacity-70" />
+          ) : (
+            <ChevronRight className="w-4 h-4 shrink-0 opacity-70" />
+          )}
+        </button>
+
+        {filteredMobileGroups.length === 0 ? (
+          <div className="rounded-2xl bg-white dark:bg-[#112538] border border-[#173B59]/10 dark:border-white/10 p-5 text-center space-y-2">
+            <p className="text-[14px] text-[#4B6478] dark:text-[#9CB6CB]">
+              {uiLang === 'fa' ? 'درسی با این عبارت پیدا نشد.' : 'No matching lessons found.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setMobileQuery('')}
+              className="min-h-10 px-4 rounded-full text-[13.5px] font-bold text-[#005BBF] dark:text-[#7CC4FF] cursor-pointer"
+            >
+              {uiLang === 'fa' ? 'نمایش همه درس‌ها' : 'Show all lessons'}
+            </button>
+          </div>
+        ) : (
+          filteredMobileGroups.map((grp, gIdx) => (
+            <div key={gIdx} className="space-y-2">
+              <div className="px-1 text-[12.5px] font-bold text-[#526D82] dark:text-[#9FC2DF]">
+                {uiLang === 'fa' ? grp.titleFa : grp.titleEn}
+              </div>
+              <div className="rounded-2xl bg-white dark:bg-[#112538] border border-[#173B59]/10 dark:border-white/10 overflow-hidden divide-y divide-[#173B59]/8 dark:divide-white/8">
+                {grp.items.map((node, nIdx) => {
+                  const isActive = activeNodeKey === node.key;
+                  const done = isNodeDone(node);
+                  const idxBadge = uiLang === 'fa'
+                    ? String(nIdx + 1).padStart(2, '0').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+                    : String(nIdx + 1).padStart(2, '0');
+                  return (
+                    <button
+                      key={node.key}
+                      type="button"
+                      data-active-node={isActive ? 'true' : undefined}
+                      onClick={() => {
+                        onSelectNode(node);
+                        onCloseMobile?.();
+                      }}
+                      className={`w-full min-h-[56px] text-start px-3.5 py-3 flex items-center gap-3 transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#007AFF] text-white'
+                          : 'text-[#102B42] dark:text-[#EAF2FA] hover:bg-[#007AFF]/[0.05] active:bg-[#007AFF]/[0.1] dark:hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <span
+                        className={`size-8 rounded-xl shrink-0 grid place-items-center text-[12px] font-bold ${
+                          isActive
+                            ? 'bg-white/20 text-white'
+                            : done
+                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-[#EEF4FA] dark:bg-[#193047] text-[#173B59] dark:text-[#8EC8FF]'
+                        }`}
+                      >
+                        {done ? <CheckCircle2 className="w-4 h-4" /> : idxBadge}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className={`text-[14.5px] leading-[1.55] ${isActive ? 'font-bold text-white' : 'font-semibold text-[#102B42] dark:text-[#F0F7FF]'}`}>
+                          <RichMathText text={langMode === 'en' ? node.titleEn : node.titleFa} />
+                        </div>
+                        {node.moduleCount !== undefined && (
+                          <div className={`text-[12px] ${isActive ? 'text-white/85' : 'text-[#526D82] dark:text-[#9FC2DF]'}`}>
+                            {fmtNum(node.moduleCount)} {uiLang === 'fa' ? 'ماژول تعاملی' : 'interactive modules'}
+                          </div>
+                        )}
+                      </div>
+                      {isRtl ? (
+                        <ChevronLeft className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#7A94A8] dark:text-[#789AB5]'}`} />
+                      ) : (
+                        <ChevronRight className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#7A94A8] dark:text-[#789AB5]'}`} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </>
+  );
+
   return (
     <>
       {/* Desktop Sticky Collapsible Sidebar */}
       {collapsed ? (
         <div data-reader-chrome="hide" className="hidden lg:flex flex-col items-center shrink-0 sticky top-20">
           <button
- type="button"
- onClick={onToggleCollapse}
- aria-label={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
- title={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
- className="lg-btn-clear p-2.5 rounded-2xl text-[#0F273B] dark:text-[#E6EDF3] cursor-pointer flex flex-col items-center gap-1.5"
- >
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
+            title={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
+            className="lg-btn-clear p-2.5 rounded-2xl text-[#0F273B] dark:text-[#E6EDF3] cursor-pointer flex flex-col items-center gap-1.5"
+          >
             <PanelLeftOpen className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF]" />
             <span className="text-[10px] font-semibold">
               {uiLang === 'fa' ? 'فهرست' : 'Menu'}
@@ -423,7 +655,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           dir={isRtl ? 'rtl' : 'ltr'}
           lang={uiLang}
           data-reader-chrome="hide"
-          className="uni-drawer-backdrop fixed inset-0 z-[70] lg:hidden bg-[#0C2133]/55 backdrop-blur-xs flex justify-start"
+          className="uni-drawer-backdrop fixed inset-0 z-[70] lg:hidden bg-[#081929]/55 backdrop-blur-xs flex justify-start"
           onClick={onCloseMobile}
         >
           <div
@@ -432,10 +664,10 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
             aria-modal="true"
             aria-label={uiLang === 'fa' ? 'فهرست دروس دانشکده' : 'Faculty course outline'}
             tabIndex={-1}
-            className="faculty-study w-[390px] max-w-[92vw] h-dvh max-h-dvh flex flex-col overflow-hidden lg-surface-elevated [--lg-surface-elevated-bg:rgb(255_255_255/0.97)] dark:[--lg-surface-elevated-bg:rgb(15_29_42/0.97)] rounded-none pt-[env(safe-area-inset-top)] outline-none shadow-2xl"
+            className="w-[min(360px,88vw)] h-dvh max-h-dvh flex flex-col overflow-hidden bg-[#F4F8FC] dark:bg-[#0B1A29] rounded-e-[24px] border-e border-[#173B59]/12 dark:border-white/12 pt-[env(safe-area-inset-top)] outline-none shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {renderBody(true)}
+            {renderMobileDrawerBody()}
           </div>
         </div>,
         document.body
