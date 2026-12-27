@@ -21,9 +21,9 @@ import {
   type ArshadChoice,
   type ArshadExamYear,
   type ArshadSubjectId,
-} from '../../data/arshad_1264_exams';
-import { ARSHAD_1264_QUESTIONS } from '../../data/arshad_1264_questions';
-import type { ArshadExtractedQuestion } from '../../data/arshad_1264_q_types';
+} from '../../data/arshad/arshad_1264_exams';
+import { ARSHAD_1264_QUESTIONS } from '../../data/arshad/arshad_1264_questions';
+import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_q_types';
 import {
   filterArshadBank,
   findSimilarQuestions,
@@ -45,7 +45,7 @@ import {
   saveCustomExamReport,
   type SavedCustomExamReport,
 } from '../../lib/journey/custom_exam_report';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { useJourneyOwner } from './useJourneyOwner';
 import { canonicalLessonId } from '../../lib/journey/missions';

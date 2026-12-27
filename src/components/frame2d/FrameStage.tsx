@@ -1,10 +1,10 @@
 import { ChevronDown, ChevronLeft, ChevronRight, AlertTriangle, PencilLine } from 'lucide-react';
 import type { CanvasTool } from './types';
 import { hasUsableResults } from './results/comparison';
-import { TextbookMath } from '../TextbookMath';
+import { TextbookMath } from '../lesson/TextbookMath';
 import { useFrame } from './FrameContext';
 import { FrameCanvas } from './canvas/FrameCanvas';
-import { FrameViewportTools } from '../FrameWorkspace';
+import { FrameViewportTools } from '../structural/FrameWorkspace';
 import { ToolStrip, ViewControls } from './controls/ToolStrip';
 import { LoadShortcuts } from './controls/LoadShortcuts';
 import { NodeShortcuts } from './controls/NodeShortcuts';

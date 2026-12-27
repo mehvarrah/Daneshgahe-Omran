@@ -1,5 +1,5 @@
 import { Activity, ChartSpline, Layers3, Waves, Columns3, Construction } from 'lucide-react';
-import type { BenchResult, BenchValues } from '../../lib/engineering_bench';
+import type { BenchResult, BenchValues } from '../../lib/calculators/engineering_bench';
 
 export const subjects = {
   structures: {

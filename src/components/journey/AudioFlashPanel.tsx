@@ -1,5 +1,5 @@
 import { useJourneyOwner } from './useJourneyOwner';
-import { shouldIgnoreShortcut } from '../../lib/keyboard_shortcut';
+import { shouldIgnoreShortcut } from '../../lib/ui/keyboard_shortcut';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -31,7 +31,7 @@ import {
   type AudioRate,
   type AudioRevealMode,
 } from '../../lib/journey/audio_flash_queue';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 
 interface AudioFlashPanelProps {
   fa: boolean;

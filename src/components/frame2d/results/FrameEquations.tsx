@@ -1,5 +1,5 @@
 import { Sigma } from 'lucide-react';
-import { RichMathText, TextbookMath } from '../../TextbookMath';
+import { RichMathText, TextbookMath } from '../../lesson/TextbookMath';
 import { useFrame } from '../FrameContext';
 
 export function FrameEquations() {

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookMarked, Search, Volume2 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import {
   FAC13_MSC1264_GRAMMAR_BANK,
   FAC13_MSC1264_IDIOMS_BANK,

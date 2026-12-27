@@ -20,7 +20,7 @@ import {
   PLACEMENT_SKILL_DOMAINS,
   type PlacementQuestionSpec,
   type PlacementSkillDomain,
-} from '../../data/journey_mastery_catalog';
+} from '../../data/journey/journey_mastery_catalog';
 import {
   appendMasteryEvidence,
   appendMistakeEntry,
@@ -33,8 +33,8 @@ import {
 } from '../../lib/journey/mastery_engine';
 import { useJourneyOwner } from './useJourneyOwner';
 import { readPlacement, placementKey } from '../../lib/journey/session_draft';
-import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
-import { RichMathText } from '../TextbookMath';
+import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
+import { RichMathText } from '../lesson/TextbookMath';
 
 export interface AdaptivePlacementRunnerProps {
   langMode: LangMode;

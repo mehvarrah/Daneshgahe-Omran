@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import { solveAci214ConcreteQc } from '../../lib/construction/fac10_engineering_solvers';
 

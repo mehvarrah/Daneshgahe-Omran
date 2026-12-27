@@ -10,7 +10,7 @@ import {
   RotateCcw,
   Volume2,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type {
   EnglishSkillKind,
   MistakeEntry,

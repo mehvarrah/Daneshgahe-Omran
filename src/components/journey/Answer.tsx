@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, X } from 'lucide-react';
 import { parseNumber, shuffled, type Item, type Question } from '../../lib/journey/missions';
 import type { SessionDraft } from '../../lib/journey/session_draft';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { DiagramZoom, Footing } from './DiagramZoom';
 

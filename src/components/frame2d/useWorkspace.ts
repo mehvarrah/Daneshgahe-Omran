@@ -1,4 +1,4 @@
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import { useFrameState } from './useFrameState';
 import { useViewport } from './useViewport';
 import { createGeometryActions } from './model/createGeometryActions';

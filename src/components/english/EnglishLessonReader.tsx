@@ -13,7 +13,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { EnglishExercise, EnglishLesson } from '../../data/faculties/fac13/fac13_english_types';
 import {
   FAC13_GENERAL_LESSONS,
@@ -33,7 +33,7 @@ import {
 } from '../../lib/english/english_exercise_engine';
 import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 import { EnglishExerciseRunner } from './EnglishExerciseRunner';
-import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
+import { getBalancedTwoColSpan } from '../ui/UniversityUiPrimitives';
 import { ReaderModeToggleButton } from '../reader/ReaderModeToggleButton';
 
 interface EnglishLessonReaderProps {

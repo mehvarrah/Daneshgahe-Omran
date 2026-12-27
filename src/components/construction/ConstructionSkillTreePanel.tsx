@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Target,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
 import type { ConstructionModeId } from '../../lib/construction/construction_calculator';

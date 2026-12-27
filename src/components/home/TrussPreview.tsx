@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Lightbulb, Plus, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { pickLangText } from '../../platform/bilingual';
-import { BilingualSubtitle } from '../BilingualSubtitle';
+import { pickLangText } from '../../platform/i18n/bilingual';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 import { UniversityGlassButton } from '../university-glass';
 
 // A pin-jointed four-bar linkage compared with the same linkage braced by a diagonal.

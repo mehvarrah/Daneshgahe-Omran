@@ -17,8 +17,8 @@ import {
   ShieldAlert,
   Wrench,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
-import { UniversityTabBar } from '../UniversityUiPrimitives';
+import type { LangMode } from '../views/ChapterSandbox';
+import { UniversityTabBar } from '../ui/UniversityUiPrimitives';
 import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import {
   computeFac10DashboardSnapshot,

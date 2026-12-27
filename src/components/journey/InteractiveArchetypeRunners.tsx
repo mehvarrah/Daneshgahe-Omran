@@ -23,7 +23,7 @@ import type {
   SieveSelectionExercise,
   SolutionCompletionExercise,
   SymbolUnitMatchExercise,
-} from '../../data/journey_interactive_exercises';
+} from '../../data/journey/journey_interactive_exercises';
 import {
   evaluateAudioTranscript,
   evaluateConnectionVisualId,
@@ -37,7 +37,7 @@ import {
   type NumericUnitInput,
   type StepEvaluationResult,
 } from '../../lib/journey/interactive_engine';
-import { RichMathText, TextbookMath } from '../TextbookMath';
+import { RichMathText, TextbookMath } from '../lesson/TextbookMath';
 
 export interface ArchetypeRunnerProps {
   exercise: Exclude<InteractiveExerciseSpec, { archetype: 'statics_beam_session' }>;

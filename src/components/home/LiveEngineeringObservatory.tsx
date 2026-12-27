@@ -2,15 +2,15 @@ import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'reac
 import { ArrowLeft, ArrowRight, BookOpen, ChartNoAxesCombined, ChevronDown, GitCompareArrows, Lightbulb, Maximize, Minimize, Pause, Play, RotateCcw, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import type { CalculatorId } from '../../contracts/calculator_modes';
-import { BilingualSubtitle } from '../BilingualSubtitle';
-import { normalizeNumericDigits } from '../../lib/calc_input_utils';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
+import { normalizeNumericDigits } from '../../lib/calculators/calc_input_utils';
 import { calculatorFor, experiments, initialValues, solveExperiment,
-  type BenchControl, type BenchValues, type HomeCalculatorOptions, type Experiment } from '../../lib/engineering_bench';
+  type BenchControl, type BenchValues, type HomeCalculatorOptions, type Experiment } from '../../lib/calculators/engineering_bench';
 import { describeExperiment, subjects } from './benchContent';
 import { BenchDiagram } from './BenchDiagram';
 import './bench.css';
 
-const Equation = lazy(() => import('../TextbookMath').then(m => ({ default: m.TextbookMath })));
+const Equation = lazy(() => import('../lesson/TextbookMath').then(m => ({ default: m.TextbookMath })));
 
 export interface LiveObservatoryProps {
   langMode: LangMode;

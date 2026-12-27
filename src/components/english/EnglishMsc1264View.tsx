@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { EnglishExamAttempt } from '../../data/faculties/fac13/fac13_english_types';
 import {
   FAC13_MSC1264_EXAMS,
@@ -29,7 +29,7 @@ import {
   type MscExamEvaluation,
   type MscMockExam,
 } from '../../lib/english/english_msc_engine';
-import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
+import { getBalancedTwoColSpan } from '../ui/UniversityUiPrimitives';
 import { EnglishMsc1264BankPanel } from './EnglishMsc1264BankPanel';
 
 interface EnglishMsc1264ViewProps {

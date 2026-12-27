@@ -16,7 +16,7 @@ import { HOME_FACULTIES_LITE, getHomeFacultyLiteById } from '../../data/home_cat
 import {
   apiGetLibraryItems,
   type LibraryItemDto,
-} from '../../platform/account_api';
+} from '../../platform/storage/account_api';
 import { useAccountSession } from '../account/AccountSessionContext';
 
 export interface StudyDeskLibraryPanelProps {

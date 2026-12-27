@@ -13,7 +13,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type {
   CivilDomainId,
   CivilEnglishTerm,
@@ -31,7 +31,7 @@ import {
   type GlossaryQuizEvaluation,
 } from '../../lib/english/english_glossary_engine';
 import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
-import { getBalancedLgTwoColSpan } from '../UniversityUiPrimitives';
+import { getBalancedLgTwoColSpan } from '../ui/UniversityUiPrimitives';
 
 interface EnglishGlossaryViewProps {
   langMode: LangMode;

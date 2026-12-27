@@ -14,7 +14,7 @@ import {
   Sparkles,
   Volume2,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { CivilEnglishTerm } from '../../data/faculties/fac13/fac13_english_types';
 import { FAC13_BIBLIOGRAPHY } from '../../data/faculties/fac13/fac13_bibliography';
 import {

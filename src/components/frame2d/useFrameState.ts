@@ -1,6 +1,6 @@
 import { recordEdit, type FrameHistory } from './model/history';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import {
   FRAME_2D_PRESETS,
   type FrameModel,
@@ -9,7 +9,7 @@ import {
   type SupportType,
 } from '../../lib/structural/frame2d_engine';
 import { hasSelfWeightLoads, loadFrame2DDraft, saveFrame2DDraft } from '../../lib/structural/frame2d_utils';
-import { type FramePage, useCompactFrame } from '../FrameWorkspace';
+import { type FramePage, useCompactFrame } from '../structural/FrameWorkspace';
 import type { CameraState, CanvasTool, DiagramOverlay, DragInfo, InspectorTab } from './types';
 import { BASE_SVG_H, BASE_SVG_W, computeFitCamera } from './canvas/geometry';
 import { cloneModel } from './model/model';

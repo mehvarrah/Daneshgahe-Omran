@@ -12,7 +12,7 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,

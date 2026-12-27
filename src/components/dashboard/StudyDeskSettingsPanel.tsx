@@ -21,11 +21,11 @@ import {
   type DeskSurfacePreference,
   type StudyDeskPreferences,
   type StudyPlaybackRate,
-} from '../../platform/study_preferences';
+} from '../../platform/preferences/study_preferences';
 import {
   readGuestAvatarUrl,
   writeGuestAvatarUrl,
-} from '../../platform/profile_avatars';
+} from '../../platform/media/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
 import { ProfileAvatarPicker } from './ProfileAvatarPicker';
 import { StudyDeskPrivacySection } from './StudyDeskPrivacySection';

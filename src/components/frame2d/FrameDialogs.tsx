@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { Frame2DQuickGeneratorModal, Frame2DShortcutsModal } from '../Frame2DQuickGeneratorModal';
+import { Frame2DQuickGeneratorModal, Frame2DShortcutsModal } from '../structural/Frame2DQuickGeneratorModal';
 import { CadSvgIcon } from './canvas/symbols';
 import { useFrame } from './FrameContext';
 

@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
 import type { ConstructionModeId } from '../../lib/construction/construction_calculator';
 import {

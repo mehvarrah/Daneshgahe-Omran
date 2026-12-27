@@ -14,9 +14,9 @@ import {
   Target,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import type { ArshadExamYear, ArshadSubjectId } from '../../data/arshad_1264_exams';
+import type { ArshadExamYear, ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import { goals, specialties, stagesFor, type Goal, type Specialty } from '../../data/journey';
-import type { StudySessionModeId } from '../../data/journey_mastery_catalog';
+import type { StudySessionModeId } from '../../data/journey/journey_mastery_catalog';
 import { computeSanjeshPercent } from '../../lib/journey/arshad_1264_engine';
 import {
   readCityStore,
@@ -43,7 +43,7 @@ import { repairItems } from '../../lib/journey/mistake_repair';
 import { resolveArshadMissionSlot } from '../../lib/journey/session_bookmarks';
 import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
 import { readSession, sessionKey, readPlacement, type BankPosition } from '../../lib/journey/session_draft';
-import { removeSafe } from '../../platform/safe_storage';
+import { removeSafe } from '../../platform/storage/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { canonicalLessonId, type Item } from '../../lib/journey/missions';
 import {
@@ -55,9 +55,9 @@ import {
   sprintItems,
 } from '../../lib/journey/progress';
 import { createJourneyAttemptId, applyAttemptEvents, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
-import { lazyWithRetry } from '../../platform/lazy_import';
-import { BilingualSubtitle } from '../BilingualSubtitle';
-import { ErrorBoundary } from '../ErrorBoundary';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { BridgeChapterMap } from './BridgeChapterMap';
 import { Crossing } from './Crossing';
 import { FocusChoices, JourneyDock, JourneyHeader, JourneyLinks, useJourneyPage, type JourneyPage as JourneyExamTab, type JourneyChrome } from './JourneyNavigation';

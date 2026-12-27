@@ -7,7 +7,7 @@ import {
   Compass,
   TrendingUp,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { EnglishLearnerState, EnglishSkillNode } from '../../data/faculties/fac13/fac13_english_types';
 import {
   buildRealisticStudyPlan,

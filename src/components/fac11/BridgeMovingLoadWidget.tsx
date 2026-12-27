@@ -16,7 +16,7 @@ import {
   parseLocalizedNumber,
   solveSimpleBridgeMovingLoad,
 } from '../../lib/special_structures/bridge_moving_load';
-import { prefersReducedMotion } from '../../platform/motion_preferences';
+import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
 
 type GuessChoice = 'yes_midspan' | 'no_near_left' | 'equal_always';
 

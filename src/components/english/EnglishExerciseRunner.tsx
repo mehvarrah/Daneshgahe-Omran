@@ -7,7 +7,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { EnglishExercise } from '../../data/faculties/fac13/fac13_english_types';
 import { FAC13_DIAGRAM_SPECS } from '../../data/faculties/fac13/fac13_general_lessons';
 import {

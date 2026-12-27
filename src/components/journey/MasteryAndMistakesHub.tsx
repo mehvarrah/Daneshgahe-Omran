@@ -30,7 +30,7 @@ import {
   type MistakeCategoryId,
   type MistakeCategoryOrUnknown,
   type StudySessionModeId,
-} from '../../data/journey_mastery_catalog';
+} from '../../data/journey/journey_mastery_catalog';
 import {
   computeSkillMastery,
   type MistakeNotebookEntry,
@@ -39,7 +39,7 @@ import {
   type MasteryNotebookStore,
 } from '../../lib/journey/mastery_engine';
 import type { Progress } from '../../lib/journey/progress';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { AdaptivePlacementRunner } from './AdaptivePlacementRunner';
 
 export interface MasteryAndMistakesHubProps {

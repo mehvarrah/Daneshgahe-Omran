@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { DEFAULT_PROFILE_AVATARS } from '../../platform/profile_avatars';
+import { DEFAULT_PROFILE_AVATARS } from '../../platform/media/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
 
 type AuthTab = 'login' | 'register' | 'verify' | 'reset';

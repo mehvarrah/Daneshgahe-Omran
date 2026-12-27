@@ -34,8 +34,8 @@ import {
   buildFacultyProgressRows,
   computeTransparentProgress,
   type FacultyCompletedCountDto,
-} from '../../platform/account_api';
-import { scanLocalGuestData } from '../../platform/migration_scanner';
+} from '../../platform/storage/account_api';
+import { scanLocalGuestData } from '../../platform/storage/migration_scanner';
 import {
   findExamQuestionDescriptor,
   findFlashcardDescriptor,
@@ -44,11 +44,11 @@ import {
   writeStudyPreferences,
   type DeskSurfacePreference,
   type StudyDeskPreferences,
-} from '../../platform/study_preferences';
+} from '../../platform/preferences/study_preferences';
 import {
   readGuestAvatarUrl,
   writeGuestAvatarUrl,
-} from '../../platform/profile_avatars';
+} from '../../platform/media/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 import { AuthModal } from './AuthModal';

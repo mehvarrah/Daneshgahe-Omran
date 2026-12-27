@@ -19,7 +19,7 @@ import {
   INTERACTIVE_EXERCISE_MAP,
   type InteractiveArchetype,
   type InteractiveExerciseSpec,
-} from '../../data/journey_interactive_exercises';
+} from '../../data/journey/journey_interactive_exercises';
 import { createSingleAttemptGuard } from '../../lib/journey/interactive_engine';
 import {
   appendMasteryEvidence,
@@ -30,7 +30,7 @@ import {
 } from '../../lib/journey/mastery_engine';
 import { recordAnswer, type Progress } from '../../lib/journey/progress';
 import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
-import { BilingualSubtitle } from '../BilingualSubtitle';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 import { InteractiveArchetypeRunner } from './InteractiveArchetypeRunners';
 import { StaticsBeamLab } from './StaticsBeamLab';
 

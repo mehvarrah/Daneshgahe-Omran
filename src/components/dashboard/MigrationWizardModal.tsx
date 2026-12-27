@@ -22,11 +22,11 @@ import {
   type ImportCommitResponseDto,
   type ImportDiagnosticDto,
   type ImportPreviewResponseDto,
-} from '../../platform/account_api';
+} from '../../platform/storage/account_api';
 import {
   downloadLocalBackupJson,
   scanLocalGuestData,
-} from '../../platform/migration_scanner';
+} from '../../platform/storage/migration_scanner';
 import { useAccountSession } from '../account/AccountSessionContext';
 
 export interface MigrationWizardModalProps {

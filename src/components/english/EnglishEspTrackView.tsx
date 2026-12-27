@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { BookMarked, CheckCircle2, Clock, Link2, Play, Wrench } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type {
   CivilDomainId,
   EnglishExercise,
@@ -11,7 +11,7 @@ import { FAC13_CIVIL_GLOSSARY } from '../../data/faculties/fac13/fac13_civil_glo
 import { CIVIL_DOMAIN_META } from '../../lib/english/english_glossary_engine';
 import type { ExerciseEvaluationResult } from '../../lib/english/english_exercise_engine';
 import { EnglishLessonReader } from './EnglishLessonReader';
-import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
+import { getBalancedTwoColSpan } from '../ui/UniversityUiPrimitives';
 
 interface EnglishEspTrackViewProps {
   langMode: LangMode;

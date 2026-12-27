@@ -6,11 +6,11 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import { FAC13_PLACEMENT_QUESTIONS } from '../../data/faculties/fac13/fac13_placement_and_skills';
 import type { PlacementResult } from '../../data/faculties/fac13/fac13_english_types';
 import { evaluateEnglishPlacement } from '../../lib/english/english_placement';
-import { balanceMcqSet } from '../../lib/quiz_options';
+import { balanceMcqSet } from '../../lib/learning/quiz_options';
 import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 
 interface EnglishPlacementViewProps {

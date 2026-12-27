@@ -19,7 +19,7 @@ import {
   type ArshadChoice,
   type ArshadExamYear,
   type ArshadSubjectId,
-} from '../../data/arshad_1264_exams';
+} from '../../data/arshad/arshad_1264_exams';
 import {
   toLocaleDigits,
   type ArshadAnswerMap,

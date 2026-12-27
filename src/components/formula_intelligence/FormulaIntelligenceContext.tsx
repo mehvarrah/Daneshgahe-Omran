@@ -10,7 +10,7 @@ import React, {
   useState,
 } from 'react';
 import { Loader2, Sparkles, X } from 'lucide-react';
-import { prefetchOnce } from '../../lib/route_prefetch';
+import { prefetchOnce } from '../../lib/routing/route_prefetch';
 import type {
   ExplorerSessionState,
   HoverPreviewState,

@@ -5,7 +5,7 @@ import {
   DEFAULT_PROFILE_AVATARS,
   MAX_CUSTOM_AVATAR_DATA_URL_CHARS,
   findProfileAvatarPreset,
-} from '../../platform/profile_avatars';
+} from '../../platform/media/profile_avatars';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 
 export interface ProfileAvatarPickerProps {

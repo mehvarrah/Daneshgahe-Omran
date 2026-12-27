@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 
 export type FoundationsLabTab = 'lifecycle_actors' | 'wbs_raci_studio' | 'site_docs_typology';
 

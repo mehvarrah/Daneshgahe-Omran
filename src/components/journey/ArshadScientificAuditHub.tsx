@@ -18,7 +18,7 @@ import {
 import {
   ARSHAD_1264_EXAMS,
   type ArshadExamYear,
-} from '../../data/arshad_1264_exams';
+} from '../../data/arshad/arshad_1264_exams';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import {
   addAuditReviewNote,
@@ -30,7 +30,7 @@ import {
   type AuditNoteCategory,
   type AuditReviewNote,
 } from '../../lib/journey/arshad_scientific_audit';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 
 interface ArshadScientificAuditHubProps {
   fa: boolean;

@@ -1,4 +1,4 @@
-import type { BenchResult, BenchValues } from '../../lib/engineering_bench';
+import type { BenchResult, BenchValues } from '../../lib/calculators/engineering_bench';
 import { computeHarmonicMetrics } from '../../lib/chopra/chopra_ch03_textbook_physics';
 import { normalPdf } from '../../lib/math/math_stats_engine';
 

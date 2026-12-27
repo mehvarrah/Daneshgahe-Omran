@@ -25,11 +25,11 @@ import {
   Zap,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../../platform/bilingual';
+import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../../platform/i18n/bilingual';
 import {
   SESSION_MODES_CATALOG,
   type StudySessionModeId,
-} from '../../data/journey_mastery_catalog';
+} from '../../data/journey/journey_mastery_catalog';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';

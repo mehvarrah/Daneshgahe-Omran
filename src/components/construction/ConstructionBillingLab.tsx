@@ -11,13 +11,13 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
 } from '../../lib/construction/fac10_progress';
 import { solveClause29Compliance } from '../../lib/construction/fac10_engineering_solvers';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 
 export type ConstructionBillingTab =
   | 'bill_ipc_audit'

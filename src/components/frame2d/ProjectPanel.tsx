@@ -1,5 +1,5 @@
 import { Download, FilePlus2, FileText, Keyboard, RotateCcw, Sparkles, Upload } from 'lucide-react';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { UniversityGlassButton } from '../university-glass';
 import { FRAME_2D_PRESETS } from '../../lib/structural/frame2d_engine';
 import { useFrame } from './FrameContext';

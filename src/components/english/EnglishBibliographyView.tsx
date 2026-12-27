@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ExternalLink, Search, ShieldCheck } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import {
   FAC13_BIBLIOGRAPHY,
   FAC13_CITATION_POLICY,
@@ -9,7 +9,7 @@ import type {
   BibliographyCategory,
   BibliographyTier,
 } from '../../data/faculties/fac13/fac13_english_types';
-import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
+import { getBalancedTwoColSpan } from '../ui/UniversityUiPrimitives';
 
 interface EnglishBibliographyViewProps {
   langMode: LangMode;

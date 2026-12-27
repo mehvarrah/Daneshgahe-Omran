@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, Compass, Play } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { CefrLevel, EnglishExercise, EnglishLesson } from '../../data/faculties/fac13/fac13_english_types';
 import {
   FAC13_GENERAL_LESSONS,
@@ -11,7 +11,7 @@ import {
   type ExerciseEvaluationResult,
 } from '../../lib/english/english_exercise_engine';
 import { EnglishLessonReader } from './EnglishLessonReader';
-import { getBalancedTwoColSpan } from '../UniversityUiPrimitives';
+import { getBalancedTwoColSpan } from '../ui/UniversityUiPrimitives';
 
 interface EnglishGeneralTrackViewProps {
   langMode: LangMode;

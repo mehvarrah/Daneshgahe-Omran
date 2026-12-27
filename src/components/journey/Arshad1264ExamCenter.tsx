@@ -45,12 +45,12 @@ import {
   type ArshadChoice,
   type ArshadExamYear,
   type ArshadSubjectId,
-} from '../../data/arshad_1264_exams';
+} from '../../data/arshad/arshad_1264_exams';
 import {
   ARSHAD_1264_QUESTIONS,
   getArshadQuestionsByYear,
   type ArshadExtractedQuestion,
-} from '../../data/arshad_1264_questions';
+} from '../../data/arshad/arshad_1264_questions';
 import {
   formatCountdown,
   getArchiveSummaryStats,
@@ -71,7 +71,7 @@ import {
   type ArshadBridgeStore,
 } from '../../lib/journey/arshad_scientific_audit';
 import { buildArshadQuestionLessonUrl } from '../../lib/journey/missions';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import type { ExamController } from './useTimedExam';
 import { secondsLeft } from '../../lib/journey/timed_exam';
 import { ArshadPdfBookletExamPanel } from './ArshadPdfBookletExamPanel';

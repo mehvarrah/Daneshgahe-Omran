@@ -26,7 +26,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { ARSHAD_1264_EXAMS, type ArshadExamYear } from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_EXAMS, type ArshadExamYear } from '../../data/arshad/arshad_1264_exams';
 import {
   buildChapterNodes,
   DISCIPLINE_BRANCHES,
@@ -38,8 +38,8 @@ import {
 } from '../../lib/journey/journey_plan';
 import { type Item } from '../../lib/journey/missions';
 import { type Progress } from '../../lib/journey/progress';
-import { prefersReducedMotion } from '../../platform/motion_preferences';
-import { BilingualSubtitle } from '../BilingualSubtitle';
+import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 import type { Run } from './Session';
 
 interface BridgeChapterMapProps {

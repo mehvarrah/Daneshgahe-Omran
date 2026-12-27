@@ -21,7 +21,7 @@ import {
   Trash2,
   Wrench,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
 import {
   FAC10_MODULES,
@@ -51,7 +51,7 @@ import {
   type Fac10DashboardSnapshot,
 } from '../../lib/construction/fac10_progress';
 import type { Fac10LearningSnapshot } from '../../lib/construction/fac10_learning_engine';
-import { RichMathText, TextbookMath } from '../TextbookMath';
+import { RichMathText, TextbookMath } from '../lesson/TextbookMath';
 
 interface ConstructionOfflineAssistantProps {
   langMode: LangMode;
