@@ -54,7 +54,7 @@ function nonBlockingCssPlugin(): Plugin {
  */
 const AISTUDIO_MEDIA_BASE_URL = (
   process.env.AISTUDIO_MEDIA_BASE_URL ||
-  'https://cdn.jsdelivr.net/gh/mehvarrah/Daneshgahe-Omran@main/public/assets/aistudio'
+  'https://cdn.jsdelivr.net/gh/mehvarrah/daneshkade-omran-media@main/aistudio'
 ).replace(/\/+$/, '');
 
 function excludeAistudioFromBuildPlugin(): Plugin {
@@ -182,7 +182,7 @@ export default defineConfig(({ command }) => {
             }
             if (
               /[\\/]src[\\/]lib[\\/]journey[\\/](mission_catalog|scheduler|study_records|focus)\.ts$/.test(id) ||
-              /[\\/]src[\\/]data[\\/](journey|journey_drills|journey_phase4_catalog|arshad_1264_exams)\.ts$/.test(id)
+              /[\\/]src[\\/]data[\\/](journey|journey_drills|journey_mastery_catalog|arshad_1264_exams)\.ts$/.test(id)
             ) {
               return 'data-journey-core';
             }
