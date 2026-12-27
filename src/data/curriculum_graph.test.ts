@@ -9,7 +9,7 @@ import {
   hasCurriculumCycle,
 } from './curriculum_graph';
 import { VALID_CALC_IDS, VALID_FACULTY_IDS } from './home_catalog_lite';
-import { hasFacultyLessonsLoader, loadFacultyLessons } from '../lib/faculty_lessons_loader';
+import { hasFacultyLessonsLoader, loadFacultyLessons } from '../lib/faculty/faculty_lessons_loader';
 import { FLUID_CHAPTERS_14 } from './fluids_course/curriculum_map';
 
 test('Audit Stage 3: 14-faculty curriculum prerequisite graph is complete, valid, and strictly acyclic (DAG)', () => {
