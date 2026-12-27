@@ -1,6 +1,6 @@
 import { journeyKey } from '../../platform/journey_sync_store';
 import { z } from 'zod';
-import { PLACEMENT_SKILL_DOMAINS, type MistakeCategoryOrUnknown } from '../../data/journey_phase4_catalog';
+import { PLACEMENT_SKILL_DOMAINS, type MistakeCategoryOrUnknown } from '../../data/journey_mastery_catalog';
 import {
   FRIENDLY_LEAGUE_COHORT,
   OMRAN_C_COSMETICS_CATALOG,
@@ -16,7 +16,7 @@ import {
   type SocraticLadderSpec,
   type SpecialistBadgeSpec,
   type WeeklyMissionSpec,
-} from '../../data/journey_phase5_catalog';
+} from '../../data/journey_mascot_assets';
 import { getSafe, setSafe } from '../../platform/safe_storage';
 import { computeSkillMastery, type MasteryNotebookStore } from './mastery_engine';
 import type { Progress } from './progress';

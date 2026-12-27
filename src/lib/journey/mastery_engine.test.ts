@@ -5,7 +5,7 @@ import {
   MISTAKE_CATEGORIES,
   PLACEMENT_SKILL_DOMAINS,
   SESSION_MODES_CATALOG,
-} from '../../data/journey_phase4_catalog';
+} from '../../data/journey_mastery_catalog';
 import { initialProgress, recordAnswer } from './progress';
 import {
   appendMasteryEvidence,

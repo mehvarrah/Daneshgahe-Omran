@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ARSHAD_1264_EXAMS } from '../../data/arshad_1264_exams';
-import { PLACEMENT_SKILL_DOMAINS } from '../../data/journey_phase4_catalog';
+import { PLACEMENT_SKILL_DOMAINS } from '../../data/journey_mastery_catalog';
 import { loadMission } from './missions';
 import { initialProgress, recordAnswer, validateJourney } from './progress';
 import { JourneyAttemptEventSchema, applyAttemptEvents, mergeJourneyProgress } from './sync_merge';

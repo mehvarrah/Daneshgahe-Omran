@@ -9,7 +9,7 @@ import {
   type MistakeCategoryOrUnknown,
   type PlacementQuestionSpec,
   type PlacementSkillDomain,
-} from '../../data/journey_phase4_catalog';
+} from '../../data/journey_mastery_catalog';
 import { getSafe, setSafe } from '../../platform/safe_storage';
 import type { Progress } from './progress';
 

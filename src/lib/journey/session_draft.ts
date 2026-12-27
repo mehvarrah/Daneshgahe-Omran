@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { examYearSchema, subjectIdSchema } from './study_records';
 import { missionIds, validItem } from './mission_catalog';
-import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_phase4_catalog';
+import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_mastery_catalog';
 import { journeyKey, readJourneyDraft } from '../../platform/journey_sync_store';
 
 const item = z.object({ id: z.string(), slot: z.number().int() }).refine(i => validItem(i.id, i.slot));

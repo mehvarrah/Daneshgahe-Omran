@@ -5,7 +5,7 @@ import {
   OMRAN_C_COSMETICS_CATALOG,
   SPECIALIST_BADGES_CATALOG,
   WEEKLY_MISSIONS_CATALOG,
-} from '../../data/journey_phase5_catalog';
+} from '../../data/journey_mascot_assets';
 import { emptyMasteryStore } from './mastery_engine';
 import {
   applyStreakRestDay,
@@ -216,7 +216,7 @@ test('Weekly missions and specialist badges evaluate live progress accurately', 
 });
 
 test('selectCurrentOmranCMood resolves all expected states across the 8-mood catalog', async () => {
-  const { OMRAN_C_MOODS } = await import('../../data/journey_phase5_catalog.ts');
+  const { OMRAN_C_MOODS } = await import('../../data/journey_mascot_assets.ts');
   const { selectCurrentOmranCMood } = await import('./motivation_engine.ts');
   assert.equal(OMRAN_C_MOODS.length, 8);
   assert.equal(new Set(OMRAN_C_MOODS.map((m) => m.id)).size, 8);

@@ -1,7 +1,7 @@
 // Lightweight catalog shared with Node. The full question bank stays in the client.
 import { ARSHAD_1264_EXAMS } from '../../data/arshad_1264_exams.ts';
 import { specialties, stagesFor, paths, type Goal, type Specialty } from '../../data/journey.ts';
-import { PLACEMENT_SKILL_DOMAINS } from '../../data/journey_phase4_catalog.ts';
+import { PLACEMENT_SKILL_DOMAINS } from '../../data/journey_mastery_catalog.ts';
 
 export const trackIds = (goal: Goal, specialty?: Specialty) => stagesFor(goal, specialty).flatMap(stage => stage.ids);
 export const missionIds = [...new Set([
