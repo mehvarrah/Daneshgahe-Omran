@@ -157,36 +157,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* KPI Strip */
-.jy-kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  border-top: 1px solid var(--jy-line);
-  padding-top: 14px;
-  margin-top: 6px;
-}
-
-.jy-kpi {
-  text-align: center;
-  padding: 6px 4px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--tint) 75%, transparent);
-}
-
-.jy-kpi strong {
-  display: block;
-  font-size: 18px;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.jy-kpi span {
-  font-size: 13px;
-  color: var(--sub);
-  font-weight: 600;
-}
-
 /* Study Hours Bar Chart */
 .jy-bars-wrap {
   display: grid;

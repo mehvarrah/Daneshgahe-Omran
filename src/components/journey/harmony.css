@@ -66,7 +66,6 @@
 .jy-screen .trip-bay.expanded .trip-bay-index { background: var(--foam); color: var(--jy-accent); }
 .jy-screen .trip-branch-bar button { min-height: 44px; }
 .jy-screen .trip-branch-bar { flex-wrap: wrap; }
-.jy-screen .jy-kpi-strip { margin-top: 16px; }
 @media(min-width: 350px) and (max-width: 659px) {
   .jy-screen .jy-rings-card { grid-template-columns: minmax(100px, .75fr) minmax(0, 1fr); gap: 12px; }
   .jy-screen .jy-rings-wrap { width: min(100%, 150px); height: auto; aspect-ratio: 1; }
@@ -117,6 +116,8 @@
   .jy-dock-lens { transition: transform .46s var(--jy-spring); }
   .jy-dock button[aria-current] svg,.jy-dock button[data-group-active] svg { animation: jy-pick .42s var(--jy-spring); }
   .jy-screen { animation: jy-pane .32s var(--jy-ease); }
+  .jy-screen[data-page=focus] { transform-origin:center 75svh;animation:jy-open-room .5s var(--jy-spring); }
+  @keyframes jy-open-room { from { opacity:.25; transform:translateY(12px) scale(.93); } }
   .jy-screen :is(.jy-progress,.jy-next,.jy-week) { animation: jy-pane .36s var(--jy-ease) backwards; }
   .jy-screen .jy-progress { animation-delay: .04s; }
   .jy-screen .jy-next { animation-delay: .07s; }

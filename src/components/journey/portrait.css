@@ -1,0 +1,41 @@
+.jy-portrait { display:grid; gap:4px; padding:6px 0 18px; border-bottom:1px solid var(--jy-line); margin-bottom:15px }
+.jy-portrait-day,.jy-bubbles {display:flex;justify-content:center;align-items:center;gap:14px}
+.jy-portrait-day h1 {font-size:21px;line-height:1.55;overflow-wrap:anywhere}
+.jy-portrait-day p {font-size:14px;line-height:1.7}
+.jy-orbit {position:relative;display:grid;place-items:center;flex:none;width:108px;aspect-ratio:1}
+.jy-orbit svg {position:absolute;inset:0;color:var(--jy-accent)}
+.jy-orbit img {border-radius:50%;background:#c9ecff}
+.jy-bubbles {gap:clamp(5px,2vw,14px); margin-top:1px}
+.jy-bubbles div {
+  --tone:#075cdb; --fill:#daefff; --delay:.06s;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;line-height:1.4;background:var(--fill);color:var(--tone);
+  width:min(31%,106px);aspect-ratio:1;border-radius:50%;font-weight:730;font-size:13px;
+}
+.jy-bubbles strong {font-variant-numeric:tabular-nums;font-size:clamp(16px,5vw,22px);max-width:90%}
+.jy-bubbles div:nth-child(2) {--tone:#ac4404;--fill:#ffead2;--delay:.15s; margin-top:16px}
+.jy-bubbles div:nth-child(3) {--tone:#7144bd;--fill:#ede4ff;--delay:.24s}
+.jy-bubbles svg {fill:color-mix(in srgb,currentColor 18%,transparent)}
+.dark .jy-bubbles div {background:color-mix(in srgb,var(--tone) 35%,#132544);color:var(--fill)}
+@media(max-width:365px) {
+  .jy-bubbles div {font-size:12px}
+  .jy-orbit {width:94px}
+  .jy-portrait-day {gap:8px}
+}
+@media(min-width:680px) {
+  .jy-portrait {grid-template-columns:1fr 1.16fr;gap:20px}
+  .jy-portrait-day {justify-content:start}
+  .jy-bubbles div {font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .jy-orbit svg path {animation:jy-tick .42s var(--jy-spring) backwards;transform-box:fill-box;transform-origin:bottom}
+  .jy-orbit > :not(svg) {animation:jy-award .56s var(--jy-spring) backwards}
+  .jy-bubbles div {animation:jy-award .7s var(--jy-spring) var(--delay) backwards}
+  .jy-rings-wrap circle + circle {animation:jy-draw .96s var(--jy-ease) .24s backwards}
+  .jy-analytics polyline {animation:jy-line 1.12s var(--jy-ease) backwards}
+  .jy-bar-fill {transform-origin:bottom;animation:jy-tick .55s var(--jy-spring) backwards}
+  @keyframes jy-tick {from {transform:scaleY(0)}}
+  @keyframes jy-award {from{transform:translateY(18px) scale(.5);opacity:0} 48% {opacity:1;transform:translateY(-5px) scale(1.05)}}
+  @keyframes jy-draw {from {stroke-dashoffset:var(--ring-length)}}
+  @keyframes jy-line {from {stroke-dashoffset:1}}
+}

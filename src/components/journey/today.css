@@ -48,14 +48,14 @@
   box-shadow:0 9px 22px #0657c323;
   display:flex;align-items:center;min-height:225px;
 }
-.jy-landscape,.jy-landscape::after,.jy-landscape svg {position:absolute;inset:0;width:100%;height:100%}
+.jy-landscape,.jy-landscape::after,.jy-skyline {position:absolute;inset:0;width:100%;height:100%}
 .jy-landscape {z-index:-1;pointer-events:none;direction:ltr}
 .jy-hero:dir(ltr) .jy-landscape {transform:scaleX(-1)}
 .jy-landscape::after {
   content:"";background:linear-gradient(90deg,transparent 6%,#0765df22 32%,#0759d4f5 54%,#064ec1 93%);
 }
-.jy-landscape img {
-  position:absolute;z-index:1;bottom:-1%;left:-2%;width:42%;max-height:91%;object-fit:contain;object-position:bottom;
+.jy-greeter {
+  position:absolute;z-index:1;bottom:1%;left:0;width:42%;height:100%;overflow:visible;
   filter:drop-shadow(0 6px 6px #203f8b3b);
 }
 .jy-copy {width:62%;padding:20px 0;padding-inline-start:18px;min-width:0}
@@ -181,8 +181,8 @@
 @media(min-width:500px) {
   .journey-shell {padding-inline:24px}
   .jy-copy {padding:26px 0;padding-inline-start:28px}
-  .jy-landscape svg {width:max(480px,81%)}
-  .jy-landscape img {width:36%;left:0}
+  .jy-skyline {width:max(480px,81%)}
+  .jy-greeter {width:39%}
   .jy-copy button {padding-inline:23px}
 }
 @media(min-width:800px) {
@@ -212,8 +212,20 @@
   .trip :is(.jy-copy button,.jy-row,.jy-dock button,.jy-date,.jy-goal) {transition:transform .32s cubic-bezier(.2,1.6,.33,1),background-color .2s}
   .trip .jy-links button {transition:transform .28s cubic-bezier(.2,1.6,.33,1)}
   .trip :is(.jy-copy button,.jy-row,.jy-dock button,.jy-date,.jy-goal,.jy-links button):active {transform:scale(.965)}
-  .jy-landscape img {animation:jy-arrive .65s cubic-bezier(.21,1.32,.42,1)}
-  @keyframes jy-arrive {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .jy-greeting {animation:jy-arrive .82s var(--jy-spring) backwards}
+  .jy-greeter .or-arm.or-far {animation:jy-hello 2.45s ease-in-out .36s}
+  .jy-greeter .or-far .or-forearm {animation:jy-wave 2.45s ease-in-out .36s}
+  .jy-greeter .or-body {animation-iteration-count:2}
+  .jy-greeter :is(.or-face,.or-tail,.or-blink) {animation-iteration-count:1}
+  .jy-copy > * {animation:jy-reveal .55s var(--jy-spring) backwards}
+  .jy-copy h2 {animation-delay:.06s}
+  .jy-copy .jy-meta {animation-delay:.11s}
+  .jy-copy button {animation-delay:.16s}
+  .jy-ring > svg:last-child {animation:jy-pick .62s var(--jy-spring) .3s backwards}
+  @keyframes jy-arrive {from{transform:translate(-117px,15px) rotate(-8deg)}to{transform:none}}
+  @keyframes jy-hello {15%,82% {transform:rotate(-82deg)}}
+  @keyframes jy-wave {17%,41%,65% {transform:rotate(-112deg)} 29%,53%,77% {transform:rotate(-68deg)}}
+  @keyframes jy-reveal {from{opacity:0;transform:translateY(15px)}}
 }
 @media(hover:hover) {
   .jy-row:hover:not(:disabled) strong,.jy-goal:hover strong {color:var(--jy-accent)}

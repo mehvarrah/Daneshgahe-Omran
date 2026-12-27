@@ -10,6 +10,12 @@ export function clockText(ms: number, fa: boolean, remaining = false) {
   return fa ? text.replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[+digit]) : text;
 }
 
+function RollingDigit({ digit }: { digit: string }) {
+  const [roll, setRoll] = useState({ current: digit, previous: '' });
+  if (roll.current !== digit) setRoll({ current: digit, previous: roll.current });
+  return <b key={digit} data-from={roll.previous || undefined}>{digit}</b>;
+}
+
 // Only the clock renders each second. Large lessons and exam panels stay put.
 export function FocusClock({ draft, fa, minutes, mini = false }: {
   draft: FocusDraft | null; fa: boolean; minutes: number; mini?: boolean;
@@ -32,12 +38,17 @@ export function FocusClock({ draft, fa, minutes, mini = false }: {
   const elapsed = draft ? elapsedFocus(draft, Date.now()) : 0;
   const done = draft?.state === 'done';
   const display = clockText(done ? elapsed : total - elapsed, fa, !done);
+
   if (mini) return <bdi dir="ltr">{display}</bdi>;
   return <>
     <div role="timer" dir="ltr" className="fc-digits" data-testid="focus-timer" aria-label={display}>
-      {Array.from(display, (digit, i) => <span key={i + '-' + digit} aria-hidden="true">{digit}</span>)}
+      {Array.from(display, (digit, i) => (
+        <span key={display.length + '-' + i} aria-hidden="true" className={digit === ':' ? 'fc-colon' : undefined}>
+          <RollingDigit digit={digit}/>
+        </span>
+      ))}
     </div>
-    <div className="fc-meter" role="progressbar" aria-label={fa ? 'زمان سپری‌شده' : 'Elapsed time'}
+    <div className="fc-meter" data-arriving={!!draft && total - elapsed <= 8000} role="progressbar" aria-label={fa ? 'زمان سپری‌شده' : 'Elapsed time'}
       aria-valuenow={Math.floor(elapsed / 1000)} aria-valuemax={total / 1000} dir="ltr">
       <span style={{ width: elapsed / total * 100 + '%' }}/>
     </div>

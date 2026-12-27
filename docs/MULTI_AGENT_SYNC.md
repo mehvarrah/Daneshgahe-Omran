@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Codex · Journey motion and focus
+- Baseline local main 3f31b89, upstream 3ce4eb2. This work and the previous reverse engineering commit remain local. No new dependencies, database changes or edits to exam timing, focus deadlines and saved progress formats.
+- Under src/components/journey, Today and the focus trail share the articulated Omran-C. The focus clock rolls changed digits and the riverside responds to work, rest, pause and completion. Students can switch to drafting or freeze motion across tabs. The map marker uses finished missions. Profile ticks, rings and bars use recorded data. Opening a new destination resets scroll after render.
+- Production build passed with existing bundle warnings. Check repeated the same 89 TypeScript errors byte for byte. 164 focused tests and all 21 mobile Journey assertions from scripts/verify_browser_e2e.mjs passed. Fixed an initial animation freeze failure and a scroll offset after closing a session.
+- Captured 40 before and 50 after views across 320, 360, 390, 430 and 1366 in both themes. Chromium emulation covered fa, en, bi, reduced motion, keyboard, Back, slow loading, offline completion, one record after reload and the next break. No document overflow. A throttled reload timed out during a concurrent build. The isolated retry at 160 kB/s and 340 ms latency took 14.45 seconds through starting the next break. The demo advances an isolated guest browser clock. Check physical Safari and Android performance and fetch main again before any authorized push.
+
 ### 2026-12-27 — Codex · Journey · Reverse engineering
 - Baseline main 3ce4eb2. Phase 4 is on GitHub. This follow-up stays local pending owner approval. Changes cover src/components/konkoor-reverse, the JourneyView entry, reverse library and contract, and the mobile Journey browser test.
 - Shared glass controls, animated truss, year selection from the 12 exam records, six subject slices and direct practice links. Preserved all seven sections, paged long lists and added keyboard, Back and reload handling. Distinguish preliminary and final keys. Priority scores are editorial estimates. Verified 81 occurrence references and their bank mappings, not all source solutions.

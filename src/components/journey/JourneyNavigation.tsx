@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   BookOpenCheck,
   Building2,
@@ -105,9 +105,20 @@ export function useJourneyPage(initial: JourneyPage): [JourneyPage, (page: Journ
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Reset after the previous screen has unmounted, including any scroll anchoring
+  // from its closing dialog. Let Back restore its own scroll position.
+  const destination = useRef<JourneyPage | null>(null);
+  useLayoutEffect(() => {
+    if (destination.current === page) window.scrollTo({ top: 0, behavior: 'instant' });
+    destination.current = null;
+  }, [page]);
+
   // History writes must run only once, outside React's replayable state updater.
   const go = useCallback((next: JourneyPage) => {
-    if (readHistoryPage() !== next) window.history.pushState({ journeyPage: next }, '');
+    if (readHistoryPage() !== next) {
+      window.history.pushState({ journeyPage: next }, '');
+      destination.current = next;
+    }
     setPage(next);
   }, []);
 

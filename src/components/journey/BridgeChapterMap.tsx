@@ -1,3 +1,4 @@
+import { BridgeProgress } from './BridgeProgress';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
@@ -223,11 +224,8 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
           </span>
         </div>
 
-        <progress
-          value={finishedCount}
-          max={Math.max(1, totalCount)}
-          aria-label={t('پیشرفت کل مسیر', 'Overall journey progress')}
-        />
+        <BridgeProgress finished={finishedCount} total={totalCount}
+          label={t('پیشرفت کل مسیر', 'Overall journey progress')}/>
 
         {/* Parallel Civil Engineering Branch Filter */}
         {isParallelTrack && (

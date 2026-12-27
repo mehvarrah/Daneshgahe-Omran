@@ -1,0 +1,56 @@
+.or-blink { opacity: 0; }
+.or-actor { --stride: .78s; }
+.or-face { transform-origin: 7px -48px; }
+.or-body { transform-origin: 0 0; }
+.or-arm { transform: rotate(12deg); }
+.or-forearm { transform: rotate(-35deg); }
+.or-arm.or-far { transform: rotate(-18deg); }
+.or-far .or-forearm { transform: rotate(-64deg); }
+.or-calf,.or-boot,.or-forearm,.or-arm,.or-thigh,.or-tail { transform-origin: 0 0; }
+[data-celebrate=yes] .or-arm { transform: rotate(122deg); }
+[data-celebrate=yes] .or-forearm { transform: rotate(41deg); }
+[data-celebrate=yes] .or-arm.or-far { transform: rotate(-122deg); }
+[data-celebrate=yes] .or-far .or-forearm { transform: rotate(-41deg); }
+[data-state=paused] .or-face { transform: rotate(-11deg); }
+@media(prefers-reduced-motion:no-preference) {
+  .or-face { animation: or-look 4s ease-in-out infinite; }
+  .or-tail { animation: or-wag 2s ease-in-out infinite; }
+  .or-blink { animation: or-blink 4.4s infinite; }
+  .or-body { animation: or-breathe 2.4s ease-in-out infinite; }
+  .or-arm,.or-forearm,.or-face { transition: transform .42s var(--jy-spring); }
+  [data-state=paused] .or-face { animation: none; }
+  [data-state=running] .or-actor { animation: or-bounce calc(var(--stride) / 2) infinite; }
+  [data-state=running] .or-body { animation: or-lean calc(var(--stride) / 2) infinite; }
+  [data-state=running] .or-tail { animation-duration: var(--stride); }
+  [data-state=running] .or-thigh { animation: or-step var(--stride) linear infinite; }
+  [data-state=running] .or-calf { animation: or-bend var(--stride) linear infinite; }
+  [data-state=running] .or-boot { animation: or-lift var(--stride) linear infinite; }
+  [data-state=running] .or-arm { animation: or-swing var(--stride) ease-in-out infinite; }
+  [data-state=running] .or-forearm { animation: or-elbow var(--stride) ease-in-out infinite; }
+  [data-state=running] :is(.or-far,.or-far .or-calf,.or-far .or-boot,.or-far .or-forearm) { animation-delay: calc(var(--stride) / -2); }
+  [data-kind=break] .or-actor { --stride: 1.42s; }
+  [data-celebrate=yes] .or-actor { animation: or-jump .72s ease-in-out 3; }
+  @keyframes or-step {
+    0%,100% { transform: rotate(-32deg); } 14% { transform: rotate(-12deg); }
+    38% { transform: rotate(38deg); } 50% { transform: rotate(26deg); }
+    72% { transform: rotate(-50deg); } 83% { transform: rotate(-58deg); }
+  }
+  @keyframes or-bend {
+    0%,100% { transform: rotate(16deg); } 15% { transform: rotate(30deg); }
+    30% { transform: rotate(15deg); } 49% { transform: rotate(73deg); }
+    66% { transform: rotate(91deg); } 84% { transform: rotate(46deg); }
+  }
+  @keyframes or-lift {
+    0%,100% { transform: rotate(10deg); } 18% { transform: rotate(-17deg); }
+    48% { transform: rotate(-36deg); } 80% { transform: rotate(6deg); }
+  }
+  @keyframes or-swing { 0%,100% { transform: rotate(64deg); } 50% { transform: rotate(-36deg); } }
+  @keyframes or-elbow { 0%,100% { transform: rotate(-58deg); } 50% { transform: rotate(-100deg); } }
+  @keyframes or-bounce { 0%,100% { transform: translateY(3px); } 30% { transform: translateY(2px); } 73% { transform: translateY(-9px); } }
+  @keyframes or-lean { 0%,100% { transform: rotate(9deg); } 50% { transform: rotate(6deg); } }
+  @keyframes or-look { 20%,80% { transform: rotate(0); } 30%,48% { transform: rotate(-6deg); } 61% { transform: rotate(3deg); } }
+  @keyframes or-wag { 50% { transform: rotate(13deg); } }
+  @keyframes or-blink { 0%,31%,36%,90%,95%,100% { opacity:0; } 33%,34%,92%,93% { opacity:1; } }
+  @keyframes or-breathe { 50% { transform: translateY(2px) rotate(2deg); } }
+  @keyframes or-jump { 18% { transform: translateY(4px); } 50% { transform: translateY(-31px) rotate(-6deg); } 86% { transform: translateY(0); } }
+}

@@ -701,12 +701,40 @@ async function main() {
         if (!await waitForSelector(cdp, selector)) throw new Error('Missing Journey action ' + id);
         await cdp.evalExpr(`document.querySelector(${JSON.stringify(selector)}).click()`);
       };
+      await journeyClick('journey-tab-roadmap');
+      assert('Bridge progress marker is visible even before the first mission', await waitForSelector(cdp, '.jy-span-deck img') &&
+        await cdp.evalExpr("document.querySelector('.jy-span-deck img').offsetWidth >= 32"));
+      await cdp.evalExpr("window.scrollTo({ top: 300, behavior: 'instant' })");
       await journeyClick('journey-tab-focus');
       await journeyClick('focus-duration-5');
+      assert('Changing destination reveals the clock', await cdp.evalExpr("scrollY === 0"));
+      assert('A running trail is ready with the correct duration', await cdp.evalExpr(
+        "!!document.querySelector('[data-testid=focus-trail] .or-actor') && document.querySelector('.fc-meter').getAttribute('aria-valuemax') === '300'"
+      ));
       await journeyClick('focus-start');
+      await journeyClick('focus-motion');
+      assert('Freezing the scene keeps the countdown running', await waitForSelector(cdp, '.fc-room[data-state=running][data-still=true]') &&
+        await cdp.evalExpr("!document.querySelector('.ft-scene').getAnimations({subtree:true}).some(a => a.playState === 'running')"));
+      await journeyClick('focus-scene');
+      assert('Drafting mode keeps the same active session', await waitForSelector(cdp, '.fc-room[data-state=running][data-view=desk] .fc-head') &&
+        await cdp.evalExpr("document.querySelector('.fc-meter').getAttribute('aria-valuemax') === '300'"));
+      await journeyClick('focus-scene');
+      await journeyClick('focus-motion');
+      assert('Resuming motion respects system preferences', await cdp.evalExpr(`
+        (() => {
+          const motion = getComputedStyle(document.querySelector('.ft-lane'));
+          return matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? motion.animationName === 'none'
+            : motion.animationName === 'ft-pan' && motion.animationPlayState === 'running';
+        })()`));
       await journeyClick('focus-toggle');
       assert('Focus pauses without page overflow', await waitForSelector(cdp, '.fc-room[data-state=paused]') &&
         await cdp.evalExpr("document.documentElement.scrollWidth <= innerWidth + 1"));
+      assert('Pausing study also stops scenery', await cdp.evalExpr(`
+        (() => {
+          const motion = getComputedStyle(document.querySelector('.ft-lane'));
+          return motion.animationName === 'none' || motion.animationPlayState === 'paused';
+        })()`));
       await cdp.send('Page.reload');
       assert('Interrupted focus survives reload', await waitForSelector(cdp, '.fc-room[data-state=paused]'));
       await journeyClick('journey-tab-today');

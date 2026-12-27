@@ -12,6 +12,9 @@ export function useFocusTimer(owner: string | null | undefined, p: Progress | nu
   const key = journeyKey(focusStorageKey, owner);
   const read = useCallback(() => focusDraftSchema.safeParse(readJourneyDraft(key)).data ?? null, [key]);
   const [draft, setDraft] = useState(read);
+  // Keep the visual preferences when switching tabs, outside the saved study record.
+  const [trail, setTrail] = useState(true);
+  const [still, setStill] = useState(false);
   const [failed, setFailed] = useState(false);
   const current = useRef(draft);
   const unsaved = useRef(false);
@@ -79,6 +82,6 @@ export function useFocusTimer(owner: string | null | undefined, p: Progress | nu
     const focus = mergeFocus(p.study?.focus, [focusRecordSchema.parse(draft)]);
     commit({ ...p, study: { ...p.study, focus } });
   }, [p, draft, commit]);
-  return { draft, dispatch, failed };
+  return { draft, dispatch, failed, trail, setTrail, still, setStill };
 }
 export type FocusController = ReturnType<typeof useFocusTimer>;

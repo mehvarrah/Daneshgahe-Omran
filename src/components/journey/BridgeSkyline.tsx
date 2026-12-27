@@ -1,10 +1,11 @@
 import React from 'react';
+import { OmranRunner } from './OmranRunner';
 
 // Decorative elevation, mirrored with the reading direction. The otter uses
 // the university's existing transparent artwork.
 export function BridgeSkyline() {
   return <div className="jy-landscape" aria-hidden="true">
-    <svg viewBox="0 0 540 310" preserveAspectRatio="xMinYMax slice">
+    <svg className="jy-skyline" viewBox="0 0 540 310" preserveAspectRatio="xMinYMax slice">
       <defs>
         <linearGradient id="jy-sky" x2="0" y2="1">
           <stop stopColor="#278cfa"/><stop offset=".76" stopColor="#9be5ff"/><stop offset="1" stopColor="#a1edf8"/>
@@ -52,6 +53,11 @@ export function BridgeSkyline() {
       <path fill="#1e62b9" d="M0 253L192 278l44 32H0Z"/>
       <path fill="#114696" d="M0 275l169 11 28 24H0Z"/>
     </svg>
-    <img alt="" src="/images/omran-c/hero.webp" width="486" height="648" fetchPriority="high"/>
+    <svg className="jy-greeter" viewBox="-76 -134 150 202" preserveAspectRatio="xMidYMax meet">
+      <g className="jy-greeting">
+        <ellipse rx="47" ry="7" cy="56" fill="#062c64" opacity=".36"/>
+        <OmranRunner/>
+      </g>
+    </svg>
   </div>;
 }

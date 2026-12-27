@@ -24,6 +24,7 @@ import type { Progress } from '../../lib/journey/progress_state';
 import type { MasteryNotebookStore } from '../../lib/journey/study_records';
 import { jalaliDate } from '../../lib/journey/today';
 import './profile.css';
+import { ActivityPortrait } from './ActivityPortrait';
 
 interface ProfileAnalyticsProps {
   p: Progress;
@@ -67,10 +68,9 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
     consistency: [t('استمرار هفته', 'Weekly rhythm'), `${n(report.rings[2].current)}/${n(7)}`, t('روز فعال', 'active days')],
   };
 
-  const maxBar = Math.max(
-    15,
-    ...report.series.map((d) => Math.max(d.minutes, d.answers * 4))
-  );
+  // Use one unit for all columns. Never convert an answer into assumed study time.
+  const byTime = report.totalMinutes > 0 || !report.totalAnswers;
+  const maxBar = Math.max(1, ...report.series.map(d => byTime ? d.minutes : d.answers));
   const activeBar =
     selectedBarIdx !== null && report.series[selectedBarIdx]
       ? report.series[selectedBarIdx]
@@ -120,16 +120,12 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
     <div className="jy-analytics" data-testid="profile-analytics">
       {/* 1. Activity Rings + Real Summary */}
       <section className="jy-panel" aria-labelledby="jy-an-rings-title">
+        <ActivityPortrait calendar={report.calendar} xp={p.xp} streak={streak} best={p.bestStreak} en={isEn}/>
         <div className="jy-an-head">
-          <div>
-            <h2 id="jy-an-rings-title">
-              <Activity size={20} aria-hidden="true" />
-              {t('حلقه‌های فعالیت امروز', 'Today’s activity rings')}
-            </h2>
-            <p className="jy-an-sub">
-              {t('همهٔ اعداد مستقیماً از پاسخ‌ها، تمرکز و آزمون‌های ثبت‌شدهٔ تو محاسبه می‌شوند.', 'All metrics come strictly from your saved answers, focus sessions, and exams.')}
-            </p>
-          </div>
+          <h2 id="jy-an-rings-title">
+            <Activity size={20} aria-hidden="true" />
+            {t('فعالیت امروز', 'Today’s activity')}
+          </h2>
         </div>
 
         <div className="jy-rings-card">
@@ -160,6 +156,7 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                       strokeLinecap="round"
                       strokeDasharray={circ}
                       strokeDashoffset={offset}
+                      style={{ '--ring-length': circ } as React.CSSProperties}
                     />
                   </g>
                 );
@@ -187,21 +184,6 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        <div className="jy-kpi-strip">
-          <div className="jy-kpi">
-            <strong>{n(p.xp)}</strong>
-            <span>{t('امتیاز XP', 'Total XP')}</span>
-          </div>
-          <div className="jy-kpi">
-            <strong>{n(streak)}</strong>
-            <span>{t('استمرار فعلی', 'Day streak')}</span>
-          </div>
-          <div className="jy-kpi">
-            <strong>{n(Math.max(p.bestStreak, streak))}</strong>
-            <span>{t('بهترین رکورد', 'Best streak')}</span>
           </div>
         </div>
       </section>
@@ -239,10 +221,11 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
           </div>
         </div>
 
-        <div className={`jy-bars-wrap ${range === '7d' ? 'jy-bars-7' : 'jy-bars-30'}`}>
+        <div className={`jy-bars-wrap ${range === '7d' ? 'jy-bars-7' : 'jy-bars-30'}`}
+          role="group" aria-label={byTime ? t('دقیقه در روز', 'Minutes per day') : t('پاسخ در روز', 'Answers per day')}>
           {report.series.map((d, idx) => {
-            const metric = Math.max(d.minutes, d.answers * 4);
-            const pct = metric > 0 ? Math.max(8, Math.round((metric / maxBar) * 100)) : 0;
+            const metric = byTime ? d.minutes : d.answers;
+            const pct = (metric / maxBar) * 100;
             const isSelected = activeBar?.date === d.date;
             const barColor =
               idx === report.series.length - 1
@@ -262,7 +245,9 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                 onClick={() => setSelectedBarIdx(idx)}
               >
                 <span className="jy-bar-track">
-                  <i className="jy-bar-fill" style={{ height: `${pct}%`, backgroundColor: barColor }} />
+                  <i key={range} className="jy-bar-fill" style={{
+                    height: `${pct}%`, backgroundColor: barColor, animationDelay: idx * (range === '7d' ? 50 : 14) + 'ms',
+                  }} />
                 </span>
                 {range === '7d' && <span className="jy-bar-lbl">{fmtDayShort(d.date)}</span>}
               </button>
@@ -345,6 +330,8 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                 {spark.coords.length > 1 && (
                   <polyline
                     points={spark.line}
+                    pathLength="1"
+                    strokeDasharray="1"
                     fill="none"
                     stroke="#0864db"
                     strokeWidth="3"

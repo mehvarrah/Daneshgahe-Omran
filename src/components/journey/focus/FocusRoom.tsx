@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, Coffee, Hourglass, Pause, Pencil, Play, Sparkles, Square, Timer, Zap } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Coffee, DraftingCompass, Footprints, Pause, Wind, Pencil, Play, Sparkles, Square, Timer, Zap } from 'lucide-react';
 import type { LangMode } from '../../../contracts/app';
 import {
   type FocusRecord, type FocusSetup, focusPresets, initialFocus, lengthMinutes, maxFocusMinutes,
   nextFocus, parseFocusMinutes, spanTime,
 } from '../../../lib/journey/focus';
 import { clockText, FocusClock } from './FocusClock';
+import { FocusTrail } from './FocusTrail';
 import { FocusLandscape } from './FocusLandscape';
 import type { FocusController } from './useFocusTimer';
 
@@ -26,6 +27,7 @@ export function FocusRoom({ lang, timer, study, practice, records, children }: P
   const { draft, dispatch } = timer;
   const [settings, setSettings] = useState<FocusSetup>(initialFocus);
   const [custom, setCustom] = useState('');
+  const { trail, setTrail, still, setStill } = timer;
   const [sky, setSky] = useState(sceneTime);
   const input = useRef<HTMLDialogElement>(null);
   const stop = useRef<HTMLDialogElement>(null);
@@ -52,22 +54,37 @@ export function FocusRoom({ lang, timer, study, practice, records, children }: P
   const switchMode = (kind: FocusSetup['kind']) => setSettings({ ...settings, kind });
   const customMinutes = parseFocusMinutes(custom);
   return <div className="jy-focus fc-room" data-testid="focus-room" data-state={state} data-kind={setup.kind}
-    data-sky={sky} data-celebrate={full && !rest ? 'yes' : 'no'}>
+    data-sky={sky} data-view={trail ? 'trail' : 'desk'} data-still={still} data-celebrate={full && !rest ? 'yes' : 'no'}>
     <section className="fc-studio">
       <div className="fc-window">
-        <h1 aria-live="polite">
-          {full ? <Sparkles/> : rest ? <Coffee/> : <Timer/>}{status}
-          {setup.pomodoro && <span>· {t('دور', 'Round')} {num(setup.round)} {t('از', 'of')} {num(4)}</span>}
-        </h1>
+        <div className="fc-toolbar">
+          <button data-testid="focus-scene" onClick={() => setTrail(!trail)}
+            aria-label={trail ? t('نمای میز نقشه‌کشی', 'Show drafting desk') : t('نمای مسیر دویدن', 'Show running trail')}>
+            {trail ? <DraftingCompass/> : <Footprints/>}
+          </button>
+          {!draft ? <div className="fc-mode">
+            <button data-testid="focus-work" aria-pressed={!rest} onClick={() => switchMode('work')}>{t('تمرکز', 'Focus')}</button>
+            <button data-testid="focus-break" aria-pressed={rest} onClick={() => switchMode('break')}>{t('استراحت', 'Break')}</button>
+          </div> : <h1 aria-live="polite">
+            <span key={state}>{full ? <Sparkles/> : rest ? <Coffee/> : <i/>}{status}</span>
+            <small>{num(minutes)} {t('دقیقه', 'min')}
+              {setup.pomodoro && <> · {t('دور', 'Round')} {num(setup.round)} {t('از', 'of')} {num(4)}</>}
+            </small>
+          </h1>}
+          <button className="fc-motion" role="switch" aria-checked={!still} data-testid="focus-motion" onClick={() => setStill(!still)}
+            aria-label={t('حرکت صحنه', 'Scene motion')}
+            title={still ? t('پخش انیمیشن', 'Play animation') : t('توقف انیمیشن', 'Freeze animation')}>
+            <Wind/>
+          </button>
+        </div>
         <FocusClock draft={draft} fa={fa} minutes={minutes}/>
-        <FocusLandscape night={sky === 'night'}/>
+        {trail ? <FocusTrail night={sky === 'night'}/> : <FocusLandscape night={sky === 'night'}/>}
       </div>
       <div className="fc-controls">
         {!draft ? <>
-          <div className="fc-mode">
-            <button data-testid="focus-work" aria-pressed={!rest} onClick={() => switchMode('work')}><Timer/>{t('تمرکز', 'Focus')}</button>
-            <button data-testid="focus-break" aria-pressed={rest} onClick={() => switchMode('break')}><Coffee/>{t('استراحت', 'Break')}</button>
-          </div>
+          <button className="fc-primary" data-testid="focus-start" onClick={() => dispatch(settings)}>
+            <Play fill="currentColor"/>{rest ? t('شروع استراحت', 'Start break') : t('شروع تمرکز', 'Start focus')}
+          </button>
           {!rest && <div className="fc-lengths" role="group" aria-label={t('مدت تمرکز به دقیقه', 'Focus minutes')}>
             {focusPresets.map(m => <button key={m} data-testid={'focus-duration-' + m} aria-pressed={minutes === m}
               aria-label={num(m) + t(' دقیقه', ' minutes')} onClick={() => choose(m)}>{num(m)}</button>)}
@@ -80,9 +97,6 @@ export function FocusRoom({ lang, timer, study, practice, records, children }: P
             onClick={() => setSettings({ ...settings, round: 1, pomodoro: !settings.pomodoro })}>
             <span>{t('پومودورو', 'Pomodoro')}</span>
             <small>{t('هر ۴ دور، ۱۵ دقیقه استراحت', '15 min rest every 4 rounds')}</small><i/>
-          </button>
-          <button className="fc-primary" data-testid="focus-start" onClick={() => dispatch(settings)}>
-            <Play fill="currentColor"/>{rest ? t('شروع استراحت', 'Start break') : t('شروع تمرکز', 'Start focus')}
           </button>
         </> : done ? <>
           <div className="fc-summary" role="status">
@@ -99,9 +113,6 @@ export function FocusRoom({ lang, timer, study, practice, records, children }: P
             dispatch('clear');
           }}>{t('تنظیم جلسهٔ جدید', 'Set up new session')}</button>
         </> : <>
-          <div className="fc-in-progress">
-            <Hourglass/><strong>{num(minutes)} {rest ? t('دقیقه استراحت', 'min break') : t('دقیقه تمرکز', 'min focus')}</strong>
-          </div>
           <div className="fc-buttons">
             <button className="fc-primary" data-testid="focus-toggle" onClick={() => dispatch(paused ? 'resume' : 'pause')}>
               {paused ? <Play/> : <Pause/>}{paused ? t('ادامه', 'Resume') : t('مکث', 'Pause')}
@@ -110,13 +121,12 @@ export function FocusRoom({ lang, timer, study, practice, records, children }: P
               <Square size={16}/>{t('پایان', 'End')}
             </button>
           </div>
-          {!rest && <button className="fc-secondary" data-testid="focus-study" onClick={study}>
-            <BookOpen/>{t('ادامهٔ مطالعه با تایمر', 'Study with timer')}
-          </button>}
         </>}
         <div className="fc-shortcuts">
           <button onClick={practice} data-testid="journey-link-quick_practice"><Zap/>{t('تمرین سریع', 'Quick practice')}</button>
-          {(!draft || rest || done) && <button onClick={study}><BookOpen/>{t('درس امروز', 'Today’s lesson')}</button>}
+          <button data-testid="focus-study" onClick={study}><BookOpen/>
+            {draft && !rest && !done ? t('مطالعه با تایمر', 'Study with timer') : t('درس امروز', 'Today’s lesson')}
+          </button>
         </div>
       </div>
     </section>
