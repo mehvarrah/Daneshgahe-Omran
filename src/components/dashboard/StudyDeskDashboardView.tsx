@@ -118,6 +118,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
     isOnline,
     syncError,
     clearSyncError,
+    retryAuthProbe,
     refreshSummary,
     flushPendingSync,
     exportPendingSyncBackup,
@@ -724,6 +725,29 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         </div>
       )}
 
+      {status !== 'loading' && !isSignedIn && !authEnabled && (
+        <div
+          role="alert"
+          data-testid="auth-unavailable-banner"
+          className="rounded-2xl border border-amber-400/60 dark:border-amber-500/45 bg-amber-50/75 dark:bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-amber-950 dark:text-amber-100"
+        >
+          <p className="text-xs sm:text-sm leading-relaxed">
+            {isFa
+              ? 'ورود به حساب در حال حاضر در دسترس نیست؛ سرور پاسخ نمی‌دهد یا ورود غیرفعال است. پیشرفت شما به‌صورت مهمان روی همین مرورگر ذخیره می‌شود؛ اتصال را بررسی کنید و دوباره تلاش کنید.'
+              : 'Sign-in is currently unavailable — the server did not respond or sign-in is disabled. Your progress is saved as a guest in this browser; check your connection and try again.'}
+          </p>
+          <button
+            type="button"
+            data-testid="retry-auth-probe-btn"
+            onClick={retryAuthProbe}
+            className="min-h-[38px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{isFa ? 'تلاش دوباره برای ورود' : 'Retry sign-in'}</span>
+          </button>
+        </div>
+      )}
+
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
@@ -1056,7 +1080,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className={`text-xs font-bold ${mutedTextClass}`}>
-                    {isFa ? 'تفکیک ۱۳ دانشکده' : '13 Faculties'}
+                    {isFa ? `تفکیک ${HOME_STATS.totalFaculties.toLocaleString('fa-IR')} دانشکده` : `${HOME_STATS.totalFaculties} Faculties`}
                   </h3>
                   <button
                     type="button"

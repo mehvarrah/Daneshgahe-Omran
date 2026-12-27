@@ -25,8 +25,9 @@ test('all adaptive credits survive validation, old workshop credits and two-devi
   const old = { ...initial, placed: ['volume', 'moment', 'stress'] };
   const joined = mergeJourneyProgress(validateJourney(old), current);
   assert.deepEqual(validateJourney(joined)?.placed, ['volume', 'moment', 'stress', 'f1_equilibrium', 'bending', 'pressure']);
-  assert.equal(validateJourney({ ...old, placed: ['bad_id'] }), null);
-  assert.equal(validateJourney({ ...old, placed: ['f1_vectors'] }), null);
+  // Unknown placement ids are dropped instead of nulling all progress.
+  assert.deepEqual(validateJourney({ ...old, placed: ['bad_id'] })?.placed, []);
+  assert.deepEqual(validateJourney({ ...old, placed: ['f1_vectors'] })?.placed, []);
 });
 
 test('retry IDs and premature reviews cannot award XP or extra FSRS repetitions', () => {

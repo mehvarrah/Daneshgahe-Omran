@@ -219,7 +219,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             cssOnly
             tint={0.35}
             onClick={onToggleTheme}
-            className="w-10 !px-0"
+            className="w-11 min-h-[44px] !px-0"
             aria-label={
               theme === 'light'
                 ? uiLang === 'fa'
@@ -253,7 +253,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             tint={0.38}
             onClick={onOpenSearch}
             aria-label={uiLang === 'fa' ? 'جستجو' : 'Search'}
-            className="w-10 !px-0 xl:w-auto xl:!px-4 text-[#0F273B] dark:text-white font-semibold"
+            className="w-11 min-h-[44px] !px-0 xl:w-auto xl:!px-4 text-[#0F273B] dark:text-white font-semibold"
             icon={
               <Search className="w-4 h-4 xl:w-3.5 xl:h-3.5 text-[#173B59] dark:text-[#7CC4FF]" />
             }
@@ -287,7 +287,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
                   ? 'ورود / ثبت‌نام در میز مطالعه'
                   : 'Sign in / Sign up on Study Desk'
             }
-            className={`w-10 !px-0 sm:w-auto sm:!px-3.5 font-semibold ${
+            className={`min-w-11 min-h-[44px] !px-0 sm:w-auto sm:!px-3.5 font-semibold ${
               activeView === 'dashboard'
                 ? 'text-[#0066D6] dark:text-[#7CC4FF]'
                 : 'text-[#0F273B] dark:text-white'

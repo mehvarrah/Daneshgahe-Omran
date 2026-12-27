@@ -14,6 +14,7 @@ import { LANG_MODE_META } from '../../platform/i18n/bilingual';
 import type { FacultyId } from '../../data/university_faculties';
 import {
   HOME_FACULTIES_LITE,
+  HOME_STATS,
   type HomeFacultySummary,
 } from '../../data/home_catalog_lite';
 import type { CalculatorId } from '../../contracts/calculator_modes';
@@ -218,7 +219,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
             {/* Quiet Unboxed Academic Stats Line */}
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#556773] dark:text-[#94A8B6] font-medium pt-0.5">
               <span className="font-mono-tabular text-[#173B59] dark:text-[#7CC4FF] font-semibold">
-                {isFa ? '۱۳ دانشکده تخصصی' : '13 Faculties'}
+                {isFa ? `${HOME_STATS.totalFaculties.toLocaleString('fa-IR')} دانشکده تخصصی` : `${HOME_STATS.totalFaculties} Faculties`}
               </span>
               <span aria-hidden="true">·</span>
               <span className="font-mono-tabular">
@@ -365,11 +366,11 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
                   dir="ltr"
                   className="w-[54px] shrink-0 text-left rtl:text-right font-mono-tabular text-[11px] font-bold tracking-tight"
                 >
-                  ALL 13
+                  {`ALL ${HOME_STATS.totalFaculties}`}
                 </span>
                 <span className="inline-flex items-center gap-1.5 min-w-0 font-semibold">
                   <span className="truncate">
-                    {isFa ? 'فهرست جامع ۱۳ دانشکده' : 'All 13 Faculties Directory'}
+                    {isFa ? `فهرست جامع ${HOME_STATS.totalFaculties.toLocaleString('fa-IR')} دانشکده` : `All ${HOME_STATS.totalFaculties} Faculties Directory`}
                   </span>
                   <NavChevron className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </span>

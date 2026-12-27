@@ -21,9 +21,10 @@ test('Journey routes support direct, legacy and backup navigation', () => {
   const backup = validateProgressBackup(JSON.stringify({ schemaVersion: 1, completedIds: [], savedIds: [], journey }));
   assert.deepEqual(validateJourney(backup?.journey), journey);
   assert.equal(validateJourney({ ...journey, goal: 'x' }), null);
-  assert.equal(validateJourney({ ...journey, records: { 'volume.0': {} } }), null);
-  assert.equal(validateJourney({ ...journey, placed: ['f1_vectors'] }), null);
-  assert.equal(validateJourney({ ...journey, records: { 'volume.0': { ...journey.records['volume.0'], card: { ...journey.records['volume.0'].card, due: 'x' } } } }), null);
+  // Unknown/legacy entries are dropped; the valid progress is salvaged.
+  assert.deepEqual(validateJourney({ ...journey, records: { 'volume.0': {} } })?.records, {});
+  assert.deepEqual(validateJourney({ ...journey, placed: ['f1_vectors'] })?.placed, []);
+  assert.deepEqual(validateJourney({ ...journey, records: { 'volume.0': { ...journey.records['volume.0'], card: { ...journey.records['volume.0'].card, due: 'x' } } } })?.records, {});
 });
 
 test('All journey missions load bilingual content with complete scorable questions and live course routes', async () => {

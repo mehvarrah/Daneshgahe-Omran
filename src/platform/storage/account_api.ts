@@ -72,11 +72,18 @@ export interface DashboardSummaryDto {
   serverTime: string;
 }
 
+export interface ApiErrorDetail {
+  field?: string;
+  reason: string;
+}
+
 export interface ApiFailure {
   ok: false;
   status: number;
   code: string;
   message: string;
+  /** Field-level validation details from the API envelope; never dropped. */
+  details?: ApiErrorDetail[];
 }
 
 export type ApiResult<T> = { ok: true; status: number; data: T } | ApiFailure;
@@ -151,12 +158,28 @@ export function parseApiErrorEnvelope(
     payload.error &&
     typeof payload.error === 'object'
   ) {
-    const errObj = payload.error as { code?: unknown; message?: unknown };
+    const errObj = payload.error as { code?: unknown; message?: unknown; details?: unknown };
+    const details = Array.isArray(errObj.details)
+      ? errObj.details.flatMap((d): ApiErrorDetail[] => {
+          if (!d || typeof d !== 'object') return [];
+          const detail = d as { field?: unknown; reason?: unknown };
+          if (typeof detail.reason !== 'string' || !detail.reason) return [];
+          return [
+            {
+              ...(typeof detail.field === 'string' && detail.field
+                ? { field: detail.field }
+                : {}),
+              reason: detail.reason,
+            },
+          ];
+        })
+      : [];
     return {
       ok: false,
       status,
       code: typeof errObj.code === 'string' ? errObj.code : 'HTTP_ERROR',
       message: typeof errObj.message === 'string' ? errObj.message : `Request failed (${status})`,
+      ...(details.length > 0 ? { details } : {}),
     };
   }
   return {
@@ -168,6 +191,114 @@ export function parseApiErrorEnvelope(
         ? 'Could not reach the server. Please check your connection.'
         : `Request failed (${status})`,
   };
+}
+
+/** Known English auth/API messages -> Persian, for the display layer. */
+const API_MESSAGE_FA: Record<string, string> = {
+  'Invalid email or password': 'ایمیل یا گذرواژه درست نیست.',
+  'Please verify your email address before signing in':
+    'پیش از ورود، ایمیل خود را از لینکی که برایتان ارسال شده تأیید کنید.',
+  'Verification link is invalid or expired': 'لینک تأیید ایمیل نامعتبر است یا منقضی شده است.',
+  'Password reset token is invalid or expired':
+    'لینک بازیابی گذرواژه نامعتبر است یا منقضی شده است؛ دوباره درخواست بازیابی بدهید.',
+  'Invalid request payload': 'اطلاعات واردشده کامل یا درست نیست.',
+  'Too many requests; please try again later':
+    'تلاش‌های زیادی انجام شده است؛ کمی بعد دوباره تلاش کنید.',
+  'Too many write requests; please try again later':
+    'درخواست‌های زیادی ارسال شده است؛ کمی بعد دوباره تلاش کنید.',
+  'Authentication required': 'برای ادامه باید وارد حساب خود شوید.',
+  'Session is invalid or expired': 'نشست شما منقضی شده است؛ دوباره وارد شوید.',
+  'Session not found': 'این نشست پیدا نشد؛ شاید قبلاً بسته شده باشد.',
+  'Invalid or missing CSRF token':
+    'درخواست به دلیل امنیتی رد شد؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید.',
+  'Origin not allowed': 'درخواست از مبدأ مجاز ارسال نشده است.',
+  'Referer origin not allowed': 'درخواست از مبدأ مجاز ارسال نشده است.',
+  'Missing Origin header on state-changing request':
+    'درخواست به دلیل امنیتی رد شد؛ صفحه را تازه‌سازی کنید و دوباره تلاش کنید.',
+  'Could not reach the server. Please check your connection.':
+    'به سرور دسترسی نیست؛ اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
+  'Request timed out. Please check your connection and try again.':
+    'پاسخ سرور بیش از حد طول کشید؛ اتصال را بررسی کنید و دوباره تلاش کنید.',
+  'Internal server error': 'خطایی در سرور رخ داد؛ کمی بعد دوباره تلاش کنید.',
+  'Malformed JSON request body': 'درخواست ارسالی خوانا نبود؛ دوباره تلاش کنید.',
+  'Request payload exceeds maximum allowed size': 'حجم درخواست بیش از حد مجاز است.',
+  'Signed in, but could not load study summary from database.':
+    'وارد حساب شدید، اما بارگذاری اطلاعات میز مطالعه ممکن نشد؛ دوباره تلاش کنید.',
+  'Account not found': 'حساب کاربری پیدا نشد.',
+};
+
+const API_CODE_FA: Record<string, string> = {
+  VALIDATION_ERROR: 'اطلاعات واردشده کامل یا درست نیست.',
+  RATE_LIMITED: 'تلاش‌های زیادی انجام شده است؛ کمی بعد دوباره تلاش کنید.',
+  NETWORK_ERROR: 'به سرور دسترسی نیست؛ اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
+  TIMEOUT: 'پاسخ سرور بیش از حد طول کشید؛ اتصال را بررسی کنید و دوباره تلاش کنید.',
+  UNAUTHORIZED: 'برای ادامه باید وارد حساب خود شوید.',
+  FORBIDDEN: 'این کار برای حساب شما مجاز نیست.',
+  NOT_FOUND: 'مورد خواسته‌شده پیدا نشد.',
+  CONFLICT: 'این تغییر با وضعیت فعلی حساب ناسازگار است؛ صفحه را تازه‌سازی کنید.',
+  SERVICE_UNAVAILABLE: 'سرویس در حال حاضر در دسترس نیست؛ کمی بعد دوباره تلاش کنید.',
+  INTERNAL_ERROR: 'خطایی در سرور رخ داد؛ کمی بعد دوباره تلاش کنید.',
+  PAYLOAD_TOO_LARGE: 'حجم درخواست بیش از حد مجاز است.',
+  BAD_REQUEST: 'درخواست نامعتبر بود؛ اطلاعات را بررسی کنید و دوباره تلاش کنید.',
+};
+
+const API_FIELD_FA: Record<string, string> = {
+  email: 'ایمیل',
+  password: 'گذرواژه',
+  newPassword: 'گذرواژهٔ جدید',
+  displayName: 'نام نمایشی',
+  token: 'لینک/کد تأیید',
+};
+
+function localizeDetailReasonFa(reason: string): string {
+  if (reason === 'Invalid email') return 'نشانی ایمیل معتبر نیست';
+  if (reason === 'Required') return 'این فیلد الزامی است';
+  const min = reason.match(/^String must contain at least (\d+) character/);
+  if (min) return `باید دست‌کم ${min[1]} نویسه باشد`;
+  const max = reason.match(/^String must contain at most (\d+) character/);
+  if (max) return `باید حداکثر ${max[1]} نویسه باشد`;
+  const pwMin = reason.match(/^Password must be at least (\d+) characters/);
+  if (pwMin) return `گذرواژه باید دست‌کم ${pwMin[1]} نویسه باشد`;
+  if (/^Unrecognized key/.test(reason)) return 'فیلد ناشناخته‌ای ارسال شده است';
+  if (/^Expected /.test(reason)) return 'نوع مقدار واردشده درست نیست';
+  if (/^Invalid enum value/.test(reason)) return 'مقدار انتخاب‌شده معتبر نیست';
+  // Unknown reason: keep the server's own words rather than dropping the detail.
+  return reason;
+}
+
+/**
+ * Display-layer message for an API failure. In Persian mode known English
+ * auth messages are mapped to Persian; field validation `details` are always
+ * appended (translated where known, verbatim otherwise), never discarded.
+ */
+export function localizeApiFailureMessage(
+  failure: Pick<ApiFailure, 'code' | 'message' | 'status' | 'details'>,
+  lang: 'fa' | 'en' = 'fa'
+): string {
+  const details = failure.details ?? [];
+  if (lang === 'en') {
+    if (details.length === 0) return failure.message;
+    const rendered = details
+      .map((d) => (d.field ? `${d.field}: ${d.reason}` : d.reason))
+      .join('; ');
+    return `${failure.message} (${rendered})`;
+  }
+  const requestFailed = failure.message.match(/^Request failed \((\d+)\)$/);
+  const base =
+    API_MESSAGE_FA[failure.message] ??
+    API_CODE_FA[failure.code] ??
+    (requestFailed
+      ? `درخواست ناموفق بود (کد ${requestFailed[1]})؛ کمی بعد دوباره تلاش کنید.`
+      : `خطایی رخ داد؛ کمی بعد دوباره تلاش کنید. (${failure.message})`);
+  if (details.length === 0) return base;
+  const rendered = details
+    .map((d) => {
+      const reason = localizeDetailReasonFa(d.reason);
+      const field = d.field ? (API_FIELD_FA[d.field] ?? d.field) : null;
+      return field ? `${field}: ${reason}` : reason;
+    })
+    .join('؛ ');
+  return `${base} جزئیات: ${rendered}`;
 }
 
 // Memory-only CSRF token cache (never stored in localStorage)
@@ -214,12 +345,20 @@ async function ensureClientCsrfToken(): Promise<string> {
   return '';
 }
 
+export const ACCOUNT_API_TIMEOUT_MS = 10_000;
+
 async function fetchJson<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   url: string,
   body?: unknown,
   requiresCsrf = false
 ): Promise<ApiResult<T>> {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, ACCOUNT_API_TIMEOUT_MS);
   try {
     const headers: Record<string, string> = {
       Accept: 'application/json',
@@ -238,6 +377,7 @@ async function fetchJson<T>(
       method,
       credentials: 'same-origin',
       headers,
+      signal: controller.signal,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
@@ -266,7 +406,17 @@ async function fetchJson<T>(
 
     return { ok: true, status: res.status, data: parsed as T };
   } catch {
+    if (timedOut) {
+      return {
+        ok: false,
+        status: 0,
+        code: 'TIMEOUT',
+        message: 'Request timed out. Please check your connection and try again.',
+      };
+    }
     return parseApiErrorEnvelope(0, null);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -746,7 +896,7 @@ export interface SyncPullResponseDto {
  * errors are NOT transient offline errors.
  */
 export function isTransientSyncFailure(failure: ApiFailure): boolean {
-  if (failure.status === 0 || failure.code === 'NETWORK_ERROR') return true;
+  if (failure.status === 0 || failure.code === 'NETWORK_ERROR' || failure.code === 'TIMEOUT') return true;
   return failure.status === 502 || failure.status === 503 || failure.status === 504;
 }
 

@@ -111,6 +111,7 @@ export function Session({
   );
   const questionStartedAtRef = useRef<number>(Date.now());
   const feedback = useRef<HTMLDivElement>(null);
+  const finishConfirmRef = useRef<HTMLDialogElement>(null);
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
   const t = (a: string, b: string) => fa ? a : b;
@@ -118,6 +119,7 @@ export function Session({
   const Forward = fa ? ChevronLeft : ChevronRight;
   const resultEntries = Object.values(results);
   const answeredCount = resultEntries.length;
+  const unansweredCount = items.length - answeredCount;
   const correct = resultEntries.filter(r => r.correct).length;
   const result = results[index];
   const title = {
@@ -442,7 +444,10 @@ export function Session({
           {answeredCount > 0 && (
             <button
               type="button"
-              onClick={() => setIndex(items.length)}
+              data-testid="session-finish-summary"
+              onClick={() => unansweredCount > 0
+                ? finishConfirmRef.current?.showModal()
+                : setIndex(items.length)}
               className="ms-auto rounded-lg border border-[#0066D6]/35 bg-[#E5F2FF] px-2.5 py-1 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:bg-[#173B59] dark:text-[#64B5FF]"
             >
               {t('دیدن خلاصه نتیجه', 'Finish & Summary')}
@@ -650,6 +655,24 @@ export function Session({
     </div>
     {saveError && <p role="alert">{t('ذخیرهٔ جلسه انجام نشد.', 'Session could not be saved.')}</p>}
     {content()}
+    <dialog ref={finishConfirmRef} className="jy-dialog"
+      aria-label={t('تأیید دیدن خلاصه نتیجه', 'Confirm finish and summary')}
+      data-testid="session-finish-confirm-dialog">
+      <form method="dialog">
+        <h2>{t('جلسه را همین‌جا تمام می‌کنی؟', 'End the session here?')}</h2>
+        <p>{t(
+          `هنوز ${n(unansweredCount)} سؤال بی‌پاسخ داری. با دیدن خلاصه نتیجه، جلسه تمام و پیش‌نویس آن پاک می‌شود و دیگر نمی‌توانی به سؤال‌های بی‌پاسخ برگردی.`,
+          `You still have ${unansweredCount} unanswered question(s). Viewing the summary ends the session, clears its draft, and you cannot return to the unanswered questions.`
+        )}</p>
+        <div>
+          <button type="submit" data-testid="session-finish-cancel">{t('ادامهٔ جلسه', 'Keep going')}</button>
+          <button className="jy-save" type="button" data-testid="session-finish-confirm"
+            onClick={() => { finishConfirmRef.current?.close(); setIndex(items.length); }}>
+            {t('دیدن خلاصه نتیجه', 'Finish & Summary')}
+          </button>
+        </div>
+      </form>
+    </dialog>
   </section>;
 }
 

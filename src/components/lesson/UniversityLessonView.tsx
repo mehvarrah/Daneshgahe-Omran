@@ -92,6 +92,7 @@ import {
   ConstructionBimInfoLab,
 } from './lesson_lab_registry';
 import { metacognitionPrompts, retrievalPrompts } from '../../lib/learning/learning_science';
+import { estimateLessonSessionFromLesson } from '../../lib/learning/lesson_session_estimate';
 import InteractiveConceptLab, { LessonHeroImage, conceptLabForLesson } from './InteractiveConceptLab';
 import {
   AlertTriangle,
@@ -154,10 +155,14 @@ import { FAC06_BIBLIOGRAPHY } from '../../data/faculties/fac06/fac06_core_curric
 import { FAC08_BIBLIOGRAPHY } from '../../data/faculties/fac08/fac08_core_curriculum';
 import { FAC12_BIBLIOGRAPHY } from '../../data/faculties/fac12/fac12_core_curriculum';
 import {
+  STUDY_WRITE_OK,
+  clearLessonNoteDraft,
   readCompletedLessonIds,
   readLessonBookmarks,
+  readLessonNoteDraft,
   readLessonNotes,
   saveLessonNote,
+  saveLessonNoteDraft,
   toggleLessonBookmark,
   toggleLessonCompleted,
   writeLastStudiedLesson,
@@ -295,6 +300,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const [noteQueuedOffline, setNoteQueuedOffline] = useState<boolean>(false);
   const [syncFeedbackError, setSyncFeedbackError] = useState<string | null>(null);
   const lastSyncedPositionKeyRef = React.useRef<string>('');
+  // Last persisted note text; anything different is an unsaved draft.
+  const savedNoteBaselineRef = React.useRef<string>('');
 
   useEffect(() => {
     if (!isSignedIn) {
@@ -311,11 +318,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         : readCompletedLessonIds().includes(lesson.subtopicId)
     );
     setSyncFeedbackError(null);
-    if (isSignedIn) {
-      setNoteDraft(serverNoteForLesson?.body ?? '');
+    setNoteSavedToast(false);
+    const savedNote = isSignedIn
+      ? serverNoteForLesson?.body ?? ''
+      : readLessonNotes()[lesson.subtopicId] || '';
+    savedNoteBaselineRef.current = savedNote;
+    const unsavedDraft = readLessonNoteDraft(lesson.subtopicId);
+    if (unsavedDraft !== null && unsavedDraft !== savedNote) {
+      // Restore the unsaved draft from a previous visit to this lesson.
+      setNoteDraft(unsavedDraft);
     } else {
-      const notesMap = readLessonNotes();
-      setNoteDraft(notesMap[lesson.subtopicId] || '');
+      if (unsavedDraft !== null) clearLessonNoteDraft(lesson.subtopicId);
+      setNoteDraft(savedNote);
     }
     setNoteOpen(false);
     setLightboxFigure(null);
@@ -340,9 +354,15 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
   useEffect(() => {
     if (isSignedIn && !noteOpen) {
-      setNoteDraft(serverNoteForLesson?.body ?? '');
+      const serverNote = serverNoteForLesson?.body ?? '';
+      savedNoteBaselineRef.current = serverNote;
+      const unsavedDraft = readLessonNoteDraft(lesson.subtopicId);
+      // Never clobber an unsaved local draft with the server copy.
+      if (unsavedDraft === null || unsavedDraft === serverNote) {
+        setNoteDraft(serverNote);
+      }
     }
-  }, [isSignedIn, noteOpen, serverNoteForLesson?.id, serverNoteForLesson?.version, serverNoteForLesson?.body]);
+  }, [isSignedIn, noteOpen, lesson.subtopicId, serverNoteForLesson?.id, serverNoteForLesson?.version, serverNoteForLesson?.body]);
 
   useEffect(() => {
     if (!lightboxFigure || typeof window === 'undefined') return;
@@ -384,7 +404,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     }
 
     const next = toggleLessonBookmark(lesson.subtopicId);
-    setIsBookmarked(next.includes(lesson.subtopicId));
+    if (next[STUDY_WRITE_OK]) {
+      setSyncFeedbackError(null);
+      setIsBookmarked(next.includes(lesson.subtopicId));
+    } else {
+      setIsBookmarked(readLessonBookmarks().includes(lesson.subtopicId));
+      setSyncFeedbackError(
+        isRtl
+          ? 'ذخیرهٔ نشانک در این مرورگر ناموفق بود و وضعیت نشانک ذخیره نشده است. فضای ذخیره‌سازی مرورگر را آزاد کنید و دوباره تلاش کنید.'
+          : 'Could not save the bookmark in this browser, so it is not saved yet. Free up browser storage and try again.'
+      );
+    }
   };
 
   const handleToggleCompleted = async () => {
@@ -413,7 +443,30 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     }
 
     const next = toggleLessonCompleted(lesson.subtopicId);
-    setIsCompleted(next.includes(lesson.subtopicId));
+    if (next[STUDY_WRITE_OK]) {
+      setSyncFeedbackError(null);
+      setIsCompleted(next.includes(lesson.subtopicId));
+    } else {
+      setIsCompleted(readCompletedLessonIds().includes(lesson.subtopicId));
+      setSyncFeedbackError(
+        isRtl
+          ? 'ذخیرهٔ وضعیت تکمیل در این مرورگر ناموفق بود و وضعیت درس ذخیره نشده است. فضای ذخیره‌سازی مرورگر را آزاد کنید و دوباره تلاش کنید.'
+          : 'Could not save the completion status in this browser, so it is not saved yet. Free up browser storage and try again.'
+      );
+    }
+  };
+
+  // Auto-save the unsaved note draft (one key per lesson) on every edit, so
+  // leaving the lesson or closing the tab does not lose the text. Editing
+  // back to the saved text clears the draft again.
+  const handleNoteDraftChange = (value: string) => {
+    setNoteDraft(value);
+    setNoteSavedToast(false);
+    if (value === savedNoteBaselineRef.current) {
+      clearLessonNoteDraft(lesson.subtopicId);
+    } else {
+      saveLessonNoteDraft(lesson.subtopicId, value);
+    }
   };
 
   const handleSaveNote = async () => {
@@ -429,6 +482,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       setNoteSaving(false);
       if (result.ok) {
         setNoteQueuedOffline(Boolean(result.queuedOffline));
+        if (!result.queuedOffline) {
+          savedNoteBaselineRef.current = noteDraft;
+          clearLessonNoteDraft(lesson.subtopicId);
+        }
         setNoteSavedToast(true);
         if (typeof window !== 'undefined') {
           window.setTimeout(() => setNoteSavedToast(false), 2200);
@@ -444,10 +501,23 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       return;
     }
 
-    saveLessonNote(lesson.subtopicId, noteDraft);
-    setNoteSavedToast(true);
-    if (typeof window !== 'undefined') {
-      window.setTimeout(() => setNoteSavedToast(false), 1800);
+    const result = saveLessonNote(lesson.subtopicId, noteDraft);
+    if (result[STUDY_WRITE_OK]) {
+      savedNoteBaselineRef.current = noteDraft;
+      clearLessonNoteDraft(lesson.subtopicId);
+      setSyncFeedbackError(null);
+      setNoteQueuedOffline(false);
+      setNoteSavedToast(true);
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => setNoteSavedToast(false), 1800);
+      }
+    } else {
+      setNoteSavedToast(false);
+      setSyncFeedbackError(
+        isRtl
+          ? 'ذخیرهٔ یادداشت در این مرورگر ناموفق بود و یادداشت ذخیره نشده است؛ متن شما هنوز در کادر یادداشت هست. فضای ذخیره‌سازی مرورگر را آزاد کنید و دوباره «ذخیره یادداشت» را بزنید.'
+          : 'Could not save the note in this browser, so it is not saved yet; your text is still in the note box. Free up browser storage and press “Save Note” again.'
+      );
     }
   };
 
@@ -692,7 +762,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             rows={3}
             aria-label={isRtl ? 'متن یادداشت شخصی' : 'Personal note text'}
             value={noteDraft}
-            onChange={(e) => setNoteDraft(e.target.value)}
+            onChange={(e) => handleNoteDraftChange(e.target.value)}
             placeholder={
               uiLang === 'fa'
                 ? 'نکات کلیدی، فرمول‌ها یا یادآوری‌های خود را اینجا بنویسید...'
@@ -765,6 +835,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           {langMode === 'bi' && (
             <div className="text-sm font-medium text-[#647783] dark:text-[#94A8B6]" dir="ltr">
               <RichMathText text={lesson.titleEn} />
+            </div>
+          )}
+          {!studyChapter && (
+            <div className="text-xs font-semibold text-[#647783] dark:text-[#94A8B6]" data-testid="lesson-session-estimate">
+              {langMode === 'en'
+                ? estimateLessonSessionFromLesson(lesson).labelEn
+                : estimateLessonSessionFromLesson(lesson).labelFa}
             </div>
           )}
           {timeStepping && (

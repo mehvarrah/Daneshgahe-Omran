@@ -107,6 +107,8 @@ export interface AccountSessionValue {
   isOnline: boolean;
   syncError: SyncErrorNotice | null;
   clearSyncError: () => void;
+  /** Re-probe backend health/session (e.g. after auth was unreachable/disabled). */
+  retryAuthProbe: () => void;
   refreshSummary: () => Promise<boolean>;
   refreshLibrary: () => Promise<boolean>;
   flushPendingSync: () => Promise<{ ok: boolean; flushedCount: number; conflictCount: number }>;
@@ -259,6 +261,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
   const [isOnline, setIsOnline] = useState<boolean>(() => !isBrowserOffline());
   const [syncError, setSyncError] = useState<SyncErrorNotice | null>(null);
   const [accountDeletedNotice, setAccountDeletedNotice] = useState<string | null>(null);
+  const [authProbeNonce, setAuthProbeNonce] = useState(0);
 
   const flushingRef = useRef<boolean>(false);
   const activeUserIdRef = useRef<string | null>(null);
@@ -505,7 +508,12 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     return () => window.clearTimeout(timer);
   }, [status, isOnline, pendingOps, flushPendingSync]);
 
-  // Probe /api/v1/health once on mount; never auto-upload guest localStorage on sign-in!
+  const retryAuthProbe = useCallback(() => {
+    setStatus((prev) => (prev === 'signed_in' ? prev : 'loading'));
+    setAuthProbeNonce((n) => n + 1);
+  }, []);
+
+  // Probe /api/v1/health on mount and on retryAuthProbe(); never auto-upload guest localStorage on sign-in!
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -589,7 +597,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     return () => {
       active = false;
     };
-  }, [syncUserQueueFromStorage, flushPendingSync]);
+  }, [syncUserQueueFromStorage, flushPendingSync, authProbeNonce]);
 
   const login = useCallback(
     async (email: string, password: string): Promise<{ ok: true } | ApiFailure> => {
@@ -1355,6 +1363,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       isOnline,
       syncError,
       clearSyncError,
+      retryAuthProbe,
       refreshSummary,
       refreshLibrary,
       flushPendingSync,
@@ -1410,6 +1419,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       isOnline,
       syncError,
       clearSyncError,
+      retryAuthProbe,
       refreshSummary,
       refreshLibrary,
       flushPendingSync,

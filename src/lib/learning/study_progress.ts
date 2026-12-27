@@ -16,7 +16,47 @@ export const STUDY_STORAGE_KEYS = {
   legacyFac03Notes: 'daneshkade_fac03_notes',
   legacyFac03Last: 'daneshkade_fac03_last_lesson',
   mathMastery: 'daneshkade_math_mastery_v1',
+  noteDraftPrefix: 'daneshkade_study_note_draft_v1:',
 } as const;
+
+/**
+ * Success flag attached to a writer's usual return value, so existing
+ * callers keep receiving the same array/map while new callers can tell
+ * whether the guest write actually persisted. A symbol key (defined
+ * non-enumerable) can never collide with a lesson id in the notes map and
+ * never leaks into Object.entries/JSON of the returned value.
+ */
+export const STUDY_WRITE_OK: unique symbol = Symbol('studyWriteOk');
+export type StudyWriteResult<T> = T & { readonly [STUDY_WRITE_OK]: boolean };
+
+function withWriteResult<T extends object>(value: T, ok: boolean): StudyWriteResult<T> {
+  Object.defineProperty(value, STUDY_WRITE_OK, { value: ok, enumerable: false });
+  return value as StudyWriteResult<T>;
+}
+
+function writeStorageValue(key: string, value: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Attempt every mirror write; report success only when all of them landed,
+// but still notify listeners when at least one persisted.
+function writeStorageValues(entries: [string, string][]): boolean {
+  const results = entries.map(([key, value]) => writeStorageValue(key, value));
+  if (results.some(Boolean)) {
+    try {
+      emitProgressEvent();
+    } catch {
+      // A listener failure does not undo a persisted write.
+    }
+  }
+  return results.every(Boolean);
+}
 
 export const STUDY_PROGRESS_EVENT = 'daneshkade-study-progress-updated';
 
@@ -61,19 +101,15 @@ export function readCompletedLessonIds(): string[] {
   return readJsonArray(STUDY_STORAGE_KEYS.completedLessons);
 }
 
-export function toggleLessonCompleted(lessonId: string): string[] {
-  if (typeof window === 'undefined') return [];
+export function toggleLessonCompleted(lessonId: string): StudyWriteResult<string[]> {
   const current = readCompletedLessonIds();
   const next = current.includes(lessonId)
     ? current.filter((x) => x !== lessonId)
     : [...current, lessonId];
-  try {
-    window.localStorage.setItem(STUDY_STORAGE_KEYS.completedLessons, JSON.stringify(next));
-    emitProgressEvent();
-  } catch {
-    // Ignore storage restriction
-  }
-  return next;
+  const ok = writeStorageValues([
+    [STUDY_STORAGE_KEYS.completedLessons, JSON.stringify(next)],
+  ]);
+  return withWriteResult(next, ok);
 }
 
 export function readLessonBookmarks(): string[] {
@@ -84,27 +120,17 @@ export function readLessonBookmarks(): string[] {
   return Array.from(new Set([...unified, ...legacy04, ...legacy03]));
 }
 
-export function toggleLessonBookmark(lessonId: string): string[] {
-  if (typeof window === 'undefined') return [];
+export function toggleLessonBookmark(lessonId: string): StudyWriteResult<string[]> {
   const current = readLessonBookmarks();
   const next = current.includes(lessonId)
     ? current.filter((x) => x !== lessonId)
     : [...current, lessonId];
-  try {
-    window.localStorage.setItem(STUDY_STORAGE_KEYS.bookmarks, JSON.stringify(next));
-    window.localStorage.setItem(
-      STUDY_STORAGE_KEYS.legacyFac04Bookmarks,
-      JSON.stringify(next.filter((x) => x.startsWith('f4_')))
-    );
-    window.localStorage.setItem(
-      STUDY_STORAGE_KEYS.legacyFac03Bookmarks,
-      JSON.stringify(next.filter((x) => x.startsWith('f3_')))
-    );
-    emitProgressEvent();
-  } catch {
-    // Ignore storage restriction
-  }
-  return next;
+  const ok = writeStorageValues([
+    [STUDY_STORAGE_KEYS.bookmarks, JSON.stringify(next)],
+    [STUDY_STORAGE_KEYS.legacyFac04Bookmarks, JSON.stringify(next.filter((x) => x.startsWith('f4_')))],
+    [STUDY_STORAGE_KEYS.legacyFac03Bookmarks, JSON.stringify(next.filter((x) => x.startsWith('f3_')))],
+  ]);
+  return withWriteResult(next, ok);
 }
 
 export function readLessonNotes(): Record<string, string> {
@@ -115,29 +141,57 @@ export function readLessonNotes(): Record<string, string> {
   };
 }
 
-export function saveLessonNote(lessonId: string, note: string): Record<string, string> {
-  if (typeof window === 'undefined') return {};
+export function saveLessonNote(
+  lessonId: string,
+  note: string
+): StudyWriteResult<Record<string, string>> {
   const next = { ...readLessonNotes() };
   if (note.trim().length === 0) {
     delete next[lessonId];
   } else {
     next[lessonId] = note;
   }
-  try {
-    window.localStorage.setItem(STUDY_STORAGE_KEYS.notes, JSON.stringify(next));
-    const fac04Only: Record<string, string> = {};
-    const fac03Only: Record<string, string> = {};
-    for (const [k, v] of Object.entries(next)) {
-      if (k.startsWith('f4_')) fac04Only[k] = v;
-      if (k.startsWith('f3_')) fac03Only[k] = v;
-    }
-    window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac04Notes, JSON.stringify(fac04Only));
-    window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac03Notes, JSON.stringify(fac03Only));
-    emitProgressEvent();
-  } catch {
-    // Ignore storage restriction
+  const fac04Only: Record<string, string> = {};
+  const fac03Only: Record<string, string> = {};
+  for (const [k, v] of Object.entries(next)) {
+    if (k.startsWith('f4_')) fac04Only[k] = v;
+    if (k.startsWith('f3_')) fac03Only[k] = v;
   }
-  return next;
+  const ok = writeStorageValues([
+    [STUDY_STORAGE_KEYS.notes, JSON.stringify(next)],
+    [STUDY_STORAGE_KEYS.legacyFac04Notes, JSON.stringify(fac04Only)],
+    [STUDY_STORAGE_KEYS.legacyFac03Notes, JSON.stringify(fac03Only)],
+  ]);
+  return withWriteResult(next, ok);
+}
+
+/**
+ * Unsaved note drafts, one localStorage key per lesson, so leaving a lesson
+ * (or closing the tab) before pressing "save" does not lose the text.
+ * A stored empty string is a real draft (the student cleared the note);
+ * only a missing key means "no draft".
+ */
+export function readLessonNoteDraft(lessonId: string): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId);
+  } catch {
+    return null;
+  }
+}
+
+export function saveLessonNoteDraft(lessonId: string, draft: string): boolean {
+  return writeStorageValue(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId, draft);
+}
+
+export function clearLessonNoteDraft(lessonId: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    window.localStorage.removeItem(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function readLastStudiedLesson(): { facultyId: string; lessonId: string } | null {
@@ -160,23 +214,13 @@ export function readLastStudiedLesson(): { facultyId: string; lessonId: string }
   return null;
 }
 
-export function writeLastStudiedLesson(facultyId: string, lessonId: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(
-      STUDY_STORAGE_KEYS.lastLesson,
-      JSON.stringify({ facultyId, lessonId })
-    );
-    if (facultyId === 'fac04') {
-      window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac04Last, lessonId);
-    }
-    if (facultyId === 'fac03') {
-      window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac03Last, lessonId);
-    }
-    emitProgressEvent();
-  } catch {
-    // Ignore
-  }
+export function writeLastStudiedLesson(facultyId: string, lessonId: string): boolean {
+  const entries: [string, string][] = [
+    [STUDY_STORAGE_KEYS.lastLesson, JSON.stringify({ facultyId, lessonId })],
+  ];
+  if (facultyId === 'fac04') entries.push([STUDY_STORAGE_KEYS.legacyFac04Last, lessonId]);
+  if (facultyId === 'fac03') entries.push([STUDY_STORAGE_KEYS.legacyFac03Last, lessonId]);
+  return writeStorageValues(entries);
 }
 
 export interface MathMasteryState {
@@ -208,24 +252,18 @@ export function saveMathPlacementResult(result: {
   total: number;
   recommendedTrackId: MathMasteryState['recommendedTrackId'];
   remedialCourseIds: string[];
-}): void {
-  if (typeof window === 'undefined') return;
-  try {
-    const prev = readMathMasteryState();
-    const next: MathMasteryState = {
-      ...prev,
-      placementAnswers: result.answers,
-      placementScore: result.score,
-      placementTotal: result.total,
-      recommendedTrackId: result.recommendedTrackId,
-      remedialCourseIds: result.remedialCourseIds,
-      placementEvaluatedAt: new Date().toISOString(),
-    };
-    window.localStorage.setItem(STUDY_STORAGE_KEYS.mathMastery, JSON.stringify(next));
-    emitProgressEvent();
-  } catch {
-    // Ignore restricted storage
-  }
+}): boolean {
+  const prev = readMathMasteryState();
+  const next: MathMasteryState = {
+    ...prev,
+    placementAnswers: result.answers,
+    placementScore: result.score,
+    placementTotal: result.total,
+    recommendedTrackId: result.recommendedTrackId,
+    remedialCourseIds: result.remedialCourseIds,
+    placementEvaluatedAt: new Date().toISOString(),
+  };
+  return writeStorageValues([[STUDY_STORAGE_KEYS.mathMastery, JSON.stringify(next)]]);
 }
 
 export type EnglishSidebarTab =

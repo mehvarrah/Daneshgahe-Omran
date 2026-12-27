@@ -111,6 +111,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   const inProgress = !!draft && !draft.finishedAt;
   const reportRef = useRef<HTMLElement | null>(null);
   const listTopRef = useRef<HTMLDivElement | null>(null);
+  const submitConfirmRef = useRef<HTMLDialogElement>(null);
 
   const [returnTo] = useState(inProgress ? undefined : practice?.returnTo);
   const [selectedYear, setSelectedYear] = useState<ArshadExamYear['year']>(inProgress ? draft.year : returnTo?.year ?? initialYear);
@@ -204,10 +205,19 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
   const totalBudgetSeconds = getRecommendedDurationSeconds(exam, subjectFilter);
   const remainingSeconds = selectedDraft ? Math.min(totalBudgetSeconds, secondsLeft(selectedDraft, now)) : totalBudgetSeconds;
-  const locked = !!selectedDraft?.pausedAt || !!report || remainingSeconds === 0;
+  // Before the timer is started there is no draft for this year/scope yet:
+  // timed options stay locked so a first click cannot silently start the clock.
+  const examNotStarted = !selectedDraft;
+  const locked = !!selectedDraft?.pausedAt || !!report || remainingSeconds === 0
+    || (mode === 'timed' && examNotStarted);
   useEffect(() => {
     if (report && mode === 'timed') reportRef.current?.scrollIntoView({ block: 'start' });
   }, [report, mode]);
+  useEffect(() => {
+    // Time may expire while the submit confirmation is open; the exam is
+    // already graded then, so the stale dialog must not stay over the report.
+    if (report) submitConfirmRef.current?.close();
+  }, [report]);
 
   const bestByYear = useMemo(() => getBestAttemptByYear(history), [history]);
 
@@ -264,6 +274,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   }, [isPdfOnly, pdfScopeCounts.answered, filteredQuestions, timedAnswers]);
 
   const timedTargetTotal = isPdfOnly ? pdfScopeCounts.keyed : filteredQuestions.length;
+  const timedBlankCount = Math.max(0, timedTargetTotal - timedAnsweredCount);
 
   const timedResultById = useMemo(() => {
     const map = new Map<string, ArshadExtractedExamReport['items'][number]>();
@@ -848,6 +859,21 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
           MODE 1: PDF BOOKLET VIEWER (1394–1399) OR DESCRIPTIVE BANK (1400–1405)
          ============================================================ */}
       {mode === 'bank' && isPdfOnly && (
+        <>
+        {examNotStarted && !report && (
+          <p
+            data-testid="arshad-bank-first-answer-warning"
+            className="flex items-start gap-2 rounded-2xl border border-[#f59e0b]/60 bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-6 text-[#92400e] dark:border-[#b45309] dark:bg-[#45351c] dark:text-[#ffd78b]"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b45309] dark:text-[#fbbf24]" />
+            <span>
+              {t(
+                'توجه: اولین پاسخ در پاسخبرگ، آزمون زمان‌دار را شروع می‌کند و زمان‌سنج از همان لحظه به کار می‌افتد.',
+                'Note: your first answer on the answer sheet starts the timed exam and its timer.'
+              )}
+            </span>
+          </p>
+        )}
         <ArshadPdfBookletExamPanel
           exam={exam}
           mode="bank"
@@ -860,6 +886,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
           bridgeStore={bridgeStore}
           onMarkSubjectPracticed={handleMarkPdfSubjectPracticed}
         />
+        </>
       )}
 
       {mode === 'bank' && !isPdfOnly && (
@@ -1246,6 +1273,18 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   `Answered: ${timedAnsweredCount}/${timedTargetTotal} · 3:1 Negative Marking`
                 )}
               </span>
+
+              {examNotStarted && !activeTimedReport && (
+                <span
+                  data-testid="arshad-timer-not-started"
+                  className="text-xs font-bold text-[#98500e] dark:text-[#ffd78b]"
+                >
+                  {t(
+                    'زمان‌سنج هنوز شروع نشده؛ برای پاسخ دادن اول «شروع زمان‌سنج» را بزن.',
+                    'Timer not started yet — press “Start Timer” before answering.'
+                  )}
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 [&>button]:min-h-11">
@@ -1263,9 +1302,9 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
                   <button
                     type="button"
-                    disabled={timedTargetTotal === 0}
+                    disabled={timedTargetTotal === 0 || examNotStarted}
                     data-testid="arshad-grade-submit"
-                    onClick={() => act({ type: 'submit' }, exam, subjectFilter, safePage)}
+                    onClick={() => submitConfirmRef.current?.showModal()}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#0066D6] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#02458F] disabled:opacity-45"
                   >
                     <Award className="h-4 w-4" />
@@ -1287,6 +1326,50 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               )}
             </div>
           </div>
+
+          <dialog
+            ref={submitConfirmRef}
+            className="jy-dialog"
+            aria-label={t('تأیید ثبت و تصحیح آزمون', 'Confirm submit and grade')}
+            data-testid="arshad-submit-confirm-dialog"
+          >
+            <form method="dialog">
+              <h2>{t('آزمون را ثبت و تصحیح می‌کنی؟', 'Submit and grade this exam?')}</h2>
+              <p>
+                {timedBlankCount > 0
+                  ? t(
+                      `هنوز ${num(timedBlankCount)} سؤال نزده داری. `,
+                      `You still have ${timedBlankCount} blank question(s). `
+                    )
+                  : t('همهٔ سؤال‌ها پاسخ داده شده‌اند. ', 'All questions are answered. ')}
+                {t(
+                  'بعد از ثبت، امکان تغییر پاسخ‌ها نیست.',
+                  'Answers cannot be changed after submitting.'
+                )}
+                {timerRunning &&
+                  t(
+                    ' زمان‌سنج در این فاصله همچنان در حال شمارش است.',
+                    ' The timer keeps running meanwhile.'
+                  )}
+              </p>
+              <div>
+                <button type="submit" data-testid="arshad-submit-cancel">
+                  {t('ادامهٔ آزمون', 'Keep answering')}
+                </button>
+                <button
+                  className="jy-save"
+                  type="button"
+                  data-testid="arshad-submit-confirm"
+                  onClick={() => {
+                    submitConfirmRef.current?.close();
+                    act({ type: 'submit' }, exam, subjectFilter, safePage);
+                  }}
+                >
+                  {t('ثبت و تصحیح', 'Submit & grade')}
+                </button>
+              </div>
+            </form>
+          </dialog>
 
           {/* Analytical Score Report */}
           {activeTimedReport && (
@@ -1681,6 +1764,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                         tone =
                           'border-[#0066D6] bg-[#E5F2FF] text-[#02458F] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#E5F2FF]';
                       }
+                      if (examNotStarted && !graded) tone += ' opacity-60';
 
                       return (
                         <button

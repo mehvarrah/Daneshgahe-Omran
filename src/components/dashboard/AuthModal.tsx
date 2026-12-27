@@ -3,6 +3,7 @@ import { Check, KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'luc
 import type { LangMode } from '../../contracts/app';
 import { DEFAULT_PROFILE_AVATARS } from '../../platform/media/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
+import { localizeApiFailureMessage, type ApiFailure } from '../../platform/storage/account_api';
 
 type AuthTab = 'login' | 'register' | 'verify' | 'reset';
 
@@ -28,6 +29,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const { login, register, updateProfile, verifyEmail, forgotPassword, resendVerificationEmail, resetPassword } =
     useAccountSession();
   const isFa = langMode !== 'en';
+  const showApiError = (res: ApiFailure) =>
+    setErrorMsg(localizeApiFailureMessage(res, isFa ? 'fa' : 'en'));
 
   const [tab, setTab] = useState<AuthTab>(initialTab ?? 'login');
   const [email, setEmail] = useState('');
@@ -58,7 +61,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     void verifyEmail(initialToken.trim())
       .then((res) => {
         if (!res.ok) {
-          setErrorMsg(res.message);
+          showApiError(res);
           return;
         }
         setToken('');
@@ -100,7 +103,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (tab === 'login') {
         const res = await login(email.trim(), password);
         if (!res.ok) {
-          setErrorMsg(res.message);
+          showApiError(res);
           return;
         }
         setPassword('');
@@ -117,7 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           displayName: displayName.trim() || undefined,
         });
         if (!res.ok) {
-          setErrorMsg(res.message);
+          showApiError(res);
           return;
         }
         // Attempt instant sign-in right after registration when email verification is not enforced
@@ -142,7 +145,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (tab === 'verify') {
         const res = await verifyEmail(token.trim());
         if (!res.ok) {
-          setErrorMsg(res.message);
+          showApiError(res);
           return;
         }
         setToken('');
@@ -159,7 +162,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (token.trim().length > 0) {
           const res = await resetPassword(token.trim(), password);
           if (!res.ok) {
-            setErrorMsg(res.message);
+            showApiError(res);
             return;
           }
           setToken('');
@@ -173,7 +176,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         } else {
           const res = await forgotPassword(email.trim());
           if (!res.ok) {
-            setErrorMsg(res.message);
+            showApiError(res);
             return;
           }
           setInfoMsg(
@@ -204,7 +207,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const res = await resendVerificationEmail(trimmedEmail);
       if (!res.ok) {
-        setErrorMsg(res.message);
+        showApiError(res);
         return;
       }
       setInfoMsg(

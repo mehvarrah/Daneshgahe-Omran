@@ -40,8 +40,85 @@ export const initialProgress = (goal: Goal, target: Target, specialty: Specialty
   goal, target, specialty, bestStreak: 0, records: {}, placed: [], xp: 0, day: '', daily: 0, streak: 0, best: {},
 });
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// Keep only the entries the field's own schema accepts, so one unknown or
+// legacy entry (e.g. a bookmark for a removed mission) cannot discard the
+// rest of the student's study records.
+function salvageEntries(
+  field: { safeParse: (value: unknown) => { success: boolean } },
+  value: unknown, cap: number, keep: 'first' | 'last' = 'first',
+) {
+  if (!Array.isArray(value)) return undefined;
+  const kept = value.filter(entry => field.safeParse([entry]).success);
+  if (kept.length <= cap) return kept;
+  // Most collections are newest-first; evidence is chronological.
+  return keep === 'last' ? kept.slice(kept.length - cap) : kept.slice(0, cap);
+}
+
+function salvageStudy(value: unknown): unknown {
+  if (!isRecord(value)) return undefined;
+  const study: Record<string, unknown> = {};
+  const bookmarks = salvageEntries(studySchema.shape.bookmarks, value.bookmarks, 4096);
+  if (bookmarks) study.bookmarks = bookmarks;
+  const focus = salvageEntries(studySchema.shape.focus, value.focus, 240);
+  if (focus) study.focus = focus;
+  const history = salvageEntries(studySchema.shape.history, value.history, 60);
+  if (history) study.history = history;
+  if (isRecord(value.notebook) && value.notebook.version === 1) {
+    const notebookSchema = studySchema.shape.notebook.unwrap();
+    const evidence = salvageEntries(notebookSchema.shape.evidence, value.notebook.evidence, 600, 'last');
+    const mistakes = salvageEntries(notebookSchema.shape.mistakes, value.notebook.mistakes, 300);
+    if (evidence && mistakes) {
+      study.notebook = {
+        version: 1, evidence, mistakes,
+        ...(notebookSchema.shape.lastPlacementAt.safeParse(value.notebook.lastPlacementAt).success
+          ? { lastPlacementAt: value.notebook.lastPlacementAt } : {}),
+      };
+    }
+  }
+  return study;
+}
+
+// Salvage, never all-or-nothing: unknown/legacy record keys, malformed
+// records, unknown placement ids and stale optional fields are dropped while
+// every still-valid record survives. Core fields that cannot be invented
+// (goal, target, xp, day, daily, streak, examDate) stay strict.
 export function validateJourney(data: unknown): Progress | null {
-  const parsed = progressSchema.safeParse(data);
+  if (!isRecord(data)) return null;
+  const records: Record<string, unknown> = {};
+  if (isRecord(data.records)) {
+    for (const [key, value] of Object.entries(data.records)) {
+      if (!keys.has(key)) continue;
+      const record = recordSchema.safeParse(value);
+      if (record.success) records[key] = record.data;
+    }
+  }
+  const best: Record<string, unknown> = {};
+  if (isRecord(data.best)) {
+    for (const goal of ['exam', 'engineer', 'graduate'] as const) {
+      const value = data.best[goal];
+      if (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 5) best[goal] = value;
+    }
+  }
+  const sanitized: Record<string, unknown> = {
+    ...data,
+    records,
+    placed: Array.isArray(data.placed)
+      ? [...new Set(data.placed.filter((id): id is string => typeof id === 'string' && placementIds.has(id)))]
+      : [],
+    best,
+  };
+  const study = salvageStudy(data.study);
+  if (study !== undefined) sanitized.study = study;
+  else delete sanitized.study;
+  if (typeof data.startAt !== 'string' || !missionIds.includes(data.startAt)) delete sanitized.startAt;
+  // An unknown/removed specialty or streak falls back to the schema default.
+  if (typeof data.specialty !== 'string' || !(data.specialty in specialties)) delete sanitized.specialty;
+  if (typeof data.bestStreak !== 'number' || !Number.isInteger(data.bestStreak)
+    || data.bestStreak < 0 || data.bestStreak > 10_000_000) delete sanitized.bestStreak;
+  const parsed = progressSchema.safeParse(sanitized);
   return parsed.success ? parsed.data : null;
 }
 

@@ -76,6 +76,15 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Muse · Weak-student walkthrough (entry to MSc): human-capacity + bug fixes, pushed with owner approval
+- **Baseline:** origin/main 5a47699. Method: headless mobile journey (45 screenshots), programmatic capacity audit of 395 lessons, code audit. Design kept faithful; Codex journey work preserved; no force-push.
+- **Data-loss fixes:** Journey validation salvages valid records instead of all-or-nothing null (unknown/renamed records dropped only); guest study writers return real success and UI no longer claims «ذخیره شد» on failure; unsaved lesson note draft autosaves per-lesson and restores.
+- **Entry/exam/navigation:** account API 10s timeout + dashboard retry banner instead of login dead-end; auth errors localized to Persian with field details preserved; invalid lesson link and lesson-bank load failure show Persian banner + retry; Arshad/custom exam submit & abandon confirm with unanswered count, options locked before timer start, session summary confirms before discarding draft.
+- **Human capacity:** lesson header now shows session estimate «هسته حدود X دقیقه · تعمیق +Y دقیقه» (src/lib/learning/lesson_session_estimate.ts); footer/SavedLibrary/dashboard faculty count reads HOME_STATS (14) not hardcoded 13; header touch targets 40->44px, mobile nav labels 11->12.5px.
+- **Guards added:** progress_state.test, study_progress.test, exam_submit_confirmations.test, lesson_session_estimate.test, account_api timeout/localization tests.
+- **Verification:** npm run check exit 0 — unit 764, backend 51, calculators 990, content 3313, UI 841, schema 4005 (total 9,964, 0 fail); build OK.
+- **Open risks:** journey onboarding/goal choice still absent (newcomer lands in full journey); remedial math entry still university-level; 107 lessons >45min active study (core fits one sitting, deepening needs session split UX beyond label); Postgres live test and real npm audit still pending.
+
 ### 2026-12-27 — Muse · Merge of origin/main 1ba6cef (Codex journey) + overnight/MSc work, pushed with owner approval
 - **Agent / baseline / status:** Muse. Owner explicitly approved merge+push despite the runtime execution-risk notice on fetched origin content. Local work committed as `4293b86` on `b32d745`, then `origin/main` `1ba6cef` merged in.
 - **Conflicts (3, all resolved preserving Codex journey work):** `docs/MULTI_AGENT_SYNC.md` (both handoff logs kept); `src/lib/konkoor_reverse/storage.ts` (kept strict `sanitizeProgress` corruption validation, restored Codex `withoutAttemptHistory` + boolean `saveProgress`, adopted Codex empty default `targetExamDate`); `src/lib/konkoor_reverse/storage.test.ts` (both suites kept: sanitize tests + owner-isolation test).
@@ -907,3 +916,4 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - KB additions: j (joint count/index), Mo/Cr/Ni/Cu/Mn/Nb alloy elements, \ell, \varnothing (rebar diameter), \forall (displaced volume), \Pr, \arg, \coth, \dim. KB 621 -> 635 entries; overview catalog 140 equations.
 - Guard: src/lib/formula_intelligence/formula_coverage_guard.test.ts fails if any new lesson formula symbol is uncovered; also duplicate/KaTeX-render checks for all KB entries.
 - Verification: typecheck 0, unit 745, backend 51, calculators 990, content 3313, ui 841, schema 4005 (total 9945, 0 fail), build OK dist ~42MB.
+

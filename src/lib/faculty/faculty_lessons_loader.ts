@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
 
 export type FacultyLessonsMap = Record<string, StandardUniversityLesson>;
@@ -439,13 +439,19 @@ export function useFacultyLessons(
   lessons: FacultyLessonsMap;
   allCachedLessons: FacultyLessonsMap;
   loading: boolean;
+  /** True when the full lesson-bank load failed (distinct from "lesson not found"). */
+  error: boolean;
+  /** Re-attempt loading the lesson bank after a failure. */
+  retry: () => void;
 } {
   const needsLoad = Boolean(facultyId && hasFacultyLessonsLoader(facultyId));
+  const [retryNonce, setRetryNonce] = useState(0);
   const [state, setState] = useState<{
     loadedFor: string | null;
     lessons: FacultyLessonsMap;
     allCachedLessons: FacultyLessonsMap;
     isComplete: boolean;
+    loadError: boolean;
   }>(() => {
     const cached = getCachedFacultyLessons(facultyId);
     if (cached && facultyId) {
@@ -454,6 +460,7 @@ export function useFacultyLessons(
         lessons: cached,
         allCachedLessons: getMergedCachedLessons(),
         isComplete: true,
+        loadError: false,
       };
     }
     const partial = getPartialCachedFacultyLessons(facultyId);
@@ -462,6 +469,7 @@ export function useFacultyLessons(
       lessons: partial ?? EMPTY_LESSONS,
       allCachedLessons: partial ? getMergedCachedLessons() : EMPTY_LESSONS,
       isComplete: false,
+      loadError: false,
     };
   });
 
@@ -477,6 +485,7 @@ export function useFacultyLessons(
         lessons: cached,
         allCachedLessons: getMergedCachedLessons(),
         isComplete: true,
+        loadError: false,
       });
       return;
     }
@@ -493,18 +502,20 @@ export function useFacultyLessons(
             lessons: map,
             allCachedLessons: getMergedCachedLessons(),
             isComplete: true,
+            loadError: false,
           });
         })
         .catch(() => {
           if (cancelled) return;
           setState((prev) =>
             prev.loadedFor === facultyId
-              ? { ...prev, isComplete: true }
+              ? { ...prev, isComplete: true, loadError: true }
               : {
                   loadedFor: facultyId,
-                  lessons: EMPTY_LESSONS,
+                  lessons: getPartialCachedFacultyLessons(facultyId) ?? EMPTY_LESSONS,
                   allCachedLessons: getMergedCachedLessons(),
                   isComplete: true,
+                  loadError: true,
                 }
           );
         });
@@ -522,6 +533,7 @@ export function useFacultyLessons(
             lessons: partial,
             allCachedLessons: getMergedCachedLessons(),
             isComplete: Boolean(getCachedFacultyLessons(facultyId)),
+            loadError: false,
           });
           hydrateFullFaculty();
         })
@@ -535,7 +547,12 @@ export function useFacultyLessons(
     return () => {
       cancelled = true;
     };
-  }, [facultyId, priorityLessonId]);
+  }, [facultyId, priorityLessonId, retryNonce]);
+
+  const retry = useCallback(() => {
+    setState((prev) => ({ ...prev, isComplete: false, loadError: false }));
+    setRetryNonce((n) => n + 1);
+  }, []);
 
   const cachedSync = getCachedFacultyLessons(facultyId);
   if (cachedSync) {
@@ -543,6 +560,8 @@ export function useFacultyLessons(
       lessons: cachedSync,
       allCachedLessons: state.loadedFor === facultyId ? state.allCachedLessons : getMergedCachedLessons(),
       loading: false,
+      error: false,
+      retry,
     };
   }
 
@@ -553,5 +572,7 @@ export function useFacultyLessons(
     lessons: activeLessons,
     allCachedLessons: state.loadedFor === facultyId ? state.allCachedLessons : EMPTY_LESSONS,
     loading: needsLoad && !hasPriorityLessonReady && !(state.loadedFor === facultyId && state.isComplete),
+    error: state.loadedFor === facultyId && state.loadError,
+    retry,
   };
 }

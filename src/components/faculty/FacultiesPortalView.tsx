@@ -84,6 +84,7 @@ import {
 import { readEnglishLearnerState } from '../../lib/english/english_progress';
 import { FACULTY_FOUNDATIONS } from '../../data/faculty_foundations';
 import {
+  hasFacultyLessonsLoader,
   prefetchFacultyLessons,
   useFacultyLessons,
 } from '../../lib/faculty/faculty_lessons_loader';
@@ -345,6 +346,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
     lessons: activeFacultyLessons,
     allCachedLessons,
     loading: lessonsLoading,
+    error: lessonsLoadError,
+    retry: retryLessonsLoad,
   } = useFacultyLessons(activeFaculty?.id ?? null, selectedLessonId);
 
   const resolvedLessonKey = selectedLessonId
@@ -353,6 +356,53 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
       : activeFaculty?.subtopics.find((s) => s.id === selectedLessonId)?.lessonId || selectedLessonId
     : null;
   const activeLesson = resolvedLessonKey ? activeFacultyLessons[resolvedLessonKey] || null : null;
+
+  const lessonNotFound =
+    Boolean(activeFaculty && selectedLessonId && !activeLesson) &&
+    !lessonsLoading &&
+    !lessonsLoadError &&
+    hasFacultyLessonsLoader(activeFaculty?.id);
+  const lessonsBanner = lessonsLoadError ? (
+    <div
+      role="alert"
+      data-testid="lessons-load-error-banner"
+      className="rounded-2xl border border-red-300 dark:border-red-800/80 bg-red-50 dark:bg-red-950/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-red-950 dark:text-red-100"
+    >
+      <p className="leading-relaxed">
+        {langMode === 'en'
+          ? 'The lesson bank could not be loaded. Check your connection and try again.'
+          : 'بارگذاری بانک درس‌ها ممکن نشد؛ اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.'}
+      </p>
+      <button
+        type="button"
+        data-testid="retry-lessons-load-btn"
+        onClick={retryLessonsLoad}
+        className="min-h-[38px] px-3.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+      >
+        {langMode === 'en' ? 'Retry loading lessons' : 'تلاش دوباره برای بارگذاری درس‌ها'}
+      </button>
+    </div>
+  ) : lessonNotFound && activeFaculty ? (
+    <div
+      role="alert"
+      data-testid="lesson-not-found-banner"
+      className="rounded-2xl border border-amber-400/60 dark:border-amber-500/45 bg-amber-50/75 dark:bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-amber-950 dark:text-amber-100"
+    >
+      <p className="leading-relaxed">
+        {langMode === 'en'
+          ? 'This lesson was not found — the link may be outdated or mistyped. Browse the faculty lessons instead.'
+          : 'این درس پیدا نشد؛ شاید لینک قدیمی یا اشتباه باشد. از فهرست درس‌های دانشکده ادامه بدهید.'}
+      </p>
+      <button
+        type="button"
+        data-testid="lesson-not-found-cta"
+        onClick={() => onSelectFaculty(activeFaculty.id, null)}
+        className="min-h-[38px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+      >
+        {langMode === 'en' ? `Go to ${activeFaculty.titleEn}` : `رفتن به نمای ${activeFaculty.titleFa}`}
+      </button>
+    </div>
+  ) : null;
 
   const curriculumNodes = useMemo(
     () => (activeFaculty ? buildFacultyCurriculum(activeFaculty.id, activeFacultyLessons) : []),
@@ -497,7 +547,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
           onCloseMobile={() => setMobileOutlineOpen(false)}
         />
 
-        <div className="flex-1 min-w-0 w-full">
+        <div className="flex-1 min-w-0 w-full space-y-3">
+          {lessonsBanner}
           <Suspense
             fallback={
               <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-10 text-center space-y-3">
@@ -597,6 +648,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             onOpenHome={onOpenHome}
             onOpenCivilIntro={onOpenCivilIntro}
           />
+
+          {lessonsBanner}
 
           <MobileStudyNav label={isRtl ? 'بخش‌های دانشکده' : 'Faculty sections'} items={sections}
             active={facultyPane} select={scrollToSection} />

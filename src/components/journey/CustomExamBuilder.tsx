@@ -135,6 +135,8 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'blank'>('all');
   const [similarTarget, setSimilarTarget] = useState<ArshadExtractedQuestion | null>(null);
 
+  const submitConfirmRef = useRef<HTMLDialogElement>(null);
+  const abandonConfirmRef = useRef<HTMLDialogElement>(null);
   const qStartRef = useRef<number>(Date.now());
   const examStartRef = useRef<number>(restoredDraft?.draft.startedAtMs ?? Date.now());
   const finishedRef = useRef<boolean>(false);
@@ -405,6 +407,8 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   if (mode === 'exam' && activeQ) {
     const isEnglishQ = Boolean(activeQ.english || activeQ.subjectId === 'english');
     const picked = selections[activeQ.id];
+    const answeredCount = examQuestions.filter((q) => selections[q.id] !== undefined).length;
+    const blankCount = examQuestions.length - answeredCount;
     const progressPct = Math.round(((examIdx + 1) / examQuestions.length) * 100);
     const opts = isEnglishQ && activeQ.optionsEn ? activeQ.optionsEn : activeQ.optionsFa;
 
@@ -436,7 +440,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                 className="jy-ce-btn"
                 data-testid="custom-exam-abandon"
                 aria-label={t('انصراف و بازگشت به آزمون‌ساز', 'Exit custom exam')}
-                onClick={abandonExam}
+                onClick={() => abandonConfirmRef.current?.showModal()}
               >
                 <X size={17} aria-hidden="true" />
               </button>
@@ -502,13 +506,85 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               type="button"
               className="jy-ce-btn primary"
               data-testid="custom-exam-submit"
-              onClick={() => finalizeExam()}
+              onClick={() => submitConfirmRef.current?.showModal()}
             >
               <CheckCircle2 size={17} aria-hidden="true" />
               {t('پایان و کارنامه', 'Finish & grade')}
             </button>
           </div>
         </section>
+
+        <dialog
+          ref={submitConfirmRef}
+          className="jy-dialog"
+          aria-label={t('تأیید پایان آزمون', 'Confirm finish exam')}
+          data-testid="custom-exam-submit-dialog"
+        >
+          <form method="dialog">
+            <h2>{t('آزمون را پایان می‌دهی؟', 'Finish this exam?')}</h2>
+            <p>
+              {blankCount > 0
+                ? t(
+                    `هنوز ${n(blankCount)} سؤال نزده داری. `,
+                    `You still have ${blankCount} blank question(s). `
+                  )
+                : t('همهٔ سؤال‌ها پاسخ داده شده‌اند. ', 'All questions are answered. ')}
+              {t(
+                'بعد از پایان و صدور کارنامه، امکان تغییر پاسخ‌ها نیست. زمان‌سنج در این فاصله همچنان در حال شمارش است.',
+                'Answers cannot be changed once the report is issued. The timer keeps running meanwhile.'
+              )}
+            </p>
+            <div>
+              <button type="submit" data-testid="custom-exam-submit-cancel">
+                {t('ادامهٔ آزمون', 'Keep answering')}
+              </button>
+              <button
+                className="jy-save"
+                type="button"
+                data-testid="custom-exam-submit-confirm"
+                onClick={() => {
+                  submitConfirmRef.current?.close();
+                  finalizeExam();
+                }}
+              >
+                {t('پایان و کارنامه', 'Finish & grade')}
+              </button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog
+          ref={abandonConfirmRef}
+          className="jy-dialog"
+          aria-label={t('تأیید انصراف از آزمون', 'Confirm abandon exam')}
+          data-testid="custom-exam-abandon-dialog"
+        >
+          <form method="dialog">
+            <h2>{t('آزمون را رها می‌کنی؟', 'Abandon this exam?')}</h2>
+            <p>
+              {t(
+                `با انصراف، ${n(answeredCount)} پاسخ ثبت‌شده پاک می‌شود و امکان ادامهٔ این آزمون نیست. زمان‌سنج در این فاصله همچنان در حال شمارش است.`,
+                `Abandoning clears your ${answeredCount} recorded answer(s) and this exam cannot be resumed. The timer keeps running meanwhile.`
+              )}
+            </p>
+            <div>
+              <button type="submit" data-testid="custom-exam-abandon-cancel">
+                {t('ادامهٔ آزمون', 'Keep answering')}
+              </button>
+              <button
+                className="jy-save"
+                type="button"
+                data-testid="custom-exam-abandon-confirm"
+                onClick={() => {
+                  abandonConfirmRef.current?.close();
+                  abandonExam();
+                }}
+              >
+                {t('انصراف و پاک کردن پاسخ‌ها', 'Abandon & clear answers')}
+              </button>
+            </div>
+          </form>
+        </dialog>
       </div>
     );
   }

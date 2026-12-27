@@ -3,6 +3,7 @@ import { BookOpen, Bookmark, Compass, Download, FileText, Trash2, Upload } from 
 import type { Chapter, LangMode, Movie } from '../../contracts/app';
 import { getModuleSpec } from '../../data/module_specs';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
+import { HOME_STATS } from '../../data/home_catalog_lite';
 import { FLUID_CHAPTERS_14 } from '../../data/fluids_course/curriculum_map';
 import { UniversityGlassButton } from '../../components/university-glass';
 import { EngineeringDiagram } from '../lazy_views';
@@ -251,7 +252,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
               onClick={() => onOpenFaculties(null, null)}
               className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
             >
-              {t('مشاهده ۱۳ دانشکده', 'Browse 13 Faculties')}
+              {t(`مشاهده ${HOME_STATS.totalFaculties.toLocaleString('fa-IR')} دانشکده`, `Browse ${HOME_STATS.totalFaculties} Faculties`)}
             </UniversityGlassButton>
             <UniversityGlassButton
               size="md"
