@@ -4,7 +4,7 @@ import {
   READER_FONTS, READER_FONT_SIZE_PRESETS, READER_PALETTES, READER_WIDTH_PRESETS,
   clampColumnWidth, clampFontSize, clampLineHeight, clampParagraphSpacing,
   getFontOption, readableReaderInk, type ReaderPalette,
-} from '../../lib/reader_mode_engine';
+} from '../../lib/reader/reader_mode_engine';
 import { useAcademicReader } from './AcademicReaderContext';
 
 const paperChoices = [

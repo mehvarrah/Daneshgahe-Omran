@@ -17,7 +17,7 @@ import {
   ARSHAD_1264_SUBDISCIPLINES,
   ARSHAD_1264_SUBJECTS,
   type ArshadSubjectId,
-} from '../../data/arshad_1264_exams';
+} from '../../data/arshad/arshad_1264_exams';
 import type { Progress } from '../../lib/journey/progress_state';
 import {
   buildSmartKonkoorPlan,

@@ -1,5 +1,5 @@
 import { useJourneyOwner } from './useJourneyOwner';
-import { shouldIgnoreShortcut } from '../../lib/keyboard_shortcut';
+import { shouldIgnoreShortcut } from '../../lib/ui/keyboard_shortcut';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Goal } from '../../data/journey';
-import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import { formatCountdown, toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import type { PracticeCard, PracticeSourceFilter, PracticeState } from '../../lib/journey/practice_studio';
 import {
@@ -33,7 +33,7 @@ import {
   type SpeedRoundPreset,
   type SpeedRoundReport,
 } from '../../lib/journey/speed_round';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
 

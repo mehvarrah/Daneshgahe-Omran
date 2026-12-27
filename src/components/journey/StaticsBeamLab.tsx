@@ -16,7 +16,7 @@ import {
   Scale,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import type { StaticsBeamExercise } from '../../data/journey_interactive_exercises';
+import type { StaticsBeamExercise } from '../../data/journey/journey_interactive_exercises';
 import {
   computeSimplySupportedBeam,
   evaluateBeamReactionsStep,
@@ -29,7 +29,7 @@ import {
   type StepEvaluationResult,
   type SupportChoice,
 } from '../../lib/journey/interactive_engine';
-import { RichMathText, TextbookMath } from '../TextbookMath';
+import { RichMathText, TextbookMath } from '../lesson/TextbookMath';
 
 export interface StaticsBeamLabProps {
   exercise: StaticsBeamExercise;

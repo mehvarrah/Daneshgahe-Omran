@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Check, Play, Target } from 'lucide-react';
-import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import {
   RADAR_ARCHIVE_YEARS,

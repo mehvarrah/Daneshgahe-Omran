@@ -5,8 +5,8 @@ import { ArrowUpRight, Bell, BellOff, BookOpen, Check, ChevronLeft, ChevronRight
 import type { LangMode } from '../../contracts/app';
 import { loadMission, missionTitle, type Item, type Mission } from '../../lib/journey/missions';
 import { plan, recordAnswer, type Progress } from '../../lib/journey/progress';
-import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey_mastery_catalog';
-import { OMRAN_C_ASSETS } from '../../data/journey_mascot_assets';
+import { MISTAKE_CATEGORIES, type MistakeCategoryId } from '../../data/journey/journey_mastery_catalog';
+import { OMRAN_C_ASSETS } from '../../data/journey/journey_mascot_assets';
 import {
   appendMasteryEvidence,
   appendMistakeEntry,
@@ -28,8 +28,8 @@ import {
   type MotivationStore,
 } from '../../lib/journey/motivation_engine';
 import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/journey/sync_merge';
-import { BilingualSubtitle } from '../BilingualSubtitle';
-import { RichMathText, TextbookMath } from '../TextbookMath';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
+import { RichMathText, TextbookMath } from '../lesson/TextbookMath';
 import { similarItem } from '../../lib/journey/question_practice';
 import { Answer } from './Answer';
 import { answerFeedback } from './answerFeedback';
@@ -37,7 +37,7 @@ import { QuestionCoach, Solution } from './QuestionCoach';
 import { SaveQuestion } from './QuestionBookmarks';
 
 import { sessionKey, type SessionDraft } from '../../lib/journey/session_draft';
-import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
+import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 export type Run = SessionDraft['run'];
 type SessionProps = {

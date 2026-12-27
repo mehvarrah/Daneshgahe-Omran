@@ -1,9 +1,9 @@
 import { BookOpen, Lightbulb, Sigma } from 'lucide-react';
-import { OMRAN_C_ASSETS } from '../../data/journey_mascot_assets';
+import { OMRAN_C_ASSETS } from '../../data/journey/journey_mascot_assets';
 import { coaching, practiceFormula, solutionSteps } from '../../lib/journey/question_practice';
 import type { Item, Mission, Question } from '../../lib/journey/missions';
 import { useFormulaIntelligence } from '../formula_intelligence/FormulaIntelligenceContext';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 
 type Props = { item: Item; mission: Mission; q: Question; fa: boolean };
 

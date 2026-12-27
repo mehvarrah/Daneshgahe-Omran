@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { disposeThreeTree } from '../../platform/webgl_lifecycle';
+import { disposeThreeTree } from '../../platform/webgl/webgl_lifecycle';
 
 /**
  * Shared Three.js building helpers for Mechanics3DViewer, extracted without

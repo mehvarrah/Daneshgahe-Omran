@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type ArshadExamYear } from '../../data/arshad_1264_exams';
+import { type ArshadExamYear } from '../../data/arshad/arshad_1264_exams';
 import { type Progress } from '../../lib/journey/progress';
 import {
   type ExamAction, type ExamScope, type TimedExam,
   gradeFinishedExam, restoreExam, startExam, updateExam,
 } from '../../lib/journey/timed_exam';
-import { journeyKey, readJourneyDraft } from '../../platform/journey_sync_store';
-import { removeSafe, saveValidatedJson } from '../../platform/safe_storage';
+import { journeyKey, readJourneyDraft } from '../../platform/storage/journey_sync_store';
+import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 
 type Submission = {

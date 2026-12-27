@@ -1,9 +1,9 @@
 import { DiagramZoom } from './DiagramZoom';
 import React from 'react';
 import { FileCheck2, Layers, Sparkles } from 'lucide-react';
-import type { ArshadExtractedQuestion } from '../../data/arshad_1264_questions';
+import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_questions';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { technicalDiagram } from './bookletDiagrams';
 

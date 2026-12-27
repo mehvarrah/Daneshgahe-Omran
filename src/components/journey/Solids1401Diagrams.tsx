@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ArshadChoice } from '../../data/arshad_1264_exams';
+import type { ArshadChoice } from '../../data/arshad/arshad_1264_exams';
 
 interface DiagramProps {
   fa: boolean;

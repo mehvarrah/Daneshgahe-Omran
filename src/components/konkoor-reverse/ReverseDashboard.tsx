@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Play, Timer, Target, BookOpen } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import type { ScoreSummary, SubjectId } from '../../contracts/konkoor_reverse';
-import { ARSHAD_1264_EXAMS } from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_EXAMS } from '../../data/arshad/arshad_1264_exams';
 import { SUBJECT_MAP } from '../../data/konkoor_reverse/exam_meta';
 import { QUESTION_BANK } from '../../data/konkoor_reverse/question_bank';
 import { loadQuizDraft } from '../../lib/konkoor_reverse/quiz_session';

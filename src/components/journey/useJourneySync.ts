@@ -3,7 +3,7 @@ import {
   apiGetJourneyState,
   apiMigrateGuestJourney,
   apiSyncJourney,
-} from '../../platform/account_api';
+} from '../../platform/storage/account_api';
 import {
   clearGuestJourneyCache,
   GUEST_JOURNEY_STORAGE_KEY,
@@ -16,7 +16,7 @@ import {
   writeJourneyPendingOps,
   writeJourneySyncMeta,
   writeJourneyUserCache,
-} from '../../platform/journey_sync_store';
+} from '../../platform/storage/journey_sync_store';
 import { legacyBookmarkRecords, readBookmarks } from '../../lib/journey/session_bookmarks';
 import { initialProgress, readProgress, validateJourney, type Progress } from '../../lib/journey/progress';
 import {
@@ -25,7 +25,7 @@ import {
   createJourneyAttemptId,
   type JourneyAttemptEvent,
 } from '../../lib/journey/sync_merge';
-import { getSafe, setSafe, removeSafe } from '../../platform/safe_storage';
+import { getSafe, setSafe, removeSafe } from '../../platform/storage/safe_storage';
 import { readMasteryStore } from '../../lib/journey/mastery_engine';
 import { readArshadHistory } from '../../lib/journey/arshad_1264_engine';
 import { focusStorageKey, focusDraftSchema } from '../../lib/journey/focus';

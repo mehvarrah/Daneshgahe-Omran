@@ -1,9 +1,9 @@
 import type { LabProps } from './lessons';
 import { Suspense, useState } from 'react';
 import { Box } from 'lucide-react';
-import { ErrorBoundary } from '../ErrorBoundary';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { UniversityGlassButton } from '../university-glass';
-import { lazyWithRetry } from '../../platform/lazy_import';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
 
 const SoilLab = lazyWithRetry(() => import('./SoilLab'));
 

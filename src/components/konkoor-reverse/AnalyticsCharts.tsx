@@ -1,4 +1,4 @@
-import {ARSHAD_1264_EXAMS} from '../../data/arshad_1264_exams';
+import {ARSHAD_1264_EXAMS} from '../../data/arshad/arshad_1264_exams';
 import {useMemo, useState, useRef} from 'react';
 import {ArrowLeft, Play} from 'lucide-react';
 import {SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';

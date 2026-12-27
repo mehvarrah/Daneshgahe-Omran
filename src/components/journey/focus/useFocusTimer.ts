@@ -5,8 +5,8 @@ import {
   type FocusAction, type FocusDraft, type FocusSetup, focusDeadline, focusDraftSchema, focusRecordSchema,
   mergeFocus, startFocus, stepFocus, focusStorageKey,
 } from '../../../lib/journey/focus';
-import { journeyKey, readJourneyDraft } from '../../../platform/journey_sync_store';
-import { removeSafe, saveValidatedJson } from '../../../platform/safe_storage';
+import { journeyKey, readJourneyDraft } from '../../../platform/storage/journey_sync_store';
+import { removeSafe, saveValidatedJson } from '../../../platform/storage/safe_storage';
 
 export function useFocusTimer(owner: string | null | undefined, p: Progress | null, commit: (next: Progress) => void) {
   const key = journeyKey(focusStorageKey, owner);

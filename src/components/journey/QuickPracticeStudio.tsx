@@ -1,5 +1,5 @@
 import { useJourneyOwner } from './useJourneyOwner';
-import { shouldIgnoreShortcut } from '../../lib/keyboard_shortcut';
+import { shouldIgnoreShortcut } from '../../lib/ui/keyboard_shortcut';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import type { Goal } from '../../data/journey';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import {
@@ -43,7 +43,7 @@ import {
   buildTopicPracticeQueue,
   type PatternTopicRow,
 } from '../../lib/journey/practice_radar';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
 import { AudioFlashPanel } from './AudioFlashPanel';

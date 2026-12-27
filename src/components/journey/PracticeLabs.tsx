@@ -3,7 +3,7 @@ import { FlaskConical, Headphones, Spline } from 'lucide-react';
 import { CHOPRA_CH01_AUDIO_EPISODE, CHOPRA_CH01_AUDIO_CHAPTERS } from '../../lib/chopra/chopra_ch01_audio';
 import { parseSignedEngineeringNumber } from '../../lib/journey/interactive_engine';
 import { moisturePercent } from '../../lib/journey/practice_labs';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { BeamDrawing } from './BeamDrawing';
 import { answerFeedback } from './answerFeedback';
 

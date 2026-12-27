@@ -1,6 +1,6 @@
 import React from 'react';
 import { BookOpen, FileCheck2, Languages, Sparkles } from 'lucide-react';
-import type { ArshadExtractedQuestion } from '../../data/arshad_1264_questions';
+import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_questions';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 

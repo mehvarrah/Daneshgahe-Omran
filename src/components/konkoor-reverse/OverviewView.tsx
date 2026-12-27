@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { ReverseDashboard } from './ReverseDashboard';
-import { ARSHAD_1264_EXAMS } from '../../data/arshad_1264_exams';
+import { ARSHAD_1264_EXAMS } from '../../data/arshad/arshad_1264_exams';
 import {useMemo, useState} from 'react';
 import {ArrowLeft, ChartNoAxesCombined, ChevronDown, Layers, Lightbulb, ListChecks} from 'lucide-react';
 import {OFFICIAL_KEYS} from '../../data/konkoor_reverse/official_keys';

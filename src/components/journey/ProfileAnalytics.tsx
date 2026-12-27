@@ -14,7 +14,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { MASTERY_LEVEL_MAP } from '../../data/journey_mastery_catalog';
+import { MASTERY_LEVEL_MAP } from '../../data/journey/journey_mastery_catalog';
 import {
   buildProfileAnalytics,
   type AnalyticsRange,

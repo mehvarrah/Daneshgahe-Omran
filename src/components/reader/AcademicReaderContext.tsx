@@ -30,8 +30,8 @@ import {
   type ReaderPalette,
   type ReaderSettings,
   type ResolvedReaderTheme,
-} from '../../lib/reader_mode_engine';
-import type { LangMode } from '../ChapterSandbox';
+} from '../../lib/reader/reader_mode_engine';
+import type { LangMode } from '../views/ChapterSandbox';
 
 export interface ReaderDocumentMeta {
   id: string;

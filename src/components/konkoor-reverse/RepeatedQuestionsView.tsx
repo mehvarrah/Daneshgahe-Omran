@@ -1,4 +1,4 @@
-import {ARSHAD_1264_EXAMS} from '../../data/arshad_1264_exams';
+import {ARSHAD_1264_EXAMS} from '../../data/arshad/arshad_1264_exams';
 import {ResultsPage} from './ResultsPage';
 import {useMemo, useState} from 'react';
 import {ExternalLink, Search} from 'lucide-react';

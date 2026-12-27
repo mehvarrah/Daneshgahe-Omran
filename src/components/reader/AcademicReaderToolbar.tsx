@@ -16,7 +16,7 @@ import {
   Type,
   X,
 } from 'lucide-react';
-import { READER_PALETTES, formatSessionTimer } from '../../lib/reader_mode_engine';
+import { READER_PALETTES, formatSessionTimer } from '../../lib/reader/reader_mode_engine';
 import { ReaderPreferences } from './ReaderPreferences';
 import { useAcademicReader, type ReaderPanelTab } from './AcademicReaderContext';
 

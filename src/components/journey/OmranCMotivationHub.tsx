@@ -28,7 +28,7 @@ import {
   type OmranCGearSpec,
   type OmranCMoodId,
   type SpecialistBadgeSpec,
-} from '../../data/journey_mascot_assets';
+} from '../../data/journey/journey_mascot_assets';
 import type { MasteryNotebookStore } from '../../lib/journey/mastery_engine';
 import {
   applyStreakRestDay,

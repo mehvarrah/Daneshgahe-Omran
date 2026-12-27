@@ -7,31 +7,31 @@ import { lazy } from 'react';
  * imports, same component identities).
  */
 export const HighwayVisualStudio = lazy(() =>
-  import('../HighwayVisualStudio').then((m) => ({ default: m.HighwayVisualStudio }))
+  import('../highway/HighwayVisualStudio').then((m) => ({ default: m.HighwayVisualStudio }))
 );
 export const StaticsLessonDiagram = lazy(() =>
-  import('../StaticsLessonDiagram').then((m) => ({ default: m.StaticsLessonDiagram }))
+  import('../mechanics/StaticsLessonDiagram').then((m) => ({ default: m.StaticsLessonDiagram }))
 );
 export const StructuralDiagram = lazy(() =>
-  import('../StructuralDiagram').then((m) => ({ default: m.StructuralDiagram }))
+  import('../structural/StructuralDiagram').then((m) => ({ default: m.StructuralDiagram }))
 );
 export const StructuralIntroSandbox = lazy(() =>
-  import('../StructuralIntroSandbox').then((m) => ({ default: m.StructuralIntroSandbox }))
+  import('../structural/StructuralIntroSandbox').then((m) => ({ default: m.StructuralIntroSandbox }))
 );
 export const DeterminateStructuresLab = lazy(() =>
-  import('../DeterminateStructuresLab').then((m) => ({ default: m.DeterminateStructuresLab }))
+  import('../structural/DeterminateStructuresLab').then((m) => ({ default: m.DeterminateStructuresLab }))
 );
 export const IndeterminateStructuresLab = lazy(() =>
-  import('../IndeterminateStructuresLab').then((m) => ({ default: m.IndeterminateStructuresLab }))
+  import('../structural/IndeterminateStructuresLab').then((m) => ({ default: m.IndeterminateStructuresLab }))
 );
 export const EnergyMethodsLab = lazy(() =>
-  import('../EnergyMethodsLab').then((m) => ({ default: m.EnergyMethodsLab }))
+  import('../structural/EnergyMethodsLab').then((m) => ({ default: m.EnergyMethodsLab }))
 );
 export const MatrixStiffnessLab = lazy(() =>
-  import('../MatrixStiffnessLab').then((m) => ({ default: m.MatrixStiffnessLab }))
+  import('../structural/MatrixStiffnessLab').then((m) => ({ default: m.MatrixStiffnessLab }))
 );
 export const MovingLoadSpecialLab = lazy(() =>
-  import('../MovingLoadSpecialLab').then((m) => ({ default: m.MovingLoadSpecialLab }))
+  import('../mechanics/MovingLoadSpecialLab').then((m) => ({ default: m.MovingLoadSpecialLab }))
 );
 export const BridgeSystemsInteractiveLab = lazy(() =>
   import('../fac11/BridgeSystemsInteractiveLab').then((m) => ({
@@ -79,58 +79,58 @@ export const ShellCableSpatialLab = lazy(() =>
   }))
 );
 export const StabilityNonlinearLab = lazy(() =>
-  import('../StabilityNonlinearLab').then((m) => ({ default: m.StabilityNonlinearLab }))
+  import('../structural/StabilityNonlinearLab').then((m) => ({ default: m.StabilityNonlinearLab }))
 );
 export const DynamicsSeismicLab = lazy(() =>
-  import('../DynamicsSeismicLab').then((m) => ({ default: m.DynamicsSeismicLab }))
+  import('../seismic/DynamicsSeismicLab').then((m) => ({ default: m.DynamicsSeismicLab }))
 );
 export const FemSoftwareLab = lazy(() =>
-  import('../FemSoftwareLab').then((m) => ({ default: m.FemSoftwareLab }))
+  import('../structural/FemSoftwareLab').then((m) => ({ default: m.FemSoftwareLab }))
 );
 export const ChopraMultimediaStudio = lazy(() =>
-  import('../ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
+  import('../chopra/ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
 );
 export const ChopraCh01MasteryStudio = lazy(() =>
-  import('../ChopraCh01MasteryStudio').then((m) => ({ default: m.ChopraCh01MasteryStudio }))
+  import('../chopra/ChopraCh01MasteryStudio').then((m) => ({ default: m.ChopraCh01MasteryStudio }))
 );
 export const ChopraCh01TextbookStudio = lazy(() =>
-  import('../ChopraCh01TextbookStudio').then((m) => ({ default: m.ChopraCh01TextbookStudio }))
+  import('../chopra/ChopraCh01TextbookStudio').then((m) => ({ default: m.ChopraCh01TextbookStudio }))
 );
 export const ChopraCh02MasteryStudio = lazy(() =>
-  import('../ChopraCh02MasteryStudio').then((m) => ({ default: m.ChopraCh02MasteryStudio }))
+  import('../chopra/ChopraCh02MasteryStudio').then((m) => ({ default: m.ChopraCh02MasteryStudio }))
 );
 export const ChopraCh03TextbookStudio = lazy(() =>
-  import('../ChopraCh03TextbookStudio').then((m) => ({ default: m.ChopraCh03TextbookStudio }))
+  import('../chopra/ChopraCh03TextbookStudio').then((m) => ({ default: m.ChopraCh03TextbookStudio }))
 );
 export const ChopraCh04TextbookStudio = lazy(() =>
-  import('../ChopraCh04TextbookStudio').then((m) => ({ default: m.ChopraCh04TextbookStudio }))
+  import('../chopra/ChopraCh04TextbookStudio').then((m) => ({ default: m.ChopraCh04TextbookStudio }))
 );
 export const PeriodComparison = lazy(() =>
   import('../chopra/TimeStepLab').then(m => ({ default: m.PeriodComparison }))
 );
 export const ChopraCh05TextbookStudio = lazy(() => import('../chopra/ChopraCh05TextbookStudio'));
 export const ChopraCh01AudioPlayer = lazy(() =>
-  import('../ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh01AudioPlayer }))
+  import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh01AudioPlayer }))
 );
 export const ChopraCh02AudioPlayer = lazy(() =>
-  import('../ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh02AudioPlayer }))
+  import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh02AudioPlayer }))
 );
 export const ChopraCh03AudioPlayer = lazy(() =>
-  import('../ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh03AudioPlayer }))
+  import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh03AudioPlayer }))
 );
 export const ChopraCh04AudioPlayer = lazy(() =>
-  import('../ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh04AudioPlayer }))
+  import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh04AudioPlayer }))
 );
 export const ChopraCh06AudioPlayer = lazy(() =>
-  import('../ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh06AudioPlayer }))
+  import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh06AudioPlayer }))
 );
 export const ChopraCh06TextbookStudio = lazy(() => import('../chopra/ChopraCh06TextbookStudio'));
 export const ChopraCh07AudioPlayer = lazy(() =>
-  import('../ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh07AudioPlayer }))
+  import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh07AudioPlayer }))
 );
 export const ChopraCh07TextbookStudio = lazy(() => import('../chopra/ChopraCh07TextbookStudio'));
 export const ChopraCh08AudioPlayer = lazy(() =>
-  import('../ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh08AudioPlayer }))
+  import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh08AudioPlayer }))
 );
 export const ChopraCh08TextbookStudio = lazy(() => import('../chopra/ChopraCh08TextbookStudio'));
 export const studyChapters = {
@@ -144,121 +144,121 @@ export const studyChapters = {
 };
 
 export const ChopraStudyPackStudio = lazy(() =>
-  import('../ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
+  import('../chopra/ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
 );
 export const CapstoneProjectsLab = lazy(() =>
-  import('../CapstoneProjectsLab').then((m) => ({ default: m.CapstoneProjectsLab }))
+  import('../structural/CapstoneProjectsLab').then((m) => ({ default: m.CapstoneProjectsLab }))
 );
 export const SteelMaterialsIntroLab = lazy(() =>
-  import('../SteelMaterialsIntroLab').then((m) => ({ default: m.SteelMaterialsIntroLab }))
+  import('../steel/SteelMaterialsIntroLab').then((m) => ({ default: m.SteelMaterialsIntroLab }))
 );
 export const SteelSectionsDesignLab = lazy(() =>
-  import('../SteelSectionsDesignLab').then((m) => ({ default: m.SteelSectionsDesignLab }))
+  import('../steel/SteelSectionsDesignLab').then((m) => ({ default: m.SteelSectionsDesignLab }))
 );
 export const SteelConnectionsDesignLab = lazy(() =>
-  import('../SteelConnectionsDesignLab').then((m) => ({ default: m.SteelConnectionsDesignLab }))
+  import('../steel/SteelConnectionsDesignLab').then((m) => ({ default: m.SteelConnectionsDesignLab }))
 );
 export const SteelMembersDesignLab = lazy(() =>
-  import('../SteelMembersDesignLab').then((m) => ({ default: m.SteelMembersDesignLab }))
+  import('../steel/SteelMembersDesignLab').then((m) => ({ default: m.SteelMembersDesignLab }))
 );
 export const SteelSeismicFramesLab = lazy(() =>
-  import('../SteelSeismicFramesLab').then((m) => ({ default: m.SteelSeismicFramesLab }))
+  import('../steel/SteelSeismicFramesLab').then((m) => ({ default: m.SteelSeismicFramesLab }))
 );
 export const SteelIndustrialStructuresLab = lazy(() =>
-  import('../SteelIndustrialStructuresLab').then((m) => ({ default: m.SteelIndustrialStructuresLab }))
+  import('../steel/SteelIndustrialStructuresLab').then((m) => ({ default: m.SteelIndustrialStructuresLab }))
 );
 export const SteelFabricationDurabilityLab = lazy(() =>
-  import('../SteelFabricationDurabilityLab').then((m) => ({ default: m.SteelFabricationDurabilityLab }))
+  import('../steel/SteelFabricationDurabilityLab').then((m) => ({ default: m.SteelFabricationDurabilityLab }))
 );
 export const SteelAdvancedAnalysisLab = lazy(() =>
-  import('../SteelAdvancedAnalysisLab').then((m) => ({ default: m.SteelAdvancedAnalysisLab }))
+  import('../steel/SteelAdvancedAnalysisLab').then((m) => ({ default: m.SteelAdvancedAnalysisLab }))
 );
 export const SteelSoftwareWorkflowLab = lazy(() =>
-  import('../SteelSoftwareWorkflowLab').then((m) => ({ default: m.SteelSoftwareWorkflowLab }))
+  import('../steel/SteelSoftwareWorkflowLab').then((m) => ({ default: m.SteelSoftwareWorkflowLab }))
 );
 export const SteelCapstoneProjectsLab = lazy(() =>
-  import('../SteelCapstoneProjectsLab').then((m) => ({ default: m.SteelCapstoneProjectsLab }))
+  import('../steel/SteelCapstoneProjectsLab').then((m) => ({ default: m.SteelCapstoneProjectsLab }))
 );
 export const ConcreteMaterialsLab = lazy(() =>
-  import('../ConcreteMaterialsLab').then((m) => ({ default: m.ConcreteMaterialsLab }))
+  import('../concrete/ConcreteMaterialsLab').then((m) => ({ default: m.ConcreteMaterialsLab }))
 );
 export const ConcreteMixFreshLab = lazy(() =>
-  import('../ConcreteMixFreshLab').then((m) => ({ default: m.ConcreteMixFreshLab }))
+  import('../concrete/ConcreteMixFreshLab').then((m) => ({ default: m.ConcreteMixFreshLab }))
 );
 export const ConcreteHardenedLab = lazy(() =>
-  import('../ConcreteHardenedLab').then((m) => ({ default: m.ConcreteHardenedLab }))
+  import('../concrete/ConcreteHardenedLab').then((m) => ({ default: m.ConcreteHardenedLab }))
 );
 export const ConcreteExecutionQcLab = lazy(() =>
-  import('../ConcreteExecutionQcLab').then((m) => ({ default: m.ConcreteExecutionQcLab }))
+  import('../concrete/ConcreteExecutionQcLab').then((m) => ({ default: m.ConcreteExecutionQcLab }))
 );
 export const ConcreteDurabilitySpecialLab = lazy(() =>
-  import('../ConcreteDurabilitySpecialLab').then((m) => ({ default: m.ConcreteDurabilitySpecialLab }))
+  import('../concrete/ConcreteDurabilitySpecialLab').then((m) => ({ default: m.ConcreteDurabilitySpecialLab }))
 );
 export const ConcreteRcMembersLab = lazy(() =>
-  import('../ConcreteRcMembersLab').then((m) => ({ default: m.ConcreteRcMembersLab }))
+  import('../concrete/ConcreteRcMembersLab').then((m) => ({ default: m.ConcreteRcMembersLab }))
 );
 export const ConcreteRcAdvancedLab = lazy(() =>
-  import('../ConcreteRcAdvancedLab').then((m) => ({ default: m.ConcreteRcAdvancedLab }))
+  import('../concrete/ConcreteRcAdvancedLab').then((m) => ({ default: m.ConcreteRcAdvancedLab }))
 );
 export const ConcreteAdvancedStudio = lazy(() =>
-  import('../ConcreteAdvancedStudio').then((m) => ({ default: m.ConcreteAdvancedStudio }))
+  import('../concrete/ConcreteAdvancedStudio').then((m) => ({ default: m.ConcreteAdvancedStudio }))
 );
 export const GeotechDiagram = lazy(() =>
-  import('../GeotechDiagram').then((m) => ({ default: m.GeotechDiagram }))
+  import('../geotech/GeotechDiagram').then((m) => ({ default: m.GeotechDiagram }))
 );
 export const HighwayDiagram = lazy(() =>
-  import('../HighwayDiagram').then((m) => ({ default: m.HighwayDiagram }))
+  import('../highway/HighwayDiagram').then((m) => ({ default: m.HighwayDiagram }))
 );
 export const ConcreteDiagram = lazy(() =>
-  import('../ConcreteDiagram').then((m) => ({ default: m.ConcreteDiagram }))
+  import('../concrete/ConcreteDiagram').then((m) => ({ default: m.ConcreteDiagram }))
 );
 export const SteelDiagram = lazy(() =>
-  import('../SteelDiagram').then((m) => ({ default: m.SteelDiagram }))
+  import('../steel/SteelDiagram').then((m) => ({ default: m.SteelDiagram }))
 );
 export const SeismicDiagram = lazy(() =>
-  import('../SeismicDiagram').then((m) => ({ default: m.SeismicDiagram }))
+  import('../seismic/SeismicDiagram').then((m) => ({ default: m.SeismicDiagram }))
 );
 export const WaterEnvDiagram = lazy(() =>
-  import('../WaterEnvDiagram').then((m) => ({ default: m.WaterEnvDiagram }))
+  import('../water/WaterEnvDiagram').then((m) => ({ default: m.WaterEnvDiagram }))
 );
 export const FluidMechanicsStudio = lazy(() =>
-  import('../FluidMechanicsStudio').then((m) => ({ default: m.FluidMechanicsStudio }))
+  import('../water/FluidMechanicsStudio').then((m) => ({ default: m.FluidMechanicsStudio }))
 );
 export const FluidMechanicsCourseHub = lazy(() =>
-  import('../FluidMechanicsCourseHub').then((m) => ({ default: m.FluidMechanicsCourseHub }))
+  import('../water/FluidMechanicsCourseHub').then((m) => ({ default: m.FluidMechanicsCourseHub }))
 );
 export const SurveyingDiagram = lazy(() =>
-  import('../SurveyingDiagram').then((m) => ({ default: m.SurveyingDiagram }))
+  import('../surveying/SurveyingDiagram').then((m) => ({ default: m.SurveyingDiagram }))
 );
 export const ConstructionDiagram = lazy(() =>
-  import('../ConstructionDiagram').then((m) => ({ default: m.ConstructionDiagram }))
+  import('../construction/ConstructionDiagram').then((m) => ({ default: m.ConstructionDiagram }))
 );
 export const SpecialStructuresDiagram = lazy(() =>
-  import('../SpecialStructuresDiagram').then((m) => ({ default: m.SpecialStructuresDiagram }))
+  import('../fac11/SpecialStructuresDiagram').then((m) => ({ default: m.SpecialStructuresDiagram }))
 );
 export const MathLessonDiagram = lazy(() =>
-  import('../MathLessonDiagram').then((m) => ({ default: m.MathLessonDiagram }))
+  import('../math/MathLessonDiagram').then((m) => ({ default: m.MathLessonDiagram }))
 );
 export const MathCalculusLab = lazy(() =>
-  import('../MathCalculusLab').then((m) => ({ default: m.MathCalculusLab }))
+  import('../math/MathCalculusLab').then((m) => ({ default: m.MathCalculusLab }))
 );
 export const MathLinearAlgebraLab = lazy(() =>
-  import('../MathLinearAlgebraLab').then((m) => ({ default: m.MathLinearAlgebraLab }))
+  import('../math/MathLinearAlgebraLab').then((m) => ({ default: m.MathLinearAlgebraLab }))
 );
 export const MathOdeFourierLab = lazy(() =>
-  import('../MathOdeFourierLab').then((m) => ({ default: m.MathOdeFourierLab }))
+  import('../math/MathOdeFourierLab').then((m) => ({ default: m.MathOdeFourierLab }))
 );
 export const MathNumericalLab = lazy(() =>
-  import('../MathNumericalLab').then((m) => ({ default: m.MathNumericalLab }))
+  import('../math/MathNumericalLab').then((m) => ({ default: m.MathNumericalLab }))
 );
 export const MathStatsLab = lazy(() =>
-  import('../MathStatsLab').then((m) => ({ default: m.MathStatsLab }))
+  import('../math/MathStatsLab').then((m) => ({ default: m.MathStatsLab }))
 );
 export const MathOptimizationLab = lazy(() =>
-  import('../MathOptimizationLab').then((m) => ({ default: m.MathOptimizationLab }))
+  import('../math/MathOptimizationLab').then((m) => ({ default: m.MathOptimizationLab }))
 );
 export const MathCivilModelingLab = lazy(() =>
-  import('../MathCivilModelingLab').then((m) => ({ default: m.MathCivilModelingLab }))
+  import('../math/MathCivilModelingLab').then((m) => ({ default: m.MathCivilModelingLab }))
 );
 export const ConstructionFoundationsLab = lazy(() =>
   import('../construction/ConstructionFoundationsLab').then((m) => ({ default: m.ConstructionFoundationsLab }))
