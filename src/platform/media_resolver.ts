@@ -24,6 +24,19 @@ export const MEDIA_REPO_CDN_BASE =
 export const MEDIA_REPO_FALLBACK_BASE =
   'https://raw.githubusercontent.com/mehvarrah/daneshkade-omran-media/main';
 
+/**
+ * Destination of the heavy-media migration: the 53 files currently in
+ * public/assets/aistudio/ (~158 MiB: 24 PDFs, 8 m4a podcasts, screenshots)
+ * move to the media repo under aistudio/ with identical filenames, resolved
+ * as resolveMediaRepoUrls('aistudio/<file>'). Production references keep
+ * pointing at the main repo (DEFAULT_MEDIA_* above + the vite.config.ts
+ * build rewrite) until the uploaded media-repo links are verified live;
+ * only then are the bases switched and the local files deleted, so the
+ * site never breaks mid-migration. Manifest: media-migration-manifest.md.
+ */
+export const AISTUDIO_MEDIA_REPO_CDN_BASE = `${MEDIA_REPO_CDN_BASE}/aistudio`;
+export const AISTUDIO_MEDIA_REPO_FALLBACK_BASE = `${MEDIA_REPO_FALLBACK_BASE}/aistudio`;
+
 export interface MediaBaseConfig {
   primaryBaseUrl?: string;
   fallbackBaseUrl?: string;

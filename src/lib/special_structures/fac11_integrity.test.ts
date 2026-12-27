@@ -26,9 +26,9 @@ const SPECIAL_MODES: readonly SpecialStructuresModeId[] = [
   'shell_cable_spatial',
 ];
 
-test('Faculty 11 has 9 standalone non-aliased lessons (CE-991..CE-999) covering all 3 paths with >=3 exercises and zero stale Tool #27', () => {
+test('Faculty 11 has 17 standalone non-aliased lessons (9 core CE-991..CE-999 + 8 MSc marine MAR-501..508) covering all 3 paths with >=3 exercises and zero stale Tool #27', () => {
   const fac11 = getFacultyById('fac11');
-  assert.equal(fac11.subtopics.length, 9);
+  assert.equal(fac11.subtopics.length, 17);
 
   // Every subtopic in university_faculties.ts must be standalone (no lessonId alias)
   for (const sub of fac11.subtopics) {
@@ -38,8 +38,8 @@ test('Faculty 11 has 9 standalone non-aliased lessons (CE-991..CE-999) covering 
 
   // All 3 learning paths must cover all 9 subtopics exactly once
   const pathIds = FAC11_LEARNING_PATHS.flatMap((p) => [...p.subtopicIds]);
-  assert.equal(pathIds.length, 9);
-  assert.equal(new Set(pathIds).size, 9);
+  assert.equal(pathIds.length, 17);
+  assert.equal(new Set(pathIds).size, 17);
 
   // Every lesson must exist in FAC11_SPECIAL_LESSONS with expected unique code, >=3 exercises, interactive lab, and zero stale Tool #27
   const seenCodes = new Set<string>();

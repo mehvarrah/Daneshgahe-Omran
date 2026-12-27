@@ -20,18 +20,18 @@ const LANE_B_WEBGL_VIEWERS = [
 
 test('fac12 math lessons are split across 11 modular track chunks with 100% lesson coverage', async () => {
   const allCanonicalIds = Object.keys(FAC12_MATH_LESSONS);
-  assert.equal(allCanonicalIds.length, 58, `Expected 58 canonical fac12 lessons, found ${allCanonicalIds.length}`);
+  assert.equal(allCanonicalIds.length, 63, `Expected 63 canonical fac12 lessons (58 math + 5 MSc core), found ${allCanonicalIds.length}`);
 
   const seenTracks = new Set<string>();
   for (const lessonId of allCanonicalIds) {
     const chunkKey = resolveLessonChunkKey('fac12', lessonId);
     assert.ok(
-      chunkKey && /^track_[a-k]$/.test(chunkKey),
+      chunkKey && (/^track_[a-k]$/.test(chunkKey) || chunkKey === 'msc'),
       `fac12 lesson "${lessonId}" must map to track_a..track_k, got "${chunkKey}"`
     );
     seenTracks.add(chunkKey);
   }
-  assert.equal(seenTracks.size, 11, 'Expected all 11 fac12 track chunks (track_a..track_k) to be active');
+  assert.equal(seenTracks.size, 12, 'Expected 11 fac12 track chunks (track_a..track_k) + MSc chunk to be active');
 
   // Deep-link single-chunk load should return only the targeted track (~4-6 lessons), not all 58
   const trackALessons = await loadFacultyLessonChunk('fac12', 'f12_a1');
@@ -43,7 +43,7 @@ test('fac12 math lessons are split across 11 modular track chunks with 100% less
 
   // Full parallel faculty load must hydrate all 58 lessons
   const allLoaded = await loadFacultyLessons('fac12');
-  assert.equal(Object.keys(allLoaded).length, 58);
+  assert.equal(Object.keys(allLoaded).length, 63);
   for (const id of allCanonicalIds) {
     assert.ok(id in allLoaded, `Missing lesson "${id}" in parallel fac12 load`);
   }

@@ -15,6 +15,7 @@ import type { Goal } from '../../data/journey';
 import { drills, vocabulary } from '../../data/journey_drills';
 import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
 import { buildCleanPath } from '../hash_route';
+import { shuffleMcqOptions } from '../quiz_options';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
 
 export type PracticeSourceFilter = 'all' | 'university' | 'archive';
@@ -235,6 +236,9 @@ function buildPracticeDeck(): readonly PracticeCard[] {
     const options = vocab.words.map(([w]) => w);
     const lessonUrl = buildCleanPath({ view: 'faculties', facultyId: 'fac13' });
     vocab.words.forEach(([word, meaningFa, sentence], idx) => {
+      // Shuffle so the correct word is not always at its list position.
+      // (Archive cards keep booklet order: their PDF crop shows the options.)
+      const shuffled = shuffleMcqOptions(options, idx, `uni_vocab_${id}_${idx}`);
       cards.push({
         id: `uni_vocab_${id}_${idx}`,
         source: 'university',
@@ -244,9 +248,9 @@ function buildPracticeDeck(): readonly PracticeCard[] {
         titleEn: vocab.title[1],
         promptFa: sentence.replace('___', '____'),
         promptEn: sentence.replace('___', '____'),
-        optionsFa: options,
-        optionsEn: options,
-        correctIndex: idx,
+        optionsFa: shuffled.options,
+        optionsEn: shuffled.options,
+        correctIndex: shuffled.correctIndex,
         tipFa: `معنی واژه هدف: «${meaningFa}»`,
         tipEn: `Target meaning: ${meaningFa} (${word})`,
         solutionFa: `${sentence.replace('___', word)} — ${word}: ${meaningFa}`,

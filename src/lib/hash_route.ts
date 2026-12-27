@@ -48,6 +48,12 @@ export interface ParsedHashRoute {
   activeMovieIdx: number | undefined;
   activeAssignmentTab: AssignmentTab;
   calcInitialId?: CalculatorId;
+  /** Set for email links: /verify-email and /reset-password (token in query). */
+  authAction: 'verify' | 'reset' | null;
+  /** One-time code from the email link query; must be stripped from the URL. */
+  authToken: string | null;
+  /** True when the path did not match any known route (show a notice). */
+  routeNotFound: boolean;
 }
 
 export interface ResolvedAppRoute extends ParsedHashRoute {
@@ -102,6 +108,9 @@ function createBaseRoute(): ParsedHashRoute {
     activeMovie: null,
     activeMovieIdx: undefined,
     activeAssignmentTab: 'calendar',
+    authAction: null,
+    authToken: null,
+    routeNotFound: false,
   };
 }
 
@@ -125,6 +134,35 @@ function parseNormalizedRoute(
 
   if (!normalizedPath || normalizedPath === 'home' || normalizedPath === 'index.html') {
     return { route: base, recognized: true };
+  }
+
+  // Email links sent by the backend: /verify-email?token=... and
+  // /reset-password?token=... Land on the dashboard with the account modal
+  // opened on the right tab; the canonical path strips the one-time code.
+  if (normalizedPath === 'verify-email' || normalizedPath === 'reset-password') {
+    const params = new URLSearchParams(queryPart || '');
+    const token = params.get('token');
+    return {
+      route: {
+        ...base,
+        activeView: 'dashboard',
+        authAction: normalizedPath === 'verify-email' ? 'verify' : 'reset',
+        authToken: token && token.trim() ? token.trim() : null,
+      },
+      recognized: true,
+    };
+  }
+
+  // Legacy chapter links such as #/chapter/ch08 (and /chapter/ch08).
+  if (normalizedPath.startsWith('chapter/')) {
+    const chId = normalizedPath.slice('chapter/'.length).split('/')[0];
+    if (VALID_CHAPTER_IDS.has(chId) || chapters.some((c) => c.id === chId)) {
+      return {
+        route: { ...base, activeView: 'chapter', selectedChapterId: chId },
+        recognized: true,
+      };
+    }
+    return { route: { ...base, routeNotFound: true }, recognized: false };
   }
 
   if (normalizedPath.startsWith('player/')) {
@@ -156,7 +194,7 @@ function parseNormalizedRoute(
           playerIdx: parsedIdx,
         };
       }
-      return { route: base, recognized: false };
+      return { route: { ...base, routeNotFound: true }, recognized: false };
     }
     const matchedChapter = chapters.find((c) => c.id === chId);
     if (matchedChapter) {
@@ -187,7 +225,7 @@ function parseNormalizedRoute(
         };
       }
     }
-    return { route: base, recognized: false };
+    return { route: { ...base, routeNotFound: true }, recognized: false };
   }
 
   if (normalizedPath === 'faculties') {
@@ -214,6 +252,7 @@ function parseNormalizedRoute(
         activeView: 'faculties',
         selectedFacultyId: isValidFac ? facId : null,
         selectedLessonId: isValidFac && lessonParam ? lessonParam : null,
+        routeNotFound: !isValidFac,
       },
       recognized: true,
     };
@@ -246,6 +285,8 @@ function parseNormalizedRoute(
         calcInitialId: VALID_CALC_IDS.has(maybeCalcId as CalculatorId)
           ? (maybeCalcId as CalculatorId)
           : undefined,
+        routeNotFound:
+          maybeCalcId !== '' && !VALID_CALC_IDS.has(maybeCalcId as CalculatorId),
       },
       recognized: true,
     };
@@ -295,7 +336,7 @@ function parseNormalizedRoute(
     };
   }
 
-  return { route: base, recognized: false };
+  return { route: { ...base, routeNotFound: true }, recognized: false };
 }
 
 /**
@@ -445,6 +486,16 @@ export function parseAppLocation(
           hashParsed.playerFile,
           hashParsed.playerIdx
         ),
+        isLegacyHash: true,
+      };
+    }
+    // A legacy `#/...` link that matches nothing is a broken link, not an
+    // in-page anchor: land home but flag it so the UI can explain.
+    if (rawHash.startsWith('/')) {
+      return {
+        ...hashParsed.route,
+        routeNotFound: true,
+        canonicalPath: '/',
         isLegacyHash: true,
       };
     }

@@ -1,6 +1,56 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEmptyProgress, loadProgress, saveProgress, clearProgress } from './storage';
+import test from 'node:test';
+import { createEmptyProgress, sanitizeProgress } from './storage';
+
+test('sanitizeProgress survives corrupt storage shapes', () => {
+  assert.deepEqual(sanitizeProgress(null), createEmptyProgress());
+  assert.deepEqual(sanitizeProgress('junk'), createEmptyProgress());
+  assert.deepEqual(sanitizeProgress([1, 2, 3]), createEmptyProgress());
+  const cleaned = sanitizeProgress({
+    attempts: 'not-an-array',
+    bookmarkedIds: [1, 'ok', null],
+    targetExamDate: 'not-a-date',
+    dailyStudyMinutes: 999,
+    masteredShortcutIds: 'nope',
+    formulaProgress: [],
+  });
+  assert.deepEqual(cleaned.attempts, []);
+  assert.deepEqual(cleaned.bookmarkedIds, ['ok']);
+  assert.equal(cleaned.targetExamDate, '');
+  assert.equal(cleaned.dailyStudyMinutes, 30);
+  assert.deepEqual(cleaned.masteredShortcutIds, []);
+  assert.deepEqual(cleaned.formulaProgress, {});
+});
+
+test('sanitizeProgress keeps valid entries and drops malformed ones', () => {
+  const cleaned = sanitizeProgress({
+    attempts: [
+      {
+        questionId: 'q1', subject: 'math', subtopicId: 's1', selectedOption: 2,
+        isCorrect: true, timeSpentSeconds: 42, timestamp: 123, mode: 'sprint',
+      },
+      { questionId: 'q2', subject: 'nope', subtopicId: 's1', selectedOption: 9,
+        isCorrect: 'yes', timeSpentSeconds: 'x', timestamp: null, mode: 'sprint' },
+      null,
+      'junk',
+    ],
+    bookmarkedIds: ['a'],
+    targetExamDate: '2027-04-29',
+    dailyStudyMinutes: 60,
+    masteredShortcutIds: ['m1'],
+    formulaProgress: {
+      good: { box: 3, nextReviewAt: 10, lastReviewedAt: 5, reviewCount: 2, lapseCount: 0 },
+      badBox: { box: 99, nextReviewAt: 10, lastReviewedAt: 5, reviewCount: 2, lapseCount: 0 },
+      badShape: 'nope',
+    },
+  });
+  assert.equal(cleaned.attempts.length, 1);
+  assert.equal(cleaned.attempts[0].questionId, 'q1');
+  assert.deepEqual(Object.keys(cleaned.formulaProgress ?? {}), ['good']);
+  assert.equal(cleaned.dailyStudyMinutes, 60);
+});
+
+import { loadProgress, saveProgress, clearProgress } from './storage';
 import { clearQuizDraft, loadQuizDraft, saveQuizDraft } from './quiz_session';
 
 function createMemoryStorage(): Storage {

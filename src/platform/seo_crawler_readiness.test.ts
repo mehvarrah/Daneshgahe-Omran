@@ -63,7 +63,7 @@ test('SEO & AI Crawler Guard: index.html embeds valid Schema.org JSON-LD structu
   const webApp = parsed['@graph'].find((item) => item['@type'] === 'WebApplication');
   const itemList = parsed['@graph'].find((item) => item['@type'] === 'ItemList');
   assert.ok(webApp, 'JSON-LD graph must include a WebApplication node');
-  assert.ok(itemList && itemList.numberOfItems === 13, 'JSON-LD ItemList must enumerate all 13 faculties');
+  assert.ok(itemList && itemList.numberOfItems === 14, 'JSON-LD ItemList must enumerate all 14 faculties');
 });
 
 test('SEO & AI Crawler Guard: public/robots.txt, public/sitemap.xml, and public/llms.txt exist and allow indexing', () => {

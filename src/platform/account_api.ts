@@ -318,6 +318,12 @@ export async function apiLogoutAll(): Promise<ApiResult<{ ok: true; revokedCount
   return fetchJson('POST', '/api/v1/auth/logout-all', {}, true);
 }
 
+export async function apiResendVerification(
+  email: string
+): Promise<ApiResult<{ ok: true; message: string }>> {
+  return fetchJson('POST', '/api/v1/auth/resend-verification', { email }, true);
+}
+
 export async function apiForgotPassword(
   email: string
 ): Promise<ApiResult<{ ok: true; message: string }>> {

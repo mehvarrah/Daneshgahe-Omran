@@ -574,7 +574,10 @@ export function buildFacultyCurriculum(
           ? 'Part A · Statics (11 Comprehensive Lessons)'
           : 'Core University Curriculum';
 
-      if (facultyId === 'fac05') {
+      if (sub.track === 'msc_graduate') {
+        groupFa = 'ارشد · دروس تخصصی تحصیلات تکمیلی';
+        groupEn = 'MSc · Graduate Specialist Lessons';
+      } else if (facultyId === 'fac05') {
         const primarySub = faculty.subtopics.find((s) => s.id === lid) || sub;
         const isTech = primarySub.track === 'concrete_tech';
         groupFa = isTech
@@ -615,6 +618,7 @@ export function buildFacultyCurriculum(
           math_track_i: { fa: 'مسیر I · بهینه‌سازی و تصمیم‌گیری', en: 'Track I · Optimization' },
           math_track_j: { fa: 'مسیر J · محاسبات علمی و برنامه‌نویسی', en: 'Track J · Scientific Computing' },
           math_track_k: { fa: 'مسیر K · ریاضیات پیشرفته عمران', en: 'Track K · Advanced Civil Math' },
+          msc_graduate: { fa: 'ارشد · هستهٔ مشترک تحصیلات تکمیلی', en: 'MSc · Graduate Core' },
         };
         const matched = primarySub.track ? trackLabels[primarySub.track] : undefined;
         if (matched) {

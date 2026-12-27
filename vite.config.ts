@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import { optimizeKatexCss } from './src/platform/katex_css_optimizer.ts';
@@ -35,10 +36,58 @@ function nonBlockingCssPlugin(): Plugin {
   };
 }
 
+
+/**
+ * Heavy-media exclusion (build size): `public/assets/aistudio/` holds ~158 MiB
+ * (24 Arshad booklet/key PDFs, 8 Chopra audio files, screenshots and internal
+ * prompts). Copying it into `dist/` made it ~81% of the deploy bundle.
+ *
+ * The files stay in this repository (nothing is deleted), so production
+ * references are rewritten at build time from the local `/assets/aistudio/…`
+ * path to the same files served from the repo via CDN — the same base already
+ * used as DEFAULT_MEDIA_CDN_BASE in `src/platform/media_resolver.ts`. Once the
+ * files are transferred to the dedicated media repo
+ * (mehvarrah/daneshkade-omran-media), point AISTUDIO_MEDIA_BASE_URL at it
+ * (e.g. https://cdn.jsdelivr.net/gh/mehvarrah/daneshkade-omran-media@main/aistudio)
+ * and no source change is needed. Dev mode is untouched: Vite still serves
+ * the local `public/` copies.
+ */
+const AISTUDIO_MEDIA_BASE_URL = (
+  process.env.AISTUDIO_MEDIA_BASE_URL ||
+  'https://cdn.jsdelivr.net/gh/mehvarrah/Daneshgahe-Omran@main/public/assets/aistudio'
+).replace(/\/+$/, '');
+
+function excludeAistudioFromBuildPlugin(): Plugin {
+  let outDir = '';
+  return {
+    name: 'exclude-aistudio-heavy-media',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    generateBundle(_options, bundle) {
+      for (const item of Object.values(bundle)) {
+        if (item.type === 'chunk') {
+          if (item.code.includes('/assets/aistudio/')) {
+            item.code = item.code.split('/assets/aistudio/').join(`${AISTUDIO_MEDIA_BASE_URL}/`);
+          }
+        } else if (typeof item.source === 'string' && item.source.includes('/assets/aistudio/')) {
+          item.source = item.source.split('/assets/aistudio/').join(`${AISTUDIO_MEDIA_BASE_URL}/`);
+        }
+      }
+    },
+    closeBundle() {
+      // Vite copies publicDir verbatim; drop the heavy folder from the
+      // deploy output only (source files in public/ are untouched).
+      fs.rmSync(path.join(outDir, 'assets', 'aistudio'), { recursive: true, force: true });
+    },
+  };
+}
+
 export default defineConfig(({ command }) => {
   return {
     define: command === 'build' ? { 'process.env.NODE_ENV': JSON.stringify('production') } : undefined,
-    plugins: [katexFontOptimizerPlugin(), nonBlockingCssPlugin(), react(), tailwindcss()],
+    plugins: [katexFontOptimizerPlugin(), nonBlockingCssPlugin(), excludeAistudioFromBuildPlugin(), react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, 'src'),

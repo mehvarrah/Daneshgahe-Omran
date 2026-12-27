@@ -199,8 +199,8 @@ test('mapDiagramTo3DMode maps representative diagrams accurately without Three.j
 test('fac04 and fac10 split-chunk loaders map every lesson and load single priority chunks before full hydration', async () => {
   const fac04Keys = Object.keys(FAC04_HIGHWAY_LESSONS);
   const fac10Keys = Object.keys(FAC10_CONSTRUCTION_LESSONS);
-  assert.equal(fac04Keys.length, 29);
-  assert.equal(fac10Keys.length, 34);
+  assert.equal(fac04Keys.length, 35); // 29 core + 6 MSc
+  assert.equal(fac10Keys.length, 51); // 46 core + 5 MSc
 
   for (const k of fac04Keys) {
     assert.ok(resolveLessonChunkKey('fac04', k), `Missing fac04 chunk mapping for ${k}`);

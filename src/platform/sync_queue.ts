@@ -16,6 +16,31 @@ export interface UserSyncMeta {
   lastSyncedAt: string | null;
 }
 
+/** Minimal storage contract (window.localStorage satisfies it); injectable for tests. */
+export interface StorageLike {
+  readonly length: number;
+  key(index: number): string | null;
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function resolveStorage(storage?: StorageLike): StorageLike | null {
+  if (storage) return storage;
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Exponential retry backoff: 1s, 2s, 4s, … capped at 30s. */
+export function computeSyncRetryDelayMs(attempts: number): number {
+  const safe = Number.isFinite(attempts) ? Math.max(0, Math.floor(attempts)) : 0;
+  return Math.min(30_000, 1000 * 2 ** safe);
+}
+
 const ACTIVE_OWNER_KEY = 'omran_sync_active_owner_v1';
 const QUEUE_PREFIX = 'omran_sync_queue_v1::';
 const META_PREFIX = 'omran_sync_meta_v1::';
@@ -35,23 +60,35 @@ function makeUuid(): string {
   return `op-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function setActiveSyncOwner(userId: string | null): void {
-  if (typeof window === 'undefined') return;
+export function setActiveSyncOwner(userId: string | null, storage?: StorageLike): void {
+  const store = resolveStorage(storage);
+  if (!store) return;
   try {
     if (!userId) {
-      window.localStorage.removeItem(ACTIVE_OWNER_KEY);
+      store.removeItem(ACTIVE_OWNER_KEY);
     } else {
-      window.localStorage.setItem(ACTIVE_OWNER_KEY, userId);
+      store.setItem(ACTIVE_OWNER_KEY, userId);
     }
   } catch {
     // Ignore storage errors
   }
 }
 
-export function readUserSyncQueue(userId: string): QueuedSyncOperation[] {
-  if (typeof window === 'undefined' || !userId) return [];
+export function readActiveSyncOwner(storage?: StorageLike): string | null {
+  const store = resolveStorage(storage);
+  if (!store) return null;
   try {
-    const raw = window.localStorage.getItem(queueKey(userId));
+    return store.getItem(ACTIVE_OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function readUserSyncQueue(userId: string, storage?: StorageLike): QueuedSyncOperation[] {
+  const store = resolveStorage(storage);
+  if (!store || !userId) return [];
+  try {
+    const raw = store.getItem(queueKey(userId));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed)
@@ -65,25 +102,27 @@ export function readUserSyncQueue(userId: string): QueuedSyncOperation[] {
   }
 }
 
-function writeUserSyncQueue(userId: string, queue: QueuedSyncOperation[]): void {
-  if (typeof window === 'undefined' || !userId) return;
+function writeUserSyncQueue(userId: string, queue: QueuedSyncOperation[], storage?: StorageLike): void {
+  const store = resolveStorage(storage);
+  if (!store || !userId) return;
   try {
     if (queue.length === 0) {
-      window.localStorage.removeItem(queueKey(userId));
+      store.removeItem(queueKey(userId));
     } else {
-      window.localStorage.setItem(queueKey(userId), JSON.stringify(queue));
+      store.setItem(queueKey(userId), JSON.stringify(queue));
     }
   } catch {
     // Ignore storage errors
   }
 }
 
-export function readUserSyncMeta(userId: string): UserSyncMeta {
-  if (typeof window === 'undefined' || !userId) {
+export function readUserSyncMeta(userId: string, storage?: StorageLike): UserSyncMeta {
+  const store = resolveStorage(storage);
+  if (!store || !userId) {
     return { ownerUserId: userId, cursor: 0, lastSyncedAt: null };
   }
   try {
-    const raw = window.localStorage.getItem(metaKey(userId));
+    const raw = store.getItem(metaKey(userId));
     if (!raw) return { ownerUserId: userId, cursor: 0, lastSyncedAt: null };
     const parsed = JSON.parse(raw) as Partial<UserSyncMeta>;
     return {
@@ -96,10 +135,11 @@ export function readUserSyncMeta(userId: string): UserSyncMeta {
   }
 }
 
-export function writeUserSyncMeta(meta: UserSyncMeta): void {
-  if (typeof window === 'undefined' || !meta.ownerUserId) return;
+export function writeUserSyncMeta(meta: UserSyncMeta, storage?: StorageLike): void {
+  const store = resolveStorage(storage);
+  if (!store || !meta.ownerUserId) return;
   try {
-    window.localStorage.setItem(metaKey(meta.ownerUserId), JSON.stringify(meta));
+    store.setItem(metaKey(meta.ownerUserId), JSON.stringify(meta));
   } catch {
     // Ignore storage errors
   }
@@ -112,7 +152,8 @@ export type EnqueueSyncOpInput = Omit<SyncPushOperationDto, 'opId' | 'clientUpda
 
 export function enqueueUserSyncOperation(
   userId: string,
-  input: EnqueueSyncOpInput
+  input: EnqueueSyncOpInput,
+  storage?: StorageLike
 ): { op: QueuedSyncOperation; queue: QueuedSyncOperation[] } {
   const now = new Date().toISOString();
   const op = {
@@ -124,8 +165,8 @@ export function enqueueUserSyncOperation(
     attempts: 0,
     nextRetryAt: 0,
   } as QueuedSyncOperation;
-  const queue = [...readUserSyncQueue(userId), op];
-  writeUserSyncQueue(userId, queue);
+  const queue = [...readUserSyncQueue(userId, storage), op];
+  writeUserSyncQueue(userId, queue, storage);
   return { op, queue };
 }
 
@@ -139,53 +180,58 @@ export function selectPushableOperationsForUser(
 
 export function removeQueuedOperationsById(
   userId: string,
-  settledIds: ReadonlySet<string> | readonly string[]
+  settledIds: ReadonlySet<string> | readonly string[],
+  storage?: StorageLike
 ): QueuedSyncOperation[] {
   const idSet = settledIds instanceof Set ? settledIds : new Set(settledIds);
-  const next = readUserSyncQueue(userId).filter((op) => !idSet.has(op.opId));
-  writeUserSyncQueue(userId, next);
+  const next = readUserSyncQueue(userId, storage).filter((op) => !idSet.has(op.opId));
+  writeUserSyncQueue(userId, next, storage);
   return next;
 }
 
 export function markQueuedOperationsRetry(
   userId: string,
   opIds: ReadonlySet<string> | readonly string[],
-  errorMessage: string
+  errorMessage: string,
+  now: number = Date.now(),
+  storage?: StorageLike
 ): QueuedSyncOperation[] {
   const idSet = opIds instanceof Set ? opIds : new Set(opIds);
-  const next = readUserSyncQueue(userId).map((op) =>
+  const next = readUserSyncQueue(userId, storage).map((op) =>
     idSet.has(op.opId)
       ? {
           ...op,
           attempts: op.attempts + 1,
-          nextRetryAt: Date.now() + Math.min(30_000, 1000 * 2 ** Math.min(op.attempts, 5)),
+          nextRetryAt: now + computeSyncRetryDelayMs(op.attempts + 1),
           lastError: errorMessage,
         }
       : op
   );
-  writeUserSyncQueue(userId, next);
+  writeUserSyncQueue(userId, next, storage);
   return next;
 }
 
-export function purgeUserSyncCache(userId: string): void {
-  if (typeof window === 'undefined' || !userId) return;
+export function purgeUserSyncCache(userId: string, storage?: StorageLike): void {
+  const store = resolveStorage(storage);
+  if (!store || !userId) return;
   try {
-    window.localStorage.removeItem(queueKey(userId));
-    window.localStorage.removeItem(metaKey(userId));
-    if (window.localStorage.getItem(ACTIVE_OWNER_KEY) === userId) {
-      window.localStorage.removeItem(ACTIVE_OWNER_KEY);
+    store.removeItem(queueKey(userId));
+    store.removeItem(metaKey(userId));
+    if (store.getItem(ACTIVE_OWNER_KEY) === userId) {
+      store.removeItem(ACTIVE_OWNER_KEY);
     }
   } catch {
     // Ignore storage errors
   }
 }
 
-export function purgeOtherUsersSyncCaches(keepUserId: string): void {
-  if (typeof window === 'undefined') return;
+export function purgeOtherUsersSyncCaches(keepUserId: string, storage?: StorageLike): number {
+  const store = resolveStorage(storage);
+  if (!store) return 0;
   try {
     const toRemove: string[] = [];
-    for (let i = 0; i < window.localStorage.length; i += 1) {
-      const k = window.localStorage.key(i);
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
       if (!k) continue;
       if (k.startsWith(QUEUE_PREFIX) && k !== queueKey(keepUserId)) {
         toRemove.push(k);
@@ -194,10 +240,14 @@ export function purgeOtherUsersSyncCaches(keepUserId: string): void {
       }
     }
     for (const k of toRemove) {
-      window.localStorage.removeItem(k);
+      store.removeItem(k);
     }
+    // The kept user becomes the active sync owner on this device.
+    setActiveSyncOwner(keepUserId, store);
+    return toRemove.length;
   } catch {
     // Ignore storage errors
+    return 0;
   }
 }
 
@@ -234,9 +284,59 @@ export function applyPendingOpsToLibraryItems(
               (i.anchorId ?? '') === op.payload.anchorId
             )
         );
+      } else if (op.payload.saved) {
+      const exists = items.some(
+        (i) =>
+          i.itemType === 'bookmark' &&
+          i.contentId === op.payload.contentId &&
+          (i.anchorId ?? '') === op.payload.anchorId
+      );
+      if (!exists) {
+        items = [
+          ...items,
+          {
+            itemType: 'bookmark',
+            id: `pending:${op.opId}`,
+            contentKind: op.payload.contentKind,
+            contentId: op.payload.contentId,
+            facultyId: null,
+            anchorId: op.payload.anchorId,
+            label: op.payload.label,
+            body: '',
+            conflictParentId: null,
+            version: 0,
+            updatedAt: op.clientUpdatedAt,
+          },
+        ];
+      }
       }
     } else if (op.entityType === 'lesson_note' && op.opKind === 'delete' && op.payload.noteId) {
       items = items.filter((i) => !(i.itemType === 'note' && i.id === op.payload.noteId));
+    } else if (op.entityType === 'lesson_note' && op.opKind === 'upsert') {
+      const noteId = op.payload.noteId;
+      const existingIdx = noteId ? items.findIndex((i) => i.itemType === 'note' && i.id === noteId) : -1;
+      if (existingIdx >= 0) {
+        items = items.map((i, idx) =>
+          idx === existingIdx ? { ...i, body: op.payload.body ?? i.body, updatedAt: op.clientUpdatedAt } : i
+        );
+      } else {
+        items = [
+          ...items,
+          {
+            itemType: 'note',
+            id: noteId ?? `pending:${op.opId}`,
+            contentKind: 'note',
+            contentId: op.payload.contentId,
+            facultyId: null,
+            anchorId: '',
+            label: '',
+            body: op.payload.body ?? '',
+            conflictParentId: null,
+            version: 0,
+            updatedAt: op.clientUpdatedAt,
+          },
+        ];
+      }
     }
   }
   return items;
