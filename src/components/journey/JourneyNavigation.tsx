@@ -33,6 +33,7 @@ import {
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 export type JourneyPage =
   | 'today'
@@ -240,6 +241,8 @@ export function JourneyHeader({ chrome }: { chrome: JourneyChrome }) {
             <Sun className="w-4 h-4 text-[#7CC4FF]" aria-hidden="true" />
           )}
         </UniversityGlassButton>
+
+        <PWAInstallButton langMode={langMode} variant="journey_header" />
 
         <UniversityGlassButton
           size="md"

@@ -39,6 +39,11 @@ import {
 } from './components/reader/AcademicReaderContext';
 import { AccountSessionProvider } from './components/account/AccountSessionContext';
 import { FormulaIntelligenceProvider } from './components/formula_intelligence/FormulaIntelligenceContext';
+import { PWAProvider } from './components/pwa/usePWAInstall';
+import { PWAInstallGuideDialog } from './components/pwa/PWAInstallButton';
+import { OfflineIndicator } from './components/pwa/OfflineIndicator';
+import { PWAUpdateBanner } from './components/pwa/PWAUpdateBanner';
+import { syncThemeColorMeta } from './platform/pwa/pwa_state';
 import {
   HOME_CHAPTERS_LITE,
   HOME_FACULTIES_LITE,
@@ -402,6 +407,7 @@ function AppShell() {
 
   const isFirstThemeMountRef = useRef(true);
   useEffect(() => {
+    syncThemeColorMeta(theme);
     const root = document.documentElement;
     const shouldSuppressTransitions = !isFirstThemeMountRef.current;
     isFirstThemeMountRef.current = false;
@@ -1751,6 +1757,9 @@ function AppShell() {
             )}
 
             <UniversityGlassToaster uiLang={uiLang} />
+            <PWAInstallGuideDialog langMode={langMode} />
+            <OfflineIndicator langMode={langMode} />
+            <PWAUpdateBanner langMode={langMode} />
           </div>
       </FormulaIntelligenceProvider>
     </AcademicReaderProvider>
@@ -1760,7 +1769,9 @@ function AppShell() {
 export default function App() {
   return (
     <AccountSessionProvider>
-      <AppShell />
+      <PWAProvider>
+        <AppShell />
+      </PWAProvider>
     </AccountSessionProvider>
   );
 }

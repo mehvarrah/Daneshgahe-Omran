@@ -16,6 +16,7 @@ import {
   UniversityGlassDropdown,
   UniversityGlassTabs,
 } from '../../components/university-glass';
+import { PWAInstallButton } from '../../components/pwa/PWAInstallButton';
 import {
   importEngineeringCalculatorsView,
   importFacultiesPortalView,
@@ -261,6 +262,8 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
           >
             <span className="hidden xl:inline">{uiLang === 'fa' ? 'جستجو' : 'Search'}</span>
           </UniversityGlassButton>
+
+          <PWAInstallButton uiLang={uiLang} variant="header" />
 
           <UniversityGlassButton
             size="md"

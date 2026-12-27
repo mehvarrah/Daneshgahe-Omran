@@ -11,7 +11,15 @@ import crypto from 'node:crypto';
  */
 export function getStaticCacheControl(filePath: string): string {
   const norm = filePath.replace(/\\/g, '/').toLowerCase();
-  if (norm.endsWith('.html') || norm.endsWith('.htm')) {
+  if (
+    norm.endsWith('.html') ||
+    norm.endsWith('.htm') ||
+    norm.endsWith('/sw.js') ||
+    norm === 'sw.js' ||
+    norm.endsWith('/dev-sw.js') ||
+    norm.endsWith('/registersw.js') ||
+    norm.endsWith('.webmanifest')
+  ) {
     return 'public, max-age=0, must-revalidate';
   }
   if (norm.includes('/assets/')) {
@@ -20,7 +28,13 @@ export function getStaticCacheControl(filePath: string): string {
   if (norm.includes('/fonts/') || norm.endsWith('.woff2')) {
     return 'public, max-age=31536000, immutable';
   }
-  if (norm.includes('/images/') || norm.endsWith('.webp') || norm.endsWith('.ico')) {
+  if (
+    norm.includes('/images/') ||
+    norm.endsWith('.webp') ||
+    norm.endsWith('.ico') ||
+    norm.endsWith('/apple-touch-icon.png') ||
+    /\/pwa-[a-z0-9-]+\.png$/.test(norm)
+  ) {
     return 'public, max-age=31536000, stale-while-revalidate=86400';
   }
   return 'public, max-age=3600, stale-while-revalidate=600';

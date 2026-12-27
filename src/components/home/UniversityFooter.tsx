@@ -28,6 +28,7 @@ import type { CalculatorId } from '../../contracts/calculator_modes';
 import type { AnimationSceneId } from '../structural/StructuralAnimationStudio';
 import type { AssignmentTab } from '../views/NativeAssignmentsView';
 import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 const CORE_STRUCTURAL_FACULTIES: readonly FacultyId[] = [
   'fac01',
@@ -343,6 +344,8 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
             >
               {isFa ? 'پشتیبان' : 'Backup'}
             </UniversityGlassButton>
+
+            <PWAInstallButton langMode={langMode} variant="footer" />
 
             <UniversityGlassButton
               size="sm"

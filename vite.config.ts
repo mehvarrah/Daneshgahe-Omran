@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import { optimizeKatexCss } from './src/platform/math/katex_css_optimizer.ts';
 
 function katexFontOptimizerPlugin(): Plugin {
@@ -111,7 +112,157 @@ function excludeAistudioFromBuildPlugin(): Plugin {
 export default defineConfig(({ command }) => {
   return {
     define: command === 'build' ? { 'process.env.NODE_ENV': JSON.stringify('production') } : undefined,
-    plugins: [katexFontOptimizerPlugin(), nonBlockingCssPlugin(), excludeAistudioFromBuildPlugin(), react(), tailwindcss()],
+    plugins: [
+      katexFontOptimizerPlugin(),
+      nonBlockingCssPlugin(),
+      excludeAistudioFromBuildPlugin(),
+      react(),
+      tailwindcss(),
+      VitePWA({
+        registerType: 'prompt',
+        injectRegister: null,
+        includeAssets: [
+          'favicon.ico',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+          'images/university_crest.webp',
+          'images/campus-bridge.svg',
+          'fonts/Vazirmatn-Variable.woff2',
+        ],
+        manifest: {
+          id: '/',
+          name: 'دانشگاه عمران · Daneshgahe Omran',
+          short_name: 'مهندسی عمران',
+          description:
+            'دانشگاه دیجیتال مهندسی عمران با ۱۴ دانشکده تخصصی، درسنامه‌های دوزبانه، آزمایشگاه‌های محاسباتی SI و شبیه‌سازهای سه‌بعدی.',
+          lang: 'fa',
+          dir: 'rtl',
+          theme_color: '#0F273B',
+          background_color: '#F4F6F8',
+          display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
+          orientation: 'any',
+          start_url: '/',
+          scope: '/',
+          categories: ['education', 'productivity', 'utilities'],
+          icons: [
+            {
+              src: '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+          shortcuts: [
+            {
+              name: 'مسیر یادگیری من',
+              short_name: 'مسیر من',
+              description: 'تمرین روزانه، آزمون ارشد و پل و شهر من',
+              url: '/journey',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: '۱۴ دانشکده تخصصی',
+              short_name: 'دانشکده‌ها',
+              description: 'مرور دانشکده‌ها و درسنامه‌های مهندسی عمران',
+              url: '/faculties',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'آزمایشگاه‌ها و 2D Frame',
+              short_name: 'آزمایشگاه',
+              description: '۲۸ آزمایشگاه محاسباتی و تحلیلگر قاب دوبعدی',
+              url: '/calculators',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{html,css,ico,png,svg,woff2}'],
+          globIgnores: ['**/assets/aistudio/**', '**/assets/data-*'],
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          cleanupOutdatedCaches: true,
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/healthz$/,
+            /^\/readyz$/,
+            /^\/sitemap\.xml$/,
+            /^\/robots\.txt$/,
+            /^\/llms\.txt$/,
+            /^\/openapi\.json$/,
+            /^\/\.well-known\//,
+          ],
+          runtimeCaching: [
+            {
+              urlPattern: /^\/api\/.*/i,
+              handler: 'NetworkOnly',
+            },
+            {
+              urlPattern: /\/assets\/.*\.(?:js|css)$/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'omran-app-chunks',
+                expiration: {
+                  maxEntries: 180,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/(?:fonts|images)\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'omran-local-media',
+                expiration: {
+                  maxEntries: 140,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/(?:cdn\.jsdelivr\.net|raw\.githubusercontent\.com)\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'omran-media-cdn',
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
+        },
+        devOptions: {
+          enabled: true,
+          type: 'module',
+          navigateFallback: 'index.html',
+        },
+      }),
+    ],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, 'src'),
@@ -134,6 +285,7 @@ export default defineConfig(({ command }) => {
         '@ui-sdk/react/segmented-control',
         '@ui-sdk/react/slider',
         '@ui-sdk/react/toast',
+        'workbox-window',
       ],
     },
     build: {

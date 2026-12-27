@@ -10,6 +10,7 @@ import {
 import type { LangMode } from '../../contracts/app';
 import { resourceItems, type ResourceActions } from './resourceItems';
 import { UniversityGlassTabs } from '../../components/university-glass';
+import { PWAInstallButton } from '../../components/pwa/PWAInstallButton';
 
 export interface MobileNavDockProps extends ResourceActions {
   langMode: LangMode;
@@ -162,6 +163,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
             </div>
             <div className="overflow-y-auto overscroll-contain px-3 pt-2">
               <UniversityGlassDropdownList items={items} onDismiss={onClose}/>
+              <PWAInstallButton uiLang={uiLang} variant="mobile_sheet" onAfterTrigger={onClose} />
               <div className="mt-2 mx-2 pt-3 border-t border-[#173B59]/10 dark:border-white/15">
                 <UniversityGlassTabs<LangMode>
                   cssOnly
