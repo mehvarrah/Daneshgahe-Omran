@@ -1708,6 +1708,7 @@ function AppShell() {
                 onOpenAdvanced={openAdvanced}
                 onOpenSaved={openSaved}
                 onExportProgress={handleExportProgress}
+                onOpenJourney={openJourney}
               />
             </div>
 

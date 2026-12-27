@@ -3,12 +3,19 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Building2,
   ChevronDown,
   Download,
+  FlaskConical,
+  Github,
+  Info,
   Moon,
+  Route,
+  Scale,
   Search,
   Sun,
 } from 'lucide-react';
+import './footer.css';
 import type { LangMode } from '../../contracts/app';
 import { LANG_MODE_META } from '../../platform/i18n/bilingual';
 import type { FacultyId } from '../../data/university_faculties';
@@ -95,6 +102,7 @@ export interface UniversityFooterProps {
   onOpenAdvanced: () => void;
   onOpenSaved: () => void;
   onExportProgress: () => void;
+  onOpenJourney?: () => void;
 }
 
 export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
@@ -119,6 +127,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
   onOpenAdvanced,
   onOpenSaved,
   onExportProgress,
+  onOpenJourney,
 }) => {
   const isFa = langMode !== 'en';
   const NavChevron = isFa ? ArrowLeft : ArrowRight;
@@ -151,7 +160,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
           onClick={() => onOpenFaculties(fac.id)}
           onMouseEnter={() => onPrefetchFaculty?.(fac.id)}
           onFocus={() => onPrefetchFaculty?.(fac.id)}
-          className="group w-full min-h-[38px] sm:min-h-[30px] flex items-center justify-start gap-2.5 py-1 text-[13px] leading-snug text-start text-[#2F4658] hover:text-[#0066D6] dark:text-[#BDD0DD] dark:hover:text-[#7CC4FF] transition-colors duration-150 cursor-pointer"
+          className="group w-full min-h-[44px] sm:min-h-[32px] flex items-center justify-start gap-2.5 py-1 text-[13px] leading-snug text-start text-[#2F4658] hover:text-[#0066D6] dark:text-[#BDD0DD] dark:hover:text-[#7CC4FF] transition-colors duration-150 cursor-pointer"
         >
           <span
             dir="ltr"
@@ -171,16 +180,15 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
   return (
     <footer
       aria-label={isFa ? 'پاورقی دانشگاه عمران' : 'Civil Engineering University Footer'}
-      className="lg-surface border-x-0 border-b-0 mt-auto relative overflow-hidden"
+      className="campus-footer mt-auto relative"
     >
-      {/* Subtle architectural specular top edge */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#007AFF]/35 dark:via-[#64B5FF]/35 to-transparent"
-      />
-
-      {/* Inner container uses bottom padding on mobile so frosted glass extends seamlessly behind the bottom dock */}
-      <div className={`${containerWidthClass} mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 sm:pt-7 md:pb-5`}>
+      {/* Bottom padding on mobile keeps the card clear of the bottom dock. */}
+      <div className={`${containerWidthClass} mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-24 sm:pt-6 md:pb-6`}>
+       <div className="campus-footer-card">
+        <div className="campus-footer-bridge" aria-hidden="true">
+          <img src="/images/campus-bridge.svg" alt="" loading="lazy" decoding="async" />
+        </div>
+        <div className="px-4 sm:px-6 lg:px-8 pb-5 sm:pb-6 -mt-3 relative">
         {/* Top Zone: Brand Identity + Academic Summary + Optical-Center Utility Bar */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5">
           <div className="space-y-1.5 max-w-xl">
@@ -339,6 +347,48 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
           </div>
         </div>
 
+
+        {/* Essential quick links: simple, thumb-friendly, campus subject colors */}
+        <nav
+          aria-label={isFa ? 'پیوندهای ضروری' : 'Essential links'}
+          className="campus-footer-quick pb-5"
+        >
+          <button type="button" className="campus-footer-chip" onClick={() => onOpenFaculties(null)}>
+            <Building2 className="text-[#0058bc] dark:text-[#76bdff]" />
+            <span>{isFa ? 'دانشکده‌ها' : 'Faculties'}</span>
+          </button>
+          <button type="button" className="campus-footer-chip" onClick={() => onOpenJourney?.()}>
+            <Route className="text-[#008477] dark:text-[#5ae1c2]" />
+            <span>{isFa ? 'مسیر یادگیری' : 'Learning Path'}</span>
+          </button>
+          <button type="button" className="campus-footer-chip" onClick={() => onOpenCalculators()}>
+            <FlaskConical className="text-[#8151d8] dark:text-[#bca3ff]" />
+            <span>{isFa ? 'آزمایشگاه' : 'Labs'}</span>
+          </button>
+          <button type="button" className="campus-footer-chip" onClick={onOpenCivilIntro}>
+            <Info className="text-[#d66b19] dark:text-[#ffb25f]" />
+            <span>{isFa ? 'دربارهٔ دانشگاه' : 'About'}</span>
+          </button>
+          <a
+            className="campus-footer-chip"
+            href="https://github.com/mehvarrah/Daneshgahe-Omran"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Github className="text-[#173b59] dark:text-[#eef6ff]" />
+            <span>GitHub</span>
+          </a>
+          <a
+            className="campus-footer-chip"
+            href="https://github.com/mehvarrah/Daneshgahe-Omran/blob/main/LICENSE"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Scale className="text-[#b8860b] dark:text-[#ffd166]" />
+            <span>{isFa ? 'مجوز GPL-3.0' : 'GPL-3.0 License'}</span>
+          </a>
+        </nav>
+
         {/* Middle Directory: Asymmetric 4-Column Desktop Grid (7 Balanced Rows Per Column) + Mobile Accordion */}
         <nav
           aria-label={isFa ? 'دسترسی سریع بخش‌های دانشگاه' : 'University directory links'}
@@ -360,7 +410,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
               <button
                 type="button"
                 onClick={() => onOpenFaculties(null)}
-                className="group w-full min-h-[38px] sm:min-h-[30px] flex items-center justify-start gap-2.5 py-1 text-[13px] leading-snug text-start text-[#0058BC] hover:text-[#004494] dark:text-[#7CC4FF] dark:hover:text-[#A8D8FF] transition-colors duration-150 cursor-pointer"
+                className="group w-full min-h-[44px] sm:min-h-[32px] flex items-center justify-start gap-2.5 py-1 text-[13px] leading-snug text-start text-[#0058BC] hover:text-[#004494] dark:text-[#7CC4FF] dark:hover:text-[#A8D8FF] transition-colors duration-150 cursor-pointer"
               >
                 <span
                   dir="ltr"
@@ -544,6 +594,8 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
             </a>
           </div>
         </div>
+        </div>
+       </div>
       </div>
     </footer>
   );
@@ -605,7 +657,7 @@ const FooterActionLink: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className="group w-full min-h-[38px] sm:min-h-[30px] flex items-center justify-start gap-1.5 py-1 text-[13px] leading-snug text-start text-[#2F4658] hover:text-[#0066D6] dark:text-[#BDD0DD] dark:hover:text-[#7CC4FF] transition-colors duration-150 cursor-pointer"
+    className="group w-full min-h-[44px] sm:min-h-[32px] flex items-center justify-start gap-1.5 py-1 text-[13px] leading-snug text-start text-[#2F4658] hover:text-[#0066D6] dark:text-[#BDD0DD] dark:hover:text-[#7CC4FF] transition-colors duration-150 cursor-pointer"
   >
     <span className="truncate font-medium">{label}</span>
     <Chevron className="w-3.5 h-3.5 shrink-0 opacity-0 -translate-x-1 rtl:translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-150" />

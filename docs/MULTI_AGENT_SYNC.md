@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Muse · Campus footer redesign (owner request, footer only)
+- **Baseline:** origin/main 4d431ea (Codex campus redesign). Footer restyled in the same visual language: rounded sky-paper card, campus-bridge art strip, subject-color accents; mobile-first simple layout.
+- **Essential quick links added:** faculties, learning path (new optional `onOpenJourney` prop wired in App), labs, about (civil intro), GitHub, GPL-3.0 license; 48px thumb-friendly chips (2-col mobile, 6-col desktop). All previous directory links/handlers preserved; mobile link touch targets 38->44px. No other section, behavior, or route changed.
+- **Guard:** `src/components/home/university_footer_links.test.ts` pins essential link wiring + chip size.
+- **Verification:** `npm run check` exit 0 — unit 781, backend 51, calculators 990, content 3313, UI 841, schema 4005 (total 9,981, 0 fail); build OK; mobile+desktop footer screenshots verified.
+
 ### 2026-12-27 — Codex · Faculty directory and overview (local on 3b76c68)
 
 - Added a local day/night campus illustration and subject colors shared by directory badges, course codes and overview progress. Added the missing fac14 atom emblem. Kept compact mobile rows, search, topic filters, course actions and lab launchers. No changes to data or persistence.

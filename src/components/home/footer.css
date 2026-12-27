@@ -1,0 +1,86 @@
+/* Footer in the Codex campus language: sky paper, bridge art, rounded card,
+   subject-color accents. Mobile-first and deliberately uncluttered. */
+.campus-footer {
+  --footer-ink: #0f273b;
+  --footer-blue: #0058bc;
+  --footer-paper: #f1f7ff;
+  --footer-card: linear-gradient(180deg, #eaf4ff 0%, #f7fbff 34%, #ffffff 100%);
+  --footer-chip: rgb(255 255 255 / 0.78);
+  --footer-chip-border: rgb(23 59 89 / 0.12);
+}
+.dark .campus-footer {
+  --footer-ink: #eef6ff;
+  --footer-blue: #76bdff;
+  --footer-paper: #0c2036;
+  --footer-card: linear-gradient(180deg, #102a47 0%, #0c2036 38%, #0a1a2e 100%);
+  --footer-chip: rgb(255 255 255 / 0.07);
+  --footer-chip-border: rgb(255 255 255 / 0.14);
+}
+.campus-footer-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--footer-card);
+  border: 1px solid var(--footer-chip-border);
+  box-shadow: 0 18px 44px -28px rgb(21 78 142 / 0.45);
+}
+.campus-footer-bridge {
+  position: relative;
+  height: 86px;
+  overflow: hidden;
+}
+.campus-footer-bridge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 68%;
+  display: block;
+}
+.campus-footer-bridge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 30%, var(--footer-paper) 96%);
+}
+.dark .campus-footer-bridge img { color-scheme: dark; }
+.campus-footer-quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .campus-footer-bridge { height: 108px; }
+  .campus-footer-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .campus-footer-quick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.campus-footer-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--footer-chip);
+  border: 1px solid var(--footer-chip-border);
+  color: var(--footer-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.campus-footer-chip svg { flex: none; width: 18px; height: 18px; }
+.campus-footer-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--footer-blue);
+}
+.campus-footer-chip:focus-visible {
+  outline: 3px solid var(--brand-gold, #f2b705);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-footer-chip { transition: none; }
+  .campus-footer-chip:hover { transform: none; }
+}
