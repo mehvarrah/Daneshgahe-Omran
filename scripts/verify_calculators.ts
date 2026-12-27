@@ -83,7 +83,7 @@ import {
   analyzeRcRetrofitAssessmentLab,
   analyzeRcSoftwareAuditLab,
   analyzeRcCapstoneProjects910,
-} from '../src/lib/concrete/concrete_rc_phase10_engine';
+} from '../src/lib/concrete/concrete_rc_advanced_engine';
 import {
   STEEL_GRADE_PRESETS,
   computeSteelStressStrain,

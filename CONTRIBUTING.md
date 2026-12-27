@@ -40,7 +40,7 @@ To keep the main code repository well under the **250 MB** AI Studio Publish lim
 - **Engineering Accuracy & Honesty:** All equations must use consistent SI (or clearly stated imperial/AISC) units. Synthetic laboratory datasets must be explicitly labeled (`داده آموزشی فرضی` / `Synthetic Educational Data`).
 - **KaTeX Safety:** Keep KaTeX rendering HTML-only (`output: 'html'`) and strictly safe (`trust: false`). Every new lesson formula is validated automatically by `npm run test:schema`.
 - **Unit Tests:** Colocate `*.test.ts` files next to pure logic modules using `node:test` and `node:assert/strict`. They are auto-discovered by `npm run test:unit`.
-- **No Unbounded CSS Transitions:** Never use Tailwind wildcard `transition-all`; specify explicit properties (enforced by `src/platform/phase7_css_and_motion.test.ts`).
+- **No Unbounded CSS Transitions:** Never use Tailwind wildcard `transition-all`; specify explicit properties (enforced by `src/platform/css_and_motion.test.ts`).
 
 ---
 

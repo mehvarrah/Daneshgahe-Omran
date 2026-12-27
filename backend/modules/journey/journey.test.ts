@@ -4,7 +4,7 @@ import { InMemoryJourneyRepository } from './memory_repo.ts';
 import { InMemoryLearningRepository } from '../learning/memory_repo.ts';
 import { initialProgress, progressSchema } from '../../../src/lib/journey/progress_state.ts';
 import { applyAttemptEvents } from '../../../src/lib/journey/sync_merge.ts';
-import { PLACEMENT_SKILL_DOMAINS } from '../../../src/data/journey_phase4_catalog.ts';
+import { PLACEMENT_SKILL_DOMAINS } from '../../../src/data/journey_mastery_catalog.ts';
 
 const events = PLACEMENT_SKILL_DOMAINS.map(({ missionId }) => ({
   attemptId: missionId, itemId: missionId, slot: 1, ok: true,

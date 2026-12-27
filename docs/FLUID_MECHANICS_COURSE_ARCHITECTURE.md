@@ -47,13 +47,13 @@ Follow these 6 steps to promote any chapter (`fm_ch05` .. `fm_ch14`) from bluepr
 2. **Register in Faculty 8 Loader**: Spread the new chapter records into `FAC08_WATER_LESSONS` in `src/data/fac08_water_lessons.ts`.
 3. **Update Curriculum Status**: In `src/data/fluids_course/curriculum_map.ts`, flip the chapter's `deliveryStatus` to `'live_lesson'` and set `linkedLessonId` to the new lesson ID (e.g., `'fm_ch05'`).
 4. **Verify Formula Intelligence**: Ensure any new canonical LaTeX equation matches a `hydraulics_water` overview in `src/lib/formula_intelligence/symbol_knowledge_base.ts` with zero cross-domain leakage.
-5. **Add Analytical Math Verification**: Add independent SI numerical assertions for the chapter's worked examples to `src/data/fluids_course/curriculum_map.test.ts` (and `phase8_qa_audit.test.ts`).
+5. **Add Analytical Math Verification**: Add independent SI numerical assertions for the chapter's worked examples to `src/data/fluids_course/curriculum_map.test.ts` (and `fluids_qa_audit.test.ts`).
 6. **Run All Automated Quality Gates**:
    ```bash
    npx --yes tsx --test src/data/fluids_course/curriculum_map.test.ts \
      src/lib/fluid_mechanics_lab.test.ts \
      src/lib/fluid_assessment_engine.test.ts \
-     src/data/fluids_course/phase8_qa_audit.test.ts \
+     src/data/fluids_course/fluids_qa_audit.test.ts \
      src/lib/formula_intelligence/formula_intelligence.test.ts
    npm run test:schema
    npm run lint

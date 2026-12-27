@@ -26,7 +26,7 @@ Every commit is guarded by `npm run test:unit` (331+ tests), `npm run lint` (`ts
    - `src/components/` → **never imports from `src/app/`** (use `src/platform/lazy_import.ts` for `lazyWithRetry`/`retryDynamicImport`, not `src/app/lazy_views.tsx`).
    - Do not create `src/utils/`.
 
-2. **Three.js / WebGL Unified Lifecycle (`src/platform/phase3_webgl_lifecycle.test.ts`):**
+2. **Three.js / WebGL Unified Lifecycle (`src/platform/webgl_lifecycle.test.ts`):**
    Every module creating `new THREE.WebGLRenderer(...)` or `new T.WebGLRenderer(...)` **MUST** include all three:
    - `touchAction = 'none'` on the canvas (or call `configureInteractiveWebGLCanvas(renderer.domElement)` from `src/platform/webgl_lifecycle.ts`).
    - Container `ResizeObserver` (or call `attachViewportResizeObserver(...)` from `src/platform/webgl_lifecycle.ts`).
@@ -39,8 +39,8 @@ Every commit is guarded by `npm run test:unit` (331+ tests), `npm run lint` (`ts
    - `index.html` (`og:description` & `twitter:description`)
    - `public/llms.txt` & `public/openapi.json`
 
-4. **Image, Font & CSS Guards (`phase5_assets_and_images.test.ts`, `phase7_css_and_motion.test.ts`):**
-   - Raster images in `public/images/` and `src/assets/images/` must be valid `.webp` (or `.avif`); never commit `.jpg`/`.jpeg`. If you add new `.webp` images to `public/images/` or `src/assets/images/`, update the expected count in `src/platform/phase5_assets_and_images.test.ts`.
+4. **Image, Font & CSS Guards (`assets_and_images.test.ts`, `css_and_motion.test.ts`):**
+   - Raster images in `public/images/` and `src/assets/images/` must be valid `.webp` (or `.avif`); never commit `.jpg`/`.jpeg`. If you add new `.webp` images to `public/images/` or `src/assets/images/`, update the expected count in `src/platform/assets_and_images.test.ts`.
    - `public/fonts/` currently ships only self-hosted `Vazirmatn-Variable.woff2`. Do **not** add external `fonts.googleapis.com` links to `index.html` (enforced by `src/platform/seo_crawler_readiness.test.ts`).
    - Never use Tailwind wildcard `transition-all` in `src/` (specify explicit properties like `transition-colors`, `transition-transform`, `transition-opacity`).
 
@@ -56,7 +56,7 @@ Every commit is guarded by `npm run test:unit` (331+ tests), `npm run lint` (`ts
 - **Core Platform, Shell, Home UX, SEO & Solver Verification Lane**:
   - Own: `src/App.tsx`, `src/main.tsx`, `src/platform/**`, `src/components/UniversityHomeView.tsx`, `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `src/data/home_catalog_lite.ts`.
 - **Shared Integration Points** (keep edits minimal & document in `docs/MULTI_AGENT_SYNC.md`):
-  - `src/components/GeotechCoreHub.tsx`, `src/components/SteelCoreHub.tsx`, `src/components/FacultiesPortalView.tsx`, `src/platform/phase5_assets_and_images.test.ts`.
+  - `src/components/GeotechCoreHub.tsx`, `src/components/SteelCoreHub.tsx`, `src/components/FacultiesPortalView.tsx`, `src/platform/assets_and_images.test.ts`.
 
 ---
 

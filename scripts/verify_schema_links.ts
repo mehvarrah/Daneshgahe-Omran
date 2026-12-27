@@ -693,7 +693,7 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
     const les = FAC05_CONCRETE_LESSONS[lid];
     const r = les?.academicExt?.qualityRubric;
     const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
-    check(`Phase 10 Track B lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_phase10_studio'), `score=${score}`);
+    check(`Phase 10 Track B lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_advanced_studio'), `score=${score}`);
     for (const bid of les?.academicExt?.bibliographyIds || []) {
       check(`Phase 10 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
     }

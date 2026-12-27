@@ -36,7 +36,7 @@ import { ConcreteExecutionQcLab } from '../src/components/ConcreteExecutionQcLab
 import { ConcreteDurabilitySpecialLab } from '../src/components/ConcreteDurabilitySpecialLab';
 import { ConcreteRcMembersLab } from '../src/components/ConcreteRcMembersLab';
 import { ConcreteRcAdvancedLab } from '../src/components/ConcreteRcAdvancedLab';
-import { ConcretePhase10Studio } from '../src/components/ConcretePhase10Studio';
+import { ConcreteAdvancedStudio } from '../src/components/ConcreteAdvancedStudio';
 import { GeotechCoreHub } from '../src/components/GeotechCoreHub';
 import { StructuralCoreHub } from '../src/components/StructuralCoreHub';
 import { StructuralIntroSandbox } from '../src/components/StructuralIntroSandbox';
@@ -757,8 +757,8 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
     'rc_capstone_projects',
   ] as const) {
     checkRender(
-      `ConcretePhase10Studio ${tab} (${lm})`,
-      <ConcretePhase10Studio langMode={lm} defaultTab={tab} />,
+      `ConcreteAdvancedStudio ${tab} (${lm})`,
+      <ConcreteAdvancedStudio langMode={lm} defaultTab={tab} />,
       false
     );
   }

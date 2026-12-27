@@ -30,7 +30,7 @@ import {
   ManometerAndStreamlinesPanel,
   OpenChannelJumpPanel,
   PipeEglMoodyPanel,
-} from './FluidPhase6Simulations';
+} from './FluidSimulations';
 import type { FluidWorkbenchTabId } from '../data/fluids_course/types';
 
 interface FluidMechanicsStudioProps {

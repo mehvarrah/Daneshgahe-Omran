@@ -92,8 +92,8 @@ Internet (HTTPS 443)
 
 ## ۵. چک‌لیست تأیید نهایی مالک پیش از انتشار عمومی (Owner Sign-Off Gate)
 
-- [x] تست‌های امنیتی، IDOR، CSRF، هدرها و لاگ بدون PII پاس شدند (`security_idor_phase11.test.ts`).
-- [x] تست بار مصنوعی هم‌زمان بدون خطا و با تأخیر پایین پاس شد (`load_phase11.test.ts`).
+- [x] تست‌های امنیتی، IDOR، CSRF، هدرها و لاگ بدون PII پاس شدند (`security_idor.test.ts`).
+- [x] تست بار مصنوعی هم‌زمان بدون خطا و با تأخیر پایین پاس شد (`load.test.ts`).
 - [x] تست استقلال کامل از گوگل (مسدودسازی تمامی دامنه‌های گوگل در بک‌اند و مرورگر Chromium) با `0` درخواست به گوگل پاس شد.
 - [x] گردش‌کار CI با سرویس واقعی PostgreSQL 16 (مایگریشن + تست یکپارچه + تمرین بازیابی فاز ۱۰ + ممیزی `EXPLAIN ANALYZE` فاز ۱۱) پیکربندی شد.
 - [ ] اجرای واقعی `npm run backend:restore-drill` و `npm run backend:explain-check` روی محیط Staging/Docker مالک و ثبت نتایج در `STATUS.md`.
