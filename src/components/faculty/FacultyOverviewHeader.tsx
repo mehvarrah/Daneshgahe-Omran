@@ -56,7 +56,7 @@ export function FacultyOverviewHeader({
   ];
 
   const studyAction = step ? (
-        <div className="rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
+        <div className="faculty-next rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
           <div className="flex-1 min-w-0">
             <p className="text-xs text-[#365672] dark:text-[#b9d8f2]">
               {fa ? `${number(step.completed)} از ${number(step.total)} درس تکمیل شده`
@@ -65,7 +65,7 @@ export function FacultyOverviewHeader({
             <div className="my-1.5 lg:my-2 rounded-full bg-[#173b59]/10 dark:bg-white/15 h-1.5 overflow-hidden" aria-hidden="true">
               <div className="bg-[#007aff] dark:bg-[#64b5ff] h-full rounded-full" style={{ width: `${step.completed / step.total * 100}%` }} />
             </div>
-            <div className="font-bold text-sm leading-6 [overflow-wrap:anywhere]">
+            <div className="font-bold text-sm leading-6 [overflow-wrap:anywhere]" data-new-study={step.action === 'start'}>
               <RichMathText text={fa ? step.target.titleFa : step.target.titleEn} />
             </div>
           </div>
@@ -80,7 +80,7 @@ export function FacultyOverviewHeader({
       ) : loading && <p role="status">{fa ? 'در حال آماده‌سازی درس‌ها…' : 'Loading lessons…'}</p>;
 
   return (
-    <section className="lg-card rounded-[26px] p-3 sm:p-5 space-y-3 lg:space-y-4 text-[#102b42] dark:text-[#eff7ff]">
+    <section className="faculty-intro lg-card rounded-[26px] p-3 sm:p-5 space-y-3 lg:space-y-4 text-[#102b42] dark:text-[#eff7ff]">
       <div className="flex items-center justify-between gap-2 flex-wrap border-b uni-divider pb-3">
         <nav aria-label={fa ? 'مسیر دانشکده' : 'Faculty navigation'} className="flex gap-2 items-center text-xs font-semibold">
           {onOpenHome && (
@@ -90,16 +90,16 @@ export function FacultyOverviewHeader({
             </button>
           )}
           <button type="button" onClick={() => onSelectFaculty(null)}
-            className="min-h-10 cursor-pointer hover:underline text-[#005abb] dark:text-[#90cdff]">
+            className="min-h-11 cursor-pointer hover:underline text-[#005abb] dark:text-[#90cdff]">
             {fa ? 'دانشکده‌ها' : 'Faculties'}
           </button>
         </nav>
         <div className="flex items-center gap-2">
           <button type="button" onClick={onOutline}
-            className="lg:hidden lg-btn-clear min-h-10 rounded-full px-3 inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold">
+            className="lg:hidden lg-btn-clear min-h-11 rounded-full px-3 inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold">
             <Menu size={16} aria-hidden="true" />{fa ? 'فهرست دروس' : 'Outline'}
           </button>
-          <ReaderModeToggleButton compact className="min-h-10!" doc={{
+          <ReaderModeToggleButton compact className="min-h-11! min-w-11!" doc={{
             id: `faculty:${faculty.id}`,
             titleFa: `دانشکده ${faculty.num}: ${faculty.titleFa}`,
             titleEn: `Faculty ${faculty.num}: ${faculty.titleEn}`,
@@ -144,7 +144,7 @@ export function FacultyOverviewHeader({
       </nav>
 
       <details className="group border-t uni-divider pt-2 text-sm">
-        <summary className="flex items-center justify-between gap-2 cursor-pointer min-h-10 list-none font-semibold text-[#395b78] dark:text-[#bdd7ec] [&::-webkit-details-marker]:hidden">
+        <summary className="flex items-center justify-between gap-2 cursor-pointer min-h-11 list-none font-semibold text-[#395b78] dark:text-[#bdd7ec] [&::-webkit-details-marker]:hidden">
           {faculty.id === 'fac07' && step
             ? (fa ? `معرفی دانشکده · ${number(step.completed)} از ${number(step.total)} درس` : `About · ${step.completed} of ${step.total} lessons`)
             : (fa ? 'معرفی و مسیر یادگیری' : 'About this faculty & learning path')}
@@ -160,7 +160,7 @@ export function FacultyOverviewHeader({
                 const linked = getFacultyById(id);
                 return (
                   <button type="button" key={id} onClick={() => onSelectFaculty(id)}
-                    className="bg-[#007aff]/10 hover:bg-[#007aff]/15 rounded-2xl min-h-10 px-3 py-1 text-xs text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
+                    className="bg-[#007aff]/10 hover:bg-[#007aff]/15 rounded-2xl min-h-11 px-3 py-1 text-xs text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
                     {fa ? linked.titleFa : linked.titleEn}
                   </button>
                 );
@@ -169,17 +169,17 @@ export function FacultyOverviewHeader({
           ))}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
             {onOpenCivilIntro && (
-              <button type="button" onClick={onOpenCivilIntro} className="flex items-center gap-2 cursor-pointer min-h-10">
+              <button type="button" onClick={onOpenCivilIntro} className="flex items-center gap-2 cursor-pointer min-h-11">
                 <GraduationCap size={17} aria-hidden="true" />{fa ? 'شروع از صفر' : 'Start from zero'}
               </button>
             )}
             <div className="flex gap-3">
               {idx > 0 && <button type="button" onClick={() => onSelectFaculty(UNIVERSITY_FACULTIES[idx - 1].id)}
-                className="flex gap-1 items-center min-h-10 cursor-pointer">
+                className="flex gap-1 items-center min-h-11 cursor-pointer">
                 <Arrow size={15} className="rotate-180" aria-hidden="true" />{fa ? 'دانشکدهٔ قبلی' : 'Previous faculty'}
               </button>}
               {idx < UNIVERSITY_FACULTIES.length - 1 && <button type="button" onClick={() => onSelectFaculty(UNIVERSITY_FACULTIES[idx + 1].id)}
-                className="flex gap-1 items-center min-h-10 cursor-pointer">
+                className="flex gap-1 items-center min-h-11 cursor-pointer">
                 {fa ? 'دانشکدهٔ بعدی' : 'Next faculty'}<Arrow size={15} aria-hidden="true" />
               </button>}
             </div>

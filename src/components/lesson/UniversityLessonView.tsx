@@ -119,6 +119,7 @@ import {
   ListChecks,
   Maximize2,
   Menu,
+  Ellipsis,
   RotateCw,
   Sigma,
   X,
@@ -261,6 +262,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [enlarged, setEnlarged] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState<boolean>(false);
   const [noteDraft, setNoteDraft] = useState<string>('');
   const [noteSavedToast, setNoteSavedToast] = useState<boolean>(false);
@@ -332,6 +334,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       setNoteDraft(savedNote);
     }
     setNoteOpen(false);
+    setToolsOpen(false);
     setLightboxFigure(null);
     setShowVisualStudio(defaultVisualTab !== null);
     setFailedImages({});
@@ -660,7 +663,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           <button type="button" onClick={onBackToFaculty}
             className="flex items-center gap-1 min-w-0 text-start text-sm font-bold min-h-10 cursor-pointer hover:underline text-[#0056b8] dark:text-[#8dcaff]">
             {isRtl ? <ChevronRight className="size-4 shrink-0" /> : <ChevronLeft className="size-4 shrink-0" />}
-            <span>{isRtl ? facultyTitleFa || 'سرفصل‌های دانشکده' : facultyTitleEn || 'Faculty syllabus'}</span>
+            <span className="md:hidden">{isRtl ? 'بازگشت به دانشکده' : 'Back to faculty'}</span>
+            <span className="hidden md:inline">{isRtl ? facultyTitleFa || 'سرفصل‌های دانشکده' : facultyTitleEn || 'Faculty syllabus'}</span>
           </button>
           <div className="flex gap-2 items-center shrink-0">
             {onOpenMobileOutline && (
@@ -671,7 +675,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 <span className="hidden min-[370px]:inline">{isRtl ? 'فهرست' : 'Outline'}</span>
               </button>
             )}
-            <ReaderModeToggleButton compact className="min-h-10!" doc={{
+            <button type="button" className="md:hidden size-11 rounded-full grid place-items-center bg-[#007aff]/8 aria-expanded:bg-[#007aff]/20"
+              aria-expanded={toolsOpen} aria-controls="lesson-tools"
+              aria-label={isRtl ? 'ابزار درس، نشانک و یادداشت' : 'Lesson tools, bookmark and note'}
+              onClick={() => setToolsOpen(open => !open)}>
+              <Ellipsis size={21} />
+            </button>
+            <ReaderModeToggleButton compact className="min-h-11! min-w-11!" doc={{
               id: `lesson:${lesson.subtopicId}`,
               titleFa: lesson.titleFa, titleEn: lesson.titleEn,
               subtitleFa: facultyTitleFa, subtitleEn: facultyTitleEn, langMode,
@@ -679,7 +689,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1 sm:gap-2 items-center justify-between pt-3 border-t uni-divider">
+        <div id="lesson-tools" data-expanded={toolsOpen}
+          className="flex flex-wrap gap-1 sm:gap-2 items-center justify-between pt-3 border-t uni-divider">
           <div className="flex items-center min-[370px]:gap-0.5 sm:gap-1.5 text-xs font-semibold">
             <button
               type="button"

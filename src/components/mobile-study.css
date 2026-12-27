@@ -38,3 +38,72 @@
   .faculty-study :is(h2, .uni-h2) { font-size: 1.125rem; line-height: 1.6; }
   .faculty-study :is(input[type="text"], input[type="search"], textarea) { font-size: 1rem; }
 }
+
+@media screen and (width < 48rem) {
+  /* Let the search and syllabus share the page surface. */
+  .faculty-directory > section:first-child,
+  .faculty-study .faculty-intro,
+  .faculty-study #lesson-top {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+
+  .faculty-directory .directory-shortcuts button {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .faculty-directory [role=group] { gap: 0; }
+  .faculty-directory [role=group] button {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    min-width: 44px;
+    padding-inline: 4px;
+  }
+  .faculty-directory [role=group] button[aria-pressed=true] {
+    border-color: currentColor;
+  }
+  .faculty-directory [data-directory-list=true] {
+    gap: 0;
+    border-radius: 20px;
+    background: var(--lg-header-bg);
+    border: 1px solid var(--lg-header-border);
+  }
+  [data-directory-list=true] .lg-faculty-card {
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  [data-directory-list=true] .lg-faculty-card + .lg-faculty-card {
+    border-top: 1px solid var(--lg-header-border);
+  }
+  [data-directory-list=true] .lg-faculty-card:active { background: #007aff0c; }
+  [data-directory-list=true] .directory-meta > span { display: none; }
+
+  .faculty-intro .faculty-next {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .faculty-next [data-new-study=true] { display: none; }
+  .faculty-study #lesson-top > div:first-child { margin: 0; }
+  #lesson-top button { min-height: 44px; min-width: 44px; }
+  #lesson-top > div:first-child > button > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #lesson-tools[data-expanded=false] { display: none; }
+  #lesson-tools[data-expanded=true] { margin-top: 12px; }
+}

@@ -80,7 +80,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
           type="button"
           onClick={onOpenHome}
           aria-label={langMode === 'en' ? 'Civil Eng. University Home' : 'صفحه اصلی دانشگاه عمران'}
-          className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
+          className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap min-w-0 md:shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
         >
           <img
             src="/images/university_crest.webp?v=2"
@@ -90,8 +90,8 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             decoding="async"
             className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
           />
-          <span className="max-[360px]:hidden sm:inline md:hidden lg:inline">
-            {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
+          <span className="truncate md:hidden lg:inline">
+            {langMode === 'en' ? <>Civil Eng.<span className="max-[359px]:hidden"> University</span></> : 'دانشگاه عمران'}
           </span>
         </button>
 
@@ -165,7 +165,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
         </nav>
 
         {/* Zone 3: Utility Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="header-utilities flex items-center gap-0 md:gap-2 shrink-0">
           <div className="hidden xl:flex">
             <UniversityGlassTabs<LangMode>
               aria-label={uiLang === 'fa' ? 'انتخاب زبان نمایش' : 'Display language'}
@@ -208,7 +208,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
                 ? getLangModeMeta(langMode).descriptionFa
                 : getLangModeMeta(langMode).descriptionEn
             }
-            className="hidden md:inline-flex xl:hidden px-3"
+            className="max-md:!hidden xl:!hidden px-3"
           >
             {getLangModeMeta(langMode).shortCode}
           </UniversityGlassButton>

@@ -19,6 +19,7 @@ import {
 import type { LiveObservatoryProps } from './LiveEngineeringObservatory';
 import { pickLangText } from '../../platform/i18n/bilingual';
 import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
+import { HomeSection } from './HomeSection';
 import { TrussPreview } from './TrussPreview';
 import './campus.css';
 import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
@@ -272,7 +273,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
   const shortcuts = [
     { icon: Landmark, value: stats.totalFaculties, label: text('دانشکدهٔ تخصصی', 'Faculties'),
-      open: () => handleSelectRoadmapCluster('all') },
+      open: () => window.matchMedia('(width < 48rem)').matches
+        ? onOpenFaculties(null) : handleSelectRoadmapCluster('all') },
     { icon: BookOpen, value: stats.totalSubtopics, label: text('سرفصل درسی', 'Course topics'),
       open: () => onOpenFaculties(null) },
     { icon: Calculator, value: HOME_CALCULATORS_COUNT, label: text('حل‌گر مهندسی', 'Engineering solvers'),
@@ -308,14 +310,17 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               <span>{text('از کلاس تا کارگاه', 'in practice')}</span>
             </h1>
             <BilingualSubtitle langMode={langMode} fa="مهندسی عمران، از کلاس تا کارگاه" en="Civil engineering in practice" />
-            <p className="campus-lead">{text(
+            <p className="campus-lead hidden md:block">{text(
               'از تحلیل اولین خرپا تا طراحی پل، با درس‌های تعاملی، شبیه‌سازی و آزمایشگاه‌های سه‌بعدی یاد بگیرید.',
               'From your first truss to bridge design, learn by experimenting with interactive lessons, simulations and 3D labs.'
             )}</p>
-            <p className="campus-lead" data-testid="hero-free-note">{text(
-              'برای دانشجوی کارشناسی از ترم اول تا داوطلب ارشد و مهندس شاغل — رایگان است و برای شروع نیازی به ثبت‌نام نیست.',
-              'For undergraduates from term one to graduate applicants and working engineers — free, and no sign-up needed to start.'
-            )}</p>
+            <p className="campus-lead" data-testid="hero-free-note">
+              <span className="md:hidden">{text('رایگان، بدون نیاز به ثبت‌نام', 'Free to start. No sign-up needed.')}</span>
+              <span className="hidden md:inline">{text(
+                'برای دانشجوی کارشناسی از ترم اول تا داوطلب ارشد و مهندس شاغل — رایگان است و برای شروع نیازی به ثبت‌نام نیست.',
+                'For undergraduates from term one to graduate applicants and working engineers — free, and no sign-up needed to start.'
+              )}</span>
+            </p>
             <div className="campus-actions">
               <UniversityGlassActionButton
                 size="lg" material="tinted" isRtl={isRtl}
@@ -332,13 +337,14 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 onMouseEnter={() => prefetchOnce('view:faculties', preloadFacultiesPortalView)}
                 onClick={() => onOpenFaculties(null)}
                 icon={<Landmark size={18}/>} iconPosition="start">
-                {text(`ورود به ${number(stats.totalFaculties)} دانشکده`, `Explore ${stats.totalFaculties} faculties`)}
+                <span className="md:hidden">{text('دانشکده‌ها', 'Faculties')}</span>
+                <span className="hidden md:inline">{text(`ورود به ${number(stats.totalFaculties)} دانشکده`, `Explore ${stats.totalFaculties} faculties`)}</span>
               </UniversityGlassButton>
             </div>
             <button type="button" className="campus-journey" onClick={onOpenJourney}>
               <img src="/images/omran-c/avatar.webp" alt="" width={50} height={50}/>
               <span><strong>{text('مسیر یادگیری من', 'My learning journey')}</strong>
-                {text('با عمران‌سی برای کارشناسی، کنکور ارشد یا کار تمرین کن', 'Train with Omran-C for your degree, graduate exam or work')}</span>
+                <span className="hidden md:inline">{text('با عمران‌سی برای کارشناسی، کنکور ارشد یا کار تمرین کن', 'Train with Omran-C for your degree, graduate exam or work')}</span></span>
               <Arrow size={19}/>
             </button>
             {lastStudied && lastStudiedFaculty ? (
@@ -351,7 +357,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 <Arrow size={15}/>
               </button>
             ) : (
-              <button type="button" className="campus-resume" onClick={() => onOpenFaculties('fac12')}>
+              <button type="button" className="campus-resume campus-math" onClick={() => onOpenFaculties('fac12')}>
                 <Sigma size={16}/>
                 <span>{text('ریاضیات مهندسی', 'Engineering math')}</span>
                 <span>{text(`${number(fac12ActiveLessons)} درس و ${number(activeMathLabsCount)} آزمایشگاه`,
@@ -369,15 +375,22 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           </div>
         </div>
 
-        <UniversityGlassPlate cssOnly role="group" aria-label={text('دانشگاه در یک نگاه', 'Campus at a glance')}
-          className="campus-stats rounded-[24px]">
-          {shortcuts.map(({ icon: Icon, label, value, open, progress }) => (
-            <button type="button" key={label} onClick={open}>
-              <span className="campus-symbol"><Icon size={24} strokeWidth={1.7}/></span>
-              <span><strong>{number(value)}</strong>{label}{progress && <small className="block">{progress}</small>}</span>
-            </button>
-          ))}
-        </UniversityGlassPlate>
+        <HomeSection label={text('دانشگاه در یک نگاه', 'Campus at a glance')} icon={Layers}>
+          <UniversityGlassPlate cssOnly role="group" aria-label={text('دانشگاه در یک نگاه', 'Campus at a glance')}
+            className="campus-stats rounded-[24px]">
+            {shortcuts.map(({ icon: Icon, label, value, open, progress }) => (
+              <button type="button" key={label} onClick={open}>
+                <span className="campus-symbol"><Icon size={24} strokeWidth={1.7}/></span>
+                <span><strong>{number(value)}</strong>{label}{progress && <small className="block">{progress}</small>}</span>
+              </button>
+            ))}
+          </UniversityGlassPlate>
+          <button type="button" className="campus-resume md:hidden!" onClick={() => onOpenFaculties('fac12')}>
+            <Sigma size={16} />
+            {text('ریاضیات مهندسی', 'Engineering math')}
+            <Arrow size={16} />
+          </button>
+        </HomeSection>
       </section>
 
       <section id="start-here" className="scroll-mt-24" aria-labelledby="start-here-heading">
@@ -387,7 +400,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             <h2 id="start-here-heading">{text('از اینجا شروع کنید', 'Start here')}</h2>
             <BilingualSubtitle langMode={langMode} fa="از اینجا شروع کنید" en="Start here"/>
           </div>
-          <button type="button" onClick={handleOpenObservatory} className="lg-btn-clear">
+          <button type="button" onClick={handleOpenObservatory} className="lg-btn-clear campus-bench-link">
             <Activity size={17} aria-hidden="true"/>
             {text('میز شبیه‌سازی زنده', 'Live simulation')}
             <ArrowDown size={14} aria-hidden="true"/>
@@ -421,24 +434,26 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       {/* Deferred below the fold on browser first paint to keep Home fast;   */}
       {/* rendered eagerly during SSR and immediately on viewport/click.      */}
       {/* =================================================================== */}
-      <div ref={observatoryAnchorRef} className="[overflow-anchor:none]">
-        {mountObservatory ? (
-          <ErrorBoundary
-            langMode={langMode}
-            fallbackTitleFa="در بارگذاری میز آزمایشگاه مهندسی خطا رخ داد"
-            fallbackTitleEn="Engineering Bench could not load"
-          >
-            <Suspense fallback={observatoryPlaceholder}>
-              <LazyLiveEngineeringObservatory
-                langMode={langMode}
-                onOpenFaculties={onOpenFaculties}
-                onOpenCalculators={onOpenCalculators}
-              />
-            </Suspense>
-          </ErrorBoundary>
-        ) : observatoryPlaceholder}
-      </div>
-
+      <HomeSection label={text('میز شبیه‌سازی زنده', 'Live simulation')} icon={Activity} anchor="live-observatory">
+        <div ref={observatoryAnchorRef} className="[overflow-anchor:none]">
+          {mountObservatory ? (
+            <ErrorBoundary
+              langMode={langMode}
+              fallbackTitleFa="در بارگذاری میز آزمایشگاه مهندسی خطا رخ داد"
+              fallbackTitleEn="Engineering Bench could not load"
+            >
+              <Suspense fallback={observatoryPlaceholder}>
+                <LazyLiveEngineeringObservatory
+                  langMode={langMode}
+                  onOpenFaculties={onOpenFaculties}
+                  onOpenCalculators={onOpenCalculators}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          ) : observatoryPlaceholder}
+        </div>
+      </HomeSection>
+      <HomeSection label={text('دانشکده‌ها و مسیر یادگیری', 'Faculties and study paths')} icon={Landmark} anchor="faculties-directory">
       <section id="faculties-directory" aria-labelledby="directory-title" className="scroll-mt-24">
         <div className="campus-start-heading">
           <div>
@@ -511,12 +526,12 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           </div>
         </div>
       </section>
+      </HomeSection>
 
-      {/* =================================================================== */}
       {/* Labs and resources */}
-      {/* =================================================================== */}
+      <HomeSection label={text('آزمایشگاه‌ها و منابع آموزشی', 'Labs and learning resources')} icon={BookOpen}>
       <section className="space-y-5">
-        <div className="space-y-1">
+        <div className="space-y-1 hidden md:block">
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#173B59] dark:text-white">
             {pickLangText(langMode, 'آزمایشگاه‌ها و منابع آموزشی', 'Labs and learning resources')}
           </h2>
@@ -765,6 +780,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           </UniversityGlassButton>
         </div>
       </section>
+      </HomeSection>
     </div>
   );
 };
