@@ -1,4 +1,4 @@
-import { ARSHAD_1264_MISSION_MAP, ARSHAD_1264_QUESTION_MAP, ARSHAD_1264_QUESTIONS } from '../../data/arshad_1264_questions';
+import { ARSHAD_1264_MISSION_MAP, ARSHAD_1264_QUESTION_MAP, ARSHAD_1264_QUESTIONS } from '../../data/arshad/arshad_1264_questions';
 import { findSimilarQuestions } from './custom_exam';
 import type { Item, Mission, Question } from './missions';
 

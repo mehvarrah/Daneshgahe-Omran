@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import { triggerStaleChunkReload } from './platform/lazy_import';
+import { triggerStaleChunkReload } from './platform/loading/lazy_import';
 import './index.css';
 
 if (typeof window !== 'undefined') {

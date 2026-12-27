@@ -1,5 +1,5 @@
-import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad_1264_exams';
-import { PLACEMENT_SKILL_DOMAINS, type MasteryLevelId } from '../../data/journey_mastery_catalog';
+import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
+import { PLACEMENT_SKILL_DOMAINS, type MasteryLevelId } from '../../data/journey/journey_mastery_catalog';
 import { computeSkillMastery, type SkillMasterySummary } from './mastery_engine';
 import type { Progress } from './progress_state';
 import { addDays, today } from './scheduler';

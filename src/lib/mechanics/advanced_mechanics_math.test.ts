@@ -9,8 +9,8 @@ import {
   computeSecantColumn,
   evaluateBucklingModeShape,
 } from './advanced_mechanics_math';
-import { ADVANCED_TOPICS } from '../../components/AdvancedTopicsView';
-import { ADVANCED_TOPICS_GUIDES } from '../../data/advanced_topics_data';
+import { ADVANCED_TOPICS } from '../../components/views/AdvancedTopicsView';
+import { ADVANCED_TOPICS_GUIDES } from '../../data/chapters/advanced_topics_data';
 
 test('evaluateBucklingModeShape satisfies exact boundary conditions for all 4 K factors', () => {
   // K = 1.0 (Pinned-Pinned): w(0)=0, w(0.5)=1, w(1)=0

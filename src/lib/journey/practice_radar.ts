@@ -1,4 +1,4 @@
-import type { ArshadSubjectId } from '../../data/arshad_1264_exams';
+import type { ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import {
   PRACTICE_CARD_MAP,
   PRACTICE_DECK,

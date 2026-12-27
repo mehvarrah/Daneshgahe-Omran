@@ -1,7 +1,7 @@
 import { type Goal, type Specialty, stagesFor } from '../../data/journey';
 import { dueToday, addDays, today } from './scheduler';
 import { type Item, missionSlotCount, shuffled, trackIds } from './missions';
-import { getSafe } from '../../platform/safe_storage';
+import { getSafe } from '../../platform/storage/safe_storage';
 import { type Progress, validateJourney } from './progress_state';
 
 export { initialProgress, validateJourney, recordAnswer, type Mode, type Progress, type Target } from './progress_state';

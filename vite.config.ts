@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
-import { optimizeKatexCss } from './src/platform/katex_css_optimizer.ts';
+import { optimizeKatexCss } from './src/platform/math/katex_css_optimizer.ts';
 
 function katexFontOptimizerPlugin(): Plugin {
   return {

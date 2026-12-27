@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ARSHAD_1264_EXAMS } from '../../data/arshad_1264_exams';
-import { ARSHAD_1264_QUESTION_MAP } from '../../data/arshad_1264_questions';
+import { ARSHAD_1264_EXAMS } from '../../data/arshad/arshad_1264_exams';
+import { ARSHAD_1264_QUESTION_MAP } from '../../data/arshad/arshad_1264_questions';
 import { REPEATED_QUESTIONS } from '../../data/konkoor_reverse/repeated_questions';
 import { KONKOOR_FORMULAS } from '../../data/konkoor_reverse/formulas';
 import { QUESTION_BANK } from '../../data/konkoor_reverse/question_bank';

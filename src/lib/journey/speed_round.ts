@@ -1,8 +1,8 @@
-import { journeyKey } from '../../platform/journey_sync_store';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
 import { z } from 'zod';
-import type { ArshadSubjectId } from '../../data/arshad_1264_exams';
+import type { ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import type { Goal } from '../../data/journey';
-import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
+import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 import { computeSanjeshPercent, round2 } from './arshad_1264_engine';
 import {
   PRACTICE_DECK,

@@ -1,4 +1,4 @@
-import { journeyKey } from '../../platform/journey_sync_store';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
 import type {
   AttemptRecord,
   FormulaMemoryState,
@@ -6,7 +6,7 @@ import type {
   QuizMode,
   SubjectId,
 } from '../../contracts/konkoor_reverse';
-import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
+import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 const STORAGE_KEY = 'omran_konkoor_reverse_v1';
 

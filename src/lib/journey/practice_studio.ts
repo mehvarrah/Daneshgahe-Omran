@@ -1,4 +1,4 @@
-import { journeyKey } from '../../platform/journey_sync_store';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
 import { z } from 'zod';
 import {
   ARSHAD_1264_EXAMS,
@@ -6,16 +6,16 @@ import {
   type ArshadChoice,
   type ArshadExamYear,
   type ArshadSubjectId,
-} from '../../data/arshad_1264_exams';
+} from '../../data/arshad/arshad_1264_exams';
 import {
   ARSHAD_1264_QUESTIONS,
   type ArshadExtractedQuestion,
-} from '../../data/arshad_1264_questions';
+} from '../../data/arshad/arshad_1264_questions';
 import type { Goal } from '../../data/journey';
-import { drills, vocabulary } from '../../data/journey_drills';
-import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
-import { buildCleanPath } from '../hash_route';
-import { shuffleMcqOptions } from '../quiz_options';
+import { drills, vocabulary } from '../../data/journey/journey_drills';
+import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
+import { buildCleanPath } from '../routing/hash_route';
+import { shuffleMcqOptions } from '../learning/quiz_options';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
 
 export type PracticeSourceFilter = 'all' | 'university' | 'archive';

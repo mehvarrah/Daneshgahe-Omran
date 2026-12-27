@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { type ArshadChoice, type ArshadExamYear, type ArshadSubjectId, getArshadExamByYear } from '../../data/arshad_1264_exams';
-import { getArshadQuestionsByYear } from '../../data/arshad_1264_questions';
+import { type ArshadChoice, type ArshadExamYear, type ArshadSubjectId, getArshadExamByYear } from '../../data/arshad/arshad_1264_exams';
+import { getArshadQuestionsByYear } from '../../data/arshad/arshad_1264_questions';
 import { choiceSchema, examYearSchema, subjectIdSchema } from './study_records';
 import { getRecommendedDurationSeconds, gradeArshadExam, gradeArshadExtractedExam, type ArshadAttemptRecord } from './arshad_1264_engine';
 import { createJourneyAttemptId } from './sync_merge';

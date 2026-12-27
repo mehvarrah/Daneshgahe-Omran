@@ -3,8 +3,8 @@ import {
   ARSHAD_1264_SUBDISCIPLINES,
   ARSHAD_1264_SUBJECTS,
   type ArshadSubjectId,
-} from '../../data/arshad_1264_exams';
-import { getSafe, saveValidatedJson } from '../../platform/safe_storage';
+} from '../../data/arshad/arshad_1264_exams';
+import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 import { buildProfileAnalytics } from './profile_analytics';
 import type { Progress } from './progress_state';
 import { addDays, today } from './scheduler';

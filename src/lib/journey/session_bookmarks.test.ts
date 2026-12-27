@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ARSHAD_1264_QUESTIONS } from '../../data/arshad_1264_questions';
+import { ARSHAD_1264_QUESTIONS } from '../../data/arshad/arshad_1264_questions';
 import {
   bookmarkEntryKey,
   bookmarkItems,

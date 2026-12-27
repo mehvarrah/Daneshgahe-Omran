@@ -4,8 +4,8 @@ import type {
   QuizQuestion,
   SubjectId,
 } from '../../contracts/konkoor_reverse';
-import { journeyKey } from '../../platform/journey_sync_store';
-import { getSafe, removeSafe, saveValidatedJson } from '../../platform/safe_storage';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
+import { getSafe, removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 const QUIZ_DRAFT_KEY = 'omran_konkoor_reverse_quiz_draft_v1';
 
