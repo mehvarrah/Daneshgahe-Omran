@@ -12,7 +12,7 @@ import {
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
   scheduleIdleWebGLGlassActivation,
-} from '../../platform/liquid_glass_policy';
+} from '../../platform/design/liquid_glass_policy';
 import type { GlassActionSweep } from '../liquid-glass/glass-action-button';
 import type { GlassButtonSize } from '../liquid-glass/glass-button';
 
