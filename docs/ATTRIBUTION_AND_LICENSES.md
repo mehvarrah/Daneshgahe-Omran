@@ -1,7 +1,7 @@
 # Attribution, Open-Source Licenses & Academic References
 
 > **Project:** Daneshgahe Omran (دانشگاه عمران — Civil Engineering Digital University)  
-> **Primary Application License:** GNU General Public License v2.0 (`SPDX-License-Identifier: GPL-2.0-only`, see [`../LICENSE`](../LICENSE))  
+> **Primary Application License:** GNU General Public License v3.0 (`SPDX-License-Identifier: GPL-3.0-only`, see [`../LICENSE`](../LICENSE))<br>
 > **Maintainer / Developer:** Morteza Abdi (`morteza.abdi@gmail.com`)
 
 This document is the single source of truth for third-party software licenses, typography licenses, visual assets, and academic/code attributions used across **Daneshgahe Omran**.

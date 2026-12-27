@@ -1,97 +1,112 @@
 <div align="center">
+  <img src="./public/images/university_crest.webp" width="88" height="88" alt="نشان دانشگاه عمران" />
+  <h1>دانشگاه عمران · Daneshgahe Omran</h1>
+  <p dir="rtl"><strong>آموزش رایگان مهندسی عمران، از مبانی تا دورهٔ کارشناسی ارشد</strong></p>
+  <p>Learn civil engineering in Persian and English with 3D labs, worked examples and spaced review.</p>
+  <p dir="rtl">
+    <a href="https://daneshgaheomran.ai.studio/"><strong>ورود به دانشگاه</strong></a> ·
+    <a href="https://daneshgaheomran.ai.studio/journey">مسیر یادگیری من</a> ·
+    <a href="https://daneshgaheomran.ai.studio/faculties">دانشکده‌ها</a> ·
+    <a href="https://daneshgaheomran.ai.studio/calculators">ماشین‌حساب‌ها</a> ·
+    <a href="#quick-start" dir="ltr">Quick start</a>
+  </p>
+  <a href="https://github.com/mehvarrah/Daneshgahe-Omran/actions/workflows/ci.yml"><img src="https://github.com/mehvarrah/Daneshgahe-Omran/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-1656a1" alt="GNU GPL v3.0 only" /></a>
+</div>
 
-<img src="public/images/university_crest.webp" alt="Daneshgahe Omran — Civil Engineering Digital University Crest" width="104" height="104" />
+<p align="center" dir="ltr">
+  <a href="https://daneshgaheomran.ai.studio/faculty/fac04"><img src="./docs/screenshots/road-lab.png" width="29%" alt="حرکت باکت بیل مکانیکی در مرحلهٔ تخلیه، کارگاه سه‌بعدی راه‌سازی" /></a>
+  &nbsp;
+  <a href="https://daneshgaheomran.ai.studio/journey"><img src="./docs/screenshots/focus.png" width="29%" alt="اتاق تمرکز در حالت تاریک با تایمر پومودورو" /></a>
+  &nbsp;
+  <a href="https://daneshgaheomran.ai.studio/journey"><img src="./docs/screenshots/today.png" width="29%" alt="برنامهٔ امروز با درس پیشنهادی، هدف روزانه و مرورهای موعددار" /></a>
+</p>
 
-# دانشگاه عمرانی · Daneshgahe Omrani
+<div dir="rtl">
 
-### دانشگاه دیجیتال مهندسی عمران — از صفر تا ارشد
+## از کجا شروع کنم؟
 
-**Civil Engineering Digital University, Interactive 3D Labs & Engineering Simulation Platform**
+زبان نمایش را روی فارسی، انگلیسی یا هر دو تنظیم کنید. بدون ثبت‌نام می‌توانید درس بخوانید، آزمایش انجام دهید و تست بزنید. پیشرفت مهمان در همان مرورگر ذخیره می‌شود. برای ادامهٔ مطالعه روی دستگاه‌های دیگر، در نسخه‌هایی که حساب کاربری فعال است وارد حساب خود شوید.
 
-سه‌زبانه (`FA / FA+EN / EN`) · ۱۴ دانشکده · ۴۵۰ زیرموضوع · دروس کارشناسی و ارشد · آزمایشگاه‌های تعاملی و سه‌بعدی · بانک سؤال کنکور ارشد · مسیر یادگیری شخصی
+| هدف شما | پیشنهاد شروع |
+| --- | --- |
+| آشنایی با مهندسی عمران | در [چرا پل را درست همین‌جا ساختند؟](https://daneshgaheomran.ai.studio/civil-intro) بررسی کنید که خاک، جریان آب و وزن عابران چه اثری بر طراحی یک پل دارند. |
+| مطالعهٔ روزانه | در [مسیر یادگیری من](https://daneshgaheomran.ai.studio/journey) درس امروز را شروع کنید، تایمر تمرکز را روشن کنید و سؤال‌های موعددار را با مرور فاصله‌دار **FSRS** تمرین کنید. |
+| فهم رفتار سازه | در [تحلیل سازه](https://daneshgaheomran.ai.studio/faculty/fac02) یک قاب دوبعدی بسازید، تکیه‌گاه را تغییر دهید و نمودارهای برش و لنگر را مقایسه کنید. |
+| آمادگی کنکور ارشد | در بخش «آزمون» [مسیر یادگیری](https://daneshgaheomran.ai.studio/journey) آزمون زمان‌دار بدهید. سپس در دفترچهٔ اشتباهات و بخش مهندسی معکوس، سؤال‌های مشابه را پیدا کنید. |
+| مطالعهٔ پیشرفته | دورهٔ هفت‌درسی [روش اجزای محدود](https://daneshgaheomran.ai.studio/faculty/fac02/f2_msc_fem_foundations) را از صورت ضعیف و روش گالرکین تا همگرایی مش و تحلیل غیرخطی دنبال کنید. |
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](./LICENSE)
-![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-3178c6?logo=typescript&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-3D%20Labs-black?logo=three.js&logoColor=white)
+[فهرست دانشگاه](./src/data/home_catalog_lite.ts) شامل **۱۴ دانشکده** و **۴۵۰ زیرموضوع** است. ۴۳۴ زیرموضوع فعال‌اند و ۱۶ مورد از ابزارهای مشترک استفاده می‌کنند. [بانک کنکور عمران](./src/data/arshad/arshad_1264_questions.ts) نیز **۱٬۵۶۰ سؤال** از آزمون‌های کد ۱۲۶۴ در سال‌های ۱۳۹۴ تا ۱۴۰۵ را پوشش می‌دهد.
+
+## از آزمایشگاه خاک تا کارگاه راه‌سازی
+
+**آیا تعداد عبور غلتک برای تأیید تراکم خاک کافی است؟** برای بررسی این پرسش، دو آزمایشگاه را کنار هم به کار ببرید.
+
+1. در [مکانیک خاک و پی](https://daneshgaheomran.ai.studio/faculty/fac03)، آزمایش تراکم پروکتور را اجرا کنید. از روی منحنی، رطوبت بهینه و بیشینهٔ چگالی خشک را پیدا کنید.
+2. در [راه‌سازی](https://daneshgaheomran.ai.studio/faculty/fac04)، از تب «استودیو» وارد «کارگاه سه‌بعدی ماشین‌آلات» شوید. غلتک تک‌درام را انتخاب کنید و در مرحلهٔ «اعمال بار» حرکت را متوقف کنید. کدام قطعه نیرو را به لایه منتقل می‌کند؟
+3. برای کنترل تراکم نسبی، چگالی خشک اندازه‌گیری‌شده در محل را بر بیشینهٔ چگالی خشک آزمایش مرجع تقسیم کنید و حاصل را در ۱۰۰ ضرب کنید. این درصد را با مشخصات پروژه بسنجید. تعداد عبورها به‌تنهایی معیار پذیرش نیست.
+
+در کارگاه، **بیل مکانیکی، بولدوزر، گریدر، کامیون کمپرسی، غلتک، فینیشر و تراشندهٔ آسفالت** را بررسی کنید. برای هر دستگاه چهار مرحلهٔ کاری، سه قطعهٔ قابل انتخاب و یک تمرین وجود دارد. می‌توانید مدل را بچرخانید، سرعت پخش را کم کنید یا مستقیماً به مرحلهٔ دلخواه بروید.
+
+در کنار این کارگاه، **۸ ایستگاه سه‌بعدی خاک**، **۱۹ مدل اتصال فولادی** و **۲۸ ابزار محاسباتی** در دسترس‌اند. زمان‌بندی و حرکت مدل‌ها آموزشی است. برای تصمیم‌های اجرایی از نقشه‌ها، ضوابط پروژه و نتایج آزمایش‌های معتبر استفاده کنید.
 
 </div>
 
----
+## Quick start
 
-## معرفی
-
-«دانشگاه عمرانی» یک دانشگاه دیجیتال رایگان و بدون نیاز به ثبت‌نام برای مهندسی عمران است؛ از دانشجوی تازه‌واردی که از دبیرستان آمده و خیلی چیزها را فراموش کرده تا داوطلب کنکور ارشد و دانشجوی کارشناسی ارشد. هر درس نقشهٔ مسیر دارد (کجایی، از کجا آمدی، به کجا می‌روی و چرا)، مثال حل‌شده با بازحساب، تمرین و کوئیز، فلش‌کارت و مرور فاصله‌دار، و هرجا لازم باشد آزمایشگاه تعاملی یا سه‌بعدی.
-
-اصول یادگیری (بازیابی فعال، تمرین درهم‌تنیده، تکرار فاصله‌دار FSRS، بازخورد بدون شرمندگی و نقشهٔ مفهومی) در کل دانشگاه پیاده شده تا دانشجو خسته نشود و انگیزه‌اش حفظ شود.
-
-## امکانات
-
-- **۱۴ دانشکده و ۴۵۰ زیرموضوع** (۴۳۴ فعال): استاتیک و مقاومت مصالح، تحلیل سازه، مکانیک خاک و پی، راه و ترابری، بتن، فولاد، دینامیک سازه و زلزله (سری کامل چوپرا)، آب و محیط زیست، نقشه‌برداری، مدیریت ساخت و متره، سازه‌های خاص و دریایی، ریاضیات مهندسی، زبان تخصصی و علوم پایه و مکانیک مهندسی.
-- **دروس کارشناسی ارشد** در همهٔ گرایش‌ها (سازه، زلزله، ژئوتکنیک، راه و حمل‌ونقل، آب و سازه‌های هیدرولیکی، محیط زیست، مدیریت ساخت، سازه‌های دریایی و هستهٔ مشترک داده و تاب‌آوری)، از جمله سری کامل هفت‌درسی **روش اجزای محدود** با آزمایشگاه تعاملی مش.
-- **مسیر یادگیری (Journey)**: شروع از صفر، جبران ریاضی، مسیر کارشناسی و کنکور ارشد، با تمرکز و بازخورد انگیزشی.
-- **بانک سؤال کنکور ارشد عمران** (کد ۱۲۶۴) با پاسخ تشریحی و پیوند به درس مرتبط.
-- **آزمایشگاه‌های تعاملی و سه‌بعدی** (Three.js): پرتابه، مش اجزای محدود، موج، مشتق و ده‌ها آزمایشگاه تخصصی سازه، خاک، راه، بتن و فولاد.
-- **ماشین‌حساب‌های مهندسی** با واحد SI و گزارش محاسبه.
-- **پادکست و رسانهٔ سنگین** در مخزن مدیای جدا (پایین را ببینید) تا سایت سبک و سریع بماند.
-- حساب کاربری اختیاری با همگام‌سازی پیشرفت، نشانک، یادداشت و مرور؛ حالت مهمان کامل است.
-
-## معماری
-
-- **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS v4 + KaTeX + Three.js
-- **Backend**: Node.js (TypeScript) با PostgreSQL اختیاری؛ بدون دیتابیس هم در حالت مهمان/محلی کار می‌کند.
-- **رسانه**: فایل‌های سنگین (پادکست، PDF جزوه و دفترچهٔ کنکور، تصاویر درس‌ها) در مخزن مدیای جدا نگهداری و با jsDelivr و پشتیبان GitHub Raw سرو می‌شوند؛ resolver مرکزی در `src/platform/media_resolver.ts` است.
-
-```
-src/
-  app/          پوستهٔ برنامه و مسیریابی
-  components/   کامپوننت‌های رابط و آزمایشگاه‌ها
-    lesson/     رجیستری آزمایشگاه‌های قابل‌جاسازی در درس
-    calculators/ فیلد و کانتکست مشترک ماشین‌حساب‌ها
-    mechanics3d/ ابزارهای مشترک سه‌بعدی مکانیک
-  data/         دروس دانشکده‌ها (fac01 تا fac14)، بانک سؤال، مسیر یادگیری
-  lib/          منطق خالص محاسباتی و یادگیری (بدون DOM)
-  platform/     زیرساخت: رسانه، امنیت، چرخهٔ عمر WebGL، گاردهای معماری
-backend/        API، احراز هویت، همگام‌سازی، پشتیبان‌گیری
-scripts/        راستی‌آزمایی محتوا، ماشین‌حساب، رابط و لینک‌ها
-```
-
-## مخزن مدیا
-
-رسانهٔ سنگین در [`mehvarrah/daneshkade-omran-media`](https://github.com/mehvarrah/daneshkade-omran-media) است:
-
-- `lessons/` — تصاویر آموزشی درس‌ها (WebP کم‌حجم)
-- `audio/fac07/chopra/` — پادکست‌های هر ۲۳ فصل چوپرا
-- `aistudio/` — دفترچه و کلید کنکور ارشد و پادکست‌های منتقل‌شده از مخزن اصلی
-
-اتصال با الگوی یکدست `resolveMediaRepoUrls('مسیر منطقی')` انجام می‌شود: jsDelivr اصلی و GitHub Raw پشتیبان.
-
-## نصب و اجرا
-
-پیش‌نیاز: Node.js 22 یا جدیدتر.
+Use **Node.js 24 LTS** and npm. The [CI workflow](./.github/workflows/ci.yml) also runs on Node.js 22. The commands below use a POSIX shell.
 
 ```bash
+git clone https://github.com/mehvarrah/Daneshgahe-Omran.git
+cd Daneshgahe-Omran
 npm ci
-npm run dev        # توسعه (سرور + فرانت)
-npm run build      # بیلد تولیدی
-npm start          # اجرای تولیدی
+npm run dev -- --host 127.0.0.1
 ```
 
-متغیرهای محیطی مهم: `DATABASE_URL` (اختیاری، PostgreSQL)، `VITE_MEDIA_BASE_URL` و `VITE_MEDIA_FALLBACK_BASE_URL` (اختیاری، جایگزینی مبدأ رسانه).
+Open [the university](http://127.0.0.1:3000/) or go straight to [the learning journey](http://127.0.0.1:3000/journey). The development server runs Vite and the Express API on the same port.
 
-## تست و راستی‌آزمایی
+<div dir="rtl">
+
+برای اجرای محلی به پایگاه دادهٔ خارجی نیاز ندارید. اگر `AUTH_ENABLED` و `DATABASE_URL` تنظیم نشده باشند، سرور توسعه داده‌های حساب‌های آزمایشی را در `.omran-local-data/` نگه می‌دارد. این پوشه و فایل `.env` را خصوصی نگه دارید.
+
+</div>
+
+### Accounts and deployment
+
+- **PostgreSQL 16** — Follow the [database setup guide](./docs/backend/DEPLOYMENT.md) and [environment example](./.env.example). Set `AUTH_ENABLED=true` and `STORAGE_MODE=postgres`. Use `DATABASE_URL` for the application and a separate `DATABASE_MIGRATOR_URL` for migrations.
+- **Guest preview** — After `npm run build`, run `HOST=127.0.0.1 AUTH_ENABLED=false NODE_ENV=production npm start` to serve the built app locally. Check [API health](http://127.0.0.1:3000/api/v1/health).
+- **Public deployment** — Review the [release checklist](./docs/backend/PRODUCTION_READINESS_AND_DEPLOYMENT.md) and [backup and recovery guide](./docs/backend/BACKUP_AND_RESTORE_RUNBOOK.md) before enabling accounts.
+
+### Codebase
+
+| Area | Where to look |
+| --- | --- |
+| React 19, TypeScript, Vite and Tailwind CSS | [App shell](./src/app/) · [UI components](./src/components/) · [Routing](./src/lib/routing/) |
+| Lessons, exam questions and review scheduling | [Faculty content](./src/data/faculties/) · [Exam archive](./src/data/arshad/) · [Journey logic](./src/lib/journey/) |
+| Three.js labs and engineering tools | [Soil](./src/components/soil-lab/) · [Road machinery](./src/components/road-lab/) · [2D frames](./src/components/frame2d/) · [Formula intelligence](./src/lib/formula_intelligence/) |
+| Accounts and progress sync | [Express server](./server.ts) · [Backend modules](./backend/modules/) · [Database](./backend/db/) |
+
+Podcasts, PDFs and lesson illustrations are served from the separate [media repository](https://github.com/mehvarrah/daneshkade-omran-media). The [media resolver](./src/platform/media/media_resolver.ts) tries jsDelivr first and GitHub Raw as a fallback. Set `VITE_MEDIA_BASE_URL` and `VITE_MEDIA_FALLBACK_BASE_URL` to use your own media host.
+
+### Verification
 
 ```bash
-npm run check      # typecheck + unit + backend + calculators + content + ui + schema
+npm run check
 npm run build
 ```
 
-بیش از ۹٬۹۰۰ تست خودکار: گاردهای معماری و مرزبندی لایه‌ها، چرخهٔ عمر WebGL، یکپارچگی کاتالوگ و لینک‌ها، بازحساب مثال‌ها و ماشین‌حساب‌ها، امنیت بک‌اند و رندر رابط.
+`check` runs TypeScript, unit and backend tests, calculator benchmarks, content checks, server-side UI rendering and schema validation. PostgreSQL integration tests run separately with `npm run test:backend:pg` with `TEST_DATABASE_URL` pointing to a dedicated test database.
 
-## مشارکت
+<div dir="rtl">
 
-قبل از هر تغییر، [`docs/MULTI_AGENT_SYNC.md`](./docs/MULTI_AGENT_SYNC.md) و [`AGENTS.md`](./AGENTS.md) را بخوانید؛ چند عامل (انسان و هوش مصنوعی) هم‌زمان روی مخزن کار می‌کنند و هر تغییر باید در فایل هماهنگی ثبت شود. طراحی فعلی سایت مرجع است؛ درس تازه باید منبع‌دار، متصل به بقیهٔ دانشگاه و همراه نقشهٔ مسیر باشد و همهٔ تست‌ها سبز بمانند.
+## مشارکت و گزارش خطا
+
+برای گزارش [اشکال علمی یا نرم‌افزاری](https://github.com/mehvarrah/Daneshgahe-Omran/issues)، نام درس یا آزمایشگاه، ورودی‌ها و واحدها، نتیجهٔ مشاهده‌شده و نتیجهٔ مورد انتظار را بنویسید. برای اصلاح پاسخ کنکور، سال، شمارهٔ سؤال و منبع کلید را هم ذکر کنید. پیش از ارسال تصویر، اطلاعات شخصی را بپوشانید.
+
+برای تغییر کد یا محتوای درسی، [راهنمای مشارکت](./CONTRIBUTING.md)، [نقشهٔ مخزن](./docs/REPOSITORY_STRUCTURE.md) و [معماری](./docs/architecture/ARCHITECTURE.md) را بخوانید. برای هماهنگی کار هم‌زمان، [راهنمای ایجنت‌ها](./AGENTS.md) و [گزارش تغییرات](./docs/MULTI_AGENT_SYNC.md) را بررسی کنید.
 
 ## مجوز
 
-این پروژه تحت مجوز **GNU General Public License v3.0** منتشر شده است؛ متن کامل در فایل [`LICENSE`](./LICENSE) است.
+کد پروژه تحت مجوز [GNU GPL نسخهٔ ۳](./LICENSE) با شناسهٔ `GPL-3.0-only` منتشر شده است. جزئیات مربوط به کتابخانه‌ها، فونت‌ها، رسانه‌ها و مراجع علمی در [فهرست منابع و مجوزها](./docs/ATTRIBUTION_AND_LICENSES.md) آمده است.
+
+</div>

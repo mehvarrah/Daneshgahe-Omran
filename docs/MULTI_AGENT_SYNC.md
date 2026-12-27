@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-27 — Codex · GitHub README
+- Reworked the repository landing page with Persian learning paths, English developer setup, three guest screenshots in docs/screenshots/ and a Proctor-to-roller example. Corrected the media resolver link and aligned the primary license reference in docs/ATTRIBUTION_AND_LICENSES.md with LICENSE and package.json (GPL-3.0-only). No application or database changes.
+- Verified 32 local references and 9 routes, rendered the Markdown locally at 320, 390 and 1024 px, and passed 21 targeted catalog, routing, media, i18n and exam tests. Local development and production guest smoke tests passed on Node 24. The network proxy blocked the public site check, so the links use the origin declared in index.html and public/sitemap.xml.
+
 ### 2026-12-27 — Codex · Highway machinery workshop (local, based on 9c48f24)
 - Open /faculty/fac04 → Studio → 3D Machinery Lab. The existing Machinery & Layers Studio opens the selected machine and keeps the selection on return. Its SVG demo is retained. The hub and the 3D viewer share the catalog in src/data/faculties/fac04/machines.ts.
 - src/components/road-lab/ builds seven original articulated Three.js models with moving hydraulic links, crawler belts, tools and material flows. src/lib/road_lab/ provides motion, accessible marker layout and FA/EN lessons. Each model has four phases, three inspectable parts and one repeatable question. Timing, soil response and geometry are illustrative. No operating limits, acceptance tests or OEM simulation are implied.
