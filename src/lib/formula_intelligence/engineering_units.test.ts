@@ -194,7 +194,7 @@ describe('Course glossary', () => {
     assert.match(explain('fac08', 'R=1-(1-1/T_R)^N', 'T_R').titleFa, /بازگشت/);
     assert.equal(explain('fac07', 'T_R=2\\pi/\\omega_R', 'T_R').primaryContext?.units, 's');
     assert.equal(explain('fac09', 'H=h-N', 'N').titleEn, 'Geoid undulation');
-    assert.equal(explain('fac02', 'j=m k', 'j').verificationStatus, 'unverified');
+    assert.match(explain('fac02', 'D_s=(3m+r)-(3j+c)', 'j').titleFa, /گره/);
   });
   it('propagates the correct dimension for each index without overwriting the base', () => {
     for (const [facultyId, fullTex] of [

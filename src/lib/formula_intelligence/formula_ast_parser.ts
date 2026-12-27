@@ -47,11 +47,13 @@ const FUNCTION_COMMANDS = new Set([
   '\\sin', '\\cos', '\\tan', '\\cot', '\\sec', '\\csc',
   '\\arcsin', '\\arccos', '\\arctan', '\\sinh', '\\cosh', '\\tanh',
   '\\ln', '\\log', '\\exp', '\\max', '\\min', '\\lim', '\\det', '\\sup', '\\inf',
+  '\\Pr', '\\arg', '\\dim', '\\coth', '\\sech', '\\csch', '\\gcd', '\\ker', '\\rank', '\\tr',
 ]);
 
 const OPERATOR_COMMANDS = new Set([
   '\\sum', '\\int', '\\oint', '\\iint', '\\prod', '\\partial', '\\nabla',
   '\\pm', '\\mp', '\\times', '\\cdot', '\\otimes', '\\oplus', '\\div', '\\infty',
+  '\\iiint', '\\cap', '\\cup', '\\dots', '\\cdots', '\\ldots', '\\vdots', '\\ddots', '\\prime',
 ]);
 
 const RELATION_COMMANDS = new Set([
@@ -59,6 +61,8 @@ const RELATION_COMMANDS = new Set([
   '\\ne', '\\neq', '\\equiv', '\\sim', '\\simeq', '\\cong',
   '\\ll', '\\gg', '\\to', '\\rightarrow', '\\longrightarrow',
   '\\longleftrightarrow', '\\rightleftharpoons', '\\Rightarrow', '\\implies', '\\iff', '\\in',
+  '\\uparrow', '\\downarrow', '\\leftarrow', '\\leftrightarrow', '\\lesssim', '\\gtrsim',
+  '\\mid', '\\parallel', '\\xrightarrow', '\\xleftarrow', '\\perp', '\\succ', '\\prec', '\\succeq', '\\preceq', '\\subset', '\\supset',
 ]);
 
 const ACCENT_CMD_MAP: Record<string, SymbolAccentKind> = {
@@ -79,7 +83,7 @@ const LAYOUT_NOOP_COMMANDS = new Set([
   '\\displaystyle', '\\textstyle', '\\scriptstyle', '\\scriptscriptstyle',
   '\\limits', '\\nolimits', '\\big', '\\Big', '\\bigg', '\\Bigg',
   '\\bigl', '\\bigr', '\\Bigl', '\\Bigr', '\\left', '\\right',
-  '\\cr', '\\\\', '\\hline',
+  '\\cr', '\\\\', '\\hline', '\\mathrel', '\\mathbin', '\\mathord', '\\mathop', '\\lceil', '\\rceil', '\\lfloor', '\\rfloor',
 ]);
 
 const STYLE_WRAPPER_COMMANDS = new Set([
@@ -258,6 +262,14 @@ const CHEMICAL_SPECIES_MAP: Record<string, string> = {
   'OCl^{-}': 'OCl^-',
   'pH': 'pH',
   'TDS': 'TDS',
+  // Steel alloying elements (carbon-equivalent / mill-certificate chemistry).
+  // Parsed atomically so Mo never splits into M·o.
+  'Mo': 'Mo',
+  'Cr': 'Cr',
+  'Ni': 'Ni',
+  'Cu': 'Cu',
+  'Mn': 'Mn',
+  'Nb': 'Nb',
 };
 
 /** Bare chemical formula patterns sorted longest-first for greedy prefix matching */
@@ -650,6 +662,20 @@ class StructuredLatexParser {
         continue;
       }
 
+      // Standalone script after a group, e.g. (u_{st})_o or (AB)^T: the script
+      // annotates the preceding group, it is not a separate variable.
+      if (ch === '_' || ch === '^') {
+        const mods = this.consumeScriptsAndPrimes();
+        const last = this.rawTokens[this.rawTokens.length - 1];
+        if (last) {
+          last.tex = this.src.slice(last.startOffset, mods.endOffset);
+          last.endOffset = mods.endOffset;
+          if (mods.subscript && !last.subscript) last.subscript = mods.subscript;
+          if (mods.superscript && !last.superscript) last.superscript = mods.superscript;
+        }
+        continue;
+      }
+
       // Skip stray closing brace or alignment markers
       if (ch === '}' || ch === '&') {
         this.pos++;
@@ -813,8 +839,13 @@ class StructuredLatexParser {
             this.features.hasDerivative = true;
           }
           const arg = this.readSingleArg();
-          const innerBase = arg ? normalizeGreekVariant(arg.inner.trim()) : '';
+          // Accent over a powered symbol, e.g. \overline{u^2} (mean-square velocity):
+          // base is u, superscript is 2 — not a symbol literally named "u^2".
+          const innerRaw = arg ? arg.inner.trim() : '';
+          const innerPow = innerRaw.match(/^(.+?)\^\{?([^{}]+)\}?$/);
+          const innerBase = normalizeGreekVariant(innerPow ? innerPow[1].trim() : innerRaw);
           const mods = this.consumeScriptsAndPrimes();
+          if (innerPow && !mods.superscript) mods.superscript = innerPow[2].trim();
           if (innerBase) {
             if (GREEK_COMMANDS.has(innerBase)) this.features.hasGreek = true;
             const fullTex = this.src.slice(start, mods.endOffset);
@@ -946,6 +977,22 @@ class StructuredLatexParser {
           continue;
         }
 
+        // Unknown LaTeX command (e.g. \aleph): keep it as an unverified symbol
+        // token instead of silently dropping it from the formula.
+        if (/^\\[A-Za-z]+$/.test(cmd)) {
+          const mods = this.consumeScriptsAndPrimes();
+          this.rawTokens.push({
+            tex: this.src.slice(start, mods.endOffset),
+            baseSymbol: cmd,
+            subscript: mods.subscript,
+            superscript: mods.superscript,
+            accentKind: mods.primes === 2 ? 'dprime' : mods.primes === 1 ? 'prime' : 'none',
+            tokenKind: 'variable',
+            parentConstruct: construct,
+            startOffset: start,
+            endOffset: mods.endOffset,
+          });
+        }
         continue;
       }
 
@@ -971,6 +1018,36 @@ class StructuredLatexParser {
 
       // Latin letter variable, multi-letter engineering acronym, or differential (`dt`, `d\tau`, `dx`)
       if (/[A-Za-z]/.test(ch)) {
+        // 0) Plain (backslash-less) function names in lesson TeX, e.g. cos\alpha, sin(x), log n.
+        // Without this, "cos" splits into c/o/s variables and "o" has no meaning.
+        const prevChFn = this.pos > 0 ? this.src[this.pos - 1] : '';
+        if (!/[A-Za-z\\]/.test(prevChFn)) {
+          const plainFn = ['arcsin','arccos','arctan','sinh','cosh','tanh','sin','cos','tan','cot','sec','csc','ln','log','exp','max','min','lim','det']
+            .find((fn) => this.src.startsWith(fn, this.pos) && !/[A-Za-z]/.test(this.src[this.pos + fn.length] ?? ''));
+          if (plainFn) {
+            this.pos += plainFn.length;
+            const mods = this.consumeScriptsAndPrimes();
+            this.rawTokens.push({
+              tex: this.src.slice(start, mods.endOffset),
+              baseSymbol: `\\${plainFn}`,
+              subscript: mods.subscript,
+              superscript: mods.superscript,
+              accentKind: 'none',
+              tokenKind: 'function',
+              parentConstruct: construct,
+              startOffset: start,
+              endOffset: mods.endOffset,
+            });
+            continue;
+          }
+        }
+        // 0b) Plain English words inside a formula (e.g. Hold Points, Total, Required)
+        // are prose labels, not products of single-letter variables.
+        const wordMatch = this.src.slice(this.pos).match(/^[A-Za-z]{3,}/);
+        if (wordMatch && /[a-z]/.test(wordMatch[0]) && !/[A-Za-z]/.test(prevChFn)) {
+          this.pos += wordMatch[0].length;
+          continue;
+        }
         // 1) Check multi-letter engineering acronym boundary (e.g., PI, LL, PL, OCR, BOD_5, TF, EAC, DCR)
         const prevCh = this.pos > 0 ? this.src[this.pos - 1] : '';
         if (!/[A-Za-z]/.test(prevCh)) {

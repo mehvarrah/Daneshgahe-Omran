@@ -163,8 +163,8 @@ describe('Interactive Formula Intelligence — Context Disambiguation & Scientif
 
   it('strictly marks unknown symbols as unverified without fabricating meanings or units', () => {
     const parsed = parseFormulaAst('Y_{\\text{custom}} = \\aleph + j');
-    const jTok = parsed.uniqueSymbols.find((t) => t.baseSymbol === 'j')!;
-    const exp = resolveSymbolExplanation(jTok, parsed, { fullTex: parsed.rawTex });
+    const unknownTok = parsed.tokens.find((t) => t.canonicalKey.includes('aleph'))!;
+    const exp = resolveSymbolExplanation(unknownTok, parsed, { fullTex: parsed.rawTex });
     assert.equal(exp.verificationStatus, 'unverified');
     assert.equal(exp.entry, null);
     assert.equal(exp.primaryContext, null);
@@ -241,7 +241,7 @@ describe('Interactive Formula Intelligence — Automatic Dimensional Consistency
   });
 
   it('strictly returns incomplete without inventing dimensions for unknown symbols', () => {
-    const tex = 'j = m k';
+    const tex = '\\aleph = m k';
     const parsed = parseFormulaAst(tex);
     const report = analyzeFormulaDimensions(parsed, { fullTex: tex });
     assert.equal(report.status, 'incomplete');
