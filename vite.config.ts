@@ -58,12 +58,36 @@ const AISTUDIO_MEDIA_BASE_URL = (
 ).replace(/\/+$/, '');
 
 function excludeAistudioFromBuildPlugin(): Plugin {
+  let rootDir = '';
   let outDir = '';
   return {
     name: 'exclude-aistudio-heavy-media',
-    apply: 'build',
     configResolved(config) {
+      rootDir = config.root;
       outDir = path.resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const rawUrl = req.url || '';
+        if (!rawUrl.startsWith('/assets/aistudio/')) {
+          next();
+          return;
+        }
+        const [pathname] = rawUrl.split('?');
+        const relFile = pathname.slice('/assets/aistudio/'.length);
+        if (!/^[A-Za-z0-9._-]+$/.test(relFile)) {
+          next();
+          return;
+        }
+        const localFile = path.join(rootDir, 'public', 'assets', 'aistudio', relFile);
+        if (fs.existsSync(localFile)) {
+          next();
+          return;
+        }
+        res.statusCode = 302;
+        res.setHeader('Location', `${AISTUDIO_MEDIA_BASE_URL}/${relFile}`);
+        res.end();
+      });
     },
     generateBundle(_options, bundle) {
       for (const item of Object.values(bundle)) {

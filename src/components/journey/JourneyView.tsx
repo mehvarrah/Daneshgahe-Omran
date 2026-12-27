@@ -441,6 +441,7 @@ function Roadmap({
   focusedNodeId,
   returnHighlightNodeId,
   onFocusNode,
+  onOpenInFrame2D,
 }: {
   p: Progress;
   timedExam: ExamController;
@@ -480,6 +481,7 @@ function Roadmap({
   focusedNodeId: string | null;
   returnHighlightNodeId: string | null;
   onFocusNode: (nodeId: string) => void;
+  onOpenInFrame2D?: (model: import('../../lib/structural/frame2d_engine').FrameModel) => void;
 }) {
   const [now, update] = useState(() => new Date());
   useEffect(() => {
@@ -708,6 +710,7 @@ function Roadmap({
             onUpdateCityStore={onUpdateCityStore}
             onOpenInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
             onStartMission={launchRemedialMission}
+            onOpenInFrame2D={onOpenInFrame2D}
           />
         ) : examTab === 'interactive_labs' ? (
           <InteractiveExerciseHub
@@ -1185,6 +1188,7 @@ function StudentJourney(chrome: JourneyChrome) {
           focusedNodeId={focusedNodeId}
           returnHighlightNodeId={returnHighlightNodeId}
           onFocusNode={(id) => setFocusedNodeId(id)}
+          onOpenInFrame2D={chrome.onOpenInFrame2D}
         />
       )}
     </div>

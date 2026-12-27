@@ -1,12 +1,14 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
   scheduleIdleWebGLGlassActivation,
 } from '../../platform/design/liquid_glass_policy';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
+import { GlassErrorBoundary } from './GlassErrorBoundary';
 
-const LazyWebGLRangeSlider = lazy(() =>
+const LazyWebGLRangeSlider = lazyWithRetry(() =>
   import('../liquid-glass/controls/RangeSlider').then((m) => ({
     default: m.RangeSlider,
   }))
@@ -84,21 +86,23 @@ export const UniversityGlassSlider: React.FC<UniversityGlassSliderProps> = ({
   }
 
   return (
-    <div dir="ltr" className="w-full py-0.5">
-      <Suspense fallback={fallbackSlider}>
-        <LazyWebGLRangeSlider
-          value={value}
-          onChange={onChange}
-          min={min}
-          max={max}
-          step={step}
-          label=""
-          ariaLabel={ariaLabel}
-          showValue={false}
-          color={accentColor}
-          size={size}
-        />
-      </Suspense>
-    </div>
+    <GlassErrorBoundary fallback={fallbackSlider}>
+      <div dir="ltr" className="w-full py-0.5">
+        <Suspense fallback={fallbackSlider}>
+          <LazyWebGLRangeSlider
+            value={value}
+            onChange={onChange}
+            min={min}
+            max={max}
+            step={step}
+            label=""
+            ariaLabel={ariaLabel}
+            showValue={false}
+            color={accentColor}
+            size={size}
+          />
+        </Suspense>
+      </div>
+    </GlassErrorBoundary>
   );
 };

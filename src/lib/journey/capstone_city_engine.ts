@@ -4,6 +4,7 @@ import {
   BRIDGE_CAPSTONE_SPEC,
   BRIDGE_CHORD_SECTIONS,
   BRIDGE_DECK_SECTIONS,
+  BRIDGE_TOPOLOGY_OPTIONS,
   PERSONAL_CITY_LANDMARKS,
   type BridgeChordProfileId,
   type BridgeDeckProfileId,
@@ -13,13 +14,16 @@ import {
   type CityLandmarkId,
   type CityLandmarkSpec,
 } from '../../data/journey/journey_bridge_catalog';
+import { INTERACTIVE_EXERCISE_MAP } from '../../data/journey/journey_interactive_exercises';
 import { getSafe, setSafe } from '../../platform/storage/safe_storage';
 import {
   solveFrame2D,
+  syncMemberLegacyLoadFields,
   type FrameMember,
   type FrameModel,
   type FrameNode,
   type FrameSolveResult,
+  type MemberDistLoad,
   type SupportType,
 } from '../structural/frame2d_engine';
 import type { MasteryNotebookStore } from './mastery_engine';
@@ -119,14 +123,19 @@ function makeMember(
   section: { id: string; A_cm2: number; I_cm4: number; h_mm: number },
   wGrav_kNm = 0
 ): FrameMember {
-  return {
+  const distLoads: MemberDistLoad[] =
+    Math.abs(wGrav_kNm) > 1e-6
+      ? [{ id: `DL_${id}`, w1_kNm: wGrav_kNm, w2_kNm: wGrav_kNm, dir: 'gravity', startRatio: 0, endRatio: 1 }]
+      : [];
+  const isTruss = kind === 'truss';
+  return syncMemberLegacyLoadFields({
     id,
     label,
     startId,
     endId,
     kind,
-    releaseStart: false,
-    releaseEnd: false,
+    releaseStart: isTruss,
+    releaseEnd: isTruss,
     E_GPa: BRIDGE_CAPSTONE_SPEC.steelE_GPa,
     A_cm2: section.A_cm2,
     I_cm4: section.I_cm4,
@@ -135,14 +144,20 @@ function makeMember(
     sectionName: section.id,
     materialClass: 'homogeneous_isotropic',
     wGrav_kNm,
+    wEnd_kNm: Math.abs(wGrav_kNm) > 1e-6 ? wGrav_kNm : undefined,
+    wDir: 'gravity',
     pGrav_kN: 0,
     pRatio: 0.5,
-  };
+    distLoads,
+    pointLoads: [],
+    momentLoads: [],
+  });
 }
 
 /**
  * Builds a genuine 2D Direct Stiffness Method (Frame2D) model for the 12 m pedestrian bridge
  * and calculates exact structural steel mass from member lengths and cross-sectional areas.
+ * Fully compatible with Frame2DAnalyzer (nodes, supports, sections, distLoads, nodal point load).
  */
 export function buildPedestrianBridgeModel(config: BridgeDesignConfig): {
   model: FrameModel;
@@ -154,51 +169,51 @@ export function buildPedestrianBridgeModel(config: BridgeDesignConfig): {
   const { left, right } = resolveSupports(config.supportConfig);
   const w = BRIDGE_CAPSTONE_SPEC.pedestrianUdl_kNm;
   const P = BRIDGE_CAPSTONE_SPEC.midspanPointLoad_kN;
-  const H = Math.max(1.0, Math.min(3.0, config.trussHeight_m));
+  const H = Math.max(0.8, Math.min(4.0, config.trussHeight_m));
 
   const nodes: FrameNode[] = [
-    { id: 'B0', label: 'A (0m)', x: 0, y: 0, support: left, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
-    { id: 'B1', label: 'B1 (3m)', x: 3, y: 0, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
-    { id: 'B2', label: 'Mid (6m)', x: 6, y: 0, support: 'free', fx_kN: 0, fy_kN: -P, mz_kNm: 0 },
-    { id: 'B3', label: 'B3 (9m)', x: 9, y: 0, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
-    { id: 'B4', label: 'B (12m)', x: 12, y: 0, support: right, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    { id: 'B0', label: 'A', x: 0, y: 0, support: left, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    { id: 'B1', label: 'B1', x: 3, y: 0, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    { id: 'B2', label: 'M', x: 6, y: 0, support: 'free', fx_kN: 0, fy_kN: -P, mz_kNm: 0 },
+    { id: 'B3', label: 'B3', x: 9, y: 0, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    { id: 'B4', label: 'B', x: 12, y: 0, support: right, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
   ];
 
   // Continuous deck beams carrying the uniform pedestrian live load w = 5 kN/m
   const members: FrameMember[] = [
-    makeMember('D1', 'Deck 1', 'B0', 'B1', 'frame', deckSec, w),
-    makeMember('D2', 'Deck 2', 'B1', 'B2', 'frame', deckSec, w),
-    makeMember('D3', 'Deck 3', 'B2', 'B3', 'frame', deckSec, w),
-    makeMember('D4', 'Deck 4', 'B3', 'B4', 'frame', deckSec, w),
+    makeMember('D1', 'D1', 'B0', 'B1', 'frame', deckSec, w),
+    makeMember('D2', 'D2', 'B1', 'B2', 'frame', deckSec, w),
+    makeMember('D3', 'D3', 'B2', 'B3', 'frame', deckSec, w),
+    makeMember('D4', 'D4', 'B3', 'B4', 'frame', deckSec, w),
   ];
 
   if (config.topology === 'king_post') {
-    nodes.push({ id: 'K2', label: 'Mast (6m)', x: 6, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 });
+    nodes.push({ id: 'K2', label: 'K2', x: 6, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 });
     members.push(
-      makeMember('V_MID', 'King Post', 'B2', 'K2', 'truss', chordSec, 0),
-      makeMember('S_L', 'Left Stay', 'B0', 'K2', 'truss', chordSec, 0),
-      makeMember('S_R', 'Right Stay', 'B4', 'K2', 'truss', chordSec, 0)
+      makeMember('V_MID', 'VM', 'B2', 'K2', 'truss', chordSec, 0),
+      makeMember('S_L', 'SL', 'B0', 'K2', 'truss', chordSec, 0),
+      makeMember('S_R', 'SR', 'B4', 'K2', 'truss', chordSec, 0)
     );
   } else if (config.topology === 'pratt_truss') {
     nodes.push(
-      { id: 'T1', label: 'T1 (3m)', x: 3, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
-      { id: 'T2', label: 'T2 (6m)', x: 6, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
-      { id: 'T3', label: 'T3 (9m)', x: 9, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 }
+      { id: 'T1', label: 'T1', x: 3, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'T2', label: 'T2', x: 6, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'T3', label: 'T3', x: 9, y: H, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 }
     );
     members.push(
       // End portals / inclined end posts
-      makeMember('E_L', 'End Post L', 'B0', 'T1', 'truss', chordSec, 0),
-      makeMember('E_R', 'End Post R', 'T3', 'B4', 'truss', chordSec, 0),
+      makeMember('E_L', 'EL', 'B0', 'T1', 'truss', chordSec, 0),
+      makeMember('E_R', 'ER', 'T3', 'B4', 'truss', chordSec, 0),
       // Top chord
-      makeMember('TC1', 'Top Chord 1', 'T1', 'T2', 'truss', chordSec, 0),
-      makeMember('TC2', 'Top Chord 2', 'T2', 'T3', 'truss', chordSec, 0),
+      makeMember('TC1', 'TC1', 'T1', 'T2', 'truss', chordSec, 0),
+      makeMember('TC2', 'TC2', 'T2', 'T3', 'truss', chordSec, 0),
       // Verticals
-      makeMember('V1', 'Vertical 1', 'B1', 'T1', 'truss', chordSec, 0),
-      makeMember('V2', 'Vertical 2', 'B2', 'T2', 'truss', chordSec, 0),
-      makeMember('V3', 'Vertical 3', 'B3', 'T3', 'truss', chordSec, 0),
+      makeMember('V1', 'V1', 'B1', 'T1', 'truss', chordSec, 0),
+      makeMember('V2', 'V2', 'B2', 'T2', 'truss', chordSec, 0),
+      makeMember('V3', 'V3', 'B3', 'T3', 'truss', chordSec, 0),
       // Pratt tension diagonals sloping toward midspan bottom
-      makeMember('DG1', 'Pratt Diag L', 'T1', 'B2', 'truss', chordSec, 0),
-      makeMember('DG2', 'Pratt Diag R', 'T3', 'B2', 'truss', chordSec, 0)
+      makeMember('DG1', 'DG1', 'T1', 'B2', 'truss', chordSec, 0),
+      makeMember('DG2', 'DG2', 'T3', 'B2', 'truss', chordSec, 0)
     );
   }
 
@@ -214,10 +229,16 @@ export function buildPedestrianBridgeModel(config: BridgeDesignConfig): {
     totalMass += len * area_m2 * BRIDGE_CAPSTONE_SPEC.steelDensity_kgm3;
   }
 
+  const topoMeta = BRIDGE_TOPOLOGY_OPTIONS.find((o) => o.id === config.topology);
+  const sectionSuffix =
+    config.topology === 'beam_only'
+      ? deckSec.id
+      : `${deckSec.id} / ${chordSec.id} · H=${H.toFixed(1)}m`;
+
   const model: FrameModel = {
-    id: `capstone_bridge_${config.topology}`,
-    titleFa: BRIDGE_CAPSTONE_SPEC.title[0],
-    titleEn: BRIDGE_CAPSTONE_SPEC.title[1],
+    id: `capstone_bridge_${config.topology}_${config.supportConfig}_${config.deckProfileId}_${config.chordProfileId}_${H.toFixed(1)}`,
+    titleFa: `پل عابر ۱۲ متری — ${topoMeta?.label[0] ?? config.topology} (${sectionSuffix})`,
+    titleEn: `12 m Pedestrian Bridge — ${topoMeta?.label[1] ?? config.topology} (${sectionSuffix})`,
     descFa: BRIDGE_CAPSTONE_SPEC.brief[0],
     descEn: BRIDGE_CAPSTONE_SPEC.brief[1],
     analysisMode: 'first_order',
@@ -437,12 +458,10 @@ export function evaluatePersonalCityLandmarks(
     .filter(([, rec]) => rec.passed)
     .map(([key]) => key.split('.')[0]);
 
-  const passedEvidenceMissionIds = new Set(
-    masteryStore.evidence.filter((e) => e.ok && !e.suspectedGuess).map((e) => e.missionId)
-  );
-  const passedEvidenceSkillIds = new Set(
-    masteryStore.evidence.filter((e) => e.ok && !e.suspectedGuess).map((e) => e.skillId)
-  );
+  const validEvidence = masteryStore.evidence.filter((e) => e.ok && !e.suspectedGuess);
+  const passedEvidenceMissionIds = new Set(validEvidence.map((e) => e.missionId));
+  const passedEvidenceSkillIds = new Set(validEvidence.map((e) => e.skillId));
+  const passedEvidenceItemKeys = new Set(validEvidence.map((e) => e.itemKey));
 
   return PERSONAL_CITY_LANDMARKS.map((spec) => {
     if (spec.id === 'city_bridge') {
@@ -462,9 +481,16 @@ export function evaluatePersonalCityLandmarks(
         Array.from(passedEvidenceMissionIds).some((id) => id.startsWith(prefix))
     );
     const matchedSkill = Boolean(spec.unlockSkillId && passedEvidenceSkillIds.has(spec.unlockSkillId));
-    const matchedLab =
-      spec.practiceAction.kind === 'interactive_lab' &&
-      passedEvidenceMissionIds.has(spec.practiceAction.exerciseId);
+    let matchedLab = false;
+    if (spec.practiceAction.kind === 'interactive_lab') {
+      const exId = spec.practiceAction.exerciseId;
+      const exSpec = INTERACTIVE_EXERCISE_MAP[exId];
+      const linkedRecKey = exSpec ? `${exSpec.linkedItem.id}.${exSpec.linkedItem.slot}` : null;
+      matchedLab =
+        passedEvidenceMissionIds.has(exId) ||
+        passedEvidenceItemKeys.has(`ilab_${exId}`) ||
+        Boolean(linkedRecKey && p.records[linkedRecKey]?.passed);
+    }
 
     const unlocked = alreadyStored || matchedMission || matchedSkill || matchedLab;
     return {

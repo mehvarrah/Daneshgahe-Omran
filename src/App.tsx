@@ -1388,7 +1388,11 @@ function AppShell() {
                   </Suspense>
                 )}
 
-                <ErrorBoundary langMode={langMode} onReset={openHome}>
+                <ErrorBoundary
+                  langMode={langMode}
+                  resetKey={`${activeView}:${selectedFacultyId ?? ''}:${selectedLessonId ?? ''}:${selectedChapterId}:${calcInitialId}`}
+                  onReset={openHome}
+                >
                   <Suspense fallback={viewLoadingFallback}>
                     {activeView === 'home' && (
                       <div key="home">
@@ -1636,7 +1640,24 @@ function AppShell() {
                       ))}
                     {activeView === 'journey' && <JourneyView langMode={langMode} theme={theme}
                       onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
-                      onLangModeChange={handleLangModeChange} onHome={openHome} onAccount={openDashboard} />}
+                      onLangModeChange={handleLangModeChange} onHome={openHome} onAccount={openDashboard}
+                      onOpenInFrame2D={(frame) =>
+                        openCalculatorsTo(
+                          'frame_2d',
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          undefined,
+                          { frame }
+                        )
+                      } />}
                     {activeView === 'dashboard' && (
                       <div key="dashboard">
                         <StudyDeskDashboardView

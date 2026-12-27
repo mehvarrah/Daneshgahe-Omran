@@ -1,12 +1,14 @@
-import React, { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
+import React, { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, ChevronRight } from 'lucide-react';
 import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
 } from '../../platform/design/liquid_glass_policy';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
+import { GlassErrorBoundary } from './GlassErrorBoundary';
 
-const LazyWebGLDropdownParts = lazy(() =>
+const LazyWebGLDropdownParts = lazyWithRetry(() =>
   import('../liquid-glass/glass-dropdown-menu').then((m) => ({
     default: function WebGLGlassDropdownRenderer({
       triggerLabel,
@@ -205,13 +207,15 @@ export const UniversityGlassDropdown: React.FC<UniversityGlassDropdownProps> = (
   }
 
   return (
-    <Suspense fallback={fallbackMenu}>
-      <LazyWebGLDropdownParts
-        triggerLabel={triggerLabel}
-        triggerActive={triggerActive}
-        headerSummary={headerSummary}
-        items={items}
-      />
-    </Suspense>
+    <GlassErrorBoundary fallback={fallbackMenu}>
+      <Suspense fallback={fallbackMenu}>
+        <LazyWebGLDropdownParts
+          triggerLabel={triggerLabel}
+          triggerActive={triggerActive}
+          headerSummary={headerSummary}
+          items={items}
+        />
+      </Suspense>
+    </GlassErrorBoundary>
   );
 };

@@ -5,7 +5,7 @@ const CHUNK_RELOAD_COOLDOWN_MS = 15000;
 
 export function isDynamicImportError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err ?? '');
-  return /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Outdated Optimize Dep|error loading dynamically imported module/i.test(
+  return /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Outdated Optimize Dep|error loading dynamically imported module|Unable to preload CSS|Failed to fetch|Load failed|\b504\b/i.test(
     msg
   );
 }

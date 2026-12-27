@@ -56,6 +56,7 @@ export interface JourneyChrome {
   onLangModeChange: (mode: LangMode) => void;
   onHome: () => void;
   onAccount: () => void;
+  onOpenInFrame2D?: (model: import('../../lib/structural/frame2d_engine').FrameModel) => void;
 }
 
 const VALID_PAGES = new Set<JourneyPage>([

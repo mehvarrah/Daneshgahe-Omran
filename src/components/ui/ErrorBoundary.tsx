@@ -6,6 +6,7 @@ interface ErrorBoundaryProps {
   fallbackTitleFa?: string;
   fallbackTitleEn?: string;
   langMode?: 'bi' | 'fa' | 'en';
+  resetKey?: string;
   onReset?: () => void;
 }
 
@@ -25,12 +26,18 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     return { hasError: true, errorMessage: msg };
   }
 
+  componentDidUpdate(prevProps: ErrorBoundaryProps): void {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, errorMessage: '' });
+    }
+  }
+
   componentDidCatch(error: unknown, info: React.ErrorInfo): void {
     console.error('ErrorBoundary caught UI/render exception:', error, info.componentStack);
   }
 
   private isChunkError(): boolean {
-    return /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Outdated Optimize Dep|error loading dynamically imported module/i.test(
+    return /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Outdated Optimize Dep|error loading dynamically imported module|Unable to preload CSS|Failed to fetch|Load failed|\b504\b/i.test(
       this.state.errorMessage
     );
   }

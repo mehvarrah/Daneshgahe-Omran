@@ -1,7 +1,8 @@
-import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ChartNoAxesCombined, ChevronDown, GitCompareArrows, Lightbulb, Maximize, Minimize, Pause, Play, RotateCcw, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import type { CalculatorId } from '../../contracts/calculator_modes';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
 import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 import { normalizeNumericDigits } from '../../lib/calculators/calc_input_utils';
 import { calculatorFor, experiments, initialValues, solveExperiment,
@@ -10,7 +11,7 @@ import { describeExperiment, subjects } from './benchContent';
 import { BenchDiagram } from './BenchDiagram';
 import './bench.css';
 
-const Equation = lazy(() => import('../lesson/TextbookMath').then(m => ({ default: m.TextbookMath })));
+const Equation = lazyWithRetry(() => import('../lesson/TextbookMath').then(m => ({ default: m.TextbookMath })));
 
 export interface LiveObservatoryProps {
   langMode: LangMode;

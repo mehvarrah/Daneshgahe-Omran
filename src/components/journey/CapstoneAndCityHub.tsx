@@ -15,6 +15,7 @@ export interface CapstoneAndCityHubProps {
   onUpdateCityStore: (store: CityStore) => void;
   onOpenInteractiveLab: (exerciseId: string) => void;
   onStartMission: (missionId: string) => void;
+  onOpenInFrame2D?: (model: import('../../lib/structural/frame2d_engine').FrameModel) => void;
 }
 
 export function CapstoneAndCityHub({
@@ -25,6 +26,7 @@ export function CapstoneAndCityHub({
   onUpdateCityStore,
   onOpenInteractiveLab,
   onStartMission,
+  onOpenInFrame2D,
 }: CapstoneAndCityHubProps) {
   const fa = langMode !== 'en';
   const t = (a: string, b: string) => (fa ? a : b);
@@ -81,6 +83,7 @@ export function CapstoneAndCityHub({
           cityStore={cityStore}
           onUpdateCityStore={onUpdateCityStore}
           onGoToCity={() => switchSubView('city')}
+          onOpenInFrame2D={onOpenInFrame2D}
         />
       ) : (
         <PersonalIsometricCity
@@ -92,6 +95,7 @@ export function CapstoneAndCityHub({
           onOpenCapstone={() => switchSubView('capstone')}
           onOpenInteractiveLab={onOpenInteractiveLab}
           onStartMission={onStartMission}
+          onOpenInFrame2D={onOpenInFrame2D}
         />
       )}
     </div>

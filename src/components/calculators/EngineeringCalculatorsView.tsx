@@ -1063,6 +1063,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               }
             >
               <Frame2DAnalyzer
+                key={initialBenchSeed?.frame?.id ? `seed:${initialBenchSeed.frame.id}` : 'default'}
                 langMode={langMode}
                 initialModel={initialBenchSeed?.frame}
                 initialCloudProjectId={initialFrameProjectId}

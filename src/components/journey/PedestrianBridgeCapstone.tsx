@@ -1,5 +1,5 @@
 import { useJourneyOwner } from './useJourneyOwner';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -7,6 +7,7 @@ import {
   Check,
   CircleCheckBig,
   Info,
+  RotateCcw,
   Ruler,
   Scale,
   ShieldAlert,
@@ -30,13 +31,18 @@ import {
   type BridgeEvaluationResult,
   type CityStore,
 } from '../../lib/journey/capstone_city_engine';
+import type { FrameModel } from '../../lib/structural/frame2d_engine';
+import { saveFrame2DDraft } from '../../lib/structural/frame2d_utils';
 
 export interface PedestrianBridgeCapstoneProps {
   langMode: LangMode;
   cityStore: CityStore;
   onUpdateCityStore: (store: CityStore) => void;
   onGoToCity: () => void;
+  onOpenInFrame2D?: (model: FrameModel) => void;
 }
+
+const DECK_MEMBER_RE = /^D\d+$/;
 
 function BridgeStructuralSvg({
   evaluation,
@@ -45,13 +51,13 @@ function BridgeStructuralSvg({
   evaluation: BridgeEvaluationResult;
   fa: boolean;
 }) {
-  const { model, solve, stable, passed } = evaluation;
+  const { model, solve, stable, passed, config } = evaluation;
   const W = 680;
-  const H = 260;
-  const padX = 64;
-  const baseY = 188;
+  const H = 294;
+  const padX = 66;
+  const baseY = 216;
   const scaleX = (W - padX * 2) / 12; // 12 m span
-  const scaleY = 42; // px per meter upward
+  const scaleY = 40; // px per meter upward
 
   const toX = (x: number) => padX + x * scaleX;
   const toY = (y: number) => baseY - y * scaleY;
@@ -69,11 +75,14 @@ function BridgeStructuralSvg({
     return targetPx / maxDispM;
   }, [stable, solve]);
 
-  const strokeStatus = !stable
-    ? '#DC2626'
-    : passed
-      ? '#059669'
-      : '#D97706';
+  const statusTone = !stable ? 'unstable' : passed ? 'passed' : 'rejected';
+  const hasSuperstructure = config.topology !== 'beam_only';
+  const highestY = hasSuperstructure ? toY(config.trussHeight_m) : baseY;
+  // Place load band cleanly above the deck when beam_only, or cleanly above the top chord when truss/king_post
+  // so uniform load arrows and text badges NEVER collide with truss verticals/diagonals.
+  const udlBandY = hasSuperstructure ? Math.max(58, highestY - 26) : baseY - 28;
+  const udlTipY = hasSuperstructure ? highestY - 6 : baseY - 6;
+  const pointLoadTopY = Math.max(46, udlBandY - 26);
 
   return (
     <div className="trip-m6-svg-wrap" data-testid="bridge-svg-preview">
@@ -85,7 +94,7 @@ function BridgeStructuralSvg({
             ? 'مدل تحلیل ۲بعدی پل عابر پیاده ۱۲ متری با بارگذاری و تغییرمکان واقعی'
             : '2D Frame structural model of the 12 m pedestrian bridge with real solver deflection'
         }
-        className="trip-m6-bridge-svg"
+        className={`trip-m6-bridge-svg tone-${statusTone}`}
       >
         {/* Subtle Engineering Grid */}
         <defs>
@@ -98,58 +107,109 @@ function BridgeStructuralSvg({
         {/* River Canal Below Span */}
         <path
           d={`M ${padX + 24} ${baseY + 34} Q ${W / 2} ${baseY + 26} ${W - padX - 24} ${baseY + 34} L ${W - padX - 10} ${H - 8} L ${padX + 10} ${H - 8} Z`}
-          fill="#0284C7"
-          fillOpacity="0.16"
+          className="trip-m6-svg-river"
         />
         <text
           x={W / 2}
           y={H - 16}
           textAnchor="middle"
-          fontSize="11"
+          fontSize="11.5"
           fontWeight="700"
-          fill="#0284C7"
+          className="trip-m6-svg-span-label"
         >
-          {fa ? 'دهانهٔ آزاد L = 12.0 m' : 'Clear Span L = 12.0 m'}
+          {fa ? (
+            <>
+              دهانهٔ آزاد{' '}
+              <tspan direction="ltr" unicodeBidi="isolate">L = 12.0 m</tspan>
+            </>
+          ) : (
+            'Clear Span L = 12.0 m'
+          )}
         </text>
 
         {/* Left & Right Abutments */}
-        <rect x={padX - 38} y={baseY + 18} width="52" height="54" rx="4" fill="currentColor" fillOpacity="0.12" />
-        <rect x={W - padX - 14} y={baseY + 18} width="52" height="54" rx="4" fill="currentColor" fillOpacity="0.12" />
+        <rect x={padX - 40} y={baseY + 18} width="54" height="58" rx="4" fill="currentColor" fillOpacity="0.14" />
+        <rect x={W - padX - 14} y={baseY + 18} width="54" height="58" rx="4" fill="currentColor" fillOpacity="0.14" />
 
-        {/* Uniform Pedestrian Live Load w = 5.0 kN/m */}
-        <line
-          x1={toX(0)}
-          y1={baseY - 26}
-          x2={toX(12)}
-          y2={baseY - 26}
-          stroke="#DC2626"
-          strokeWidth="1.5"
-          strokeDasharray="4 3"
-        />
-        {[1, 2.5, 4, 5.5, 6.5, 8, 9.5, 11].map((xm) => (
-          <g key={xm} stroke="#DC2626" strokeWidth="1.4" fill="none">
-            <line x1={toX(xm)} y1={baseY - 26} x2={toX(xm)} y2={baseY - 6} />
-            <path d={`M ${toX(xm) - 3} ${baseY - 11} L ${toX(xm)} ${baseY - 5} L ${toX(xm) + 3} ${baseY - 11}`} />
-          </g>
-        ))}
-        <text x={toX(1.6)} y={baseY - 32} fontSize="11" fontWeight="800" fill="#DC2626">
-          w = 5.0 kN/m
-        </text>
+        {/* Uniform Pedestrian Live Load w = 5.0 kN/m (always clear of truss diagonals/verticals) */}
+        <g className="trip-m6-svg-udl">
+          <line
+            x1={toX(0)}
+            y1={udlBandY}
+            x2={toX(12)}
+            y2={udlBandY}
+            strokeWidth="1.5"
+            strokeDasharray="4 3"
+          />
+          {[0.8, 2.2, 3.8, 5.2, 6.8, 8.2, 9.8, 11.2].map((xm) => (
+            <g key={xm} strokeWidth="1.4" fill="none">
+              <line x1={toX(xm)} y1={udlBandY} x2={toX(xm)} y2={udlTipY} />
+              <path d={`M ${toX(xm) - 3} ${udlTipY - 5} L ${toX(xm)} ${udlTipY} L ${toX(xm) + 3} ${udlTipY - 5}`} />
+            </g>
+          ))}
+          <rect
+            x={toX(0.35)}
+            y={udlBandY - 22}
+            width="92"
+            height="18"
+            rx="5"
+            className="trip-m6-svg-pill-bg"
+          />
+          <text
+            x={toX(0.35) + 46}
+            y={udlBandY - 9}
+            textAnchor="middle"
+            fontSize="10.8"
+            fontWeight="800"
+            className="trip-m6-svg-load-text"
+          >
+            <tspan direction="ltr" unicodeBidi="isolate">w = 5.0 kN/m</tspan>
+          </text>
+        </g>
 
         {/* Midspan Concentrated Service Load P = 10 kN */}
-        <g stroke="#B91C1C" strokeWidth="2.4" fill="none">
-          <line x1={toX(6)} y1={baseY - 54} x2={toX(6)} y2={baseY - 8} />
-          <path d={`M ${toX(6) - 5} ${baseY - 16} L ${toX(6)} ${baseY - 6} L ${toX(6) + 5} ${baseY - 16}`} />
+        <g className="trip-m6-svg-point-load" fill="none">
+          {hasSuperstructure && (
+            <line
+              x1={toX(6)}
+              y1={udlTipY}
+              x2={toX(6)}
+              y2={baseY - 8}
+              strokeWidth="1.3"
+              strokeDasharray="3 3"
+              opacity="0.45"
+            />
+          )}
+          <line x1={toX(6)} y1={pointLoadTopY} x2={toX(6)} y2={udlTipY + 1} strokeWidth="2.4" />
+          <path
+            d={`M ${toX(6) - 5} ${udlTipY - 7} L ${toX(6)} ${udlTipY + 2} L ${toX(6) + 5} ${udlTipY - 7}`}
+            strokeWidth="2.4"
+          />
+          <rect
+            x={toX(6) + 10}
+            y={pointLoadTopY - 3}
+            width="76"
+            height="19"
+            rx="5"
+            className="trip-m6-svg-pill-bg"
+          />
+          <text
+            x={toX(6) + 48}
+            y={pointLoadTopY + 10}
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="800"
+            className="trip-m6-svg-point-text"
+          >
+            <tspan direction="ltr" unicodeBidi="isolate">P = 10 kN</tspan>
+          </text>
         </g>
-        <text x={toX(6) + 8} y={baseY - 40} fontSize="11.5" fontWeight="800" fill="#B91C1C">
-          P = 10 kN
-        </text>
 
-        {/* Undeformed Bridge Members */}
+        {/* Undeformed Bridge Members (strictly /^D\d+$/ for deck beams so DG1/DG2 render as truss diagonals) */}
         {model.members.map((m) => {
           const a = nodeMap.get(m.startId)!;
           const b = nodeMap.get(m.endId)!;
-          const isDeck = m.id.startsWith('D');
+          const isDeck = DECK_MEMBER_RE.test(m.id);
           return (
             <line
               key={m.id}
@@ -157,18 +217,18 @@ function BridgeStructuralSvg({
               y1={toY(a.y)}
               x2={toX(b.x)}
               y2={toY(b.y)}
-              stroke={isDeck ? '#173B59' : '#0066D6'}
+              className={isDeck ? 'trip-m6-deck-member' : 'trip-m6-truss-member'}
               strokeWidth={isDeck ? 5 : 3}
               strokeLinecap="round"
-              strokeOpacity={stable ? 0.85 : 0.45}
+              strokeOpacity={stable ? 0.92 : 0.48}
             />
           );
         })}
 
-        {/* Real Magnified Deflected Curve from solveFrame2D Stations */}
+        {/* Real Magnified Deflected Curve from solveFrame2D Stations (deck + entire truss coherently!) */}
         {stable && solve.ok && dispScalePxPerM > 0 && solve.memberResults.map((mr) => {
-          const isDeck = mr.memberId.startsWith('D');
-          if (!isDeck || mr.stations.length < 2) return null;
+          if (mr.stations.length < 2) return null;
+          const isDeck = DECK_MEMBER_RE.test(mr.memberId);
           const dPath = mr.stations
             .map((st, idx) => {
               const px = toX(st.x) + st.dx_m * dispScalePxPerM;
@@ -181,9 +241,10 @@ function BridgeStructuralSvg({
               key={`def_${mr.memberId}`}
               d={dPath}
               fill="none"
-              stroke={strokeStatus}
-              strokeWidth="3.2"
-              strokeDasharray="6 4"
+              className={`trip-m6-deflected-curve${isDeck ? ' deck' : ' truss'}`}
+              strokeWidth={isDeck ? 3.2 : 1.7}
+              strokeDasharray={isDeck ? '6 4' : '4 4'}
+              strokeOpacity={isDeck ? 0.96 : 0.6}
             />
           );
         })}
@@ -197,44 +258,70 @@ function BridgeStructuralSvg({
               {node.support === 'pin' && (
                 <polygon
                   points={`${cx},${cy + 2} ${cx - 11},${cy + 18} ${cx + 11},${cy + 18}`}
-                  fill="#0066D6"
-                  fillOpacity="0.22"
-                  stroke="#0066D6"
+                  className="trip-m6-support-pin"
                   strokeWidth="2"
                 />
               )}
               {node.support === 'roller_y' && (
-                <g>
+                <g className="trip-m6-support-roller">
                   <polygon
                     points={`${cx},${cy + 2} ${cx - 10},${cy + 14} ${cx + 10},${cy + 14}`}
-                    fill="#D97706"
-                    fillOpacity="0.22"
-                    stroke="#D97706"
                     strokeWidth="2"
                   />
-                  <circle cx={cx - 5} cy={cy + 17} r="2.6" fill="#D97706" />
-                  <circle cx={cx + 5} cy={cy + 17} r="2.6" fill="#D97706" />
+                  <circle cx={cx - 5} cy={cy + 17.5} r="2.6" />
+                  <circle cx={cx + 5} cy={cy + 17.5} r="2.6" />
                 </g>
               )}
               {node.id === 'B4' && node.support === 'free' && (
-                <text x={cx - 22} y={cy + 20} fontSize="11" fontWeight="800" fill="#DC2626">
-                  {fa ? 'آزاد (بدون تکیه‌گاه!)' : 'Free (No support!)'}
-                </text>
+                <g transform={`translate(${cx + 10}, ${cy + 16})`}>
+                  <rect
+                    x="-132"
+                    y="-10"
+                    width="132"
+                    height="22"
+                    rx="6"
+                    className="trip-m6-free-badge-bg"
+                  />
+                  <text
+                    x="-66"
+                    y="4.5"
+                    textAnchor="middle"
+                    fontSize="10.8"
+                    fontWeight="800"
+                    className="trip-m6-free-badge-text"
+                  >
+                    {fa ? 'آزاد (بدون تکیه‌گاه!)' : 'Free (No support!)'}
+                  </text>
+                </g>
               )}
-              <circle cx={cx} cy={cy} r="4.2" fill="#FFFFFF" stroke="#0066D6" strokeWidth="2.2" />
+              <circle cx={cx} cy={cy} r="4.2" className="trip-m6-node-dot" strokeWidth="2.2" />
             </g>
           );
         })}
 
-        {/* Status Legend Pill inside SVG */}
-        <g transform="translate(14, 14)">
-          <rect width="236" height="28" rx="8" fill={strokeStatus} fillOpacity="0.14" stroke={strokeStatus} strokeWidth="1.2" />
-          <text x="118" y="18" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={strokeStatus}>
-            {!stable
-              ? fa ? 'ناپایدار · مکانیزم تکیه‌گاهی' : 'Unstable Mechanism'
-              : passed
-                ? fa ? `پذیرفته‌شده · خیز ${evaluation.maxDisp_mm} mm` : `Passed · δ = ${evaluation.maxDisp_mm} mm`
-                : fa ? `نیاز به اصلاح · خیز ${evaluation.maxDisp_mm} mm` : `Needs revision · δ = ${evaluation.maxDisp_mm} mm`}
+        {/* Status Legend Pill inside SVG (BiDi-isolated units so RTL never flips mm/numbers) */}
+        <g transform="translate(14, 12)">
+          <rect width="262" height="28" rx="8" className="trip-m6-status-pill-bg" strokeWidth="1.2" />
+          <text x="131" y="18" textAnchor="middle" fontSize="11.5" fontWeight="800" className="trip-m6-status-pill-text">
+            {!stable ? (
+              fa ? 'ناپایدار · مکانیزم تکیه‌گاهی' : 'Unstable Mechanism'
+            ) : passed ? (
+              fa ? (
+                <>
+                  پذیرفته‌شده · خیز{' '}
+                  <tspan direction="ltr" unicodeBidi="isolate">{evaluation.maxDisp_mm} mm</tspan>
+                </>
+              ) : (
+                `Passed · δ = ${evaluation.maxDisp_mm} mm`
+              )
+            ) : fa ? (
+              <>
+                نیاز به اصلاح · خیز{' '}
+                <tspan direction="ltr" unicodeBidi="isolate">{evaluation.maxDisp_mm} mm</tspan>
+              </>
+            ) : (
+              `Needs revision · δ = ${evaluation.maxDisp_mm} mm`
+            )}
           </text>
         </g>
       </svg>
@@ -247,6 +334,7 @@ export function PedestrianBridgeCapstone({
   cityStore,
   onUpdateCityStore,
   onGoToCity,
+  onOpenInFrame2D,
 }: PedestrianBridgeCapstoneProps) {
   const owner = useJourneyOwner();
   const fa = langMode !== 'en';
@@ -258,12 +346,22 @@ export function PedestrianBridgeCapstone({
     () => cityStore.savedBridge?.config ?? DEFAULT_BRIDGE_DESIGN
   );
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const lastSavedAtRef = useRef<string | null>(cityStore.savedBridge?.savedAt ?? null);
+
+  useEffect(() => {
+    const incomingSavedAt = cityStore.savedBridge?.savedAt ?? null;
+    if (incomingSavedAt && incomingSavedAt !== lastSavedAtRef.current && cityStore.savedBridge?.config) {
+      lastSavedAtRef.current = incomingSavedAt;
+      setConfig(cityStore.savedBridge.config);
+    }
+  }, [cityStore.savedBridge]);
 
   const evaluation = useMemo(() => evaluatePedestrianBridgeDesign(config), [config]);
 
   const handleSaveToCity = () => {
     const res = savePassedBridgeToCity(cityStore, evaluation);
     if (!res.saved) return;
+    lastSavedAtRef.current = res.store.savedBridge?.savedAt ?? null;
     saveCityStore(res.store, owner);
     onUpdateCityStore(res.store);
     setSavedNotice(
@@ -273,6 +371,26 @@ export function PedestrianBridgeCapstone({
       )
     );
   };
+
+  const handleOpenInFrame2D = () => {
+    // Also persist as draft so even a refresh keeps the imported pedestrian bridge model intact
+    saveFrame2DDraft(evaluation.model, evaluation.model.id);
+    if (onOpenInFrame2D) {
+      onOpenInFrame2D(evaluation.model);
+      return;
+    }
+    if (typeof window === 'undefined') return;
+    window.history.pushState(null, '', '/calculators/frame_2d');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const isDefaultConfig =
+    config.topology === DEFAULT_BRIDGE_DESIGN.topology &&
+    config.supportConfig === DEFAULT_BRIDGE_DESIGN.supportConfig &&
+    config.trussHeight_m === DEFAULT_BRIDGE_DESIGN.trussHeight_m &&
+    config.deckProfileId === DEFAULT_BRIDGE_DESIGN.deckProfileId &&
+    config.chordProfileId === DEFAULT_BRIDGE_DESIGN.chordProfileId;
 
   const showTrussControls = config.topology !== 'beam_only';
 
@@ -308,16 +426,25 @@ export function PedestrianBridgeCapstone({
               type="button"
               className="trip-m6-secondary-btn"
               data-testid="bridge-open-frame-2d"
-              onClick={() => {
-                if (typeof window === 'undefined') return;
-                window.history.pushState(null, '', '/calculators/frame_2d');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-                window.scrollTo({ top: 0, behavior: 'auto' });
-              }}
+              onClick={handleOpenInFrame2D}
             >
               <ArrowUpRight size={16} aria-hidden="true" />
-              <span>{t('باز کردن در 2D Frame', 'Open in 2D Frame')}</span>
+              <span>{t('وارد کردن کامل به 2D Frame', 'Import Full Bridge to 2D Frame')}</span>
             </button>
+            {!isDefaultConfig && (
+              <button
+                type="button"
+                className="trip-m6-secondary-btn"
+                data-testid="bridge-reset-default"
+                onClick={() => {
+                  setSavedNotice(null);
+                  setConfig(DEFAULT_BRIDGE_DESIGN);
+                }}
+              >
+                <RotateCcw size={15} aria-hidden="true" />
+                <span>{t('بازنشانی', 'Reset')}</span>
+              </button>
+            )}
           </div>
         </div>
 

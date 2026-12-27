@@ -1,6 +1,5 @@
 import React, {
   Suspense,
-  lazy,
   useEffect,
   useState,
   type ButtonHTMLAttributes,
@@ -12,11 +11,13 @@ import {
   releaseWebGLGlassSlot,
   scheduleIdleWebGLGlassActivation,
 } from '../../platform/design/liquid_glass_policy';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
 import type { GlassButtonSize } from '../liquid-glass/glass-button';
+import { GlassErrorBoundary } from './GlassErrorBoundary';
 
 // Lazy-load verbatim MIT GlassButton (bilalgursen/liquid-glass) only on capable GPU clients
 // so SSR, mobile, and initial HTML paint remain ultra-lightweight.
-const LazyWebGLGlassButton = lazy(() =>
+const LazyWebGLGlassButton = lazyWithRetry(() =>
   import('../liquid-glass/glass-button').then((m) => ({ default: m.GlassButton }))
 );
 
@@ -111,26 +112,28 @@ export const UniversityGlassButton: React.FC<UniversityGlassButtonProps> = ({
   }
 
   return (
-    <Suspense fallback={fallbackButton}>
-      <LazyWebGLGlassButton
-        material={material}
-        size={size}
-        icon={icon}
-        iconPosition={iconPosition}
-        tint={tint}
-        pull={pull}
-        tempo={tempo}
-        type={type}
-        className={className}
-        onClick={
-          onClick
-            ? (e) => onClick(e as unknown as React.MouseEvent<HTMLButtonElement>)
-            : undefined
-        }
-        {...rest}
-      >
-        {children}
-      </LazyWebGLGlassButton>
-    </Suspense>
+    <GlassErrorBoundary fallback={fallbackButton}>
+      <Suspense fallback={fallbackButton}>
+        <LazyWebGLGlassButton
+          material={material}
+          size={size}
+          icon={icon}
+          iconPosition={iconPosition}
+          tint={tint}
+          pull={pull}
+          tempo={tempo}
+          type={type}
+          className={className}
+          onClick={
+            onClick
+              ? (e) => onClick(e as unknown as React.MouseEvent<HTMLButtonElement>)
+              : undefined
+          }
+          {...rest}
+        >
+          {children}
+        </LazyWebGLGlassButton>
+      </Suspense>
+    </GlassErrorBoundary>
   );
 };

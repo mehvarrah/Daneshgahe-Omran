@@ -1,6 +1,5 @@
 import React, {
   Suspense,
-  lazy,
   useEffect,
   useState,
   type ButtonHTMLAttributes,
@@ -13,10 +12,12 @@ import {
   releaseWebGLGlassSlot,
   scheduleIdleWebGLGlassActivation,
 } from '../../platform/design/liquid_glass_policy';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
 import type { GlassActionSweep } from '../liquid-glass/glass-action-button';
 import type { GlassButtonSize } from '../liquid-glass/glass-button';
+import { GlassErrorBoundary } from './GlassErrorBoundary';
 
-const LazyWebGLGlassActionButton = lazy(() =>
+const LazyWebGLGlassActionButton = lazyWithRetry(() =>
   import('../liquid-glass/glass-action-button').then((m) => ({
     default: m.GlassActionButton,
   }))
@@ -139,22 +140,24 @@ export const UniversityGlassActionButton: React.FC<UniversityGlassActionButtonPr
   }
 
   return (
-    <Suspense fallback={fallbackButton}>
-      <LazyWebGLGlassActionButton
-        dir="ltr"
-        size={size === 'xl' ? 'lg' : size}
-        material={material}
-        pendingLabel={pendingLabel}
-        successLabel={successLabel}
-        resetAfter={resetAfter}
-        onAction={onAction}
-        sweep={sweep}
-        disabled={disabled}
-        className={className}
-        {...rest}
-      >
-        {children}
-      </LazyWebGLGlassActionButton>
-    </Suspense>
+    <GlassErrorBoundary fallback={fallbackButton}>
+      <Suspense fallback={fallbackButton}>
+        <LazyWebGLGlassActionButton
+          dir="ltr"
+          size={size === 'xl' ? 'lg' : size}
+          material={material}
+          pendingLabel={pendingLabel}
+          successLabel={successLabel}
+          resetAfter={resetAfter}
+          onAction={onAction}
+          sweep={sweep}
+          disabled={disabled}
+          className={className}
+          {...rest}
+        >
+          {children}
+        </LazyWebGLGlassActionButton>
+      </Suspense>
+    </GlassErrorBoundary>
   );
 };

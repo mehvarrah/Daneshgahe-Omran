@@ -4982,7 +4982,7 @@
 
 .trip-m6-hub {
   scroll-margin-top: 84px;
-  padding-bottom: 24px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 .trip-m6-switcher {
@@ -5655,7 +5655,325 @@
   min-height: 44px;
 }
 
+/* ========================================================================= */
+/* Bridge & Isometric City Theme-Safe SVG Tokens (Light + Dark High Contrast) */
+/* ========================================================================= */
 
+.trip-m6-bridge-svg {
+  --m6-status-color: #D97706;
+  --m6-status-bg: rgba(217, 119, 6, 0.14);
+}
 
+.trip-m6-bridge-svg.tone-passed {
+  --m6-status-color: #059669;
+  --m6-status-bg: rgba(5, 150, 105, 0.14);
+}
 
+.trip-m6-bridge-svg.tone-unstable {
+  --m6-status-color: #DC2626;
+  --m6-status-bg: rgba(220, 38, 38, 0.14);
+}
 
+.dark .trip-m6-bridge-svg {
+  --m6-status-color: #FBBF24;
+  --m6-status-bg: rgba(251, 191, 36, 0.18);
+}
+
+.dark .trip-m6-bridge-svg.tone-passed {
+  --m6-status-color: #34D399;
+  --m6-status-bg: rgba(52, 211, 153, 0.18);
+}
+
+.dark .trip-m6-bridge-svg.tone-unstable {
+  --m6-status-color: #F87171;
+  --m6-status-bg: rgba(248, 113, 113, 0.18);
+}
+
+.trip-m6-svg-river {
+  fill: #0284C7;
+  fill-opacity: 0.18;
+}
+
+.dark .trip-m6-svg-river {
+  fill: #38BDF8;
+  fill-opacity: 0.22;
+}
+
+.trip-m6-svg-span-label {
+  fill: #0369A1;
+}
+
+.dark .trip-m6-svg-span-label {
+  fill: #7DD3FC;
+}
+
+.trip-m6-svg-udl {
+  stroke: #DC2626;
+}
+
+.dark .trip-m6-svg-udl {
+  stroke: #FCA5A5;
+}
+
+.trip-m6-svg-point-load {
+  stroke: #B91C1C;
+}
+
+.dark .trip-m6-svg-point-load {
+  stroke: #F87171;
+}
+
+.trip-m6-svg-pill-bg {
+  fill: #FFFFFF;
+  fill-opacity: 0.92;
+  stroke: rgba(220, 38, 38, 0.28);
+  stroke-width: 1;
+}
+
+.dark .trip-m6-svg-pill-bg {
+  fill: #0C2135;
+  fill-opacity: 0.92;
+  stroke: rgba(248, 113, 113, 0.42);
+}
+
+.trip-m6-svg-load-text {
+  fill: #B91C1C;
+  stroke: none;
+}
+
+.trip-m6-svg-point-text {
+  fill: #991B1B;
+  stroke: none;
+}
+
+.dark .trip-m6-svg-load-text,
+.dark .trip-m6-svg-point-text {
+  fill: #FECACA;
+}
+
+.trip-m6-deck-member {
+  stroke: #173B59;
+}
+
+.dark .trip-m6-deck-member {
+  stroke: #E2EEF9;
+}
+
+.trip-m6-truss-member {
+  stroke: #0066D6;
+}
+
+.dark .trip-m6-truss-member {
+  stroke: #60A5FA;
+}
+
+.trip-m6-deflected-curve {
+  stroke: var(--m6-status-color);
+}
+
+.trip-m6-support-pin {
+  fill: #0066D6;
+  fill-opacity: 0.22;
+  stroke: #0066D6;
+}
+
+.dark .trip-m6-support-pin {
+  fill: #60A5FA;
+  fill-opacity: 0.26;
+  stroke: #60A5FA;
+}
+
+.trip-m6-support-roller polygon {
+  fill: #D97706;
+  fill-opacity: 0.22;
+  stroke: #D97706;
+}
+
+.trip-m6-support-roller circle {
+  fill: #D97706;
+}
+
+.dark .trip-m6-support-roller polygon {
+  fill: #FBBF24;
+  fill-opacity: 0.26;
+  stroke: #FBBF24;
+}
+
+.dark .trip-m6-support-roller circle {
+  fill: #FBBF24;
+}
+
+.trip-m6-free-badge-bg {
+  fill: #FEF2F2;
+  stroke: #DC2626;
+  stroke-width: 1.2;
+}
+
+.trip-m6-free-badge-text {
+  fill: #B91C1C;
+}
+
+.dark .trip-m6-free-badge-bg {
+  fill: #450A0A;
+  stroke: #F87171;
+}
+
+.dark .trip-m6-free-badge-text {
+  fill: #FECACA;
+}
+
+.trip-m6-node-dot {
+  fill: #FFFFFF;
+  stroke: #0066D6;
+}
+
+.dark .trip-m6-node-dot {
+  fill: #0C2135;
+  stroke: #7DD3FC;
+}
+
+.trip-m6-status-pill-bg {
+  fill: var(--m6-status-bg);
+  stroke: var(--m6-status-color);
+}
+
+.trip-m6-status-pill-text {
+  fill: var(--m6-status-color);
+}
+
+/* Personal Isometric City SVG Light & Dark Tokens */
+.trip-m6-iso-svg {
+  --m6-locked-pad: #94A3B8;
+  --m6-locked-stroke: #64748B;
+  --m6-locked-fg: #475569;
+  --m6-locked-sub: #64748B;
+  --m6-locked-deep: #334155;
+  --m6-bridge-deck: #0F172A;
+  --m6-bridge-chord: #0066D6;
+  --m6-selected-stroke: #0066D6;
+  --m6-pill-locked-bg: #1E293B;
+}
+
+.dark .trip-m6-iso-svg {
+  --m6-locked-pad: #64748B;
+  --m6-locked-stroke: #94A3B8;
+  --m6-locked-fg: #CBD5E1;
+  --m6-locked-sub: #94A3B8;
+  --m6-locked-deep: #64748B;
+  --m6-bridge-deck: #F1F5F9;
+  --m6-bridge-chord: #60A5FA;
+  --m6-selected-stroke: #7DD3FC;
+  --m6-pill-locked-bg: #1E3A54;
+}
+
+.trip-m6-iso-terrain {
+  fill: #E0F2FE;
+  fill-opacity: 0.52;
+  stroke: #0284C7;
+  stroke-opacity: 0.32;
+}
+
+.dark .trip-m6-iso-terrain {
+  fill: #13324D;
+  fill-opacity: 0.86;
+  stroke: #38BDF8;
+  stroke-opacity: 0.4;
+}
+
+.trip-m6-iso-river {
+  fill: #38BDF8;
+  fill-opacity: 0.42;
+}
+
+.dark .trip-m6-iso-river {
+  fill: #0EA5E9;
+  fill-opacity: 0.48;
+}
+
+.trip-m6-iso-road {
+  stroke: #64748B;
+  stroke-opacity: 0.26;
+}
+
+.dark .trip-m6-iso-road {
+  stroke: #94A3B8;
+  stroke-opacity: 0.34;
+}
+
+/* High-contrast per-discipline inspector badges in Light & Dark modes */
+.trip-m6-discipline-badge[data-discipline="steel"] {
+  border-color: #0066D6;
+  color: #0055B3;
+  background: rgba(0, 102, 214, 0.08);
+}
+.dark .trip-m6-discipline-badge[data-discipline="steel"] {
+  border-color: #60A5FA;
+  color: #93C5FD;
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.trip-m6-discipline-badge[data-discipline="geotech"] {
+  border-color: #B45309;
+  color: #92400E;
+  background: rgba(180, 83, 9, 0.08);
+}
+.dark .trip-m6-discipline-badge[data-discipline="geotech"] {
+  border-color: #FBBF24;
+  color: #FDE68A;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.trip-m6-discipline-badge[data-discipline="analysis"] {
+  border-color: #0284C7;
+  color: #0369A1;
+  background: rgba(2, 132, 199, 0.08);
+}
+.dark .trip-m6-discipline-badge[data-discipline="analysis"] {
+  border-color: #38BDF8;
+  color: #BAE6FD;
+  background: rgba(14, 165, 233, 0.16);
+}
+
+.trip-m6-discipline-badge[data-discipline="concrete"] {
+  border-color: #475569;
+  color: #334155;
+  background: rgba(71, 85, 105, 0.09);
+}
+.dark .trip-m6-discipline-badge[data-discipline="concrete"] {
+  border-color: #94A3B8;
+  color: #E2E8F0;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.trip-m6-discipline-badge[data-discipline="water"] {
+  border-color: #0891B2;
+  color: #0E7490;
+  background: rgba(8, 145, 178, 0.08);
+}
+.dark .trip-m6-discipline-badge[data-discipline="water"] {
+  border-color: #22D3EE;
+  color: #A5F3FC;
+  background: rgba(6, 182, 212, 0.16);
+}
+
+.trip-m6-discipline-badge[data-discipline="roads"] {
+  border-color: #4F46E5;
+  color: #4338CA;
+  background: rgba(79, 70, 229, 0.08);
+}
+.dark .trip-m6-discipline-badge[data-discipline="roads"] {
+  border-color: #A5B4FC;
+  color: #C7D2FE;
+  background: rgba(99, 102, 241, 0.18);
+}
+
+.trip-m6-discipline-badge[data-discipline="seismic"] {
+  border-color: #059669;
+  color: #047857;
+  background: rgba(5, 150, 105, 0.08);
+}
+.dark .trip-m6-discipline-badge[data-discipline="seismic"] {
+  border-color: #34D399;
+  color: #A7F3D0;
+  background: rgba(16, 185, 129, 0.16);
+}

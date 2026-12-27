@@ -1,14 +1,16 @@
-import React, { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import React, { Suspense, useEffect, useState, type ReactNode } from 'react';
 import {
   acquireWebGLGlassSlot,
   detectLiquidGlassWebGLEligibility,
   releaseWebGLGlassSlot,
   scheduleIdleWebGLGlassActivation,
 } from '../../platform/design/liquid_glass_policy';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
 import type { GlassTabOption } from '../liquid-glass/glass-tabs';
+import { GlassErrorBoundary } from './GlassErrorBoundary';
 
 // Lazy-load verbatim MIT GlassTabs (GlassLens + @ui-sdk/react) only on capable GPU clients.
-const LazyWebGLGlassTabs = lazy(() =>
+const LazyWebGLGlassTabs = lazyWithRetry(() =>
   import('../liquid-glass/glass-tabs').then((m) => ({ default: m.GlassTabs }))
 );
 
@@ -151,24 +153,26 @@ export function UniversityGlassTabs<T extends string>({
   }>;
 
   return (
-    <Suspense fallback={fallbackTabs}>
-      <div
-        className="inline-flex max-w-full"
-        onPointerEnter={() => {
-          for (const opt of options) opt.onPrefetch?.();
-        }}
-      >
-        <WebGLTabsTyped
-          key={dirKey}
-          aria-label={ariaLabel}
-          options={mappedOptions}
-          value={value}
-          onValueChange={onValueChange}
-          size={size}
-          highlightClassName={highlightClassName}
-          className={className}
-        />
-      </div>
-    </Suspense>
+    <GlassErrorBoundary fallback={fallbackTabs}>
+      <Suspense fallback={fallbackTabs}>
+        <div
+          className="inline-flex max-w-full"
+          onPointerEnter={() => {
+            for (const opt of options) opt.onPrefetch?.();
+          }}
+        >
+          <WebGLTabsTyped
+            key={dirKey}
+            aria-label={ariaLabel}
+            options={mappedOptions}
+            value={value}
+            onValueChange={onValueChange}
+            size={size}
+            highlightClassName={highlightClassName}
+            className={className}
+          />
+        </div>
+      </Suspense>
+    </GlassErrorBoundary>
   );
 }

@@ -1,6 +1,5 @@
 import React, {
   Suspense,
-  lazy,
   useEffect,
   useState,
   type HTMLAttributes,
@@ -12,9 +11,11 @@ import {
   releaseWebGLGlassSlot,
   scheduleIdleWebGLGlassActivation,
 } from '../../platform/design/liquid_glass_policy';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
+import { GlassErrorBoundary } from './GlassErrorBoundary';
 
 // Lazy-load verbatim MIT GlassCard (bilalgursen/liquid-glass) only on capable GPU clients.
-const LazyWebGLGlassCard = lazy(() =>
+const LazyWebGLGlassCard = lazyWithRetry(() =>
   import('../liquid-glass/glass-card').then((m) => ({ default: m.GlassCard }))
 );
 
@@ -89,17 +90,19 @@ export const UniversityGlassPlate: React.FC<UniversityGlassPlateProps> = ({
   }
 
   return (
-    <Suspense fallback={fallbackPlate}>
-      <LazyWebGLGlassCard
-        blur={blur}
-        tint={tint}
-        live={live}
-        className={`${corners} ${className}`}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </LazyWebGLGlassCard>
-    </Suspense>
+    <GlassErrorBoundary fallback={fallbackPlate}>
+      <Suspense fallback={fallbackPlate}>
+        <LazyWebGLGlassCard
+          blur={blur}
+          tint={tint}
+          live={live}
+          className={`${corners} ${className}`}
+          style={style}
+          {...rest}
+        >
+          {children}
+        </LazyWebGLGlassCard>
+      </Suspense>
+    </GlassErrorBoundary>
   );
 };

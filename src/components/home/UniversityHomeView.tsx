@@ -50,6 +50,7 @@ import {
   UniversityGlassPlate,
 } from '../university-glass';
 import { lazyWithRetry } from '../../platform/loading/lazy_import';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { prefetchOnce } from '../../lib/routing/route_prefetch';
 import { sortFacultiesForDisplay } from '../../lib/faculty/faculty_display_order';
 
@@ -422,13 +423,19 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       {/* =================================================================== */}
       <div ref={observatoryAnchorRef} className="[overflow-anchor:none]">
         {mountObservatory ? (
-          <Suspense fallback={observatoryPlaceholder}>
-            <LazyLiveEngineeringObservatory
-              langMode={langMode}
-              onOpenFaculties={onOpenFaculties}
-              onOpenCalculators={onOpenCalculators}
-            />
-          </Suspense>
+          <ErrorBoundary
+            langMode={langMode}
+            fallbackTitleFa="در بارگذاری میز آزمایشگاه مهندسی خطا رخ داد"
+            fallbackTitleEn="Engineering Bench could not load"
+          >
+            <Suspense fallback={observatoryPlaceholder}>
+              <LazyLiveEngineeringObservatory
+                langMode={langMode}
+                onOpenFaculties={onOpenFaculties}
+                onOpenCalculators={onOpenCalculators}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : observatoryPlaceholder}
       </div>
 

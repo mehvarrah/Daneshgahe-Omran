@@ -47,23 +47,35 @@
   flex-shrink: 0;
 }
 
-/* Local overflow containment for KaTeX equations so 320px viewports never scroll horizontally */
+/* Local overflow containment for KaTeX equations so 320px viewports never scroll horizontally,
+   without spawning gray scrollbars beside/below inline math glyphs */
 .kr-shell .katex-block {
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding-block: 0.15rem;
+  padding-block: 0.25rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.kr-shell .katex-block::-webkit-scrollbar,
+.kr-shell .katex-display::-webkit-scrollbar {
+  display: none;
 }
 
 .kr-shell .katex-inline {
   display: inline-block;
   max-width: 100%;
-  overflow-x: auto;
-  vertical-align: middle;
+  overflow: visible;
+  vertical-align: baseline;
 }
 
 .kr-shell .katex-display {
   margin: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
