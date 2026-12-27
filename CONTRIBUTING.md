@@ -6,6 +6,8 @@ Thank you for contributing to **Daneshgahe Omran**. This guide summarizes where 
 
 ## 1. Where Should New Files Go?
 
+Full map: [`docs/REPOSITORY_STRUCTURE.md`](./docs/REPOSITORY_STRUCTURE.md) and [`src/components/README.md`](./src/components/README.md). No folder is a dumping ground: every file lives in its topic folder.
+
 Follow the **Hybrid Layered + Domain/Faculty-Oriented Architecture** (detailed in [`docs/architecture/ARCHITECTURE.md`](./docs/architecture/ARCHITECTURE.md)):
 
 | What You Are Adding | Destination | Rule / Note |
@@ -17,7 +19,7 @@ Follow the **Hybrid Layered + Domain/Faculty-Oriented Architecture** (detailed i
 | Cross-faculty catalogs & shared metadata | `src/data/` | Pure data only — never import `src/components/`, `src/lib/`, or `src/app/`. |
 | Pure engineering solver, physics engine, or domain test | `src/lib/<domain>/` | Place inside the matching domain folder (`mechanics`, `structural`, `concrete`, `steel`, `steel_connections_3d`, `chopra`, `fluids`, `construction`, `math`, `english`, `civil_calculators`, `formula_intelligence`). Keep 100% DOM-free. |
 | App-wide core service (routing, reader, progress, dynamic loaders) | `src/lib/` | Never import `src/components/` or `src/app/`. |
-| Modular React UI, SVG diagram, KaTeX, or 3D studio component | `src/components/` | Never import from `src/app/`. |
+| Modular React UI, SVG diagram, KaTeX, or 3D studio component | `src/components/<topic>/` | Never flat in `src/components/` root and never import from `src/app/`. See the folder map in [`src/components/README.md`](./src/components/README.md) for where each topic lives. |
 | Top-level SPA route view or navigation shell | `src/app/` | Lazy-load heavy views via `src/app/lazy_views.tsx`. |
 
 > **Do not create `src/utils/`.** Place cross-cutting runtime utilities in `src/platform/` and engineering math helpers in `src/lib/<domain>/`.

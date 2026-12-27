@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LangMode } from '../../contracts/app';
 import type { AnimationSceneId, CalculatorId } from '../../contracts/calculator_modes';
-import { prefetchOnce } from '../../lib/route_prefetch';
+import { prefetchOnce } from '../../lib/routing/route_prefetch';
 import { UniversityGlassButton, UniversityGlassTabs } from '../../components/university-glass';
 import {
   SteelConnections3DLab,

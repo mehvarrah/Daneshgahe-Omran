@@ -14,17 +14,17 @@ import {
 } from 'lucide-react';
 import type { Chapter, LangMode, Movie } from '../../contracts/app';
 import type { UniversityFaculty } from '../../data/university_faculties';
-import { CHAPTERS_RICH } from '../../data/chapters_rich';
+import { CHAPTERS_RICH } from '../../data/chapters/chapters_rich';
 import {
   FAC01_MOM_TRACK,
   FAC01_STATICS_TRACK,
 } from '../../data/faculties/fac01/fac01_core_curriculum';
 import { TOPIC_ANIM_META, type TopicAnimId } from '../../data/topic_anim_meta';
 import { getModuleSpec } from '../../data/module_specs';
-import type { FacultyCurriculumNode } from '../../lib/study_progress';
-import { FacultySidebarNav } from '../../components/FacultySidebarNav';
+import type { FacultyCurriculumNode } from '../../lib/learning/study_progress';
+import { FacultySidebarNav } from '../../components/faculty/FacultySidebarNav';
 import { ReaderModeToggleButton } from '../../components/reader/ReaderModeToggleButton';
-import { TextbookMath, RichMathText } from '../../components/TextbookMath';
+import { TextbookMath, RichMathText } from '../../components/lesson/TextbookMath';
 import { UniversityGlassButton, UniversityGlassTabs } from '../../components/university-glass';
 import {
   AppendicesReference,

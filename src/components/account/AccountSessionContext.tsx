@@ -57,7 +57,7 @@ import {
   type SavedProjectListItemDto,
   type SavedProjectRecordDto,
   type TodayReviewResponseDto,
-} from '../../platform/account_api';
+} from '../../platform/storage/account_api';
 import {
   applyPendingOpsToCompletedSet,
   applyPendingOpsToLibraryItems,
@@ -74,11 +74,11 @@ import {
   writeUserSyncMeta,
   type QueuedSyncOperation,
   type SyncDisplayState,
-} from '../../platform/sync_queue';
+} from '../../platform/storage/sync_queue';
 import {
   purgeJourneyUserCache,
   purgeOtherJourneyUserCaches,
-} from '../../platform/journey_sync_store';
+} from '../../platform/storage/journey_sync_store';
 
 export type AccountSessionStatus = 'loading' | 'guest_only' | 'signed_out' | 'signed_in';
 

@@ -2,13 +2,13 @@ import { lazy, Suspense, useState } from 'react';
 import type { LangMode } from '../../contracts/app';
 import { corners, tankPeriods, tankResponse } from '../../lib/chopra/chopra_ch06_spectrum';
 import { createRecordStudio } from '../../lib/chopra/chopra_ch06_studio';
-import { TextbookMath } from '../TextbookMath';
+import { TextbookMath } from '../lesson/TextbookMath';
 import { ChapterPages, ChapterTabs, useChapterTab } from './ChapterReading';
 import { Checkpoint, type CheckQuestion } from './Checkpoint';
 import { SpectrumLab } from './SpectrumLab';
 
 const Multimedia = lazy(() =>
-  import('../ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
+  import('./ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
 );
 const parts = [
   {

@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Activity } from 'lucide-react';
 import { useId } from 'react';
 import { formatChapterFolio, toPersianDigits } from '../../lib/chopra/chopra_chapter_cards';
 import type { ChopraChapterRegistryItem } from '../../data/faculties/fac07/chopra_tracking_matrix';
-import type { ChopraCourseProgressSummary } from '../../lib/study_progress';
+import type { ChopraCourseProgressSummary } from '../../lib/learning/study_progress';
 
 // Schematic first-mode displacement over an undeformed frame.
 function FrameDrawing() {

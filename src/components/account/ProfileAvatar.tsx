@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getProfileInitials, isValidProfileAvatarUrl } from '../../platform/profile_avatars';
+import { getProfileInitials, isValidProfileAvatarUrl } from '../../platform/media/profile_avatars';
 
 export type ProfileAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 

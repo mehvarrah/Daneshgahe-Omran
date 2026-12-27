@@ -8,7 +8,7 @@ import {
   type TowerModel,
   type TrialShape,
 } from '../../lib/chopra/chopra_ch08_rayleigh';
-import { TextbookMath } from '../TextbookMath';
+import { TextbookMath } from '../lesson/TextbookMath';
 
 interface TowerProps {
   fa: boolean;

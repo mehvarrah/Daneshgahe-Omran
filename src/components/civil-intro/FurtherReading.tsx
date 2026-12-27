@@ -3,13 +3,13 @@ import { Building2, ChevronDown, Compass, GraduationCap, NotebookPen } from 'luc
 import type { LangMode } from '../../contracts/app';
 import { HOME_FACULTIES_LITE } from '../../data/home_catalog_lite';
 import type { FacultyId } from '../../data/university_faculties';
-import { pickLangText } from '../../platform/bilingual';
-import { lazyWithRetry } from '../../platform/lazy_import';
-import { sortFacultiesForDisplay } from '../../lib/faculty_display_order';
-import { BilingualSubtitle } from '../BilingualSubtitle';
-import { FacultyEmblemBadge } from '../FacultyEmblem';
+import { pickLangText } from '../../platform/i18n/bilingual';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
+import { sortFacultiesForDisplay } from '../../lib/faculty/faculty_display_order';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
+import { FacultyEmblemBadge } from '../faculty/FacultyEmblem';
 
-const Formula = lazyWithRetry(() => import('../TextbookMath').then(m => ({ default: m.TextbookMath })));
+const Formula = lazyWithRetry(() => import('../lesson/TextbookMath').then(m => ({ default: m.TextbookMath })));
 
 const questions: Record<FacultyId, [string, string]> = {
   fac01: ['چرا قفسهٔ پر از کتاب از وسط خم می‌شود؟', 'Why does a full bookshelf bend in the middle?'],

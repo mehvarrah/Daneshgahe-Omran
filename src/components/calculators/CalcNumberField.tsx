@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { parseCalcNumber, sanitizeLiveDecimalInput } from '../../lib/calc_input_utils';
+import { parseCalcNumber, sanitizeLiveDecimalInput } from '../../lib/calculators/calc_input_utils';
 
 /**
  * Shared calculator input field + context, extracted from

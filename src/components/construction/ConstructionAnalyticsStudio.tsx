@@ -13,7 +13,7 @@ import {
   Layers,
   Target,
 } from 'lucide-react';
-import type { LangMode } from '../ChapterSandbox';
+import type { LangMode } from '../views/ChapterSandbox';
 import {
   FAC10_CAREER_ROLES,
   FAC10_COMPETENCIES,

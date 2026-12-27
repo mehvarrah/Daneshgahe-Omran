@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { BusFront, Footprints, Landmark, MapPinned } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { pickLangText } from '../../platform/bilingual';
-import { BilingualSubtitle } from '../BilingualSubtitle';
+import { pickLangText } from '../../platform/i18n/bilingual';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 
 const paths = {
   gate: { line: 'M509 109H97', left: 211, right: 389, y: 109 },

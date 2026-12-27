@@ -1,6 +1,6 @@
 import { Checkpoint, type CheckQuestion } from './Checkpoint';
 import { ChevronDown } from 'lucide-react';
-import { TextbookMath } from '../TextbookMath';
+import { TextbookMath } from '../lesson/TextbookMath';
 import { TimeStepLab } from './TimeStepLab';
 
 const sections = [

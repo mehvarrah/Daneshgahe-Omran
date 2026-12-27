@@ -1,13 +1,13 @@
 import { lazy, Suspense, useState } from 'react';
 import type { LangMode } from '../../contracts/app';
 import { designFrame, inelasticStudio } from '../../lib/chopra/chopra_ch07_response';
-import { TextbookMath } from '../TextbookMath';
+import { TextbookMath } from '../lesson/TextbookMath';
 import { ChapterPages, ChapterTabs, useChapterTab } from './ChapterReading';
 import { Checkpoint, type CheckQuestion } from './Checkpoint';
 import { YieldLab } from './YieldLab';
 
 const Multimedia = lazy(() =>
-  import('../ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
+  import('./ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
 );
 const parts = [
   {

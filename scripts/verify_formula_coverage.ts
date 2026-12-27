@@ -6,7 +6,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { expressionToLatex, splitFormulaClauses } from '../src/lib/katex_latex_engine';
+import { expressionToLatex, splitFormulaClauses } from '../src/lib/math/katex_latex_engine';
 import {
   parseFormulaAst,
   buildHighlightedFormulaTex,

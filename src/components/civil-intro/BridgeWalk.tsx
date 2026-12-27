@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Footprints, MoveHorizontal } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { pickLangText } from '../../platform/bilingual';
-import { BilingualSubtitle } from '../BilingualSubtitle';
+import { pickLangText } from '../../platform/i18n/bilingual';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 
 function SideView({ position }: { position: number }) {
   // A single static point load between two simple supports. Taking moments

@@ -7,10 +7,10 @@ import data from '../src/data/mecmovies.json';
 import { FA_MOVIES, FA_CHAPTERS } from '../src/data/translations_fa';
 import { getModuleSpec } from '../src/data/module_specs';
 import { buildStoryboardForModule } from '../src/data/lesson_storyboards';
-import { CHAPTERS_RICH } from '../src/data/chapters_rich';
-import { CHAPTER_FULL_LESSONS } from '../src/data/chapter_lessons_full';
-import { resolveSubVariant } from '../src/components/EngineeringDiagram';
-import { mapDiagramTo3DMode } from '../src/components/Mechanics3DViewer';
+import { CHAPTERS_RICH } from '../src/data/chapters/chapters_rich';
+import { CHAPTER_FULL_LESSONS } from '../src/data/chapters/chapter_lessons_full';
+import { resolveSubVariant } from '../src/components/diagrams/EngineeringDiagram';
+import { mapDiagramTo3DMode } from '../src/components/mechanics/Mechanics3DViewer';
 import {
   STEEL_SHAPES_TABLE,
   MATERIAL_PROPERTIES_TABLE,
@@ -18,7 +18,7 @@ import {
   BEAM_DEFLECTION_CASES,
   CENTROID_SHAPES,
   INERTIA_SHAPES,
-} from '../src/data/appendices_data';
+} from '../src/data/chapters/appendices_data';
 import { SOLVED_PROBLEMS_BANK } from '../src/data/solved_problems_bank';
 import { GRADED_EXAM_BANK } from '../src/data/exams_bank';
 

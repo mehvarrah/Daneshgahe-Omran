@@ -18,11 +18,11 @@ import {
   INERTIA_SHAPES,
   MATERIAL_PROPERTIES_TABLE,
   STEEL_SHAPES_TABLE,
-} from '../src/data/appendices_data';
+} from '../src/data/chapters/appendices_data';
 import { FRAME_2D_PRESETS, SECTION_PROFILES } from '../src/lib/structural/frame2d_engine';
 import { BEAM_48_CATALOG } from '../src/lib/mechanics/beam48_engine';
-import { ADVANCED_TOPICS } from '../src/components/AdvancedTopicsView';
-import { ADVANCED_TOPICS_GUIDES } from '../src/data/advanced_topics_data';
+import { ADVANCED_TOPICS } from '../src/components/views/AdvancedTopicsView';
+import { ADVANCED_TOPICS_GUIDES } from '../src/data/chapters/advanced_topics_data';
 import { FAC02_STRUCTURAL_LESSONS } from '../src/data/faculties/fac02/fac02_structural_lessons';
 import { FAC03_GEOTECH_LESSONS } from '../src/data/faculties/fac03/fac03_geotech_lessons';
 import { FAC04_HIGHWAY_LESSONS } from '../src/data/faculties/fac04/fac04_highway_lessons';
@@ -106,8 +106,8 @@ import { MECHANICS_CHAPTER_VISUALS } from '../src/data/mechanics_chapter_visuals
 import {
   buildFacultyCurriculum,
   computeConcreteDualTrackProgress,
-} from '../src/lib/study_progress';
-import { resolveLessonChunkKey } from '../src/lib/faculty_lessons_loader';
+} from '../src/lib/learning/study_progress';
+import { resolveLessonChunkKey } from '../src/lib/faculty/faculty_lessons_loader';
 import { FAC13_BIBLIOGRAPHY } from '../src/data/faculties/fac13/fac13_bibliography';
 import {
   FAC13_PLACEMENT_QUESTIONS,

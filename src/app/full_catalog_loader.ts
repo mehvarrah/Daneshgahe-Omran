@@ -1,8 +1,8 @@
 import type { AssignmentItem, Chapter, LangMode, Movie } from '../contracts/app';
 import type { FacultyId, UniversityFaculty } from '../data/university_faculties';
-import type { FacultyLessonsMap } from '../lib/faculty_lessons_loader';
-import type { FacultyCurriculumNode } from '../lib/study_progress';
-import { prefetchOnce } from '../lib/route_prefetch';
+import type { FacultyLessonsMap } from '../lib/faculty/faculty_lessons_loader';
+import type { FacultyCurriculumNode } from '../lib/learning/study_progress';
+import { prefetchOnce } from '../lib/routing/route_prefetch';
 
 export interface FullCatalogBundle {
   chapters: Chapter[];
@@ -60,8 +60,8 @@ export function loadFullCatalog(): Promise<FullCatalogBundle> {
     import('../data/mecmovies.json'),
     import('../data/university_faculties'),
     import('../data/translations_fa'),
-    import('../lib/study_progress'),
-    import('../lib/faculty_lessons_loader'),
+    import('../lib/learning/study_progress'),
+    import('../lib/faculty/faculty_lessons_loader'),
     import('./chapter_display'),
   ])
     .then(([mecMod, facMod, trMod, progMod, loaderMod, dispMod]) => {

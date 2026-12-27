@@ -6,8 +6,8 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { AppendixTabId, FacultyAssetTarget } from './data/university_faculties';
-import type { BenchSeed, HomeCalculatorOptions } from './lib/engineering_bench';
-import type { FacultyLessonsMap } from './lib/faculty_lessons_loader';
+import type { BenchSeed, HomeCalculatorOptions } from './lib/calculators/engineering_bench';
+import type { FacultyLessonsMap } from './lib/faculty/faculty_lessons_loader';
 import type { AssignmentItem, Chapter, LangMode, Movie } from './contracts/app';
 import type {
   AnimationSceneId,
@@ -25,9 +25,9 @@ import type {
   SurveyingModeId,
   WaterEnvModeId,
 } from './contracts/calculator_modes';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { UniversityHomeView } from './components/UniversityHomeView';
-import { UniversityFooter } from './components/UniversityFooter';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { UniversityHomeView } from './components/home/UniversityHomeView';
+import { UniversityFooter } from './components/home/UniversityFooter';
 import {
   UniversityGlassButton,
   UniversityGlassToaster,
@@ -62,8 +62,8 @@ import {
   canonicalizeRouteUrl,
   parseAppLocation,
   type ActiveView,
-} from './lib/hash_route';
-import { prefetchFacultyRoute } from './lib/route_prefetch';
+} from './lib/routing/hash_route';
+import { prefetchFacultyRoute } from './lib/routing/route_prefetch';
 import {
   getSafe,
   isStorageAvailable,
@@ -73,8 +73,8 @@ import {
   saveValidatedJson,
   setSafe,
   validateProgressBackup,
-} from './platform/safe_storage';
-import { formatBilingualInline, getLangModeMeta } from './platform/bilingual';
+} from './platform/storage/safe_storage';
+import { formatBilingualInline, getLangModeMeta } from './platform/i18n/bilingual';
 import {
   AdvancedTopicsView,
   AppendicesReference,
@@ -110,8 +110,8 @@ const LazyAcademicReaderToolbar = lazyWithRetry(() =>
   }))
 );
 
-import { AppHeader } from './app/AppHeader';
-import { MobileNavDock } from './app/MobileNavDock';
+import { AppHeader } from './app/layout/AppHeader';
+import { MobileNavDock } from './app/layout/MobileNavDock';
 
 export type { AssignmentItem, Chapter, Movie };
 

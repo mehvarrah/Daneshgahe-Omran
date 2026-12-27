@@ -11,7 +11,7 @@ import {
   getStaticCacheControl,
   isCompressiblePath,
   selectContentEncoding,
-} from './src/platform/http_cache_policy.ts';
+} from './src/platform/storage/http_cache_policy.ts';
 import { mountBackendOnExpress } from './backend/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);

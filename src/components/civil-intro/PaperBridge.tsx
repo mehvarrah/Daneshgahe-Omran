@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { pickLangText } from '../../platform/bilingual';
+import { pickLangText } from '../../platform/i18n/bilingual';
 import { UniversityGlassButton } from '../university-glass';
 
 function PaperModel({ folded }: { folded: boolean }) {

@@ -4,7 +4,7 @@ import {
   lazyWithRetry,
   retryDynamicImport,
   triggerStaleChunkReload,
-} from '../platform/lazy_import';
+} from '../platform/loading/lazy_import';
 
 export {
   isDynamicImportError,
@@ -14,39 +14,39 @@ export {
 };
 
 export const importNativeModulePlayer = () =>
-  import('../components/NativeModulePlayer').then((m) => ({ default: m.NativeModulePlayer }));
+  import('../components/views/NativeModulePlayer').then((m) => ({ default: m.NativeModulePlayer }));
 export const importNativeAssignmentsView = () =>
-  import('../components/NativeAssignmentsView').then((m) => ({ default: m.NativeAssignmentsView }));
+  import('../components/views/NativeAssignmentsView').then((m) => ({ default: m.NativeAssignmentsView }));
 export const importAppendicesReference = () =>
-  import('../components/AppendicesReference').then((m) => ({ default: m.AppendicesReference }));
+  import('../components/views/AppendicesReference').then((m) => ({ default: m.AppendicesReference }));
 export const importMechanicsIntroView = () =>
-  import('../components/MechanicsIntroView').then((m) => ({ default: m.MechanicsIntroView }));
+  import('../components/mechanics/MechanicsIntroView').then((m) => ({ default: m.MechanicsIntroView }));
 export const importCivilIntroView = () =>
-  import('../components/CivilIntroView').then((m) => ({ default: m.CivilIntroView }));
+  import('../components/civil-intro/CivilIntroView').then((m) => ({ default: m.CivilIntroView }));
 export const importEngineeringCalculatorsView = () =>
-  import('../components/EngineeringCalculatorsView').then((m) => ({
+  import('../components/calculators/EngineeringCalculatorsView').then((m) => ({
     default: m.EngineeringCalculatorsView,
   }));
 export const importAdvancedTopicsView = () =>
-  import('../components/AdvancedTopicsView').then((m) => ({ default: m.AdvancedTopicsView }));
+  import('../components/views/AdvancedTopicsView').then((m) => ({ default: m.AdvancedTopicsView }));
 export const importStructuralAnimationStudio = () =>
-  import('../components/StructuralAnimationStudio').then((m) => ({
+  import('../components/structural/StructuralAnimationStudio').then((m) => ({
     default: m.StructuralAnimationStudio,
   }));
-export const importSteelConnections3DLab = () => import('../components/SteelConnections3DLab');
+export const importSteelConnections3DLab = () => import('../components/steel/SteelConnections3DLab');
 export const importTopicAnimationPlayer = () =>
-  import('../components/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }));
+  import('../components/animations/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }));
 export const importFacultiesPortalView = () =>
-  import('../components/FacultiesPortalView').then((m) => ({ default: m.FacultiesPortalView }));
+  import('../components/faculty/FacultiesPortalView').then((m) => ({ default: m.FacultiesPortalView }));
 
 export const importChapterSandbox = () =>
-  import('../components/ChapterSandbox').then((m) => ({ default: m.ChapterSandbox }));
+  import('../components/views/ChapterSandbox').then((m) => ({ default: m.ChapterSandbox }));
 export const importChapterStudyGuide = () =>
-  import('../components/ChapterStudyGuide').then((m) => ({ default: m.ChapterStudyGuide }));
+  import('../components/views/ChapterStudyGuide').then((m) => ({ default: m.ChapterStudyGuide }));
 export const importEngineeringDiagram = () =>
-  import('../components/EngineeringDiagram').then((m) => ({ default: m.EngineeringDiagram }));
+  import('../components/diagrams/EngineeringDiagram').then((m) => ({ default: m.EngineeringDiagram }));
 export const importGlobalSearchModal = () =>
-  import('../components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }));
+  import('../components/ui/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }));
 export const importStudyDeskDashboardView = () =>
   import('../components/dashboard/StudyDeskDashboardView').then((m) => ({
     default: m.StudyDeskDashboardView,

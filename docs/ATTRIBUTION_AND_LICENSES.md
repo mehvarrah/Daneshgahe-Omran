@@ -44,7 +44,7 @@ To guarantee fast, privacy-preserving first paint with zero third-party font req
 ## 3. Visual, Mascot & Procedural 3D Assets
 
 - **Brand Crest & Hero Imagery** (`public/images/university_crest.webp`, `public/images/omran-c/*.webp`, and WebP campus imagery): Original project assets prepared specifically for Daneshgahe Omran and delivered strictly in modern WebP format.
-- **Procedural 3D Models & Simulation Rigs**: All Three.js geometries in the 3D Soil Mechanics Laboratory (`src/components/soil-lab/`), 3D Steel Connections Studio (`src/lib/steel_connections_3d/`), Structural Animation Studio (`src/components/StructuralAnimationStudio.tsx`), and Chopra 3D Viewport (`src/components/Chopra3DViewport.tsx`) are generated procedurally in TypeScript without unlicensed third-party meshes.
+- **Procedural 3D Models & Simulation Rigs**: All Three.js geometries in the 3D Soil Mechanics Laboratory (`src/components/soil-lab/`), 3D Steel Connections Studio (`src/lib/steel_connections_3d/`), Structural Animation Studio (`src/components/structural/StructuralAnimationStudio.tsx`), and Chopra 3D Viewport (`src/components/chopra/Chopra3DViewport.tsx`) are generated procedurally in TypeScript without unlicensed third-party meshes.
 
 ---
 
@@ -72,7 +72,7 @@ All engineering calculators, finite-element solvers, and interactive lessons in 
 
 ## 5. Trilingual Display Specification (`RM-07`)
 
-Daneshgahe Omran translates content across **2 languages** (Persian `fa` and English `en`) and offers **3 standardized display modes** governed by `src/platform/bilingual.ts`:
+Daneshgahe Omran translates content across **2 languages** (Persian `fa` and English `en`) and offers **3 standardized display modes** governed by `src/platform/i18n/bilingual.ts`:
 
 1. **`fa` (فارسی):** Full RTL Persian experience.
 2. **`bi` (دوزبانه — Academic Bilingual):** RTL Persian primary layout paired with standardized LTR English (`dir="ltr" lang="en"`) technical headings, faculty/section titles, and key engineering terminology via `<BilingualSubtitle />`, keeping body prose single-language for clean readability.

@@ -1,9 +1,9 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import { BookOpen, Search, X } from 'lucide-react';
 import type { Chapter, LangMode } from '../../contracts/app';
-import { CHAPTERS_RICH } from '../../data/chapters_rich';
+import { CHAPTERS_RICH } from '../../data/chapters/chapters_rich';
 import { FA_CHAPTERS } from '../../data/translations_fa';
-import { TextbookMath, RichMathText } from '../../components/TextbookMath';
+import { TextbookMath, RichMathText } from '../../components/lesson/TextbookMath';
 import { UniversityGlassButton } from '../../components/university-glass';
 import { formatBilingual, getChapterDisplay } from '../chapter_display';
 

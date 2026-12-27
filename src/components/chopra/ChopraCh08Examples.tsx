@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { bridgeCrossing, fiveStoryFrame } from '../../lib/chopra/chopra_ch08_rayleigh';
-import { TextbookMath } from '../TextbookMath';
+import { TextbookMath } from '../lesson/TextbookMath';
 
 const choice =
   'flex-1 rounded-xl min-h-11 px-1 text-sm font-bold cursor-pointer aria-pressed:bg-[#0062cb] aria-pressed:text-white';

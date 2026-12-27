@@ -12,11 +12,11 @@ import {
   X,
 } from 'lucide-react';
 import type { OpeningChapter } from '../../lib/chopra/chopra_opening_experiments';
-import { getSafe, setSafe } from '../../platform/safe_storage';
-import { readStudyPreferences } from '../../platform/study_preferences';
+import { getSafe, setSafe } from '../../platform/storage/safe_storage';
+import { readStudyPreferences } from '../../platform/preferences/study_preferences';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { useAcademicReader } from '../reader/AcademicReaderContext';
-import { RichMathText } from '../TextbookMath';
+import { RichMathText } from '../lesson/TextbookMath';
 import { ChapterExperiment } from './ChapterExperiment';
 import './chapter-reading.css';
 

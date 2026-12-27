@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import type { LangMode } from '../../contracts/app';
 import { createTowerStudio, initialTower } from '../../lib/chopra/chopra_ch08_rayleigh';
-import { TextbookMath } from '../TextbookMath';
+import { TextbookMath } from '../lesson/TextbookMath';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import { ChapterPages, ChapterTabs, useChapterTab } from './ChapterReading';
 import { Checkpoint, type CheckQuestion } from './Checkpoint';
@@ -9,7 +9,7 @@ import { RayleighLab, TowerControls } from './RayleighLab';
 import { ChapterExamples } from './ChopraCh08Examples';
 
 const Multimedia = lazy(() =>
-  import('../ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
+  import('./ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
 );
 
 const parts = [
