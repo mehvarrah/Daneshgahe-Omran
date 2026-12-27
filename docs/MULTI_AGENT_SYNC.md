@@ -866,3 +866,8 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - Learning science layer (`src/lib/learning_science.ts`), interleaved practice + flashcard retrieval quiz (`src/lib/lesson_practice.ts`), end-of-lesson retrieval/metacognition and path map + hero image + interactive concept lab in `UniversityLessonView.tsx` / `InteractiveConceptLab.tsx`. Journey touched minimally: `src/data/journey.ts` only — merge with Codex journey work before push.
 - Checks: typecheck 0, unit 716/716, backend 51/51, calculators 990, content 3313, ui 841, schema 3641 (total 9552, 0 fail), build OK. Headless route proof: no module/page errors.
 - Open: hero images ready for media repo `lessons/` (binary push not possible via connector); main repo NOT pushed, awaiting owner approval.
+
+### Muse — CSP parity + media migration prep (2026-12-27)
+- Baseline: merged main 9007be6. Added Content-Security-Policy + Permissions-Policy to netlify.toml and public/_headers mirroring server.ts buildContentSecurityPolicy() (inline-script sha256 hashes for index.html JSON-LD + theme bootstrap; jsDelivr + raw.githubusercontent.com media origins). server.ts CSP media origins extended with raw.githubusercontent.com fallback.
+- Heavy-media migration (53 files, 158.4 MiB public/assets/aistudio -> media repo aistudio/) manifest ready; binary upload must go through GitHub web UI in batches. No file deleted and production references unchanged until new CDN/raw links verified live.
+- Checks: lint 0 errors, unit tests pass (0 fail). npm audit blocked in this environment (registry 403 policy_denied); run in CI. Postgres not tested on live DB (no psql/docker here).

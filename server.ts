@@ -177,7 +177,7 @@ function buildContentSecurityPolicy(): string {
   } catch {
     // No dist build yet; fall back to self-only scripts.
   }
-  const mediaCdn = 'https://cdn.jsdelivr.net';
+  const mediaCdn = 'https://cdn.jsdelivr.net https://raw.githubusercontent.com';
   cachedContentSecurityPolicy = [
     "default-src 'self'",
     `script-src 'self' ${scriptHashes.join(' ')}`.trim(),

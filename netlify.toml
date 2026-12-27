@@ -7,6 +7,11 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # Mirrors buildContentSecurityPolicy() in server.ts; script hashes cover
+    # the two inline scripts in index.html (JSON-LD + theme bootstrap).
+    # raw.githubusercontent.com is the media-repo fallback origin.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-lGI1GaXrn1zOVbV3AcFlLY4d2lGAPnmS7MkeqSQdTyA=' 'sha256-wKkqb7fpIDZckHHRosdKnLS8VfAemJS7puOTDDOwWLo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com; media-src 'self' blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob:; frame-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://ai.studio https://aistudio.google.com"
 
 [[headers]]
   for = "/"
