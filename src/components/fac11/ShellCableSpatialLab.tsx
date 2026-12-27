@@ -202,7 +202,7 @@ export const ShellCableSpatialLab: React.FC<ShellCableSpatialLabProps> = ({
         <div
           role="tablist"
           aria-label={t('تب‌های آزمایشگاه پوسته و کابل', 'Shell and cable lab tabs')}
-          className="inline-flex rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1 self-start sm:self-auto"
+          className="flex sm:inline-flex max-w-full overflow-x-auto no-scrollbar rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1 self-start sm:self-auto"
         >
           <button
             type="button"

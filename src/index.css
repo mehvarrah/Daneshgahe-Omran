@@ -53,79 +53,78 @@
 
   --color-canvas: #F4F6F8;
 
-  /* Harmonize legacy primary brand tokens into Deep Architectural Navy + Standard Liquid Glass Blue */
-  --color-teal-950: #0C2133;
-  --color-teal-900: #102B42;
-  --color-teal-800: #12314B;
-  --color-teal-700: #173B59;
-  --color-teal-600: #1F4E75;
-  --color-teal-500: #2A6391;
-  --color-teal-400: #72A8D1;
-  --color-teal-300: #9EC5E1;
-  --color-teal-200: #C8DCEA;
-  --color-teal-100: #E4EEF5;
-  --color-teal-50: #F1F6FA;
+  /* Journey-calibrated multi-tone semantic palette (Mint-Teal, Flame-Amber, Cobalt-Indigo, Lavender-Violet, Coral-Rose) */
+  --color-teal-950: #042F28;
+  --color-teal-900: #0A4A3E;
+  --color-teal-800: #0E6353;
+  --color-teal-700: #007A65;
+  --color-teal-600: #00977D;
+  --color-teal-500: #14B59A;
+  --color-teal-400: #34D4B7;
+  --color-teal-300: #74E5CE;
+  --color-teal-200: #B3F2E4;
+  --color-teal-100: #DDF9F2;
+  --color-teal-50: #F0FCF9;
 
-  --color-amber-950: #071F3D;
-  --color-amber-900: #0B2D59;
-  --color-amber-800: #02458F;
-  --color-amber-700: #005AC2;
-  --color-amber-600: #006EE6;
-  --color-amber-500: #007AFF;
-  --color-amber-400: #3291FF;
-  --color-amber-300: #64B5FF;
-  --color-amber-200: #B8DCFF;
-  --color-amber-100: #E5F2FF;
-  --color-amber-50: #F2F8FF;
+  --color-amber-950: #3B1904;
+  --color-amber-900: #662D08;
+  --color-amber-800: #8F400C;
+  --color-amber-700: #B8520E;
+  --color-amber-600: #D96512;
+  --color-amber-500: #F0821D;
+  --color-amber-400: #F9A43F;
+  --color-amber-300: #FCC478;
+  --color-amber-200: #FDE0B2;
+  --color-amber-100: #FEF1D8;
+  --color-amber-50: #FFF9EE;
 
-  /* Harmonize decorative brand tokens into unified Architectural Navy & Liquid Glass System Blue */
-  --color-indigo-950: #0C2133;
-  --color-indigo-900: #102B42;
-  --color-indigo-800: #14344F;
-  --color-indigo-700: #173B59;
-  --color-indigo-600: #1F4E75;
-  --color-indigo-500: #2A6391;
-  --color-indigo-400: #6BA0C7;
-  --color-indigo-300: #9AC0DC;
-  --color-indigo-200: #CADCEB;
-  --color-indigo-100: #E5EFF6;
-  --color-indigo-50: #F2F6FA;
+  --color-indigo-950: #16184A;
+  --color-indigo-900: #252878;
+  --color-indigo-800: #32369E;
+  --color-indigo-700: #4046C4;
+  --color-indigo-600: #4F56E0;
+  --color-indigo-500: #666EF2;
+  --color-indigo-400: #8A91F8;
+  --color-indigo-300: #B2B7FC;
+  --color-indigo-200: #D5D8FE;
+  --color-indigo-100: #EAEBFF;
+  --color-indigo-50: #F4F5FF;
 
-  --color-violet-950: #0C2133;
-  --color-violet-900: #102B42;
-  --color-violet-800: #153652;
-  --color-violet-700: #1A4263;
-  --color-violet-600: #23557E;
-  --color-violet-500: #336B96;
-  --color-violet-400: #74A4C9;
-  --color-violet-300: #A3C4DE;
-  --color-violet-200: #CFE0EE;
-  --color-violet-100: #E8F0F7;
-  --color-violet-50: #F3F7FA;
+  --color-violet-950: #25134D;
+  --color-violet-900: #412180;
+  --color-violet-800: #592FB0;
+  --color-violet-700: #7243D4;
+  --color-violet-600: #8755E6;
+  --color-violet-500: #9B6FF2;
+  --color-violet-400: #B494F9;
+  --color-violet-300: #CEB8FC;
+  --color-violet-200: #E3D7FE;
+  --color-violet-100: #F1EBFF;
+  --color-violet-50: #F8F5FF;
 
-  --color-purple-950: #0C2133;
-  --color-purple-900: #112D45;
-  --color-purple-800: #173B59;
-  --color-purple-700: #1F4E75;
-  --color-purple-600: #295F8A;
-  --color-purple-500: #3E739E;
-  --color-purple-400: #7CA9CC;
-  --color-purple-300: #AAC8DF;
-  --color-purple-200: #D2E2EE;
-  --color-purple-100: #EAF1F7;
-  --color-purple-50: #F4F7FA;
+  --color-purple-950: #2E104E;
+  --color-purple-900: #4F1D82;
+  --color-purple-800: #6B28B0;
+  --color-purple-700: #8238CE;
+  --color-purple-600: #974BE4;
+  --color-purple-500: #AE6AF2;
+  --color-purple-400: #C693F9;
+  --color-purple-300: #DBBAFC;
+  --color-purple-200: #ECD9FE;
+  --color-purple-100: #F5ECFF;
+  --color-purple-50: #FAF6FF;
 
-  --color-fuchsia-950: #071F3D;
-  --color-fuchsia-900: #0B2D59;
-  --color-fuchsia-800: #02458F;
-  --color-fuchsia-700: #005AC2;
-  --color-fuchsia-600: #006EE6;
-  --color-fuchsia-500: #007AFF;
-  --color-fuchsia-400: #3291FF;
-  --color-fuchsia-300: #64B5FF;
-  --color-fuchsia-200: #B8DCFF;
-  --color-fuchsia-100: #E5F2FF;
-  --color-fuchsia-50: #F2F8FF;
+  --color-fuchsia-950: #450B24;
+  --color-fuchsia-900: #75143D;
+  --color-fuchsia-800: #A11E55;
+  --color-fuchsia-700: #C82C6A;
+  --color-fuchsia-600: #E23F79;
+  --color-fuchsia-500: #F25B8E;
+  --color-fuchsia-400: #FA85AC;
+  --color-fuchsia-300: #FCB0C9;
+  --color-fuchsia-200: #FDD5E3;
+  --color-fuchsia-100: #FEEBF2;
+  --color-fuchsia-50: #FFF5F8;
 }
 
 @layer base {
@@ -164,6 +163,27 @@
     --obs-accent-gold: #007AFF;
     --obs-bar-bg: rgba(255, 255, 255, 0.86);
     --obs-bar-border: rgba(23, 59, 89, 0.12);
+
+    /* University-Wide Journey Multi-Tone Semantic Tokens (Light Mode) */
+    --tone-sky-ink: #0864db;
+    --tone-sky-bg: rgba(8, 100, 219, 0.11);
+    --tone-sky-border: rgba(8, 100, 219, 0.2);
+
+    --tone-mint-ink: #008c73;
+    --tone-mint-bg: rgba(37, 203, 170, 0.16);
+    --tone-mint-border: rgba(0, 151, 125, 0.24);
+
+    --tone-violet-ink: #7d4ce0;
+    --tone-violet-bg: rgba(165, 137, 250, 0.18);
+    --tone-violet-border: rgba(145, 97, 233, 0.24);
+
+    --tone-rose-ink: #dc3a70;
+    --tone-rose-bg: rgba(255, 85, 134, 0.14);
+    --tone-rose-border: rgba(234, 75, 127, 0.24);
+
+    --tone-amber-ink: #d4600f;
+    --tone-amber-bg: rgba(245, 158, 11, 0.16);
+    --tone-amber-border: rgba(224, 107, 20, 0.24);
   }
 
   .dark {
@@ -201,6 +221,27 @@
     --obs-accent-gold: #64B5FF;
     --obs-bar-bg: rgba(8, 21, 34, 0.88);
     --obs-bar-border: rgba(255, 255, 255, 0.10);
+
+    /* University-Wide Journey Multi-Tone Semantic Tokens (Dark Mode) */
+    --tone-sky-ink: #78b9ff;
+    --tone-sky-bg: rgba(50, 145, 255, 0.18);
+    --tone-sky-border: rgba(120, 185, 255, 0.28);
+
+    --tone-mint-ink: #45e2c4;
+    --tone-mint-bg: rgba(37, 203, 170, 0.18);
+    --tone-mint-border: rgba(69, 226, 196, 0.28);
+
+    --tone-violet-ink: #c4a7ff;
+    --tone-violet-bg: rgba(165, 137, 250, 0.20);
+    --tone-violet-border: rgba(196, 167, 255, 0.28);
+
+    --tone-rose-ink: #ff85ad;
+    --tone-rose-bg: rgba(255, 85, 134, 0.18);
+    --tone-rose-border: rgba(255, 133, 173, 0.28);
+
+    --tone-amber-ink: #ffb55c;
+    --tone-amber-bg: rgba(245, 158, 11, 0.18);
+    --tone-amber-border: rgba(255, 181, 92, 0.28);
   }
 
   html {
@@ -1790,7 +1831,7 @@ html[data-reader-mode="true"] [data-reader-stage="true"] {
 }
 
 html[data-reader-mode="true"][data-reader-focus="true"] [data-reader-stage="true"] {
-  padding-block-start: 2.25rem !important;
+  padding-block-start: 4.5rem !important;
   padding-block-end: 3.5rem !important;
 }
 
@@ -1942,8 +1983,27 @@ html[data-reader-mode="true"] main [class*="border-slate-"],
 html[data-reader-mode="true"] main [class*="border-gray-"],
 html[data-reader-mode="true"] main [class*="border-[#647783]"],
 html[data-reader-mode="true"] main [class*="border-[#173B59]"],
+html[data-reader-mode="true"] main [class*="border-[#007AFF]"]:not(.hub-mobile-tab),
 html[data-reader-mode="true"] main [class*="divide-slate-"] > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--reader-border, #DDD7C9) !important;
+}
+
+html[data-reader-mode="true"] main .faculty-editorial-note {
+  background-color: var(--reader-surface, #F2EFE7) !important;
+  border-color: var(--reader-border, #DDD7C9) !important;
+  border-inline-start: 3px solid var(--reader-accent, #174B7A) !important;
+  color: var(--reader-ink, #1B232B) !important;
+}
+
+html[data-reader-mode="true"] main .hub-mobile-tab {
+  background-color: transparent !important;
+  color: var(--reader-muted, #4B5763) !important;
+  border-bottom-color: transparent !important;
+}
+
+html[data-reader-mode="true"] main .hub-mobile-tab[aria-selected="true"] {
+  color: var(--reader-accent, #174B7A) !important;
+  border-bottom-color: var(--reader-accent, #174B7A) !important;
 }
 
 html[data-reader-mode="true"] main .uni-inset,
@@ -1974,6 +2034,9 @@ html[data-reader-mode="true"] main textarea {
 /* Keep primary solid interactive buttons clearly legible inside dark/sepia reader modes */
 html[data-reader-mode="true"] main button[class*="bg-[#173B59]"],
 html[data-reader-mode="true"] main button[class*="bg-[#007AFF]"],
+html[data-reader-mode="true"] main button[class*="bg-[#0065cf]"],
+html[data-reader-mode="true"] main button[class*="bg-[#0065CF]"],
+html[data-reader-mode="true"] main button[class*="bg-[#0A84FF]"],
 html[data-reader-mode="true"] main button[class*="bg-[#0284C7]"],
 html[data-reader-mode="true"] main button[class*="bg-emerald-600"],
 html[data-reader-mode="true"] main button[class*="bg-sky-600"],
@@ -1986,6 +2049,9 @@ html[data-reader-mode="true"] main button[class*="bg-teal-700"] {
 
 html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#173B59]"],
 html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#007AFF]"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#0065cf]"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#0065CF]"],
+html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#0A84FF]"],
 html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-[#0284C7]"],
 html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-emerald-600"],
 html[data-reader-mode="true"][data-reader-dark="true"] main button[class*="bg-sky-600"],
@@ -2353,3 +2419,87 @@ button.plate-inspect { min-height: 40px; cursor: zoom-in; }
     box-shadow: none;
   }
 }
+
+/* ============================================================================
+   University-Wide Journey Semantic Tone Helpers & Subject Identity Hues
+   ============================================================================ */
+[data-tone="sky"] {
+  --tone-ink: var(--tone-sky-ink);
+  --tone-bg: var(--tone-sky-bg);
+  --tone-border: var(--tone-sky-border);
+}
+[data-tone="mint"] {
+  --tone-ink: var(--tone-mint-ink);
+  --tone-bg: var(--tone-mint-bg);
+  --tone-border: var(--tone-mint-border);
+}
+[data-tone="violet"] {
+  --tone-ink: var(--tone-violet-ink);
+  --tone-bg: var(--tone-violet-bg);
+  --tone-border: var(--tone-violet-border);
+}
+[data-tone="rose"] {
+  --tone-ink: var(--tone-rose-ink);
+  --tone-bg: var(--tone-rose-bg);
+  --tone-border: var(--tone-rose-border);
+}
+[data-tone="amber"] {
+  --tone-ink: var(--tone-amber-ink);
+  --tone-bg: var(--tone-amber-bg);
+  --tone-border: var(--tone-amber-border);
+}
+
+.uni-tone-tile {
+  background-color: var(--tone-bg, var(--tone-sky-bg));
+  color: var(--tone-ink, var(--tone-sky-ink));
+}
+
+.uni-tone-pill {
+  background-color: var(--tone-bg, var(--tone-sky-bg));
+  color: var(--tone-ink, var(--tone-sky-ink));
+  border: 1px solid var(--tone-border, var(--tone-sky-border));
+}
+
+.uni-tone-pill:hover {
+  background-color: color-mix(in srgb, var(--tone-ink, var(--tone-sky-ink)) 16%, transparent);
+}
+
+/* Global faculty subject identity hues (shared by Home, Directory, Syllabus & Lessons) */
+[data-school] { --hue: 253; }
+:is([data-school="fac03"], [data-school="fac10"]) { --hue: 52; }
+:is([data-school="fac04"], [data-school="fac09"]) { --hue: 164; }
+:is([data-school="fac02"], [data-school="fac12"]) { --hue: 293; }
+:is([data-school="fac07"], [data-school="fac13"]) { --hue: 355; }
+:is([data-school="fac08"], [data-school="fac14"]) { --hue: 203; }
+:is([data-school="fac05"], [data-school="fac11"]) { --hue: 226; }
+
+[data-school] {
+  --school-ink: oklch(45% 0.145 var(--hue));
+  --school-accent: oklch(57% 0.175 var(--hue));
+  --school-wash: oklch(94.5% 0.042 var(--hue));
+  --school-hero-deep: oklch(23% 0.055 var(--hue));
+  --school-hero-mid: oklch(31% 0.085 var(--hue));
+  --school-hero-tint: oklch(86% 0.11 var(--hue));
+}
+
+.dark [data-school] {
+  --school-ink: oklch(84% 0.115 var(--hue));
+  --school-accent: oklch(76% 0.155 var(--hue));
+  --school-wash: oklch(28% 0.048 var(--hue));
+}
+
+[data-school] .school-seal {
+  background: var(--school-wash);
+  border-color: color-mix(in srgb, var(--school-accent) 22%, transparent);
+  color: var(--school-ink);
+  box-shadow: inset 0 1px 2px #ffffff38;
+}
+
+/* Keep Reader Mode strictly serene paper-grade */
+html[data-reader-mode="true"] .uni-tone-tile,
+html[data-reader-mode="true"] .uni-tone-pill {
+  background-color: var(--reader-surface) !important;
+  color: var(--reader-accent) !important;
+  border-color: var(--reader-border) !important;
+}
+

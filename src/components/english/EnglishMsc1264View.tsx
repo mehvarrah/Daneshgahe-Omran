@@ -148,9 +148,9 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
       </div>
 
       {/* Sub-navigation bar (only shown when not mid-exam or on result screen) */}
-      <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-slate-100">
-          <GraduationCap className="w-5 h-5 text-[#007AFF]" />
+      <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 overflow-hidden min-w-0">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-slate-100 min-w-0">
+          <GraduationCap className="w-5 h-5 text-[#007AFF] shrink-0" />
           <span>
             {isEnOnly
               ? 'Civil Engineering M.Sc. English Prep (Code 1264)'
@@ -161,7 +161,7 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
         <div
           role="tablist"
           aria-label={isEnOnly ? 'M.Sc. 1264 Sections' : 'بخش‌های آمادگی ارشد ۱۲۶۴'}
-          className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29] gap-1"
+          className="flex lg:inline-flex w-full lg:w-auto max-w-full overflow-x-auto no-scrollbar p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29] gap-1"
         >
           {(
             [
@@ -169,46 +169,46 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
                 id: 'mock_exams' as const,
                 fa: 'آزمون شبیه‌ساز',
                 en: 'Timed Mock Exams',
-                icon: <FileCheck2 className="w-3.5 h-3.5" />,
+                icon: <FileCheck2 className="w-3.5 h-3.5 shrink-0" />,
               },
               {
                 id: 'arshad_bank' as const,
                 fa: 'بانک لغات و دستور ۱۴۰۰–۱۴۰۵',
                 en: '1400–1405 Bank',
-                icon: <BookMarked className="w-3.5 h-3.5" />,
+                icon: <BookMarked className="w-3.5 h-3.5 shrink-0" />,
               },
               {
                 id: 'strategies' as const,
                 fa: 'راهنما و تکنیک‌ها',
                 en: 'Exam Strategies',
-                icon: <BookOpen className="w-3.5 h-3.5" />,
+                icon: <BookOpen className="w-3.5 h-3.5 shrink-0" />,
               },
               {
                 id: 'history' as const,
                 fa: `سوابق (${examAttempts.length})`,
                 en: `History (${examAttempts.length})`,
-                icon: <History className="w-3.5 h-3.5" />,
+                icon: <History className="w-3.5 h-3.5 shrink-0" />,
               },
             ] as const
           ).map((tab) => (
             <button
- key={tab.id}
- type="button"
- role="tab"
- aria-selected={subTab === tab.id}
- onClick={() => {
- setSubTab(tab.id);
- if (tab.id !== 'mock_exams') {
- setActiveExamId(null);
- setEvaluation(null);
- }
- }}
- className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
- subTab === tab.id
- ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
- : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
- }`}
- >
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={subTab === tab.id}
+              onClick={() => {
+                setSubTab(tab.id);
+                if (tab.id !== 'mock_exams') {
+                  setActiveExamId(null);
+                  setEvaluation(null);
+                }
+              }}
+              className={`shrink-0 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                subTab === tab.id
+                  ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+              }`}
+            >
               {tab.icon}
               <span>{isEnOnly ? tab.en : tab.fa}</span>
             </button>

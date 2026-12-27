@@ -661,7 +661,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
       {mode === 'grammar_confusables' && (
         <div className="space-y-4">
           <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29] gap-1">
+            <div className="flex sm:inline-flex w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29] gap-1">
               <button
  type="button"
  onClick={() => setRefSubMode('grammar')}

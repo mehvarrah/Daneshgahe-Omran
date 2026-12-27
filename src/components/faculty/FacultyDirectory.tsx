@@ -52,14 +52,14 @@ export function FacultyDirectory({
           </div>
           <div className="directory-shortcuts flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             {onOpenCivilIntro && (
-              <button type="button" onClick={onOpenCivilIntro}
-                className="inline-flex items-center gap-1.5 min-h-11 px-2 lg:px-3 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
+              <button type="button" data-tone="amber" onClick={onOpenCivilIntro}
+                className="uni-tone-pill inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full cursor-pointer transition-colors">
                 <GraduationCap size={18} aria-hidden="true" />
                 {fa ? 'شروع از صفر' : 'Start from zero'}
               </button>
             )}
-            <button type="button" onClick={onOpenAllChapters}
-              className="lg-btn-clear inline-flex items-center gap-1.5 min-h-11 px-2 lg:px-3 rounded-full cursor-pointer">
+            <button type="button" data-tone="violet" onClick={onOpenAllChapters}
+              className="uni-tone-pill inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full cursor-pointer transition-colors">
               <BookOpen size={16} aria-hidden="true" />
               {fa ? '۱۶ فصل مقاومت مصالح' : '16 mechanics chapters'}
             </button>
@@ -67,16 +67,18 @@ export function FacultyDirectory({
         </div>
 
         {lastFaculty && lastTopic && lastStudied && (
-          <button type="button" onClick={() => onSelectFaculty(lastFaculty.id, lastTopic.lessonId || lastStudied.lessonId)}
-            className="w-full flex items-center gap-3 rounded-2xl bg-[#007aff]/8 hover:bg-[#007aff]/12 p-3 text-start cursor-pointer">
-            <Play size={18} className="shrink-0 text-[#0062cc] dark:text-[#8dcaff]" aria-hidden="true" />
+          <button type="button" data-tone="mint" onClick={() => onSelectFaculty(lastFaculty.id, lastTopic.lessonId || lastStudied.lessonId)}
+            className="w-full flex items-center gap-3 rounded-2xl bg-[var(--tone-bg)] border border-[var(--tone-border)] hover:brightness-95 dark:hover:brightness-110 p-3 text-start cursor-pointer transition-colors">
+            <span className="uni-tone-tile grid size-10 shrink-0 place-items-center rounded-xl" aria-hidden="true">
+              <Play size={18} />
+            </span>
             <span className="flex-1 min-w-0">
-              <span className="block text-xs text-[#476177] dark:text-[#b4ccdf]">
+              <span className="block text-xs font-semibold text-[var(--tone-ink)]">
                 {fa ? 'ادامهٔ مطالعه' : 'Resume reading'} · {fa ? lastFaculty.titleFa : lastFaculty.titleEn}
               </span>
               <span className="block text-sm mt-0.5 font-bold">{fa ? lastTopic.titleFa : lastTopic.titleEn}</span>
             </span>
-            <Arrow size={18} className="shrink-0" aria-hidden="true" />
+            <Arrow size={18} className="shrink-0 text-[var(--tone-ink)]" aria-hidden="true" />
           </button>
         )}
 
@@ -173,14 +175,14 @@ export function FacultyDirectory({
                 <button type="button" aria-label={fa ? `ورود به دانشکده · ${title}` : `Open faculty · ${title}`}
                   onClick={() => onSelectFaculty(fac.id)}
                   className="cursor-pointer rounded-full after:absolute after:inset-0 after:rounded-[26px]">
-                  {compact && <Arrow size={22} aria-hidden="true" className="lg:hidden text-[#0065cf] dark:text-[#8dcaff]" />}
-                  <span data-study-inactive={compact} className="lg-btn-tinted inline-flex items-center justify-center min-h-11 gap-1.5 px-3.5 rounded-full bg-[#0065cf] text-white text-xs font-bold">
+                  {compact && <Arrow size={22} aria-hidden="true" className="lg:hidden text-[var(--school-ink)]" />}
+                  <span data-study-inactive={compact} className="inline-flex items-center justify-center min-h-11 gap-1.5 px-3.5 rounded-full bg-[var(--school-wash)] text-[var(--school-ink)] border border-[color-mix(in_srgb,var(--school-accent)_24%,transparent)] text-xs font-bold">
                     {fa ? 'ورود به دانشکده' : 'Open faculty'} <Arrow size={15} aria-hidden="true" />
                   </span>
                 </button>
                 {lessonId && (
                   <button type="button" data-study-inactive={compact} aria-label={`${action} · ${title}`} onClick={() => onSelectFaculty(fac.id, lessonId)}
-                    className="relative inline-flex items-center justify-center min-h-11 gap-1.5 px-2 rounded-full hover:bg-[#007aff]/8 text-xs font-bold text-[#0056b8] dark:text-[#8dcaff] cursor-pointer">
+                    className="relative inline-flex items-center justify-center min-h-11 gap-1.5 px-2 rounded-full hover:bg-[var(--school-wash)] text-xs font-bold text-[var(--school-ink)] cursor-pointer transition-colors">
                     <Play size={14} aria-hidden="true" />{action}
                   </button>
                 )}

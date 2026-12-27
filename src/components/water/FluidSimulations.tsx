@@ -218,7 +218,7 @@ export const ManometerAndStreamlinesPanel: React.FC<SimPanelProps> = ({ isFa, te
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-[#243B4E]">
+        <div className="flex sm:inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-[#243B4E]">
           <button
             type="button"
             onClick={() => setSubMode('manometer')}
@@ -528,7 +528,7 @@ export const PipeEglMoodyPanel: React.FC<SimPanelProps> = ({ isFa, tempC }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-[#243B4E]">
+        <div className="flex sm:inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-[#243B4E]">
           <button
             type="button"
             onClick={() => setVisualView('egl')}
@@ -873,7 +873,7 @@ export const OpenChannelJumpPanel: React.FC<SimPanelProps> = ({ isFa }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-[#243B4E]">
+        <div className="flex sm:inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-[#243B4E]">
           <button
             type="button"
             onClick={() => setSubMode('energy_manning')}

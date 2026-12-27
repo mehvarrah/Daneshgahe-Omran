@@ -102,7 +102,7 @@ export const TunnelRockSupportLab: React.FC<TunnelRockSupportLabProps> = ({
           </h3>
         </div>
 
-        <div className="inline-flex rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] p-1 gap-1 self-start">
+        <div className="flex sm:inline-flex max-w-full overflow-x-auto no-scrollbar rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] p-1 gap-1 self-start">
           <button
             type="button"
             onClick={() => setActiveTab('natm_sequence')}

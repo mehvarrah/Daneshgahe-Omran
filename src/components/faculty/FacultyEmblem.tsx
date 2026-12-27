@@ -18,8 +18,8 @@ export const FacultyEmblemSvg: React.FC<FacultyEmblemProps> = ({
   facultyId,
   className = 'w-7 h-7',
 }) => {
-  const goldStroke = 'stroke-[#007AFF] dark:stroke-[#64B5FF]';
-  const goldFill = 'fill-[#007AFF] dark:fill-[#64B5FF]';
+  const goldStroke = 'stroke-[var(--school-accent,#007AFF)] dark:stroke-[var(--school-accent,#64B5FF)]';
+  const goldFill = 'fill-[var(--school-accent,#007AFF)] dark:fill-[var(--school-accent,#64B5FF)]';
 
   switch (facultyId) {
     // fac01: Statics & Mechanics of Materials — Simply-supported beam, point load & elastic curve

@@ -64,7 +64,10 @@ export function FacultyOverviewHeader({
     : '';
 
   const studyAction = step ? (
-    <div className="faculty-next rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+    <div
+      data-reader-chrome="hide"
+      className="faculty-next rounded-[20px] bg-[#007aff]/7 dark:bg-[#3291ff]/12 border border-[#007aff]/15 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5"
+    >
       <div className="flex-1 min-w-0">
         <p className="faculty-progress-label text-xs sm:text-sm text-[#365672] dark:text-[#b9d8f2]">
           {fa
@@ -108,7 +111,10 @@ export function FacultyOverviewHeader({
       className="faculty-intro lg-card rounded-[26px] p-3 sm:p-5 space-y-3.5 lg:space-y-4 text-[#102b42] dark:text-[#eff7ff]"
     >
       {/* Clean single-row editorial top bar (mirrors CivilIntroView's .day-top) */}
-      <div className="faculty-topbar flex items-center justify-between gap-2 lg:border-b lg:uni-divider lg:pb-3">
+      <div
+        data-reader-chrome="hide"
+        className="faculty-topbar flex items-center justify-between gap-2 lg:border-b lg:uni-divider lg:pb-3"
+      >
         <nav
           aria-label={fa ? 'مسیر دانشکده' : 'Faculty navigation'}
           className="flex gap-1.5 items-center text-[14px] font-semibold min-w-0"
@@ -193,7 +199,10 @@ export function FacultyOverviewHeader({
         )}
 
         {(faculty.id === 'fac03' || faculty.id === 'fac06') && (
-          <div className="faculty-hero-special flex flex-wrap gap-2 w-full lg:w-auto">
+          <div
+            data-reader-chrome="hide"
+            className="faculty-hero-special flex flex-wrap gap-2 w-full lg:w-auto"
+          >
             {faculty.id === 'fac03' && (
               <SoilLabLauncher uiLang={lang} onOpenLesson={id => onSelectFaculty(faculty.id, id)} />
             )}
@@ -217,6 +226,7 @@ export function FacultyOverviewHeader({
       )}
 
       <nav
+        data-reader-chrome="hide"
         aria-label={fa ? 'دسترسی سریع دانشکده' : 'Faculty shortcuts'}
         className="hidden lg:grid grid-cols-3 gap-2"
       >
@@ -234,7 +244,7 @@ export function FacultyOverviewHeader({
         ))}
       </nav>
 
-      <details className="faculty-about-details group border-t uni-divider pt-2 text-sm">
+      <details data-reader-chrome="hide" className="faculty-about-details group border-t uni-divider pt-2 text-sm">
         <summary className="flex items-center justify-between gap-2 cursor-pointer min-h-[46px] list-none font-semibold text-[#2d4c66] dark:text-[#c7dff4] [&::-webkit-details-marker]:hidden">
           <span>
             {faculty.id === 'fac07' && step

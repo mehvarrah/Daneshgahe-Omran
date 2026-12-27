@@ -655,7 +655,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     : null;
 
   return (
-    <div className="faculty-study space-y-3 lg:space-y-5">
+    <div data-school={lesson.facultyId} className="faculty-study space-y-3 lg:space-y-5">
       <section id="lesson-top" tabIndex={-1} data-reader-chrome="hide"
         aria-label={isRtl ? 'ابزار و ناوبری درس' : 'Lesson tools and navigation'}
         className={`lg-card ${jumpTarget} rounded-[24px] p-3 max-[350px]:px-2 sm:p-4 space-y-3 text-[#102b42] dark:text-[#eff7ff]`}>
@@ -1407,26 +1407,35 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             {t('۸. واحدهای اندازه‌گیری (SI)', '8. Consistent Engineering Units (SI)')}
           </h2>
           <div className="table-scroll-box">
-            <table className="w-full min-w-[420px] sm:min-w-0 text-xs border-collapse">
+            <table className="w-full text-xs sm:text-sm border-collapse">
               <thead>
                 <tr className="border-b border-[#647783]/22 dark:border-[#243B4E] text-slate-500 dark:text-slate-400">
-                  <th className="text-start py-2 pe-3">{uiLang === 'fa' ? 'کمیت' : 'Quantity'}</th>
-                  <th className="text-start py-2 px-3 whitespace-nowrap">{uiLang === 'fa' ? 'واحد SI' : 'SI Unit'}</th>
-                  <th className="text-start py-2 ps-3">{uiLang === 'fa' ? 'توضیح تبدیل' : 'Notes'}</th>
+                  <th className="text-start py-2 pe-2 sm:pe-3">{uiLang === 'fa' ? 'کمیت' : 'Quantity'}</th>
+                  <th className="text-start py-2 px-2 sm:px-3 whitespace-nowrap">{uiLang === 'fa' ? 'واحد SI' : 'SI Unit'}</th>
+                  <th className="text-start py-2 ps-2 sm:ps-3">{uiLang === 'fa' ? 'توضیح تبدیل' : 'Notes'}</th>
                 </tr>
               </thead>
               <tbody>
-                {lesson.units.map((u, i) => (
-                  <tr key={i} className="border-b border-[#647783]/18 dark:border-[#243B4E]/60">
-                    <td className="py-2 pe-3 font-semibold text-slate-800 dark:text-slate-200">
-                      <RichMathText text={langMode === 'en' ? u.quantityEn : u.quantityFa} />
-                    </td>
-                    <td dir="ltr" className="py-2 px-3 font-mono-tabular whitespace-nowrap text-teal-700 dark:text-teal-400 font-bold">{u.siUnit}</td>
-                    <td className="py-2 ps-3 text-slate-600 dark:text-slate-300">
-                      <RichMathText text={langMode === 'en' ? u.noteEn : u.noteFa} />
-                    </td>
-                  </tr>
-                ))}
+                {lesson.units.map((u, i) => {
+                  const noteText = langMode === 'en' ? u.noteEn : u.noteFa;
+                  const isPureLtrNote = !/[\u0600-\u06FF]/.test(noteText);
+                  return (
+                    <tr key={i} className="border-b border-[#647783]/18 dark:border-[#243B4E]/60 align-top">
+                      <td className="py-2.5 pe-2 sm:pe-3 font-semibold text-slate-800 dark:text-slate-200">
+                        <RichMathText text={langMode === 'en' ? u.quantityEn : u.quantityFa} />
+                      </td>
+                      <td dir="ltr" className="py-2.5 px-2 sm:px-3 font-mono-tabular whitespace-nowrap text-teal-700 dark:text-teal-400 font-bold text-end sm:text-left">
+                        {u.siUnit}
+                      </td>
+                      <td
+                        dir={isPureLtrNote ? 'ltr' : undefined}
+                        className={`py-2.5 ps-2 sm:ps-3 text-slate-600 dark:text-slate-300 ${isPureLtrNote ? 'font-mono-tabular text-left' : ''}`}
+                      >
+                        <RichMathText text={noteText} />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -629,7 +629,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
           onCloseMobile={() => setMobileOutlineOpen(false)}
         />
 
-        <div className="faculty-study flex-1 min-w-0 w-full space-y-3 lg:space-y-6">
+        <div data-school={activeFaculty.id} className="faculty-study flex-1 min-w-0 w-full space-y-3 lg:space-y-6">
           <FacultyOverviewHeader
             faculty={activeFaculty}
             langMode={langMode}

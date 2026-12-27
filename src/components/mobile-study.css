@@ -67,17 +67,30 @@
   .faculty-study :is(h3, .uni-h3) { font-size: 1.075rem; font-weight: 800; line-height: 1.55; }
   .faculty-study :is(input[type="text"], input[type="search"], textarea, select) { font-size: 1rem; }
 
-  /* Calm editorial callouts inside Foundations & Lessons (matches CivilIntroView's .day-note) */
+  /* Calm editorial callouts inside Foundations & Lessons (tinted by each faculty's subject hue) */
   html:not([data-reader-mode="true"]) .faculty-study .faculty-editorial-note {
     border-radius: 18px;
     padding: 16px 18px;
-    background: rgba(0, 122, 255, 0.055);
-    border: 1px solid rgba(23, 59, 89, 0.1);
+    background: color-mix(in srgb, var(--school-accent, #007aff) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--school-accent, #007aff) 20%, transparent);
   }
-  .dark html:not([data-reader-mode="true"]) .faculty-study .faculty-editorial-note,
   html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-editorial-note {
-    background: rgba(65, 159, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: color-mix(in srgb, var(--school-accent, #419fff) 11%, transparent);
+    border-color: color-mix(in srgb, var(--school-accent, #7cc4ff) 24%, transparent);
+  }
+
+  /* Harmonize MobileStudyNav active tab & details badge with each faculty's own hue */
+  html:not([data-reader-mode="true"]) [data-school] .mobile-study-tabs button[aria-pressed="true"] {
+    color: var(--school-ink);
+  }
+  html.dark:not([data-reader-mode="true"]) [data-school] .mobile-study-tabs button[aria-pressed="true"] {
+    background: var(--school-wash);
+    color: var(--school-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--school-accent) 34%, transparent);
+  }
+  html:not([data-reader-mode="true"]) [data-school] .mobile-study-details > button > span:last-child {
+    background: var(--school-wash);
+    color: var(--school-ink);
   }
 
   /* Core Hubs (استودیو): calm editorial rhythm — no boxed prose, no clipped capsules */
@@ -98,6 +111,20 @@
   html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell article.rounded-xl {
     border-bottom-color: rgba(255, 255, 255, 0.1);
   }
+
+  /* Universal mobile overflow shield: inner tablists and segmented trays never burst outside cards */
+  .faculty-study :is([role="tablist"], .inline-flex.p-1) {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .faculty-study :is([role="tablist"], .inline-flex.p-1)::-webkit-scrollbar {
+    display: none;
+  }
+  .faculty-study .faculty-hub-shell :is(section, article, div)[class*="rounded-2xl"] {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 @media screen and (width < 40rem) {
@@ -113,8 +140,8 @@
   html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:only-child {
     grid-column: 1 / -1;
   }
-  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:first-child,
-  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:first-child button {
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > button:first-child,
+  html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > div:first-child > button:only-child {
     width: 100%;
     justify-content: center;
     border-radius: 14px;
@@ -136,9 +163,9 @@
     gap: 6px;
     font-size: 13px;
     font-weight: 700;
-    background: rgba(0, 122, 255, 0.08);
-    color: #0b4f9c;
-    border: 1px solid rgba(0, 122, 255, 0.16);
+    background: var(--school-wash, rgba(0, 122, 255, 0.08));
+    color: var(--school-ink, #0b4f9c);
+    border: 1px solid color-mix(in srgb, var(--school-accent, #007aff) 24%, transparent);
     box-shadow: none;
     backdrop-filter: none;
     overflow: hidden;
@@ -148,17 +175,8 @@
     text-wrap: balance;
   }
   html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) svg {
-    color: #0066d6;
+    color: var(--school-accent, #0066d6);
     flex-shrink: 0;
-  }
-  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child),
-  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) button {
-    background: rgba(50, 145, 255, 0.14);
-    color: #d6ecff;
-    border-color: rgba(124, 196, 255, 0.22);
-  }
-  html.dark:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > *:not(:first-child) svg {
-    color: #7cc4ff;
   }
   /* Prevent double border when a wrapper div (e.g. SoilLabLauncher) wraps the actual button */
   html:not([data-reader-mode="true"]) .faculty-study .faculty-hub-shell .hub-header-actions > div:not(:first-child) {
@@ -189,16 +207,10 @@
   }
   .faculty-directory .directory-shortcuts button {
     justify-content: center;
-    background: rgba(0, 122, 255, 0.08);
-    border: 1px solid rgba(0, 122, 255, 0.14);
     border-radius: 14px;
     box-shadow: none;
     font-size: 13.5px;
     padding-inline: 10px;
-  }
-  .dark .faculty-directory .directory-shortcuts button {
-    background: rgba(50, 145, 255, 0.14);
-    border-color: rgba(124, 196, 255, 0.2);
   }
 
   .faculty-directory [role=group] { gap: 4px; }

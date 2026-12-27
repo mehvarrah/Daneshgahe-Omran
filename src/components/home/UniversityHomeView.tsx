@@ -238,6 +238,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       [
         {
           cluster: 'foundations' as const,
+          tone: 'violet' as const,
           titleFa: 'ریاضی، زبان و مکانیک',
           titleEn: 'Math, English & Mechanics Core',
           descFa: 'ریاضیات مهندسی، زبان انگلیسی عمومی و تخصصی عمران، استاتیک و مقاومت مصالح',
@@ -245,6 +246,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         },
         {
           cluster: 'structures' as const,
+          tone: 'sky' as const,
           titleFa: 'سازه و زلزله',
           titleEn: 'Structures & Earthquake',
           descFa: 'تحلیل ماتریسی و FEM، طراحی بتن‌آرمه، سازه‌های فولادی و دینامیک چوپرا',
@@ -252,6 +254,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         },
         {
           cluster: 'infra' as const,
+          tone: 'mint' as const,
           titleFa: 'خاک، راه و منابع آب',
           titleEn: 'Geotech, Highways & Water',
           descFa: 'مکانیک خاک و مهندسی پی، طرح هندسی راه و ترافیک، هیدرولیک و هیدرولوژی',
@@ -259,6 +262,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         },
         {
           cluster: 'mgmt_special' as const,
+          tone: 'amber' as const,
           titleFa: 'اجرا، ژئوماتیک و سازه‌های خاص',
           titleEn: 'Delivery, Geomatics & Special',
           descFa: 'نقشه‌برداری، مدیریت پروژه و متره، پل‌های دهانه‌بلند، تونل و برج‌ها',
@@ -370,7 +374,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           </div>
         </div>
 
-        <HomeSection label={text('دانشگاه در یک نگاه', 'Campus at a glance')} icon={Layers}>
+        <HomeSection label={text('دانشگاه در یک نگاه', 'Campus at a glance')} icon={Layers} tone="sky">
           <UniversityGlassPlate cssOnly role="group" aria-label={text('دانشگاه در یک نگاه', 'Campus at a glance')}
             className="campus-stats rounded-[24px]">
             {shortcuts.map(({ icon: Icon, label, value, open, progress }) => (
@@ -429,7 +433,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       {/* Deferred below the fold on browser first paint to keep Home fast;   */}
       {/* rendered eagerly during SSR and immediately on viewport/click.      */}
       {/* =================================================================== */}
-      <HomeSection label={text('میز شبیه‌سازی زنده', 'Live simulation')} icon={Activity} anchor="live-observatory">
+      <HomeSection label={text('میز شبیه‌سازی زنده', 'Live simulation')} icon={Activity} tone="mint" anchor="live-observatory">
         <div ref={observatoryAnchorRef} className="[overflow-anchor:none]">
           {mountObservatory ? (
             <ErrorBoundary
@@ -448,7 +452,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           ) : observatoryPlaceholder}
         </div>
       </HomeSection>
-      <HomeSection label={text('دانشکده‌ها و مسیر یادگیری', 'Faculties and study paths')} icon={Landmark} anchor="faculties-directory">
+      <HomeSection label={text('دانشکده‌ها و مسیر یادگیری', 'Faculties and study paths')} icon={Landmark} tone="violet" anchor="faculties-directory">
       <section id="faculties-directory" aria-labelledby="directory-title" className="scroll-mt-24">
         <div className="campus-start-heading">
           <div>
@@ -475,7 +479,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               <span>{number(stats.totalFaculties)}</span>
             </button>
             {roadmapStages.map((stage, index) => (
-              <button type="button" key={stage.cluster} aria-controls="campus-faculties"
+              <button type="button" key={stage.cluster} data-tone={stage.tone} aria-controls="campus-faculties"
                 aria-pressed={facultyCluster === stage.cluster}
                 onClick={() => handleSelectRoadmapCluster(stage.cluster)}>
                 <span>{number(index + 1)}</span>
@@ -493,11 +497,11 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             <span className="sr-only" role="status">{text(`${number(visibleFaculties.length)} دانشکده`,
               `${visibleFaculties.length} faculties`)}</span>
             {visibleFaculties.map((fac, idx) => (
-              <article key={fac.id} onPointerMove={handleIosCardPointerMove}
+              <article key={fac.id} data-school={fac.id} onPointerMove={handleIosCardPointerMove}
                 style={{ '--ios-enter-delay': `${Math.min(idx * 24, 192)}ms` } as React.CSSProperties}
                 className="campus-unit ios-entry-card ios-card-enter lg-faculty-card group">
                 <FacultyCardHoverChrome isRtl={isRtl}/>
-                <FacultyEmblemBadge facultyId={fac.id} size="md" />
+                <FacultyEmblemBadge facultyId={fac.id} size="md" className="school-seal" />
                 <div>
                   <span className="campus-code">
                     <bdi dir="ltr">{fac.code}</bdi>
@@ -524,7 +528,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       </HomeSection>
 
       {/* Labs and resources */}
-      <HomeSection label={text('آزمایشگاه‌ها و منابع آموزشی', 'Labs and learning resources')} icon={BookOpen}>
+      <HomeSection label={text('آزمایشگاه‌ها و منابع آموزشی', 'Labs and learning resources')} icon={BookOpen} tone="amber">
       <section className="space-y-5">
         <div className="space-y-1 hidden md:block">
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#173B59] dark:text-white">
@@ -578,8 +582,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             </span>
 
             <UniversityGlassPlate className="relative z-10 rounded-[22px] p-4 sm:p-5 space-y-2 max-w-lg text-[#0F273B] dark:text-white pointer-events-none">
-              <div className="text-xs font-semibold text-[#0058BC] dark:text-[#7CC4FF] flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-[#0058BC] dark:text-[#007AFF] shrink-0" />
+              <div data-tone="mint" className="text-xs font-semibold text-[var(--tone-ink)] flex items-center gap-2">
+                <span className="uni-tone-tile grid size-6 place-items-center rounded-lg shrink-0">
+                  <Calculator className="w-3.5 h-3.5" />
+                </span>
                 <span className="font-mono-tabular">
                   {uiLang === 'fa'
                     ? `${HOME_CALCULATORS_COUNT} ماشین‌حساب SI · قاب FEM · استودیو چوپرا`
@@ -596,7 +602,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   'Run 2D frame FEM, concrete & steel member checks, soil consolidation, seismic spectra, and open-channel flow.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#0058BC] dark:text-[#7CC4FF] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
+              <div data-tone="mint" className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--tone-ink)] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'ورود به آزمایشگاه‌ها' : 'Open Engineering Labs'}</span>
                 {isRtl ? (
                   <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />
@@ -644,8 +650,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             </span>
 
             <UniversityGlassPlate className="relative z-10 rounded-[22px] p-4 sm:p-5 space-y-2 text-[#0F273B] dark:text-white pointer-events-none">
-              <div className="text-xs font-semibold text-[#0058BC] dark:text-[#7CC4FF] flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-[#0058BC] dark:text-[#007AFF] shrink-0" />
+              <div data-tone="violet" className="text-xs font-semibold text-[var(--tone-ink)] flex items-center gap-2">
+                <span className="uni-tone-tile grid size-6 place-items-center rounded-lg shrink-0">
+                  <Cpu className="w-3.5 h-3.5" />
+                </span>
                 <span>{uiLang === 'fa' ? 'شبیه‌ساز تعاملی ۳بعدی' : 'Interactive 3D WebGL Studio'}</span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-[#0F273B] dark:text-white leading-snug">
@@ -658,7 +666,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   'Explore steel necking, cantilever shear cracks, Euler column buckling, and 3D stress prisms.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#0058BC] dark:text-[#7CC4FF] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
+              <div data-tone="violet" className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--tone-ink)] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'اجرای استودیو ۳بعدی' : 'Launch 3D Studio'}</span>
                 {isRtl ? (
                   <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />
@@ -680,14 +688,17 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         <div className="rounded-[24px] lg-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#173B59]/10 dark:divide-white/10 overflow-hidden">
           <button
             type="button"
+            data-tone="mint"
             onClick={() => onOpenAssignments('solved')}
-            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2 group"
+            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2.5 group"
           >
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF]">
-              <BookOpenCheck className="w-4 h-4 text-[#007AFF] shrink-0" />
+            <div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--tone-ink)]">
+              <span className="uni-tone-tile grid size-9 place-items-center rounded-xl shrink-0">
+                <BookOpenCheck className="w-[18px] h-[18px]" />
+              </span>
               <span>{uiLang === 'fa' ? 'تمرین و ارزیابی دانشگاهی' : 'Practice & Graded Exams'}</span>
             </div>
-            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#7CC4FF] transition-colors">
+            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[var(--tone-ink)] transition-colors">
               {text('۳۴ مسئله حل‌شده تشریحی و ۵ آزمون', '34 Worked Problems & 5 Exams')}
             </div>
             <span className="block text-xs text-[#556C7D] dark:text-[#94A8B6] leading-relaxed">
@@ -700,14 +711,17 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
           <button
             type="button"
+            data-tone="violet"
             onClick={onOpenAppendices}
-            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2 group"
+            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2.5 group"
           >
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF]">
-              <TableProperties className="w-4 h-4 text-[#007AFF] shrink-0" />
+            <div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--tone-ink)]">
+              <span className="uni-tone-tile grid size-9 place-items-center rounded-xl shrink-0">
+                <TableProperties className="w-[18px] h-[18px]" />
+              </span>
               <span>{uiLang === 'fa' ? 'بانک جداول و استانداردها' : 'Reference Tables & Profiles'}</span>
             </div>
-            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#7CC4FF] transition-colors">
+            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[var(--tone-ink)] transition-colors">
               {text('ضمائم، پروفیل‌های فولادی W و خیز تیرها', 'Appendices, W-Shapes & Deflections')}
             </div>
             <span className="block text-xs text-[#556C7D] dark:text-[#94A8B6] leading-relaxed">
@@ -720,14 +734,17 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
           <button
             type="button"
+            data-tone="amber"
             onClick={onOpenAdvanced}
-            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2 group"
+            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2.5 group"
           >
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF]">
-              <Layers className="w-4 h-4 text-[#007AFF] shrink-0" />
+            <div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--tone-ink)]">
+              <span className="uni-tone-tile grid size-9 place-items-center rounded-xl shrink-0">
+                <Layers className="w-[18px] h-[18px]" />
+              </span>
               <span>{uiLang === 'fa' ? 'مباحث تکمیلی کارشناسی ارشد' : 'Graduate & Special Topics'}</span>
             </div>
-            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#7CC4FF] transition-colors">
+            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[var(--tone-ink)] transition-colors">
               {text('۱۸ مبحث پیشرفته سازه و مکانیک محیط پیوسته', '18 Advanced Structural Topics')}
             </div>
             <span className="block text-xs text-[#556C7D] dark:text-[#94A8B6] leading-relaxed">

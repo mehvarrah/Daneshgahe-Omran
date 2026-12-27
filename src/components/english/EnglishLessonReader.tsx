@@ -33,7 +33,8 @@ import {
 } from '../../lib/english/english_exercise_engine';
 import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
 import { EnglishExerciseRunner } from './EnglishExerciseRunner';
-import { getBalancedTwoColSpan } from '../ui/UniversityUiPrimitives';
+import { TextbookMath } from '../lesson/TextbookMath';
+import { getBalancedTwoColSpan, UniversityTabBar } from '../ui/UniversityUiPrimitives';
 import { ReaderModeToggleButton } from '../reader/ReaderModeToggleButton';
 
 interface EnglishLessonReaderProps {
@@ -261,30 +262,17 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
           )}
         </div>
 
-        <div
-          role="tablist"
-          aria-label={isEnOnly ? 'Lesson Stages' : 'مراحل درس'}
-          className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800"
-        >
-          {stageItems.map((st) => {
-            const active = stage === st.id;
-            return (
-              <button
- key={st.id}
- role="tab"
- type="button"
- aria-selected={active}
- onClick={() => switchStage(st.id)}
- className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
- active
- ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
- : 'bg-slate-100/80 dark:bg-[#0D1C29] text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
- }`}
- >
-                {isEnOnly ? st.en : st.fa}
-              </button>
-            );
-          })}
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <UniversityTabBar<LessonStage>
+            ariaLabel={isEnOnly ? 'Lesson Stages' : 'مراحل درس'}
+            isRtl={!isEnOnly}
+            activeId={stage}
+            onChange={switchStage}
+            tabs={stageItems.map((st) => ({
+              id: st.id,
+              label: isEnOnly ? st.en : st.fa,
+            }))}
+          />
         </div>
       </div>
 
@@ -349,22 +337,31 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
                 {step.formulaLatex && (
                   <div
                     dir="ltr"
-                    className="rounded-xl bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-4 py-2.5 text-xs sm:text-sm font-mono text-[#173B59] dark:text-[#64B5FF] text-left overflow-x-auto"
+                    className="rounded-xl bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-4 py-3 text-[#173B59] dark:text-[#7CC4FF] text-left overflow-x-auto no-scrollbar"
                   >
-                    {step.formulaLatex
-                      .replace(/,\s*\\quad/g, '   |   ')
-                      .replace(/\\quad/g, '   |   ')
-                      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1) / ($2)')
-                      .replace(/\\sigma/g, 'σ')
-                      .replace(/\\tau/g, 'τ')
-                      .replace(/\\phi/g, 'φ')
-                      .replace(/\\pi/g, 'π')
-                      .replace(/\\tan/g, 'tan')
-                      .replace(/\\propto/g, '∝')
-                      .replace(/\\mathbf\{([^}]+)\}/g, '$1')
-                      .replace(/_\{([^}]+)\}/g, '$1')
-                      .replace(/_([a-zA-Z0-9])/g, '$1')
-                      .replace(/\\,/g, ' ')}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {step.formulaLatex
+                        .split(/\s*\\quad\s*\|\s*\\quad\s*/)
+                        .map((clause) => clause.trim())
+                        .filter(Boolean)
+                        .map((clause, cIdx, arr) => (
+                          <React.Fragment key={cIdx}>
+                            <TextbookMath
+                              expr={clause}
+                              displayMode={false}
+                              size="sm"
+                              disableInteractive
+                              className="text-[#173B59] dark:text-[#9FD3FF]"
+                            />
+                            {cIdx < arr.length - 1 && (
+                              <span
+                                aria-hidden="true"
+                                className="hidden sm:inline-block h-4 w-px bg-[#007AFF]/30"
+                              />
+                            )}
+                          </React.Fragment>
+                        ))}
+                    </div>
                   </div>
                 )}
                 {step.tipFa && !isEnOnly && (

@@ -12,6 +12,10 @@ import {
   sanitizeUnicodeInLatex,
   splitFormulaClauses,
 } from '../../lib/math/katex_latex_engine';
+import {
+  needsBidiMathIsolation,
+  splitBidiProtectedPlainText,
+} from '../../lib/math/bidi_math_isolate';
 
 export {
   enhanceKatexPersianHtml,
@@ -485,10 +489,28 @@ function compileRichMathText(src: string): CompiledRichSegment[] {
   return compiled;
 }
 
+function renderBidiProtectedText(val: string, keyPrefix: string): React.ReactNode {
+  if (!needsBidiMathIsolation(val)) {
+    return val;
+  }
+  const chunks = splitBidiProtectedPlainText(val);
+  return chunks.map((chunk, i) =>
+    chunk.kind === 'ltr' ? (
+      <bdi key={`${keyPrefix}-b-${i}`} dir="ltr" className="inline [unicode-bidi:isolate]">
+        {chunk.val}
+      </bdi>
+    ) : (
+      <React.Fragment key={`${keyPrefix}-s-${i}`}>{chunk.val}</React.Fragment>
+    )
+  );
+}
+
 function renderCompiledParts(parts: MathPart[], keyPrefix: string, disableInteractive: boolean): React.ReactNode[] {
   return parts.map((p, k) =>
     p.kind === 'plain' ? (
-      <React.Fragment key={`${keyPrefix}-t-${k}`}>{p.val}</React.Fragment>
+      <React.Fragment key={`${keyPrefix}-t-${k}`}>
+        {renderBidiProtectedText(p.val, `${keyPrefix}-t-${k}`)}
+      </React.Fragment>
     ) : (
       <span
         key={`${keyPrefix}-m-${k}`}
@@ -521,7 +543,7 @@ export const RichMathText: React.FC<{ text: string; className?: string; disableI
   }, [isPlain]);
 
   if (isPlain || !compiled) {
-    return <span className={className}>{safeText}</span>;
+    return <span className={className}>{renderBidiProtectedText(safeText, 'plain')}</span>;
   }
 
   return (

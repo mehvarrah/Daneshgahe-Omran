@@ -39,28 +39,28 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
   const fa = actions.uiLang === 'fa';
   const items: UniversityGlassDropdownItem[] = [
     {
-      id: 'journey', icon: <Map/>,
+      id: 'journey', icon: <Map/>, tone: 'mint',
       title: fa ? 'مسیر یادگیری من' : 'My learning journey',
       subtitle: fa ? 'تمرین روزانه، مرور و چالش زمان‌دار' : 'Daily practice, review and timed challenges',
       onSelect: actions.onOpenJourney,
       onPrefetch: () => prefetchOnce('view:journey', importJourneyView),
     },
     {
-      id: 'dashboard', icon: <LayoutDashboard/>,
+      id: 'dashboard', icon: <LayoutDashboard/>, tone: 'sky',
       title: fa ? 'میز مطالعهٔ من' : 'My Study Desk',
       subtitle: fa ? 'ادامهٔ درس، پیشرفت واقعی و حساب کاربری' : 'Resume study, verified progress and account',
       onSelect: actions.onOpenDashboard,
       onPrefetch: () => prefetchOnce('view:dashboard', importStudyDeskDashboardView),
     },
     {
-      id: 'civil_intro', icon: <GraduationCap/>,
+      id: 'civil_intro', icon: <GraduationCap/>, tone: 'amber',
       title: fa ? 'شروع از صفر' : 'Start from zero',
       subtitle: fa ? 'اولین روز دانشگاه و تجربهٔ ساخت پل' : 'Your first day and a bridge experiment',
       onSelect: actions.onOpenCivilIntro,
       onPrefetch: () => prefetchOnce('view:civil_intro', importCivilIntroView),
     },
     {
-      id: 'saved', icon: <Bookmark/>,
+      id: 'saved', icon: <Bookmark/>, tone: 'rose',
       title: fa ? 'نشان‌شده‌ها و پشتیبان‌گیری' : 'Bookmarks & backup',
       subtitle: fa
         ? `${actions.savedCount.toLocaleString('fa-IR')} نشان‌شده · انتقال پیشرفت مطالعه`
@@ -68,21 +68,21 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
       onSelect: actions.onOpenSaved,
     },
     {
-      id: 'assignments', icon: <BookOpenCheck/>,
+      id: 'assignments', icon: <BookOpenCheck/>, tone: 'mint',
       title: fa ? 'تمرین و آزمون' : 'Practice & exams',
       subtitle: fa ? '۳۴ مسئلهٔ حل‌شده و ۵ آزمون' : '34 worked examples and 5 exams',
       onSelect: () => actions.onOpenAssignments('solved'),
       onPrefetch: () => prefetchOnce('view:assignments', importNativeAssignmentsView),
     },
     {
-      id: 'appendices', icon: <TableProperties/>,
+      id: 'appendices', icon: <TableProperties/>, tone: 'violet',
       title: fa ? 'جداول و ضمائم' : 'Tables & appendices',
       subtitle: fa ? 'مقاطع فولادی، خیز تیرها و خواص مصالح' : 'Steel profiles, deflections and materials',
       onSelect: actions.onOpenAppendices,
       onPrefetch: () => prefetchOnce('view:appendices', importAppendicesReference),
     },
     {
-      id: 'advanced', icon: <Sparkles/>,
+      id: 'advanced', icon: <Sparkles/>, tone: 'amber',
       title: fa ? 'مباحث پیشرفتهٔ سازه' : 'Advanced structures',
       subtitle: fa ? '۱۸ مبحث از کمانش تا تحلیل ماتریسی' : '18 topics from buckling to matrix analysis',
       onSelect: actions.onOpenAdvanced,
@@ -91,7 +91,7 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
   ];
   // The desktop header already has a dedicated studio tab.
   if (mobile) items.splice(3, 0, {
-    id: 'animations', icon: <Box/>,
+    id: 'animations', icon: <Box/>, tone: 'violet',
     title: fa ? 'استودیو سه‌بعدی' : '3D Studio',
     subtitle: fa ? 'انیمیشن سازه‌ها و اتصالات فولادی' : 'Structural animations and steel connections',
     onSelect: () => actions.onOpenAnimations('tension_comp'),

@@ -163,7 +163,7 @@ export const BridgeAnatomyAndTypologies: React.FC<BridgeAnatomyAndTypologiesProp
     <div className="rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white/90 dark:bg-[#0F1E2D]/95 p-4 sm:p-5 space-y-4">
       {/* Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#647783]/15 dark:border-[#243B4E] pb-3">
-        <div className="inline-flex rounded-xl bg-[#F2F6FA] dark:bg-[#16293B] p-1 gap-1">
+        <div className="flex sm:inline-flex max-w-full overflow-x-auto no-scrollbar rounded-xl bg-[#F2F6FA] dark:bg-[#16293B] p-1 gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('anatomy')}

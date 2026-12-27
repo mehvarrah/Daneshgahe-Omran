@@ -198,7 +198,7 @@ export const EnglishReviewStudioView: React.FC<EnglishReviewStudioViewProps> = (
           <div
             role="tablist"
             aria-label={isEnOnly ? 'Smart Review Modes' : 'بخش‌های مرور هوشمند'}
-            className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29] gap-1 shrink-0"
+            className="flex sm:inline-flex w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29] gap-1"
           >
             <button
  type="button"

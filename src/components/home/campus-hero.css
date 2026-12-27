@@ -46,6 +46,7 @@
   gap: 10px;
 }
 .campus-eyebrow { color: var(--campus-blue); font-weight: 700; font-size: 15px; }
+.campus-eyebrow svg { color: var(--tone-amber-ink); }
 .campus-copy h1 {
   margin-block: 16px;
   font-size: clamp(42px,4.7cqi,76px);
@@ -70,16 +71,16 @@
 .campus-journey, .campus-resume {
   cursor: pointer;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 15px;
-  color: var(--campus-blue);
+  color: var(--tone-mint-ink);
   font-weight: 700;
 }
-.campus-journey img { border-radius: 50%; background: var(--campus-wash); }
+.campus-journey img { border-radius: 50%; background: var(--tone-mint-bg); }
 .campus-journey svg { flex: none; }
 .campus-resume { max-width: 100%; font-size: 14px; color: var(--obs-ink-muted); }
 .campus-resume span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.campus-resume svg { flex-shrink: 0; color: var(--campus-blue); }
+.campus-resume svg { flex-shrink: 0; color: var(--tone-violet-ink); }
 .campus-links:has(.campus-resume:not(.campus-math)) { gap: 0; flex-direction: column; align-items: start; }
 .campus-links button:hover { text-decoration: underline; text-underline-offset: 4px; }
 
@@ -96,7 +97,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.campus-question > svg { color: var(--campus-blue); }
+.campus-question > svg { color: var(--tone-amber-ink); }
 .campus-question span {
   display: grid;
   place-items: center;
@@ -146,6 +147,6 @@
   .campus-actions { margin-top: 10px; gap: 8px; }
   .campus-actions > button { flex: 1 1 auto; min-height: 46px; gap: 6px; padding-inline: 6px; font-size: 14px; }
   .campus-links { margin-top: 8px; }
-  .campus-journey { width: 100%; padding: 6px 12px; background: var(--campus-wash); font-size: 16px; }
+  .campus-journey { width: 100%; padding: 7px 14px; background: var(--tone-mint-bg); border: 1px solid var(--tone-mint-border); color: var(--tone-mint-ink); font-size: 15.5px; }
   .campus-journey svg { margin-inline-start: auto; }
 }

@@ -84,11 +84,12 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
         <div className="grid grid-cols-4 gap-1">
           <button
             type="button"
+            data-tone="sky"
             onClick={onOpenHome}
             aria-current={activeView === 'home' ? 'page' : undefined}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
               activeView === 'home' && !isOpen
-                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -98,11 +99,12 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
 
           <button
             type="button"
+            data-tone="violet"
             onClick={() => onOpenFaculties(null)}
             aria-current={inFaculty ? 'page' : undefined}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
               inFaculty && !isOpen
-                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -112,11 +114,12 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
 
           <button
             type="button"
+            data-tone="mint"
             onClick={onOpenCalculators}
             aria-current={activeView === 'calculators' ? 'page' : undefined}
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
               activeView === 'calculators' && !isOpen
-                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
@@ -126,13 +129,14 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
 
           <button
             type="button"
+            data-tone="rose"
             onClick={onToggleOpen}
             aria-expanded={isOpen}
             aria-controls="mobile-resources"
             aria-haspopup="dialog"
             className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[12.5px] leading-tight font-semibold cursor-pointer transition-colors ${
               isOpen || items.some(item => item.current)
-                ? 'bg-[#007AFF]/12 text-[#0058BC] dark:bg-[#3291FF]/18 dark:text-[#7CC4FF] shadow-xs'
+                ? 'bg-[var(--tone-bg)] text-[var(--tone-ink)] shadow-xs'
                 : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >

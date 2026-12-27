@@ -31,6 +31,7 @@ import {
   type GlossaryQuizEvaluation,
 } from '../../lib/english/english_glossary_engine';
 import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speech';
+import { TextbookMath } from '../lesson/TextbookMath';
 import { getBalancedLgTwoColSpan } from '../ui/UniversityUiPrimitives';
 
 interface EnglishGlossaryViewProps {
@@ -47,30 +48,6 @@ interface EnglishGlossaryViewProps {
 
 type GlossarySubMode = 'browse' | 'flashcards' | 'quiz';
 
-function formatCleanFormula(latex: string): string {
-  return latex
-    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1) / ($2)')
-    .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
-    .replace(/\\int_\{([^}]+)\}\^\{([^}]+)\}/g, '∫[$1..$2]')
-    .replace(/\\sum/g, 'Σ')
-    .replace(/\\sigma/g, 'σ')
-    .replace(/\\tau/g, 'τ')
-    .replace(/\\phi/g, 'φ')
-    .replace(/\\pi/g, 'π')
-    .replace(/\\rho/g, 'ρ')
-    .replace(/\\mu/g, 'μ')
-    .replace(/\\omega/g, 'ω')
-    .replace(/\\kappa/g, 'κ')
-    .replace(/\\Delta/g, 'Δ')
-    .replace(/\\tan/g, 'tan')
-    .replace(/\\propto/g, '∝')
-    .replace(/\\cdot/g, '·')
-    .replace(/\\mathbf\{([^}]+)\}/g, '$1')
-    .replace(/\\boldsymbol\{([^}]+)\}/g, '$1')
-    .replace(/\\bar\{x\}/g, 'x̄')
-    .replace(/\\,/g, ' ')
-    .replace(/\\max/g, 'max');
-}
 
 export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
   langMode,
@@ -444,9 +421,14 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                       {item.formulaLatex && (
                         <div
                           dir="ltr"
-                          className="rounded-lg bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-3 py-1.5 text-xs font-mono text-[#173B59] dark:text-[#64B5FF] text-left"
+                          className="rounded-lg bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-3 py-2 text-[#173B59] dark:text-[#9FD3FF] text-left overflow-x-auto no-scrollbar"
                         >
-                          {formatCleanFormula(item.formulaLatex)}
+                          <TextbookMath
+                            expr={item.formulaLatex}
+                            displayMode={false}
+                            size="sm"
+                            disableInteractive
+                          />
                         </div>
                       )}
 
