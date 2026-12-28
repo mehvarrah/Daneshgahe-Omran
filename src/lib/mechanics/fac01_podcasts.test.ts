@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
+  FAC01_INTRO_PODCASTS,
   FAC01_STATICS_INTRO_PODCAST,
   FAC01_STRENGTH_INTRO_PODCAST,
-  fac01PodcastForLesson,
 } from './fac01_podcasts';
 
-test('fac01 intro podcasts are wired to their intro lessons', () => {
-  assert.equal(fac01PodcastForLesson('f1_statics_basics'), FAC01_STATICS_INTRO_PODCAST);
-  assert.equal(fac01PodcastForLesson('f1_stress_strain'), FAC01_STRENGTH_INTRO_PODCAST);
-  assert.equal(fac01PodcastForLesson('f1_vectors'), null);
-  assert.equal(fac01PodcastForLesson('f7_ch01'), null);
+test('fac01 intro podcasts sit at the top of the faculty page', () => {
+  assert.deepEqual(FAC01_INTRO_PODCASTS, [
+    FAC01_STATICS_INTRO_PODCAST,
+    FAC01_STRENGTH_INTRO_PODCAST,
+  ]);
 });
 
 test('fac01 podcasts stream from the media repo with raw fallback', () => {
@@ -34,21 +34,34 @@ test('fac01 podcast titles and durations match the NotebookLM episodes', () => {
   assert.equal(FAC01_STRENGTH_INTRO_PODCAST.defaultDurationSec, 21 * 60 + 58);
 });
 
-test('lesson view renders fac01 podcasts with the Chopra player', () => {
-  const view = readFileSync(
-    new URL('../../components/lesson/UniversityLessonView.tsx', import.meta.url),
+test('faculty page renders fac01 intro podcasts at the top, not in lessons', () => {
+  const portal = readFileSync(
+    new URL('../../components/faculty/FacultiesPortalView.tsx', import.meta.url),
     'utf8'
   );
-  assert.ok(view.includes('Fac01LessonPodcastPlayer'));
-  assert.ok(view.includes('fac01PodcastForLesson(lesson.subtopicId)'));
+  assert.ok(portal.includes('<FacultyIntroPodcast facultyId={activeFaculty.id}'));
+  assert.ok(
+    portal.indexOf('<FacultyOverviewHeader') <
+      portal.indexOf('<FacultyIntroPodcast facultyId={activeFaculty.id}')
+  );
+  assert.ok(
+    portal.indexOf('<FacultyIntroPodcast facultyId={activeFaculty.id}') <
+      portal.indexOf('id="faculty-syllabus-section"')
+  );
   const wrapper = readFileSync(
-    new URL('../../components/lesson/Fac01PodcastPlayer.tsx', import.meta.url),
+    new URL('../../components/faculty/FacultyIntroPodcast.tsx', import.meta.url),
     'utf8'
   );
   assert.ok(wrapper.includes('ChopraChapterAudioPlayer'));
+  assert.ok(wrapper.includes('FAC01_INTRO_PODCASTS'));
+  const lessonView = readFileSync(
+    new URL('../../components/lesson/UniversityLessonView.tsx', import.meta.url),
+    'utf8'
+  );
+  assert.ok(!lessonView.includes('Fac01LessonPodcastPlayer'));
   const intro = readFileSync(
     new URL('../../components/mechanics/MechanicsIntroView.tsx', import.meta.url),
     'utf8'
   );
-  assert.ok(intro.includes('<Fac01LessonPodcastPlayer lessonId="f1_stress_strain"'));
+  assert.ok(!intro.includes('Fac01LessonPodcastPlayer'));
 });

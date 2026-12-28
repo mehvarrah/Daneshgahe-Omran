@@ -20,9 +20,6 @@ import { UniversityGlassButton } from '../university-glass';
 const StructuralAnimationStudio = lazy(() =>
   import('../structural/StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }))
 );
-const Fac01LessonPodcastPlayer = lazy(() =>
-  import('../lesson/Fac01PodcastPlayer').then((m) => ({ default: m.Fac01LessonPodcastPlayer }))
-);
 
 interface MechanicsIntroViewProps {
   langMode: LangMode;
@@ -192,9 +189,6 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
         </UniversityGlassButton>
       </div>
 
-      <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
-        <Fac01LessonPodcastPlayer lessonId="f1_stress_strain" isFa={isFa} />
-      </Suspense>
 
       {/* Hero: Clear Definition & Real-World Intuition + Laboratory Photo */}
       <section className="uni-panel p-5 sm:p-8 space-y-6">

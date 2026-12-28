@@ -62,6 +62,9 @@ import type { EnglishExternalNavRequest, EnglishHubTab } from '../english/Englis
 const EnglishCoreHub = lazyWithRetry(() =>
   import('../english/EnglishCoreHub').then((m) => ({ default: m.EnglishCoreHub }))
 );
+const FacultyIntroPodcast = lazyWithRetry(() =>
+  import('./FacultyIntroPodcast').then((m) => ({ default: m.FacultyIntroPodcast }))
+);
 import { FacultySidebarNav } from './FacultySidebarNav';
 import { UniversityGlassButton } from '../university-glass';
 import { FacultyOverviewHeader } from './FacultyOverviewHeader';
@@ -648,6 +651,10 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             onOpenHome={onOpenHome}
             onOpenCivilIntro={onOpenCivilIntro}
           />
+
+          <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
+            <FacultyIntroPodcast facultyId={activeFaculty.id} isFa={isRtl} />
+          </Suspense>
 
           {lessonsBanner}
 

@@ -380,25 +380,40 @@ export const FAC13_ENGLISH_TERMS_PODCAST = makeEpisode({
   ariaEn: 'the civil engineering terminology podcast',
 });
 
-/** Lesson subtopic id -> faculty podcast episode shown on that lesson. */
+/**
+ * Faculty intro podcast(s) shown at the very top of each faculty page,
+ * before the lesson list (not buried inside the first lesson).
+ * fac01 has two intros (statics + strength) in fac01_podcasts.ts.
+ */
+export const FACULTY_INTRO_PODCASTS: Readonly<Record<string, readonly ChopraAudioEpisode[]>> = {
+  fac02: [FAC02_STRUCTURAL_INTRO_PODCAST],
+  fac03: [FAC03_GEOTECH_INTRO_PODCAST],
+  fac04: [FAC04_HIGHWAY_INTRO_PODCAST],
+  fac05: [FAC05_CONCRETE_INTRO_PODCAST],
+  fac06: [FAC06_STEEL_INTRO_PODCAST],
+  fac07: [FAC07_EARTHQUAKE_INTRO_PODCAST],
+  fac08: [FAC08_WATER_INTRO_PODCAST],
+  fac09: [FAC09_SURVEYING_INTRO_PODCAST],
+  fac10: [FAC10_CONSTRUCTION_INTRO_PODCAST],
+  fac11: [FAC11_SPECIAL_INTRO_PODCAST],
+  fac12: [FAC12_MATH_INTRO_PODCAST],
+  fac13: [FAC13_ENGLISH_INTRO_PODCAST],
+  fac14: [FAC14_BASIC_SCIENCES_INTRO_PODCAST],
+};
+
+export function facultyIntroPodcasts(facultyId: string): readonly ChopraAudioEpisode[] {
+  return FACULTY_INTRO_PODCASTS[facultyId] ?? [];
+}
+
+/**
+ * Topic-specific (non-intro) episodes stay on their own lesson.
+ * Faculty intros live at the top of the faculty page instead.
+ */
 export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode>> = {
-  f12_b1: FAC12_MATH_INTRO_PODCAST,
-  f3_phase: FAC03_GEOTECH_INTRO_PODCAST,
   f3_effective_stress: FAC03_GEOTECH_WATER_PODCAST,
-  f4_intro: FAC04_HIGHWAY_INTRO_PODCAST,
-  f6_intro_fundamentals: FAC06_STEEL_INTRO_PODCAST,
   f6_design_philosophy: FAC06_STEEL_DESIGN_PODCAST,
-  f7_seismology: FAC07_EARTHQUAKE_INTRO_PODCAST,
-  f11_tall: FAC11_SPECIAL_INTRO_PODCAST,
-  f2_intro_foundations: FAC02_STRUCTURAL_INTRO_PODCAST,
-  f5_cement_agg: FAC05_CONCRETE_INTRO_PODCAST,
-  f8_water_zero: FAC08_WATER_INTRO_PODCAST,
-  f9_basics: FAC09_SURVEYING_INTRO_PODCAST,
   f9_photogram: FAC09_SURVEYING_LIDAR_PODCAST,
-  f10_execution: FAC10_CONSTRUCTION_INTRO_PODCAST,
   f10_planning: FAC10_CONSTRUCTION_ROADMAP_PODCAST,
-  f12_physics1: FAC14_BASIC_SCIENCES_INTRO_PODCAST,
-  eng_g_pre_a1_01: FAC13_ENGLISH_INTRO_PODCAST,
   eng_esp_str_01: FAC13_ENGLISH_TERMS_PODCAST,
 };
 

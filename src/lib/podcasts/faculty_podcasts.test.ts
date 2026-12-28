@@ -20,30 +20,43 @@ import {
   FAC14_BASIC_SCIENCES_INTRO_PODCAST,
   FAC13_ENGLISH_INTRO_PODCAST,
   FAC13_ENGLISH_TERMS_PODCAST,
+  FACULTY_INTRO_PODCASTS,
+  facultyIntroPodcasts,
   facultyPodcastForLesson,
 } from './faculty_podcasts';
 
-test('faculty podcasts are wired to their intro lessons', () => {
-  assert.equal(facultyPodcastForLesson('f12_b1'), FAC12_MATH_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('f3_phase'), FAC03_GEOTECH_INTRO_PODCAST);
+test('faculty intro podcasts sit at the top of each faculty page', () => {
+  assert.deepEqual(facultyIntroPodcasts('fac12'), [FAC12_MATH_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac03'), [FAC03_GEOTECH_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac04'), [FAC04_HIGHWAY_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac06'), [FAC06_STEEL_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac07'), [FAC07_EARTHQUAKE_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac11'), [FAC11_SPECIAL_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac02'), [FAC02_STRUCTURAL_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac05'), [FAC05_CONCRETE_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac08'), [FAC08_WATER_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac09'), [FAC09_SURVEYING_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac10'), [FAC10_CONSTRUCTION_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac14'), [FAC14_BASIC_SCIENCES_INTRO_PODCAST]);
+  assert.deepEqual(facultyIntroPodcasts('fac13'), [FAC13_ENGLISH_INTRO_PODCAST]);
+  assert.equal(Object.keys(FACULTY_INTRO_PODCASTS).length, 13);
+  assert.deepEqual(facultyIntroPodcasts('fac01'), []);
+});
+
+test('intro podcasts are removed from first lessons; topic episodes stay', () => {
+  for (const lessonId of [
+    'f12_b1', 'f3_phase', 'f4_intro', 'f6_intro_fundamentals', 'f7_seismology',
+    'f11_tall', 'f2_intro_foundations', 'f5_cement_agg', 'f8_water_zero',
+    'f9_basics', 'f10_execution', 'f12_physics1', 'eng_g_pre_a1_01',
+    'f1_statics_basics', 'f7_ch01',
+  ]) {
+    assert.equal(facultyPodcastForLesson(lessonId), null, lessonId);
+  }
   assert.equal(facultyPodcastForLesson('f3_effective_stress'), FAC03_GEOTECH_WATER_PODCAST);
-  assert.equal(facultyPodcastForLesson('f4_intro'), FAC04_HIGHWAY_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('f6_intro_fundamentals'), FAC06_STEEL_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f6_design_philosophy'), FAC06_STEEL_DESIGN_PODCAST);
-  assert.equal(facultyPodcastForLesson('f7_seismology'), FAC07_EARTHQUAKE_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('f11_tall'), FAC11_SPECIAL_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('f2_intro_foundations'), FAC02_STRUCTURAL_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('f5_cement_agg'), FAC05_CONCRETE_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('f8_water_zero'), FAC08_WATER_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('f9_basics'), FAC09_SURVEYING_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f9_photogram'), FAC09_SURVEYING_LIDAR_PODCAST);
-  assert.equal(facultyPodcastForLesson('f10_execution'), FAC10_CONSTRUCTION_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f10_planning'), FAC10_CONSTRUCTION_ROADMAP_PODCAST);
-  assert.equal(facultyPodcastForLesson('f12_physics1'), FAC14_BASIC_SCIENCES_INTRO_PODCAST);
-  assert.equal(facultyPodcastForLesson('eng_g_pre_a1_01'), FAC13_ENGLISH_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('eng_esp_str_01'), FAC13_ENGLISH_TERMS_PODCAST);
-  assert.equal(facultyPodcastForLesson('f1_statics_basics'), null);
-  assert.equal(facultyPodcastForLesson('f7_ch01'), null);
 });
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
@@ -114,7 +127,27 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC13_ENGLISH_TERMS_PODCAST.defaultDurationSec, 12 * 60 + 37);
 });
 
-test('lesson view renders faculty podcasts with the Chopra player', () => {
+test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {
+  const portal = readFileSync(
+    new URL('../../components/faculty/FacultiesPortalView.tsx', import.meta.url),
+    'utf8'
+  );
+  assert.ok(portal.includes('<FacultyIntroPodcast facultyId={activeFaculty.id}'));
+  assert.ok(
+    portal.indexOf('<FacultyOverviewHeader') <
+      portal.indexOf('<FacultyIntroPodcast facultyId={activeFaculty.id}')
+  );
+  assert.ok(
+    portal.indexOf('<FacultyIntroPodcast facultyId={activeFaculty.id}') <
+      portal.indexOf('id="faculty-syllabus-section"')
+  );
+  const introWrapper = readFileSync(
+    new URL('../../components/faculty/FacultyIntroPodcast.tsx', import.meta.url),
+    'utf8'
+  );
+  assert.ok(introWrapper.includes('ChopraChapterAudioPlayer'));
+  assert.ok(introWrapper.includes('facultyIntroPodcasts(facultyId)'));
+
   const view = readFileSync(
     new URL('../../components/lesson/UniversityLessonView.tsx', import.meta.url),
     'utf8'

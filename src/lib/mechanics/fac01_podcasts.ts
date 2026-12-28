@@ -69,12 +69,11 @@ export const FAC01_STRENGTH_INTRO_PODCAST: ChopraAudioEpisode = {
   chapters: [],
 };
 
-/** Lesson subtopic id -> intro podcast episode shown on that lesson. */
-export const FAC01_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode>> = {
-  f1_statics_basics: FAC01_STATICS_INTRO_PODCAST,
-  f1_stress_strain: FAC01_STRENGTH_INTRO_PODCAST,
-};
-
-export function fac01PodcastForLesson(lessonId: string): ChopraAudioEpisode | null {
-  return FAC01_LESSON_PODCASTS[lessonId] ?? null;
-}
+/**
+ * fac01 intro podcasts (statics + strength) shown at the very top of the
+ * faculty page, before the lesson list — not inside the first lesson.
+ */
+export const FAC01_INTRO_PODCASTS: readonly ChopraAudioEpisode[] = [
+  FAC01_STATICS_INTRO_PODCAST,
+  FAC01_STRENGTH_INTRO_PODCAST,
+];
