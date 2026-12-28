@@ -422,9 +422,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
       }
       if (node.kind === 'lesson') {
         onSelectFaculty(activeFaculty.id, node.targetId);
-        if (typeof window !== 'undefined') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
         return;
       }
       if (node.kind === 'chapter') {
@@ -461,9 +458,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   const handleNavigateCrossFacultyLesson = useCallback(
     (targetFacultyId: string, targetLessonId: string) => {
       onSelectFaculty(targetFacultyId, targetLessonId);
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
     },
     [onSelectFaculty]
   );
@@ -814,9 +808,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
               onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
                 onSelectFaculty(targetFacultyId, targetLessonId);
-                if (typeof window !== 'undefined') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
               }}
               onOpenCalculatorMode={(calcId, seismicMode) =>
                 onNavigateAsset({
@@ -849,9 +840,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
               onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
                 onSelectFaculty(targetFacultyId, targetLessonId || null);
-                if (typeof window !== 'undefined') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
               }}
               onOpenCalculatorMode={(calcId, waterMode) =>
                 onNavigateAsset({
@@ -891,9 +879,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               }
               onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
                 onSelectFaculty(targetFacultyId, targetLessonId);
-                if (typeof window !== 'undefined') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
               }}
             />
           </Suspense>
@@ -946,9 +931,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
               onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
                 onSelectFaculty(targetFacultyId, targetLessonId);
-                if (typeof window !== 'undefined') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
               }}
             />
           </Suspense>
@@ -973,9 +955,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               onNavigationChange={handleEnglishNavChange}
               onOpenCrossFaculty={(targetFacultyId) => {
                 onSelectFaculty(targetFacultyId, null);
-                if (typeof window !== 'undefined') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
               }}
             />
           </Suspense>
@@ -996,9 +975,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
               completedLessonIds={completedLessonIds}
               onOpenLesson={(lessonId) => {
                 onSelectFaculty('fac01', lessonId);
-                if (typeof window !== 'undefined') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
               }}
               onNavigateAsset={onNavigateAsset}
               onOpenMechanicsIntro={onOpenMechanicsIntro}

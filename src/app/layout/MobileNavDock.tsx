@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { UniversityGlassDropdownList } from '../../components/university-glass/UniversityGlassDropdown';
 import {
   Download,
@@ -58,7 +58,7 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
     { id: 'more', tone: 'rose', title: fa ? 'بیشتر' : 'More', Icon: isOpen ? X : LayoutGrid, current: items.some(item => item.current), open: onToggleOpen },
   ];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const sheet = dialog.current;
     if (!isOpen || !sheet) return;
     sheet.showModal();

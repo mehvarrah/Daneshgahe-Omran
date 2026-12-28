@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · Mobile route transitions and dock
+- Both navigation steps passed npm run check (including 809 unit checks and 51 backend tests) and the production build.
+- pushView owns navigation and the initial scroll in App.tsx, including the player. Removed eight redundant faculty scroll requests. New mobile destinations start at the top immediately. A repeated tap scrolls up without adding history and respects reduced motion. The dock has a small press response and synchronizes its sheet before paint.
+- Tested touch search, opening and dismissing More, dock navigation and Back/Forward offsets at 320, 360, 390 and 430 px across light and dark themes. Verified pane focus, pagination, re-tap and the fallback history path in Chromium. Real iOS Safari remains a separate device check.
+
 ### 2026-12-28 — Codex · Mobile Back in faculty lists
 - Preserve faculty filters, syllabus page, display mode and active study pane per history entry. Queries stay in a bounded in-memory cache for this tab. The fallback history state contains only an opaque key. Restore the pane without re-running a queued focus jump.
 - Reproduced the lost Newton filter and verified the fix on mobile Chromium at widths 320, 390 and 430. Back restored both query and scroll offset without refocusing the input. Added a mobile browser regression in scripts/verify_browser_e2e.mjs.

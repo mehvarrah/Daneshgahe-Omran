@@ -74,6 +74,7 @@
   .campus-nav button[role=radio] { padding-inline: 9px; }
 }
 .campus-dock button {
+  touch-action: manipulation;
   min-height: 50px;
   display: flex;
   align-items: center;
@@ -218,6 +219,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .campus-nav .glass-menu-panel { animation: campus-menu-in 240ms cubic-bezier(.2,.8,.25,1.15); }
+  .campus-dock button {
+    transition: transform 210ms cubic-bezier(.2,.82,.22,1.14), background-color 140ms ease, color 140ms ease;
+  }
+  .campus-dock button:active { transform: scale(.95); transition-duration: 70ms; }
   .campus-dock [data-selected=true] svg { animation: campus-icon-in 320ms ease-out; }
   .glass-menu-list [data-menu-item]:active { transform: scale(.985); }
   .glass-menu-list [data-menu-item] { transition: transform 160ms ease, background-color 160ms ease; }

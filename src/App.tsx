@@ -117,9 +117,21 @@ const LazyAcademicReaderToolbar = lazyWithRetry(() =>
 );
 
 import { AppHeader } from './app/layout/AppHeader';
+import { prefersReducedMotion } from './platform/webgl/motion_preferences';
 import { MobileNavDock } from './app/layout/MobileNavDock';
 
 export type { AssignmentItem, Chapter, Movie };
+
+function pushView(nextPath: string) {
+  const { pathname, search, hash } = window.location;
+  const changed = pathname + search !== nextPath || !!hash;
+  if (changed) window.history.pushState(null, '', nextPath);
+
+  // Save the previous entry before moving. Don't animate through the outgoing
+  // document on phones. Re-tapping a destination still scrolls to the top.
+  const instant = prefersReducedMotion() || (changed && window.matchMedia('(width < 64rem)').matches);
+  window.scrollTo({ top: 0, behavior: instant ? 'instant' : 'smooth' });
+}
 
 function getModuleKey(chId: string, file: string, idx?: number): string {
   if (chId === 'ch12' && idx === 13) return 'ch12/m12_14_dup';
@@ -706,11 +718,7 @@ function AppShell() {
     setActiveMovieIdx(undefined);
     setPlayerInitialScene(undefined);
     setIsMobileNavOpen(false);
-    const currentPath = `${window.location.pathname}${window.location.search}`;
-    if (currentPath !== nextPath || window.location.hash) {
-      window.history.pushState(null, '', nextPath);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    pushView(nextPath);
   }, []);
 
   const openHome = useCallback(() => {
@@ -978,11 +986,7 @@ function AppShell() {
         file: movie.file,
         idx,
       });
-      const currentPath = `${window.location.pathname}${window.location.search}`;
-      if (currentPath !== nextPath || window.location.hash) {
-        window.history.pushState(null, '', nextPath);
-      }
-      window.scrollTo({ top: 0 });
+      pushView(nextPath);
     },
     [langMode]
   );
