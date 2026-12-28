@@ -29,30 +29,13 @@ test('footer essential links stay wired', () => {
   }
 });
 
-test('footer collapses into a disclosure bar on mobile, open on desktop', () => {
-  // Collapsed by default so mobile visitors get no long footer scroll.
-  assert.match(footer, /const \[footerOpen, setFooterOpen\] = useState\(false\)/);
-  assert.match(footer, /aria-expanded=\{footerOpen\}/);
-  assert.match(footer, /aria-controls=\{footerPanelId\}/);
-  assert.match(footer, /campus-footer-disclosure sm:hidden/);
-  // Panel hidden while collapsed on mobile, always visible from sm up.
-  assert.match(footer, /\$\{footerOpen \? 'block' : 'hidden'\} sm:block/);
-  assert.ok(footer.includes('پاورقی و پیوندهای دانشگاه'));
-  // Disclosure bar only exists below the sm breakpoint.
-  assert.match(css, /\.campus-footer-disclosure \{ display: none; \}/);
-  assert.match(css, /@media \(width < 40rem\) \{[^}]*\.campus-footer-disclosure \{\s*display: flex;/);
-  assert.match(css, /aria-expanded="true"[^}]*rotate\(180deg\)/);
-});
-
-test('footer quick chips stay thumb-friendly on mobile', () => {
-  assert.match(css, /\.campus-footer-chip \{[^}]*min-height: 48px/);
-  assert.match(css, /\.campus-footer-quick \{[^}]*grid-template-columns: repeat\(2,/);
-  assert.match(footer, /campus-footer-bridge/);
-});
-
-test('the mobile footer is reachable outside the journey shell', () => {
+test('desktop footer and mobile dock use opposite sides of the same breakpoint', () => {
   const app = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
-  assert.match(app, /activeView !== 'journey' && <>\s*<div data-reader-chrome="hide">\s*<UniversityFooter/);
+  const dock = fs.readFileSync(path.join(process.cwd(), 'src/app/layout/MobileNavDock.tsx'), 'utf8');
+  assert.match(app, /className="hidden md:block">\s*<UniversityFooter/);
+  assert.match(dock, /md:hidden[^"]*campus-dock/);
+  assert.match(app, /pb-\[calc\(.+env\(safe-area-inset-bottom\)/);
   assert.match(footer, /onClick=\{scrollToTop\}/);
-  assert.match(css, /padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom/);
+  assert.match(css, /\.campus-footer-chip \{[^}]*min-height: 48px/);
+  assert.match(footer, /campus-footer-bridge/);
 });

@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · App-style mobile reading
+
+- Supersedes the previous mobile footer. The dock has exclusive space below 768 px, including safe-area clearance. The illustrated desktop footer stays visible from 768 px outside Journey.
+- Justified Persian faculty paragraphs with 17–18 px lesson type and double line height. Widened the lesson text area and retained English alignment and reader settings.
+- Build and full check passed (794 unit, 51 backend, 4005 schema/link assertions). Chromium checked 18 width/language combinations across soil compaction and highway foundations, light and dark. Captures in /workspace/mobile-qa/read-*.png.
+
 ### 2026-12-28 — Codex · Home actions and university footer
 
 - Aligned the home actions and restored the mobile footer outside Journey. Added a 3.3 KB dusk bridge, collapsible university directory, dock clearance and reachable back-to-top button.

@@ -1329,7 +1329,7 @@ function AppShell() {
                   : activeView === 'animations'
                     ? 'max-w-[1520px]'
                     : 'max-w-[1320px]'
-              } w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 md:pb-10`}
+              } w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10`}
             >
               <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-24 focus:outline-none">
                 {!storageAvailable && (
@@ -1688,7 +1688,7 @@ function AppShell() {
             </div>
 
             {activeView !== 'journey' && <>
-            <div data-reader-chrome="hide">
+            <div data-reader-chrome="hide" className="hidden md:block">
               <UniversityFooter
                 langMode={langMode}
                 theme={theme}

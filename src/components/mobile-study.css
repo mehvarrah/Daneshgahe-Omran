@@ -258,3 +258,29 @@
   #lesson-tools[data-expanded=false] { display: none; }
   #lesson-tools[data-expanded=true] { margin-top: 12px; }
 }
+
+/* Persian lesson prose shares the mobile screen margins with the reading pane.
+   Reader mode retains the learner's font size, spacing and contrast settings. */
+@media screen and (width < 48rem) {
+  html:not([data-reader-mode="true"]) .faculty-study #lesson-reading .lesson-prose {
+    background: transparent;
+    border: 0;
+    padding: 8px 2px;
+    box-shadow: none;
+  }
+
+  .faculty-study :is(.faculty-hero-lead, .uni-lead, .uni-body, #lesson-reading p, #faculty-textbook-section p, .faculty-hub-shell article p):dir(rtl):not(
+    :where(button *, nav *, figure *, table *, [role="dialog"] *, [role="status"], .katex *, .text-xs, .uni-muted, .flex, .inline-flex)
+  ) {
+    text-align: justify;
+    text-align-last: start;
+    text-justify: inter-word;
+  }
+
+  html:not([data-reader-mode="true"]) .faculty-study :is(#lesson-reading, #faculty-textbook-section, .faculty-hub-shell article)
+  p:dir(rtl):not(:where(button *, nav *, figure *, table *, [role="dialog"] *, [role="status"], .katex *, .text-xs, .uni-muted, .flex, .inline-flex)) {
+    font-size: clamp(1.0625rem, 4.45vw, 1.125rem);
+    line-height: 2;
+    color: var(--obs-ink);
+  }
+}

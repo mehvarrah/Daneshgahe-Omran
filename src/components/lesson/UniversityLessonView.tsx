@@ -1176,7 +1176,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
       <LessonSupplement label={timeStepping ? (isRtl ? 'متن تکمیلی و واژه‌نامه' : 'Further reading and glossary') : undefined}>
       {/* 4. مقدمه و کاربرد مهندسی + 5. آموزش مفهومی + 6. تعاریف */}
-      <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7">
+      <section className="lesson-prose cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7">
         {lesson.visualFigures && lesson.visualFigures.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-3">
