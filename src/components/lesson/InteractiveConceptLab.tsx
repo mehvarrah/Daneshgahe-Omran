@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import { resolveMediaRepoUrls } from '../../platform/media/media_resolver';
 import MathInteractiveLab, { type MathLabKind } from '../math/math_interactive_lab';
+import FrictionNewtonLab from './FrictionNewtonLab';
 
 /**
  * Interactive concept lab: drag a slider, see the hard idea move.
  * - projectile: launch angle/speed -> live trajectory, range, apex (dynamics/physics)
+ * - coulomb_friction: live FBD + f(T) curve + exact stop capture (f12_physics1_newton)
  * - derivative: point on y=x^2 -> live tangent slope (calculus intuition)
  * Lightweight inline SVG, no extra dependencies, mobile friendly.
  */
-export type ConceptLabKind = 'projectile' | 'derivative' | 'wave' | 'fem' | MathLabKind;
+export type ConceptLabKind = 'projectile' | 'coulomb_friction' | 'derivative' | 'wave' | 'fem' | MathLabKind;
 
 const MATH_LAB_BY_LESSON: Record<string, ConceptLabKind> = {
   f12_a1: 'growth', f12_a2: 'trig', f12_a3: 'vectors', f12_a4: 'growth',
@@ -29,6 +31,7 @@ const MATH_LAB_BY_LESSON: Record<string, ConceptLabKind> = {
 
 export function conceptLabForLesson(subtopicId: string): ConceptLabKind | null {
   if (MATH_LAB_BY_LESSON[subtopicId]) return MATH_LAB_BY_LESSON[subtopicId];
+  if (subtopicId === 'f12_physics1_newton') return 'coulomb_friction';
   if (subtopicId.startsWith('f2_msc_fem_') || subtopicId === 'f2_fem_basics') return 'fem';
   if (subtopicId.includes('dynamics') || subtopicId.includes('physics1')) return 'projectile';
   if (subtopicId.includes('physics2')) return 'wave';
@@ -117,6 +120,10 @@ export default function InteractiveConceptLab({ kind, fa }: { kind: ConceptLabKi
     }
     return { exactMm, tipMm, errPct, cells, elements: femNx * ny, nodes: (femNx + 1) * (ny + 1) };
   }, [femNx, femLoad]);
+
+  if (kind === 'coulomb_friction') {
+    return <FrictionNewtonLab fa={fa} />;
+  }
 
   return (
     <section
