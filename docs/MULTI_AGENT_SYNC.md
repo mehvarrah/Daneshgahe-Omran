@@ -1054,3 +1054,8 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - Guard: src/lib/formula_intelligence/formula_coverage_guard.test.ts fails if any new lesson formula symbol is uncovered; also duplicate/KaTeX-render checks for all KB entries.
 - Verification: typecheck 0, unit 745, backend 51, calculators 990, content 3313, ui 841, schema 4005 (total 9945, 0 fail), build OK dist ~42MB.
 
+
+### Muse — 6 lesson-specific NotebookLM podcasts connected (2026-12-28)
+- Baseline 39b71eb. Generated in NotebookLM (Persian Deep Dive, Default length, lesson-specific prompts/sources), uploaded via cloud browser to media repo mehvarrah/daneshkade-omran-media (commits 6acad9e, d501adf, cc053b8, b50b8d4, 670b769, fb80954), connected with ChopraChapterAudioPlayer via resolveMediaRepoUrls on their exact lessons and added to the podcasts hub catalog (26 faculty episodes, 49 total with Chopra): derivative «راز مشتق از کدو تنبل تا زلزله» 25:36 (f12_b2), trusses «منطق فیزیکی رفتار نیروها در خرپا» 24:43 (f1_trusses), N-V-M «نمودار نیروی برشی و لنگر خمشی تیرها» 15:55 (f2_det_beams_nvm), soil shear «مقاومت برشی خاک زیر سازه‌های سنگین» 23:04 (f3_shear_strength), flexible pavement «فیزیک پخش تنش و علل خرابی آسفالت» 24:44 (f4_flex_pave), RC beam flexure «تعادل نیروها و شکست ترد تیر بتن‌آرمه» 18:38 (f5_beam_design).
+- Files: src/lib/podcasts/faculty_podcasts.ts (+test guard), src/lib/podcasts/podcast_catalog.ts (+test counts), docs/MULTI_AGENT_SYNC.md. Design untouched.
+- Verification: npm run check exit 0 (typecheck, unit, backend, calculators, content 3313, ui 841, schema 4005), npm run build OK. Media files verified HTTP 200 on GitHub Raw; jsDelivr returned 403 for these large files, player falls back to Raw.

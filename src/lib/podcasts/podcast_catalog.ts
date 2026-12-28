@@ -26,6 +26,12 @@ import {
   FAC13_ENGLISH_INTRO_PODCAST,
   FAC13_ENGLISH_TERMS_PODCAST,
   FAC14_BASIC_SCIENCES_INTRO_PODCAST,
+  FAC12_MATH_DERIVATIVE_PODCAST,
+  FAC01_TRUSSES_PODCAST,
+  FAC02_NVM_BEAMS_PODCAST,
+  FAC03_GEOTECH_SHEAR_PODCAST,
+  FAC04_FLEXIBLE_PAVEMENT_PODCAST,
+  FAC05_RC_BEAM_FLEXURE_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -311,6 +317,13 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
     'Structural Mechanics, RC/Steel & Seismic English',
     20
   ),
+
+  makeFacultyEntry(FAC12_MATH_DERIVATIVE_PODCAST, 'fac12', 'f12_b2', 'B2 · مشتق، قواعد مشتق‌گیری و مشتق ضمنی/مراتب بالا', 'B2 · Derivatives, Rules & Higher-Order', 21),
+  makeFacultyEntry(FAC01_TRUSSES_PODCAST, 'fac01', 'f1_trusses', 'خرپاها', 'Trusses', 22),
+  makeFacultyEntry(FAC02_NVM_BEAMS_PODCAST, 'fac02', 'f2_det_beams_nvm', 'تیرهای معین، گربر و نمودارهای N-V-M و تغییرشکل', 'Determinate Beams, Gerber & N-V-M / Deflection', 23),
+  makeFacultyEntry(FAC03_GEOTECH_SHEAR_PODCAST, 'fac03', 'f3_shear_strength', 'مقاومت برشی خاک', 'Shear Strength & Mohr-Coulomb', 24),
+  makeFacultyEntry(FAC04_FLEXIBLE_PAVEMENT_PODCAST, 'fac04', 'f4_flex_pave', 'روسازی انعطاف‌پذیر', 'Flexible Pavement Design', 25),
+  makeFacultyEntry(FAC05_RC_BEAM_FLEXURE_PODCAST, 'fac05', 'f5_beam_design', 'تحلیل و طراحی خمشی تیر (مستطیلی، T و دوبل‌آرماتوره)', 'RC Beam Flexural Design (Rect, T-Beam & Doubly Reinforced)', 26),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;

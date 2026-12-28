@@ -20,6 +20,12 @@ import {
   FAC14_BASIC_SCIENCES_INTRO_PODCAST,
   FAC13_ENGLISH_INTRO_PODCAST,
   FAC13_ENGLISH_TERMS_PODCAST,
+  FAC12_MATH_DERIVATIVE_PODCAST,
+  FAC01_TRUSSES_PODCAST,
+  FAC02_NVM_BEAMS_PODCAST,
+  FAC03_GEOTECH_SHEAR_PODCAST,
+  FAC04_FLEXIBLE_PAVEMENT_PODCAST,
+  FAC05_RC_BEAM_FLEXURE_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -57,6 +63,12 @@ test('intro podcasts are removed from first lessons; topic episodes stay', () =>
   assert.equal(facultyPodcastForLesson('f9_photogram'), FAC09_SURVEYING_LIDAR_PODCAST);
   assert.equal(facultyPodcastForLesson('f10_planning'), FAC10_CONSTRUCTION_ROADMAP_PODCAST);
   assert.equal(facultyPodcastForLesson('eng_esp_str_01'), FAC13_ENGLISH_TERMS_PODCAST);
+  assert.equal(facultyPodcastForLesson('f12_b2'), FAC12_MATH_DERIVATIVE_PODCAST);
+  assert.equal(facultyPodcastForLesson('f1_trusses'), FAC01_TRUSSES_PODCAST);
+  assert.equal(facultyPodcastForLesson('f2_det_beams_nvm'), FAC02_NVM_BEAMS_PODCAST);
+  assert.equal(facultyPodcastForLesson('f3_shear_strength'), FAC03_GEOTECH_SHEAR_PODCAST);
+  assert.equal(facultyPodcastForLesson('f4_flex_pave'), FAC04_FLEXIBLE_PAVEMENT_PODCAST);
+  assert.equal(facultyPodcastForLesson('f5_beam_design'), FAC05_RC_BEAM_FLEXURE_PODCAST);
 });
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
@@ -79,6 +91,12 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
     [FAC14_BASIC_SCIENCES_INTRO_PODCAST, 'audio/fac14-basic-sciences/fac14-basic-sciences-intro-ep01.m4a'],
     [FAC13_ENGLISH_INTRO_PODCAST, 'audio/fac13-english/fac13-english-intro-ep01.m4a'],
     [FAC13_ENGLISH_TERMS_PODCAST, 'audio/fac13-english/fac13-english-terms-ep02.m4a'],
+    [FAC12_MATH_DERIVATIVE_PODCAST, 'audio/fac12-math/fac12-math-derivative-ep02.m4a'],
+    [FAC01_TRUSSES_PODCAST, 'audio/fac01-statics/fac01-trusses-ep03.m4a'],
+    [FAC02_NVM_BEAMS_PODCAST, 'audio/fac02-structural-analysis/fac02-nvm-beams-ep02.m4a'],
+    [FAC03_GEOTECH_SHEAR_PODCAST, 'audio/fac03-geotech/fac03-geotech-shear-ep03.m4a'],
+    [FAC04_FLEXIBLE_PAVEMENT_PODCAST, 'audio/fac04-highway-transport/fac04-flexible-pavement-ep02.m4a'],
+    [FAC05_RC_BEAM_FLEXURE_PODCAST, 'audio/fac05-concrete/fac05-rc-beam-flexure-ep02.m4a'],
   ] as const) {
     assert.ok(episode.audioUrl.includes('cdn.jsdelivr.net'), episode.audioUrl);
     assert.ok(episode.audioUrl.endsWith(path), episode.audioUrl);
@@ -125,6 +143,13 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC13_ENGLISH_INTRO_PODCAST.defaultDurationSec, 15 * 60 + 20);
   assert.equal(FAC13_ENGLISH_TERMS_PODCAST.titleFa, 'کلماتی که مانع فروپاشی سازه‌ها می‌شوند');
   assert.equal(FAC13_ENGLISH_TERMS_PODCAST.defaultDurationSec, 12 * 60 + 37);
+  assert.equal(FAC12_MATH_DERIVATIVE_PODCAST.titleFa, 'راز مشتق از کدو تنبل تا زلزله');
+  assert.equal(FAC12_MATH_DERIVATIVE_PODCAST.defaultDurationSec, 25 * 60 + 36);
+  assert.equal(FAC01_TRUSSES_PODCAST.defaultDurationSec, 24 * 60 + 43);
+  assert.equal(FAC02_NVM_BEAMS_PODCAST.defaultDurationSec, 15 * 60 + 55);
+  assert.equal(FAC03_GEOTECH_SHEAR_PODCAST.defaultDurationSec, 23 * 60 + 4);
+  assert.equal(FAC04_FLEXIBLE_PAVEMENT_PODCAST.defaultDurationSec, 24 * 60 + 44);
+  assert.equal(FAC05_RC_BEAM_FLEXURE_PODCAST.defaultDurationSec, 18 * 60 + 38);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

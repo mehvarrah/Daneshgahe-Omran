@@ -380,6 +380,109 @@ export const FAC13_ENGLISH_TERMS_PODCAST = makeEpisode({
   ariaEn: 'the civil engineering terminology podcast',
 });
 
+
+export const FAC12_MATH_DERIVATIVE_PODCAST = makeEpisode({
+  id: 'fac12-math-derivative-ep02',
+  path: 'audio/fac12-math/fac12-math-derivative-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 25 * 60 + 36,
+  kickerFa: 'پادکست صوتی · مشتق و قواعد مشتق‌گیری',
+  kickerEn: 'Audio Podcast · Derivatives and Differentiation Rules',
+  titleFa: 'راز مشتق از کدو تنبل تا زلزله',
+  titleEn: 'The Secret of the Derivative, from Pumpkins to Earthquakes',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص درس مشتق — از نرخ تغییر لحظه‌ای و شیب مماس',
+  subtitleFaCode: "f'(x)",
+  subtitleFaSuffix: 'تا قاعدهٔ زنجیره‌ای و کاربردش در شیب تیر و حرکت.',
+  subtitleEn: 'Two-host educational podcast on derivatives: instantaneous rate of change, tangent slope, chain rule and civil applications.',
+  ariaFa: 'پادکست مشتق و قواعد مشتق‌گیری',
+  ariaEn: 'the derivatives podcast',
+});
+
+export const FAC01_TRUSSES_PODCAST = makeEpisode({
+  id: 'fac01-trusses-ep03',
+  path: 'audio/fac01-statics/fac01-trusses-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 24 * 60 + 43,
+  kickerFa: 'پادکست صوتی · خرپاها در استاتیک',
+  kickerEn: 'Audio Podcast · Trusses in Statics',
+  titleFa: 'منطق فیزیکی رفتار نیروها در خرپا',
+  titleEn: 'The Physical Logic of Forces in a Truss',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص درس خرپا — از پایداری مثلث و اعضای دو نیرویی تا روش گره‌ها و مقاطع',
+  subtitleFaCode: 'ΣF = 0',
+  subtitleFaSuffix: 'و اعضای صفر در خرپای پل واقعی.',
+  subtitleEn: 'Two-host educational podcast on trusses: triangular stability, two-force members, joints, sections and zero-force members.',
+  ariaFa: 'پادکست خرپاها',
+  ariaEn: 'the trusses podcast',
+});
+
+export const FAC02_NVM_BEAMS_PODCAST = makeEpisode({
+  id: 'fac02-nvm-beams-ep02',
+  path: 'audio/fac02-structural-analysis/fac02-nvm-beams-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 15 * 60 + 55,
+  kickerFa: 'پادکست صوتی · تیرهای معین و نمودارهای N-V-M',
+  kickerEn: 'Audio Podcast · Determinate Beams and N-V-M Diagrams',
+  titleFa: 'نمودار نیروی برشی و لنگر خمشی تیرها',
+  titleEn: 'Shear Force and Bending Moment Diagrams of Beams',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص نمودارهای داخلی تیر — از رابطهٔ بار، برش و لنگر',
+  subtitleFaCode: 'dV/dx = −w',
+  subtitleFaSuffix: 'تا تیر گربر و پیدا کردن لنگر بیشینه.',
+  subtitleEn: 'Two-host educational podcast on N-V-M diagrams: load-shear-moment relations, Gerber beams and maximum moment.',
+  ariaFa: 'پادکست نمودارهای N-V-M تیر',
+  ariaEn: 'the N-V-M beam diagrams podcast',
+});
+
+export const FAC03_GEOTECH_SHEAR_PODCAST = makeEpisode({
+  id: 'fac03-geotech-shear-ep03',
+  path: 'audio/fac03-geotech/fac03-geotech-shear-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 23 * 60 + 4,
+  kickerFa: 'پادکست صوتی · مقاومت برشی خاک و موهر-کولمب',
+  kickerEn: 'Audio Podcast · Soil Shear Strength and Mohr-Coulomb',
+  titleFa: 'مقاومت برشی خاک زیر سازه‌های سنگین',
+  titleEn: 'Soil Shear Strength Beneath Heavy Structures',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص مقاومت برشی خاک — از اصطکاک و چسبندگی و معیار موهر-کولمب',
+  subtitleFaCode: "τ = c' + σ' tan φ'",
+  subtitleFaSuffix: 'تا آزمایش سه‌محوری و نقش آب و زهکشی.',
+  subtitleEn: 'Two-host educational podcast on soil shear strength: friction, cohesion, Mohr-Coulomb, triaxial tests and drainage.',
+  ariaFa: 'پادکست مقاومت برشی خاک',
+  ariaEn: 'the soil shear strength podcast',
+});
+
+export const FAC04_FLEXIBLE_PAVEMENT_PODCAST = makeEpisode({
+  id: 'fac04-flexible-pavement-ep02',
+  path: 'audio/fac04-highway-transport/fac04-flexible-pavement-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 24 * 60 + 44,
+  kickerFa: 'پادکست صوتی · روسازی انعطاف‌پذیر آسفالتی',
+  kickerEn: 'Audio Podcast · Flexible Asphalt Pavement',
+  titleFa: 'فیزیک پخش تنش و علل خرابی آسفالت',
+  titleEn: 'Stress Distribution Physics and Asphalt Failure Causes',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص روسازی انعطاف‌پذیر — از پخش بار چرخ در لایه‌ها و',
+  subtitleFaCode: 'CBR / ESAL',
+  subtitleFaSuffix: 'تا شیارشدگی، ترک خستگی و دشمنی آب با روسازی.',
+  subtitleEn: 'Two-host educational podcast on flexible pavement: load spreading, CBR, ESAL, rutting, fatigue cracking and water damage.',
+  ariaFa: 'پادکست روسازی انعطاف‌پذیر',
+  ariaEn: 'the flexible pavement podcast',
+});
+
+export const FAC05_RC_BEAM_FLEXURE_PODCAST = makeEpisode({
+  id: 'fac05-rc-beam-flexure-ep02',
+  path: 'audio/fac05-concrete/fac05-rc-beam-flexure-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 18 * 60 + 38,
+  kickerFa: 'پادکست صوتی · طراحی خمشی تیر بتن‌آرمه',
+  kickerEn: 'Audio Podcast · RC Beam Flexural Design',
+  titleFa: 'تعادل نیروها و شکست ترد تیر بتن‌آرمه',
+  titleEn: 'Force Equilibrium and Brittle Failure of RC Beams',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص طراحی خمشی تیر — از بلوک تنش ویتنی و مقطع کم‌آرماتور',
+  subtitleFaCode: "0.85 f'c",
+  subtitleFaSuffix: 'تا تیر T و آرماتور فشاری و شکل‌پذیری.',
+  subtitleEn: 'Two-host educational podcast on RC beam flexure: Whitney stress block, under-reinforced sections, T-beams and ductility.',
+  ariaFa: 'پادکست طراحی خمشی تیر بتن‌آرمه',
+  ariaEn: 'the RC beam flexure podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -415,6 +518,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f9_photogram: FAC09_SURVEYING_LIDAR_PODCAST,
   f10_planning: FAC10_CONSTRUCTION_ROADMAP_PODCAST,
   eng_esp_str_01: FAC13_ENGLISH_TERMS_PODCAST,
+  f12_b2: FAC12_MATH_DERIVATIVE_PODCAST,
+  f1_trusses: FAC01_TRUSSES_PODCAST,
+  f2_det_beams_nvm: FAC02_NVM_BEAMS_PODCAST,
+  f3_shear_strength: FAC03_GEOTECH_SHEAR_PODCAST,
+  f4_flex_pave: FAC04_FLEXIBLE_PAVEMENT_PODCAST,
+  f5_beam_design: FAC05_RC_BEAM_FLEXURE_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {
