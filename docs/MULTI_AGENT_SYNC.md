@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Muse · fac02/fac05/fac08 NotebookLM podcasts with Chopra player
+- **Baseline:** `7564e88` (origin/main, in sync). **Scope:** Connected three NotebookLM Persian podcasts with `ChopraChapterAudioPlayer` via `resolveMediaRepoUrls` (jsDelivr primary, raw fallback): structural intro «مسیر نیروهای نامرئی از سازه تا زمین» (25:10) on `f2_intro_foundations`, concrete intro «نبرد بتن و فولاد با جاذبه» (20:19) on `f5_cement_agg`, water intro «نبرد فیزیکی آب از لوله تا فاضلاب» (22:08) on `f8_water_zero`. Media paths `audio/fac02-structural-analysis/`, `audio/fac05-concrete/`, `audio/fac08-water-environment/` in the media repo (raw URLs verified 200). Episodes added to `src/lib/podcasts/faculty_podcasts.ts`; guard test extended. No design/route change.
+- **Verification:** `npm run check` green (content 3313, UI 841, schema 4005; unit/backend/calculators in check), build OK, mobile screenshots of all three players (`podcast-structural/concrete/water.png`). **Open risk:** headless browser cannot reach the CDN, so screenshots show the player's error state; raw URLs verified separately.
+
 ### 2026-12-28 — Muse · fac06/fac07/fac11 NotebookLM podcasts with Chopra player
 - **Baseline:** `83c49b6` (origin/main). **Scope:** Connected four NotebookLM Persian podcasts with `ChopraChapterAudioPlayer` via `resolveMediaRepoUrls` (jsDelivr primary, raw fallback): steel intro «نبرد پنهان نیروها در اسکلت‌های فولادی» (23:19) on `f6_intro_fundamentals`, steel design «منطق رفتار و طراحی سازه‌های فولادی» (12:44) on `f6_design_philosophy`, earthquake intro «چرا برخی ساختمان‌ها در زلزله فرونمی‌ریزند» (19:11) on `f7_seismology`, special/tall intro «چرا برج‌های چهل طبقه فرو نمی‌ریزند» (20:01) on `f11_tall`. Media paths `audio/fac06-steel/`, `audio/fac07-earthquake/`, `audio/fac11-special-structures/` in the media repo. Episodes added to `src/lib/podcasts/faculty_podcasts.ts`; guard test extended. No design/route change.
 

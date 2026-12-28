@@ -200,6 +200,60 @@ export const FAC11_SPECIAL_INTRO_PODCAST = makeEpisode({
   ariaEn: 'the special structures intro podcast',
 });
 
+export const FAC02_STRUCTURAL_INTRO_PODCAST = makeEpisode({
+  id: 'fac02-structural-intro-ep01',
+  path: 'audio/fac02-structural-analysis/fac02-structural-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 25 * 60 + 10,
+  kickerFa: 'پادکست صوتی · مقدمهٔ تحلیل سازه',
+  kickerEn: 'Audio Podcast · Introduction to Structural Analysis',
+  titleFa: 'مسیر نیروهای نامرئی از سازه تا زمین',
+  titleEn: 'The Invisible Load Path from Structure to Ground',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع تحلیل سازه — از مسیر انتقال بار و تعادل',
+  subtitleFaCode: 'ΣF = 0',
+  subtitleFaSuffix: 'تا تکیه‌گاه‌ها و درجهٔ نامعینی سازه.',
+  subtitleEn:
+    'Two-host educational podcast introducing structural analysis: load path, equilibrium, supports and indeterminacy.',
+  ariaFa: 'پادکست مقدمهٔ تحلیل سازه',
+  ariaEn: 'the structural analysis intro podcast',
+});
+
+export const FAC05_CONCRETE_INTRO_PODCAST = makeEpisode({
+  id: 'fac05-concrete-intro-ep01',
+  path: 'audio/fac05-concrete/fac05-concrete-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 20 * 60 + 19,
+  kickerFa: 'پادکست صوتی · مقدمهٔ بتن و بتن‌آرمه',
+  kickerEn: 'Audio Podcast · Introduction to Reinforced Concrete',
+  titleFa: 'نبرد بتن و فولاد با جاذبه',
+  titleEn: 'Concrete and Steel Fighting Gravity',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع بتن‌آرمه — از سیمان و سنگدانه تا مقاومت فشاری',
+  subtitleFaCode: "f'c",
+  subtitleFaSuffix: 'و نقش میلگرد در کشش.',
+  subtitleEn:
+    'Two-host educational podcast introducing reinforced concrete: cement, aggregates, compressive strength and rebar in tension.',
+  ariaFa: 'پادکست مقدمهٔ بتن‌آرمه',
+  ariaEn: 'the reinforced concrete intro podcast',
+});
+
+export const FAC08_WATER_INTRO_PODCAST = makeEpisode({
+  id: 'fac08-water-intro-ep01',
+  path: 'audio/fac08-water-environment/fac08-water-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 22 * 60 + 8,
+  kickerFa: 'پادکست صوتی · مقدمهٔ آب و محیط‌زیست',
+  kickerEn: 'Audio Podcast · Introduction to Water and Environment',
+  titleFa: 'نبرد فیزیکی آب از لوله تا فاضلاب',
+  titleEn: 'The Physical Battle of Water from Pipe to Sewer',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع مهندسی آب — از فشار و دبی',
+  subtitleFaCode: 'Q = A·V',
+  subtitleFaSuffix: 'تا شبکهٔ توزیع و جمع‌آوری فاضلاب.',
+  subtitleEn:
+    'Two-host educational podcast introducing water engineering: pressure, discharge, distribution networks and sewers.',
+  ariaFa: 'پادکست مقدمهٔ مهندسی آب',
+  ariaEn: 'the water engineering intro podcast',
+});
+
 /** Lesson subtopic id -> faculty podcast episode shown on that lesson. */
 export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode>> = {
   f12_b1: FAC12_MATH_INTRO_PODCAST,
@@ -210,6 +264,9 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f6_design_philosophy: FAC06_STEEL_DESIGN_PODCAST,
   f7_seismology: FAC07_EARTHQUAKE_INTRO_PODCAST,
   f11_tall: FAC11_SPECIAL_INTRO_PODCAST,
+  f2_intro_foundations: FAC02_STRUCTURAL_INTRO_PODCAST,
+  f5_cement_agg: FAC05_CONCRETE_INTRO_PODCAST,
+  f8_water_zero: FAC08_WATER_INTRO_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

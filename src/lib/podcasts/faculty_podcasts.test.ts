@@ -10,6 +10,9 @@ import {
   FAC07_EARTHQUAKE_INTRO_PODCAST,
   FAC11_SPECIAL_INTRO_PODCAST,
   FAC12_MATH_INTRO_PODCAST,
+  FAC02_STRUCTURAL_INTRO_PODCAST,
+  FAC05_CONCRETE_INTRO_PODCAST,
+  FAC08_WATER_INTRO_PODCAST,
   facultyPodcastForLesson,
 } from './faculty_podcasts';
 
@@ -22,6 +25,9 @@ test('faculty podcasts are wired to their intro lessons', () => {
   assert.equal(facultyPodcastForLesson('f6_design_philosophy'), FAC06_STEEL_DESIGN_PODCAST);
   assert.equal(facultyPodcastForLesson('f7_seismology'), FAC07_EARTHQUAKE_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f11_tall'), FAC11_SPECIAL_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f2_intro_foundations'), FAC02_STRUCTURAL_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f5_cement_agg'), FAC05_CONCRETE_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f8_water_zero'), FAC08_WATER_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f1_statics_basics'), null);
   assert.equal(facultyPodcastForLesson('f7_ch01'), null);
 });
@@ -36,6 +42,9 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
     [FAC06_STEEL_DESIGN_PODCAST, 'audio/fac06-steel/fac06-steel-design-ep02.m4a'],
     [FAC07_EARTHQUAKE_INTRO_PODCAST, 'audio/fac07-earthquake/fac07-earthquake-intro-ep01.m4a'],
     [FAC11_SPECIAL_INTRO_PODCAST, 'audio/fac11-special-structures/fac11-special-intro-ep01.m4a'],
+    [FAC02_STRUCTURAL_INTRO_PODCAST, 'audio/fac02-structural-analysis/fac02-structural-intro-ep01.m4a'],
+    [FAC05_CONCRETE_INTRO_PODCAST, 'audio/fac05-concrete/fac05-concrete-intro-ep01.m4a'],
+    [FAC08_WATER_INTRO_PODCAST, 'audio/fac08-water-environment/fac08-water-intro-ep01.m4a'],
   ] as const) {
     assert.ok(episode.audioUrl.includes('cdn.jsdelivr.net'), episode.audioUrl);
     assert.ok(episode.audioUrl.endsWith(path), episode.audioUrl);
@@ -62,6 +71,12 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC07_EARTHQUAKE_INTRO_PODCAST.defaultDurationSec, 19 * 60 + 11);
   assert.equal(FAC11_SPECIAL_INTRO_PODCAST.titleFa, 'چرا برج‌های چهل طبقه فرو نمی‌ریزند');
   assert.equal(FAC11_SPECIAL_INTRO_PODCAST.defaultDurationSec, 20 * 60 + 1);
+  assert.equal(FAC02_STRUCTURAL_INTRO_PODCAST.titleFa, 'مسیر نیروهای نامرئی از سازه تا زمین');
+  assert.equal(FAC02_STRUCTURAL_INTRO_PODCAST.defaultDurationSec, 25 * 60 + 10);
+  assert.equal(FAC05_CONCRETE_INTRO_PODCAST.titleFa, 'نبرد بتن و فولاد با جاذبه');
+  assert.equal(FAC05_CONCRETE_INTRO_PODCAST.defaultDurationSec, 20 * 60 + 19);
+  assert.equal(FAC08_WATER_INTRO_PODCAST.titleFa, 'نبرد فیزیکی آب از لوله تا فاضلاب');
+  assert.equal(FAC08_WATER_INTRO_PODCAST.defaultDurationSec, 22 * 60 + 8);
 });
 
 test('lesson view renders faculty podcasts with the Chopra player', () => {
