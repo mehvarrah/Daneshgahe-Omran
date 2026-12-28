@@ -517,7 +517,7 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 min-h-[36px] px-2 font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[44px] px-2.5 font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{isFa ? 'پاک کردن فیلترها' : 'Reset filters'}</span>
@@ -575,9 +575,9 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
                     >
                       <span
                         dir="ltr"
-                        className={`mt-0.5 size-11 shrink-0 rounded-xl grid place-items-center font-mono-tabular text-[11px] font-bold ${
+                        className={`mt-0.5 size-11 shrink-0 rounded-xl grid place-items-center font-mono-tabular text-xs font-bold ${
                           isSelected
-                            ? 'bg-[#007AFF] text-white'
+                            ? 'bg-[#0066D6] dark:bg-[#0062CC] text-white'
                             : isDone
                               ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                               : 'bg-[#173B59]/[0.06] dark:bg-white/[0.08] text-[#173B59] dark:text-[#BFD9EF]'

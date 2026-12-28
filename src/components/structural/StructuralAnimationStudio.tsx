@@ -1515,7 +1515,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             <span className="text-slate-800 dark:text-slate-100">
               {t('نمودار زنده تنش–کرنش (فولاد شکل‌پذیر در برابر بتن ترد)', 'Live Stress–Strain: Ductile Steel vs. Brittle Concrete')}
             </span>
-            <div className="flex items-center gap-3 text-[11px]" dir="ltr">
+            <div className="flex items-center gap-3 text-xs" dir="ltr">
               <span className="text-cyan-600 dark:text-cyan-400">● Steel 520 kN</span>
               <span className="text-orange-600 dark:text-orange-400">● Concrete 300 kN</span>
             </div>
@@ -1550,13 +1550,13 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-lg bg-white dark:bg-[#132229] border border-cyan-200 dark:border-cyan-900/60 p-2.5 space-y-1">
-              <div className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300">
+              <div className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">
                 {t('کشش فولاد (شکل‌پذیر)', 'Steel Tension (Ductile)')}
               </div>
               <div className="font-mono-tabular text-base font-bold text-slate-900 dark:text-white" dir="ltr">
                 {(telemetry.steelForceKN || 0).toFixed(0)} kN
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 {telemetry.steelNecking
                   ? t('گلویی‌شدن و تسلیم پلاستیک', 'Ductile Necking & Yield')
                   : telemetry.steelYielded
@@ -1565,20 +1565,20 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
               </div>
             </div>
             <div className="rounded-lg bg-white dark:bg-[#132229] border border-orange-200 dark:border-orange-900/60 p-2.5 space-y-1">
-              <div className="text-[11px] font-semibold text-orange-700 dark:text-orange-300">
+              <div className="text-xs font-semibold text-orange-700 dark:text-orange-300">
                 {t('فشار بتن (ترد)', 'Concrete Comp. (Brittle)')}
               </div>
               <div className="font-mono-tabular text-base font-bold text-slate-900 dark:text-white" dir="ltr">
                 {(telemetry.concreteForceKN || 0).toFixed(0)} kN
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 {telemetry.concreteFractured
                   ? t('گسیختگی برشی ۴۵° ناگهانی!', 'Brittle 45° Shear Fracture!')
                   : t('تراکم فشاری محوری', 'Axial Compression')}
               </div>
             </div>
           </div>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {labSubMode === 'dual_utm'
               ? t(
                   'فولاد پیش از گسیختگی تغییر طول و گلویی‌شدن بزرگ دارد، اما بتن به شکل ناگهانی در امتداد صفحه برش ۴۵ درجه خرد می‌شود.',
@@ -1617,20 +1617,21 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
 
         <div className="flex items-center gap-2">
           <UniversityGlassButton
-            size="sm"
+            size="md"
             material="tinted"
             onClick={() => setIsPlaying((v) => !v)}
-            className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+            className="min-h-[44px] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5 text-current" /> : <Play className="w-3.5 h-3.5 text-current" />}
             <span>{isPlaying ? t('توقف', 'Pause') : t('پخش انیمیشن', 'Play')}</span>
           </UniversityGlassButton>
           <UniversityGlassButton
-            size="sm"
+            size="md"
             material="clear"
             tint={0.35}
             onClick={handleResetCamera}
             title={t('بازنشانی دوربین', 'Reset Camera')}
+            className="min-h-[44px] min-w-[44px]"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#7CC4FF]" />
             <span className="hidden sm:inline">{t('زاویه دوربین', 'Reset View')}</span>
@@ -1657,7 +1658,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
               }`}
             >
               <div className="text-xs font-bold truncate">{langMode === 'en' ? tab.en : tab.fa}</div>
-              <div className={`text-[11px] truncate mt-0.5 ${active ? 'text-[#7CC4FF]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
+              <div className={`text-xs truncate mt-0.5 ${active ? 'text-[#7CC4FF]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                 {langMode === 'en' ? tab.tagEn : tab.tagFa}
               </div>
             </button>
@@ -1688,9 +1689,9 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
                 key={tid}
                 type="button"
                 onClick={() => setSelectedChapterAnim(tid)}
-                className={`ios-tab-press min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`ios-tab-press min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   isSel
-                    ? 'bg-[#173B59] text-white border-[#007AFF]/60 dark:bg-[#0A84FF] dark:text-white dark:border-[#7CC4FF]'
+                    ? 'bg-[#173B59] text-white border-[#007AFF]/60 dark:bg-[#0062CC] dark:text-white dark:border-[#7CC4FF]'
                     : 'bg-white/85 dark:bg-white/[0.06] text-[#46555F] dark:text-[#CBD6DF] border-[#173B59]/14 dark:border-white/12 hover:border-[#007AFF]/60'
                 }`}
               >
@@ -1758,7 +1759,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
           </div>
 
           {/* FEM Color Scale Legend */}
-          <div className="flex items-center gap-1.5 text-[10px] font-mono-tabular text-slate-600 dark:text-slate-400" dir="ltr">
+          <div className="flex items-center gap-1.5 text-xs font-mono-tabular text-slate-600 dark:text-slate-400" dir="ltr">
             <span>Low / Tens</span>
             <span className="w-16 h-2 rounded-sm bg-gradient-to-r from-cyan-500 via-emerald-500 via-amber-400 to-rose-600" />
             <span>Peak / Comp</span>
@@ -1786,14 +1787,14 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             <button
  type="button"
  onClick={() => setDockOpen((v) => !v)}
- className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-teal-700 flex items-center gap-1.5 cursor-pointer"
+ className="min-h-[44px] px-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-teal-700 flex items-center gap-1.5 cursor-pointer"
  >
               <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span>{dockOpen ? t('بستن پنل کنترل', 'Hide Controls') : t('باز کردن پنل کنترل', 'Show Controls')}</span>
               {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
             </button>
 
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {t('چرخش با موس · اسکرول برای زوم', 'Drag to Orbit · Scroll to Zoom')}
             </span>
           </div>
@@ -1830,7 +1831,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
  key={sp}
  type="button"
  onClick={() => setSpeed(sp)}
- className={`px-2 py-1 rounded text-[11px] font-mono-tabular font-semibold cursor-pointer ${
+ className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg text-xs font-mono-tabular font-semibold cursor-pointer ${
  speed === sp
  ? 'bg-teal-700 text-white'
  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'

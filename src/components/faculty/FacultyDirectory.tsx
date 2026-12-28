@@ -176,7 +176,7 @@ export function FacultyDirectory({
               <div className={`flex flex-wrap items-center justify-between gap-1 border-[#173B59]/10 dark:border-white/10 ${compact ? 'shrink-0 lg:pt-3 lg:border-t' : 'pt-3 border-t'}`}>
                 <button type="button" aria-label={fa ? `ورود به دانشکده · ${title}` : `Open faculty · ${title}`}
                   onClick={() => onSelectFaculty(fac.id)}
-                  className="cursor-pointer rounded-full after:absolute after:inset-0 after:rounded-[26px]">
+                  className="cursor-pointer min-h-11 min-w-11 inline-flex items-center justify-center rounded-full after:absolute after:inset-0 after:rounded-[26px]">
                   {compact && <Arrow size={22} aria-hidden="true" className="lg:hidden text-[var(--school-ink)]" />}
                   <span data-study-inactive={compact} className="inline-flex items-center justify-center min-h-11 gap-1.5 px-3.5 rounded-full bg-[var(--school-wash)] text-[var(--school-ink)] border border-[color-mix(in_srgb,var(--school-accent)_24%,transparent)] text-xs font-bold">
                     {fa ? 'ورود به دانشکده' : 'Open faculty'} <Arrow size={15} aria-hidden="true" />

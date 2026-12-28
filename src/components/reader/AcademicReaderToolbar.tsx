@@ -226,11 +226,11 @@ export const AcademicReaderToolbar: React.FC = () => {
           {/* Center/End: Progress Metrics + Focused Controls */}
           <div className="flex items-center gap-1.5 shrink-0">
             <div
-              className="hidden lg:flex items-center gap-2 text-[11px] font-mono-tabular px-2.5 py-1 rounded-lg border me-1"
+              className="hidden lg:flex items-center gap-2 text-xs font-mono-tabular px-2.5 py-1 rounded-lg border me-1"
               style={{ borderColor: palette.border, color: palette.muted }}
               aria-live="polite"
             >
-              <span>{progressPct}%</span>
+              <span>{isEn ? `${progressPct}%` : `${progressPct.toLocaleString('fa-IR')}٪`}</span>
               {totalWords > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -241,7 +241,7 @@ export const AcademicReaderToolbar: React.FC = () => {
                         : 'پایان فصل'
                       : isEn
                         ? `~${remainingMinutes} min left`
-                        : `حدود ${remainingMinutes} دقیقه مانده`}
+                        : `حدود ${remainingMinutes.toLocaleString('fa-IR')} دقیقه مانده`}
                   </span>
                 </>
               )}
@@ -351,14 +351,19 @@ export const AcademicReaderToolbar: React.FC = () => {
       {!focusMode && (
         <header
           aria-label={isEn ? 'Mobile Reader Header' : 'سربرگ حالت مطالعه موبایل'}
-          className="md:hidden fixed top-[3px] inset-x-0 z-40 h-11 border-b flex items-center justify-between px-3 gap-2"
+          className="md:hidden fixed top-[3px] inset-x-0 z-40 h-11 border-b flex items-center justify-between px-3.5 gap-3"
           style={panelSurfaceStyle}
         >
-          <span className="text-sm font-bold truncate flex-1" style={{ color: palette.ink }}>
+          <span className="text-sm font-bold truncate flex-1 min-w-0" style={{ color: palette.ink }}>
             {docTitle}
           </span>
-          <span className="text-[13px] font-mono-tabular shrink-0" style={{ color: palette.muted }}>
-            {isEn ? `${progressPct}% · ${remainingMinutes}m` : `${progressPct.toLocaleString('fa-IR')}٪ · ${remainingMinutes.toLocaleString('fa-IR')} دقیقه`}
+          <span
+            className="text-xs font-mono-tabular shrink-0 ps-2.5 border-s whitespace-nowrap"
+            style={{ color: palette.muted, borderColor: palette.border }}
+          >
+            {isEn
+              ? `${progressPct}% · ${remainingMinutes}m`
+              : `${progressPct.toLocaleString('fa-IR')}٪ · ${remainingMinutes.toLocaleString('fa-IR')} دقیقه`}
           </span>
         </header>
       )}
@@ -453,7 +458,7 @@ export const AcademicReaderToolbar: React.FC = () => {
               <span>
                 {isEn
                   ? `Resume reading from ${continueBanner.progressPct}%?`
-                  : `ادامه مطالعه از ${continueBanner.progressPct}٪ این درس؟`}
+                  : `ادامه مطالعه از ${continueBanner.progressPct.toLocaleString('fa-IR')}٪ این درس؟`}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -565,7 +570,7 @@ export const AcademicReaderToolbar: React.FC = () => {
                       {isEn ? 'Progress' : 'پیشرفت'}
                     </div>
                     <div className="font-mono-tabular font-bold text-sm" style={{ color: palette.accent }}>
-                      {progressPct}%
+                      {isEn ? `${progressPct}%` : `${progressPct.toLocaleString('fa-IR')}٪`}
                     </div>
                   </div>
                   <div>
@@ -573,7 +578,11 @@ export const AcademicReaderToolbar: React.FC = () => {
                       {isEn ? 'Remaining' : 'مانده'}
                     </div>
                     <div className="font-mono-tabular font-bold text-sm">
-                      {remainingMinutes === 0 ? '0m' : `${remainingMinutes}m`}
+                      {isEn
+                        ? remainingMinutes === 0
+                          ? '0m'
+                          : `${remainingMinutes}m`
+                        : `${remainingMinutes.toLocaleString('fa-IR')} دقیقه`}
                     </div>
                   </div>
                   <div>
@@ -592,7 +601,7 @@ export const AcademicReaderToolbar: React.FC = () => {
                     <span className="font-bold">
                       {isEn
                         ? `Bookmarks (${docBookmarks.length})`
-                        : `نشانک‌های این درس (${docBookmarks.length})`}
+                        : `نشانک‌های این درس (${docBookmarks.length.toLocaleString('fa-IR')})`}
                     </span>
                     <button
                       type="button"

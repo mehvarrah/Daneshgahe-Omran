@@ -290,7 +290,7 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
                   size="sm"
                   material="tinted"
                   onClick={() => onOpenChapter(nextChapter.id)}
-                  className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                  className="bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold"
                 >
                   <span>{uiLang === 'fa' ? 'فصل بعدی' : 'Next Chapter'}</span>
                   {isRtl ? (
@@ -696,7 +696,7 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
                             targetSubTab
                           )
                         }
-                        className="lg-btn-tinted px-4 py-2 rounded-full text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        className="lg-btn-tinted min-h-[44px] px-4 py-2 rounded-full text-xs font-bold bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <Play className="w-3.5 h-3.5" />
                         <span>

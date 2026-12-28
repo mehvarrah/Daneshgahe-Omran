@@ -50,7 +50,7 @@ export const ReaderModeToggleButton: React.FC<ReaderModeToggleButtonProps> = ({
       }
       className={`min-h-[34px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
         isActiveForThisDoc
-          ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#0A84FF] dark:border-[#0A84FF]'
+          ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#0062CC] dark:border-[#0062CC]'
           : 'bg-[#F2F6FA] hover:bg-[#E6EFF8] text-[#173B59] border-[#173B59]/25 dark:bg-[#16293B] dark:hover:bg-[#1E354B] dark:text-[#7CC4FF] dark:border-[#7CC4FF]/30'
       } ${className}`}
     >

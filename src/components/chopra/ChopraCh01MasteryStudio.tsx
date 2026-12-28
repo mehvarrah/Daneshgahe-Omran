@@ -1475,7 +1475,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
                 onClick={() => applyPreset(key, true)}
                 className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
                   active
-                    ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm dark:bg-[#0A84FF] dark:border-[#64B5FF]/60'
+                    ? 'bg-[#0066D6] text-white border-[#0066D6] shadow-sm dark:bg-[#0062CC] dark:border-[#64B5FF]/60'
                     : 'lg-surface text-[#173B59] dark:text-slate-200 border-slate-300/70 dark:border-white/15 hover:border-[#007AFF]/60 dark:hover:border-[#64B5FF]/50'
                 }`}
               >
@@ -2070,7 +2070,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = m
                         }}
                         className={`rounded-xl py-1.5 text-xs font-mono-tabular font-bold border transition-colors duration-150 cursor-pointer ${
                           active
-                            ? 'bg-[#007AFF] text-white border-[#007AFF] dark:bg-[#0A84FF]'
+                            ? 'bg-[#0066D6] text-white border-[#0066D6] dark:bg-[#0062CC]'
                             : 'bg-white/80 dark:bg-[#112035] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300'
                         }`}
                       >

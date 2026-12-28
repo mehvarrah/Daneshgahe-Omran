@@ -413,7 +413,7 @@ export const ChopraResumeStrip: React.FC<ChopraResumeStripProps> = memo(
         <button
           type="button"
           onClick={() => onOpenLesson(chapter.lessonId)}
-          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#007AFF] hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] text-white px-4 py-2 text-xs font-bold whitespace-nowrap cursor-pointer transition-colors duration-150"
+          className="shrink-0 inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-[#0066D6] hover:bg-[#0055B3] dark:bg-[#0062CC] dark:hover:bg-[#0052AD] text-white px-4 py-2 text-xs font-bold whitespace-nowrap cursor-pointer transition-colors duration-150"
         >
           <Play className="w-3.5 h-3.5 fill-current shrink-0" />
           <span>

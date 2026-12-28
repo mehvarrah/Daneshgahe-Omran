@@ -798,7 +798,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <button
  type="button"
  onClick={handleSaveNote}
- className="lg-btn-tinted min-h-[42px] px-4 py-2 rounded-full text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] cursor-pointer"
+ className="lg-btn-tinted min-h-[44px] px-4 py-2 rounded-full text-xs font-bold bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] cursor-pointer"
  >
               {uiLang === 'fa' ? 'ذخیره یادداشت' : 'Save Note'}
             </button>
@@ -832,11 +832,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             {ext && (
               <>
                 <span aria-hidden="true" className="opacity-50">·</span>
-                <span dir="ltr" className="font-mono-tabular">{ext.lastReviewedDate}</span>
+                <bdi dir="ltr" className="font-mono-tabular">
+                  {uiLang === 'fa'
+                    ? ext.lastReviewedDate.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+                    : ext.lastReviewedDate}
+                </bdi>
                 {ext.version && (
                   <>
                     <span aria-hidden="true" className="opacity-50">·</span>
-                    <span dir="ltr" className="font-mono-tabular">{ext.version}</span>
+                    <bdi dir="ltr" className="font-mono-tabular">
+                      {uiLang === 'fa'
+                        ? ext.version.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+                        : ext.version}
+                    </bdi>
                   </>
                 )}
                 {ext.reviewStatus && ext.reviewStatus !== 'published' && (

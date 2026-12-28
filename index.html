@@ -91,7 +91,27 @@
         ]
       }
     </script>
+    <script>
+      (function () {
+        try {
+          var raw = window.localStorage.getItem('mecmovies_theme_v1');
+          var theme = raw && raw.charAt(0) === '"' ? JSON.parse(raw) : raw;
+          if (theme === 'dark') {
+            var root = document.documentElement;
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#09131D');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <style>
+      html.dark,
+      html.dark body {
+        background-color: #09131d;
+        color: #e8f1f8;
+      }
       #ssr-shell {
         min-height: 100vh;
         margin: 0;
@@ -100,6 +120,10 @@
         color: #0f172a;
         font-family: var(--font-sans, Vazirmatn, system-ui, -apple-system, sans-serif);
         line-height: 1.75;
+      }
+      html.dark #ssr-shell {
+        background: linear-gradient(180deg, #09131d 0%, #0d1d2d 48%, #09131d 100%);
+        color: #e8f1f8;
       }
       #ssr-shell .ssr-wrap {
         max-width: 1080px;
@@ -115,6 +139,11 @@
         background: linear-gradient(135deg, #eaf3fc 0%, #f2f7fd 55%, #e2eef9 100%);
         border: 1px solid #cfe0f5;
         box-shadow: 0 14px 36px rgba(15, 39, 59, 0.08);
+      }
+      html.dark #ssr-shell .ssr-hero {
+        background: linear-gradient(135deg, #0f2438 0%, #0b1b2b 55%, #0d2236 100%);
+        border-color: rgba(124, 196, 255, 0.18);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
       }
       #ssr-shell .ssr-hero-brand {
         display: flex;

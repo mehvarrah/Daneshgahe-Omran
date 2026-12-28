@@ -85,10 +85,10 @@ const MemoCatalogList = React.memo(function MemoCatalogList({
       {groupedConnections.map(({ cat, items }) => (
         <div key={cat.id} className="space-y-1.5">
           <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-bold text-[#46555F] dark:text-[#94A8B6]">
+            <span className="text-xs font-bold text-[#46555F] dark:text-[#94A8B6]">
               {isEn ? cat.titleEn : cat.titleFa}
             </span>
-            <span className="text-[11px] font-mono-tabular font-semibold text-[#647783] dark:text-[#7E94A3]">
+            <span className="text-xs font-mono-tabular font-semibold text-[#647783] dark:text-[#7E94A3]">
               {items.length}
             </span>
           </div>
@@ -114,7 +114,7 @@ const MemoCatalogList = React.memo(function MemoCatalogList({
                 </div>
                 <span
                   dir="ltr"
-                  className={`text-[10px] font-mono-tabular text-[#647783] dark:text-[#94A8B6] truncate w-full ${
+                  className={`text-xs font-mono-tabular text-[#647783] dark:text-[#94A8B6] truncate w-full ${
                     isEn ? 'text-left' : 'text-right'
                   }`}
                 >
@@ -637,12 +637,12 @@ export default function SteelConnections3DLab({
                 <span aria-hidden="true" className="hidden md:inline text-[#173B59]/30 dark:text-white/30">·</span>
                 <span
                   dir="ltr"
-                  className="hidden md:inline text-[11px] font-mono-tabular font-semibold text-[#0066D6] dark:text-sky-300 whitespace-nowrap shrink-0"
+                  className="hidden md:inline text-xs font-mono-tabular font-semibold text-[#0066D6] dark:text-sky-300 whitespace-nowrap shrink-0"
                 >
                   {activeConn.codeRef}
                 </span>
               </div>
-              <p className="text-[11px] text-[#5B7080] dark:text-sky-200/75 truncate">
+              <p className="text-xs text-[#5B7080] dark:text-sky-200/75 truncate">
                 {isEn
                   ? `${activeConn.codeRef} · Interactive 3D AISC Studio`
                   : isBi
@@ -686,7 +686,7 @@ export default function SteelConnections3DLab({
             <button
               type="button"
               onClick={() => engineRef.current?.setShowForceFlow(!snap.showForceFlow)}
-              className={`min-h-[36px] px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[36px] px-2.5 py-1.5 text-xs font-bold rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 snap.showForceFlow
                   ? 'bg-[#E11D48] text-white border-[#FB7185] shadow-xs'
                   : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
@@ -703,7 +703,7 @@ export default function SteelConnections3DLab({
             <button
               type="button"
               onClick={() => engineRef.current?.setExplodePct(snap.explodePct > 10 ? 0 : 100, true)}
-              className={`min-h-[36px] px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[36px] px-2.5 py-1.5 text-xs font-bold rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 snap.explodePct > 10
                   ? 'bg-[#F59E0B] text-slate-950 border-[#FCD34D] shadow-xs'
                   : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
@@ -723,7 +723,7 @@ export default function SteelConnections3DLab({
                   setCatalogDrawerOpen(false);
                   setInspectorDrawerOpen((v) => !v);
                 }}
-                className={`min-h-[36px] px-2 py-1.5 rounded-lg border transition flex items-center gap-1 text-[11px] font-bold cursor-pointer ${
+                className={`min-h-[36px] px-2 py-1.5 rounded-lg border transition flex items-center gap-1 text-xs font-bold cursor-pointer ${
                   inspectorDrawerOpen
                     ? 'bg-[#007AFF] text-white border-[#64B5FF]'
                     : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
@@ -739,7 +739,7 @@ export default function SteelConnections3DLab({
             <button
               type="button"
               onClick={handleToggleTheater}
-              className={`min-h-[36px] px-2 py-1.5 rounded-lg border transition flex items-center gap-1 text-[11px] font-bold cursor-pointer ${
+              className={`min-h-[36px] px-2 py-1.5 rounded-lg border transition flex items-center gap-1 text-xs font-bold cursor-pointer ${
                 isTheater
                   ? 'bg-[#007AFF] text-white border-[#64B5FF]'
                   : 'bg-[#F0F5FA] hover:bg-[#E3EDF6] text-[#173B59] border-[#173B59]/12 dark:bg-white/10 dark:hover:bg-white/16 dark:text-white dark:border-white/14'
@@ -784,7 +784,7 @@ export default function SteelConnections3DLab({
                   key={mode}
                   type="button"
                   onClick={() => engineRef.current?.setMaterialMode(mode)}
-                  className={`px-2.5 py-1 text-[11px] rounded-md transition whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-md transition whitespace-nowrap cursor-pointer ${
                     snap.materialMode === mode
                       ? 'bg-[#007AFF] text-white font-bold shadow-xs'
                       : 'text-[#445B6B] dark:text-sky-100/80 hover:text-[#173B59] dark:hover:text-white'
@@ -806,7 +806,7 @@ export default function SteelConnections3DLab({
                   : t('این اتصال تمام‌جوشی است و پیچ ندارد', 'All-welded connection (no bolts)')
               }
             >
-              <span className="text-[10px] font-bold text-[#52697A] dark:text-[#8CA6BC] whitespace-nowrap select-none">
+              <span className="text-xs font-bold text-[#52697A] dark:text-[#8CA6BC] whitespace-nowrap select-none">
                 {t('پیچ:', 'Bolts:')}
               </span>
               {(
@@ -820,7 +820,7 @@ export default function SteelConnections3DLab({
                   type="button"
                   disabled={!snap.hasBolts}
                   onClick={() => engineRef.current?.setBoltFinish(fin)}
-                  className={`px-2 py-1 text-[11px] rounded-md transition whitespace-nowrap flex items-center gap-1.5 ${
+                  className={`px-2 py-1 text-xs rounded-md transition whitespace-nowrap flex items-center gap-1.5 ${
                     !snap.hasBolts ? 'cursor-not-allowed' : 'cursor-pointer'
                   } ${
                     snap.boltFinish === fin && snap.hasBolts
@@ -839,7 +839,7 @@ export default function SteelConnections3DLab({
               <button
                 type="button"
                 onClick={() => engineRef.current?.setCameraMode(false)}
-                className={`px-2.5 py-1 text-[11px] rounded-md transition whitespace-nowrap cursor-pointer ${
+                className={`px-2.5 py-1 text-xs rounded-md transition whitespace-nowrap cursor-pointer ${
                   !snap.isOrtho
                     ? 'bg-[#007AFF] text-white font-bold shadow-xs'
                     : 'text-[#445B6B] dark:text-sky-100/80 hover:text-[#173B59] dark:hover:text-white'
@@ -850,7 +850,7 @@ export default function SteelConnections3DLab({
               <button
                 type="button"
                 onClick={() => engineRef.current?.setCameraMode(true)}
-                className={`px-2.5 py-1 text-[11px] rounded-md transition whitespace-nowrap cursor-pointer ${
+                className={`px-2.5 py-1 text-xs rounded-md transition whitespace-nowrap cursor-pointer ${
                   snap.isOrtho
                     ? 'bg-[#007AFF] text-white font-bold shadow-xs'
                     : 'text-[#445B6B] dark:text-sky-100/80 hover:text-[#173B59] dark:hover:text-white'
@@ -874,7 +874,7 @@ export default function SteelConnections3DLab({
                   key={preset}
                   type="button"
                   onClick={() => engineRef.current?.setCameraPreset(preset)}
-                  className="px-2 py-1 text-[11px] rounded-md text-[#3B5263] dark:text-sky-100/85 hover:bg-white dark:hover:bg-white/12 hover:text-[#173B59] dark:hover:text-white transition whitespace-nowrap cursor-pointer"
+                  className="px-2 py-1 text-xs rounded-md text-[#3B5263] dark:text-sky-100/85 hover:bg-white dark:hover:bg-white/12 hover:text-[#173B59] dark:hover:text-white transition whitespace-nowrap cursor-pointer"
                 >
                   {label}
                 </button>
@@ -892,7 +892,7 @@ export default function SteelConnections3DLab({
             <button
               type="button"
               onClick={() => engineRef.current?.setCameraPreset('iso')}
-              className="px-2.5 py-1 rounded-lg bg-[#E6EEF6] hover:bg-[#DAE5F0] dark:bg-white/10 dark:hover:bg-white/18 border border-[#173B59]/10 dark:border-white/10 text-[#173B59] dark:text-sky-100 text-[11px] font-semibold flex items-center gap-1 transition whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#E6EEF6] hover:bg-[#DAE5F0] dark:bg-white/10 dark:hover:bg-white/18 border border-[#173B59]/10 dark:border-white/10 text-[#173B59] dark:text-sky-100 text-xs font-semibold flex items-center gap-1 transition whitespace-nowrap shrink-0 cursor-pointer"
               title={t('بازنشانی دوربین (R)', 'Reset Camera (R)')}
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" />
@@ -966,7 +966,7 @@ export default function SteelConnections3DLab({
                 <button
                   type="button"
                   onClick={() => setActiveCatFilter('all')}
-                  className={`px-2 py-1 text-[11px] font-bold rounded-md border transition cursor-pointer ${
+                  className={`px-2 py-1 text-xs font-bold rounded-md border transition cursor-pointer ${
                     activeCatFilter === 'all'
                       ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#007AFF] dark:border-[#007AFF]'
                       : 'bg-white dark:bg-[#0B1722] text-[#46555F] dark:text-[#94A8B6] border-[#173B59]/12 dark:border-white/10 hover:border-[#007AFF]'
@@ -979,7 +979,7 @@ export default function SteelConnections3DLab({
                     key={cat.id}
                     type="button"
                     onClick={() => setActiveCatFilter(cat.id)}
-                    className={`px-2 py-1 text-[11px] font-bold rounded-md border transition cursor-pointer ${
+                    className={`px-2 py-1 text-xs font-bold rounded-md border transition cursor-pointer ${
                       activeCatFilter === cat.id
                         ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#007AFF] dark:border-[#007AFF]'
                         : 'bg-white dark:bg-[#0B1722] text-[#46555F] dark:text-[#94A8B6] border-[#173B59]/12 dark:border-white/10 hover:border-[#007AFF]'
@@ -1027,7 +1027,7 @@ export default function SteelConnections3DLab({
             <div ref={canvasMountRef} className="absolute inset-0" />
             {/* Force path legend */}
             {(snap.arrowsActive || snap.showStressZones) && (
-              <div className="pointer-events-none absolute bottom-1 z-10 bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/15 rounded-xl px-2 py-1 shadow-sm text-[10px] flex flex-wrap items-center justify-center gap-2">
+              <div className="pointer-events-none absolute bottom-1 z-10 bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/15 rounded-xl px-2 py-1 shadow-sm text-xs flex flex-wrap items-center justify-center gap-2">
                 <div className="hidden lg:block font-bold text-[#1A242D] dark:text-slate-100">
                   {t('راهنمای مسیر نیرو', 'Force Path Legend')}
                 </div>
@@ -1079,7 +1079,7 @@ export default function SteelConnections3DLab({
           {/* Top-Start Floating Bar: 4E vs 8ES Variant Switcher OR Compact Selected-Part Callout */}
           {activeConn.hasVariantToggle ? (
             <div className="absolute top-2.5 start-2.5 z-10 bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/15 rounded-xl px-2.5 py-1.5 shadow-md flex items-center gap-1.5 max-w-[calc(100%-20px)]">
-              <span className="hidden sm:inline text-[11px] font-bold text-[#1A242D] dark:text-slate-200 whitespace-nowrap">
+              <span className="hidden sm:inline text-xs font-bold text-[#1A242D] dark:text-slate-200 whitespace-nowrap">
                 {t('آرایش پیچ:', 'Bolt Layout:')}
               </span>
               {(
@@ -1092,7 +1092,7 @@ export default function SteelConnections3DLab({
                   key={variant}
                   type="button"
                   onClick={() => engineRef.current?.setEndPlateVariant(variant)}
-                  className={`px-2.5 py-1 text-[11px] rounded-lg font-bold transition whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-lg font-bold transition whitespace-nowrap cursor-pointer ${
                     snap.endPlateVariant === variant
                       ? 'bg-[#007AFF] text-white shadow-xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1105,10 +1105,10 @@ export default function SteelConnections3DLab({
           ) : isCompact && selectedPart ? (
             <div className="absolute top-2.5 start-2.5 z-10 bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#007AFF]/40 rounded-xl px-2.5 py-1.5 shadow-md flex items-center gap-2 max-w-[calc(100%-20px)]">
               <div className="min-w-0">
-                <div className="text-[11px] font-extrabold text-[#173B59] dark:text-white truncate">
+                <div className="text-xs font-extrabold text-[#173B59] dark:text-white truncate">
                   {isEn ? selectedPart.nameEn : selectedPart.nameFa}
                 </div>
-                <div dir="ltr" className="text-[10px] font-mono-tabular text-[#007AFF] dark:text-[#64B5FF] truncate">
+                <div dir="ltr" className="text-xs font-mono-tabular text-[#007AFF] dark:text-[#64B5FF] truncate">
                   {selectedPart.std}
                 </div>
               </div>
@@ -1129,7 +1129,7 @@ export default function SteelConnections3DLab({
             <button
               type="button"
               onClick={() => setHudCollapsed((v) => !v)}
-              className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/15 text-[10px] font-bold text-[#46555F] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white shadow-xs transition cursor-pointer"
+              className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/15 text-xs font-bold text-[#46555F] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white shadow-xs transition cursor-pointer"
               title={t('باز/بسته کردن کنترل‌های پایین (H)', 'Toggle Bottom Controls (H)')}
             >
               {hudCollapsed ? (
@@ -1151,7 +1151,7 @@ export default function SteelConnections3DLab({
                   <div className="pointer-events-auto w-full max-w-2xl bg-white/95 dark:bg-[#0E1E2E]/95 border border-[#173B59]/15 dark:border-white/12 rounded-xl px-3 py-2 shadow-md">
                     <div className="flex items-center justify-between gap-2 mb-0.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[11px] font-mono-tabular font-bold text-[#007AFF] dark:text-[#64B5FF] shrink-0">
+                        <span className="text-xs font-mono-tabular font-bold text-[#007AFF] dark:text-[#64B5FF] shrink-0">
                           {t(
                             `مرحله ${snap.currentStep + 1} از ${snap.totalSteps}`,
                             `Step ${snap.currentStep + 1}/${snap.totalSteps}`
@@ -1165,12 +1165,12 @@ export default function SteelConnections3DLab({
                       <button
                         type="button"
                         onClick={() => setStepDockExpanded(false)}
-                        className="text-[10px] font-semibold text-[#647783] hover:text-[#173B59] dark:text-[#94A8B6] dark:hover:text-white shrink-0 cursor-pointer"
+                        className="text-xs font-semibold text-[#647783] hover:text-[#173B59] dark:text-[#94A8B6] dark:hover:text-white shrink-0 cursor-pointer"
                       >
                         {t('بستن', 'Hide')}
                       </button>
                     </div>
-                    <p className="text-[11px] text-[#46555F] dark:text-slate-300 leading-relaxed h-9 line-clamp-2">
+                    <p className="text-xs text-[#46555F] dark:text-slate-300 leading-relaxed h-9 line-clamp-2">
                       {isEn ? activeStep.descEn : activeStep.descFa}
                     </p>
                   </div>
@@ -1220,7 +1220,7 @@ export default function SteelConnections3DLab({
                           engineRef.current?.setAnimSpeed(spd);
                         }}
                         aria-label={t('سرعت انیمیشن', 'Animation Speed')}
-                        className="bg-[#F4F6F8] dark:bg-slate-800 border border-[#173B59]/12 dark:border-slate-700 text-[#1A242D] dark:text-slate-200 text-[11px] font-mono-tabular font-semibold rounded-lg px-1.5 py-1 focus:outline-none focus:border-[#007AFF]"
+                        className="bg-[#F4F6F8] dark:bg-slate-800 border border-[#173B59]/12 dark:border-slate-700 text-[#1A242D] dark:text-slate-200 text-xs font-mono-tabular font-semibold rounded-lg px-1.5 py-1 focus:outline-none focus:border-[#007AFF]"
                       >
                         <option value={0.5}>0.5x</option>
                         <option value={1}>1x</option>
@@ -1260,7 +1260,7 @@ export default function SteelConnections3DLab({
 
                     {/* Exploded View Slider */}
                     <div className="flex items-center gap-1.5 flex-1 justify-end min-w-[148px]">
-                      <span className="text-[11px] font-bold text-[#1A242D] dark:text-slate-200 whitespace-nowrap">
+                      <span className="text-xs font-bold text-[#1A242D] dark:text-slate-200 whitespace-nowrap">
                         {t('انفجاری:', 'Explode:')}
                       </span>
                       <input
@@ -1272,14 +1272,14 @@ export default function SteelConnections3DLab({
                         aria-label={t('درصد نمای انفجاری', 'Exploded View Percentage')}
                         className="w-20 min-w-0 flex-1 accent-[#007AFF] cursor-pointer"
                       />
-                      <span dir="ltr" className="text-[11px] font-mono-tabular font-bold text-[#007AFF] dark:text-[#64B5FF] w-8 text-end">
+                      <span dir="ltr" className="text-xs font-mono-tabular font-bold text-[#007AFF] dark:text-[#64B5FF] w-8 text-end">
                         {snap.explodePct}%
                       </span>
                     </div>
                   </div>
 
                   {/* Row 2: CAD Exploded Presets + Auto-Loop + CAD Guide Lines + Show Caption */}
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#173B59]/10 dark:border-white/10 text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#173B59]/10 dark:border-white/10 text-xs">
                     {!isCompact && explodedPresets}
                     <div className="steel-extra flex items-center gap-2">
                       {!stepDockExpanded && (
@@ -1353,7 +1353,7 @@ export default function SteelConnections3DLab({
                   key={tabKey}
                   type="button"
                   onClick={() => handleSwitchInspectorTab(tabKey)}
-                  className={`flex-1 py-2 px-1.5 text-[11px] rounded-t-lg border-b-2 transition flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
+                  className={`flex-1 py-2 px-1.5 text-xs rounded-t-lg border-b-2 transition flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                     active
                       ? 'border-[#007AFF] text-[#173B59] dark:text-[#64B5FF] bg-white dark:bg-[#0D1A27] font-extrabold'
                       : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
@@ -1386,14 +1386,14 @@ export default function SteelConnections3DLab({
               {/* Selected Part Card */}
               <div className="rounded-xl bg-slate-50 dark:bg-[#112233] border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-[#007AFF] dark:text-[#64B5FF]">
+                  <span className="text-xs font-extrabold text-[#007AFF] dark:text-[#64B5FF]">
                     {t('مشخصات قطعه انتخاب‌شده', 'Selected Component')}
                   </span>
                   {selectedPart && (
                     <button
                       type="button"
                       onClick={() => engineRef.current?.selectPart(null)}
-                      className="text-[11px] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+                      className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
                     >
                       {t('لغو انتخاب', 'Clear')}
                     </button>
@@ -1414,7 +1414,7 @@ export default function SteelConnections3DLab({
                         {isEn ? selectedPart.nameEn : selectedPart.nameFa}
                       </h4>
                       {!isEn && (
-                        <p dir="ltr" className="text-[11px] font-mono-tabular text-[#007AFF] dark:text-[#64B5FF] text-right mt-0.5">
+                        <p dir="ltr" className="text-xs font-mono-tabular text-[#007AFF] dark:text-[#64B5FF] text-right mt-0.5">
                           {selectedPart.nameEn}
                         </p>
                       )}
@@ -1422,7 +1422,7 @@ export default function SteelConnections3DLab({
                     <div className="flex flex-wrap gap-1.5">
                       <span
                         dir="ltr"
-                        className="text-[10px] font-mono-tabular font-bold px-2 py-0.5 rounded bg-[#FEF3C7] dark:bg-[#451A03]/60 border border-[#F59E0B]/45 text-[#92400E] dark:text-[#FCD34D]"
+                        className="text-xs font-mono-tabular font-bold px-2 py-0.5 rounded bg-[#FEF3C7] dark:bg-[#451A03]/60 border border-[#F59E0B]/45 text-[#92400E] dark:text-[#FCD34D]"
                       >
                         {selectedPart.std}
                       </span>
@@ -1450,7 +1450,7 @@ export default function SteelConnections3DLab({
                     {t('مدیریت نمایش اجزا', 'Component Visibility')}
                   </h4>
                   <div className="flex items-center gap-2.5">
-                    <label className="flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+                    <label className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={snap.showGrid}
@@ -1462,7 +1462,7 @@ export default function SteelConnections3DLab({
                     <button
                       type="button"
                       onClick={() => engineRef.current?.showAllParts()}
-                      className="text-[11px] font-bold text-[#007AFF] dark:text-[#64B5FF] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#007AFF] dark:text-[#64B5FF] hover:underline cursor-pointer"
                     >
                       {t('نمایش همه', 'Show All')}
                     </button>
@@ -1507,7 +1507,7 @@ export default function SteelConnections3DLab({
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         {t('مسیر انتقال نیرو (Force Paths)', '3D Force Paths')}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {t('بردارهای سه‌بعدی کشش، فشار و برش', '3D tension, compression & shear vectors')}
                       </div>
                     </div>
@@ -1524,7 +1524,7 @@ export default function SteelConnections3DLab({
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         {t('نواحی کششی و فشاری', 'Stress Zone Coloring')}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {t('رنگ‌بندی کیفی قطعات تحت بار', 'Highlight tension, compression & shear parts')}
                       </div>
                     </div>
@@ -1541,7 +1541,7 @@ export default function SteelConnections3DLab({
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         {t('معکوس‌سازی بار لرزه‌ای (±M / ±V)', 'Cyclic Seismic Reversal (±M / ±V)')}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {t('بررسی تغییر جایگاه کشش و فشار', 'Inspect reversed tension/compression zones')}
                       </div>
                     </div>
@@ -1610,7 +1610,7 @@ export default function SteelConnections3DLab({
                 <h3 className="text-sm font-extrabold text-[#173B59] dark:text-[#E6F2FF]">
                   {isEn ? activeConn.nameEn : activeConn.nameFa}
                 </h3>
-                <p dir="ltr" className={`text-[11px] font-mono-tabular text-[#007AFF] dark:text-[#64B5FF] mt-0.5 ${isEn ? 'text-left' : 'text-right'}`}>
+                <p dir="ltr" className={`text-xs font-mono-tabular text-[#007AFF] dark:text-[#64B5FF] mt-0.5 ${isEn ? 'text-left' : 'text-right'}`}>
                   {isEn ? activeConn.codeRef : `${activeConn.nameEn} (${activeConn.codeRef})`}
                 </p>
               </div>

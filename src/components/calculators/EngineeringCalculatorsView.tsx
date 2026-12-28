@@ -930,7 +930,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               material={showCalcRail ? 'tinted' : 'clear'}
               tint={showCalcRail ? undefined : 0.35}
               onClick={() => setShowCalcRail((v) => !v)}
-              className={showCalcRail ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold' : ''}
+              className={showCalcRail ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold' : ''}
             >
               <PanelRight className={`w-4 h-4 ${showCalcRail ? 'text-current' : 'text-[#647783] dark:text-[#94A8B6]'}`} />
               <span>

@@ -421,7 +421,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             <button
               type="button"
               onClick={onOpenHome}
-              className="hover:underline cursor-pointer min-h-[28px] inline-flex items-center"
+              className="hover:underline cursor-pointer min-h-[44px] sm:min-h-[36px] inline-flex items-center"
             >
               {isFa ? 'دانشگاه عمران' : 'Civil Eng. University'}
             </button>
@@ -514,7 +514,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               data-testid="desk-surface-light"
               onClick={() => handleSelectSurface('light')}
               aria-pressed={!isSepia && theme === 'light'}
-              className={`min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 !isSepia && theme === 'light'
                   ? 'bg-white text-[#0F273B]'
                   : mutedTextClass
@@ -527,7 +527,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               data-testid="desk-surface-dark"
               onClick={() => handleSelectSurface('dark')}
               aria-pressed={!isSepia && theme === 'dark'}
-              className={`min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 !isSepia && theme === 'dark'
                   ? 'bg-[#173B59] text-white'
                   : mutedTextClass
@@ -540,7 +540,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               data-testid="desk-surface-sepia"
               onClick={() => handleSelectSurface('sepia')}
               aria-pressed={isSepia}
-              className={`min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 isSepia ? 'bg-[#DFCEAF] text-[#2C2217]' : mutedTextClass
               }`}
             >
@@ -555,7 +555,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 onClick={handleRefresh}
                 disabled={refreshing}
                 aria-label={isFa ? 'به‌روزرسانی' : 'Refresh'}
-                className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
+                className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline">{isFa ? 'همگام‌سازی' : 'Sync'}</span>
@@ -564,7 +564,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 type="button"
                 data-testid="desk-signout-btn"
                 onClick={() => handleRequestSignOut('single')}
-                className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
+                className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{isFa ? 'خروج' : 'Sign out'}</span>
@@ -575,7 +575,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               type="button"
               data-testid="open-auth-modal-btn"
               onClick={() => setIsAuthModalOpen(true)}
-              className="min-h-[42px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogIn className="w-4 h-4" />
               <span>{isFa ? 'ورود / ساخت حساب' : 'Sign in / Sign up'}</span>
@@ -635,7 +635,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
           <button
             type="button"
             onClick={clearAccountDeletedNotice}
-            className="min-h-[36px] px-3 rounded-xl border border-emerald-700/30 hover:bg-emerald-500/10 text-xs font-bold shrink-0 cursor-pointer"
+            className="min-h-[44px] px-3.5 rounded-xl border border-emerald-700/30 hover:bg-emerald-500/10 text-xs font-bold shrink-0 cursor-pointer"
           >
             {isFa ? 'بستن' : 'Dismiss'}
           </button>
@@ -661,7 +661,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               type="button"
               data-testid="retry-pending-sync-btn"
               onClick={() => void flushPendingSync()}
-              className="min-h-[38px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{isFa ? 'ارسال دوباره' : 'Retry sync'}</span>
@@ -670,7 +670,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               type="button"
               data-testid="export-pending-sync-btn"
               onClick={() => void exportPendingSyncBackup()}
-              className="min-h-[38px] px-3 rounded-xl border border-amber-700/40 dark:border-amber-400/40 hover:bg-amber-700/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-3.5 rounded-xl border border-amber-700/40 dark:border-amber-400/40 hover:bg-amber-700/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isFa ? 'پشتیبان ارسال‌نشده‌ها' : 'Backup pending'}</span>
@@ -700,14 +700,14 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             <button
               type="button"
               onClick={handleRefresh}
-              className="min-h-[40px] px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               {isFa ? 'تلاش مجدد' : 'Retry'}
             </button>
             <button
               type="button"
               onClick={clearSyncError}
-              className="min-h-[40px] px-3 rounded-xl border border-red-300 dark:border-red-700 text-xs font-semibold cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-3.5 rounded-xl border border-red-300 dark:border-red-700 text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               {isFa ? 'بستن' : 'Dismiss'}
             </button>
@@ -740,7 +740,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             type="button"
             data-testid="retry-auth-probe-btn"
             onClick={retryAuthProbe}
-            className="min-h-[38px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
+            className="min-h-[44px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{isFa ? 'تلاش دوباره برای ورود' : 'Retry sign-in'}</span>
@@ -769,7 +769,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenSaved}
-                  className={`min-h-[40px] px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
+                  className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
                 >
                   <Bookmark className="w-3.5 h-3.5" />
                   <span>{isFa ? 'پشتیبان JSON' : 'JSON backup'}</span>
@@ -795,7 +795,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 type="button"
                 data-testid="review-local-migration-btn"
                 onClick={() => openMigrationWizard('local')}
-                className="min-h-[38px] px-3.5 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-nowrap self-start md:self-auto"
+                className="min-h-[44px] px-3.5 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-nowrap self-start md:self-auto"
               >
                 {isFa ? 'بررسی و انتقال انتخابی' : 'Review & import'}
               </button>
@@ -899,7 +899,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                     type="button"
                     data-testid="resume-primary-cta"
                     onClick={() => onOpenFaculties(resumeCard.facultyId, resumeCard.lessonId)}
-                    className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[52px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>{isFa ? 'ادامهٔ درس' : 'Resume lesson'}</span>
@@ -911,7 +911,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                       type="button"
                       data-testid="dashboard-empty-start-zero"
                       onClick={() => (onOpenCivilIntro ? onOpenCivilIntro() : onOpenFaculties('fac12', 'f12_a1'))}
-                      className="min-h-[48px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      className="min-h-[52px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>{isFa ? 'از صفر شروع کن' : 'Start from zero'}</span>
@@ -922,7 +922,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                         type="button"
                         data-testid="dashboard-empty-journey"
                         onClick={onOpenJourney}
-                        className={`min-h-[48px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
+                        className={`min-h-[52px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
                       >
                         {isFa ? 'مسیر یادگیری من' : 'My learning journey'}
                       </button>
@@ -933,7 +933,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenFaculties(null)}
-                  className={`min-h-[48px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
+                  className={`min-h-[52px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
                 >
                   {isFa ? 'همهٔ دانشکده‌ها' : 'All faculties'}
                 </button>
@@ -1014,13 +1014,16 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               ? 'این اعداد پیشرفت درس‌های دانشکده را نشان می‌دهند. زنجیره، هدف روزانه و تمرین‌های «مسیر یادگیری» جدا شمرده می‌شوند و در '
               : 'These numbers count faculty lessons. Streak, daily goal and practice in the learning journey are counted separately, in '}
             {onOpenJourney ? (
-              <button
-                type="button"
-                onClick={onOpenJourney}
+              <a
+                href="/journey"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenJourney();
+                }}
                 className="font-bold text-[#0066D6] dark:text-[#7CC4FF] hover:underline cursor-pointer"
               >
                 {isFa ? 'مسیر یادگیری من' : 'My learning journey'}
-              </button>
+              </a>
             ) : (
               <span>{isFa ? 'مسیر یادگیری من' : 'My learning journey'}</span>
             )}
@@ -1085,7 +1088,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowAllFaculties((v) => !v)}
-                    className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[36px] px-2 cursor-pointer"
+                    className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[44px] sm:min-h-[36px] px-2 cursor-pointer"
                   >
                     {showAllFaculties
                       ? isFa
@@ -1143,7 +1146,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('review')}
-                    className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[32px] cursor-pointer"
+                    className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[44px] sm:min-h-[36px] px-2 cursor-pointer"
                   >
                     {isFa ? 'باز کردن صف کامل' : 'Open full queue'}
                   </button>
@@ -1188,14 +1191,14 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('review')}
-                    className="min-h-[40px] px-3.5 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold transition-colors cursor-pointer"
+                    className="min-h-[44px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold transition-colors cursor-pointer"
                   >
                     {isFa ? 'شروع مرور امروز' : "Open Today's Review"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('settings')}
-                    className="min-h-[40px] px-2 text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline cursor-pointer"
+                    className="min-h-[44px] px-2 text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline cursor-pointer"
                   >
                     {isFa ? 'تنظیمات میز مطالعه' : 'Desk settings'}
                   </button>
@@ -1223,7 +1226,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                       type="button"
                       data-testid="dashboard-open-frame2d-btn"
                       onClick={() => onOpenFrame2DProject()}
-                      className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[36px] px-1 shrink-0 cursor-pointer whitespace-nowrap"
+                      className="text-xs font-semibold text-[#0066D6] dark:text-[#7CC4FF] hover:underline min-h-[44px] sm:min-h-[36px] px-2 shrink-0 cursor-pointer whitespace-nowrap"
                     >
                       {isFa ? 'باز کردن Frame 2D' : 'Open Frame 2D'}
                     </button>
@@ -1251,7 +1254,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenFrame2DProject()}
-                        className="min-h-[40px] px-3.5 rounded-xl border border-current/20 hover:bg-current/5 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-xl border border-current/20 hover:bg-current/5 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <FolderOpen className="w-3.5 h-3.5" />
                         <span>{isFa ? 'ساخت یا ذخیرهٔ اولین مدل' : 'Create your first model'}</span>
@@ -1297,7 +1300,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                                 type="button"
                                 data-testid={`dashboard-open-project-${proj.id}`}
                                 onClick={() => onOpenFrame2DProject(proj.id)}
-                                className="min-h-[36px] px-3 rounded-lg bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                                className="min-h-[44px] sm:min-h-[36px] px-3 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                               >
                                 <FolderOpen className="w-3.5 h-3.5" />
                                 <span>{isFa ? 'بازگشایی' : 'Open'}</span>
@@ -1314,7 +1317,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                                   setDeletingProjectId(null);
                                   setConfirmDeleteProjectId(null);
                                 }}
-                                className="min-h-[36px] px-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                                className="min-h-[44px] sm:min-h-[36px] px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
                               >
                                 {isFa ? 'حذف؟' : 'Confirm'}
                               </button>
@@ -1323,7 +1326,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                                 type="button"
                                 aria-label={isFa ? `حذف پروژه ${proj.title}` : `Delete ${proj.title}`}
                                 onClick={() => setConfirmDeleteProjectId(proj.id)}
-                                className={`min-h-[36px] min-w-[36px] rounded-lg border border-current/15 hover:text-red-600 dark:hover:text-red-400 inline-flex items-center justify-center transition-colors cursor-pointer ${mutedTextClass}`}
+                                className={`min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] rounded-xl border border-current/15 hover:text-red-600 dark:hover:text-red-400 inline-flex items-center justify-center transition-colors cursor-pointer ${mutedTextClass}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

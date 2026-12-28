@@ -50,7 +50,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             data-testid="pwa-update-mobile-sheet"
             className="w-full min-h-[52px] px-3.5 py-2.5 rounded-2xl flex items-center gap-3 text-start bg-[#0066D6]/12 hover:bg-[#0066D6]/18 dark:bg-[#0A84FF]/20 dark:hover:bg-[#0A84FF]/28 border border-[#0066D6]/28 dark:border-[#7CC4FF]/34 transition-colors cursor-pointer disabled:opacity-70"
           >
-            <span className="size-10 rounded-xl bg-[#0066D6] dark:bg-[#0A84FF] text-white grid place-items-center shrink-0 shadow-xs">
+            <span className="size-10 rounded-xl bg-[#0066D6] dark:bg-[#0062CC] text-white grid place-items-center shrink-0 shadow-xs">
               <RefreshCw
                 className={`w-4.5 h-4.5 ${pwa.updating ? 'animate-spin' : ''}`}
                 aria-hidden="true"
@@ -94,7 +94,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             />
           }
           iconPosition="start"
-          className="bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+          className="bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold"
           aria-label={fa ? 'به‌روزرسانی به نسخهٔ جدید برنامه' : 'Update to new version'}
         >
           {pwa.updating
@@ -123,7 +123,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         data-testid={isJourney ? 'journey-pwa-update-btn' : 'header-pwa-update-btn'}
         aria-label={updateAria}
         title={updateAria}
-        className={`relative min-w-11 ${isJourney ? '!h-11 md:!h-10' : 'min-h-[44px]'} !px-0 sm:w-auto sm:!px-3.5 bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold`}
+        className={`relative min-w-11 ${isJourney ? '!h-11 md:!h-10' : 'min-h-[44px]'} !px-0 sm:w-auto sm:!px-3.5 bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold`}
         icon={
           <span className="relative inline-flex items-center justify-center">
             <RefreshCw
@@ -189,7 +189,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           data-testid="pwa-install-mobile-sheet"
           className="w-full min-h-[52px] px-3.5 py-2.5 rounded-2xl flex items-center gap-3 text-start bg-[#007AFF]/10 hover:bg-[#007AFF]/16 dark:bg-[#3291FF]/16 dark:hover:bg-[#3291FF]/24 border border-[#007AFF]/22 dark:border-[#7CC4FF]/28 transition-colors cursor-pointer"
         >
-          <span className="size-10 rounded-xl bg-[#0066D6] dark:bg-[#0A84FF] text-white grid place-items-center shrink-0 shadow-xs">
+          <span className="size-10 rounded-xl bg-[#0066D6] dark:bg-[#0062CC] text-white grid place-items-center shrink-0 shadow-xs">
             <Download className="w-4.5 h-4.5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
@@ -227,7 +227,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         iconPosition="start"
         className={
           isInstallable
-            ? 'bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold'
+            ? 'bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold'
             : 'text-[#0F273B] dark:text-white font-semibold'
         }
         aria-label={fa ? 'نصب اپلیکیشن دانشگاه عمران (PWA)' : 'Install app (PWA)'}
@@ -270,7 +270,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
       title={ariaLabel}
       className={
         isInstallable
-          ? `min-w-11 ${isJourney ? '!h-11 md:!h-10' : 'min-h-[44px]'} !px-0 xl:w-auto xl:!px-3.5 bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold`
+          ? `min-w-11 ${isJourney ? '!h-11 md:!h-10' : 'min-h-[44px]'} !px-0 xl:w-auto xl:!px-3.5 bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold`
           : `w-11 ${isJourney ? '!h-11 md:w-10 md:!h-10' : 'min-h-[44px]'} !px-0 2xl:w-auto 2xl:!px-3.5 font-semibold text-[#0F273B] dark:text-white`
       }
       icon={
@@ -399,7 +399,7 @@ export const PWAInstallGuideDialog: React.FC<{
                 type="button"
                 onClick={() => void install()}
                 data-testid="pwa-dialog-native-install-btn"
-                className="w-full min-h-[44px] rounded-xl bg-[#0066D6] hover:bg-[#0055B3] dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full min-h-[44px] rounded-xl bg-[#0066D6] hover:bg-[#0055B3] dark:bg-[#0062CC] dark:hover:bg-[#0052AD] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>{fa ? 'نصب مستقیم اپلیکیشن' : 'Install App Now'}</span>

@@ -282,7 +282,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  }}
  className={`w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
  isCurr
- ? 'lg-btn-tinted bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] font-semibold'
+ ? 'lg-btn-tinted bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] font-semibold'
  : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-[#007AFF]/[0.06] dark:hover:bg-white/[0.07]'
  }`}
  >
@@ -362,7 +362,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  }}
  className={`w-full min-h-[44px] text-start px-3 py-2.5 rounded-xl text-[13px] transition-colors flex items-start justify-between gap-2 cursor-pointer ${
  isActive
- ? 'bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] font-semibold shadow-xs'
+ ? 'bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] font-semibold shadow-xs'
  : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#007AFF]/[0.06] dark:hover:bg-[#182C3F]'
  }`}
  >
@@ -530,7 +530,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           }}
           className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-2xl text-[14px] font-bold flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
             activeNodeKey === 'overview' || !activeNodeKey
-              ? 'bg-[#0C2944] text-white dark:bg-[#0A84FF] dark:text-white'
+              ? 'bg-[#0C2944] text-white dark:bg-[#0062CC] dark:text-white'
               : 'bg-white dark:bg-[#112538] border border-[#173B59]/10 dark:border-white/10 text-[#102B42] dark:text-[#EAF2FA] hover:border-[#007AFF]/45'
           }`}
         >

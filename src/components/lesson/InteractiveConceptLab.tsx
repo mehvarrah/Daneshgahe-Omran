@@ -285,17 +285,26 @@ export function LessonHeroImage({ subtopicId, fa }: { subtopicId: string; fa: bo
   const hero = lessonHeroImage(subtopicId);
   const [stage, setStage] = useState<'primary' | 'fallback' | 'hidden'>('primary');
   if (!hero || stage === 'hidden') return null;
+  const caption = fa ? hero.altFa : hero.altEn;
   return (
-    <img
-      data-lesson-hero-image={subtopicId}
-      src={stage === 'primary' ? hero.src : hero.fallbackSrc}
-      alt={fa ? hero.altFa : hero.altEn}
-      width={1200}
-      height={571}
-      loading="eager"
-      decoding="async"
-      onError={() => setStage((s) => (s === 'primary' ? 'fallback' : 'hidden'))}
-      className="w-full h-auto rounded-2xl border border-[#647783]/22 dark:border-[#243B4E]"
-    />
+    <figure
+      data-lesson-hero-figure={subtopicId}
+      className="overflow-hidden rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F8FC] dark:bg-[#0D1E2E]"
+    >
+      <img
+        data-lesson-hero-image={subtopicId}
+        src={stage === 'primary' ? hero.src : hero.fallbackSrc}
+        alt={caption}
+        width={1200}
+        height={571}
+        loading="eager"
+        decoding="async"
+        onError={() => setStage((s) => (s === 'primary' ? 'fallback' : 'hidden'))}
+        className="w-full h-auto block dark:brightness-[0.84] dark:contrast-[1.06] dark:saturate-[0.9]"
+      />
+      <figcaption className="px-4 py-2 text-xs font-medium text-[#465E70] dark:text-[#A9C2D6] border-t border-[#647783]/15 dark:border-[#243B4E]">
+        {caption}
+      </figcaption>
+    </figure>
   );
 }

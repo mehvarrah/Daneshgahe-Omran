@@ -83,6 +83,11 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
 
   return (
     <>
+      <div
+        aria-hidden="true"
+        data-reader-chrome="hide"
+        className="campus-dock-scrim md:hidden"
+      />
       <nav
         data-reader-chrome="hide"
         aria-label={uiLang === 'fa' ? 'ناوبری سریع موبایل' : 'Mobile bottom navigation'}

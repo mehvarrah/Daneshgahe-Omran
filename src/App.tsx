@@ -1362,7 +1362,7 @@ function AppShell() {
                   : activeView === 'animations'
                     ? 'max-w-[1520px]'
                     : 'max-w-[1320px]'
-              } w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10`}
+              } w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10`}
             >
               <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-24 focus:outline-none">
                 {!storageAvailable && (
@@ -1535,7 +1535,7 @@ function AppShell() {
                             size="md"
                             material="tinted"
                             onClick={() => openAssignments('finalexam')}
-                            className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+                            className="bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold"
                           >
                             {t('آزمون از فرمول‌های ضمائم ←', 'Test Yourself on Appendices →')}
                           </UniversityGlassButton>
@@ -1679,7 +1679,12 @@ function AppShell() {
                       ))}
                     {activeView === 'journey' && <JourneyView langMode={langMode} theme={theme}
                       onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
-                      onLangModeChange={handleLangModeChange} onHome={openHome} onAccount={openDashboard}
+                      onLangModeChange={handleLangModeChange}
+                      onHome={openHome}
+                      onAccount={openDashboard}
+                      onOpenFaculties={() => openFaculties(null)}
+                      onOpenCalculators={openCalculators}
+                      onOpenPodcasts={openPodcasts}
                       onOpenInFrame2D={(frame) =>
                         openCalculatorsTo(
                           'frame_2d',

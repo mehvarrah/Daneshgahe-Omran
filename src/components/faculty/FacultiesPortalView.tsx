@@ -380,7 +380,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
         type="button"
         data-testid="retry-lessons-load-btn"
         onClick={retryLessonsLoad}
-        className="min-h-[38px] px-3.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+        className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-normal text-center self-start sm:self-auto"
       >
         {langMode === 'en' ? 'Retry loading lessons' : 'تلاش دوباره برای بارگذاری درس‌ها'}
       </button>
@@ -400,7 +400,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
         type="button"
         data-testid="lesson-not-found-cta"
         onClick={() => onSelectFaculty(activeFaculty.id, null)}
-        className="min-h-[38px] px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+        className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shrink-0 transition-colors cursor-pointer whitespace-normal text-center self-start sm:self-auto"
       >
         {langMode === 'en' ? `Go to ${activeFaculty.titleEn}` : `رفتن به نمای ${activeFaculty.titleFa}`}
       </button>
@@ -521,7 +521,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
     const posLabel =
       nodeIdx >= 0
         ? uiLang === 'fa'
-          ? `بخش ${nodeIdx + 1} از ${curriculumNodes.length}`
+          ? `بخش ${(nodeIdx + 1).toLocaleString('fa-IR')} از ${curriculumNodes.length.toLocaleString('fa-IR')}`
           : `Step ${nodeIdx + 1} of ${curriculumNodes.length}`
         : undefined;
 
@@ -1288,7 +1288,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                       <button
                         type="button"
                         onClick={() => onSelectFaculty(activeFaculty.id, lessonKey)}
-                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 min-h-11 lg:min-h-0 px-3.5 py-2 lg:py-1.5 rounded-full text-sm lg:text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white cursor-pointer transition-colors"
+                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 min-h-11 lg:min-h-0 px-3.5 py-2 lg:py-1.5 rounded-full text-sm lg:text-xs font-bold bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white cursor-pointer transition-colors"
                       >
                         <span className="truncate">{uiLang === 'fa' ? 'درسنامه جامع' : 'Full Lesson'}</span>
                         {isRtl ? <ArrowLeft className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-current shrink-0" /> : <ArrowRight className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-current shrink-0" />}
@@ -1298,7 +1298,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                       <button
                         type="button"
                         onClick={() => openFac13Subtopic(sub.id)}
-                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 min-h-11 lg:min-h-0 px-3.5 py-2 lg:py-1.5 rounded-full text-sm lg:text-xs font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white cursor-pointer transition-colors"
+                        className="lg-btn-tinted inline-flex items-center justify-between gap-2 flex-1 min-h-11 lg:min-h-0 px-3.5 py-2 lg:py-1.5 rounded-full text-sm lg:text-xs font-bold bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white cursor-pointer transition-colors"
                       >
                         <span className="truncate">
                           {uiLang === 'fa'

@@ -91,6 +91,28 @@
 .campus-dock [data-selected=true] { background: var(--tone-bg); color: var(--tone-ink); }
 .campus-dock button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .campus-dock [data-selected=true] svg { stroke-width: 2.25; }
+.campus-dock-scrim {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(244, 248, 253, 0.96) 0%,
+    rgba(244, 248, 253, 0.84) 54%,
+    transparent 100%
+  );
+}
+.dark .campus-dock-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(9, 19, 29, 0.96) 0%,
+    rgba(9, 19, 29, 0.84) 54%,
+    transparent 100%
+  );
+}
 
 /* Both the popup and the modal sheet consume the same resource list. */
 .campus-nav .glass-menu-panel {

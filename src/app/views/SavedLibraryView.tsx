@@ -151,7 +151,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenHome}
-                className="hover:text-[#173B59] dark:hover:text-white cursor-pointer"
+                className="min-h-11 px-2 -ms-2 inline-flex items-center rounded-lg hover:text-[#173B59] dark:hover:text-white cursor-pointer transition-colors"
               >
                 {uiLang === 'fa' ? 'خانه' : 'Home'}
               </button>
@@ -175,7 +175,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
               size="md"
               material="tinted"
               onClick={onExportProgress}
-              className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+              className="min-h-[44px] bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold"
             >
               <Download className="w-3.5 h-3.5 text-current" />
               <span>{uiLang === 'fa' ? 'دانلود پشتیبان JSON' : 'Export JSON'}</span>
@@ -250,7 +250,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
               size="md"
               material="tinted"
               onClick={() => onOpenFaculties(null, null)}
-              className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+              className="min-h-[44px] bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold"
             >
               {t(`مشاهده ${HOME_STATS.totalFaculties.toLocaleString('fa-IR')} دانشکده`, `Browse ${HOME_STATS.totalFaculties} Faculties`)}
             </UniversityGlassButton>

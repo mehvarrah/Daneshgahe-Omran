@@ -179,7 +179,7 @@ export const ChaptersDirectoryView: React.FC<ChaptersDirectoryViewProps> = ({
                   size="md"
                   material="tinted"
                   onClick={() => onOpenChapter(ch.id)}
-                  className="bg-[#007AFF] hover:bg-[#0066D6] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold shrink-0"
+                  className="bg-[#0066D6] hover:bg-[#0055B3] text-white dark:bg-[#0062CC] dark:hover:bg-[#0052AD] dark:text-white font-bold shrink-0"
                 >
                   {t('باز کردن آزمایشگاه و ماژول‌ها', 'Open Chapter Studio')}
                 </UniversityGlassButton>

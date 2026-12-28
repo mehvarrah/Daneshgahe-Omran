@@ -57,6 +57,9 @@ export interface JourneyChrome {
   onLangModeChange: (mode: LangMode) => void;
   onHome: () => void;
   onAccount: () => void;
+  onOpenFaculties?: () => void;
+  onOpenCalculators?: () => void;
+  onOpenPodcasts?: () => void;
   onOpenInFrame2D?: (model: import('../../lib/structural/frame2d_engine').FrameModel) => void;
 }
 
@@ -128,7 +131,17 @@ export function useJourneyPage(initial: JourneyPage): [JourneyPage, (page: Journ
 }
 
 export function JourneyHeader({ chrome }: { chrome: JourneyChrome }) {
-  const { langMode, theme, onToggleTheme, onLangModeChange, onHome, onAccount } = chrome;
+  const {
+    langMode,
+    theme,
+    onToggleTheme,
+    onLangModeChange,
+    onHome,
+    onAccount,
+    onOpenFaculties,
+    onOpenCalculators,
+    onOpenPodcasts,
+  } = chrome;
   const fa = langMode !== 'en';
   const account = useOptionalAccountSession();
   const isSignedIn = account?.status === 'signed_in';
@@ -160,6 +173,53 @@ export function JourneyHeader({ chrome }: { chrome: JourneyChrome }) {
           {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
         </span>
       </button>
+
+      <nav
+        aria-label={fa ? 'ناوبری اصلی دانشگاه' : 'Main campus navigation'}
+        data-testid="journey-desktop-campus-nav"
+        className="hidden lg:flex items-center gap-1 rounded-full border border-[#173B59]/10 dark:border-white/12 bg-white/75 dark:bg-[#14283E]/80 px-1.5 py-1 shadow-xs"
+      >
+        <button
+          type="button"
+          onClick={onHome}
+          className="min-h-[36px] px-3 rounded-full text-xs font-semibold text-[#3C5368] dark:text-[#B9CFE3] hover:text-[#0F273B] dark:hover:text-white hover:bg-[#173B59]/6 dark:hover:bg-white/8 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          {fa ? 'خانه' : 'Home'}
+        </button>
+        {onOpenFaculties && (
+          <button
+            type="button"
+            onClick={onOpenFaculties}
+            className="min-h-[36px] px-3 rounded-full text-xs font-semibold text-[#3C5368] dark:text-[#B9CFE3] hover:text-[#0F273B] dark:hover:text-white hover:bg-[#173B59]/6 dark:hover:bg-white/8 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {fa ? 'دانشکده‌ها' : 'Faculties'}
+          </button>
+        )}
+        {onOpenCalculators && (
+          <button
+            type="button"
+            onClick={onOpenCalculators}
+            className="min-h-[36px] px-3 rounded-full text-xs font-semibold text-[#3C5368] dark:text-[#B9CFE3] hover:text-[#0F273B] dark:hover:text-white hover:bg-[#173B59]/6 dark:hover:bg-white/8 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {fa ? 'ماشین‌حساب‌ها' : 'Calculators'}
+          </button>
+        )}
+        {onOpenPodcasts && (
+          <button
+            type="button"
+            onClick={onOpenPodcasts}
+            className="min-h-[36px] px-3 rounded-full text-xs font-semibold text-[#3C5368] dark:text-[#B9CFE3] hover:text-[#0F273B] dark:hover:text-white hover:bg-[#173B59]/6 dark:hover:bg-white/8 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {fa ? 'پادکست‌ها' : 'Podcasts'}
+          </button>
+        )}
+        <span
+          aria-current="page"
+          className="min-h-[36px] px-3 rounded-full text-xs font-bold inline-flex items-center bg-[#0066D6] dark:bg-[#0062CC] text-white whitespace-nowrap"
+        >
+          {fa ? 'مسیر یادگیری' : 'Journey'}
+        </span>
+      </nav>
 
       <div className="flex items-center gap-2 shrink-0">
         <div className="hidden md:flex">
@@ -333,39 +393,42 @@ export function JourneyDock({
   const fa = lang !== 'en';
   const activeGroup = DOCK_GROUP_MAP[page] ?? page;
   return (
-    <nav
-      className="jy-dock"
-      aria-label={fa ? 'بخش‌های اصلی مسیر یادگیری' : 'Primary learning journey destinations'}
-    >
-      <span className="jy-dock-lens" aria-hidden="true" style={{
-        transform: `translateX(${(fa ? -100 : 100) * DOCK_ITEMS.findIndex(it => it.id === activeGroup)}%)`,
-      }}/>
-      {DOCK_ITEMS.map(({ id, fa: faLabel, en: enLabel, icon: Icon, center }) => (
-        <button
-          key={id}
-          type="button"
-          className={center ? 'jy-center' : undefined}
-          data-testid={`journey-tab-${id}`}
-          aria-current={page === id ? 'page' : undefined}
-          data-group-active={page !== id && activeGroup === id ? 'true' : undefined}
-          onClick={() => go(id)}
-        >
-          {center ? (
-            <>
-              <span aria-hidden="true">
-                <Icon />
-              </span>
-              {fa ? faLabel : enLabel}
-            </>
-          ) : (
-            <>
-              <Icon size={20} aria-hidden="true" />
-              <span>{fa ? faLabel : enLabel}</span>
-            </>
-          )}
-        </button>
-      ))}
-    </nav>
+    <>
+      <div className="jy-dock-scrim" aria-hidden="true" />
+      <nav
+        className="jy-dock"
+        aria-label={fa ? 'بخش‌های اصلی مسیر یادگیری' : 'Primary learning journey destinations'}
+      >
+        <span className="jy-dock-lens" aria-hidden="true" style={{
+          transform: `translateX(${(fa ? -100 : 100) * DOCK_ITEMS.findIndex(it => it.id === activeGroup)}%)`,
+        }}/>
+        {DOCK_ITEMS.map(({ id, fa: faLabel, en: enLabel, icon: Icon, center }) => (
+          <button
+            key={id}
+            type="button"
+            className={center ? 'jy-center' : undefined}
+            data-testid={`journey-tab-${id}`}
+            aria-current={page === id ? 'page' : undefined}
+            data-group-active={page !== id && activeGroup === id ? 'true' : undefined}
+            onClick={() => go(id)}
+          >
+            {center ? (
+              <>
+                <span aria-hidden="true">
+                  <Icon />
+                </span>
+                {fa ? faLabel : enLabel}
+              </>
+            ) : (
+              <>
+                <Icon size={20} aria-hidden="true" />
+                <span>{fa ? faLabel : enLabel}</span>
+              </>
+            )}
+          </button>
+        ))}
+      </nav>
+    </>
   );
 }
 

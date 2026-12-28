@@ -60,6 +60,8 @@
 @media(min-width: 1024px) {
   .jy-all-tools { display: none; }
   .jy-toolstrip .jy-links button { flex: 1 1 auto; padding: 3px 7px; }
+  .jy-dock-lens { inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / 5); border-radius: 14px; }
+  .journey-shell :is(button, input, select, summary) { scroll-margin-block: 14px 28px; }
 }
 .jy-screen .trip-map .trip-map-sub { font-size: 16px; }
 .jy-screen .trip-bay.expanded { border-color: var(--edge); }
