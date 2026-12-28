@@ -31,6 +31,7 @@ import {
   sanitizeLiveDecimalInput,
   type LabCategoryId,
 } from '../../lib/calculators/calc_input_utils';
+import { formatCalcLabelMath, formatCalcUnitMath } from '../../lib/calculators/calc_math_format';
 import { EngineeringDiagram } from '../diagrams/EngineeringDiagram';
 import { CalcFieldContext, NumberField } from './CalcNumberField';
 const Frame2DAnalyzer = lazy(() =>
@@ -1143,10 +1144,15 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   className="w-full flex items-center gap-2 rounded-2xl px-3 py-2 text-start bg-[#e6f2ff] dark:bg-[#123555] text-[#114878] dark:text-[#d4ebff] cursor-pointer">
                   <span className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span className="text-sm font-semibold">
-                      <RichMathText text={fa ? primaryResult.labelFa : primaryResult.labelEn} disableInteractive />
+                      <RichMathText text={formatCalcLabelMath(fa ? primaryResult.labelFa : primaryResult.labelEn)} disableInteractive />
                     </span>
-                    <bdi dir="ltr" className="font-mono-tabular text-lg font-bold">
-                      {Number.isFinite(primaryResult.value) ? primaryResult.value.toFixed(primaryResult.decimals ?? 2) : '—'} {primaryResult.unit}
+                    <bdi dir="ltr" className="font-mono-tabular text-lg font-bold inline-flex items-baseline gap-1">
+                      <span>{Number.isFinite(primaryResult.value) ? primaryResult.value.toFixed(primaryResult.decimals ?? 2) : '—'}</span>
+                      {primaryResult.unit && (
+                        formatCalcUnitMath(primaryResult.unit)
+                          ? <RichMathText text={formatCalcUnitMath(primaryResult.unit)!} disableInteractive />
+                          : <span>{primaryResult.unit}</span>
+                      )}
                     </bdi>
                     {!!warnings.length && <span className="w-full flex items-center gap-1.5 text-sm font-medium">
                       <AlertTriangle size={15} aria-hidden="true" />{fa ? 'نکات مهم در نتایج' : 'See notes in results'}
@@ -2672,16 +2678,21 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                           : 'uni-kpi'
                       }`}
                     >
-                      <div className="text-[11px] font-medium text-[#647783] dark:text-[#94A8B6]">
-                        <RichMathText text={fa ? r.labelFa : r.labelEn} />
+                      <div className="text-xs font-medium text-[#647783] dark:text-[#94A8B6]">
+                        <RichMathText text={formatCalcLabelMath(fa ? r.labelFa : r.labelEn)} />
                       </div>
                       {langMode === 'bi' && (
-                        <div className="text-[10px] text-[#647783]/80 dark:text-[#94A8B6]/80" dir="ltr">
-                          <RichMathText text={r.labelEn} />
+                        <div className="text-xs text-[#647783]/80 dark:text-[#94A8B6]/80" dir="ltr">
+                          <RichMathText text={formatCalcLabelMath(r.labelEn)} />
                         </div>
                       )}
-                      <div dir="ltr" className={`text-lg font-bold font-mono-tabular mt-1 ${r.highlight ? 'text-[#173B59] dark:text-[#64B5FF]' : 'text-[#1A242D] dark:text-white'}`}>
-                        {Number.isFinite(r.value) ? r.value.toFixed(r.decimals ?? 2) : '—'} {r.unit}
+                      <div dir="ltr" className={`text-lg font-bold font-mono-tabular mt-1 inline-flex items-baseline gap-1 ${r.highlight ? 'text-[#173B59] dark:text-[#64B5FF]' : 'text-[#1A242D] dark:text-white'}`}>
+                        <span>{Number.isFinite(r.value) ? r.value.toFixed(r.decimals ?? 2) : '—'}</span>
+                        {r.unit && (
+                          formatCalcUnitMath(r.unit)
+                            ? <RichMathText text={formatCalcUnitMath(r.unit)!} disableInteractive />
+                            : <span>{r.unit}</span>
+                        )}
                       </div>
                     </div>
                   ))}

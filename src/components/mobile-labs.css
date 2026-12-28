@@ -2,9 +2,11 @@
 @media screen and (width < 64rem) {
   .lab-workspace {
     overflow-wrap: anywhere;
-    --lab-top: 8.5rem;
+    --lab-top: 4.75rem;
+    min-height: calc(100dvh - 10rem);
   }
 
+  .lab-workspace .mobile-study-tabs { scroll-margin-top: var(--lab-top); }
   .lab-workspace .lab-pane[data-inactive="true"] { display: none; }
   .lab-workspace .lab-pane { scroll-margin-top: var(--lab-top); }
   .lab-workspace .lab-pane:focus-visible { outline: 2px solid #007aff; outline-offset: 3px; }

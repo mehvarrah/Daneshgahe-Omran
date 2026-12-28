@@ -1,5 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { parseCalcNumber, sanitizeLiveDecimalInput } from '../../lib/calculators/calc_input_utils';
+import { formatCalcLabelMath, formatCalcUnitMath } from '../../lib/calculators/calc_math_format';
+import { RichMathText } from '../lesson/TextbookMath';
 
 /**
  * Shared calculator input field + context, extracted from
@@ -21,6 +23,8 @@ export const NumberField: React.FC<{ k: string; fa: string; en: string; unit: st
     const rawVal = inputs[k];
     const displayVal =
       rawVal === undefined || (typeof rawVal === 'number' && Number.isNaN(rawVal)) ? '' : String(rawVal);
+    const formattedLabel = formatCalcLabelMath(uiLang === 'fa' ? fa : en);
+    const unitLatex = formatCalcUnitMath(unit);
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
@@ -38,11 +42,11 @@ export const NumberField: React.FC<{ k: string; fa: string; en: string; unit: st
       <label className="lab-number block space-y-1.5">
         <div className="flex items-center justify-between text-xs gap-2">
           <span className="font-semibold text-[#173B59] dark:text-[#E6EDF3]">
-            {uiLang === 'fa' ? fa : en}
+            <RichMathText text={formattedLabel} disableInteractive />
           </span>
           {unit && (
-            <span dir="ltr" className="font-mono-tabular text-[11px] text-[#647783] dark:text-[#94A8B6] shrink-0">
-              {unit}
+            <span dir="ltr" className="font-mono-tabular text-xs text-[#647783] dark:text-[#94A8B6] shrink-0">
+              {unitLatex ? <RichMathText text={unitLatex} disableInteractive /> : unit}
             </span>
           )}
         </div>

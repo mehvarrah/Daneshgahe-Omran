@@ -7,8 +7,15 @@ export function focusStudySection(id: string) {
   const section = document.getElementById(id);
   if (!section) return;
   section.focus({ preventScroll: true });
-  const instant = window.matchMedia('(width < 64rem)').matches || prefersReducedMotion();
-  section.scrollIntoView({ block: 'start', behavior: instant ? 'instant' : 'smooth' });
+  const isMobile = window.matchMedia('(width < 64rem)').matches;
+  const instant = isMobile || prefersReducedMotion();
+  const container = section.closest('.lab-workspace, .faculty-study');
+  const tabs = isMobile ? container?.querySelector<HTMLElement>('.mobile-study-tabs') : null;
+  const target = tabs && tabs.offsetParent !== null ? tabs : section;
+  const rect = target.getBoundingClientRect();
+  if (rect.top < 64 || rect.top > window.innerHeight * 0.6) {
+    target.scrollIntoView({ block: 'start', behavior: instant ? 'instant' : 'smooth' });
+  }
 }
 
 // A fresh visit starts on the first pane. Back restores the pane without
@@ -33,7 +40,7 @@ interface Props {
   label: string;
   items: { id: string; label: string; disabled?: boolean }[];
   active: string;
-  select: (id: string) => void;
+  select: (id: string, focus?: boolean) => void;
 }
 
 export function MobileStudyNav({ label, items, active, select }: Props) {
@@ -50,8 +57,8 @@ export function MobileStudyNav({ label, items, active, select }: Props) {
           disabled={item.disabled}
           aria-pressed={active === item.id}
           aria-controls={item.disabled ? undefined : item.id}
-          onClick={() => select(item.id)}
-          className="flex-auto min-w-0 min-h-[44px] px-1 rounded-[14px] text-sm font-bold text-[#2b4c68] dark:text-[#c7dff4] aria-pressed:bg-white dark:aria-pressed:bg-[#0A84FF] aria-pressed:text-[#0056b8] dark:aria-pressed:text-white aria-pressed:shadow-xs transition-colors cursor-pointer [overflow-wrap:anywhere] disabled:opacity-40"
+          onClick={() => select(item.id, false)}
+          className="flex-auto min-w-0 min-h-[44px] px-1 rounded-[14px] text-sm font-bold text-[#2b4c68] dark:text-[#c7dff4] aria-pressed:bg-white dark:aria-pressed:bg-[#0062CC] aria-pressed:text-[#0056b8] dark:aria-pressed:text-white aria-pressed:shadow-xs transition-colors cursor-pointer [overflow-wrap:anywhere] disabled:opacity-40"
         >
           {item.label}
         </button>

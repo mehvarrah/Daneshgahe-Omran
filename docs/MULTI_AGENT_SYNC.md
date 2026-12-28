@@ -76,6 +76,13 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Gemini · Mobile Calculator Tab Scroll Stability & KaTeX Rendering Fix
+- **Scope:** Fixed two user-reported mobile bugs in `/calculators` (and shared `MobileStudyNav`):
+  - **Tab Scroll Jump Fix:** Updated `MobileStudyNav.tsx` so direct tab clicks pass `focus = false` (no `scrollIntoView` jump while already looking at the tab bar), updated `focusStudySection()` to anchor cleanly to `.mobile-study-tabs` only when off-screen for external jump buttons (`دیدن نتایج`), and added stable mobile `min-height` and `scroll-margin-top` in `mobile-labs.css` and `mobile-study.css`.
+  - **Calculator KaTeX & RTL Bidi Fix:** Created `src/lib/calculators/calc_math_format.ts` (+ unit tests `calc_math_format.test.ts`), wired `RichMathText` (`disableInteractive`) into `CalcNumberField.tsx` and mobile result summary/KPI cards in `EngineeringCalculatorsView.tsx` so `H_A`, `H_B`, `∑BS`, `∑FS`, `f′c`, `K`, `k`, and radical SI units (`mm/√km`) render with crisp KaTeX and proper LTR bidi isolation, and normalized `diff_leveling` result/step formulas in `surveying_calculator.ts`.
+- **Verification:** `npm run test:unit` (835/835 pass), `npm run lint` (0 errors), `npm run build` (clean), and headless mobile Chromium (`390×844`) confirmed `deltaY = 0` / `deltaTop = 0` across all tab transitions on `/calculators/surveying_lab` and `/calculators/axial_stress`, crisp KaTeX labels/units/steps with zero orphaned parentheses, 0px horizontal overflow, and 0 console errors.
+- **Next Step:** Ready for user's next request.
+
 ### 2026-12-28 — Gemini · Quality Audit Wave 3 Fixes (All 14 UI, Dark Mode, Accessibility, Typography & Mobile/Desktop Polish Bugs)
 - **Scope:** Completed all 14 Wave 3 fixes (`BUG-UI-002` through `BUG-UI-012`, `BUG-A11Y-001`, `BUG-TYPO-001/002`, `BUG-MOB-001`) from `docs/quality-audit/20_PRIORITIZED_FIX_ROADMAP.md`:
   - **`BUG-UI-010`, `BUG-UI-009` & `BUG-UI-008`:** Added synchronous pre-paint dark-theme bootstrap (`mecmovies_theme_v1`) and dark `#ssr-shell` CSS in `index.html` to eliminate FOWT; darkened dark-mode white-text primary CTAs (`#0A84FF` -> `#0062CC`, `>= 4.5:1` AA) across `src/index.css`, `src/App.tsx`, calculators, animations, saved library, PWA, Chopra, faculties, and reader toggle; suppressed non-critical PWA update/offline toasts during Reader Mode (`data-reader-mode` observer + `data-reader-chrome="hide"`) with 4s offline auto-dismiss and 44px close buttons in `PWAUpdateBanner.tsx`.

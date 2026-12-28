@@ -11,8 +11,12 @@
     display: none;
   }
 
-  .faculty-study :is(.study-pane, #fac06-connections-3d-panel) {
-    scroll-margin-top: var(--study-offset, 4.35rem);
+  .faculty-study :is(.mobile-study-tabs, .study-pane, #fac06-connections-3d-panel) {
+    scroll-margin-top: var(--study-offset, 4.75rem);
+  }
+
+  html:not([data-reader-mode="true"]) .faculty-study .study-pane:not([data-study-inactive="true"]) {
+    min-height: 48dvh;
   }
 
   .faculty-study .study-pane:focus-visible {
