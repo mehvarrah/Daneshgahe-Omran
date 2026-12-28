@@ -86,6 +86,13 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - **Verification:** `npm run test:unit` (0 fail), `npm run test:backend` (52/52 pass), `npm run lint` (`tsc --noEmit`, 0 errors), `npm run build` (max JS chunk `633 KB`, 0 chunks > 650 kB), and headless Chromium verified `/calculators` (`1,250.5` input without NaN), `/podcasts` (`BUTTON` M4A Blob download at 1280px & 390px), and `/journey` Reverse Engineering (`reverse-12y-bank-stats` with 1,560 / 12 years) with 0 console errors and 0 horizontal overflow.
 - **Next Step:** Ready for Wave 3 of `docs/quality-audit/20_PRIORITIZED_FIX_ROADMAP.md` when requested.
 
+### 2026-12-28 — Codex · Highway engineering 3D asphalt batch plant
+
+- **Scope** — Added an on-demand Three.js lab to the highway hub and the materials, flexible pavement and mix design lessons (`f4_materials`, `f4_flex_pave`, `f4_mix_lab`). Reused the road lab truck. No student records, API, database or saved-state changes.
+- **Learning** — Nine stations and 27 component views distinguish cold feed from screened hot bins and the parallel exhaust path. Includes animated cutaways, manual and automatic tours, dry-basis moisture and binder mass balance, and four practice questions. The cycle and dimensions are illustrative. No RAP or net dust loss is assumed.
+- **Verification** — `npm run check` passed (815 unit, 52 backend, 990 calculator assertions, 3,313 content assertions, 841 SSR views and 4,005 schema/link assertions). Followed up with focused lab tests, build and lint after the marker and instancing refinements. Chromium with software WebGL covered 320/360/390/430 px, landscape and desktop, fa/en/bi, light/dark, reduced motion, history Back, Escape, tour pause/resume, mass balance, practice and WebGL loss/retry.
+- **Next** — Physical iOS/Android GPU performance is unverified. Keep plant data in `src/lib/asphalt_lab` and presentation in `src/components/asphalt-lab`.
+
 ### 2026-12-28 — Gemini · Quality Audit Wave 1 Fixes (`BUG-DATA-001/002`, `BUG-EXAM-003`, `BUG-BACKEND-001/002`, `BUG-PERF-001`, `BUG-PWA-001`)
 - **Scope:** Executed all 7 Wave 1 fixes from `docs/quality-audit/20_PRIORITIZED_FIX_ROADMAP.md`:
   - **`BUG-DATA-001` & `BUG-DATA-002`:** Scoped lesson note drafts by owner (`daneshkade_study_note_draft_v1::<owner>::<lessonId>`, restricting legacy unscoped fallback strictly to guest) in `src/lib/learning/study_progress.ts` & `src/components/lesson/UniversityLessonView.tsx`; upgraded `purgeJourneyUserCache(userId)` in `src/platform/storage/journey_sync_store.ts` to sweep all `::userId` and `::userId::` localStorage keys on logout/revocation/deletion while preserving guest and other accounts.

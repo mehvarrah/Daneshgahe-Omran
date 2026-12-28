@@ -1,3 +1,4 @@
+import { PlantLauncher } from '../asphalt-lab/PlantLauncher';
 import { RoadLabLauncher } from '../road-lab/RoadLabLauncher';
 import React, { useEffect, useMemo, useState } from 'react';
 import { balanceBilingualQuiz } from '../../lib/learning/quiz_options';
@@ -399,6 +400,7 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
               </UniversityGlassButton>
             ) : null}
+            <PlantLauncher lang={langMode} compact />
             {activeTab !== 'visual_studio' && <RoadLabLauncher lang={langMode} />}
 
             <UniversityGlassButton

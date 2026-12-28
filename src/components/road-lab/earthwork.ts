@@ -60,7 +60,7 @@ function spill(parent: T.Group, from: XYZ, to: XYZ) {
   };
 }
 
-function truck(p: T.Group) {
+export function truck(p: T.Group) {
   const frame = group(p);
   contact(frame, -0.2, 7.3, 3.8);
   const wheels = [-1.6, -0.5, 1.52].map((x) => axle(frame, x, 0.5, 0.81));

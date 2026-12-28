@@ -1,3 +1,4 @@
+import { PlantLauncher } from '../asphalt-lab/PlantLauncher';
 import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
 import {
   HighwayVisualStudio,
@@ -871,6 +872,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <Suspense fallback={<div className="h-[60px] rounded-3xl lg-card animate-pulse" />}>
               <ChopraCh05AudioPlayer isFa={isRtl} />
             </Suspense>
+          )}
+          {['f4_mix_lab', 'f4_materials', 'f4_flex_pave'].includes(lesson.subtopicId) && (
+            <PlantLauncher lang={langMode} />
           )}
           {!studyChapter && shortcuts}
         </div>
