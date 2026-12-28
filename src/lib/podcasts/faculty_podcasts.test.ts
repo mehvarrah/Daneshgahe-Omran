@@ -5,6 +5,10 @@ import {
   FAC03_GEOTECH_INTRO_PODCAST,
   FAC03_GEOTECH_WATER_PODCAST,
   FAC04_HIGHWAY_INTRO_PODCAST,
+  FAC06_STEEL_DESIGN_PODCAST,
+  FAC06_STEEL_INTRO_PODCAST,
+  FAC07_EARTHQUAKE_INTRO_PODCAST,
+  FAC11_SPECIAL_INTRO_PODCAST,
   FAC12_MATH_INTRO_PODCAST,
   facultyPodcastForLesson,
 } from './faculty_podcasts';
@@ -14,6 +18,10 @@ test('faculty podcasts are wired to their intro lessons', () => {
   assert.equal(facultyPodcastForLesson('f3_phase'), FAC03_GEOTECH_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f3_effective_stress'), FAC03_GEOTECH_WATER_PODCAST);
   assert.equal(facultyPodcastForLesson('f4_intro'), FAC04_HIGHWAY_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f6_intro_fundamentals'), FAC06_STEEL_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f6_design_philosophy'), FAC06_STEEL_DESIGN_PODCAST);
+  assert.equal(facultyPodcastForLesson('f7_seismology'), FAC07_EARTHQUAKE_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f11_tall'), FAC11_SPECIAL_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f1_statics_basics'), null);
   assert.equal(facultyPodcastForLesson('f7_ch01'), null);
 });
@@ -24,6 +32,10 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
     [FAC03_GEOTECH_INTRO_PODCAST, 'audio/fac03-geotech/fac03-geotech-intro-ep01.m4a'],
     [FAC03_GEOTECH_WATER_PODCAST, 'audio/fac03-geotech/fac03-geotech-water-ep02.m4a'],
     [FAC04_HIGHWAY_INTRO_PODCAST, 'audio/fac04-highway-transport/fac04-highway-intro-ep01.m4a'],
+    [FAC06_STEEL_INTRO_PODCAST, 'audio/fac06-steel/fac06-steel-intro-ep01.m4a'],
+    [FAC06_STEEL_DESIGN_PODCAST, 'audio/fac06-steel/fac06-steel-design-ep02.m4a'],
+    [FAC07_EARTHQUAKE_INTRO_PODCAST, 'audio/fac07-earthquake/fac07-earthquake-intro-ep01.m4a'],
+    [FAC11_SPECIAL_INTRO_PODCAST, 'audio/fac11-special-structures/fac11-special-intro-ep01.m4a'],
   ] as const) {
     assert.ok(episode.audioUrl.includes('cdn.jsdelivr.net'), episode.audioUrl);
     assert.ok(episode.audioUrl.endsWith(path), episode.audioUrl);
@@ -42,6 +54,14 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC03_GEOTECH_WATER_PODCAST.defaultDurationSec, 25 * 60 + 49);
   assert.equal(FAC04_HIGHWAY_INTRO_PODCAST.titleFa, 'رازهای مهندسی زیر آسفالت جاده‌ها');
   assert.equal(FAC04_HIGHWAY_INTRO_PODCAST.defaultDurationSec, 23 * 60 + 40);
+  assert.equal(FAC06_STEEL_INTRO_PODCAST.titleFa, 'نبرد پنهان نیروها در اسکلت‌های فولادی');
+  assert.equal(FAC06_STEEL_INTRO_PODCAST.defaultDurationSec, 23 * 60 + 19);
+  assert.equal(FAC06_STEEL_DESIGN_PODCAST.titleFa, 'منطق رفتار و طراحی سازه‌های فولادی');
+  assert.equal(FAC06_STEEL_DESIGN_PODCAST.defaultDurationSec, 12 * 60 + 44);
+  assert.equal(FAC07_EARTHQUAKE_INTRO_PODCAST.titleFa, 'چرا برخی ساختمان‌ها در زلزله فرونمی‌ریزند');
+  assert.equal(FAC07_EARTHQUAKE_INTRO_PODCAST.defaultDurationSec, 19 * 60 + 11);
+  assert.equal(FAC11_SPECIAL_INTRO_PODCAST.titleFa, 'چرا برج‌های چهل طبقه فرو نمی‌ریزند');
+  assert.equal(FAC11_SPECIAL_INTRO_PODCAST.defaultDurationSec, 20 * 60 + 1);
 });
 
 test('lesson view renders faculty podcasts with the Chopra player', () => {

@@ -127,12 +127,89 @@ export const FAC04_HIGHWAY_INTRO_PODCAST = makeEpisode({
   ariaEn: 'the highway engineering intro podcast',
 });
 
+
+export const FAC06_STEEL_INTRO_PODCAST = makeEpisode({
+  id: 'fac06-steel-intro-ep01',
+  path: 'audio/fac06-steel/fac06-steel-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 23 * 60 + 19,
+  kickerFa: 'پادکست صوتی · مقدمهٔ مهندسی فولاد',
+  kickerEn: 'Audio Podcast · Introduction to Steel Structures',
+  titleFa: 'نبرد پنهان نیروها در اسکلت‌های فولادی',
+  titleEn: 'The Hidden Battle of Forces in Steel Frames',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع سازه‌های فولادی — از تنش تسلیم',
+  subtitleFaCode: 'Fy',
+  subtitleFaSuffix: 'تا مسیر انتقال بار در قاب و مهاربند.',
+  subtitleEn:
+    'Two-host educational podcast introducing steel structures: yield strength, load paths, frames and bracing.',
+  ariaFa: 'پادکست مقدمهٔ سازه‌های فولادی',
+  ariaEn: 'the steel structures intro podcast',
+});
+
+export const FAC06_STEEL_DESIGN_PODCAST = makeEpisode({
+  id: 'fac06-steel-design-ep02',
+  path: 'audio/fac06-steel/fac06-steel-design-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 12 * 60 + 44,
+  kickerFa: 'پادکست صوتی · فلسفهٔ طراحی فولاد',
+  kickerEn: 'Audio Podcast · Steel Design Philosophy',
+  titleFa: 'منطق رفتار و طراحی سازه‌های فولادی',
+  titleEn: 'The Logic of Steel Behaviour and Design',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دربارهٔ منطق طراحی فولاد — از ضرایب بار و مقاومت',
+  subtitleFaCode: 'LRFD',
+  subtitleFaSuffix: 'تا شکل‌پذیری و رفتار واقعی اعضا زیر بار.',
+  subtitleEn:
+    'Two-host educational podcast on steel design logic: LRFD, ductility and how members really behave under load.',
+  ariaFa: 'پادکست طراحی سازه‌های فولادی',
+  ariaEn: 'the steel design podcast',
+});
+
+export const FAC07_EARTHQUAKE_INTRO_PODCAST = makeEpisode({
+  id: 'fac07-earthquake-intro-ep01',
+  path: 'audio/fac07-earthquake/fac07-earthquake-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 19 * 60 + 11,
+  kickerFa: 'پادکست صوتی · مقدمهٔ زلزله و دینامیک سازه',
+  kickerEn: 'Audio Podcast · Introduction to Earthquake Engineering',
+  titleFa: 'چرا برخی ساختمان‌ها در زلزله فرونمی‌ریزند',
+  titleEn: 'Why Some Buildings Do Not Collapse in Earthquakes',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع مهندسی زلزله — از امواج لرزه‌ای و دورهٔ تناوب',
+  subtitleFaCode: 'T = 2π√(m/k)',
+  subtitleFaSuffix: 'تا شکل‌پذیری و مسیر انتقال نیروی زلزله به پی.',
+  subtitleEn:
+    'Two-host educational podcast introducing earthquake engineering: seismic waves, natural period, ductility and load path.',
+  ariaFa: 'پادکست مقدمهٔ مهندسی زلزله',
+  ariaEn: 'the earthquake engineering intro podcast',
+});
+
+export const FAC11_SPECIAL_INTRO_PODCAST = makeEpisode({
+  id: 'fac11-special-intro-ep01',
+  path: 'audio/fac11-special-structures/fac11-special-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 20 * 60 + 1,
+  kickerFa: 'پادکست صوتی · مقدمهٔ سازه‌های خاص و ساختمان‌های بلند',
+  kickerEn: 'Audio Podcast · Introduction to Special and Tall Structures',
+  titleFa: 'چرا برج‌های چهل طبقه فرو نمی‌ریزند',
+  titleEn: 'Why Forty-Storey Towers Do Not Collapse',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع سازه‌های خاص — از هسته و قاب پیرامونی تا',
+  subtitleFaCode: 'TMD',
+  subtitleFaSuffix: 'و کنترل لرزش برج در برابر باد و زلزله.',
+  subtitleEn:
+    'Two-host educational podcast introducing tall buildings: cores, perimeter frames, tuned mass dampers, wind and earthquake.',
+  ariaFa: 'پادکست مقدمهٔ سازه‌های خاص',
+  ariaEn: 'the special structures intro podcast',
+});
+
 /** Lesson subtopic id -> faculty podcast episode shown on that lesson. */
 export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode>> = {
   f12_b1: FAC12_MATH_INTRO_PODCAST,
   f3_phase: FAC03_GEOTECH_INTRO_PODCAST,
   f3_effective_stress: FAC03_GEOTECH_WATER_PODCAST,
   f4_intro: FAC04_HIGHWAY_INTRO_PODCAST,
+  f6_intro_fundamentals: FAC06_STEEL_INTRO_PODCAST,
+  f6_design_philosophy: FAC06_STEEL_DESIGN_PODCAST,
+  f7_seismology: FAC07_EARTHQUAKE_INTRO_PODCAST,
+  f11_tall: FAC11_SPECIAL_INTRO_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {
