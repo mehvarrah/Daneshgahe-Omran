@@ -166,31 +166,93 @@ export function saveLessonNote(
 }
 
 /**
- * Unsaved note drafts, one localStorage key per lesson, so leaving a lesson
- * (or closing the tab) before pressing "save" does not lose the text.
+ * Unsaved note drafts, scoped per account owner and lesson, so leaving a lesson
+ * (or closing the tab) before pressing "save" does not lose the text while
+ * strictly isolating drafts across accounts on a shared browser.
  * A stored empty string is a real draft (the student cleared the note);
  * only a missing key means "no draft".
  */
-export function readLessonNoteDraft(lessonId: string): string | null {
+const GUEST_DRAFT_OWNER = 'guest';
+
+function resolveDraftOwner(ownerKey?: string | null): string {
+  const trimmed = typeof ownerKey === 'string' ? ownerKey.trim() : '';
+  return trimmed.length > 0 ? trimmed : GUEST_DRAFT_OWNER;
+}
+
+export function lessonNoteDraftKey(lessonId: string, ownerKey?: string | null): string {
+  const owner = resolveDraftOwner(ownerKey);
+  return `${STUDY_STORAGE_KEYS.noteDraftPrefix}:${owner}::${lessonId}`;
+}
+
+export function readLessonNoteDraft(
+  lessonId: string,
+  ownerKey?: string | null
+): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    return window.localStorage.getItem(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId);
+    const owner = resolveDraftOwner(ownerKey);
+    const scoped = window.localStorage.getItem(lessonNoteDraftKey(lessonId, owner));
+    if (scoped !== null) return scoped;
+    // Only guest mode may read pre-scoping legacy unscoped drafts; signed-in
+    // accounts must never inherit another user's or guest's unscoped draft.
+    if (owner === GUEST_DRAFT_OWNER) {
+      return window.localStorage.getItem(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId);
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
-export function saveLessonNoteDraft(lessonId: string, draft: string): boolean {
-  return writeStorageValue(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId, draft);
+export function saveLessonNoteDraft(
+  lessonId: string,
+  draft: string,
+  ownerKey?: string | null
+): boolean {
+  const owner = resolveDraftOwner(ownerKey);
+  const ok = writeStorageValue(lessonNoteDraftKey(lessonId, owner), draft);
+  if (ok && owner === GUEST_DRAFT_OWNER && typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId);
+    } catch {
+      // Ignore cleanup errors for legacy guest key
+    }
+  }
+  return ok;
 }
 
-export function clearLessonNoteDraft(lessonId: string): boolean {
+export function clearLessonNoteDraft(
+  lessonId: string,
+  ownerKey?: string | null
+): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    window.localStorage.removeItem(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId);
+    const owner = resolveDraftOwner(ownerKey);
+    window.localStorage.removeItem(lessonNoteDraftKey(lessonId, owner));
+    if (owner === GUEST_DRAFT_OWNER) {
+      window.localStorage.removeItem(STUDY_STORAGE_KEYS.noteDraftPrefix + lessonId);
+    }
     return true;
   } catch {
     return false;
+  }
+}
+
+export function purgeUserLessonNoteDrafts(userId: string): number {
+  if (typeof window === 'undefined' || !userId) return 0;
+  try {
+    const prefix = `${STUDY_STORAGE_KEYS.noteDraftPrefix}:${userId}::`;
+    const toRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith(prefix)) toRemove.push(k);
+    }
+    for (const k of toRemove) {
+      window.localStorage.removeItem(k);
+    }
+    return toRemove.length;
+  } catch {
+    return 0;
   }
 }
 

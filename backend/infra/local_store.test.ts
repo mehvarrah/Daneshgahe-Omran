@@ -541,3 +541,77 @@ test('HTTPS preview iframe host (*.run.app) receives SameSite=None; Secure; Part
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('mutating requests return 503 SERVICE_UNAVAILABLE without leaking paths when local_file persistence fails', async () => {
+  const { loadBackendConfig } = await import('../config/env.ts');
+  const { createApiV1Router } = await import('../http/router.ts');
+  const { InMemoryAuthRepository, InMemoryRateLimiter } = await import('../modules/auth/memory_repo.ts');
+  const { AuthService } = await import('../modules/auth/service.ts');
+  const { InMemoryMailTransport } = await import('../infra/mail/transport.ts');
+
+  const config = loadBackendConfig({
+    NODE_ENV: 'test',
+    AUTH_ENABLED: 'true',
+    STORAGE_MODE: 'local_file',
+    REQUIRE_EMAIL_VERIFICATION: 'false',
+    APP_URL: 'http://localhost:3000',
+  });
+  const authRepo = new InMemoryAuthRepository();
+  const rateLimiter = new InMemoryRateLimiter();
+  const mail = new InMemoryMailTransport();
+  const authService = new AuthService({ repo: authRepo, mail, config });
+
+  const app = express();
+  app.use(
+    '/api/v1',
+    createApiV1Router({
+      config,
+      checkReadiness: async () => ({ ready: true, mode: 'local_file' }),
+      authService,
+      rateLimiter,
+      onAfterMutation: () => {
+        throw new Error('ENOSPC: no space left on device, write /secret/private/omran_state_v1.json');
+      },
+    })
+  );
+
+  const server = await new Promise<Server>((resolve) => {
+    const srv = app.listen(0, '127.0.0.1', () => resolve(srv));
+  });
+  const addr = server.address();
+  assert.ok(addr && typeof addr === 'object');
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+  const jar = new CookieJar();
+
+  try {
+    const csrfRes = await fetch(`${baseUrl}/api/v1/auth/csrf`);
+    assert.equal(csrfRes.status, 200);
+    jar.capture(csrfRes);
+    const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
+
+    const regRes = await fetch(`${baseUrl}/api/v1/auth/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'http://localhost:3000',
+        Cookie: jar.header(),
+        'X-CSRF-Token': csrfToken,
+      },
+      body: JSON.stringify({
+        email: 'diskfail@example.ir',
+        password: 'StrongCivilPassword2026!',
+        displayName: 'آزمون خطای دیسک',
+      }),
+    });
+    assert.equal(regRes.status, 503);
+    const body = (await regRes.json()) as { error: { code: string; message: string } };
+    assert.equal(body.error.code, 'SERVICE_UNAVAILABLE');
+    assert.equal(body.error.message.includes('/secret/private'), false);
+    assert.equal(body.error.message.includes('ENOSPC'), false);
+  } finally {
+    await new Promise<void>((resolve, reject) =>
+      server.close((err) => (err ? reject(err) : resolve()))
+    );
+  }
+});
+

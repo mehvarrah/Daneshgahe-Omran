@@ -211,9 +211,18 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
     return { ...current, [qid]: (current[qid] ?? 0) + delta };
   };
 
+  const closeConfirmDialogs = () => {
+    if (submitConfirmRef.current?.open) submitConfirmRef.current.close();
+    if (abandonConfirmRef.current?.open) abandonConfirmRef.current.close();
+  };
+
+  const isExamLocked = () =>
+    finishedRef.current || (deadlineMs !== null && Date.now() >= deadlineMs);
+
   const finalizeExam = () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    closeConfirmDialogs();
     clearCustomExamDraft(ownerRef.current);
     const questionsArg = examQuestionsRef.current;
     const selArg = selectionsRef.current;
@@ -269,6 +278,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
 
   const abandonExam = () => {
     finishedRef.current = true;
+    closeConfirmDialogs();
     clearCustomExamDraft(owner);
     setDeadlineMs(null);
     setExamQuestions([]);
@@ -284,9 +294,18 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
       setRemainingSec(left);
       if (left <= 0) finalizeExam();
     };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
     tick();
     const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pageshow', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pageshow', tick);
+    };
   }, [mode, deadlineMs]);
 
   const startCustomExam = (customList?: ArshadExtractedQuestion[]) => {
@@ -309,6 +328,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   };
 
   const moveExam = (nextIdx: number) => {
+    if (isExamLocked()) return;
     const curQ = examQuestions[examIdx];
     if (curQ) setPerQMs((prev) => flushElapsed(curQ.id, prev));
     else qStartRef.current = Date.now();
@@ -439,8 +459,11 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                 type="button"
                 className="jy-ce-btn"
                 data-testid="custom-exam-abandon"
+                disabled={remainingSec <= 0}
                 aria-label={t('انصراف و بازگشت به آزمون‌ساز', 'Exit custom exam')}
-                onClick={() => abandonConfirmRef.current?.showModal()}
+                onClick={() => {
+                  if (!isExamLocked()) abandonConfirmRef.current?.showModal();
+                }}
               >
                 <X size={17} aria-hidden="true" />
               </button>
@@ -466,13 +489,15 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                   key={choice}
                   type="button"
                   className="jy-ce-opt"
+                  disabled={remainingSec <= 0}
                   aria-pressed={isSelected}
-                  onClick={() =>
+                  onClick={() => {
+                    if (isExamLocked()) return;
                     setSelections((prev) => ({
                       ...prev,
                       [activeQ.id]: prev[activeQ.id] === choice ? undefined : choice,
-                    }))
-                  }
+                    }));
+                  }}
                 >
                   <span className="jy-ce-opt-num">{isEnglishQ ? choice : n(choice)}</span>
                   <span className="jy-ce-opt-text">
@@ -488,7 +513,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               <button
                 type="button"
                 className="jy-ce-btn"
-                disabled={examIdx === 0}
+                disabled={examIdx === 0 || remainingSec <= 0}
                 onClick={() => moveExam(examIdx - 1)}
               >
                 {t('قبلی', 'Previous')}
@@ -496,7 +521,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               <button
                 type="button"
                 className="jy-ce-btn"
-                disabled={examIdx >= examQuestions.length - 1}
+                disabled={examIdx >= examQuestions.length - 1 || remainingSec <= 0}
                 onClick={() => moveExam(examIdx + 1)}
               >
                 {t('بعدی', 'Next')}
@@ -506,7 +531,10 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               type="button"
               className="jy-ce-btn primary"
               data-testid="custom-exam-submit"
-              onClick={() => submitConfirmRef.current?.showModal()}
+              disabled={remainingSec <= 0}
+              onClick={() => {
+                if (!isExamLocked()) submitConfirmRef.current?.showModal();
+              }}
             >
               <CheckCircle2 size={17} aria-hidden="true" />
               {t('پایان و کارنامه', 'Finish & grade')}

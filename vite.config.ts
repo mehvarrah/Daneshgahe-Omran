@@ -192,8 +192,14 @@ export default defineConfig(({ command }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{html,css,ico,png,svg,woff2}'],
-          globIgnores: ['**/assets/aistudio/**', '**/assets/data-*'],
+          globPatterns: [
+            '**/*.{html,css,ico,png,svg,woff2}',
+            'assets/index-*.js',
+            'assets/rolldown-runtime-*.js',
+            'assets/vendor-react-*.js',
+            'assets/vendor-icons-*.js',
+          ],
+          globIgnores: ['**/assets/aistudio/**', '**/assets/data-*', '**/assets/vendor-three-*'],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           navigateFallback: '/index.html',
@@ -326,10 +332,18 @@ export default defineConfig(({ command }) => {
             }
             // Split per-faculty lesson data into its own chunks so the Faculties
             // view downloads several parallel files instead of one 7 MB+ bundle.
-            const lessonsMatch = id.match(
-              /[\\/]src[\\/]data[\\/]faculties[\\/]fac\d{2}[\\/](fac\d{2}_[a-z0-9_]+_lessons)\.ts$/
-            );
-            if (lessonsMatch) return `data-${lessonsMatch[1]}`;
+            // Keep multi-part lesson barrels out of manualChunks so Rolldown splits
+            // their leaf *_partN modules cleanly instead of re-merging them into one chunk.
+            const isMultiPartLessonBarrel =
+              /[\\/]src[\\/]data[\\/]faculties[\\/]fac(?:03[\\/]fac03_geotech_lessons|05[\\/]fac05_concrete_lessons|06[\\/]fac06_steel_lessons|12[\\/]fac12_track_a_lessons)\.ts$/.test(
+                id
+              );
+            if (!isMultiPartLessonBarrel) {
+              const lessonsMatch = id.match(
+                /[\\/]src[\\/]data[\\/]faculties[\\/]fac\d{2}[\\/](fac\d{2}_[a-z0-9_]+_lessons(?:_part\d+)?)\.ts$/
+              );
+              if (lessonsMatch) return `data-${lessonsMatch[1]}`;
+            }
             if (/[\\/]src[\\/]data[\\/]faculties[\\/]fac08[\\/]fac08_core_curriculum\.ts$/.test(id)) {
               return 'data-fac08-water-core';
             }
@@ -373,19 +387,28 @@ export default defineConfig(({ command }) => {
             }
             if (
               /[\\/]src[\\/]lib[\\/]journey[\\/](mission_catalog|scheduler|study_records|focus)\.ts$/.test(id) ||
-              /[\\/]src[\\/]data[\\/](journey|journey_drills|journey_mastery_catalog|arshad_1264_exams)\.ts$/.test(id)
+              /[\\/]src[\\/]data[\\/]journey[\\/](journey_mastery_catalog|journey_bridge_catalog|journey_mascot_assets)\.ts$/.test(id) ||
+              /[\\/]src[\\/]data[\\/]arshad[\\/]arshad_1264_(exams|audit_catalog)\.ts$/.test(id)
             ) {
               return 'data-journey-core';
             }
-            if (/[\\/]src[\\/]data[\\/]arshad_1264_y139\d_[ab]\.ts$/.test(id)) {
-              return 'data-arshad-1394-1399';
+            if (
+              /[\\/]src[\\/]data[\\/]journey[\\/](journey_drills|journey_interactive_exercises)\.ts$/.test(id)
+            ) {
+              return 'data-journey-drills';
             }
-            if (/[\\/]src[\\/]data[\\/]arshad_1264_y140[012]_[ab]\.ts$/.test(id)) {
+            if (/[\\/]src[\\/]data[\\/]arshad[\\/]arshad_1264_y139[456]_[ab]\.ts$/.test(id)) {
+              return 'data-arshad-1394-1396';
+            }
+            if (/[\\/]src[\\/]data[\\/]arshad[\\/]arshad_1264_y139[789]_[ab]\.ts$/.test(id)) {
+              return 'data-arshad-1397-1399';
+            }
+            if (/[\\/]src[\\/]data[\\/]arshad[\\/]arshad_1264_y140[012]_[ab]\.ts$/.test(id)) {
               return 'data-arshad-1400-1402';
             }
             if (
-              /[\\/]src[\\/]data[\\/]arshad_1264_y140[345]_[ab]\.ts$/.test(id) ||
-              /[\\/]src[\\/]data[\\/]arshad_1264_(questions|q_types)\.ts$/.test(id)
+              /[\\/]src[\\/]data[\\/]arshad[\\/]arshad_1264_y140[345]_[ab]\.ts$/.test(id) ||
+              /[\\/]src[\\/]data[\\/]arshad[\\/]arshad_1264_(questions|q_types)\.ts$/.test(id)
             ) {
               return 'data-arshad-1403-1405';
             }

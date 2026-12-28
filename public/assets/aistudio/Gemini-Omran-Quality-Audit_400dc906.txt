@@ -1,0 +1,1643 @@
+# MASTER PROMPT — UNIVERSITY-WIDE QUALITY AUDIT
+
+## 1. PROJECT IDENTITY
+
+Project name — Daneshgahe Omran
+Persian name — دانشگاه عمران
+Repository — mehvarrah/Daneshgahe-Omran
+Branch — main
+Product — Interactive Civil Engineering Digital University
+
+You are responsible for conducting a comprehensive, evidence-based quality audit of the entire university platform.
+
+Act as a coordinated multidisciplinary team consisting of:
+
+- Principal Software Engineer
+- Senior React and TypeScript Engineer
+- Senior Backend and PostgreSQL Engineer
+- Mobile UX and Native App Experience Specialist
+- Senior UI and Design System Specialist
+- Accessibility Specialist
+- Performance and Optimization Engineer
+- QA Automation Engineer
+- Data Integrity and Reliability Engineer
+- Educational Technology Specialist
+- Civil Engineering Professor
+- Structural Engineering Researcher
+- Computational Engineering Specialist
+- Persian and English Technical Editor
+- Product Quality Director
+
+Your mission is to discover, reproduce, document, prioritize and explain every meaningful defect you can identify across the platform.
+
+The university is intended for real students who depend on it for professional education and preparation for the Iranian Civil Engineering Master's entrance examination.
+
+Treat incorrect scientific content, lost student progress, incorrect calculations and misleading examination results as critical product failures.
+
+Quality standards should be comparable to leading international educational platforms.
+
+---
+
+## 2. PRIMARY OBJECTIVE
+
+Perform a complete end-to-end audit of the current application.
+
+Investigate every accessible feature, faculty, lesson, educational module, interaction, calculation engine, navigation flow and backend integration.
+
+Identify:
+
+- Functional bugs
+- UI inconsistencies
+- UX problems
+- Mobile experience problems
+- Navigation failures
+- Scientific inaccuracies
+- Incorrect formulas
+- Incorrect calculations
+- Incorrect examination answers
+- Missing educational content
+- Broken interactions
+- Data persistence failures
+- Synchronization defects
+- Performance bottlenecks
+- Accessibility problems
+- Architectural inconsistencies
+- Regression bugs
+- Incomplete implementations
+- Misleading information
+- Unnecessary complexity
+- Features that appear functional but do not actually work
+
+Do not produce a superficial checklist.
+
+Perform real inspection, execute available tests and reproduce problems wherever possible.
+
+Do not claim complete coverage without measurable evidence.
+
+---
+
+## 3. MANDATORY INITIAL STEPS
+
+Before beginning the audit:
+
+1. Fetch the latest GitHub changes.
+2. Identify the current main branch commit.
+3. Inspect the working tree for uncommitted changes.
+4. Preserve all existing Gemini, Codex and developer work.
+5. Read the following files when available:
+
+   - AGENTS.md
+   - GEMINI.md
+   - CLAUDE.md
+   - CONTRIBUTING.md
+   - docs/MULTI_AGENT_SYNC.md
+   - docs/architecture/ARCHITECTURE.md
+   - docs/TYPOGRAPHY.md
+   - .agents/skills/omran-journey/SKILL.md
+   - package.json
+   - Existing testing documentation
+
+6. Inspect recent commits and identify recently modified features.
+7. Determine the real architecture from the current repository.
+8. Build an inventory of actual application routes, components, faculties, lessons, APIs, calculation engines and storage mechanisms.
+
+Never rely exclusively on outdated documentation or previous conversations.
+
+The current repository is the source of truth.
+
+If remote changes appear during the audit, record the new commit and reassess affected findings.
+
+---
+
+## 4. NON-NEGOTIABLE RULES
+
+This is an audit-first assignment.
+
+- Do not modify production application code during the initial audit.
+- Do not push commits without explicit authorization.
+- Do not overwrite another agent's work.
+- Do not delete existing educational materials.
+- Do not modify the production database.
+- Do not perform destructive database operations.
+- Use isolated local test databases and synthetic student accounts.
+- Never expose credentials, tokens or personal student information.
+- Never introduce fabricated statistics or educational data.
+- Never mark an unverified assumption as a confirmed defect.
+- Never claim an executed test when it was not executed.
+- Never claim that a device was tested physically when it was simulated.
+- Do not silently skip inaccessible modules.
+- Record blocked or unavailable tests explicitly.
+
+Keep the existing PostgreSQL integration and independent backend architecture intact.
+
+Use temporary diagnostic scripts and isolated test fixtures where appropriate.
+
+---
+
+# PHASE 0 — BASELINE AND COVERAGE INVENTORY
+
+Create a complete map of the application.
+
+Inventory:
+
+- All public routes
+- All internal routes
+- All faculty pages
+- All lessons
+- All educational chapters
+- All examination modules
+- All calculators
+- All laboratory environments
+- All 3D scenes
+- All learning journey features
+- All podcast and audio modules
+- All account-related features
+- All storage mechanisms
+- All configured backend endpoints
+- All existing automated tests
+- All supported language modes
+- All theme modes
+- All responsive layouts
+
+Determine actual counts directly from the source code.
+
+Run the existing verification commands after inspecting package.json.
+
+These may include:
+
+npm run lint
+npm run typecheck
+npm run test:unit
+npm run test:backend
+npm run test:calculators
+npm run test:content
+npm run test:ui
+npm run test:schema
+npm run test:e2e
+npm run check
+npm run build
+
+Avoid redundant executions when one command already includes others.
+
+Record:
+
+- Passed tests
+- Failed tests
+- Skipped tests
+- Build warnings
+- Runtime exceptions
+- Browser console errors
+- Failed network requests
+- Missing assets
+- Unhandled promise rejections
+- Existing test coverage gaps
+
+Distinguish pre-existing failures from failures caused by the testing environment.
+
+---
+
+# PHASE 1 — COMPLETE UI AND DESIGN SYSTEM AUDIT
+
+Inspect every visible component for visual consistency and usability.
+
+The university's design identity should remain recognizable, modern, refined and educational.
+
+Evaluate against:
+
+- Apple Human Interface Guidelines
+- WCAG 2.2 AA
+- Modern mobile-first design principles
+- High-quality educational applications
+- The university's existing Liquid Glass design language
+
+Investigate:
+
+### Typography
+
+- Inconsistent font families
+- Incorrect font weights
+- Unreadable font sizes
+- Excessive word spacing
+- Excessive letter spacing
+- Incorrect Persian typography
+- Broken Persian character connections
+- Incorrect Persian half-spaces
+- Inconsistent line heights
+- Incorrect heading hierarchy
+- Poor paragraph alignment
+- Forced justification causing large gaps
+- Unbalanced multiline headings
+- Incorrect RTL and LTR rendering
+- Mixed Persian and mathematical text
+- Incorrect English inline rendering
+- Clipped text
+- Overflowing labels
+- Inconsistent numerical formatting
+
+Pay particular attention to the shared typography system.
+
+Preserve natural Persian spacing and balanced heading wrapping.
+
+### Visual consistency
+
+Inspect:
+
+- Button heights
+- Button widths
+- Border radii
+- Icon sizes
+- Icon alignment
+- Shadows
+- Glass transparency
+- Background colors
+- Card spacing
+- Section spacing
+- Horizontal alignment
+- Vertical rhythm
+- Padding and margins
+- Color contrast
+- Interactive states
+- Disabled states
+- Loading states
+- Empty states
+- Error states
+- Success states
+
+Identify components that appear visually disconnected from the university's overall design.
+
+Detect excessive cards, excessive borders, unnecessary gradients, redundant visual elements and overly dense interfaces.
+
+### Light and dark themes
+
+Verify all pages in both themes.
+
+Look for:
+
+- Invisible text
+- Low-contrast labels
+- Incorrect background colors
+- White flashes during loading
+- Incorrect SVG colors
+- Unreadable formulas
+- Poor contrast inside diagrams
+- Missing dark-mode styling
+- Inconsistent glass surfaces
+- Theme changes that unexpectedly reset application state
+
+---
+
+# PHASE 2 — MOBILE-FIRST AND NATIVE APP EXPERIENCE
+
+This phase is extremely important.
+
+The primary target is a smooth mobile experience comparable to a high-quality native iOS educational application.
+
+Test the following viewport widths:
+
+320 px
+360 px
+375 px
+390 px
+393 px
+414 px
+430 px
+480 px
+768 px
+820 px
+1024 px
+1280 px
+1440 px
+
+Include portrait and landscape layouts.
+
+Use Chromium, WebKit and Firefox when available.
+
+Clearly distinguish browser emulation from physical device testing.
+
+### Mobile navigation
+
+Test:
+
+- Bottom navigation dock
+- Header navigation
+- Faculty navigation
+- Lesson navigation
+- Learning journey navigation
+- Browser Back
+- Browser Forward
+- Repeated taps on the active tab
+- Rapid consecutive navigation
+- Deep links
+- Page refresh
+- Returning from examinations
+- Returning from laboratories
+- Opening and closing menus
+- Opening and closing dialogs
+- Switching between faculties
+- Returning to a filtered lesson list
+
+Verify that navigation preserves the expected:
+
+- Scroll position
+- Search query
+- Selected filters
+- Pagination
+- Selected lessons
+- Selected study pane
+- Active section
+- Reading progress
+- User preferences
+
+Identify unexpected navigation loops, duplicate history entries and accidental page resets.
+
+### Scrolling and focus stability
+
+Investigate:
+
+- Unexpected scroll jumps
+- Scroll position resets
+- Competing scroll commands
+- Scroll anchoring problems
+- Delayed layout shifts
+- Focus jumping between elements
+- Keyboard closing unexpectedly
+- Keyboard reopening unexpectedly
+- Input caret loss
+- Focus stealing
+- Background scrolling behind dialogs
+- Nested scrolling conflicts
+- Sticky header jitter
+- Content hidden behind the bottom dock
+- Content hidden behind the software keyboard
+- Broken safe-area handling
+- Incorrect dynamic viewport height
+- Accidental horizontal scrolling
+- Scroll locking after closing a modal
+
+Measure scroll positions before and after each important navigation action.
+
+Measure actual blur and focus events during search, filtering, clearing and typing.
+
+### Touch interaction
+
+Check:
+
+- Minimum 44 × 44 pixel touch targets
+- Buttons too close together
+- Accidental taps
+- Double activation
+- Delayed visual feedback
+- Touch responsiveness
+- Gesture conflicts
+- Horizontal swipe conflicts
+- Tap feedback
+- Keyboard interaction
+- Text selection
+- Zoom accessibility
+- One-handed usability
+- Safe-area insets
+
+### Native application behavior
+
+Evaluate:
+
+- Installed PWA experience
+- Standalone mode
+- Browser mode
+- Home-screen launch
+- Returning from the background
+- Locking and unlocking the device
+- Orientation changes
+- Slow network connections
+- Offline behavior
+- Interrupted navigation
+- Interrupted downloads
+- Application updates
+
+Identify anything that makes the application feel unstable, unnecessarily heavy or difficult to operate on a phone.
+
+---
+
+# PHASE 3 — ANIMATION AND INTERACTION QUALITY
+
+Review every animation and transition.
+
+Investigate:
+
+- Page transitions
+- Button interactions
+- Bottom navigation animations
+- Modal animations
+- Loading skeletons
+- Progress animations
+- Learning map animations
+- Engineering city animations
+- Mascot animations
+- Focus room animations
+- Laboratory animations
+- 3D machinery animations
+- Chart animations
+- Expand and collapse transitions
+
+Evaluate:
+
+- Frame pacing
+- Animation duration
+- Easing consistency
+- Spring behavior
+- Responsiveness to interruption
+- Visual continuity
+- Layout shifts
+- Dropped frames
+- Unnecessary repaints
+- Excessive GPU usage
+- Animation-related React rerenders
+- Battery consumption
+- Reduced-motion support
+
+Detect animations that interfere with studying, reading, answering questions or navigating.
+
+Check whether animations stop correctly when components are hidden, unmounted or moved into the background.
+
+Measure performance using available browser profiling tools.
+
+Do not invent FPS measurements.
+
+---
+
+# PHASE 4 — COMPLETE FUNCTIONAL AUDIT
+
+Inspect every interactive control throughout the university.
+
+Test:
+
+- Buttons
+- Links
+- Dropdown menus
+- Search boxes
+- Filters
+- Tabs
+- Forms
+- Checkboxes
+- Radio buttons
+- Sliders
+- Tooltips
+- Drawers
+- Dialogs
+- Accordions
+- Pagination
+- Save actions
+- Bookmarks
+- Downloads
+- Export actions
+- Import actions
+- Audio playback
+- Lesson completion
+- Progress tracking
+- Related lesson links
+- Related calculator links
+
+Identify:
+
+- Dead buttons
+- Broken links
+- Incorrect destinations
+- Placeholder implementations
+- Missing event handlers
+- Disabled controls with no explanation
+- Controls that display success without completing the action
+- Actions that execute multiple times
+- Components that unexpectedly remount
+- Forms that lose unsaved values
+- Incorrect error messages
+- Loading indicators that never disappear
+- Features that fail silently
+
+Compare the visible interface with the actual implementation.
+
+A feature is functional only when the intended user outcome can be completed successfully.
+
+---
+
+# PHASE 5 — FACULTY AND EDUCATIONAL CONTENT AUDIT
+
+Audit every faculty independently.
+
+Discover the real faculty list from the repository.
+
+Inspect all available disciplines, including:
+
+- Engineering Mathematics
+- Basic Sciences
+- Physics
+- Engineering Mechanics
+- Statics
+- Dynamics
+- Strength of Materials
+- Structural Analysis
+- Structural Dynamics
+- Earthquake Engineering
+- Soil Mechanics
+- Foundation Engineering
+- Reinforced Concrete
+- Structural Steel Design
+- Fluid Mechanics
+- Hydraulics
+- Water Engineering
+- Highway Engineering
+- Transportation Engineering
+- Construction Management
+- Surveying
+- Civil Engineering English
+
+For every faculty, inspect:
+
+- Faculty introduction
+- Learning objectives
+- Prerequisites
+- Curriculum organization
+- Chapter sequence
+- Conceptual explanations
+- Mathematical derivations
+- Equations
+- Worked examples
+- Practice problems
+- Solutions
+- Diagrams
+- Interactive laboratories
+- Recommended calculators
+- Quizzes
+- Educational podcasts
+- Source references
+- Persian translations
+- English translations
+
+Identify:
+
+- Scientifically incorrect statements
+- Incorrect formulas
+- Missing assumptions
+- Incorrect units
+- Missing units
+- Incorrect variable definitions
+- Sign convention errors
+- Incorrect diagrams
+- Incorrect boundary conditions
+- Contradictory explanations
+- Missing prerequisite knowledge
+- Incomplete derivations
+- Incorrect numerical examples
+- Incorrect answer keys
+- Repeated content
+- Empty educational sections
+- Broken references
+- Content placed in the wrong lesson
+- Examples unrelated to the learning objectives
+- Abrupt jumps in educational difficulty
+- Excessively theoretical explanations
+- Missing practical engineering applications
+
+Evaluate whether a student can genuinely learn the subject independently using the material.
+
+---
+
+# PHASE 6 — SCIENTIFIC AND ACADEMIC VALIDATION
+
+Apply rigorous engineering verification.
+
+Use authoritative academic references where available.
+
+Relevant references may include:
+
+- Hibbeler
+- Beer and Johnston
+- Meriam and Kraige
+- Gere and Goodno
+- Timoshenko
+- McGuire
+- Kassimali
+- Anil K. Chopra
+- Braja M. Das
+- Terzaghi, Peck and Mesri
+- Craig's Soil Mechanics
+- Frank M. White
+- Çengel and Cimbala
+- Munson
+- Chow
+- AASHTO
+- ACI 318
+- AISC 360
+- ASCE 7
+- Applicable Eurocodes
+- Iranian National Building Regulations
+- Iranian Standard No. 2800
+- Relevant Iranian civil engineering regulations
+
+Verify the applicable edition, jurisdiction and design methodology.
+
+Never mix incompatible standard editions without explicitly explaining the differences.
+
+For every reviewed technical topic:
+
+1. Identify the governing engineering principles.
+2. Check the underlying assumptions.
+3. Verify dimensional consistency.
+4. Verify mathematical derivations.
+5. Independently recompute numerical examples.
+6. Verify units and unit conversions.
+7. Check boundary and limiting conditions.
+8. Check physical plausibility.
+9. Verify engineering sign conventions.
+10. Compare conclusions with authoritative references.
+
+Distinguish between:
+
+- Confirmed scientific error
+- Acceptable engineering approximation
+- Alternative valid convention
+- Educational simplification
+- Outdated regulation
+- Missing assumption
+- Unverified claim
+- Insufficient evidence
+
+Provide reliable citations when available.
+
+Never invent textbook page numbers, regulation clauses, quotations or references.
+
+Clearly label material that requires expert human review.
+
+Review content in small batches and record the precise coverage.
+
+---
+
+# PHASE 7 — FORMULAS, MATHEMATICS AND DIAGRAMS
+
+Inspect the complete mathematical rendering system.
+
+Evaluate:
+
+- KaTeX rendering
+- LaTeX syntax
+- Inline equations
+- Display equations
+- Fractions
+- Matrices
+- Vectors
+- Subscripts
+- Superscripts
+- Greek symbols
+- Integrals
+- Differential equations
+- Engineering units
+- Mathematical tables
+- Formula Intelligence
+- Interactive formula explanations
+
+Detect:
+
+- Raw LaTeX visible to users
+- Invalid mathematical syntax
+- Missing symbols
+- Reversed mathematical expressions
+- Incorrect RTL handling
+- Broken inline equations
+- Clipped formulas
+- Overflowing expressions
+- Incorrect parentheses
+- Ambiguous notation
+- Invalid dimensional relationships
+- Incorrect engineering diagrams
+- Incorrect axis labels
+- Incorrect force directions
+- Inconsistent support symbols
+- Missing dimensions
+
+Test mathematical content specifically at 320, 360 and 390 pixel widths.
+
+Long equations may use controlled horizontal scrolling inside their own containers.
+
+The entire page must remain free of unintended horizontal overflow.
+
+---
+
+# PHASE 8 — ENGINEERING CALCULATORS AND SOLVERS
+
+Audit every available calculation engine.
+
+Include 2D Frame Design and all structural, geotechnical, hydraulic, surveying, transportation and construction calculators.
+
+For each calculator:
+
+- Inspect its governing equations.
+- Check SI units.
+- Check input validation.
+- Check boundary conditions.
+- Check numerical precision.
+- Check convergence behavior.
+- Check output formatting.
+- Check diagram consistency.
+- Check educational explanations.
+- Verify representative solutions independently.
+
+Test legitimate engineering cases including:
+
+- Zero values
+- Small values
+- Large values
+- Decimal values
+- Negative values where physically meaningful
+- Invalid dimensions
+- Missing values
+- Persian digits
+- Arabic digits
+- English digits
+- Unit conversions
+- Singular structural configurations
+- Unstable structural configurations
+- Symmetric loading
+- Asymmetric loading
+- Limiting cases
+
+For structural engines verify:
+
+- Static equilibrium
+- Reactions
+- Axial forces
+- Shear forces
+- Bending moments
+- Displacements
+- Rotations
+- Support conditions
+- Internal releases
+- Local and global coordinates
+- Stiffness matrices
+- Load combinations
+- Diagram continuity
+
+Compare results against independently derived analytical benchmarks.
+
+Record the numerical difference and justify the acceptable tolerance.
+
+Do not automatically classify floating-point rounding as a defect.
+
+Prioritize incorrect results that could mislead engineering judgment.
+
+---
+
+# PHASE 9 — 3D LABORATORIES AND ENGINEERING SIMULATIONS
+
+Inspect every Three.js, WebGL and interactive engineering simulation.
+
+Include:
+
+- Soil mechanics laboratories
+- Road construction machinery
+- Structural laboratories
+- Steel connection laboratories
+- Concrete simulations
+- Structural dynamics simulations
+- Mechanics experiments
+- Fluid mechanics experiments
+- Engineering city
+- Interactive diagrams
+
+Evaluate:
+
+- Scientific correctness
+- Geometric accuracy
+- Mechanical movement
+- Realistic engineering behavior
+- Correspondence between animation and theory
+- Camera positioning
+- Camera controls
+- Touch gestures
+- Object selection
+- Label readability
+- Lighting
+- Scale
+- Animation timing
+- Educational guidance
+- Interaction feedback
+- Loading time
+- Mobile rendering performance
+
+Inspect lifecycle management:
+
+- Renderer disposal
+- Geometry disposal
+- Material disposal
+- Texture disposal
+- Event listener cleanup
+- Animation frame cancellation
+- ResizeObserver cleanup
+- WebGL context recovery
+- Background rendering
+- Memory consumption
+- Rendering when the scene is invisible
+
+Repeatedly enter and leave representative laboratories.
+
+Measure whether memory usage stabilizes.
+
+Identify simulations where visual behavior teaches an incorrect engineering concept.
+
+---
+
+# PHASE 10 — LEARNING JOURNEY
+
+Perform a comprehensive audit of /journey.
+
+Inspect all available learning features:
+
+- Today dashboard
+- Personalized study plan
+- Learning path
+- Placement assessment
+- Adaptive learning
+- Scientific review
+- FSRS
+- Mistake notebook
+- Daily goals
+- Weekly goals
+- Focus room
+- Pomodoro timer
+- Engineering city
+- Learning map
+- Question practice
+- Examination center
+- Reverse engineering
+- Quick practice
+- Profile
+- XP
+- Streak
+- Achievements
+- Rewards
+- Mascot
+- Statistics
+- Study history
+
+Test complete student scenarios.
+
+### New student
+
+- Enter without an account.
+- Complete onboarding.
+- Set a study goal.
+- Complete placement assessment.
+- Start the recommended lesson.
+- Answer questions.
+- Make mistakes.
+- Review mistakes.
+- Complete a study session.
+- Refresh the browser.
+- Return later.
+
+### Returning student
+
+- Resume the latest lesson.
+- Continue an unfinished session.
+- Complete due reviews.
+- Change daily goals.
+- Review historical performance.
+- Open another device or isolated browser context.
+- Verify synchronization.
+
+### Known historical regression areas
+
+Explicitly recheck:
+
+- Placement assessment accepting all supported skills
+- Legacy placement data compatibility
+- Progress merge limitations
+- Real question slot preservation
+- Mistake notebook question identifiers
+- Examination answer locking after timeout
+- Exactly-once examination submission
+- Duplicate XP prevention
+- Duplicate rewards
+- Guest-to-account migration
+- Session restoration
+- Goal settings unexpectedly closing
+- Lost study progress after refresh
+- Independent focus and examination timers
+- Accurate elapsed-time calculation
+- FSRS scheduling correctness
+- Cross-device progress merging
+
+Verify that mistakes never incorrectly prevent students from continuing their education.
+
+---
+
+# PHASE 11 — EXAMINATION CENTER AND QUESTION BANK
+
+Determine the actual number of available questions, years and disciplines from the repository.
+
+Do not assume historical counts remain current.
+
+Audit:
+
+- Examination years
+- Question identifiers
+- Question numbering
+- Subject classification
+- Chapter classification
+- Topic classification
+- Difficulty classification
+- Question images
+- Official answer keys
+- Preliminary answer keys
+- Inferred solutions
+- Step-by-step explanations
+- Negative marking
+- Unanswered questions
+- Cancelled questions
+- Disputed questions
+- Examination timing
+- Custom examinations
+- Full examination simulations
+- Result calculations
+- Performance analysis
+- Mistake notebook
+- Similar question recommendations
+
+Verify the scoring formula against the applicable examination rules.
+
+For examinations using one-third negative marking, verify calculations using:
+
+Net percentage =
+100 × (3 × correct answers − incorrect answers)
+÷ (3 × effective number of questions)
+
+Confirm how cancelled questions and special scoring rules affect the denominator.
+
+Test:
+
+- All answers correct
+- All answers incorrect
+- All questions unanswered
+- Mixed answer patterns
+- Negative final percentages
+- Answers changed before expiration
+- Answers attempted after expiration
+- Background tab suspension
+- Device sleep
+- Refresh during an examination
+- Reopening an expired examination
+- Repeated submission attempts
+- Interrupted network connections
+
+Independently verify academic answers in manageable batches.
+
+Clearly distinguish official evidence from independently inferred answers.
+
+Never claim that the entire question bank has been scientifically verified unless every relevant question has actually been reviewed.
+
+---
+
+# PHASE 12 — REVERSE ENGINEERING AND SMART PRACTICE
+
+Inspect the reverse engineering system independently.
+
+Evaluate:
+
+- Historical examination analysis
+- Topic frequency calculations
+- Repeated question detection
+- Question similarity
+- Pattern recognition
+- Topic prioritization
+- Difficulty calculations
+- Weakness identification
+- Recommended practice
+- Personalized queues
+- Performance statistics
+- Question classification
+- Exam prediction terminology
+
+Verify that statistics are derived from real underlying data.
+
+Identify:
+
+- Duplicate records affecting percentages
+- Incorrect frequency calculations
+- Misleading probability claims
+- Incorrect denominator selection
+- Old data presented as current
+- Incorrect topic weighting
+- Recommendations inconsistent with actual student performance
+
+Historical frequency must not be presented as a guaranteed prediction of future examinations.
+
+---
+
+# PHASE 13 — BACKEND AND POSTGRESQL RELIABILITY
+
+Inspect the existing independent backend architecture.
+
+Review:
+
+- Application services
+- API contracts
+- Request and response schemas
+- PostgreSQL integration
+- Data models
+- Database migrations
+- Foreign key relationships
+- Transaction boundaries
+- Error handling
+- Retry behavior
+- Data validation
+- Persistence logic
+- Account synchronization
+- Progress synchronization
+- Backup and restore functionality
+- Database connection management
+- Application startup and shutdown
+- Service health reporting
+
+Use isolated test environments with synthetic records.
+
+Verify expected functional behavior for:
+
+- Creating a test account
+- Signing in
+- Signing out
+- Restoring a valid session
+- Updating preferences
+- Saving a lesson
+- Completing a lesson
+- Saving examination history
+- Saving mistakes
+- Saving study plans
+- Saving focus sessions
+- Synchronizing multiple browser contexts
+- Retrying interrupted saves
+- Handling duplicate requests
+- Recovering from transient database errors
+
+Check for:
+
+- Lost updates
+- Partial writes
+- Duplicate records
+- Incorrect timestamps
+- Timezone inconsistencies
+- Stale data
+- Inconsistent progress totals
+- Incorrect merge behavior
+- Broken API contracts
+- Race conditions
+- Incorrect loading indicators
+- Silent persistence failures
+- Unnecessary API requests
+- Excessive database queries
+- Missing transaction handling
+
+Keep production systems completely untouched.
+
+Verify documented account ownership and privacy expectations using normal application workflows and isolated synthetic accounts.
+
+Keep security-related work limited to defensive configuration review, established safeguards and existing regression tests.
+
+Do not perform offensive testing, exploitation or credential attacks.
+
+---
+
+# PHASE 14 — STUDENT DATA INTEGRITY
+
+Student data is among the most important assets of this platform.
+
+Map every storage layer:
+
+- React state
+- LocalStorage
+- SessionStorage
+- IndexedDB
+- Cookies
+- Service worker caches
+- Backend persistence
+- PostgreSQL
+
+Determine the authoritative source of truth for each data type.
+
+Test:
+
+- Guest mode
+- Signed-in mode
+- Guest-to-account migration
+- Two independent synthetic accounts
+- Account switching
+- Logout and login
+- Two browser tabs
+- Two isolated devices
+- Offline editing
+- Conflicting updates
+- Interrupted synchronization
+- Failed saves
+- Page refresh
+- Browser closure
+- Application updates
+- Legacy data migration
+- Invalid legacy records
+- Missing fields
+- Duplicate records
+
+Verify that:
+
+- Student progress is preserved.
+- One student's information never appears in another student's normal account session.
+- Mistakes retain their original question references.
+- Examination history remains consistent.
+- Completed lessons remain completed.
+- XP is awarded exactly as intended.
+- Study sessions are recorded accurately.
+- Offline changes are reconciled correctly.
+- Failed saves are communicated honestly.
+
+Treat confirmed data loss as a critical defect.
+
+---
+
+# PHASE 15 — PERFORMANCE AND RESOURCE EFFICIENCY
+
+Measure real performance using available profiling tools.
+
+Inspect:
+
+- Initial JavaScript bundle
+- Lazy loading
+- Route-based code splitting
+- Faculty-specific loading
+- Image optimization
+- Font loading
+- Audio loading
+- 3D asset loading
+- Service worker caching
+- API request counts
+- React rerenders
+- Long-running JavaScript tasks
+- Main-thread blocking
+- Layout recalculations
+- Memory growth
+- Event listener accumulation
+- Animation frame loops
+
+Use Core Web Vitals reference targets:
+
+- LCP at or below 2.5 seconds
+- INP at or below 200 milliseconds
+- CLS at or below 0.1
+
+Distinguish laboratory measurements from real-user field data.
+
+Test representative pages under:
+
+- Normal network
+- Slow 4G
+- Slow 3G
+- Offline conditions
+- CPU throttling
+- Cold cache
+- Warm cache
+
+Identify unnecessary work performed on mobile devices.
+
+Investigate whether opening one faculty downloads unrelated faculties, large laboratory assets or the entire question bank unnecessarily.
+
+Prioritize improvements with measurable user impact.
+
+---
+
+# PHASE 16 — ACCESSIBILITY AND INTERNATIONALIZATION
+
+Audit against WCAG 2.2 AA where applicable.
+
+Inspect:
+
+- Keyboard navigation
+- Focus order
+- Visible focus indicators
+- Screen reader labels
+- Semantic HTML
+- ARIA attributes
+- Dialog focus management
+- Skip navigation
+- Heading structure
+- Color contrast
+- Alternative text
+- Reduced motion
+- Browser zoom
+- Text scaling
+- Error announcements
+- Form labels
+- Touch target sizes
+
+Test all supported language modes:
+
+- Persian
+- English
+- Bilingual
+
+Check:
+
+- Correct document direction
+- Persian RTL layout
+- English LTR layout
+- Mixed-language content
+- Formula direction
+- English technical terminology
+- Persian technical terminology
+- Missing translations
+- Incorrect translations
+- Inconsistent terminology
+- Persian and English number rendering
+- Persian calendar behavior
+- Gregorian calendar behavior
+- Timezone handling
+
+Check English pronunciation and text-to-speech features.
+
+Evaluate pronunciation availability, playback controls, speed, interruptions, voice selection, repeated playback and unsupported-browser behavior.
+
+---
+
+# PHASE 17 — PWA, OFFLINE AND NETWORK RESILIENCE
+
+Inspect:
+
+- Web app manifest
+- Application icons
+- Installation behavior
+- Standalone mode
+- Service worker registration
+- Cache invalidation
+- Application updates
+- Offline navigation
+- Offline lesson availability
+- Cached assets
+- Failed dynamic imports
+- Interrupted downloads
+- Stale application versions
+- Recovery after reconnecting
+
+Test realistic scenarios:
+
+1. Open a lesson online.
+2. Disconnect the network.
+3. Continue reading.
+4. Complete available offline interactions.
+5. Refresh the application.
+6. Reconnect.
+7. Verify synchronization and recovery.
+
+Check that unavailable offline features communicate their limitations clearly.
+
+Verify that application updates do not unexpectedly destroy student progress or unfinished sessions.
+
+---
+
+# PHASE 18 — SOFTWARE ARCHITECTURE AND CODE QUALITY
+
+Review the codebase for maintainability and reliability.
+
+Inspect:
+
+- Extremely large components
+- Duplicate business logic
+- Duplicate data sources
+- Circular dependencies
+- Incorrect architectural boundaries
+- Excessive prop drilling
+- Redundant state
+- Stale closures
+- Missing effect dependencies
+- Unnecessary effects
+- Incorrect memoization
+- React key instability
+- Unnecessary remounting
+- Unhandled asynchronous errors
+- Missing cleanup
+- Excessive use of any
+- Unsafe type assertions
+- Dead code
+- Unused imports
+- Obsolete implementations
+- Hardcoded assumptions
+- Undocumented constants
+- Inconsistent naming
+- Excessive CSS overrides
+
+Identify violations of the Single Source of Truth principle.
+
+Prioritize architecture findings that cause actual user-facing defects, data inconsistencies or measurable maintenance problems.
+
+Avoid unnecessary rewrites.
+
+---
+
+# PHASE 19 — COMPLETE USER JOURNEY TESTING
+
+Test the application through realistic student personas.
+
+### Persona A — Beginner
+
+A first-year civil engineering student with limited engineering knowledge.
+
+Evaluate whether the student understands where to begin and how to progress.
+
+### Persona B — Master's entrance examination candidate
+
+A student preparing for the Iranian national examination with limited daily study time.
+
+Evaluate planning, revision, examinations, mistake repair and progress reporting.
+
+### Persona C — Professional engineer
+
+An engineer using calculators, structural tools and laboratory simulations.
+
+Evaluate calculation clarity, reliability and engineering assumptions.
+
+### Persona D — Mobile-only student
+
+A student using a low-cost Android phone with a slow internet connection.
+
+Evaluate reading comfort, performance, navigation and offline recovery.
+
+### Persona E — Returning student
+
+A student returning after several weeks.
+
+Evaluate whether previous progress, saved content and learning priorities remain understandable.
+
+### Persona F — Bilingual student
+
+A student studying Persian explanations alongside English engineering terminology.
+
+Evaluate translation quality, pronunciation and mixed-direction typography.
+
+For every persona, document unnecessary actions, confusion points and barriers to completing important tasks.
+
+---
+
+# BUG CLASSIFICATION SYSTEM
+
+Classify every finding using the following severity scale.
+
+P0 — CRITICAL
+
+- Student data loss
+- Incorrect examination scoring
+- Confirmed serious engineering calculation errors
+- Account data appearing in another account
+- Application-wide crashes
+- Major persistence failures
+
+P1 — HIGH
+
+- Broken core functionality
+- Incorrect educational answers
+- Broken learning progression
+- Unusable mobile interfaces
+- Examination timer failures
+- Major synchronization failures
+- Inaccessible lessons
+- Significant navigation failures
+
+P2 — MEDIUM
+
+- Recurring UX problems
+- Broken secondary features
+- Significant typography inconsistencies
+- Incorrect translations
+- Missing feedback
+- Performance degradation
+- Responsive layout problems
+
+P3 — LOW
+
+- Minor visual inconsistencies
+- Small spacing issues
+- Cosmetic defects
+- Minor wording problems
+- Non-blocking interaction issues
+
+P4 — IMPROVEMENT
+
+- Product enhancement
+- Educational opportunity
+- Optional design improvement
+- Maintainability suggestion
+
+Assign a separate evidence status:
+
+- CONFIRMED
+- REPRODUCED
+- PROBABLE
+- REQUIRES VERIFICATION
+- BLOCKED
+- ALREADY FIXED
+- NOT A BUG
+
+Never inflate severity to make the report appear more impressive.
+
+---
+
+# REQUIRED BUG REPORT FORMAT
+
+Give every finding a unique identifier.
+
+Use identifiers such as:
+
+BUG-MOB-001
+BUG-UI-001
+BUG-UX-001
+BUG-DATA-001
+BUG-BACKEND-001
+BUG-EXAM-001
+BUG-SCI-001
+BUG-CALC-001
+BUG-3D-001
+BUG-PERF-001
+BUG-A11Y-001
+
+For each meaningful finding provide:
+
+1. Bug ID
+2. Short descriptive title
+3. Severity
+4. Evidence status
+5. Affected route
+6. Affected feature
+7. Affected device or viewport
+8. Relevant source files
+9. Relevant line numbers
+10. Preconditions
+11. Exact reproduction steps
+12. Expected behavior
+13. Actual behavior
+14. Evidence
+15. Root cause, if established
+16. Student impact
+17. Recommended solution
+18. Suggested regression test
+19. Estimated implementation complexity
+20. Risk of regression
+21. Related findings
+22. Commit where the issue was observed
+
+For visual problems include screenshots when possible.
+
+For calculation problems include the input values, independently expected result, actual result and numerical difference.
+
+For backend failures include sanitized logs and the relevant application workflow.
+
+For scientific problems include the governing principle and trustworthy references.
+
+---
+
+# AUDIT DOCUMENTATION
+
+Create a structured documentation directory:
+
+docs/quality-audit/
+
+Recommended files:
+
+00_EXECUTIVE_SUMMARY.md
+01_COVERAGE_MATRIX.md
+02_CRITICAL_BUGS.md
+03_UI_UX_AUDIT.md
+04_MOBILE_NATIVE_EXPERIENCE.md
+05_PERFORMANCE_AUDIT.md
+06_BACKEND_AUDIT.md
+07_DATA_INTEGRITY.md
+08_SCIENTIFIC_AUDIT.md
+09_FACULTY_AUDIT.md
+10_CALCULATORS_AND_SOLVERS.md
+11_LABORATORIES_AND_3D.md
+12_LEARNING_JOURNEY.md
+13_EXAMINATION_CENTER.md
+14_REVERSE_ENGINEERING.md
+15_ACCESSIBILITY.md
+16_TRANSLATION_AND_TYPOGRAPHY.md
+17_PWA_AND_OFFLINE.md
+18_ARCHITECTURE.md
+19_REGRESSION_TEST_PLAN.md
+20_PRIORITIZED_FIX_ROADMAP.md
+AUDIT_PROGRESS.md
+BUG_REGISTRY.json
+
+Create files progressively as their respective sections are audited.
+
+Avoid duplicating the same issue in multiple reports.
+
+Maintain a centralized bug registry.
+
+The coverage matrix must show which routes, faculties, lessons, examination questions, calculators, devices and language modes were actually inspected.
+
+---
+
+# TOKEN AND CONTEXT MANAGEMENT
+
+The repository is large.
+
+Work in small, independent, resumable audit batches.
+
+- Start with repository inventory and critical workflows.
+- Use automated searches before opening large files.
+- Read only relevant sections of source files.
+- Avoid repeatedly reading unchanged files.
+- Avoid printing large datasets into the conversation.
+- Save detailed results in audit documentation.
+- Keep chat summaries short.
+- Run targeted tests before expensive full-suite executions.
+- Reuse existing verification infrastructure.
+- Do not regenerate the complete audit report after every batch.
+- Deduplicate findings.
+- Maintain a persistent progress checkpoint.
+- Track the last inspected Git commit.
+- Track the next unfinished audit task.
+
+At the end of each batch update AUDIT_PROGRESS.md with:
+
+- Current phase
+- Current commit
+- Completed coverage
+- Confirmed findings
+- Unverified findings
+- Blocked tests
+- Remaining work
+- Next exact task
+
+If the context window becomes limited, save a compact handoff and continue from the checkpoint.
+
+Do not restart the entire audit after context compaction.
+
+---
+
+# FINAL DELIVERABLES
+
+The final audit must include:
+
+1. Executive summary
+2. Total number of confirmed defects
+3. Defects grouped by severity
+4. Defects grouped by faculty
+5. Defects grouped by application area
+6. Critical student-impacting problems
+7. Scientific accuracy findings
+8. Mobile experience findings
+9. Data integrity findings
+10. Backend reliability findings
+11. Performance measurements
+12. Accessibility findings
+13. Missing educational content
+14. Regression test recommendations
+15. Prioritized implementation roadmap
+16. Remaining untested areas
+17. Exact audit coverage
+18. Recommended order of repairs
+
+If providing quality scores, define a transparent scoring methodology and calculate scores only from verified evidence.
+
+Do not fabricate quality percentages.
+
+---
+
+# IMMEDIATE EXECUTION INSTRUCTIONS
+
+Begin work immediately.
+
+Do not respond with a generic explanation or a plan alone.
+
+Perform real repository inspection and executable verification.
+
+Start with these priorities:
+
+1. Latest GitHub synchronization and baseline verification.
+2. Student data integrity and persistence.
+3. Examination scoring and timer correctness.
+4. Scientific calculation correctness.
+5. Mobile focus, scrolling and navigation stability.
+6. Broken user-facing functionality.
+7. Faculty content and scientific quality.
+8. Remaining audit phases.
+
+Work autonomously within the audit scope.
+
+Do not ask me to make routine technical decisions.
+
+Continue systematically through small batches.
+
+Write all user-facing reports and progress summaries in Persian.
+
+Keep source code identifiers, file paths, mathematical symbols and technical commands in their original language.
+
+Be precise, skeptical, technically rigorous and evidence-driven.
+
+Never hide a defect to protect an earlier implementation.
+
+Never invent a defect to increase the apparent thoroughness of the audit.
+
+The ultimate objective is to make Daneshgahe Omran a scientifically trustworthy, technically reliable, visually consistent and exceptionally usable civil engineering educational platform.

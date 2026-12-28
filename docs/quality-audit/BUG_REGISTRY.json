@@ -1,0 +1,1095 @@
+{
+  "auditMetadata": {
+    "project": "دانشگاه عمران (Daneshgahe Omran)",
+    "repository": "mehvarrah/Daneshgahe-Omran",
+    "auditDate": "2026-12-28",
+    "gitCommitSha": "BLOCKED (.git directory not present in container workspace; latest documented baseline in docs/MULTI_AGENT_SYNC.md is 2026-12-28)",
+    "mode": "READ-ONLY AUDIT (zero production files modified)",
+    "totalsBySeverity": {
+      "P0": 1,
+      "P1": 6,
+      "P2": 21,
+      "P3": 7,
+      "P4": 0,
+      "total": 35
+    }
+  },
+  "bugs": [
+    {
+      "bugId": "BUG-DATA-001",
+      "title": "نشت پیش‌نویس خصوصی یادداشت‌های درس بین حساب‌های کاربری مختلف در مرورگر مشترک",
+      "severity": "P0",
+      "category": "Data Integrity & Account Security",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Lesson Notes & Account Session Logout",
+      "affectedFiles": [
+        "src/components/lesson/UniversityLessonView.tsx:332-339,366-371,469-477",
+        "src/lib/learning/study_progress.ts:7-15,169-192",
+        "src/components/account/AccountSessionContext.tsx:646-678"
+      ],
+      "affectedRoutes": ["/faculty/:facultyId?lesson=:lessonId"],
+      "affectedViewports": ["All (Mobile, Tablet, Desktop)"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark", "reader"],
+      "reproductionSteps": [
+        "با حساب دانشجوی A وارد شوید و درس f3_phase را باز کنید.",
+        "در بخش یادداشت درس متنی بنویسید اما پیش از ذخیره روی سرور از حساب خارج شوید (logout).",
+        "در همان مرورگر با حساب دانشجوی B وارد شوید و درس f3_phase را باز کنید.",
+        "متن پیش‌نویس خصوصی دانشجوی A در ادیتور دانشجوی B ظاهر می‌شود و از بازنویسی با یادداشت سرور دانشجوی B محافظت می‌شود؛ با کلیک روی ذخیره، متن A در حساب B ثبت می‌شود."
+      ],
+      "expectedBehavior": "کلیدهای پیش‌نویس یادداشت باید به شناسه کاربر (owner/userId) محدود شوند و هنگام خروج (logout/logoutAll) به‌طور کامل پاکسازی گردند.",
+      "actualBehavior": "پیشوند کلید daneshkade_note_draft_v1_ فاقد شناسه کاربر است و در logout پاک نمی‌شود؛ خط ۳۳۲ و ۳۶۸ آن را در جلسه کاربر بعدی بارگذاری و حفظ می‌کند.",
+      "rootCauseAnalysis": "STUDY_STORAGE_KEYS.noteDraftPrefix بدون پسوند userId تعریف شده و تابع پاکسازی خروج در AccountSessionContext تنها بخش محدودی از کلیدهای journey را حذف می‌کند.",
+      "userImpact": "افشای حریم خصوصی یادداشت‌های درسی در سیستم‌های مشترک (سایت دانشگاه، کافی‌نت، دستگاه خانوادگی) و آلودگی پایگاه داده حساب دوم.",
+      "engineeringImpact": "نقض ایزوله‌سازی داده چندکاربره و ایجاد تعارض همگام‌سازی بین کلاینت و PostgreSQL.",
+      "recommendedFix": "کلید پیش‌نویس را به قالب daneshkade_note_draft_v1::{owner}::{lessonId} تغییر دهید و در logout/logoutAll تمام کلیدهای متعلق به userId خارج‌شده را پاک کنید.",
+      "verificationCriteria": "تست واحد و E2E ثابت کند پس از logout کاربر A، هیچ کلید noteDraft در localStorage باقی نمی‌ماند و کاربر B فقط یادداشت خود را می‌بیند.",
+      "regressionRisk": "متوسط؛ نیاز به مهاجرت ایمن برای کاربر مهمان (guest) تا پیش‌نویس‌های محلی مهمان از بین نروند.",
+      "effort": "S",
+      "dependencies": ["BUG-DATA-002"]
+    },
+    {
+      "bugId": "BUG-DATA-002",
+      "title": "پاکسازی ناقص کش محلی در زمان خروج از حساب و باقی ماندن کلیدهای آزمون و ابزارهای بدون مالک",
+      "severity": "P1",
+      "category": "Data Integrity & Privacy",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Local Storage & Account Lifecycle",
+      "affectedFiles": [
+        "src/platform/storage/journey_sync_store.ts:135-140",
+        "src/components/account/AccountSessionContext.tsx:646-678"
+      ],
+      "affectedRoutes": ["/journey", "/faculty/:id", "/calculators/*", "/podcasts"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "با حساب کاربری وارد شوید، آزمون زمان‌دار ارشد یا آزمون سفارشی شروع کنید، پادکست گوش دهید و مدل Frame2D ذخیره کنید.",
+        "از حساب کاربری خارج شوید (logout).",
+        "کلیدهای localStorage را بررسی کنید."
+      ],
+      "expectedBehavior": "هنگام خروج، تمام کلیدهای scoped به userId و داده‌های حساس جلسه کاربر پاک شوند.",
+      "actualBehavior": "purgeJourneyUserCache تنها ۳ پیشوند (omran_journey_user_v1::, omran_journey_ops_v1::, omran_journey_meta_v1::) را پاک می‌کند و ۹+ کلید owner-scoped (آزمون ارشد، آزمون سفارشی، مهندسی معکوس، تمرکز، ممیزی) و ۸+ کلید سراسری بی‌مالک (انگلیسی، پادکست، سیالات، چوپرا، fac10، Frame2D، خاک، راهسازی) باقی می‌مانند.",
+      "rootCauseAnalysis": "عدم وجود رجیستری متمرکز کلیدهای localStorage برای چرخه حیات حساب کاربری.",
+      "userImpact": "نشت تاریخچه آزمون‌ها، وضعیت مطالعه انگلیسی، پادکست و مدل‌های مهندسی روی دستگاه مشترک.",
+      "engineeringImpact": "رشد کنترل‌نشده کلیدهای پراکنده و ناهماهنگی بین sync و logout.",
+      "recommendedFix": "ایجاد فهرست مرکزی STORAGE_REGISTRY با مشخص‌کردن سیاست owner-scoping و purge-on-logout برای تمام ماژول‌ها.",
+      "verificationCriteria": "تست واحد تایید کند پس از logout هیچ کلید دارای ::{userId} در localStorage باقی نمی‌ماند.",
+      "regressionRisk": "کم تا متوسط.",
+      "effort": "M",
+      "dependencies": ["BUG-DATA-001", "BUG-DATA-003"]
+    },
+    {
+      "bugId": "BUG-PWA-001",
+      "title": "عدم پیش‌کش شدن هیچ فایل JavaScript در Service Worker و شکست بوت آفلاین سرد",
+      "severity": "P1",
+      "category": "PWA & Offline",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Workbox Service Worker & Offline Readiness",
+      "affectedFiles": [
+        "vite.config.ts:194-200",
+        "dist/sw.js"
+      ],
+      "affectedRoutes": ["All routes (especially initial cold offline launch)"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "خروجی تولیدی npm run build را تولید کرده و لیست precache در dist/sw.js را بررسی کنید.",
+        "مشاهده می‌شود globPatterns تنها html,css,ico,png,svg,woff2 را شامل می‌شود و ۰ فایل .js در precache قرار دارد.",
+        "در اولین بازدید (یا بلافاصله پس از آپدیت SW)، پس از نمایش پیام «آماده برای استفادهٔ آفلاین»، شبکه را قطع و صفحه را بازآوری کنید."
+      ],
+      "expectedBehavior": "باندل‌های هسته ورودی (index-*.js، vendor-react-*.js و چانک‌های شِل اصلی) باید در precache قرار گیرند یا پیام آماده آفلاین تنها پس از کش شدن شل کامل نمایش داده شود.",
+      "actualBehavior": "تعداد ۶۵ فایل در dist/sw.js پیش‌کش شده که ۰ فایل JS دارد؛ باندل‌های ورودی پیش از کنترل SW دریافت شده‌اند و در omran-app-chunks ثبت نشده‌اند.",
+      "rootCauseAnalysis": "حذف عمدی js از globPatterns در vite.config.ts:196 برای کاهش حجم precache بدون پیش‌کش کردن چانک‌های حیاتی شِل (shell entry chunks).",
+      "userImpact": "کاربر با دیدن اعلان «آماده برای استفادهٔ آفلاین» انتظار کارکرد آفلاین دارد اما در قطع اینترنت صفحه سفید یا خطای بارگذاری ماژول می‌بیند.",
+      "engineeringImpact": "تناقض بین ادعای UI آفلاین و رفتار واقعی Service Worker.",
+      "recommendedFix": "افزودن چانک‌های ورودی هسته (index-*.js و vendor-react-*.js) به globPatterns یا injectManifest/additionalManifestEntries و همگام‌سازی تست آفلاین در Playwright.",
+      "verificationCriteria": "بازدید اولیه -> انتظار برای SW activation -> network offline -> reload باید صفحه اصلی و ناوبری پایه را بدون خطا رندر کند.",
+      "regressionRisk": "کم (افزایش کنترل‌شده حجم precache حدود ۳۰۰-۴۰۰ کیلوبایت).",
+      "effort": "S",
+      "dependencies": ["BUG-PERF-001"]
+    },
+    {
+      "bugId": "BUG-PERF-001",
+      "title": "شکستن قواعد manualChunks پس از تغییر ساختار پوشه‌ها و تولید مگاچانک ۱.۹۰ مگابایتی missions-*.js",
+      "severity": "P1",
+      "category": "Performance & Bundling",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Vite Build & Code Splitting",
+      "affectedFiles": [
+        "vite.config.ts:374-392"
+      ],
+      "affectedRoutes": ["/journey", "/faculty/fac03", "/faculty/fac05", "/faculty/fac06"],
+      "affectedViewports": ["All (especially 3G/4G Mobile)"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "دستور npm run build را اجرا کنید.",
+        "اندازه چانک‌های خروجی در dist/assets/ را بررسی کنید."
+      ],
+      "expectedBehavior": "هر سال آزمون ارشد ۱۲۶۴ در یک چانک جداگانه data-arshad-yXXXX لود شود و هیچ چانک غیر Three.js از ۶۵۰KB عبور نکند.",
+      "actualBehavior": "قواعد vite.config.ts هنوز مسیرهای قدیمی /src/data/arshad_1264_ و /src/data/journey_drills.ts را جستجو می‌کنند، در حالی که فایل‌ها به src/data/arshad/ و src/data/journey/ منتقل شده‌اند. در نتیجه کل ۱۲ سال آزمون (۱۵۶۰ سوال) در missions-CkhdvXaZ.js به حجم 1,903.14 kB (542.88 kB gzip) تجمیع شده است. همچنین ۳ چانک درسنامه از ۹۴۰KB تا ۱.۱۳MB رسیده‌اند (fac03: 1137.79 kB، fac06: 1001.94 kB، fac05: 944.60 kB).",
+      "rootCauseAnalysis": "به‌روزرسانی نشدن regexهای manualChunks پس از ریفکتور پوشه src/data/ و فقدان تقسیم چانک‌های درسی بزرگ به بخش‌های کوچک‌تر.",
+      "userImpact": "کندی شدید بارگذاری و افزایش مصرف رم در موبایل هنگام ورود به /journey و دانشکده‌های خاک، فولاد و بتن.",
+      "engineeringImpact": "هشدار مداوم بیلد Vite و شکست استراتژی lazy-loading بر اساس سال آزمون.",
+      "recommendedFix": "اصلاح مسیرهای manualChunks به /src/data/arshad/ و /src/data/journey/، لود پویا (dynamic import) برای هر سال آزمون ارشد، و تقسیم فایل‌های درسنامه fac03/fac05/fac06.",
+      "verificationCriteria": "خروجی npm run build فاقد هشدار chunk > 650kB باشد و هر سال ارشد چانک مستقل (<200kB) داشته باشد.",
+      "regressionRisk": "کم.",
+      "effort": "M",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-EXAM-001",
+      "title": "تصحیح دو سوال دارای اشکال علمی تاییدشده در آزمون ۱۴۰۵ بدون حذف/اصلاح و ممیزی‌نشدن ۹۹٪ بانک سوالات",
+      "severity": "P1",
+      "category": "Scientific Accuracy & Examination",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Arshad 1264 Exam Center & Scientific Audit",
+      "affectedFiles": [
+        "src/data/arshad/arshad_1264_audit_catalog.ts",
+        "src/lib/journey/arshad_1264_engine.ts:317-442",
+        "src/lib/journey/arshad_scientific_audit.ts"
+      ],
+      "affectedRoutes": ["/journey (آزمون ارشد ۱۲۶۴)"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "تابع runFullArshadScientificAudit() را روی بانک کامل ۱۵۶۰ سوالی اجرا کنید.",
+        "گزارش سوالات ۱۴۰۵ شامل q_1405_65 و q_1405_68 و نیز منطق gradeArshadExtractedExam() را بررسی کنید."
+      ],
+      "expectedBehavior": "سوالات دارای مغایرت علمی تاییدشده نباید به کاربر نمره منفی ناعادلانه بدهند، وضعیت کلید (نهایی/اولیه/استنباطی) باید شفاف نمایش داده شود و تابع تصحیح از سوالات حذفی/مخدوش پشتیبانی کند.",
+      "actualBehavior": "سوال q_1405_65 (با c_u=6 kPa ضریب اطمینان 0.215 می‌دهد نه 2.15) و q_1405_68 (نبود تخلخل n و عدد غیرفیزیکی k=5 m/s با خلط سرعت دارسی و تراوش) همچنان تصحیح می‌شوند. از ۱۵۶۰ سوال فقط ۱۵ سوال (۰.۹۶٪) ممیزی علمی شده و ۸۱۰ سوال (۵۱.۹٪، سال‌های ۱۳۹۴ تا ۱۳۹۹) کلید استنباطی (solved_from_booklet) دارند و gradeArshadExtractedExam هیچ هندلینگی برای کلید حذفی/مخدوش ندارد.",
+      "rootCauseAnalysis": "عدم اتصال خروجی کاتالوگ ممیزی علمی (arshad_1264_audit_catalog) به موتور تصحیح gradeArshadExtractedExam و ناتمام ماندن برنامه ممیزی علمی سال‌های ۱۳۹۴–۱۴۰۵.",
+      "userImpact": "آموزش مفاهیم غلط یا نمره منفی ناعادلانه برای داوطلبان کنکور ارشد عمران.",
+      "engineeringImpact": "شکاف میان لایه ممیزی و موتور واقعی تصحیح آزمون.",
+      "recommendedFix": "افزودن پشتیبانی رسمی کلیدهای cancelled/disputed در gradeArshadExtractedExam، نمایش نشان شفاف اعتبار کلید (نهایی/اولیه/پاسخنامه پیشنهادی)، و اجرای طرح ممیزی مرحله‌ای سوالات.",
+      "verificationCriteria": "تست واحد تصحیح سوالات حذفی/مخدوش و نمایش اخطار علمی روی q_1405_65 و q_1405_68.",
+      "regressionRisk": "کم.",
+      "effort": "L",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-EXAM-003",
+      "title": "قفل نشدن انتخاب گزینه‌ها پس از اتمام زمان آزمون سفارشی و باز ماندن دیالوگ تایید روی کارنامه",
+      "severity": "P1",
+      "category": "Examination & State Machine",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Custom Exam Builder",
+      "affectedFiles": [
+        "src/components/journey/CustomExamBuilder.tsx:280-290,465-476,517-540"
+      ],
+      "affectedRoutes": ["/journey (آزمون‌ساز سفارشی)"],
+      "affectedViewports": ["All (critical on Mobile background tabs)"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "یک آزمون سفارشی زمان‌دار در CustomExamBuilder شروع کنید.",
+        "در لحظات پایانی دیالوگ تایید ثبت/انصراف را باز نگه دارید یا تب مرورگر موبایل را به پس‌زمینه ببرید تا مهلت تمام شود.",
+        "وضعیت دیالوگ و امکان کلیک روی گزینه‌ها را بررسی کنید."
+      ],
+      "expectedBehavior": "به‌محض رسیدن زمان به deadlineMs (از جمله هنگام visibilitychange/pageshow)، انتخاب گزینه‌ها فوراً قفل شود، تمام دیالوگ‌های تایید بسته شوند و آزمون به‌صورت یکپارچه ثبت شود.",
+      "actualBehavior": "هندلر onClick گزینه‌ها finishedRef.current یا Date.now() >= deadlineMs را چک نمی‌کند، افکت تایمر فقط setInterval دارد بدون شنونده visibilitychange/pageshow، و finalizeExam دیالوگ‌های submitConfirmRef و abandonConfirmRef را نمی‌بندد.",
+      "rootCauseAnalysis": "تکمیل نشدن الگوهای محافظتی تایمر و دیالوگ که در Arshad1264ExamCenter پیاده‌سازی شده بود، درون CustomExamBuilder.",
+      "userImpact": "امکان تغییر پاسخ در لحظه مرزی پایان آزمون یا گیرکردن دیالوگ تایید روی کارنامه نهایی در موبایل.",
+      "engineeringImpact": "ناهمگونی رفتار دو موتور آزمون در یک محصول واحد.",
+      "recommendedFix": "قفل‌کردن دکمه‌های گزینه با بررسی finishedRef/deadline، افزودن شنونده visibilitychange و pageshow، و بستن صریح هر دو ref دیالوگ در ابتدای finalizeExam.",
+      "verificationCriteria": "تست واحد و E2E زمان انقضا، پس‌زمینه شدن تب، و باز بودن دیالوگ در لحظه auto-submit.",
+      "regressionRisk": "کم.",
+      "effort": "S",
+      "dependencies": ["BUG-EXAM-004"]
+    },
+    {
+      "bugId": "BUG-BACKEND-001",
+      "title": "ذخیره‌سازی فایل محلی بک‌اند پس از ارسال HTTP 200 و بلعیدن خطای نوشتن دیسک",
+      "severity": "P1",
+      "category": "Backend Persistence & Reliability",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Backend Local File Store & HTTP Router",
+      "affectedFiles": [
+        "backend/http/router.ts:69-88",
+        "backend/index.ts:147",
+        "backend/infra/local_store.ts:128-149"
+      ],
+      "affectedRoutes": ["/api/* (all mutating routes in local_file mode)"],
+      "affectedViewports": ["N/A (Backend)"],
+      "affectedLanguages": ["N/A"],
+      "affectedThemes": ["N/A"],
+      "reproductionSteps": [
+        "فایل backend/http/router.ts خطوط ۶۹ تا ۸۸ و backend/infra/local_store.ts خطوط ۱۲۸ تا ۱۴۹ را بررسی کنید.",
+        "در حالت STORAGE_MODE=local_file، یک درخواست POST/PUT موفق ارسال کنید در حالی که مسیر ذخیره خواندنی‌فقط یا پر است."
+      ],
+      "expectedBehavior": "تغییر وضعیت پیش از ارسال پاسخ 200/201 روی دیسک پایدار (flush/fsync) شود و در صورت خطای دیسک، پاسخ 500/503 به کلاینت برگردانده شود.",
+      "actualBehavior": "کالبک onAfterMutation درون res.on('finish') پس از ارسال پاسخ 200 به کلاینت اجرا می‌شود و خطاهای ذخیره‌سازی فقط لاگ می‌شوند.",
+      "rootCauseAnalysis": "قراردادن چرخه persist فایل محلی در هوک post-response به‌جای مرحله قبل از ارسال پاسخ.",
+      "userImpact": "کلاینت پیام موفقیت ذخیره می‌گیرد اما با ری‌استارت سرور داده‌های کاربر از دست می‌رود.",
+      "engineeringImpact": "نقض اتمیک‌بودن و پایداری (Durability) در حالت local_file.",
+      "recommendedFix": "اجرای await flush() پیش از ارسال پاسخ HTTP (همراه با write queue ترتیبی و atomic rename) و بازگرداندن 503 در صورت شکست.",
+      "verificationCriteria": "تست بک‌اند با شبیه‌سازی خطای EACCES/ENOSPC تایید کند کد وضعیت غیر ۲xx برمی‌گردد.",
+      "regressionRisk": "کم (افزایش جزئی تاخیر نوشتن در حالت local_file توسعه).",
+      "effort": "S",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-EXAM-002",
+      "title": "۱۰۰٪ فیلدهای solutionEn و ۱۰۰٪ promptEn درس زبان در آزمون ارشد ۱۲۶۴ متن فارسی خام دارند",
+      "severity": "P2",
+      "category": "Translation & Bilingual Consistency",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Arshad 1264 Exam Bank",
+      "affectedFiles": [
+        "src/data/arshad/arshad_1264_y1394.ts ... arshad_1264_y1405.ts",
+        "src/lib/journey/arshad_scientific_audit.ts"
+      ],
+      "affectedRoutes": ["/journey (Arshad 1264 in EN mode)"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["en", "bi"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "زبان اپلیکیشن را روی EN قرار دهید.",
+        "وارد مرکز آزمون ارشد ۱۲۶۴ شوید و پاسخ تشریحی هر سوال را باز کنید (یا خروجی runFullArshadScientificAudit را بخوانید)."
+      ],
+      "expectedBehavior": "در حالت EN، پاسخ تشریحی و صورت سوال‌ها به انگلیسی استاندارد باشد یا در صورت نبود ترجمه، برچسب صریح فارسی‌بودن و جهت RTL اعمال شود.",
+      "actualBehavior": "آمار ممیزی نشان می‌دهد copiedSolutionEnCount = 1560 از 1560 (۱۰۰٪) و enSameAsFa = 340 از 340 در سوالات زبان است (bilingualCount = 0) و متن فارسی داخل ظرف LTR نمایش داده می‌شود.",
+      "rootCauseAnalysis": "کپی شدن یکسان فیلد solutionFa در solutionEn هنگام تولید اولیه بانک ۱۲ ساله.",
+      "userImpact": "شکستن خوانایی و جهت متن برای کاربران حالت انگلیسی.",
+      "engineeringImpact": "افزایش بی‌دلیل حجم باندل (تکرار ۱۵۶۰ پاسخ تشریحی مشابه در دو فیلد fa و en!).",
+      "recommendedFix": "حذف تکرار solutionEn یکسان با solutionFa (کاهش چشمگیر حجم باندل!)، رندر خودکار با dir='rtl' و نشان «پاسخ تشریحی فارسی» تا تکمیل ترجمه واقعی.",
+      "verificationCriteria": "حجم داده ارشد کاهش یابد و در حالت EN هیچ متن فارسی بدون ظرف RTL صحیح رندر نشود.",
+      "regressionRisk": "کم.",
+      "effort": "M",
+      "dependencies": ["BUG-PERF-001"]
+    },
+    {
+      "bugId": "BUG-EXAM-004",
+      "title": "حذف بی‌صدا و بدون تایید پیش‌نویس آزمون سفارشی در حال اجرا هنگام باز شدن با initialSubject",
+      "severity": "P2",
+      "category": "Data Integrity & UX",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Custom Exam Builder",
+      "affectedFiles": [
+        "src/components/journey/CustomExamBuilder.tsx:159-167"
+      ],
+      "affectedRoutes": ["/journey"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "یک آزمون سفارشی آغاز کنید و به چند سوال پاسخ دهید (ذخیره خودکار در draft).",
+        "از طریق دکمه تمرین/آزمون یک درس خاص که initialSubject پاس می‌دهد دوباره وارد آزمون‌ساز شوید."
+      ],
+      "expectedBehavior": "پیش از پاک کردن آزمون نیمه‌تمام قبلی، از کاربر تایید گرفته شود یا گزینه ادامه آزمون قبلی نمایش داده شود.",
+      "actualBehavior": "خط ۱۶۰ بدون هیچ هشداری clearCustomExamDraft(owner) را صدا می‌زند و پاسخ‌های قبلی کاربر از بین می‌رود.",
+      "rootCauseAnalysis": "اولویت‌دادن خودکار به prop جدید initialSubject بدون بررسی وجود draft فعال.",
+      "userImpact": "از دست رفتن ناگهانی پیشرفت یک آزمون نیمه‌تمام.",
+      "engineeringImpact": "تضاد با هدف ذخیره خودکار پیش‌نویس آزمون.",
+      "recommendedFix": "در صورت وجود پیش‌نویس فعال، نمایش بنر یا دیالوگ انتخاب بین «ادامه آزمون قبلی» و «شروع آزمون جدید».",
+      "verificationCriteria": "تست واحد/E2E تایید کند بازشدن با initialSubject هنگام وجود draft بدون تایید کاربر آن را پاک نمی‌کند.",
+      "regressionRisk": "کم.",
+      "effort": "S",
+      "dependencies": ["BUG-EXAM-003"]
+    },
+    {
+      "bugId": "BUG-BACKEND-002",
+      "title": "قید دیتابیس CHECK (score >= 0) در exam_attempts نمرات منفی واقعی کنکور ارشد را رد یا به صفر محدود می‌کند",
+      "severity": "P2",
+      "category": "Backend Schema & Examination Logic",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "PostgreSQL Schema & Exam Grading",
+      "affectedFiles": [
+        "backend/db/migrations/001_initial_schema.sql:156-157",
+        "src/lib/journey/arshad_1264_engine.ts:251-257,421-424"
+      ],
+      "affectedRoutes": ["/api/journey/sync", "/api/exams/*"],
+      "affectedViewports": ["N/A (Backend)"],
+      "affectedLanguages": ["N/A"],
+      "affectedThemes": ["N/A"],
+      "reproductionSteps": [
+        "آزمونی با نمره منفی (پاسخ‌های غلط بیشتر از ۳ برابر صحیح، نمره بین -33.33% تا -0.01%) ثبت کنید.",
+        "قید جدول exam_attempts در 001_initial_schema.sql خط ۱۵۶ را بررسی کنید."
+      ],
+      "expectedBehavior": "دیتابیس باید بازه علمی نمره منفی سازمان سنجش (-33.34 تا 100) را بدون خطا یا تحریف ذخیره کند.",
+      "actualBehavior": "ستون score در PostgreSQL دارای CHECK (score >= 0) است که با فرمول رسمی (3C - W) / (3N) × 100 در کلاینت در تضاد است.",
+      "rootCauseAnalysis": "طراحی اولیه ستون score برای آزمون‌های بدون نمره منفی و هماهنگ نکردن مهاجرت دیتابیس با نمره منفی سنجش.",
+      "userImpact": "تحریف درصد واقعی داوطلبان با عملکرد منفی یا بروز خطای ذخیره روی PostgreSQL.",
+      "engineeringImpact": "عدم تطابق قرارداد داده فرانت‌اند و اسکیمای PostgreSQL.",
+      "recommendedFix": "افزودن migration جدید برای تغییر قید به CHECK (score >= -34 AND score <= 100) و تست آن با PostgreSQL.",
+      "verificationCriteria": "درج exam_attempts با score = -16.67 در PostgreSQL بدون خطا انجام و همان مقدار بازخوانی شود.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-DATA-003",
+      "title": "پوشش ناقص فایل پشتیبان‌گیری JSON و حذف ۸ مخزن پیشرفت کاربر از خروجی بکاپ",
+      "severity": "P2",
+      "category": "Data Integrity & Portability",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "JSON Backup Export/Import",
+      "affectedFiles": [
+        "src/platform/storage/safe_storage.ts:17-32",
+        "src/App.tsx:1020-1140"
+      ],
+      "affectedRoutes": ["/saved"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "در صفحه /saved از دکمه خروجی پشتیبان JSON استفاده کنید.",
+        "کلیدهای export شده در App.tsx و safe_storage.ts را با کلیدهای فعال localStorage مقایسه کنید."
+      ],
+      "expectedBehavior": "پشتیبان JSON باید تمام پیشرفت‌های آموزشی و پروژه‌های مهندسی کاربر (پادکست، Frame2D، چوپرا، سیالات، آزمایش خاک، مهندسی معکوس کنکور و تاریخچه آزمون‌ها) را شامل شود.",
+      "actualBehavior": "۸ مخزن فعال شامل omran_podcast_library_v1، daneshkade_fluids_assessment_v1، civil_uni_chopra_studio_v1، fac10_*، FRAME2D_AUTOSAVE_KEY، soil-lab runs، omran_konkoor_reverse_v1 و omran_arshad_1264_history_v1 در فایل پشتیبان قرار نمی‌گیرند.",
+      "rootCauseAnalysis": "افزودن ماژول‌های جدید به دانشگاه بدون ثبت کلیدهای آن‌ها در قرارداد ProgressBackupPayload.",
+      "userImpact": "کاربر پس از بازیابی فایل بکاپ در دستگاه جدید متوجه از بین رفتن پیشرفت پادکست‌ها، مدل‌های قاب دوبعدی و سابقه مهندسی معکوس می‌شود.",
+      "engineeringImpact": "گسست میان لایه ذخیره‌سازی و قابلیت پشتیبان‌گیری.",
+      "recommendedFix": "نسخه‌بندی payload پشتیبان (schemaVersion: 2) و تولید خودکار آن از STORAGE_REGISTRY متمرکز.",
+      "verificationCriteria": "تست round-trip export -> clear -> import تمام کلیدهای رجیستری را دقیق بازیابی کند.",
+      "regressionRisk": "کم (با حفظ سازگاری عقب‌رو با فایل‌های بکاپ نسخه ۱).",
+      "effort": "M",
+      "dependencies": ["BUG-DATA-002"]
+    },
+    {
+      "bugId": "BUG-REV-001",
+      "title": "استفاده از بسامدهای ثابت دستی، ادعاهای قطعی‌گرایانه و دیتاست محدود ۳۲ سوالی در مهندسی معکوس کنکور",
+      "severity": "P2",
+      "category": "Reverse Engineering & Statistical Rigor",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Konkoor Reverse Engineering Studio",
+      "affectedFiles": [
+        "src/data/konkoor_reverse/patterns.ts:10-11,37-38,98",
+        "src/data/konkoor_reverse/official_keys.ts",
+        "src/data/konkoor_reverse/question_bank.ts"
+      ],
+      "affectedRoutes": ["/journey (مهندسی معکوس کنکور)"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "فایل‌های patterns.ts، official_keys.ts و question_bank.ts را بررسی کنید.",
+        "ادعاهای موجود را با بانک اصلی ۱۵۶۰ سوالی ۱۲ ساله مقایسه کنید."
+      ],
+      "expectedBehavior": "تحلیل آماری باید به‌صورت محاسباتی از بانک رسمی (با اعلام دقیق بازه سال‌ها و اندازه نمونه N) استخراج شود و زبان احتمالاتی صادقانه به کار گیرد نه ادعای «قطعی / ۱۰۰٪».",
+      "actualBehavior": "متون شامل ادعاهای غیرآماری («قطعی»، «۱۰۰٪»، «حتماً») هستند و داده‌های بخش مهندسی معکوس از بانک اصلی جدا بوده و فقط ۳۲ نمونه سوال و ۶ سال (۱۴۰۰–۱۴۰۵) را پوشش می‌دهند.",
+      "rootCauseAnalysis": "ساخت جداگانه ماژول مهندسی معکوس با داده‌های دست‌نویس پیش از تکمیل موتور یکپارچه ۱۲ ساله ارشد.",
+      "userImpact": "ایجاد اطمینان کاذب در برنامه‌ریزی کنکور داوطلبان و ناهمخوانی آمار بین دو تب یک صفحه.",
+      "engineeringImpact": "تکرار منبع حقیقت (Dual Source of Truth) برای سوالات و کلیدهای کنکور.",
+      "recommendedFix": "محاسبه پویا (derived) بسامد و نرخ تکرار از بانک اصلی ارشد ۱۲۶۴، ذکر دقیق n و بازه سال، و اصلاح ادبیات از «قطعی» به «پرتکرار تاریخی».",
+      "verificationCriteria": "تست واحد تایید کند آمار ارائه‌شده دقیقاً با شمارش بانک منبع همخوان است و کلیدواژه ادعای قطعی در تحلیل آماری وجود ندارد.",
+      "regressionRisk": "کم.",
+      "effort": "M",
+      "dependencies": ["BUG-EXAM-001"]
+    },
+    {
+      "bugId": "BUG-CALC-001",
+      "title": "خطای NaN در خواندن اعداد با جداکننده هزارگان و بازگشت پاسخ ok:true اشتباه برای mode نامعتبر در ۴ ماشین‌حساب",
+      "severity": "P2",
+      "category": "Calculators & Solvers",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Engineering Calculators Input Parser & Civil Lab Dispatchers",
+      "affectedFiles": [
+        "src/lib/calculators/calc_input_utils.ts",
+        "src/lib/civil_calculators/highway_calculator.ts:1738",
+        "src/lib/civil_calculators/surveying_calculator.ts",
+        "src/lib/civil_calculators/special_structures_calculator.ts",
+        "src/lib/civil_calculators/geotech_calculator.ts"
+      ],
+      "affectedRoutes": ["/calculators/*"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "ورودی \"1,250.5\" را به parseCalcNumber بدهید -> خروجی NaN است.",
+        "توابع calcHighwayLab، calcSurveyingLab، calcSpecialStructuresLab و calcGeotechLab را با mode نامعتبر ('bogus_mode') و شیء خالی صدا بزنید."
+      ],
+      "expectedBehavior": "جداکننده هزارگان معتبر (مثل 1,250.5 یا ۱٬۲۵۰٫۵) درست پارس شود و هر mode ناشناخته با ok:false و پیام خطای صریح رد شود.",
+      "actualBehavior": "parseCalcNumber برای 1,250.5 مقدار NaN می‌دهد و هر چهار ماشین‌حساب در شاخه else نهایی افتاده و ok:true با نتایج مهندسی کاملاً بی‌ربط (مثلاً مقیاس عکس هوایی 1:5143 یا نیروی لبه گنبد 70.5 kN/m) برمی‌گردانند!",
+      "rootCauseAnalysis": "تبدیل ساده کاما به نقطه بدون تفکیک جداکننده هزارگان از اعشار، و نبود شاخه default/exhaustive check در توزیع‌کننده mode ماشین‌حساب‌ها.",
+      "userImpact": "دانشجو هنگام کپی کردن عدد از اکسل یا جدول آیین‌نامه خطای ورودی می‌گیرد؛ و هر خطای تایپی در routing/preset ماشین‌حساب‌ها نتیجه علمی جعلی اما با ظاهر معتبر تولید می‌کند.",
+      "engineeringImpact": "نبود ایمنی نوع در زمان اجرا (runtime exhaustive switch) در توابع محاسباتی حساس.",
+      "recommendedFix": "اصلاح parseCalcNumber برای تفکیک هوشمند جداکننده هزارگان از ممیز اعشاری، و تبدیل if/else chain به switch جامع با default بازگرداننده { ok: false, error }.",
+      "verificationCriteria": "تست واحد برای '1,250.5'، '۱٬۲۵۰٫۵' و ورودی mode نامعتبر در تمام ماشین‌حساب‌ها.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "S",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-A11Y-001",
+      "title": "نبود تگ h1 در صفحه استودیو سه‌بعدی (/animations) و وجود ۲۴ کنترل لمسی کوچک‌تر از ۴۰ پیکسل",
+      "severity": "P2",
+      "category": "Accessibility (WCAG 2.1 AA)",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "3D Animations Studio",
+      "affectedFiles": [
+        "src/components/mechanics/AnimationsStudio.tsx"
+      ],
+      "affectedRoutes": ["/animations"],
+      "affectedViewports": ["390x844 (reproduced)", "All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "مسیر /animations را در کرومیوم با عرض ۳۹۰ پیکسل باز کنید.",
+        "document.querySelector('h1') را بررسی کرده و ابعاد کنترل‌های تعاملی را بسنجید."
+      ],
+      "expectedBehavior": "هر صفحه باید دقیقاً یک h1 معنایی داشته باشد و کنترل‌های لمسی دست‌کم ۴۴×۴۴ پیکسل باشند.",
+      "actualBehavior": "document.querySelector('h1') مقدار null برمی‌گرداند و ۲۴ دکمه/لینک کوچک‌تر از ۴۰ پیکسل (از جمله لینک «خانه» ۲۳×۲۱ پیکسل) وجود دارد.",
+      "rootCauseAnalysis": "استفاده از h2/div برای عنوان اصلی استودیو و پدینگ ناکافی برای لینک‌های بردکرامب و کنترل‌های نوار ابزار.",
+      "userImpact": "دشواری ناوبری با صفحه‌خوان (Screen Reader) و خطای لمس بالا روی موبایل.",
+      "engineeringImpact": "نقض WCAG 2.4.6 (Headings) و WCAG 2.5.8 (Target Size).",
+      "recommendedFix": "تبدیل عنوان اصلی صفحه به <h1> و افزایش حداقل ابعاد لمسی دکمه‌ها و بردکرامب‌ها به min-h-11 min-w-11.",
+      "verificationCriteria": "در بررسی DOM روی /animations تعداد h1 دقیقاً ۱ و تعداد کنترل‌های لمسی زیر ۴۴px صفر باشد.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": ["BUG-MOB-001", "BUG-UI-005"]
+    },
+    {
+      "bugId": "BUG-MOB-001",
+      "title": "نقض حداقل اندازه هدف لمسی (زیر ۴۴×۴۴ پیکسل) در فهرست دانشکده‌ها، پادکست‌ها، داشبورد و نشان‌شده‌ها",
+      "severity": "P2",
+      "category": "Mobile UX & Touch Ergonomics",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Mobile Interactive Controls Across Multiple Routes",
+      "affectedFiles": [
+        "src/components/faculty/FacultyDirectory.tsx",
+        "src/components/podcasts/PodcastsHubView.tsx",
+        "src/components/lesson/FacultyPodcastPlayer.tsx",
+        "src/components/dashboard/StudyDashboardView.tsx",
+        "src/components/views/SavedWorkspaceView.tsx"
+      ],
+      "affectedRoutes": ["/faculties", "/podcasts", "/faculty/fac01", "/faculty/fac03", "/dashboard", "/saved"],
+      "affectedViewports": ["320x568", "360x800", "390x844"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "مسیرهای فوق را در نمای موبایل ۳۹۰×۸۴۴ باز کنید.",
+        "ابعاد bounding box دکمه‌ها و لینک‌های قابل مشاهده را اندازه‌گیری کنید."
+      ],
+      "expectedBehavior": "تمامی اهداف لمسی اصلی و ثانویه در موبایل حداقل ۴۴×۴۴ پیکسل (یا دست‌کم ارتفاع ۴۰–۴۴px با فاصله ایمن) باشند.",
+      "actualBehavior": "در /faculties یازده کنترل زیر ۴۰px (از جمله آیکون/دکمه «ورود به دانشکده» ۲۲×۲۲px)، در /podcasts شش کنترل زیر ۴۰px (تگ فیلتر ۱۴۴×۲۱px و دکمه «دانلود M4A» ۱۱۱×۳۴px)، در /dashboard پنج کنترل (۷۳×۲۸px) و در /saved لینک «خانه» ۲۳×۲۱px اندازه‌گیری شد.",
+      "rootCauseAnalysis": "تکیه بر استایل‌های compact دسکتاپ بدون اعمال min-h-[44px] در breakpoint موبایل.",
+      "userImpact": "افزایش خطای لمس با شست (fat-finger misses) و کاهش حس اپلیکیشن بومی موبایل.",
+      "engineeringImpact": "نبود توکن CSS استاندارد یکپارچه برای min-touch-target.",
+      "recommendedFix": "تعریف کلاس کمکی استاندارد touch-target (min-height: 44px; min-width: 44px) و اعمال روی تمام دکمه‌ها، لینک‌های بردکرامب و چیپ‌های فیلتر موبایل.",
+      "verificationCriteria": "اسکریپت Playwright روی ۳۹۰×۸۴۴ صفر کنترل قابل کلیک زیر ۴۰px (به جز skip-link مخفی) گزارش کند.",
+      "regressionRisk": "کم.",
+      "effort": "M",
+      "dependencies": ["BUG-A11Y-001"]
+    },
+    {
+      "bugId": "BUG-UI-002",
+      "title": "ناهماهنگی دو سیستم هدر/داک متفاوت و گونه‌های نامنسجم دکمه‌ها بین شِل دانشگاه و مسیر یادگیری (/journey)",
+      "severity": "P2",
+      "category": "UI/UX Consistency & Design System",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "App Shell, Home Hero & Journey Shell",
+      "affectedFiles": [
+        "src/app/layout/AppHeader.tsx",
+        "src/app/layout/MobileNavDock.tsx",
+        "src/components/home/UniversityHomeView.tsx",
+        "src/components/journey/JourneyApp.tsx",
+        "src/components/journey/journey.css"
+      ],
+      "affectedRoutes": ["/", "/faculties", "/journey"],
+      "affectedViewports": ["390x844 (reproduced)", "All Mobile"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "صفحه اصلی (/) و صفحه مسیر یادگیری (/journey) را در عرض ۳۹۰×۸۴۴ مقایسه کنید (اسکرین‌شات‌های audit-home-mobile و audit-journey-mobile).",
+        "هدر بالا، داک پایین و سلسله‌مراتب دکمه‌های CTA صفحه اصلی را بررسی کنید."
+      ],
+      "expectedBehavior": "زبان بصری واحد (یک سبک دکمه، یک ارتفاع هدر، یک الگوی سایه/تختی و یک ساختار ناوبری پایین سازگار) در کل دانشگاه برقرار باشد.",
+      "actualBehavior": "هدر شِل اصلی آیکون‌های تخت بدون دایره دارد در حالی که هدر /journey ۵ دکمه دایره‌ای برجسته با سایه و چیپ FA دارد؛ داک پایین دانشگاه ۴ تب مسطح است اما داک /journey ۵ تب با دکمه شناور آبی مرکزی دارد؛ در هیرو صفحه اصلی نیز ۴ ردیف CTA با ۴ سبک متفاوت (آبی پر، آبی کمرنگ کادردار، سبز نعنایی با ایموجی سگ آبی، آبی کمرنگ تمام‌عرض) روی هم چیده شده‌اند.",
+      "rootCauseAnalysis": "توسعه موازی /journey با استایل‌شیت مستقل ۵۹۸۰ خطی (journey.css) جدا از سیستم طراحی شل اصلی.",
+      "userImpact": "حس «دو اپلیکیشن متفاوت» هنگام جابه‌جایی بین خانه/دانشکده و مسیر یادگیری و شلوغی بصری دکمه‌ها (همان نکته‌ای که کاربر نیز صراحتاً به آن اشاره کرد).",
+      "engineeringImpact": "نگهداری دو سیستم طراحی موازی و دو برابر شدن ریسک ناهماهنگی در هر تغییر ظاهری.",
+      "recommendedFix": "یکسان‌سازی توکن‌های سطح، ارتفاع، شعاع و سایه دکمه‌ها در AppHeader و JourneyHeader و کاهش CTAهای هیرو خانه به ۱ اکشن اصلی + حداکثر ۲ اکشن ثانویه هم‌خانواده.",
+      "verificationCriteria": "مقایسه تصویری / و /journey در موبایل نشان‌دهنده هارمونی کامل هدر، دکمه‌ها و داک باشد.",
+      "regressionRisk": "متوسط.",
+      "effort": "L",
+      "dependencies": ["BUG-UI-003"]
+    },
+    {
+      "bugId": "BUG-UI-003",
+      "title": "بریده‌شدن و تداخل بصری عناوین و کارت‌ها در زیر داک شناور موبایل بدون گرادیان محافظ یا فاصله ایمن",
+      "severity": "P2",
+      "category": "Mobile Native Experience",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Mobile Floating Bottom Dock",
+      "affectedFiles": [
+        "src/app/layout/MobileNavDock.tsx",
+        "src/app/layout/campus-navigation.css",
+        "src/components/journey/journey.css"
+      ],
+      "affectedRoutes": ["/", "/faculties", "/faculty/fac03", "/podcasts", "/journey"],
+      "affectedViewports": ["390x844 (reproduced)", "All Mobile"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "صفحات /، /faculties، /faculty/fac03، /podcasts و /journey را در نمای ۳۹۰×۸۴۴ باز کنید.",
+        "لبه پایینی ویوپورت پشت کپسول شناور داک را مشاهده کنید."
+      ],
+      "expectedBehavior": "ناحیه زیرین داک دارای ماسک محوشونده (bottom scrim/fade) یا فضای ایمن استاندارد باشد تا متن‌ها و بج‌ها به‌شکل نصفه‌نیمه زیر داک شیشه‌ای قطع نشوند.",
+      "actualBehavior": "عناوینی مانند «پیشنیازهای دانشکده»، «دانشکده زبان انگلیسی عمومی...»، «تعیین سطح» و دکمه‌های پلیر پادکست دقیقاً در نیمه ارتفاع زیر داک شناور نیمه‌شفاف بریده و خوانده می‌شوند.",
+      "rootCauseAnalysis": "طراحی شناور کپسولی داک با حاشیه پایین بدون پس‌زمینه محوشونده (linear-gradient scrim) در انتهای ویوپورت.",
+      "userImpact": "ایجاد شلوغی بصری در لبه پایین صفحه و کاهش تمیزی تجربه اپلیکیشن بومی موبایل.",
+      "engineeringImpact": "کم؛ قابل حل متمرکز در استایل داک.",
+      "recommendedFix": "افزودن یک پس‌زمینه گرادیان محوشونده (pointer-events-none) پشت ناحیه داک و اطمینان از padding-bottom کافی (حداقل 96px + env(safe-area-inset-bottom)) برای آخرین عنصر هر صفحه.",
+      "verificationCriteria": "در اسکرین‌شات موبایل هیچ سطر متنی به‌صورت بریده و شلوغ از میان فاصله زیر داک دیده نشود.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-UI-004",
+      "title": "عدم تطبیق نمودارهای SVG داخلی درسنامه‌ها با حالت تاریک (Dark Mode) و ایجاد کادر سفید خیره‌کننده",
+      "severity": "P2",
+      "category": "UI/UX & Dark Theme",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Lesson Schematic Diagrams",
+      "affectedFiles": [
+        "src/components/lesson/UniversityLessonView.tsx",
+        "src/components/lesson/LessonVisualGallery.tsx"
+      ],
+      "affectedRoutes": ["/faculty/fac03?lesson=f3_phase", "All lessons with embedded schematic SVGs"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["dark"],
+      "reproductionSteps": [
+        "وارد درس /faculty/fac03?lesson=f3_phase شوید.",
+        "حالت تاریک (Dark Mode) را فعال کنید و به نمودار Soil & Foundations نگاه کنید (audit-lesson-dark-mobile.png)."
+      ],
+      "expectedBehavior": "پس‌زمینه، خطوط و برچسب‌های نمودار آموزشی در حالت تاریک با پالت تیره (یا سطح slate تیره کم‌تابش) هماهنگ شوند.",
+      "actualBehavior": "نمودار داخل یک باکس کاملاً سفید/آبی خیلی روشن (#F1F5F9) در وسط صفحه تاریک (#0A1622) رندر می‌شود و زنندگی نوری شدیدی ایجاد می‌کند.",
+      "rootCauseAnalysis": "ثابت‌بودن رنگ‌های پس‌زمینه روشن در SVGهای آموزشی بدون استفاده از CSS custom properties حساس به .dark.",
+      "userImpact": "خستگی چشم در مطالعه شبانه که دقیقاً هدف اصلی حالت شب است.",
+      "engineeringImpact": "نیاز به استانداردسازی پالت رنگ SVGهای آموزشی با CSS variables.",
+      "recommendedFix": "استفاده از متغیرهای CSS (--diagram-bg، --diagram-surface، --diagram-ink) در SVGهای درسنامه‌ها یا اعمال تم تیره ملایم برای ظرف نمودارها.",
+      "verificationCriteria": "در حالت تاریک روشنایی پس‌زمینه نمودار با کنتراست خوانا و بدون تابش سفید خالص رندر شود.",
+      "regressionRisk": "کم (باید کنتراست برچسب‌های رنگی مثل SM/CL/CH در حالت تاریک حفظ شود).",
+      "effort": "M",
+      "dependencies": ["BUG-TYPO-002"]
+    },
+    {
+      "bugId": "BUG-UI-005",
+      "title": "بریدگی سخت تب دوم «اتصالات فولادی سه‌بعد...» در نوار تب استودیو سه‌بعدی در موبایل ۳۹۰px",
+      "severity": "P2",
+      "category": "Mobile Layout & Clipping",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "3D Animations Studio Tab Switcher",
+      "affectedFiles": [
+        "src/components/mechanics/AnimationsStudio.tsx"
+      ],
+      "affectedRoutes": ["/animations"],
+      "affectedViewports": ["320x568", "360x800", "390x844"],
+      "affectedLanguages": ["fa"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "مسیر /animations را در موبایل ۳۹۰×۸۴۴ باز کنید (audit-animations-mobile.png).",
+        "نوار تب سگمنت‌شده بالا («انیمیشن‌های FEM و شکست» / «اتصالات فولادی سه‌بعدی») را مشاهده کنید."
+      ],
+      "expectedBehavior": "متن هر دو تب به‌طور کامل خوانا باشد (با برچسب کوتاه‌تر، گرید ۲ ستونه متوازن یا نشانه اسکرول افقی واضح).",
+      "actualBehavior": "تب «اتصالات فولادی سه‌بعدی» از لبه چپ کپسول قطع شده و به «اتصالات فولادی سه‌بعد» بریده شده است بدون هیچ نشانه اسکرول.",
+      "rootCauseAnalysis": "قراردادن دو برچسب طولانی در یک segmented control تک‌خطی بدون flex-wrap یا عنوان موبایل فشرده‌تر.",
+      "userImpact": "ناخوانا شدن عنوان بخش دوم استودیو سه‌بعدی در گوشی‌های استاندارد.",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "تبدیل به گرید ۲ ستونه با برچسب‌های شفاف و کوتاه («مکانیک و FEM» / «اتصالات فولادی») یا اجازه wrap متوازن با ارتفاع حداقل ۴۴px.",
+      "verificationCriteria": "در عرض ۳۲۰px و ۳۹۰px هر دو تب بدون بریدگی حروف نمایش داده شوند.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": ["BUG-A11Y-001"]
+    },
+    {
+      "bugId": "BUG-UI-006",
+      "title": "تداخل زیرتیتر بنر صفحه دانشکده‌ها با تصویرسازی پس‌زمینه و افت کنتراست خوانایی",
+      "severity": "P2",
+      "category": "UI/UX & Visual Contrast",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Faculties Directory Hero Banner",
+      "affectedFiles": [
+        "src/components/faculty/FacultyDirectory.tsx",
+        "src/components/faculty/faculty-campus.css"
+      ],
+      "affectedRoutes": ["/faculties"],
+      "affectedViewports": ["320x568", "360x800", "390x844"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light"],
+      "reproductionSteps": [
+        "مسیر /faculties را در عرض ۳۹۰×۸۴۴ باز کنید (audit-faculties-mobile.png).",
+        "عبارت «یک موضوع انتخاب کن یا نام درس را بنویس.» را روی تصویر ساختمان بررسی کنید."
+      ],
+      "expectedBehavior": "متن هیرو روی پس‌زمینه یکدست یا گرادیان محافظ کافی با کنتراست حداقل 4.5:1 قرار گیرد.",
+      "actualBehavior": "زیرتیتر مستقیم روی خطوط ستون و پنجره‌های تصویرسازی ساختمان قرار گرفته و خوانایی آن در نیمه چپ کاهش یافته است.",
+      "rootCauseAnalysis": "شفافیت بیش‌ازحد تصویر پس‌زمینه در موبایل بدون گرادیان پوشش‌دهنده روی کل عرض متن.",
+      "userImpact": "کاهش خوانایی و کیفیت بصری صفحه ورودی دانشکده‌ها.",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "افزودن گرادیان پوشش‌دهنده (scrim) از سمت راست به چپ در RTL (و بالعکس در LTR) یا کاهش opacity تصویرسازی زیر لایه متن در موبایل.",
+      "verificationCriteria": "کنتراست زیرتیتر در تمام عرض بنر بالای 4.5:1 باشد و خطوط تصویر با حروف تداخل نکنند.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-UI-008",
+      "title": "پوشاندن متن درس توسط اعلان شناور PWA («آماده برای استفادهٔ آفلاین») درون حالت مطالعه کتابی",
+      "severity": "P2",
+      "category": "Reader Mode & Distraction-Free UX",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Reader Mode & PWA Update/Offline Toast",
+      "affectedFiles": [
+        "src/components/ui/PwaUpdateToast.tsx",
+        "src/components/lesson/UniversityLessonView.tsx"
+      ],
+      "affectedRoutes": ["/faculty/:id?lesson=:lessonId (Reader Mode)"],
+      "affectedViewports": ["390x844 (reproduced)", "All Mobile"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["reader"],
+      "reproductionSteps": [
+        "یک درسنامه را باز کرده و وارد «حالت مطالعه کتابی» شوید (audit-reader-book-mobile.png).",
+        "پس از فعال‌شدن Service Worker، ظاهرشدن اعلان «آماده برای استفادهٔ آفلاین» را مشاهده کنید."
+      ],
+      "expectedBehavior": "در حالت مطالعه کتابی (Distraction-Free Reader Mode) اعلان‌های غیرضروری سیستم نباید روی متن پاراگراف قرار بگیرند و در صورت نمایش باید پس از چند ثانیه محو شوند.",
+      "actualBehavior": "توست سفیدرنگ PWA دقیقاً روی خطوط متن کتابی (با زمینه کرم سپیا) شناور مانده و خواندن خط را مسدود می‌کند؛ علاوه‌بر آن به علت BUG-PWA-001 وعده آفلاین کامل هنوز محقق نیست.",
+      "rootCauseAnalysis": "بی‌اطلاعی کامپوننت توست PWA از وضعیت فعال‌بودن حالت مطالعه کتابی.",
+      "userImpact": "مختل‌شدن تمرکز در حالت مطالعه و تناقض ظاهری بین سبک کتابی سپیا و کپسول سفید مدرن.",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "مخفی‌کردن یا به تعویق انداختن توست‌های غیربحرانی PWA هنگام فعال‌بودن حالت مطالعه کتابی و افزودن auto-dismiss کوتاه.",
+      "verificationCriteria": "در حالت مطالعه کتابی هیچ توست سیستمی روی متن درس ظاهر نشود.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": ["BUG-PWA-001"]
+    },
+    {
+      "bugId": "BUG-TYPO-001",
+      "title": "باقی ماندن فونت‌های بسیار ریز ۹ تا ۱۱ پیکسل (غیر از KaTeX) در صفحه پادکست‌ها و استودیو سه‌بعدی",
+      "severity": "P2",
+      "category": "Typography & Mobile Readability",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Podcasts Hub & 3D Studio",
+      "affectedFiles": [
+        "src/components/podcasts/PodcastsHubView.tsx",
+        "src/components/lesson/FacultyPodcastPlayer.tsx",
+        "src/components/mechanics/AnimationsStudio.tsx"
+      ],
+      "affectedRoutes": ["/podcasts", "/animations"],
+      "affectedViewports": ["390x844 (reproduced)", "All Mobile"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "مسیرهای /podcasts و /animations را در موبایل ۳۹۰×۸۴۴ باز کنید.",
+        "اندازه فونت تمام گره‌های متنی خارج از .katex را بررسی کنید."
+      ],
+      "expectedBehavior": "مطابق docs/TYPOGRAPHY.md، هیچ برچسب قابل خواندنی در موبایل نباید زیر 12px باشد و متون ثانویه حداقل 12px–13px باشند.",
+      "actualBehavior": "در /podcasts تعداد ۴۹ عنصر متنی زیر 11.5px وجود دارد (شامل بج 9px برای 'EP. 1'، متن 10px برای '0%'، و 11px برای مدت زمان و دانلود M4A)؛ در /animations نیز ۷ عنصر 10px–11px یافت شد.",
+      "rootCauseAnalysis": "استفاده مستقیم از کلاس‌های text-[9px]، text-[10px] و text-[11px] در کامپوننت‌های جدید بدون پیروی از مقیاس src/platform/design/typography.css.",
+      "userImpact": "دشواری خواندن جزئیات اپیزود و زیرعنوان‌های انیمیشن در صفحه موبایل.",
+      "engineeringImpact": "عدم اجرای خودکار قانون حداقل فونت در تست‌های CSS.",
+      "recommendedFix": "ارتقای تمام متون 9px–11px به حداقل 12px (text-xs) و افزودن تست گارد برای جلوگیری از text-[9px]/text-[10px] در فایل‌های جدید.",
+      "verificationCriteria": "شمارش غیر-KaTeX زیر 11.5px روی /podcasts و /animations برابر ۰ شود.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "S",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-TYPO-002",
+      "title": "برچسب‌های صرفاً انگلیسی در نمودارهای درسنامه و اختلاط ارقام لاتین/میلادی با ارقام فارسی در حالت FA",
+      "severity": "P2",
+      "category": "Translation, Localization & Typography",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Lesson Header Metadata & Embedded Diagrams",
+      "affectedFiles": [
+        "src/components/lesson/UniversityLessonView.tsx",
+        "src/components/lesson/LessonVisualGallery.tsx"
+      ],
+      "affectedRoutes": ["/faculty/fac03?lesson=f3_phase", "All lessons in FA mode"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa"],
+      "affectedThemes": ["light", "dark", "reader"],
+      "reproductionSteps": [
+        "در حالت زبان فارسی (FA) درس /faculty/fac03?lesson=f3_phase را باز کنید (audit-lesson-mobile.png).",
+        "خط فراداده بالای عنوان و نمودار درون درس را بررسی کنید."
+      ],
+      "expectedBehavior": "در حالت فارسی کامل (FA)، ارقام متن فارسی یکدست فارسی باشند، تاریخ بازبینی بومی‌سازی یا یکدست قالب‌بندی شود، و عناوین نمودار آموزشی ترجمه/بومی‌سازی فارسی داشته باشند.",
+      "actualBehavior": "در کارت هدر درس، «بخش 1 از 26 · 2026-11-26» با ارقام انگلیسی درست بالای «هسته حدود ۲۰ دقیقه · تعمیق ۲+ دقیقه» با ارقام فارسی نمایش داده می‌شود؛ همچنین نمودار داخل درس کاملاً انگلیسی است ('Soil & Foundations / Soil layers · footing · triaxial'). همچنین در نوار بالای حالت مطالعه، عنوان طولانی تقریباً به متن «۰٪ · ۸ دقیقه» می‌چسبد.",
+      "rootCauseAnalysis": "نبود فرمت‌کننده یکپارچه اعداد/تاریخ فارسی در هدر درسنامه و تک‌زبانه بودن متون داخل SVGهای آموزشی.",
+      "userImpact": "حس ترجمه ناتمام و ناهماهنگی بصری در متن علمی فارسی.",
+      "engineeringImpact": "پراکنده بودن تبدیل ارقام (toPersianDigits) بین کامپوننت‌ها.",
+      "recommendedFix": "اعمال تابع مشترک فرمت عدد فارسی روی شماره بخش و متادیتا، افزودن برچسب‌های دوزبانه به SVGهای درسنامه، و افزودن gap مناسب در هدر حالت مطالعه.",
+      "verificationCriteria": "در حالت FA، تمام اعداد غیرفرمولی هدر درس فارسی باشند و عناوین نمودارها فارسی نمایش داده شوند.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "M",
+      "dependencies": ["BUG-UI-004"]
+    },
+    {
+      "bugId": "BUG-UI-001",
+      "title": "کشیدگی هندسی ۹.۲٪ در تصویرسازی بنر دانشکده (FacultyScene) به علت preserveAspectRatio='none'",
+      "severity": "P3",
+      "category": "UI/UX & Vector Graphics",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Faculty Overview Scene SVG",
+      "affectedFiles": [
+        "src/components/faculty/FacultyScene.tsx:82"
+      ],
+      "affectedRoutes": ["/faculty/fac01", "/faculty/fac03", "/faculty/fac13", "All faculty overview pages"],
+      "affectedViewports": ["390x844 (reproduced: 326x154 vs 310x160 = +9.2% stretch)"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "صفحه /faculty/fac03 را در عرض ۳۹۰×۸۴۴ باز کنید (audit-fac03-mobile.png).",
+        "دایره خورشید و ابعاد SVG را در DOM بسنجید (w=326, h=154 نسبت 2.12 در برابر viewBox 310x160 نسبت 1.94)."
+      ],
+      "expectedBehavior": "SVG با preserveAspectRatio='xMidYMid slice' یا 'xMidYMid meet' رندر شود تا دایره‌ها و متن‌های داخلی (مثل برچسب Load) دفرمه نشوند.",
+      "actualBehavior": "به دلیل preserveAspectRatio='none'، دایره خورشید در موبایل به‌شکل بیضی (+۹.۲٪ کشیدگی افقی) رندر می‌شود.",
+      "rootCauseAnalysis": "تنظیم preserveAspectRatio='none' برای پرکردن ظرف بدون حفظ نسبت تصویر.",
+      "userImpact": "افت ظرافت گرافیکی در بنر بالای دانشکده‌ها روی گوشی‌های موبایل.",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "تغییر preserveAspectRatio به 'xMidYMid slice' همراه با تنظیم aspect-ratio ظرف به 310/160.",
+      "verificationCriteria": "نسبت ابعاد رندر شده در تمام عرض‌ها با viewBox برابر باشد (کشیدگی ۰٪).",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-MATH-001",
+      "title": "۵۱ عبارت LaTeX خام در بانک سوالات ارشد دستور \\cdot را درون \\text{...} قرار داده‌اند",
+      "severity": "P3",
+      "category": "Scientific Data & Math Rendering",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Arshad 1264 Source Data & LaTeX Pipeline",
+      "affectedFiles": [
+        "src/data/arshad/arshad_1264_y1400.ts ... arshad_1264_y1405.ts",
+        "src/lib/math/katex_sanitizer.ts"
+      ],
+      "affectedRoutes": ["/journey (masked at runtime by sanitizeUnicodeInLatex)"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "تمام ۱۵۶۰ سوال ارشد را مستقیماً بدون sanitizeUnicodeInLatex به katex.renderToString بدهید.",
+        "۵۱ خطای KaTeX ParseError روی الگوهایی مانند \\text{kN\\cdot m} ثبت می‌شود."
+      ],
+      "expectedBehavior": "فرمول‌های منبع داده باید LaTeX استاندارد و معتبر باشند (مثلاً \\text{kN}\\cdot\\text{m}) و به پچ زمان اجرا وابسته نباشند.",
+      "actualBehavior": "۵۱ عبارت خام در سورس داده نامعتبر هستند و تنها به لطف sanitizeUnicodeInLatex در تولید ۰ خطا نشان می‌دهند.",
+      "rootCauseAnalysis": "خطای تایپی در استخراج واحدهای ترکیبی مهندسی هنگام ورود داده.",
+      "userImpact": "در حال حاضر به لطف sanitizer برای کاربر نهایی نامرئی است، اما در خروجی PDF/چاپ یا رندر مستقیم خارج از sanitizer می‌شکند.",
+      "engineeringImpact": "بدهی فنی در کیفیت منبع داده ریاضی.",
+      "recommendedFix": "اصلاح خودکار ۵۱ عبارت در سورس داده به \\text{kN}\\cdot\\text{m} و افزودن تست سخت‌گیرانه KaTeX بدون نیاز به اصلاح خطاهای ساختاری.",
+      "verificationCriteria": "رندر مستقیم تمام ۱۵۶۰ سوال با KaTeX خام بدون sanitize خطای ۰ داشته باشد.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-ARCH-001",
+      "title": "کامپوننت‌ها و استایل‌شیت‌های غول‌پیکر (تا ۵۹۸۰ خط)، کد مرده موتور ارشد، نبود webglcontextrestored در آزمایشگاه خاک و مستندات معماری منقضی",
+      "severity": "P3",
+      "category": "Architecture, Maintainability & 3D Hygiene",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "Core Monoliths, Soil 3D Scene & Architecture Docs",
+      "affectedFiles": [
+        "src/components/journey/journey.css",
+        "src/components/mechanics/Mechanics3DViewer.tsx",
+        "src/components/calculators/EngineeringCalculatorsView.tsx",
+        "src/components/lesson/UniversityLessonView.tsx",
+        "src/index.css",
+        "src/lib/journey/arshad_1264_engine.ts:530-532",
+        "src/components/soil-lab/scene.ts:207,283",
+        "docs/architecture/ARCHITECTURE.md"
+      ],
+      "affectedRoutes": ["Multiple"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["All"],
+      "affectedThemes": ["All"],
+      "reproductionSteps": [
+        "تعداد خطوط فایل‌های فوق را بشمارید (journey.css: 5980، Mechanics3DViewer.tsx: 4096، EngineeringCalculatorsView.tsx: 3162، UniversityLessonView.tsx: 3148، index.css: 2460).",
+        "arshad_1264_engine.ts خط ۵۳۰ را بررسی کنید (clearArshadDraft رشته 'null' می‌نویسد و استفاده نشده است).",
+        "soil-lab/scene.ts را بررسی کنید (فاقد webglcontextrestored و دارای regex دستی WebGL نرم‌افزاری به‌جای detectSoftwareWebGL).",
+        "docs/architecture/ARCHITECTURE.md را بخوانید (هنوز ۱۳ دانشکده و مسیر قدیمی faculty_lessons_loader.ts ذکر شده است)."
+      ],
+      "expectedBehavior": "ماژول‌ها تفکیک‌شده و قابل نگهداری باشند، آزمایشگاه‌های WebGL از هلپرهای استاندارد پلتفرم استفاده کنند و مستندات معماری با واقعیت کد منطبق باشد.",
+      "actualBehavior": "تراکم بالا در ۵ فایل کلیدی ریسک تعارض هم‌زمان بین ایجنت‌ها را بالا می‌برد، توابع مرده در موتور ارشد باقی مانده‌اند و مستند معماری یک دانشکده عقب‌تر از کد است.",
+      "rootCauseAnalysis": "رشد سریع قابلیت‌های دانشگاه و هم‌زمانی توسعه بدون اسپرینت‌های منظم پاکسازی و تفکیک ماژول.",
+      "userImpact": "غیرمستقیم (افزایش زمان رفع باگ و ریسک رگرسیون در انتشارهای آتی، و عدم بازیابی خودکار بوم آزمایشگاه خاک پس از بازگشت کانتکست WebGL).",
+      "engineeringImpact": "هزینه بالای نگهداری و تعارض مرج بین شاخه‌های توسعه.",
+      "recommendedFix": "تفکیک تدریجی journey.css و کامپوننت‌های بالای ۳۰۰۰ خط، حذف exportهای مرده arshad_1264_engine.ts، اتصال soil-lab/scene.ts به detectSoftwareWebGL و webglcontextrestored، و به‌روزرسانی ARCHITECTURE.md به ۱۴ دانشکده.",
+      "verificationCriteria": "تست‌های واحد و معماری پس از پاکسازی سبز بمانند و مستند ARCHITECTURE.md با کاتالوگ واقعی هم‌تراز شود.",
+      "regressionRisk": "کم (در صورت تفکیک مرحله‌ای).",
+      "effort": "L",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-UI-009",
+      "title": "عدم تطابق کنتراست رنگ آبی اصلی حالت تاریک (#0A84FF) با متن سفید زیر حد WCAG 2.2 AA (3.65:1)",
+      "severity": "P2",
+      "category": "UI/UX & Accessibility Contrast",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Dark Mode Primary Accent Buttons & Active Tabs",
+      "affectedFiles": [
+        "src/index.css",
+        "src/components/calculators/EngineeringCalculatorsView.tsx",
+        "src/components/mechanics/AnimationsStudio.tsx",
+        "src/components/views/SavedWorkspaceView.tsx"
+      ],
+      "affectedRoutes": ["/calculators", "/animations", "/saved"],
+      "affectedViewports": ["All (reproduced on 390x844)"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["dark"],
+      "reproductionSteps": [
+        "حالت تاریک (Dark Mode) را فعال کنید.",
+        "مسیرهای /calculators، /animations و /saved را باز کرده و کنتراست متن سفید روی پس‌زمینه rgb(10, 132, 255) را بسنجید."
+      ],
+      "expectedBehavior": "دکمه‌های اصلی با متن سفید عادی (14px-16px) باید حداقل کنتراست 4.5:1 مطابق WCAG 2.2 AA داشته باشند.",
+      "actualBehavior": "نسبت کنتراست rgb(255,255,255) روی rgb(10,132,255) برابر 3.65:1 است (در دکمه‌های «ورودی‌ها»، «تحلیلگر قاب دوبعدی»، «توقف»، «دانلود پشتیبان JSON» و «مشاهده ۱۴ دانشکده»).",
+      "rootCauseAnalysis": "استفاده از آبی روشن #0A84FF iOS برای پس‌زمینه دکمه‌های متنی سفید بدون تیره‌سازی به حدود #0066CC یا #005EC4.",
+      "userImpact": "افت خوانایی برچسب دکمه‌های کلیدی در حالت تاریک به‌ویژه برای کاربران با ضعف بینایی.",
+      "engineeringImpact": "نیاز به اصلاح یک توکن رنگی متمرکز برای اکشن‌های primary در حالت تاریک.",
+      "recommendedFix": "تیره‌کردن پس‌زمینه دکمه‌های primary با متن سفید در حالت تاریک به #0062CC (کنتراست > 5.5:1) و استفاده از #389BFF صرفاً برای آیکون‌ها/متون روی پس‌زمینه تیره.",
+      "verificationCriteria": "اندازه‌گیری خودکار کنتراست تمام دکمه‌های حالت تاریک روی /calculators، /animations و /saved حداقل 4.5:1 باشد.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-UI-010",
+      "title": "فلش سفید هنگام بارگذاری اولیه در حالت تاریک (FOWT) به دلیل نبود اسکریپت پیش‌رندر تم در index.html",
+      "severity": "P2",
+      "category": "UI/UX & Theme Initialization",
+      "evidenceStatus": "CONFIRMED",
+      "affectedSubsystem": "HTML Entry Point & Dark Theme Bootstrap",
+      "affectedFiles": [
+        "index.html"
+      ],
+      "affectedRoutes": ["All routes on cold load"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["dark"],
+      "reproductionSteps": [
+        "تم سایت را روی حالت تاریک بگذارید و فایل index.html را بررسی کنید.",
+        "صفحه را به‌صورت کامل بازآوری (hard reload) کنید."
+      ],
+      "expectedBehavior": "اسکریپت سبک inline در <head> پیش از اولین رنگ‌آمیزی (first paint) کلاس .dark و پس‌زمینه تیره را از localStorage یا prefers-color-scheme اعمال کند.",
+      "actualBehavior": "در index.html هیچ اسکریپت inline برای اعمال کلاس .dark وجود ندارد؛ بنابراین تا اجرای باندل React، پس‌زمینه روشن نمایش داده شده و فلش سفید ایجاد می‌شود.",
+      "rootCauseAnalysis": "اعمال کلاس .dark فقط در لایه React پس از mount.",
+      "userImpact": "فلش سفید آزاردهنده در محیط‌های کم‌نور هنگام بازکردن یا رفرش اپ.",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "افزودن اسکریپت inline کوتاه (کمتر از ۱۰ خط) در <head> فایل index.html برای ست‌کردن فوری کلاس dark روی documentElement پیش از paint.",
+      "verificationCriteria": "در بازآوری سرد حالت تاریک، هیچ فریم سفیدرنگی پیش از رندر React ثبت نشود.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-UI-011",
+      "title": "پراکندگی شدید ارتفاع دکمه‌ها (تا ۷ ارتفاع مختلف در یک صفحه) و حذف هدر دانشگاه همراه با نمایش داک موبایلی در دسکتاپ ۱۴۴۰px مسیر /journey",
+      "severity": "P2",
+      "category": "Design System & Desktop/Mobile Navigation",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Dashboard, Home, Journey Desktop Shell",
+      "affectedFiles": [
+        "src/components/dashboard/StudyDashboardView.tsx",
+        "src/components/journey/JourneyApp.tsx",
+        "src/components/journey/journey.css",
+        "src/components/home/UniversityHomeView.tsx"
+      ],
+      "affectedRoutes": ["/dashboard", "/journey", "/", "/animations"],
+      "affectedViewports": ["390x844", "1440x900 (reproduced)"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "ارتفاع تمام دکمه‌های قابل کلیک بالای صفحه را در /dashboard و /journey روی ۳۹۰px بسنجید.",
+        "صفحه /journey را در عرض دسکتاپ ۱۴۴۰×۹۰۰ باز کنید (p1-journey-desktop.png)."
+      ],
+      "expectedBehavior": "دکمه‌ها در ۲ تا ۳ سایز استاندارد (sm/md/lg) محدود شوند و در دسکتاپ ۱۴۴۰px مسیر /journey هدر ناوبری دانشگاه حفظ شده و به جای داک شناور موبایل از ناوبری دسکتاپ استفاده شود.",
+      "actualBehavior": "در /dashboard هفت ارتفاع متفاوت دکمه (28, 36, 40, 42, 44, 50, 56px) و ۵ شعاع متفاوت وجود دارد؛ در دسکتاپ ۱۴۴۰px مسیر /journey کل نوار ناوبری بالای دانشگاه حذف شده، ۹ چیپ افقی نمایش داده می‌شود و داک پایین موبایلی روی صفحه بزرگ دسکتاپ شناور مانده است.",
+      "rootCauseAnalysis": "نبود مقیاس استاندارد واحد برای ارتفاع/شعاع دکمه‌ها و طراحی موبایل‌محور مستقل برای شِل /journey بدون تطبیق کامل با شِل دسکتاپ دانشگاه.",
+      "userImpact": "حس شلوغی و بی‌نظمی بصری دکمه‌ها و سردرگمی کاربر دسکتاپ برای بازگشت از /journey به دانشکده‌ها و آزمایشگاه‌ها.",
+      "engineeringImpact": "نگهداری دو شِل مجزا.",
+      "recommendedFix": "استانداردسازی دکمه‌ها به ۳ سایز واحد (36px/44px/52px) و ادغام ناوبری دسکتاپ /journey با AppHeader یا نمایش لینک بازگشت صریح به دانشکده‌ها و تبدیل داک پایین به سایدبار/تب دسکتاپ در عرض‌های >= 1024px.",
+      "verificationCriteria": "تعداد ارتفاع‌های دکمه در هر صفحه حداکثر ۳ مقدار استاندارد باشد و در دسکتاپ ۱۴۴۰px کاربر مستقیماً از /journey به سایر بخش‌های دانشگاه دسترسی داشته باشد.",
+      "regressionRisk": "متوسط.",
+      "effort": "L",
+      "dependencies": ["BUG-UI-002"]
+    },
+    {
+      "bugId": "BUG-TYPO-005",
+      "title": "افت جزئی کنتراست تب فعال داک و بردکرامب‌ها در حالت روشن (4.2:1 تا 4.3:1) و شکستن تک‌واحدی mm در موبایل ماشین‌حساب",
+      "severity": "P3",
+      "category": "Typography & Contrast Polish",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Mobile Dock Active Labels, Breadcrumbs & Calculator Unit Wrapping",
+      "affectedFiles": [
+        "src/app/layout/campus-navigation.css",
+        "src/components/mechanics/AnimationsStudio.tsx",
+        "src/components/views/SavedWorkspaceView.tsx",
+        "src/components/calculators/EngineeringCalculatorsView.tsx"
+      ],
+      "affectedRoutes": ["/calculators", "/podcasts", "/animations", "/saved", "/dashboard"],
+      "affectedViewports": ["390x844 (reproduced)"],
+      "affectedLanguages": ["fa"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "در حالت روشن روی عرض ۳۹۰×۸۴۴ کنتراست تب فعال داک («آزمایشگاه»، «بیشتر») و بردکرامب («خانه /») را بسنجید.",
+        "در /calculators برچسب «قطر سوراخ پین d (۰=بدون سوراخ) mm» را مشاهده کنید (p1-calculators-dark-mobile.png)."
+      ],
+      "expectedBehavior": "کنتراست متن‌های ۱۳px حداقل 4.5:1 باشد و واحد اندازه‌گیری (mm) بدون شکستن یتیم در خط جداگانه نمایش داده شود.",
+      "actualBehavior": "کنتراست «آزمایشگاه» برابر 4.2:1 و «بیشتر» و «خانه /» برابر 4.3:1 است؛ واحد mm در برچسب ورودی ماشین‌حساب به تنهایی به خط دوم می‌افتد.",
+      "rootCauseAnalysis": "رنگ متن رنگی کمی روشن روی پس‌زمینه کپسول رنگی در حالت روشن و نبود whitespace-nowrap روی برچسب واحد کنار عنوان ورودی.",
+      "userImpact": "جزئی (افت خفیف خوانایی در نور شدید و بی‌نظمی تایپوگرافی برچسب واحد).",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "تیره‌تر کردن یک پله رنگ متن تب فعال داک و بردکرامب تا بالای 4.8:1 و قرار دادن واحد (mm, kN) در badge غیرقابل‌شکست (shrink-0) یا داخل کادر ورودی.",
+      "verificationCriteria": "کنتراست تب‌های داک و بردکرامب >= 4.5:1 باشد و هیچ واحد اندازه‌گیری به‌تنهایی در خط دوم نیفتد.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-FUNC-001",
+      "title": "نادیده‌گرفته‌شدن صفت download روی لینک‌های cross-origin «دانلود M4A» پادکست‌ها (cdn.jsdelivr.net فاقد Content-Disposition: attachment)",
+      "severity": "P2",
+      "category": "Functional Audit & Media Downloads",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Podcasts Hub & Faculty Podcast Player",
+      "affectedFiles": [
+        "src/components/podcasts/PodcastsHubView.tsx",
+        "src/components/lesson/FacultyPodcastPlayer.tsx",
+        "src/lib/podcasts/podcast_catalog.ts"
+      ],
+      "affectedRoutes": ["/podcasts", "/faculty/fac01", "/faculty/fac03", "/faculty/fac13", "/faculty/fac14"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "در /podcasts یا پلیر پادکست یک دانشکده، هدر پاسخ لینک «دانلود M4A» را بررسی کنید (curl -sI).",
+        "پاسخ سرور cdn.jsdelivr.net دارای HTTP/2 200 و content-type: audio/mp4 اما فاقد هدر Content-Disposition: attachment است."
+      ],
+      "expectedBehavior": "کلیک روی دکمه «دانلود M4A» باید فایل صوتی را روی دستگاه دانشجو ذخیره کند، نه اینکه او را از صفحه دانشگاه خارج کرده و جریان صوتی خام را در تب باز کند.",
+      "actualBehavior": "مطابق استاندارد HTML، مرورگرها صفت download را روی لینک‌های cross-origin بدون Content-Disposition: attachment نادیده می‌گیرند؛ در نتیجه کلیک روی «دانلود M4A» دانلود واقعی انجام نمی‌دهد.",
+      "rootCauseAnalysis": "تکیه صرف بر <a href='https://cdn.jsdelivr.net/...' download> برای فایل‌های میزبانی‌شده روی دامنه خارجی.",
+      "userImpact": "دانشجو نمی‌تواند پادکست‌ها را با یک لمس برای گوش‌دادن آفلاین دانلود کند و ممکن است از صفحه درس خارج شود.",
+      "engineeringImpact": "کم؛ قابل حل در کلاینت با fetch -> Blob -> ObjectURL (با نمایش پیشرفت دانلود) یا پروکسی هدر Content-Disposition.",
+      "recommendedFix": "تبدیل اکشن «دانلود M4A» به هندلر fetch-to-Blob با نشانگر درصد دانلود و fallback ایمن target='_blank' rel='noopener noreferrer'.",
+      "verificationCriteria": "کلیک روی «دانلود M4A» در کرومیوم فایل .m4a را با نام معتبر دانلود کند بدون خروج از صفحه.",
+      "regressionRisk": "بسیار کم (jsDelivr دارای CORS باز Access-Control-Allow-Origin: * است).",
+      "effort": "S",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-FUNC-002",
+      "title": "عدم تطابق برچسب دکمه هدر «ورود» (ورود یا ساخت حساب کاربری) با مقصد واقعی آن (/dashboard — میز مطالعه)",
+      "severity": "P3",
+      "category": "Functional UX & Navigation Clarity",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "App Header Account Entry",
+      "affectedFiles": [
+        "src/app/layout/AppHeader.tsx",
+        "src/components/dashboard/StudyDashboardView.tsx"
+      ],
+      "affectedRoutes": ["All routes (Header)"],
+      "affectedViewports": ["All (reproduced on 390x844)"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "در حالت مهمان، روی دکمه هدر با برچسب «ورود» (aria-label='ورود یا ساخت حساب کاربری') کلیک کنید.",
+        "به جای باز شدن فرم ورود، کاربر به صفحه /dashboard («میز مطالعهٔ من») منتقل می‌شود و باید دوباره روی «ورود / ساخت حساب» کلیک کند."
+      ],
+      "expectedBehavior": "کلیک روی دکمه «ورود یا ساخت حساب کاربری» یا مستقیماً مودال ورود را باز کند، یا برچسب آن صراحتاً «میز مطالعه / حساب» باشد.",
+      "actualBehavior": "برچسب دکمه وعده «ورود» می‌دهد اما مسیر /dashboard بدون فرم ورودی باز می‌شود و نیازمند کلیک دوم است.",
+      "rootCauseAnalysis": "استفاده از دکمه ورود به عنوان میان‌بر صفحه داشبورد مطالعه در حالت مهمان بدون هم‌خوانی برچسب.",
+      "userImpact": "اصطکاک جزئی (یک کلیک اضافی برای ورود به حساب).",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "باز کردن مستقیم مودال ورود هنگام کلیک در حالت مهمان (یا تغییر برچسب به «میز مطالعه» همراه با اکشن ورود واضح).",
+      "verificationCriteria": "مقصد دکمه هدر دقیقاً با برچسب و aria-label آن منطبق باشد.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-UI-012",
+      "title": "سرریز افقی دکمه بنر خطای درس نامعتبر (+۷۵px در ۳۲۰px، +۳۵px در ۳۶۰px، +۵px در ۳۹۰px) برای دانشکده‌های دارای نام بلند",
+      "severity": "P2",
+      "category": "Mobile Layout & Deep-Link Error State",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Faculty Invalid Lesson Fallback Banner",
+      "affectedFiles": [
+        "src/components/faculty/FacultiesPortalView.tsx"
+      ],
+      "affectedRoutes": ["/faculty/fac12?lesson=<invalid_id>", "Any faculty with long title and invalid ?lesson param"],
+      "affectedViewports": ["320x568 (+75px)", "360x800 (+35px)", "390x844 (+5px)"],
+      "affectedLanguages": ["fa"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "یک لینک عمیق با شناسه درس نامعتبر یا تغییرنام‌یافته مانند /faculty/fac12?lesson=f12_calc1_limits را در عرض ۳۲۰px، ۳۶۰px یا ۳۹۰px باز کنید.",
+        "دکمه کهربایی «رفتن به نمای دانشکده ریاضیات و محاسبات مهندسی عمران» را بررسی کنید."
+      ],
+      "expectedBehavior": "دکمه بازگشت در بنر خطا باید درون عرض صفحه wrap شود (max-w-full whitespace-normal) و ارتفاع لمسی حداقل ۴۴px داشته باشد.",
+      "actualBehavior": "دکمه با کلاس min-h-[38px] و عرض ۳۶۴px بدون شکست خط، از لبه چپ صفحه در حالت RTL بیرون می‌زند (left: -75px در ۳۲۰px) و باعث سرریز افقی کل صفحه می‌شود.",
+      "rootCauseAnalysis": "عدم استفاده از whitespace-normal و max-w-full روی دکمه حاوی نام کامل دانشکده.",
+      "userImpact": "خراب‌شدن چیدمان و اسکرول افقی هنگام بازکردن لینک‌های قدیمی/اشتباه در موبایل.",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "افزودن max-w-full whitespace-normal text-center و min-h-[44px] به دکمه بازگشت بنر درس یافت‌نشده.",
+      "verificationCriteria": "بازکردن /faculty/fac12?lesson=invalid در ۳۲۰px باید سرریز افقی ۰px داشته باشد.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-ASSET-001",
+      "title": "خطای HTTP 403 در CDN اصلی (jsDelivr) برای ۴ تصویر هیروی درسنامه (متاثرکننده ۴۷ درس) و ثبت خطای شبکه در کنسول پیش از بازیابی از GitHub Raw",
+      "severity": "P3",
+      "category": "Media Assets & CDN Reliability",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "Lesson Hero Images & CDN Resolver",
+      "affectedFiles": [
+        "src/components/lesson/InteractiveConceptLab.tsx",
+        "src/platform/media/media_resolver.ts"
+      ],
+      "affectedRoutes": ["/faculty/fac03?lesson=f3_phase", "/faculty/fac12?lesson=f12_e*", "/faculty/fac12?lesson=f12_j*", "47 lessons total"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["fa", "bi", "en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "تمام ۳۵ تصویر هیروی یکتای lessonHeroImage را با curl -sI روی هر دو میزبان jsDelivr و GitHub Raw تست کنید یا درس /faculty/fac03?lesson=f3_phase را در کرومیوم باز کنید.",
+        "چهار فایل fac03-geotech-hero.webp (۳۲ درس)، fac12-math-e-hero.webp (۶ درس)، fac12-math-j-hero.webp (۴ درس) و msc-core-hero.webp (۵ درس) روی cdn.jsdelivr.net کد ۴۰۳ برمی‌گردانند و روی GitHub Raw کد ۲۰۰ دارند."
+      ],
+      "expectedBehavior": "تمام ۳۵ تصویر هیروی درسنامه‌ها باید با کد HTTP 200 از CDN اصلی (jsDelivr) بارگذاری شوند تا کنسول بدون خطای شبکه بماند و تاخیر fallback رخ ندهد.",
+      "actualBehavior": "۳۱ از ۳۵ تصویر در jsDelivr کد ۲۰۰ می‌دهند اما ۴ تصویر با ۴۰۳ شکست می‌خورند و در هر بار بازکردن درس ۲ خطای net::ERR_FAILED در کنسول ثبت می‌شود پیش از آنکه fallbackSrc تصویر را از raw.githubusercontent.com بارگذاری کند.",
+      "rootCauseAnalysis": "محدودیت/کش خطای لبه jsDelivr روی شاخه @main برای ۴ فایل مشخص (یا اندازه/پالیسی فایل در مخزن mehvarrah/daneshkade-omran-media).",
+      "userImpact": "جزئی (تاخیر اضافی بارگذاری تصویر هیرو و ثبت خطا در کنسول؛ تصویر نهایی به لطف fallback نمایش داده می‌شود).",
+      "engineeringImpact": "آلودگی لاگ خطاهای شبکه و اتکای ناخواسته به raw.githubusercontent.com که محدودیت نرخ (rate-limit) دارد.",
+      "recommendedFix": "پاکسازی کش jsDelivr (purge) یا پین‌کردن نسخه تگ‌شده مخزن رسانه و بررسی حجم ۴ فایل webp فوق.",
+      "verificationCriteria": "تست HTTP HEAD روی تمام ۳۵ فایل lessons/*-hero.webp در cdn.jsdelivr.net نتیجه 35/35 HTTP 200 برگرداند.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    },
+    {
+      "bugId": "BUG-TYPO-006",
+      "title": "نشت پسوند فارسی «· دانشگاه عمران» در عنوان تب مرورگر (document.title) هنگام فعال بودن حالت انگلیسی (EN) در صفحات دانشکده، فصل و پخش‌کننده",
+      "severity": "P3",
+      "category": "Internationalization & Document Metadata",
+      "evidenceStatus": "REPRODUCED",
+      "affectedSubsystem": "App Document Title Synchronization",
+      "affectedFiles": [
+        "src/App.tsx:554-555,607-616"
+      ],
+      "affectedRoutes": ["/faculty/:id", "/faculty/:id?lesson=:lessonId", "/chapter/:id", "/player/*"],
+      "affectedViewports": ["All"],
+      "affectedLanguages": ["en"],
+      "affectedThemes": ["light", "dark"],
+      "reproductionSteps": [
+        "زبان برنامه را به EN تغییر دهید.",
+        "وارد /faculty/fac03?lesson=f3_phase شوید و document.title را بخوانید."
+      ],
+      "expectedBehavior": "در حالت EN تمام مسیرها باید از پسوند انگلیسی «· Civil Engineering University» (همانند /journey و /) استفاده کنند.",
+      "actualBehavior": "عنوان صفحه به شکل «Soil Mechanics & Foundation Engineering · دانشگاه عمران» با پسوند فارسی ثابت رندر می‌شود.",
+      "rootCauseAnalysis": "رشته ثابت '· دانشگاه عمران' در خطوط ۵۵۵، ۶۰۸، ۶۱۲ و ۶۱۶ فایل src/App.tsx بدون شرط langMode === 'en'.",
+      "userImpact": "جزئی (ناهمگونی زبانی در عنوان تب مرورگر و بوکمارک کاربران انگلیسی‌زبان).",
+      "engineeringImpact": "بسیار کم.",
+      "recommendedFix": "استفاده از ثابت brandSuffix = langMode === 'en' ? 'Civil Engineering University' : 'دانشگاه عمران' در کل افکت document.title.",
+      "verificationCriteria": "در حالت EN هیچ کاراکتر فارسی در document.title هیچ‌یک از مسیرها وجود نداشته باشد.",
+      "regressionRisk": "بسیار کم.",
+      "effort": "XS",
+      "dependencies": []
+    }
+  ]
+}

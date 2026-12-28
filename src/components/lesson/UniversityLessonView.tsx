@@ -290,6 +290,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
   const account = useOptionalAccountSession();
   const isSignedIn = account?.status === 'signed_in';
+  const noteDraftOwner = isSignedIn ? (account?.summary?.user.id ?? null) : 'guest';
   const saveStudyPosition = account?.saveStudyPosition;
   const serverCompletedForLesson = Boolean(
     isSignedIn && account?.serverCompletedSet.has(lesson.subtopicId)
@@ -329,12 +330,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       ? serverNoteForLesson?.body ?? ''
       : readLessonNotes()[lesson.subtopicId] || '';
     savedNoteBaselineRef.current = savedNote;
-    const unsavedDraft = readLessonNoteDraft(lesson.subtopicId);
+    const unsavedDraft = noteDraftOwner
+      ? readLessonNoteDraft(lesson.subtopicId, noteDraftOwner)
+      : null;
     if (unsavedDraft !== null && unsavedDraft !== savedNote) {
       // Restore the unsaved draft from a previous visit to this lesson.
       setNoteDraft(unsavedDraft);
     } else {
-      if (unsavedDraft !== null) clearLessonNoteDraft(lesson.subtopicId);
+      if (unsavedDraft !== null && noteDraftOwner) {
+        clearLessonNoteDraft(lesson.subtopicId, noteDraftOwner);
+      }
       setNoteDraft(savedNote);
     }
     setNoteOpen(false);
@@ -344,7 +349,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     setFailedImages({});
     setFlashcardIdx(0);
     setFlashcardFlipped(false);
-  }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab, isSignedIn]);
+  }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab, isSignedIn, noteDraftOwner]);
 
   // Reflect confirmed server completion & bookmark status without resetting open UI panels/notes.
   useEffect(() => {
@@ -363,13 +368,15 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     if (isSignedIn && !noteOpen) {
       const serverNote = serverNoteForLesson?.body ?? '';
       savedNoteBaselineRef.current = serverNote;
-      const unsavedDraft = readLessonNoteDraft(lesson.subtopicId);
+      const unsavedDraft = noteDraftOwner
+        ? readLessonNoteDraft(lesson.subtopicId, noteDraftOwner)
+        : null;
       // Never clobber an unsaved local draft with the server copy.
       if (unsavedDraft === null || unsavedDraft === serverNote) {
         setNoteDraft(serverNote);
       }
     }
-  }, [isSignedIn, noteOpen, lesson.subtopicId, serverNoteForLesson?.id, serverNoteForLesson?.version, serverNoteForLesson?.body]);
+  }, [isSignedIn, noteDraftOwner, noteOpen, lesson.subtopicId, serverNoteForLesson?.id, serverNoteForLesson?.version, serverNoteForLesson?.body]);
 
   useEffect(() => {
     if (!lightboxFigure || typeof window === 'undefined') return;
@@ -463,16 +470,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     }
   };
 
-  // Auto-save the unsaved note draft (one key per lesson) on every edit, so
-  // leaving the lesson or closing the tab does not lose the text. Editing
-  // back to the saved text clears the draft again.
+  // Auto-save the unsaved note draft (scoped per owner and lesson) on every edit,
+  // so leaving the lesson or closing the tab does not lose the text while
+  // preventing cross-account leakage on shared browsers.
   const handleNoteDraftChange = (value: string) => {
     setNoteDraft(value);
     setNoteSavedToast(false);
+    if (!noteDraftOwner) return;
     if (value === savedNoteBaselineRef.current) {
-      clearLessonNoteDraft(lesson.subtopicId);
+      clearLessonNoteDraft(lesson.subtopicId, noteDraftOwner);
     } else {
-      saveLessonNoteDraft(lesson.subtopicId, value);
+      saveLessonNoteDraft(lesson.subtopicId, value, noteDraftOwner);
     }
   };
 
@@ -491,7 +499,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         setNoteQueuedOffline(Boolean(result.queuedOffline));
         if (!result.queuedOffline) {
           savedNoteBaselineRef.current = noteDraft;
-          clearLessonNoteDraft(lesson.subtopicId);
+          if (noteDraftOwner) clearLessonNoteDraft(lesson.subtopicId, noteDraftOwner);
         }
         setNoteSavedToast(true);
         if (typeof window !== 'undefined') {
@@ -511,7 +519,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     const result = saveLessonNote(lesson.subtopicId, noteDraft);
     if (result[STUDY_WRITE_OK]) {
       savedNoteBaselineRef.current = noteDraft;
-      clearLessonNoteDraft(lesson.subtopicId);
+      clearLessonNoteDraft(lesson.subtopicId, 'guest');
       setSyncFeedbackError(null);
       setNoteQueuedOffline(false);
       setNoteSavedToast(true);

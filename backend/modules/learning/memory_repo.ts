@@ -164,14 +164,16 @@ export class InMemoryLearningRepository implements LearningRepository {
       0,
       50
     );
+    const total = Math.max(1, Math.floor(input.total));
+    const score = Math.max(-total, Math.min(total, Math.floor(input.score)));
     const record: ExamAttemptRecord = {
       id: crypto.randomUUID(),
       userId,
       examKind: input.examKind,
       examId: input.examId,
       source: input.source ?? 'live_attempt',
-      score: Math.max(0, Math.min(input.total, Math.floor(input.score))),
-      total: Math.max(1, Math.floor(input.total)),
+      score,
+      total,
       wrongQuestionIds: dedupWrong,
       fingerprint: input.fingerprint ?? null,
       attemptedAt: input.attemptedAt ?? now,

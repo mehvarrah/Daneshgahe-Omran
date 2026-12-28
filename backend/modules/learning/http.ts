@@ -81,7 +81,7 @@ const PostExamAttemptBodySchema = z
       'practice',
     ]),
     examId: ContentIdParamSchema,
-    score: z.number().int().min(0).max(500),
+    score: z.number().int().min(-500).max(500),
     total: z.number().int().min(1).max(500),
     wrongQuestionIds: z
       .array(
@@ -99,6 +99,10 @@ const PostExamAttemptBodySchema = z
   .strict()
   .refine((v) => v.score <= v.total, {
     message: 'score cannot exceed total',
+    path: ['score'],
+  })
+  .refine((v) => v.score >= -v.total, {
+    message: 'score cannot be less than -total',
     path: ['score'],
   });
 

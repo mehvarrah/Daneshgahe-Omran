@@ -326,7 +326,7 @@ export class PostgresLearningRepository implements LearningRepository {
       ...new Set((input.wrongQuestionIds ?? []).map((q) => q.trim()).filter(Boolean)),
     ].slice(0, 50);
     const total = Math.max(1, Math.floor(input.total));
-    const score = Math.max(0, Math.min(total, Math.floor(input.score)));
+    const score = Math.max(-total, Math.min(total, Math.floor(input.score)));
     const source: ExamAttemptSource = input.source ?? 'live_attempt';
     const attemptedAt = input.attemptedAt ?? new Date();
 

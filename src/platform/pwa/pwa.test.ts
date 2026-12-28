@@ -240,6 +240,18 @@ test('PWA compliance guard: vite.config.ts, tsconfig.json, index.html, and cache
     false,
     'vite.config.ts must not cache or reference external Google Fonts'
   );
+  // Cold offline boot requires precaching the core entry and vendor JS chunks
+  for (const shellPattern of [
+    'assets/index-*.js',
+    'assets/rolldown-runtime-*.js',
+    'assets/vendor-react-*.js',
+    'assets/vendor-icons-*.js',
+  ]) {
+    assert.ok(
+      viteConfig.includes(shellPattern),
+      `vite.config.ts workbox.globPatterns must precache boot-shell chunk "${shellPattern}"`
+    );
+  }
 
   // TypeScript client types registered
   assert.ok(

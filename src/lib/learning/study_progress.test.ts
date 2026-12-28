@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test, { beforeEach } from 'node:test';
 import {
+  STUDY_STORAGE_KEYS,
   STUDY_WRITE_OK,
   clearLessonNoteDraft,
+  lessonNoteDraftKey,
+  purgeUserLessonNoteDrafts,
   readCompletedLessonIds,
   readLessonBookmarks,
   readLessonNoteDraft,
@@ -19,6 +22,10 @@ const store = new Map<string, string>();
 let failWrites = false;
 
 const localStorageMock = {
+  get length() {
+    return store.size;
+  },
+  key: (index: number) => [...store.keys()][index] ?? null,
   getItem: (key: string) => store.get(key) ?? null,
   setItem: (key: string, value: string) => {
     if (failWrites) throw new Error('QuotaExceededError');
@@ -111,3 +118,26 @@ test('unsaved note drafts are stored per lesson and restored on return', () => {
   assert.equal(saveLessonNoteDraft('f1_vectors', 'ذخیره نمی‌شود'), false);
   assert.equal(readLessonNoteDraft('f1_vectors'), null);
 });
+
+test('lesson note drafts are strictly isolated per account owner and purged on logout', () => {
+  // Legacy unscoped draft is readable only by guest, NEVER by signed-in accounts
+  store.set(`${STUDY_STORAGE_KEYS.noteDraftPrefix}f3_phase`, 'پیش‌نویس قدیمی مهمان');
+  assert.equal(readLessonNoteDraft('f3_phase', 'guest'), 'پیش‌نویس قدیمی مهمان');
+  assert.equal(readLessonNoteDraft('f3_phase', 'user-a'), null);
+
+  assert.equal(saveLessonNoteDraft('f3_phase', 'یادداشت خصوصی الف', 'user-a'), true);
+  assert.equal(saveLessonNoteDraft('f3_phase', 'یادداشت خصوصی ب', 'user-b'), true);
+  assert.equal(saveLessonNoteDraft('f3_phase', 'یادداشت جدید مهمان', 'guest'), true);
+
+  assert.equal(lessonNoteDraftKey('f3_phase', 'user-a'), 'daneshkade_study_note_draft_v1::user-a::f3_phase');
+  assert.equal(readLessonNoteDraft('f3_phase', 'user-a'), 'یادداشت خصوصی الف');
+  assert.equal(readLessonNoteDraft('f3_phase', 'user-b'), 'یادداشت خصوصی ب');
+  assert.equal(readLessonNoteDraft('f3_phase', 'guest'), 'یادداشت جدید مهمان');
+
+  // Purging user-a removes only user-a drafts
+  purgeUserLessonNoteDrafts('user-a');
+  assert.equal(readLessonNoteDraft('f3_phase', 'user-a'), null);
+  assert.equal(readLessonNoteDraft('f3_phase', 'user-b'), 'یادداشت خصوصی ب');
+  assert.equal(readLessonNoteDraft('f3_phase', 'guest'), 'یادداشت جدید مهمان');
+});
+

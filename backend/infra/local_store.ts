@@ -125,6 +125,8 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
 
   loadState();
 
+  let tempWriteSeq = 0;
+
   const persistNow = (): void => {
     fs.mkdirSync(resolvedDir, { recursive: true, mode: 0o700 });
     const state = {
@@ -139,13 +141,25 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
       privacyTombstones: privacyRepo.exportSnapshot(),
       journey: journeyRepo.exportSnapshot(),
     };
-    const tmpPath = path.resolve(resolvedDir, `${LOCAL_STATE_FILENAME}.${process.pid}.tmp`);
+    const tmpPath = path.resolve(
+      resolvedDir,
+      `${LOCAL_STATE_FILENAME}.${process.pid}.${Date.now()}.${++tempWriteSeq}.tmp`
+    );
     if (!tmpPath.startsWith(resolvedDir + path.sep)) {
       throw new Error('Invalid local store temp path boundary');
     }
-    fs.writeFileSync(tmpPath, JSON.stringify(state), { encoding: 'utf8', mode: 0o600 });
-    fs.renameSync(tmpPath, stateFilePath);
-    fs.chmodSync(stateFilePath, 0o600);
+    try {
+      fs.writeFileSync(tmpPath, JSON.stringify(state), { encoding: 'utf8', mode: 0o600 });
+      fs.renameSync(tmpPath, stateFilePath);
+      fs.chmodSync(stateFilePath, 0o600);
+    } catch (err) {
+      try {
+        fs.rmSync(tmpPath, { force: true });
+      } catch {
+        // Best-effort cleanup of partial temp file
+      }
+      throw err;
+    }
   };
 
   return {

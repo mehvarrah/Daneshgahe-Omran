@@ -322,7 +322,35 @@ test('Phase 7 Today Review, Live vs Imported Exams, Chopra Ch. 8 sync & 2-user i
     assert.equal(todayB.data.counts.totalDue, 0);
     const examsB = await reqJson(srv.baseUrl, userB.jar, 'GET', '/api/v1/learning/exams');
     assert.equal(examsB.data.counts.total, 0);
+
+    // Negative Sanjesh 3:1 exam score (-10 out of 30 -> -33%) persists accurately without clamping to 0
+    const negExamRes = await reqJson(srv.baseUrl, userB.jar, 'POST', '/api/v1/learning/exams', {
+      body: {
+        examKind: 'english_1264',
+        examId: 'arshad_1264_y1404',
+        score: -10,
+        total: 30,
+        wrongQuestionIds: ['q1', 'q2'],
+      },
+    });
+    assert.equal(negExamRes.res.status, 201);
+    assert.equal(negExamRes.data.attempt.score, -10);
+    assert.equal(negExamRes.data.attempt.total, 30);
+    assert.equal(negExamRes.data.attempt.percent, -33);
+
+    // Out-of-bounds negative score (score < -total) is rejected with 400
+    const badNegRes = await reqJson(srv.baseUrl, userB.jar, 'POST', '/api/v1/learning/exams', {
+      body: {
+        examKind: 'english_1264',
+        examId: 'arshad_1264_y1404',
+        score: -31,
+        total: 30,
+        wrongQuestionIds: [],
+      },
+    });
+    assert.equal(badNegRes.res.status, 400);
   } finally {
     await srv.close();
   }
 });
+

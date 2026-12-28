@@ -307,10 +307,10 @@ function parseAccountExportV1(
           ? (raw.examKind as NormalizedExamImport['examKind'])
           : null;
       const examId = typeof raw.examId === 'string' ? raw.examId.trim().slice(0, 120) : '';
-      const score = typeof raw.score === 'number' && Number.isFinite(raw.score) ? Math.max(0, Math.floor(raw.score)) : null;
       const total = typeof raw.total === 'number' && Number.isFinite(raw.total) ? Math.floor(raw.total) : null;
+      const score = typeof raw.score === 'number' && Number.isFinite(raw.score) ? Math.floor(raw.score) : null;
       if (!examKind || !examId || score === null || total === null || total < 1) continue;
-      const safeScore = Math.min(score, total);
+      const safeScore = Math.max(-total, Math.min(score, total));
       const wrongQuestionIds = Array.isArray(raw.wrongQuestionIds)
         ? raw.wrongQuestionIds
             .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
@@ -868,10 +868,10 @@ export function parseAndNormalizeImportPayload(input: {
   if (isPlainObject(obj.englishState) && Array.isArray(obj.englishState.examAttempts)) {
     for (const rawAttempt of obj.englishState.examAttempts.slice(0, 50)) {
       if (!isPlainObject(rawAttempt)) continue;
-      const score = typeof rawAttempt.score === 'number' && Number.isFinite(rawAttempt.score) ? Math.max(0, Math.floor(rawAttempt.score)) : null;
       const total = typeof rawAttempt.total === 'number' && Number.isFinite(rawAttempt.total) ? Math.floor(rawAttempt.total) : null;
+      const score = typeof rawAttempt.score === 'number' && Number.isFinite(rawAttempt.score) ? Math.floor(rawAttempt.score) : null;
       if (score === null || total === null || total < 1) continue;
-      const safeScore = Math.min(score, total);
+      const safeScore = Math.max(-total, Math.min(score, total));
       const examId = typeof rawAttempt.id === 'string' && rawAttempt.id.trim() ? rawAttempt.id.trim().slice(0, 80) : 'msc_1264';
       const atStr = typeof rawAttempt.date === 'string' ? rawAttempt.date : typeof rawAttempt.attemptedAt === 'string' ? rawAttempt.attemptedAt : '';
       const fingerprint = sha256Hex(`english_1264|${examId}|${safeScore}|${total}|${atStr}`);

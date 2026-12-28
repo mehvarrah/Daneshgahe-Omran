@@ -130,13 +130,55 @@ export function clearGuestJourneyCache(): boolean {
 }
 
 /**
- * Removes all account-scoped Journey caches for a single user (logout, revocation, deletion).
+ * Known account-scoped key prefixes across the platform. Any localStorage key
+ * ending with `::${userId}` or containing `::${userId}::` is owned by that
+ * account and purged on logout, session revocation, or account deletion.
+ */
+export const ACCOUNT_SCOPED_STORAGE_PREFIXES = [
+  USER_CACHE_PREFIX,
+  USER_OPS_PREFIX,
+  USER_META_PREFIX,
+  'omran_journey_focus_v1::',
+  'omran_journey_arshad_bridge_v1::',
+  'omran_arshad_1264_history_v1::',
+  'omran_arshad_timed_exam_v1::',
+  'omran_arshad_audit_notes_v1::',
+  'omran_custom_exam_draft_v1::',
+  'omran_custom_exam_report_v1::',
+  'omran_konkoor_reverse_v1::',
+  'omran_konkoor_reverse_quiz_draft_v1::',
+  'daneshkade_study_note_draft_v1::',
+] as const;
+
+/**
+ * Removes ALL account-scoped local caches, drafts, exam history, and note
+ * drafts for a single user (logout, revocation, deletion) so shared browsers
+ * retain zero personal academic data after sign-out.
  */
 export function purgeJourneyUserCache(userId: string): void {
   if (!userId) return;
   removeSafe(userCacheKey(userId));
   removeSafe(userOpsKey(userId));
   removeSafe(userMetaKey(userId));
+
+  try {
+    if (typeof window === 'undefined' || !('localStorage' in window)) return;
+    const exactSuffix = `::${userId}`;
+    const midSegment = `::${userId}::`;
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (!key) continue;
+      if (key.endsWith(exactSuffix) || key.includes(midSegment)) {
+        keysToRemove.push(key);
+      }
+    }
+    for (const key of keysToRemove) {
+      removeSafe(key);
+    }
+  } catch {
+    // Ignore storage access errors in restricted iframes/private browsing
+  }
 }
 
 /**

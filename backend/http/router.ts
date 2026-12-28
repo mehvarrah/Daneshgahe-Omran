@@ -70,20 +70,56 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
     const flush = deps.onAfterMutation;
     router.use((req, res, next) => {
       const m = req.method.toUpperCase();
-      if (m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE') {
-        res.on('finish', () => {
-          if (res.statusCode < 500) {
-            try {
-              flush();
-            } catch (err) {
-              console.error(
-                '[backend/local_store] Failed to persist state after mutation:',
-                err instanceof Error ? err.message : 'unknown error'
-              );
-            }
-          }
-        });
+      if (m !== 'POST' && m !== 'PUT' && m !== 'PATCH' && m !== 'DELETE') {
+        next();
+        return;
       }
+      let flushAttempted = false;
+      const origJson = res.json.bind(res);
+      const origSend = res.send.bind(res);
+      const origEnd = res.end.bind(res);
+
+      const persistBeforeSend = (): boolean => {
+        if (flushAttempted || res.statusCode >= 500) return true;
+        flushAttempted = true;
+        try {
+          flush();
+          return true;
+        } catch (err) {
+          console.error(
+            '[backend/local_store] Failed to persist state before response:',
+            err instanceof Error ? err.message : 'unknown error'
+          );
+          if (!res.headersSent) {
+            res.removeHeader('Set-Cookie');
+            res.status(503);
+            origJson({
+              error: {
+                code: 'SERVICE_UNAVAILABLE',
+                message: 'Unable to persist changes to storage; please try again later.',
+                requestId: res.locals.requestId ?? 'unknown',
+              },
+            });
+          }
+          return false;
+        }
+      };
+
+      res.json = ((body?: unknown) => {
+        if (!persistBeforeSend()) return res;
+        return origJson(body);
+      }) as Response['json'];
+
+      res.send = ((body?: unknown) => {
+        if (!persistBeforeSend()) return res;
+        return origSend(body);
+      }) as Response['send'];
+
+      res.end = ((...args: Parameters<Response['end']>) => {
+        if (!persistBeforeSend()) return res;
+        return origEnd(...args);
+      }) as Response['end'];
+
       next();
     });
   }
