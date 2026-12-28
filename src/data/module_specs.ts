@@ -1,3 +1,5 @@
+import { profileFor, sectionProfile } from './chapters/section_profile';
+
 export type DiagramType =
   | 'pin_clevis'
   | 'axial_bar'
@@ -1578,12 +1580,37 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
   };
 }
 
+function withSectionProfile(spec: NativeModuleSpec): NativeModuleSpec {
+  const shape = profileFor(spec.key);
+  if (shape === 'rect') return spec;
+  const solve = (p: Record<string, number>) => sectionProfile(p, shape);
+  const shear = spec.diagram === 'transverse_shear';
+  return {
+    ...spec,
+    params: [
+      ...spec.params.map(param => param.key === 'b' ? { ...param, labelFa: 'عرض بال b', labelEn: 'Flange width b' } : param),
+      { key: 'tf', labelFa: 'ضخامت بال', labelEn: 'Flange thickness', unit: 'mm', min: 8, max: 24, step: 2, defaultVal: 16 },
+      { key: 'tw', labelFa: 'ضخامت جان', labelEn: 'Web thickness', unit: 'mm', min: 6, max: 18, step: 2, defaultVal: 10 },
+    ],
+    fields: shear ? [
+      { ...spec.fields[0], formulaStr: 'τ_avg = V / A', compute: p => p.V * 1000 / solve(p).area },
+      { ...spec.fields[1], labelFa: 'بیشینه تنش برشی عرضی', formulaStr: 'τ_max = max(VQ / (I_x · t))', compute: p => p.V * 1000 * solve(p).peakShear },
+    ] : [
+      { ...spec.fields[0], formulaStr: 'I_x = Σ(I_i + A_i · d_i²)', compute: p => solve(p).I / 1e6 },
+      { ...spec.fields[1], formulaStr: '|σ|max = M · c_max / I_x', compute: p => {
+        const { c, I } = solve(p);
+        return p.M * 1e6 * c / I;
+      } },
+    ],
+  };
+}
+
 // Build complete map of all 164 modules once
 export const MODULE_SPECS: Record<string, NativeModuleSpec> = {};
 (mecmoviesRaw as { chapters: RawChapter[] }).chapters.forEach((ch) => {
   ch.movies.forEach((m, idx) => {
     const spec = buildSpecForModule(ch.id, m, idx);
-    MODULE_SPECS[spec.key] = spec;
+    MODULE_SPECS[spec.key] = withSectionProfile(spec);
   });
 });
 

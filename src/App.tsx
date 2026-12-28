@@ -1568,6 +1568,15 @@ function AppShell() {
                         className="uni-view-enter"
                       >
                         <FacultiesPortalView
+                          getMechanicsModules={fullCatalog ? (id) =>
+                            (fullCatalog.chapters.find(c => c.id === id)?.movies ?? []).map((movie, i) => {
+                              const label = fullCatalog.getMovieDisplay(id, movie, langMode, i);
+                              return {
+                                key: getModuleKey(id, movie.file, i),
+                                title: langMode === 'en' ? label.enTitle : label.faTitle,
+                                play: () => openMoviePlayer(id, movie, i),
+                              };
+                            }) : undefined}
                           langMode={langMode}
                           selectedFacultyId={selectedFacultyId}
                           selectedLessonId={selectedLessonId}

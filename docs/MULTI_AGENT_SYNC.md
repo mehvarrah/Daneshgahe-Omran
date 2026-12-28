@@ -76,6 +76,14 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · Statics and mechanics of materials
+- Synced with `0cb3a24`. The fac01 entry and the truss lesson share a 2D/3D truss driven by `computeTrussForces`. The directory uses existing lesson routes and module keys, including the duplicate chapter 12 entry.
+- All 164 module players use one timeline for play, pause, speed, seek, step selection and changing views. The new drawings cover 82 modules and the new 3D assemblies cover 74, plus the statics truss. Other exercises retain the existing renderers. The animated positions, colors and deflections are illustrative.
+- The seven flanged bending and shear exercises use the same I, T and U section properties for diagrams, worked examples and grading. Geometry lives beside the data in `src/data/chapters/section_profile.ts`. Preserve the module key mapping and the data layer import boundary.
+- Local checks included 5,952 SVG renders at varied settings, independent integration of stresses in 1,701 load and geometry combinations, and Chromium at 320/360/390/430 px and desktop. Checked a 3D rewind against the paused frame, Back and Escape, reduced motion, theme and language variants. These were emulated viewports and software WebGL. No production data was used.
+- Verified with `npm run build` and `npm run check` (typecheck, 851 unit tests, 52 backend tests, 990 calculator assertions, 3,313 content assertions, 841 SSR views and 4,005 schema/link assertions).
+- Next, review remaining specialist scenes against their individual problem statements, particularly compound shafts and multi-stage gear trains. Validate camera controls on physical phones.
+
 ### 2026-12-28 — Gemini · Smart Konkoor Planner Redesign (`/journey` → `برنامه‌ریز کنکور`)
 - **Scope:** Redesigned `SmartPlannerPanel.tsx` and `planner.css` into an architectural University Blue & Liquid Glass Study Command Studio:
   - Replaced the flat form-first header and removed technical `"بدون API پولی"` copy with a deep blueprint hero banner, clear focal CTA (`شروع مطالعه در اتاق تمرکز`), live SVG countdown dial + effective hours budget (or inline Persian quick-date entry when unset — still never guessing exam dates), and an unboxed 4-metric KPI strip.

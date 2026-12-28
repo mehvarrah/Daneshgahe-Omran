@@ -1,3 +1,9 @@
+import { hasSpecialRig } from '../../lib/mechanics/lesson_motion';
+import { profileFor } from '../../data/chapters/section_profile';
+import { axialAssembly, gearAssembly, sectionAssembly } from './studio/sections';
+import { deflectionAssembly, shaftAssembly, stressAssembly, trussAssembly } from './studio/models';
+import {beamAssembly,jointAssembly} from './studio/assemblies';
+import type { AnimSceneKind } from '../../data/lesson_storyboards';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -49,6 +55,7 @@ interface Mechanics3DViewerProps {
   modKey?: string;
   params: Record<string, number>;
   langMode: LangMode;
+  lessonScene?: AnimSceneKind;
   externalPhase?: number; // 0..1 when driven by parent timeline
   isDarkTheme?: boolean;
   onSelectMode?: (m: Mode3D) => void;
@@ -107,6 +114,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
   params,
   langMode,
   externalPhase,
+  lessonScene,
   isDarkTheme = false,
   onSelectMode,
   showModeSwitcher = false,
@@ -122,7 +130,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
   const [showStressColors, setShowStressColors] = useState<boolean>(true);
   const [showWireframe, setShowWireframe] = useState<boolean>(false);
   const [explode, setExplode] = useState<number>(0);
-  const [hudOpen, setHudOpen] = useState<boolean>(true);
+  const [hudOpen, setHudOpen] = useState<boolean>(externalPhase === undefined);
   const [cameraPreset, setCameraPreset] = useState<'iso' | 'front' | 'top'>('iso');
   const [inspectedPart, setInspectedPart] = useState<PartMeta | null>(null);
   const [hoveredPart, setHoveredPart] = useState<PartMeta | null>(null);
@@ -171,7 +179,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     cameraPreset,
     presetDirty: false,
     externalPhase,
-    prevExternalPhase: externalPhase,
+    lessonScene,
     pinnedId: '' as string,
     hoveredId: '' as string,
   });
@@ -186,6 +194,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     stateRef.current.explode = explode;
     stateRef.current.isDarkTheme = isDarkTheme;
     stateRef.current.externalPhase = externalPhase;
+    stateRef.current.lessonScene = lessonScene;
     stateRef.current.pinnedId = inspectedPart?.id || '';
     stateRef.current.hoveredId = hoveredPart?.id || '';
     requestRenderRef.current?.();
@@ -199,6 +208,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     explode,
     isDarkTheme,
     externalPhase,
+    lessonScene,
     inspectedPart,
     hoveredPart,
   ]);
@@ -244,7 +254,8 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    const driven = stateRef.current.externalPhase !== undefined;
+    renderer.toneMappingExposure = driven ? 0.81 : 1.08;
     renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -259,7 +270,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
 
     const scene = new THREE.Scene();
     let appliedThemeDark = stateRef.current.isDarkTheme;
-    const initBg = appliedThemeDark ? 0x0c161a : 0xf1f5f9;
+    const initBg = driven ? 0x0b223e : appliedThemeDark ? 0x0c161a : 0xf1f5f9;
     scene.background = new THREE.Color(initBg);
     scene.fog = new THREE.Fog(initBg, 14, 34);
 
@@ -267,7 +278,8 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     scene.environment = studioEnv.texture;
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(5.2, 3.1, 5.8);
+    if (driven) camera.position.set(3.2, 2.85, 6.7);
+    else camera.position.set(5.2, 3.1, 5.8);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
@@ -311,13 +323,14 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       m.opacity = 0.22;
     });
     scene.add(gridHelper);
+    if (driven) gridHelper.position.y = -1.84;
 
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 16),
       new THREE.ShadowMaterial({ opacity: 0.17 })
     );
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = GROUND_Y;
+    shadowPlane.position.y = driven ? -1.83 : GROUND_Y;
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
@@ -414,6 +427,17 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     // COMPOSITE 3D ASSEMBLY BUILDER (14 distinct interactive engineering rigs)
     // -------------------------------------------------------------------------
     function buildAssembly(targetMode: Mode3D, variant: DiagramSubVariant): BuiltAssembly {
+      if (stateRef.current.externalPhase !== undefined && !hasSpecialRig(modKey)) {
+        if (variant === 'pin_single' || variant === 'pin_double') return jointAssembly(modelRoot,variant === 'pin_double');
+        if (variant === 'beam_diagrams') return beamAssembly(modelRoot);
+        if (targetMode === 'truss' && !diagram) return trussAssembly(modelRoot);
+        if (diagram === 'axial_bar') return axialAssembly(modelRoot);
+        if (diagram === 'gear_train') return gearAssembly(modelRoot);
+        if (diagram === 'beam_flexure' || diagram === 'transverse_shear') return sectionAssembly(modelRoot, diagram === 'transverse_shear',profileFor(modKey));
+        if (diagram === 'torsion_shaft') return shaftAssembly(modelRoot);
+        if (diagram === 'beam_deflection') return deflectionAssembly(modelRoot);
+        if (diagram === 'stress_element' || diagram === 'mohr_circle') return stressAssembly(modelRoot);
+      }
       const inspectables: THREE.Object3D[] = [];
       const disposeFns: Array<() => void> = [];
       const stressBindings: Array<{
@@ -3706,6 +3730,11 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       const w = Math.max(280, container.clientWidth);
       const h = Math.max(200, container.clientHeight);
       camera.aspect = w / h;
+      if (driven) {
+        const halfAngle = THREE.MathUtils.degToRad(21);
+        const widthFactor = Math.min(1, camera.aspect * 0.85);
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfAngle) / widthFactor));
+      }
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
@@ -3741,22 +3770,13 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
 
       const st = stateRef.current;
 
-      // Sync externalPhase smoothly if parent scrubbed or drove slideProgress
-      if (typeof st.externalPhase === 'number') {
-        if (
-          st.prevExternalPhase !== undefined &&
-          Math.abs(st.externalPhase - st.prevExternalPhase) > 0.0005
-        ) {
-          simClock = st.externalPhase * Math.PI;
-        }
-        st.prevExternalPhase = st.externalPhase;
-      }
-      if (st.isAnimating) {
-        simClock += dt;
-      }
+      // Driven assemblies use one absolute clock, including when seeking backwards.
+      const lesson = st.externalPhase === undefined ? undefined : {phase:st.externalPhase,scene:st.lessonScene};
+      if (lesson) simClock = lesson.phase * Math.PI * 2;
+      else if (st.isAnimating) simClock += dt;
 
       // Theme background update ONLY on change
-      if (appliedThemeDark !== st.isDarkTheme) {
+      if (!driven && appliedThemeDark !== st.isDarkTheme) {
         appliedThemeDark = st.isDarkTheme;
         const targetBg = appliedThemeDark ? 0x0c161a : 0xf1f5f9;
         if (scene.background instanceof THREE.Color) scene.background.setHex(targetBg);
@@ -3765,7 +3785,8 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
 
       // Smooth Camera Preset & Target Reset Transition
       if (st.presetDirty) {
-        if (st.cameraPreset === 'iso') _tmpVec.set(5.2, 3.1, 5.8);
+        if (st.cameraPreset === 'iso' && driven) _tmpVec.set(3.2, 2.85, 6.7);
+        else if (st.cameraPreset === 'iso') _tmpVec.set(5.2, 3.1, 5.8);
         else if (st.cameraPreset === 'front') _tmpVec.set(0, 0.85, 7.4);
         else _tmpVec.set(0.01, 7.8, 0.75);
 
@@ -3782,7 +3803,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
         }
       }
 
-      const wave = 0.55 + 0.45 * Math.sin(simClock * 2.1);
+      const wave = lesson ? lesson.phase : 0.55 + 0.45 * Math.sin(simClock * 2.1);
 
       if (activeAssembly) {
         activeAssembly.update({
@@ -3793,7 +3814,8 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
           showStress: st.showStressColors,
           showWire: st.showWireframe,
           explode: st.explode,
-          isAnimating: st.isAnimating,
+          lesson,
+          isAnimating: !!lesson || st.isAnimating,
         });
 
         // Apply subtle emissive highlight on inspected/hovered parts
@@ -3815,7 +3837,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       const controlsChanged = controls.update();
       renderer.render(scene, camera);
 
-      const shouldContinue = st.isAnimating || st.presetDirty || controlsChanged;
+      const shouldContinue = (!lesson && st.isAnimating) || st.presetDirty || controlsChanged;
       if (!disposed && !contextLost && visibility.isVisible() && shouldContinue) {
         scheduler.schedule(tick);
       } else if (!disposed && !contextLost && visibility.isVisible()) {
@@ -3913,10 +3935,13 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
   ];
 
   const activeInfo = inspectedPart || hoveredPart;
+  const canExplode = externalPhase === undefined || hasSpecialRig(modKey) ||
+    !['beam_diagrams', 'torsion_shaft', 'axial_bar', 'beam_deflection', 'beam_flexure',
+      'transverse_shear', 'mohr_circle', 'stress_element'].includes(diagram ?? '') && !!diagram;
   const titleObj = getVariantTitle(activeMode, activeVariant);
 
   return (
-    <div className="relative w-full h-full min-h-[300px] overflow-hidden select-none">
+    <div className="relative w-full h-full min-h-[300px] overflow-hidden select-none" data-driven={externalPhase !== undefined}>
       {/* Isolated WebGL Mount Ref (No sibling HUD inside!) */}
       <div ref={mountRef} className="w-full h-full" />
 
@@ -3993,6 +4018,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
 
         {hudOpen && (
           <div className="bg-white/95 dark:bg-[#0F1B20]/95 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 shadow-sm flex flex-wrap items-center justify-center gap-2 text-[11px]">
+            {externalPhase === undefined && (
             <button
  type="button"
  onClick={() => setIsAnimating((p) => !p)}
@@ -4001,6 +4027,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
               {isAnimating ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
               <span>{isAnimating ? (uiLang === 'fa' ? 'توقف' : 'Pause') : uiLang === 'fa' ? 'حرکت' : 'Animate'}</span>
             </button>
+            )}
 
             <button
  type="button"
@@ -4028,6 +4055,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
             </button>
 
             {/* Interactive Explode / Cutaway Slider */}
+            {canExplode && (
             <label className="flex items-center gap-1.5 border-s border-slate-200 dark:border-slate-700 ps-2 text-[10px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
               <Layers className="w-3 h-3 text-teal-600 dark:text-teal-400" />
               <span>{uiLang === 'fa' ? 'انفجار' : 'Explode'}</span>
@@ -4043,6 +4071,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
               />
               <span className="font-mono-tabular w-7 text-end">{Math.round(explode * 100)}%</span>
             </label>
+            )}
 
             <div className="flex items-center gap-1 border-s border-slate-200 dark:border-slate-700 ps-2">
               {(['iso', 'front', 'top'] as const).map((preset) => (

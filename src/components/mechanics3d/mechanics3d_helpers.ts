@@ -17,6 +17,7 @@ export interface BuiltAssembly {
   disposeFns: Array<() => void>;
   update: (ctx: {
     dt: number;
+    lesson?: {phase:number;scene?: import('../../data/lesson_storyboards').AnimSceneKind};
     simClock: number;
     wave: number;
     params: Record<string, number>;

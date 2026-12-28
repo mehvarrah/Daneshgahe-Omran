@@ -1,3 +1,4 @@
+import {TrussStage} from './studio/TrussStage';
 import React, { useEffect, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import type { LessonDiagramType } from '../../data/university_lessons_types';
@@ -587,61 +588,9 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
 
   if (type === 'truss_joint_section') {
     const res = computeTrussForces(params?.P_kN ?? trussPLocal, 8, params?.h_m ?? trussHLocal);
-    const apexY = 150 - Math.round((res.height_m / 5) * 102);
-
     return (
       <div>
-        <svg
-          role="img"
-          aria-label={lang === 'fa' ? 'تحلیل نیروهای اعضای خرپا و عضو صفرنیرو' : 'Truss member tension, compression, and zero-force member diagram'}
-          viewBox="0 0 420 205"
-          className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
-        >
-          <defs>
-            <marker id="trLoad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />
-            </marker>
-            <marker id="trReact" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0d9488" />
-            </marker>
-          </defs>
-          <line x1="70" y1="150" x2="350" y2="150" stroke="#0284c7" strokeWidth="4.2" />
-          <line x1="70" y1="150" x2="210" y2={apexY} stroke="#007AFF" strokeWidth="4.2" />
-          <line x1="350" y1="150" x2="210" y2={apexY} stroke="#007AFF" strokeWidth="4.2" />
-          <line x1="210" y1={apexY} x2="210" y2="150" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="2.2" strokeDasharray="4 3" />
-          <line x1="152" y1="34" x2="152" y2="178" stroke="#e11d48" strokeWidth="1.6" strokeDasharray="5 4" />
-          <text x="108" y="192" fontSize="10" fontWeight="700" className="fill-rose-600 dark:fill-rose-400">
-            {lang === 'fa' ? 'برش a–a' : 'Section Cut a–a'}
-          </text>
-          <line x1="210" y1="10" x2="210" y2={Math.max(30, apexY - 8)} stroke="#e11d48" strokeWidth="2.8" markerEnd="url(#trLoad)" />
-          <text x="218" y="25" fontSize="11" fontWeight="700" className="fill-rose-600 dark:fill-rose-400">
-            P = {res.P_kN.toFixed(0)} kN
-          </text>
-          <line x1="70" y1="190" x2="70" y2="158" stroke="#0d9488" strokeWidth="2.2" markerEnd="url(#trReact)" />
-          <line x1="350" y1="190" x2="350" y2="158" stroke="#0d9488" strokeWidth="2.2" markerEnd="url(#trReact)" />
-          {[
-            [70, 150, 'A'],
-            [350, 150, 'B'],
-            [210, apexY, 'C'],
-            [210, 150, 'D'],
-          ].map(([cx, cy, lbl]) => (
-            <g key={String(lbl)}>
-              <circle cx={Number(cx)} cy={Number(cy)} r="5" className="fill-white dark:fill-slate-900 stroke-slate-900 dark:stroke-slate-100" strokeWidth="2" />
-              <text x={Number(cx) + 8} y={Number(cy) + 14} fontSize="11" fontWeight="700" className="fill-slate-900 dark:fill-slate-100">
-                {lbl}
-              </text>
-            </g>
-          ))}
-          <text x="228" y="172" fontSize="10.5" fontWeight="700" className="fill-sky-600 dark:fill-sky-400">
-            F_AD = +{res.F_AD_kN.toFixed(1)} kN (T)
-          </text>
-          <text x="26" y={Math.max(46, apexY + 26)} fontSize="10.5" fontWeight="700" className="fill-[#007AFF] dark:fill-[#5AC8FA]">
-            F_AC = {res.F_AC_kN.toFixed(1)} kN (C)
-          </text>
-          <text x="216" y={(apexY + 150) / 2} fontSize="10" fontWeight="600" className="fill-slate-500 dark:fill-slate-400">
-            F_CD = 0
-          </text>
-        </svg>
+        <TrussStage res={res} fa={lang === 'fa'} interactive={isInteractive} />
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}

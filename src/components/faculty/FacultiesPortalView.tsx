@@ -25,6 +25,8 @@ import { lazyWithRetry } from '../../platform/loading/lazy_import';
 const UniversityLessonView = lazyWithRetry(() =>
   import('../lesson/UniversityLessonView').then((m) => ({ default: m.UniversityLessonView }))
 );
+import type { MechanicsModules } from '../mechanics/studio/School';
+const MechanicsSchool = lazyWithRetry(() => import('../mechanics/studio/School'));
 const StaticsMechanicsCoreHub = lazyWithRetry(() =>
   import('../mechanics/StaticsMechanicsCoreHub').then((m) => ({ default: m.StaticsMechanicsCoreHub }))
 );
@@ -99,6 +101,7 @@ import {
 } from '../../data/university_faculties';
 
 interface FacultiesPortalViewProps {
+  getMechanicsModules?: MechanicsModules;
   langMode: LangMode;
   selectedFacultyId: string | null;
   selectedLessonId?: string | null;
@@ -258,6 +261,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   onOpenAllChapters,
   onOpenCivilIntro,
   onOpenMechanicsIntro,
+  getMechanicsModules,
   completedModuleKeys = [],
   chapterModuleKeysMap = {},
   onOpenChapter,
@@ -628,6 +632,19 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
 
         <div data-school={activeFaculty.id} className="faculty-study flex-1 min-w-0 w-full space-y-3 lg:space-y-6">
           <FacultyOverviewHeader
+            mechanics={activeFaculty.id === 'fac01' ? studyAction => (
+              <Suspense fallback={<div className="h-96 rounded-3xl lg-card" />}>
+                <MechanicsSchool
+                  lang={langMode}
+                  modules={getMechanicsModules}
+                  finished={completedModuleKeys}
+                  studied={completedLessonIds}
+                  studyAction={studyAction}
+                  openLesson={id => onSelectFaculty('fac01', id)}
+                  openChapter={chapterId => onNavigateAsset({kind: 'chapter', chapterId})}
+                />
+              </Suspense>
+            ) : undefined}
             faculty={activeFaculty}
             langMode={langMode}
             nodes={curriculumNodes}

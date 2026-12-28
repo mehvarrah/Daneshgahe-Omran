@@ -1,32 +1,27 @@
-import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from 'react';
+import {SectionPlate} from '../mechanics/studio/Profiles';
+import React, {useState, useEffect, useMemo} from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  BookOpen,
-  Box,
   CheckCircle2,
   Circle,
   ChevronLeft,
   ChevronRight,
   Gamepad2,
   HelpCircle,
-  Play,
-  Pause,
-  RotateCcw,
   RefreshCw,
   Sigma,
   SlidersHorizontal,
   Trophy,
   XCircle,
 } from 'lucide-react';
-import type { LangMode } from './ChapterSandbox';
+import type { LangMode } from '../../contracts/app';
+import type { NativeModulePlayerProps, PracticeSubTab } from '../mechanics/studio/player_types';
+export type { NativeModulePlayerProps } from '../mechanics/studio/player_types';
 import { EngineeringDiagram } from '../diagrams/EngineeringDiagram';
-import { AnimatedLessonCanvas } from '../lesson/AnimatedLessonCanvas';
-import { mapDiagramTo3DMode } from '../../lib/mechanics/mechanics_3d_mode';
-const Mechanics3DViewer = lazy(() =>
-  import('../mechanics/Mechanics3DViewer').then((m) => ({ default: m.Mechanics3DViewer }))
-);
+import {MotionStage} from '../mechanics/studio/MotionStage';
+import {Header} from '../mechanics/studio/Header';
+import {constrainInputs} from '../../lib/mechanics/lesson_motion';
+import {parseCalcNumber} from '../../lib/calculators/calc_input_utils';
+import '../mechanics/studio/studio.css';
 import { ChapterStudyGuide } from './ChapterStudyGuide';
 import { StressStrainLab } from '../mechanics/StressStrainLab';
 import { Beam48Explorer } from '../mechanics/Beam48Explorer';
@@ -89,42 +84,6 @@ export interface PlayerMovieMeta {
   comment: string;
 }
 
-interface NativeModulePlayerProps {
-  chapterTitleFa: string;
-  chapterTitleEn: string;
-  modKey: string;
-  titleFa: string;
-  titleEn: string;
-  commentFa: string;
-  commentEn: string;
-  categoryFa: string;
-  categoryEn: string;
-  langMode: LangMode;
-  onLangModeChange: (m: LangMode) => void;
-  isCompleted: boolean;
-  onToggleCompleted: () => void;
-  onMarkCompleted: () => void;
-  isSaved: boolean;
-  onToggleSaved: () => void;
-  onBackToChapter: () => void;
-  onOpenChapters: () => void;
-  onSelectAdjacentModule?: (delta: -1 | 1) => void;
-  hasPrevModule?: boolean;
-  hasNextModule?: boolean;
-  initialScene?: number;
-  initialPracticeTab?: PracticeSubTab;
-  theme?: 'light' | 'dark';
-  facultyTitleFa?: string;
-  facultyTitleEn?: string;
-  onOpenFaculty?: () => void;
-  moduleIndex?: number;
-  totalModulesInChapter?: number;
-  onNextChapter?: () => void;
-  nextChapterLabel?: string;
-}
-
-type PracticeSubTab = 'tryone' | 'checkpoint' | 'game';
-
 function randomizeParams(spec: NativeModuleSpec): Record<string, number> {
   const out: Record<string, number> = {};
   spec.params.forEach((p) => {
@@ -133,42 +92,35 @@ function randomizeParams(spec: NativeModuleSpec): Record<string, number> {
     const raw = p.min + pick * p.step;
     out[p.key] = Number(Math.min(p.max, Math.max(p.min, raw)).toFixed(3));
   });
-  return out;
+  return constrainInputs(spec,out);
 }
 
-export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
-  chapterTitleFa,
-  chapterTitleEn,
+export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = (props) => <ModuleWorkspace key={props.modKey} {...props}/>;
+
+function ModuleWorkspace(props:NativeModulePlayerProps){
+ const {
   modKey,
   titleFa,
   titleEn,
   commentFa,
   commentEn,
-  categoryFa,
   categoryEn,
   langMode,
-  onLangModeChange,
   isCompleted,
   onToggleCompleted,
   onMarkCompleted,
-  isSaved,
-  onToggleSaved,
   onBackToChapter,
-  onOpenChapters,
   onSelectAdjacentModule,
   hasPrevModule,
   hasNextModule,
   initialScene,
   initialPracticeTab,
   theme = 'light',
-  facultyTitleFa,
-  facultyTitleEn,
-  onOpenFaculty,
   moduleIndex,
   totalModulesInChapter,
   onNextChapter,
   nextChapterLabel,
-}) => {
+}=props;
   const spec = useMemo(() => getModuleSpec(modKey), [modKey]);
   const storyboard = useMemo(() => buildStoryboardForModule(spec), [spec]);
   const chapterMeta = useMemo(() => {
@@ -206,13 +158,6 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
   // Storyboard slide state (manual step progression by default; user can opt-in to Auto-Advance)
   const [slideIdx, setSlideIdx] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [autoAdvance, setAutoAdvance] = useState<boolean>(false);
-  const [stageView, setStageView] = useState<'2d' | '3d'>('2d');
-  const [animSpeed, setAnimSpeed] = useState<number>(1);
-  const [slideProgress, setSlideProgress] = useState<number>(0); // 0..1
-  const slideProgressRef = useRef<number>(0);
-
   // Live interactive parameters
   const [simParams, setSimParams] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
@@ -243,8 +188,6 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
     setSceneIdx(resolvedInitialScene);
     setPracticeTab(defaultPracticeTab);
     setSlideIdx(0);
-    setSlideProgress(0);
-    setIsPlaying(true);
 
     const init: Record<string, number> = {};
     spec.params.forEach((p) => {
@@ -261,59 +204,6 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
     setGameFeedback(null);
   }, [modKey, spec, resolvedInitialScene, defaultPracticeTab]);
 
-  useEffect(() => {
-    slideProgressRef.current = slideProgress;
-  }, [slideProgress]);
-
-  // Smooth slide animation runner (plays 0 -> 1 over ~4.2s at 1x speed; stays on current step unless user enables Auto-Advance)
-  const activeSlide = storyboard[slideIdx] || storyboard[0];
-  const shouldLoopSlide = activeSlide?.animScene === 'overview' || activeSlide?.animScene === 'live_lab' || activeSlide?.animScene === 'beam_sweep' || activeSlide?.animScene === 'torsion_twist' || activeSlide?.animScene === 'curve_trace';
-
-  useEffect(() => {
-    if (!isPlaying || sceneIdx !== 0) return;
-    let rafId = 0;
-    let lastTime = performance.now();
-
-    const tick = (now: number) => {
-      const dt = Math.min(0.08, (now - lastTime) / 1000);
-      lastTime = now;
-      const next = slideProgressRef.current + dt * 0.24 * animSpeed;
-      if (next >= 1) {
-        if (autoAdvance && slideIdx < storyboard.length - 1) {
-          slideProgressRef.current = 0;
-          setSlideProgress(0);
-          setSlideIdx((s) => Math.min(storyboard.length - 1, s + 1));
-          return;
-        }
-        if (shouldLoopSlide) {
-          const wrapped = next - Math.floor(next);
-          slideProgressRef.current = wrapped;
-          setSlideProgress(wrapped);
-        } else {
-          slideProgressRef.current = 1;
-          setSlideProgress(1);
-          setIsPlaying(false);
-          return;
-        }
-      } else {
-        slideProgressRef.current = next;
-        setSlideProgress(next);
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, animSpeed, sceneIdx, shouldLoopSlide, autoAdvance, slideIdx, storyboard.length]);
-
-  const goToSlide = (targetIdx: number) => {
-    const bounded = Math.max(0, Math.min(storyboard.length - 1, targetIdx));
-    slideProgressRef.current = 0;
-    setSlideIdx(bounded);
-    setSlideProgress(0);
-    setIsPlaying(true);
-  };
-
   const handleCheckTryOne = (e: React.FormEvent) => {
     e.preventDefault();
     const nextStatus: Record<string, 'idle' | 'correct' | 'wrong'> = {};
@@ -321,7 +211,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
     spec.fields.forEach((f) => {
       const expected = f.compute(tryParams);
-      const parsed = parseFloat((tryInputs[f.id] || '').trim());
+      const parsed = parseCalcNumber(tryInputs[f.id]);
       if (Number.isNaN(parsed)) {
         nextStatus[f.id] = 'wrong';
         allCorrect = false;
@@ -356,587 +246,35 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
     setShowTrySolution(false);
   };
 
-  const scenes = [
-    { id: 0, fa: '۱. آموزش انیمیشنی گام‌به‌گام', en: '1. Animated Lesson' },
-    { id: 1, fa: '۲. مثال حل‌شده', en: '2. Worked Example' },
-    { id: 2, fa: '۳. حل تمرین و آزمون', en: '3. Practice & Quiz' },
-    { id: 3, fa: '۴. فرمول‌ها و مبانی', en: '4. Theory & Formulas' },
-  ];
-
-  const primaryTitle = langMode === 'en' ? titleEn : titleFa;
-  const primaryComment = langMode === 'en' ? commentEn : commentFa;
-
-  // Live computed field values for Stress Comparison Bars on Live Lab slide
-  const computedLiveValues = useMemo(() => {
-    const vals = spec.fields.map((f) => ({
-      id: f.id,
-      label: langMode === 'en' ? f.labelEn : f.labelFa,
-      unit: f.unit,
-      formula: f.formulaStr,
-      value: f.compute(simParams),
-    }));
-    const maxAbs = Math.max(1, ...vals.map((v) => Math.abs(v.value)));
-    return vals.map((v) => ({ ...v, pct: Math.min(100, Math.round((Math.abs(v.value) / maxAbs) * 100)) }));
-  }, [spec.fields, simParams, langMode]);
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F8] dark:bg-[#0B1722] text-slate-800 dark:text-slate-100">
-      {/* Control Deck Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#101A1F]/95 backdrop-blur-md px-4 py-2">
-        <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            {onOpenFaculty && (facultyTitleFa || facultyTitleEn) && (
-              <>
-                <button
- type="button"
- onClick={onOpenFaculty}
- className="hidden sm:inline-flex min-h-[38px] items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
- >
-                  {langMode === 'en' ? facultyTitleEn : facultyTitleFa}
-                </button>
-                <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">/</span>
-              </>
-            )}
-
-            <button
- type="button"
- onClick={onBackToChapter}
- className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
- >
-              {isRtl ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
-              <span className="max-w-[160px] sm:max-w-none truncate">{uiLang === 'fa' ? chapterTitleFa : chapterTitleEn}</span>
-            </button>
-
-            <button
- type="button"
- onClick={onOpenChapters}
- className="hidden md:inline-flex min-h-[38px] items-center px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
- >
-              {uiLang === 'fa' ? 'فهرست فصول' : 'Chapters'}
-            </button>
-
-            <span className="hidden lg:inline-block text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-md px-2">
-              {primaryTitle}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {onSelectAdjacentModule && (
-              <div className="flex items-center gap-1">
-                <button
- type="button"
- disabled={!hasPrevModule}
- onClick={() => onSelectAdjacentModule(-1)}
- className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-35 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
- title={uiLang === 'fa' ? 'ماژول قبلی' : 'Previous module'}
- aria-label={uiLang === 'fa' ? 'ماژول قبلی' : 'Previous module'}
- >
-                  {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-                </button>
-                <button
- type="button"
- disabled={!hasNextModule}
- onClick={() => onSelectAdjacentModule(1)}
- className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-35 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
- title={uiLang === 'fa' ? 'ماژول بعدی' : 'Next module'}
- aria-label={uiLang === 'fa' ? 'ماژول بعدی' : 'Next module'}
- >
-                  {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                </button>
-              </div>
-            )}
-
-            <button
- type="button"
- onClick={onToggleCompleted}
- aria-label={isCompleted ? t('تکمیل شد', 'Completed') : t('تکمیل ماژول', 'Mark Done')}
- className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
- isCompleted
- ? 'bg-emerald-600 text-white'
- : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
- }`}
- >
-              {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-              <span className="hidden sm:inline">{isCompleted ? t('تکمیل شد', 'Completed') : t('تکمیل ماژول', 'Mark Done')}</span>
-            </button>
-
-            <button
- type="button"
- onClick={onToggleSaved}
- className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
- isSaved
- ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400'
- : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white'
- }`}
- title={uiLang === 'fa' ? 'نشان‌گذاری' : 'Bookmark'}
- aria-label={uiLang === 'fa' ? 'نشان‌گذاری' : 'Bookmark'}
- >
-              <Bookmark className="w-4 h-4" />
-            </button>
-
-            <div className="hidden sm:flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-              {(
-                [
-                  { id: 'fa', label: 'فارسی' },
-                  { id: 'bi', label: 'دوزبانه' },
-                  { id: 'en', label: 'EN' },
-                ] as const
-              ).map((opt) => (
-                <button
- key={opt.id}
- type="button"
- onClick={() => onLangModeChange(opt.id)}
- className={`px-2 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
- langMode === opt.id
- ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-semibold shadow-xs'
- : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
- }`}
- >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Top Interactive Mode Stepper (Single-Row Smooth Scroll on Mobile) */}
-      <div className="border-b border-slate-200/80 dark:border-slate-800 bg-slate-100/60 dark:bg-[#0F191E] px-4 py-2">
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
-            {scenes.map((sc) => (
-              <button
- key={sc.id}
- type="button"
- onClick={() => setSceneIdx(sc.id)}
- className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
- sceneIdx === sc.id
- ? 'bg-teal-700 text-white'
- : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
- }`}
- >
-                {langMode === 'bi' ? `${sc.fa} · ${sc.en}` : langMode === 'fa' ? sc.fa : sc.en}
-              </button>
-            ))}
-          </div>
-
-          <div className="hidden md:block text-xs text-slate-500 dark:text-slate-400 shrink-0">
-            {langMode === 'bi' ? `${categoryFa} · ${categoryEn}` : langMode === 'fa' ? categoryFa : categoryEn}
-          </div>
-        </div>
-      </div>
-
-      {/* Main Workspace */}
-      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Module Header Summary */}
-        <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-1.5">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{primaryTitle}</h1>
-          {langMode === 'bi' && (
-            <div className="text-sm font-medium text-teal-700 dark:text-teal-400" dir="ltr">
-              {titleEn}
-            </div>
-          )}
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{primaryComment}</p>
+    <div dir={isRtl?'rtl':'ltr'} className="me-page min-h-screen flex flex-col bg-[#F6F7F8] dark:bg-[#0B1722] text-slate-800 dark:text-slate-100">
+      <Header player={props} mode={sceneIdx} change={index => {
+        if (index !== sceneIdx) window.scrollTo({top: 0, behavior:'instant'});
+        setSceneIdx(index);
+      }}/>
+      <main className="me-main">
+        <section className="me-heading">
+          <h1>{isRtl ? titleFa : titleEn}</h1>
+          {langMode==='bi' && <p dir="ltr">{titleEn}</p>}
+          {sceneIdx!==0&&<p>{isRtl?commentFa:commentEn}</p>}
         </section>
-
-        {/* SCENE 0: AUTHENTIC MULTI-SLIDE ANIMATED TEACHING LESSON (like m01_01_s000.html!) */}
-        {sceneIdx === 0 && activeSlide && (
-          <div className="space-y-5">
-            {/* M7.3 Dedicated 48-Beam Dynamic V & M Generator & Step-by-Step Explorer */}
-            {modKey.includes('m07_03') && <Beam48Explorer langMode={langMode} />}
-
-            {/* Slide Strip Navigation */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {storyboard.map((sl, idx) => (
-                <button
- key={sl.id}
- type="button"
- onClick={() => goToSlide(idx)}
- className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
- idx === slideIdx
- ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold'
- : 'bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-600'
- }`}
- >
-                  <span className="font-mono-tabular">{idx + 1}.</span>
-                  <span className="truncate max-w-[160px] sm:max-w-[210px]">
-                    {langMode === 'en' ? sl.titleEn.replace(/^Step \d+:\s*/, '') : sl.titleFa.replace(/^گام [\d۰-۹]+:\s*/, '')}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Two-Zone Synchronized Movie Stage + Narration Blackboard */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              {/* Interactive Animated Visual Canvas (7 cols) */}
-              <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
-                {/* 2D Animation vs 3D Three.js Stage Switcher */}
-                <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/75 dark:bg-slate-800">
-                    <button
- type="button"
- onClick={() => setStageView('2d')}
- className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
- stageView === '2d'
- ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
- : 'text-slate-600 dark:text-slate-300'
- }`}
- >
-                      {uiLang === 'fa' ? 'انیمیشن ۲بعدی گام‌به‌گام' : '2D Step Animation'}
-                    </button>
-                    <button
- type="button"
- onClick={() => setStageView('3d')}
- className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
- stageView === '3d'
- ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs'
- : 'text-slate-600 dark:text-slate-300'
- }`}
- >
-                      <Box className="w-3.5 h-3.5" />
-                      <span>{uiLang === 'fa' ? 'مدل تعاملی سه‌بعدی (3D)' : '3D Stress Model'}</span>
-                    </button>
-                  </div>
-
-                  <button
- type="button"
- onClick={() => setAutoAdvance((a) => !a)}
- className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
- autoAdvance
- ? 'border-teal-600/60 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300'
- : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
- }`}
- >
-                    {autoAdvance
-                      ? uiLang === 'fa'
-                        ? 'پخش زنجیره‌ای گام‌ها: روشن'
-                        : 'Auto-Advance: ON'
-                      : uiLang === 'fa'
-                      ? 'پخش زنجیره‌ای: خاموش'
-                      : 'Auto-Advance: OFF'}
-                  </button>
-                </div>
-
-                <div className="aspect-[460/250] w-full">
-                  {stageView === '2d' ? (
-                    <AnimatedLessonCanvas
-                      diagram={spec.diagram}
-                      modKey={modKey}
-                      animScene={activeSlide.animScene}
-                      params={simParams}
-                      t={slideProgress}
-                      langMode={langMode}
-                    />
-                  ) : (
-                    <Suspense
-                      fallback={
-                        <div className="h-[360px] rounded-xl bg-slate-100/80 dark:bg-slate-900/60 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
-                          {langMode === 'en' ? 'Loading 3D interactive model...' : 'در حال بارگذاری مدل سه‌بعدی...'}
-                        </div>
-                      }
-                    >
-                      <Mechanics3DViewer
-                        mode={mapDiagramTo3DMode(spec.diagram, modKey)}
-                        diagram={spec.diagram}
-                        modKey={modKey}
-                        params={simParams}
-                        langMode={langMode}
-                        externalPhase={slideProgress}
-                        isDarkTheme={theme === 'dark'}
-                      />
-                    </Suspense>
-                  )}
-                </div>
-
-                {/* Movie Playback Control Deck */}
-                <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E181D] flex flex-wrap items-center gap-3">
-                  <button
- type="button"
- onClick={() => {
- if (!isPlaying && slideProgress >= 0.99) {
- setSlideProgress(0);
- }
- setIsPlaying((p) => !p);
- }}
- className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1.5 cursor-pointer"
- >
-                    {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    <span>
-                      {isPlaying
-                        ? uiLang === 'fa'
-                          ? 'توقف'
-                          : 'Pause'
-                        : slideProgress >= 0.99
-                        ? uiLang === 'fa'
-                          ? 'پخش مجدد'
-                          : 'Replay'
-                        : uiLang === 'fa'
-                        ? 'پخش'
-                        : 'Play'}
-                    </span>
-                  </button>
-
-                  <button
- type="button"
- onClick={() => {
- setSlideProgress(0);
- setIsPlaying(true);
- }}
- className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 cursor-pointer"
- title={uiLang === 'fa' ? 'شروع مجدد اسلاید' : 'Restart slide animation'}
- >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={slideProgress}
-                    onChange={(e) => {
-                      setIsPlaying(false);
-                      setSlideProgress(parseFloat(e.target.value));
-                    }}
-                    aria-label="Slide animation timeline"
-                    className="flex-1 accent-teal-700 h-1.5 cursor-pointer"
-                  />
-
-                  <span className="font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400 w-10 text-end">
-                    {Math.round(slideProgress * 100)}%
-                  </span>
-
-                  <div className="flex items-center gap-1 text-[11px] font-mono-tabular">
-                    {[0.75, 1, 1.5].map((spd) => (
-                      <button
- key={spd}
- type="button"
- onClick={() => setAnimSpeed(spd)}
- className={`px-2 py-1 rounded cursor-pointer ${
- animSpeed === spd
- ? 'bg-teal-700 text-white font-bold'
- : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
- }`}
- >
-                        {spd}×
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Teaching Narration Blackboard (5 cols) */}
-              <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-bold">
-                    <span>
-                      {uiLang === 'fa'
-                        ? `اسلاید ${slideIdx + 1} از ${storyboard.length}`
-                        : `Slide ${slideIdx + 1} of ${storyboard.length}`}
-                    </span>
-                    <button
- type="button"
- onClick={() => {
- setSlideProgress(0);
- setIsPlaying(true);
- }}
- className="hover:underline cursor-pointer"
- >
-                      {uiLang === 'fa' ? 'اجرای دوباره انیمیشن' : 'Replay step'}
-                    </button>
-                  </div>
-
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                    <RichMathText
-                      text={
-                        langMode === 'bi'
-                          ? `${activeSlide.titleFa}`
-                          : langMode === 'fa'
-                          ? activeSlide.titleFa
-                          : activeSlide.titleEn
-                      }
-                    />
-                  </h2>
-
-                  {langMode === 'bi' && (
-                    <div className="text-xs font-semibold text-teal-700 dark:text-teal-400" dir="ltr">
-                      <RichMathText text={activeSlide.titleEn} />
-                    </div>
-                  )}
-
-                  {langMode !== 'en' && (
-                    <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                      <RichMathText text={activeSlide.narrationFa} />
-                    </p>
-                  )}
-
-                  {langMode !== 'fa' && (
-                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed" dir="ltr">
-                      <RichMathText text={activeSlide.narrationEn} />
-                    </p>
-                  )}
-
-                  {/* Concept Callout */}
-                  <div className="bg-amber-50/75 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3.5 space-y-1">
-                    <div className="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                      <span>{langMode === 'en' ? 'Key Concept' : 'نکته کلیدی آموزشی'}</span>
-                    </div>
-                    {langMode !== 'en' && (
-                      <div className="text-xs text-slate-800 dark:text-slate-200 font-medium">
-                        <RichMathText text={activeSlide.calloutFa} />
-                      </div>
-                    )}
-                    {langMode !== 'fa' && (
-                      <div className="text-xs text-slate-600 dark:text-slate-400" dir="ltr">
-                        <RichMathText text={activeSlide.calloutEn} />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Governing Equation Box */}
-                  {activeSlide.eq && (
-                    <div
-                      dir="ltr"
-                      className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
-                    >
-                      <TextbookMath expr={activeSlide.eq} displayMode size="md" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Slide Prev / Next Stepping Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <button
- type="button"
- disabled={slideIdx === 0}
- onClick={() => goToSlide(slideIdx - 1)}
- className="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 disabled:opacity-35 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 cursor-pointer"
- >
-                    {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-                    <span>{uiLang === 'fa' ? 'گام قبلی' : 'Previous'}</span>
-                  </button>
-
-                  {slideIdx < storyboard.length - 1 ? (
-                    <button
- type="button"
- onClick={() => goToSlide(slideIdx + 1)}
- className="px-5 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1.5 cursor-pointer"
- >
-                      <span>{uiLang === 'fa' ? 'گام بعدی انیمیشن' : 'Next Slide'}</span>
-                      {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                    </button>
-                  ) : (
-                    <button
- type="button"
- onClick={() => setSceneIdx(1)}
- className="px-5 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white flex items-center gap-1.5 cursor-pointer"
- >
-                      <span>{t('شروع مثال عددی و تمرین', 'Go to Worked Example')}</span>
-                      {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Deep Interactive Stress-Strain Laboratory for Chapter 3 */}
-            {(spec.diagram === 'tension_test' || spec.diagram === 'hooke_poisson' || modKey.startsWith('ch03/')) && (
-              <StressStrainLab langMode={langMode} />
-            )}
-
-            {/* Live Sliders + Comparative Stress Readout Bars (always accessible cleanly beneath the lesson!) */}
-            <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                  <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                  <span>{t('تغییر زنده پارامترها روی انیمیشن و نمودار مقایسه‌ای', 'Live Parameter Sliders & Stress Comparison')}</span>
-                </div>
-                <button
- type="button"
- onClick={() => {
- const reset: Record<string, number> = {};
- spec.params.forEach((p) => {
- reset[p.key] = p.defaultVal;
- });
- setSimParams(reset);
- }}
- className="text-xs text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
- >
-                  {uiLang === 'fa' ? 'بازنشانی مقادیر' : 'Reset Defaults'}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {spec.params.map((pm) => (
-                    <div key={pm.key} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-slate-700 dark:text-slate-200">
-                          <RichMathText
-                            text={
-                              langMode === 'bi'
-                                ? `${pm.labelFa} · ${pm.labelEn}`
-                                : langMode === 'fa'
-                                ? pm.labelFa
-                                : pm.labelEn
-                            }
-                          />
-                        </span>
-                        <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
-                          {simParams[pm.key]} {pm.unit}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={pm.min}
-                        max={pm.max}
-                        step={pm.step}
-                        value={simParams[pm.key] ?? pm.defaultVal}
-                        onChange={(e) =>
-                          setSimParams((prev) => ({
-                            ...prev,
-                            [pm.key]: parseFloat(e.target.value),
-                          }))
-                        }
-                        className="w-full accent-teal-700 h-1.5 cursor-pointer"
-                      />
-                    </div>
-                  ))}
-                </div>
-
-                {/* Live Comparative Bars */}
-                <div className="lg:col-span-6 space-y-2.5">
-                  {computedLiveValues.map((item) => (
-                    <div key={item.id} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-slate-700 dark:text-slate-200">
-                          <RichMathText text={item.label} />
-                        </span>
-                        <span dir="ltr" className="font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
-                          {item.value.toFixed(2)} {item.unit}
-                        </span>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                        <div
-                          className="h-full bg-teal-600 dark:bg-teal-400 transition-[width] duration-200"
-                          style={{ width: `${item.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {sceneIdx===0 && <>
+          <MotionStage spec={spec} lang={langMode} slides={storyboard} dark={theme==='dark'} p={simParams}
+            set={setSimParams} step={slideIdx} select={setSlideIdx} example={()=>setSceneIdx(1)}/>
+          {modKey.includes('m07_03')&&<Beam48Explorer langMode={langMode}/>}
+          {(spec.diagram==='tension_test'||spec.diagram==='hooke_poisson'||modKey.startsWith('ch03/'))&&<StressStrainLab langMode={langMode}/>}
+        </>}
 
         {/* SCENE 1: WORKED EXAMPLE WALKTHROUGH */}
         {sceneIdx === 1 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                <EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={simParams} animPhase={0.65} mode="stage" langMode={langMode} />
+                {spec.diagram === 'beam_flexure' || spec.diagram === 'transverse_shear' ? (
+                       <div className="me-blueprint w-full h-full rounded-xl">
+                         <SectionPlate spec={spec} p={simParams} phase={.65} fa={isRtl} />
+                       </div>
+                     ) : (<EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={simParams} animPhase={0.65} mode="stage" langMode={langMode} />)}
               </div>
 
               <div className="space-y-2">
@@ -950,11 +288,11 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                       <input
                         type="range"
                         min={pm.min}
-                        max={pm.max}
+                        max={pm.key==='a' && spec.diagram==='beam_diagrams'?Math.min(pm.max,simParams.L-.5):pm.max}
                         step={pm.step}
                         value={simParams[pm.key] ?? pm.defaultVal}
                         onChange={(e) =>
-                          setSimParams((prev) => ({
+                          setSimParams((prev) => constrainInputs(spec,{
                             ...prev,
                             [pm.key]: parseFloat(e.target.value),
                           }))
@@ -1087,7 +425,11 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   </div>
 
                   <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                    <EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={tryParams} animPhase={0.5} mode="stage" langMode={langMode} />
+                    {spec.diagram === 'beam_flexure' || spec.diagram === 'transverse_shear' ? (
+                       <div className="me-blueprint w-full h-full rounded-xl">
+                         <SectionPlate spec={spec} p={tryParams} phase={.65} fa={isRtl} />
+                       </div>
+                     ) : (<EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={tryParams} animPhase={0.5} mode="stage" langMode={langMode} />)}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -1132,13 +474,14 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                           </label>
                           <div className="flex items-center gap-2">
                             <input
-                              type="number"
-                              step="any"
+                              type="text"
+                              inputMode="decimal"
+                              aria-label={uiLang === 'fa' ? f.labelFa : f.labelEn}
                               dir="ltr"
                               value={tryInputs[f.id] || ''}
                               onChange={(e) => setTryInputs((prev) => ({ ...prev, [f.id]: e.target.value }))}
                               placeholder={uiLang === 'fa' ? 'عدد را وارد کنید...' : 'Enter value...'}
-                              className={`flex-1 px-3 py-2 rounded-lg border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0B1722] focus:outline-none ${
+                              className={`min-w-0 flex-1 px-3 py-2 rounded-lg border font-mono-tabular text-base bg-slate-50 dark:bg-[#0B1722] focus:outline-none ${
                                 st === 'correct'
                                   ? 'border-emerald-500 text-emerald-700 dark:text-emerald-300'
                                   : st === 'wrong'

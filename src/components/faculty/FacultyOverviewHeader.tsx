@@ -26,6 +26,7 @@ const actions = {
 };
 
 interface Props {
+  mechanics?: (studyAction: React.ReactNode) => React.ReactNode;
   faculty: UniversityFaculty;
   langMode: LangMode;
   nodes: FacultyCurriculumNode[];
@@ -42,7 +43,7 @@ interface Props {
 }
 
 export function FacultyOverviewHeader({
-  faculty, langMode, nodes, completed, lastLessonId, loading, onSelectFaculty,
+  mechanics, faculty, langMode, nodes, completed, lastLessonId, loading, onSelectFaculty,
   onStudy, onJump, onOutline, onSteelLab, onOpenHome, onOpenCivilIntro,
 }: Props) {
   const fa = langMode !== 'en';
@@ -165,6 +166,7 @@ export function FacultyOverviewHeader({
         </div>
       </div>
 
+      {mechanics ? mechanics(studyAction) : (<>
       {/* Editorial Faculty Hero: rich deep-navy story card on mobile, classic tinted campus banner on desktop */}
       <div className="faculty-banner school-banner">
         <div className="faculty-banner-head flex gap-3.5 items-start sm:items-center min-w-0">
@@ -227,6 +229,8 @@ export function FacultyOverviewHeader({
       {faculty.id !== 'fac07' && (
         <div className="hidden lg:block">{studyAction}</div>
       )}
+
+      </>)}
 
       <nav
         data-reader-chrome="hide"
