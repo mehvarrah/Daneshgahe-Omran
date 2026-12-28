@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · Mobile search focus
+- Retain the caret when tapping search filters, suggestions and Clear. Keep keyboard navigation inside the result list. Search and tool dialogs share visual viewport sizing and offset handling.
+- Build, lint and all 809 unit checks passed. In mobile Chromium, filter + Clear caused 2 blurs before and 0 after. Also verified faculty search, ArrowDown, close behavior and simulated viewport panning.
+
 ### 2026-12-28 — Codex · Shared university typography and balanced headings
 - **Baseline** `32924a3` on main. Shared the local Vazirmatn scale across lessons, quizzes, navigation and podcasts. See [the typography guide](TYPOGRAPHY.md) and `src/platform/design/typography.css`.
 - **Reading** Persian prose uses natural spacing on phones and justification on wider screens. Titles use balanced line breaks without expanded word spacing. Keep the reader's font controls, LTR blocks, code and KaTeX independent.

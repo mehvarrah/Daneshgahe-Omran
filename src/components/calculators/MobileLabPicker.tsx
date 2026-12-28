@@ -1,4 +1,5 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { fitDialogToViewport } from '../ui/dialogViewport';
 import { Check, LayoutGrid, Search, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { CALCULATORS, type CalculatorId, type CalcMeta } from '../../data/calculators_catalog';
@@ -65,18 +66,10 @@ function LabDirectory({ active, langMode, onSelect, onClose }: PickerProps & { o
     // A hidden modal would keep the desktop and tablet landscape layout inert.
     const desktop = window.matchMedia('(min-width: 64rem)');
     desktop.addEventListener('change', onClose);
-    const viewport = window.visualViewport;
-    const resize = () => {
-      modal.style.height = (viewport?.height ?? window.innerHeight) + 'px';
-      modal.style.top = (viewport?.offsetTop ?? 0) + 'px';
-    };
-    resize();
-    viewport?.addEventListener('resize', resize);
-    viewport?.addEventListener('scroll', resize);
+    const detachViewport = fitDialogToViewport(modal);
     return () => {
       desktop.removeEventListener('change', onClose);
-      viewport?.removeEventListener('resize', resize);
-      viewport?.removeEventListener('scroll', resize);
+      detachViewport();
       modal.close();
       document.body.style.overflow = previous;
     };

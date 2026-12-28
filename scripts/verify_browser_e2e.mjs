@@ -329,6 +329,22 @@ async function main() {
     })()`);
     const hitM1210 = await waitForText(cdp, 'M12.10', 4000);
     assert('Global search returns M12.10 result', hitM1210);
+    const filterPoint = await cdp.evalExpr(`(() => {
+      const field = document.querySelector('dialog[open] [role=combobox]');
+      const filter = document.querySelector('dialog[open] [role=group] button');
+      if (!field || !filter || document.activeElement !== field) return null;
+      field.addEventListener('blur', () => { field.dataset.lostCaret = 'true'; }, { once: true });
+      const {x, y, width, height} = filter.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    })()`);
+    if (filterPoint) {
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await cdp.send('Input.dispatchMouseEvent', { type, ...filterPoint, button: 'left', clickCount: 1 });
+      }
+    }
+    assert('Search filters retain focus without a blur/refocus cycle', filterPoint && await cdp.evalExpr(
+      `document.activeElement?.matches('dialog[open] [role=combobox]:not([data-lost-caret])')`
+    ));
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('M12.10'))?.click()`);
     const inPlayer = await waitForText(cdp, 'M12.10', 8000);
     const hasPlayerNextBtn = await waitForText(cdp, 'ماژول بعدی', 4000) || (await waitForText(cdp, 'Next Module', 1000));

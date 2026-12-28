@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, ArrowUpLeft, BookOpen, Boxes, Building2, Calculator, ChevronRight,
   CircleDot, CornerDownLeft, Frame, Layers3, Ruler, Search, SearchX, X,
@@ -9,6 +9,8 @@ import { getModuleSpec } from '../../data/module_specs';
 import { getModuleKey } from '../../lib/reader/chapter_display';
 import { buildUniversitySearch, searchUniversity, type SearchEntry } from '../../lib/search/university_search';
 import { normalizeSearchText } from '../../platform/i18n/search_normalize';
+import { fitDialogToViewport } from './dialogViewport';
+import { useSearchField } from './useSearchField';
 
 const EngineeringDiagram = lazy(() =>
   import('../diagrams/EngineeringDiagram').then((m) => ({ default: m.EngineeringDiagram }))
@@ -71,7 +73,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
   const [active, setActive] = useState(0);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const dialog = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const { input, keepCaret, focusInput } = useSearchField();
   const scrollArea = useRef<HTMLDivElement>(null);
 
   const index = useMemo(() => buildUniversitySearch(chapters), [chapters]);
@@ -85,22 +87,24 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
     const modal = dialog.current!;
     const previous = document.body.style.overflow;
     modal.showModal();
-    input.current?.focus();
+    const detachViewport = fitDialogToViewport(modal);
     document.body.style.overflow = 'hidden';
-    // Some mobile browsers shrink only the visual viewport for the on-screen keyboard.
-    const viewport = window.visualViewport;
-    const resize = () => { modal.style.height = `${viewport?.height ?? window.innerHeight}px`; };
-    resize();
-    viewport?.addEventListener('resize', resize);
     return () => {
-      viewport?.removeEventListener('resize', resize);
+      detachViewport();
       modal.close();
       document.body.style.overflow = previous;
     };
   }, []);
 
-  useEffect(() => {
-    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  useLayoutEffect(() => {
+    // Only the results are scrollable. scrollIntoView can also pan the document.
+    const list = scrollArea.current;
+    const item = activeId && document.getElementById(activeId);
+    if (!list || !item) return;
+    const area = list.getBoundingClientRect();
+    const row = item.getBoundingClientRect();
+    if (row.top < area.top) list.scrollTop += row.top - area.top;
+    else if (row.bottom > area.bottom) list.scrollTop += row.bottom - area.bottom;
   }, [activeId]);
 
   function resetList() {
@@ -113,13 +117,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
     setQuery(value);
     if (!normalizeSearchText(value)) setFilter('all');
     resetList();
-    input.current?.focus();
+    focusInput();
   }
 
   function changeFilter(value: Filter) {
     setFilter(value);
     resetList();
-    input.current?.focus();
+    focusInput();
   }
 
   function openResult({ target }: SearchEntry) {
@@ -176,7 +180,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
               <button
                 type="button"
                 aria-label={fa ? 'پاک کردن عبارت جستجو' : 'Clear search query'}
-                onClick={() => changeQuery('')}
+                onMouseDown={keepCaret} onClick={() => changeQuery('')}
                 className="min-h-11 min-w-11 px-2 text-xs font-bold text-[#005dbe] dark:text-[#8dcaff] cursor-pointer rounded-2xl hover:bg-[#007aff]/10"
               >
                 {fa ? 'پاک' : 'Clear'}
@@ -195,7 +199,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
             {FILTERS.map(tab => {
               const count = tab.id === 'all' ? results.length : results.filter(r => r.target.kind === tab.id).length;
               return (
-                <button key={tab.id} type="button" aria-pressed={filter === tab.id} onClick={() => changeFilter(tab.id)}
+                <button key={tab.id} type="button" aria-pressed={filter === tab.id} onMouseDown={keepCaret} onClick={() => changeFilter(tab.id)}
                   className="min-h-11 flex flex-col sm:flex-row items-center justify-center sm:gap-2 py-1 rounded-2xl text-xs font-semibold transition-colors cursor-pointer text-[#445e73] dark:text-[#bfd3e4] hover:bg-[#007aff]/6 aria-pressed:bg-[#007aff]/12 dark:aria-pressed:bg-[#3291ff]/20 aria-pressed:text-[#004eab] dark:aria-pressed:text-[#91d1ff] aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-[#007aff]/40">
                   {tab[lang]}
                   <span className="text-[11px] tabular-nums sm:bg-[#647783]/10 sm:px-2 sm:rounded-full">{number(count)}</span>
@@ -217,7 +221,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
                 {SUGGESTIONS.map(({ icon: Icon, ...term }) => (
-                  <button type="button" key={term.en} onClick={() => changeQuery(term[lang])}
+                  <button type="button" key={term.en} onMouseDown={keepCaret} onClick={() => changeQuery(term[lang])}
                     className="flex items-center gap-2 rounded-2xl border border-[#173B59]/10 dark:border-white/10 bg-white/65 dark:bg-white/5 px-2 sm:px-3 min-h-14 text-xs sm:text-sm font-semibold text-start cursor-pointer hover:border-[#007aff]/40 hover:bg-[#007aff]/8 transition-colors">
                     <Icon aria-hidden="true" size={18} className="shrink-0 text-[#0066ce] dark:text-[#83c4ff]" />
                     {term[lang]}
@@ -239,7 +243,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
                   {fa ? 'یک واژهٔ کوتاه‌تر یا نام انگلیسی را امتحان کن.' : 'Try a shorter keyword or the Persian name.'}
                 </p>
               )}
-              <button type="button" onClick={() => results.length ? changeFilter('all') : changeQuery('')}
+              <button type="button" onMouseDown={keepCaret} onClick={() => results.length ? changeFilter('all') : changeQuery('')}
                 className="mt-3 min-h-11 px-4 rounded-full text-sm font-bold text-[#005dbe] dark:text-[#8dcaff] bg-[#007aff]/10 cursor-pointer">
                 {results.length
                   ? (fa ? `نمایش همهٔ نتایج (${number(results.length)})` : `Show all results (${results.length})`)
@@ -274,10 +278,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
               </div>
               {visible.length < filtered.length && (
                 <button type="button" className="block mx-auto mb-3 min-h-11 rounded-full px-4 bg-[#007aff]/10 font-bold text-sm text-[#005dbe] dark:text-[#8dcaff] cursor-pointer"
-                  onClick={() => {
+                  onMouseDown={keepCaret} onClick={() => {
                     setActive(visible.length);
                     setLimit(limit + PAGE_SIZE);
-                    input.current?.focus({ preventScroll: true });
+                    focusInput();
                   }}>
                   {fa ? `نتایج بیشتر (${number(visible.length)} از ${number(filtered.length)})` : `More results (${visible.length} of ${filtered.length})`}
                 </button>

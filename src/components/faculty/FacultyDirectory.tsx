@@ -1,5 +1,6 @@
 import './faculty-campus.css';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { useSearchField } from '../ui/useSearchField';
 import { ArrowLeft, ArrowRight, BookOpen, Compass, GraduationCap, LayoutGrid, List, Play, Search, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { FACULTY_CURRICULUM_GRAPH } from '../../data/curriculum_graph';
@@ -27,7 +28,7 @@ export function FacultyDirectory({
   const [cards, setCards] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FacultyFilter>('all');
-  const input = useRef<HTMLInputElement>(null);
+  const { input, keepCaret, focusInput } = useSearchField();
   const searching = Boolean(query.trim());
   const compact = !cards && !searching;
   const results = getDirectoryResults(filter, query, completedLessonIds);
@@ -37,7 +38,7 @@ export function FacultyDirectory({
 
   function clearSearch() {
     setQuery('');
-    input.current?.focus();
+    focusInput();
   }
 
   return (
@@ -91,7 +92,7 @@ export function FacultyDirectory({
               placeholder={fa ? 'جست‌وجوی درس یا دانشکده' : 'Search lessons or faculties'}
               className="uni-input !rounded-full !px-11 placeholder:text-[#556d80] dark:placeholder:text-[#adc3d6]" />
             {query && (
-              <button type="button" aria-label={fa ? 'پاک کردن جست‌وجو' : 'Clear search'} onClick={clearSearch}
+              <button type="button" aria-label={fa ? 'پاک کردن جست‌وجو' : 'Clear search'} onMouseDown={keepCaret} onClick={clearSearch}
                 className="absolute top-0 end-0 size-11 grid place-items-center cursor-pointer rounded-full hover:bg-[#007aff]/10">
                 <X size={17} />
               </button>
@@ -99,7 +100,7 @@ export function FacultyDirectory({
           </div>
           <div role="group" aria-label={fa ? 'انتخاب موضوع' : 'Filter by subject'} className="flex flex-wrap gap-1.5">
             {FACULTY_FILTERS.map(item => (
-              <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}
+              <button key={item.id} type="button" aria-pressed={filter === item.id} onMouseDown={keepCaret} onClick={() => setFilter(item.id)}
                 className="flex-auto min-h-11 rounded-full px-1.5 sm:px-4 text-xs sm:text-sm font-semibold bg-[#173b59]/5 dark:bg-white/6 text-[#40596e] dark:text-[#c2d6e7] hover:bg-[#007aff]/8 aria-pressed:bg-[#007aff]/12 dark:aria-pressed:bg-[#3291ff]/20 aria-pressed:text-[#004eab] dark:aria-pressed:text-[#91d1ff] aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-[#007aff]/40 cursor-pointer transition-colors">
                 {item[lang]}
               </button>
@@ -120,7 +121,7 @@ export function FacultyDirectory({
           </button>
         )}
         {(query || filter !== 'all') && (
-          <button type="button" onClick={() => { setFilter('all'); clearSearch(); }}
+          <button type="button" onMouseDown={keepCaret} onClick={() => { setFilter('all'); clearSearch(); }}
             className={`${searching ? 'inline-flex' : 'hidden lg:inline-flex'} min-h-11 gap-1 items-center px-2 py-2 -my-2 rounded-xl text-sm text-[#0056b8] dark:text-[#8dcaff] cursor-pointer hover:bg-[#007aff]/8`}>
             <X size={14} aria-hidden="true" />
             {fa ? 'نمایش همه' : 'Show all'}
