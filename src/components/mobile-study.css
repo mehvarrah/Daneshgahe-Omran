@@ -39,14 +39,14 @@
   html:not([data-reader-mode="true"]) .faculty-study :is(
     .text-xs, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\], .uni-kicker, .uni-muted
   ):not(:where(svg *, .katex *, .faculty-study [role="dialog"] *)) {
-    font-size: 0.875rem;
+    font-size: var(--uni-label-size);
     line-height: 1.7;
   }
 
   html:not([data-reader-mode="true"]) .faculty-study :is(
     .uni-body, .uni-lead, .text-\[13\.5px\], .text-sm, .text-\[15px\], p, li
   ):not(:where(button, nav *, svg *, .katex *, .faculty-study [role="dialog"] *)) {
-    font-size: 1rem;
+    font-size: var(--uni-ui-size);
     line-height: 2;
   }
 
@@ -58,14 +58,9 @@
 
   /* Lift tiny button labels inside faculty panes & core hubs to a readable 14px–15px floor */
   html:not([data-reader-mode="true"]) .faculty-study :is(.study-pane, .faculty-hub-shell) button:not(:where(.katex *, [role="dialog"] *)) {
-    font-size: max(0.875rem, 14px);
+    font-size: var(--uni-label-size);
     min-height: 44px;
   }
-
-  .faculty-study .uni-h1 { font-size: 1.5rem; font-weight: 850; line-height: 1.42; text-wrap: balance; }
-  .faculty-study :is(h2, .uni-h2) { font-size: 1.25rem; font-weight: 850; line-height: 1.5; text-wrap: balance; }
-  .faculty-study :is(h3, .uni-h3) { font-size: 1.075rem; font-weight: 800; line-height: 1.55; }
-  .faculty-study :is(input[type="text"], input[type="search"], textarea, select) { font-size: 1rem; }
 
   /* Calm editorial callouts inside Foundations & Lessons (tinted by each faculty's subject hue) */
   html:not([data-reader-mode="true"]) .faculty-study .faculty-editorial-note {
@@ -259,8 +254,7 @@
   #lesson-tools[data-expanded=true] { margin-top: 12px; }
 }
 
-/* Persian lesson prose shares the mobile screen margins with the reading pane.
-   Reader mode retains the learner's font size, spacing and contrast settings. */
+/* Align long-form reading with the screen margins. Type lives in platform/design. */
 @media screen and (width < 48rem) {
   html:not([data-reader-mode="true"]) .faculty-study #lesson-reading .lesson-prose {
     background: transparent;
@@ -268,19 +262,8 @@
     padding: 8px 2px;
     box-shadow: none;
   }
-
-  .faculty-study :is(.faculty-hero-lead, .uni-lead, .uni-body, #lesson-reading p, #faculty-textbook-section p, .faculty-hub-shell article p):dir(rtl):not(
-    :where(button *, nav *, figure *, table *, [role="dialog"] *, [role="status"], .katex *, .text-xs, .uni-muted, .flex, .inline-flex)
-  ) {
-    text-align: justify;
+  .faculty-study .faculty-hero-lead {
+    text-align: var(--uni-reading-align);
     text-align-last: start;
-    text-justify: inter-word;
-  }
-
-  html:not([data-reader-mode="true"]) .faculty-study :is(#lesson-reading, #faculty-textbook-section, .faculty-hub-shell article)
-  p:dir(rtl):not(:where(button *, nav *, figure *, table *, [role="dialog"] *, [role="status"], .katex *, .text-xs, .uni-muted, .flex, .inline-flex)) {
-    font-size: clamp(1.0625rem, 4.45vw, 1.125rem);
-    line-height: 2;
-    color: var(--obs-ink);
   }
 }

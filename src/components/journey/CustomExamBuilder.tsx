@@ -451,7 +451,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
             <i style={{ width: `${progressPct}%` }} />
           </div>
 
-          <div className="jy-ce-prompt" dir={isEnglishQ ? 'ltr' : 'rtl'}>
+          <div className="jy-ce-prompt uni-prose" dir={isEnglishQ ? 'ltr' : 'rtl'}>
             <RichMathText text={isEnglishQ ? activeQ.promptEn || activeQ.promptFa : activeQ.promptFa} />
           </div>
 
@@ -704,13 +704,13 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                       : t('غلط ✗', 'Wrong ✗')}
                   </span>
                 </div>
-                <div className="jy-ce-preview-prompt" dir={q.english ? 'ltr' : 'rtl'}>
+                <div className="jy-ce-preview-prompt uni-prose" dir={q.english ? 'ltr' : 'rtl'}>
                   <RichMathText text={q.english ? q.promptEn || q.promptFa : q.promptFa} />
                 </div>
                 {renderQuestionMedia(q)}
                 <div className="jy-ce-sol">
                   <strong>{t('پاسخ صحیح: گزینه', 'Answer: option')} {q.english ? q.correctChoice : n(q.correctChoice)}</strong>
-                  <div className="jy-ce-sol-body">
+                  <div className="jy-ce-sol-body uni-prose" dir="rtl">
                     <RichMathText text={q.solutionFa} />
                   </div>
                 </div>
@@ -956,7 +956,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                 </span>
                 {keyBadge(q.keyAlignmentStatus)}
               </div>
-              <div className="jy-ce-preview-prompt" dir={q.english ? 'ltr' : 'rtl'}>
+              <div className="jy-ce-preview-prompt uni-prose" dir={q.english ? 'ltr' : 'rtl'}>
                 <RichMathText text={q.english ? q.promptEn || q.promptFa : q.promptFa} />
               </div>
             </article>

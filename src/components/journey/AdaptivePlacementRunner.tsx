@@ -459,7 +459,7 @@ export const AdaptivePlacementRunner: React.FC<AdaptivePlacementRunnerProps> = (
           </span>
         </div>
 
-        <h3 className="trip-m4-question-prompt">
+        <h3 className="trip-m4-question-prompt uni-prose">
           <RichMathText text={question.prompt[i]} />
         </h3>
 

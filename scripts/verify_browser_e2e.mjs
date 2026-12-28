@@ -254,13 +254,35 @@ async function main() {
     const fontRtl = await cdp.evalExpr(`getComputedStyle(document.body).fontFamily`);
     assert('RTL mode loads Vazirmatn typography', typeof fontRtl === 'string' && fontRtl.includes('Vazirmatn'), fontRtl);
 
+    const typeAudit = await cdp.evalExpr(`(() => {
+      const probe = document.createElement('section');
+      probe.hidden = true;
+      probe.innerHTML = '<p class="text-xs" dir="rtl">درس</p><p dir="ltr">English</p>' +
+        '<div class="uni-prose" dir="rtl">مسئله</div><button><p>منو</p></button><h2 dir="rtl">عنوان</h2><h3 dir="ltr">English</h3>';
+      document.getElementById('main-content').appendChild(probe);
+      try {
+        const [fa, en, question, , title, englishTitle] = [...probe.children].map(el => getComputedStyle(el));
+        const bodyAlign = matchMedia('(width >= 30rem)').matches ? 'justify' : 'start';
+        return fa.textAlign === bodyAlign && fa.textAlignLast === 'start'
+          && parseFloat(fa.fontSize) >= 17 && parseFloat(fa.lineHeight) >= 2 * parseFloat(fa.fontSize) - 0.1
+          && fa.fontSize === question.fontSize && question.textAlign === bodyAlign
+          && en.textAlign !== 'justify' && parseFloat(en.fontSize) >= 16
+          && getComputedStyle(probe.querySelector('button p')).textAlign !== 'justify'
+          && title.textAlign === 'start' && ['normal', '0px'].includes(title.wordSpacing) && title.letterSpacing === 'normal'
+          && (!CSS.supports('text-wrap', 'balance') || title.textWrapStyle === 'balance')
+          && englishTitle.textAlign !== 'justify'
+          && parseFloat(title.fontSize) > parseFloat(fa.fontSize);
+      } finally { probe.remove(); }
+    })()`);
+    assert('Reading size and justification are shared across lessons and questions, separate from controls', typeAudit);
+
     // Language switch EN -> FA -> BI
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'EN' && b.getClientRects().length)?.click()`);
     await new Promise((r) => setTimeout(r, 200));
     const dirEn = await cdp.evalExpr(`document.documentElement.dir`);
     const fontLtr = await cdp.evalExpr(`getComputedStyle(document.body).fontFamily`);
     assert('Switching to English sets dir="ltr"', dirEn === 'ltr');
-    assert('LTR mode loads Plus Jakarta Sans typography', typeof fontLtr === 'string' && fontLtr.includes('Plus Jakarta Sans'), fontLtr);
+    assert('LTR and RTL use the same local Vazirmatn family', fontLtr === fontRtl && fontLtr?.includes('Vazirmatn'), fontLtr);
 
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'فارسی')?.click()`);
     await new Promise((r) => setTimeout(r, 200));

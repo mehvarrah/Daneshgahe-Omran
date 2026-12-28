@@ -259,13 +259,13 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
               <span>{totalDurationLabel}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-balance text-[#0d2d4a] dark:text-white">
+            <h1 className="uni-h1 text-[#0d2d4a] dark:text-white">
               {isFa
                 ? 'پادکست‌های تخصصی مهندسی عمران'
                 : 'Civil Engineering Podcasts'}
             </h1>
 
-            <p className="text-sm sm:text-[15px] leading-relaxed text-[#355470] dark:text-[#d3ebff]">
+            <p className="uni-prose text-[#355470] dark:text-[#d3ebff]">
               {isFa
                 ? 'گفت‌وگوهای فارسی در کنار درسنامه‌ها: از مبانی ۱۴ دانشکده تخصصی تا پوشش کامل فصل‌های ۱ تا ۲۳ دینامیک سازه چوپرا.'
                 : 'Persian audio deep dives mapped directly to university lessons: 20 introductory faculty episodes plus all 23 chapters of Chopra Structural Dynamics.'}
@@ -337,7 +337,7 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
                 {isFa ? selectedEntry.lessonTitleFa : selectedEntry.lessonTitleEn}
               </span>
             </div>
-            <span className="font-mono-tabular text-[11px] opacity-80">
+            <span className="font-mono-tabular text-xs opacity-80">
               {selectedEntry.episodeLabel} · {selectedEntry.durationText}
             </span>
           </div>
@@ -595,10 +595,10 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
                       </span>
 
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-sm font-bold leading-snug text-[#0F273B] dark:text-white line-clamp-2">
+                        <div className="uni-heading text-base font-bold leading-relaxed text-[#0F273B] dark:text-white line-clamp-2">
                           <RichMathText text={isFa ? entry.episode.titleFa : entry.episode.titleEn} />
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-[#4B6478] dark:text-[#9CB6CB]">
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#4B6478] dark:text-[#9CB6CB]">
                           <span>{isFa ? entry.facultyTitleFa : entry.facultyTitleEn}</span>
                           <span aria-hidden="true">·</span>
                           <span dir="ltr" className="font-mono-tabular">

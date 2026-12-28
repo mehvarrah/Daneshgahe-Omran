@@ -138,7 +138,7 @@ export const NativeEnglishExamCard: React.FC<NativeEnglishExamCardProps> = ({
 
         {/* Directions line */}
         {q.englishDirectionsEn && (
-          <div className="border-b border-dashed border-[#D5E3EE] bg-[#F8FAFC] px-4 py-2 font-serif text-[12.5px] italic leading-6 text-[#405B70] dark:border-[#244766] dark:bg-[#102B42]/70 dark:text-[#A9C6DE]">
+          <div className="border-b border-dashed border-[#D5E3EE] bg-[#F8FAFC] px-4 py-2 text-sm italic leading-7 text-[#405B70] dark:border-[#244766] dark:bg-[#102B42]/70 dark:text-[#A9C6DE]">
             <strong className="font-semibold not-italic text-[#173B59] dark:text-[#DCEBF7]">
               Directions:{' '}
             </strong>
@@ -163,7 +163,7 @@ export const NativeEnglishExamCard: React.FC<NativeEnglishExamCardProps> = ({
             </summary>
 
             {hasNativePassageBody ? (
-              <div className="mt-3 space-y-3 font-serif text-[15px] leading-[1.85] text-[#1A2F42] dark:text-[#E6EDF3]">
+              <div className="mt-3 space-y-3 text-[#1A2F42] dark:text-[#E6EDF3]">
                 {q.passageBodyEn!.map((paragraph, pIdx) => (
                   <p key={pIdx} className="indent-6">
                     {renderExamRichText(paragraph, {
@@ -216,9 +216,7 @@ export const NativeEnglishExamCard: React.FC<NativeEnglishExamCardProps> = ({
               {q.questionNumber}–
             </span>
             <p
-              className={`min-w-0 flex-1 font-serif text-[16px] leading-[1.85] text-[#102B42] dark:text-[#F1F6FB] sm:text-[17px] ${
-                isCloze ? 'font-semibold' : 'font-semibold'
-              }`}
+              className="min-w-0 flex-1 font-semibold text-[#102B42] dark:text-[#F1F6FB]"
             >
               {renderExamRichText(q.englishStemEn ?? q.promptEn, {
                 activeTargetWord: q.englishTargetWord,

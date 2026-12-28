@@ -708,7 +708,7 @@ export function QuizView({
 
         <h3
           dir={currentQuestion!.promptLtr ? 'ltr' : 'rtl'}
-          className={`text-[17px] sm:text-lg font-bold leading-8 text-[#102B42] dark:text-[#E6EDF3] ${
+          className={`uni-prose font-bold text-[#102B42] dark:text-[#E6EDF3] ${
             currentQuestion!.promptLtr ? 'text-left font-sans' : 'text-right'
           }`}
         >

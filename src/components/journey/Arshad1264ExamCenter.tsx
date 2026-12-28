@@ -1043,9 +1043,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   ) : (
                     <>
                       <div
-                        className={`mt-3.5 text-start text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base ${
-                          q.english ? 'font-serif' : ''
-                        }`}
+                        className="uni-prose mt-3.5 font-bold text-[#102B42] dark:text-white"
                         dir={q.english || !fa ? 'ltr' : 'rtl'}
                       >
                         <RichMathText text={fa ? q.promptFa : q.promptEn} />
@@ -1113,7 +1111,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                           </span>
                           <span
                             className={`flex min-w-0 flex-1 items-center justify-between gap-2 ${
-                              q.english || q.englishStemEn ? 'font-serif text-[15px]' : ''
+                              q.english || q.englishStemEn ? 'text-base' : ''
                             }`}
                           >
                             <span>
@@ -1214,7 +1212,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       </div>
 
                       <div
-                        className="whitespace-pre-line text-sm leading-8 text-[#102B42] dark:text-[#E6EDF3]"
+                        className="uni-prose whitespace-pre-line text-[#102B42] dark:text-[#E6EDF3]"
                         dir={!fa && q.translationStatus !== 'bilingual' ? 'rtl' : undefined}
                       >
                         <RichMathText text={fa ? q.solutionFa : q.solutionEn} />
@@ -1726,9 +1724,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   ) : (
                     <>
                       <div
-                        className={`mt-3.5 text-start text-[15px] font-bold leading-8 text-[#102B42] dark:text-white sm:text-base ${
-                          q.english ? 'font-serif' : ''
-                        }`}
+                        className="uni-prose mt-3.5 font-bold text-[#102B42] dark:text-white"
                         dir={q.english || !fa ? 'ltr' : 'rtl'}
                       >
                         <RichMathText text={fa ? q.promptFa : q.promptEn} />
@@ -1790,7 +1786,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                           </span>
                           <span
                             className={`flex min-w-0 flex-1 items-center justify-between gap-2 ${
-                              q.english || q.englishStemEn ? 'font-serif text-[15px]' : ''
+                              q.english || q.englishStemEn ? 'text-base' : ''
                             }`}
                           >
                             <span>
@@ -1805,7 +1801,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
                   {graded && (
                     <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
-                      <div className="whitespace-pre-line text-sm leading-8 text-[#102B42] dark:text-[#E6EDF3]">
+                      <div className="uni-prose whitespace-pre-line text-[#102B42] dark:text-[#E6EDF3]">
                         <RichMathText text={fa ? q.solutionFa : q.solutionEn} />
                       </div>
                       <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">

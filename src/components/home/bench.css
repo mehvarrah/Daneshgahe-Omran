@@ -88,7 +88,7 @@
   max-height: 306px;
   user-select: none;
   direction: ltr;
-  font: 600 13px 'Vazirmatn',sans-serif;
+  font: 600 var(--uni-caption-size) var(--font-sans);
 }
 .bench-legend {
   gap: 18px;

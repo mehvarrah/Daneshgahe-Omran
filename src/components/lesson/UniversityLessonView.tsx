@@ -1278,7 +1278,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               </button>
             )}
           </div>
-          <div className="space-y-3.5 text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9]">
+          <div className="space-y-3.5 text-slate-700 dark:text-slate-300">
             {(langMode === 'en' ? lesson.conceptualExplanationEn : lesson.conceptualExplanationFa).map((para, i) => (
               <p key={i}><RichMathText text={para} /></p>
             ))}

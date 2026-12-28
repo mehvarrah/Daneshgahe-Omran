@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./platform/design/typography.css";
 @source not "./data/faculties";
 @source not "./data/fluids_course";
 @source not "./data/mecmovies.json";
@@ -246,8 +247,8 @@
 
   html {
     scroll-behavior: smooth;
-    font-size: 16px;
-    font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 100%;
+    font-family: var(--font-sans);
     font-kerning: normal;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
@@ -260,13 +261,13 @@
     }
   }
 
-  html[lang="en"],
-  [dir="ltr"] {
-    font-family: 'Plus Jakarta Sans', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  /* A bilingual block may start inside a numeric or monospace container. */
+  [dir="rtl"] {
+    font-family: var(--font-sans);
   }
 
-  [dir="rtl"] {
-    font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  [dir="ltr"] {
+    font-family: var(--font-sans);
   }
 
   body {
@@ -335,13 +336,13 @@
 
   svg text,
   svg tspan {
-    font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: var(--font-sans);
     unicode-bidi: plaintext;
   }
 }
 
 .font-mono-tabular {
-  font-family: 'IBM Plex Mono', 'Vazirmatn', ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
@@ -408,7 +409,7 @@
 }
 
 .katex .katex-fa-text {
-  font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-family: var(--font-sans) !important;
   direction: rtl;
   unicode-bidi: isolate;
   font-size: 0.88em;
@@ -933,9 +934,6 @@
 
 /* Unified Typographic Scale & Editorial Rhythm (Persian + English + Math) */
 .uni-kicker {
-  font-size: 0.75rem;
-  line-height: 1.5;
-  font-weight: 500;
   color: #647783;
 }
 
@@ -944,7 +942,7 @@
 }
 
 .uni-kicker-code {
-  font-family: 'IBM Plex Mono', 'Vazirmatn', ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: #173B59;
@@ -954,44 +952,15 @@
   color: #64B5FF;
 }
 
-.uni-h1 {
-  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.65rem);
-  font-weight: 700;
-  line-height: 1.38;
-  color: #173B59;
-  text-wrap: balance;
-}
-
-.dark .uni-h1 {
-  color: #FFFFFF;
-}
-
-.uni-h2 {
-  font-size: clamp(1.0625rem, 0.98rem + 0.42vw, 1.275rem);
-  font-weight: 700;
-  line-height: 1.42;
-  color: #173B59;
-  text-wrap: balance;
-}
-
-.dark .uni-h2 {
-  color: #FFFFFF;
-}
-
-.uni-h3 {
-  font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.05rem);
-  font-weight: 700;
-  line-height: 1.45;
+.uni-h1, .uni-h2, .uni-h3 {
   color: #173B59;
 }
 
-.dark .uni-h3 {
+.dark :is(.uni-h1, .uni-h2, .uni-h3) {
   color: #FFFFFF;
 }
 
 .uni-lead {
-  font-size: 0.90625rem;
-  line-height: 1.85;
   color: rgba(26, 36, 45, 0.84);
   max-width: 72ch;
 }
@@ -1001,8 +970,6 @@
 }
 
 .uni-body {
-  font-size: 0.9375rem;
-  line-height: 1.9;
   color: rgba(26, 36, 45, 0.86);
 }
 
@@ -1011,8 +978,6 @@
 }
 
 .uni-muted {
-  font-size: 0.8125rem;
-  line-height: 1.75;
   color: #647783;
 }
 
@@ -1912,17 +1877,17 @@ html[data-reader-mode="true"] main h6 {
 
 html[data-reader-mode="true"] main h1,
 html[data-reader-mode="true"] main .uni-h1 {
-  font-size: calc(var(--reader-font-size, 18px) * 1.55) !important;
+  font-size: var(--uni-title-size);
 }
 
 html[data-reader-mode="true"] main h2,
 html[data-reader-mode="true"] main .uni-h2 {
-  font-size: calc(var(--reader-font-size, 18px) * 1.3) !important;
+  font-size: var(--uni-section-size);
 }
 
 html[data-reader-mode="true"] main h3,
 html[data-reader-mode="true"] main .uni-h3 {
-  font-size: calc(var(--reader-font-size, 18px) * 1.14) !important;
+  font-size: var(--uni-subheading-size);
 }
 
 html[data-reader-mode="true"] main h4 {
@@ -2215,7 +2180,7 @@ html[data-reader-mode="true"] :focus-visible {
 
 /* Reader Toolbar UI remains clean and isolated from reading body scale */
 .reader-ui-root {
-  font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ============================================================================
@@ -2269,7 +2234,7 @@ html[data-reader-mode="true"][data-reader-theme="dark"] .ifi-surface {
 }
 
 .ifi-surface {
-  font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Lightweight compositor-only view & mobile drawer entrances (replaces 125KB motion/react on initial load) */

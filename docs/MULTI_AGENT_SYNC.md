@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · Shared university typography and balanced headings
+- **Baseline** `32924a3` on main. Shared the local Vazirmatn scale across lessons, quizzes, navigation and podcasts. See [the typography guide](TYPOGRAPHY.md) and `src/platform/design/typography.css`.
+- **Reading** Persian prose uses natural spacing on phones and justification on wider screens. Titles use balanced line breaks without expanded word spacing. Keep the reader's font controls, LTR blocks, code and KaTeX independent.
+- **Verification** `npm run check`, typecheck and production build passed. Chromium checked headings on seven routes at 320, 360, 390, 430 and 1280 px. At 390 px the largest word gap in the Newton conceptual heading fell from 13.8 to 4.98 px. Review future title changes against the same lesson on a phone.
+
 ### 2026-12-28 — Muse · Faculty intro podcasts moved to top of faculty page
 - **Baseline:** `394ce18` (origin/main). **Scope:** Morteza corrected placement: faculty intro podcasts now render at the very top of each faculty page (right after `FacultyOverviewHeader`, before the lesson list) via new lazy `src/components/faculty/FacultyIntroPodcast.tsx` with the same `ChopraChapterAudioPlayer`; removed from first lessons so no duplicates. New maps: `FACULTY_INTRO_PODCASTS`/`facultyIntroPodcasts()` in `src/lib/podcasts/faculty_podcasts.ts` (fac02–fac14) and `FAC01_INTRO_PODCASTS` (statics + strength) in `src/lib/mechanics/fac01_podcasts.ts`. Topic-specific episodes stay on their lessons (geotech water, steel design, surveying LiDAR, construction roadmap, English terms). Deleted `Fac01PodcastPlayer.tsx` and its wiring in `UniversityLessonView`/`MechanicsIntroView`. Guard tests updated in `faculty_podcasts.test.ts` + `fac01_podcasts.test.ts` (intro placement, first-lesson removal, topic episodes kept). `npm run check` green (content 3313, ui 841, schema 4005), build OK. Mobile screenshots verified (fac12/fac03/fac04/fac06).
 

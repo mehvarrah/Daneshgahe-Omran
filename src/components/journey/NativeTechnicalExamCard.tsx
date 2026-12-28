@@ -55,7 +55,7 @@ export const NativeTechnicalExamCard: React.FC<NativeTechnicalExamCardProps> = (
         {/* Problem Statement (RTL Persian + KaTeX Math) */}
         <div className="px-4 py-4 sm:px-5">
           <div
-            className="text-[15px] font-bold leading-[2] text-[#102B42] dark:text-[#F1F6FB] sm:text-base"
+            className="uni-prose font-bold text-[#102B42] dark:text-[#F1F6FB]"
             dir={fa ? 'rtl' : 'ltr'}
           >
             <RichMathText text={fa ? q.promptFa : q.promptEn} />

@@ -1,0 +1,127 @@
+/* University typography. The local variable font covers both Persian and Latin.
+   Keep the root relative so the browser's preferred text size remains effective. */
+@theme {
+  --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Vazirmatn', monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.65;
+}
+
+:root {
+  --uni-caption-size: var(--text-xs);
+  --uni-label-size: 0.875rem;
+  --uni-ui-size: 1rem;
+  --uni-title-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --uni-section-size: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
+  --uni-subheading-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+}
+
+/* Direction can change several times on one bilingual page. Inherit from
+   the nearest explicit boundary. The build tool rewrites :dir() using
+   :lang(), which misses an English block inside a Persian document. */
+:root, [dir="rtl"], [lang|="fa"]:not([dir]) {
+  --uni-reading-size: clamp(1.0625rem, 4.45vw, 1.125rem);
+  --uni-reading-leading: 2;
+  --uni-reading-align: start;
+  @media (width >= 30rem) {
+    --uni-reading-align: justify;
+  }
+}
+[dir="ltr"], [lang|="en"]:not([dir]) {
+  --uni-reading-size: clamp(1rem, 4.15vw, 1.0625rem);
+  --uni-reading-leading: 1.75;
+  --uni-reading-align: start;
+}
+
+/* Shared heading roles also cover older pages using Tailwind size utilities.
+   Cover illustrations keep their own display type. */
+.uni-h1,
+#main-content :is(h1, .uni-h1):not(:where(#campus-title, .day-hero *, [role="dialog"] *)) {
+  font-size: var(--uni-title-size);
+  font-weight: 850;
+  line-height: 1.45;
+}
+
+.uni-h2,
+#main-content :is(h2, .uni-h2):not(:where(.uni-h3, .jy-copy *, dialog *, [role="dialog"] *, button *, .uni-prose)) {
+  font-size: var(--uni-section-size);
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.uni-h3,
+#main-content :is(h3, .uni-h3):not(:where(button *, nav *, dialog *, [role="dialog"] *, .uni-prose)) {
+  font-size: var(--uni-subheading-size);
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+/* Balance by moving whole words, never by stretching the gaps between them.
+   Browsers without balance keep the normal, direction-aware line breaks. */
+#main-content :is(h1, h2, h3, h4, h5, h6, [role="heading"], .uni-heading, .uni-h1, .uni-h2, .uni-h3) {
+  text-align: start;
+  text-wrap: balance;
+  letter-spacing: normal;
+  word-spacing: normal;
+  overflow-wrap: anywhere;
+
+  &.text-center { text-align: center; }
+}
+@container campus (width < 850px) {
+  #main-content #campus-title { text-align: center; }
+}
+
+/* Paragraphs and non-paragraph reading blocks share one contract. Use
+   .uni-prose on e.g. a math question div, .uni-muted for short metadata.
+   Set alignment on the block only: KaTeX, inline Latin and code stay intact. */
+.uni-body, .uni-lead, .uni-prose,
+#main-content :is(p, .uni-body, .uni-lead, .uni-prose, .list-disc > li, .list-decimal > li):not(:where(
+  nav *, button *, summary *, label *, table *, figure *, figcaption *, svg *, pre *, .katex *,
+  [role="button"] *, [role="status"], [role="alert"], [aria-live], [data-reader-chrome="hide"] *,
+  .uni-muted, .uni-kicker, .font-mono, .font-mono-tabular, .text-center, .text-end,
+  .truncate, [class*="line-clamp-"], .flex, .inline-flex, .grid, .jy-copy *, .campus-stats *,
+  .text-xl, .text-2xl, .text-3xl, .text-4xl
+)) {
+  font-size: var(--uni-reading-size);
+  line-height: var(--uni-reading-leading);
+  text-align: var(--uni-reading-align);
+  text-align-last: start;
+  text-justify: inter-word;
+  text-wrap: pretty;
+  word-spacing: normal;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+
+  @container (width < 28rem) {
+    text-align: start;
+  }
+  &.text-left { text-align: left; }
+}
+
+/* Keep text on the lesson canvas legible against either theme. */
+html:not([data-reader-mode="true"]) .faculty-study :is(.lesson-prose, #faculty-textbook-section) p:dir(rtl):not(:where(figure *, .uni-muted, .text-xs)) {
+  color: var(--obs-ink);
+}
+
+/* Captions, short labels and controls need a separate scale from long reading. */
+.uni-muted, .uni-kicker,
+#main-content :is(figcaption, .uni-muted, .uni-kicker) {
+  font-size: var(--uni-label-size);
+  line-height: 1.75;
+  text-align: start;
+}
+#main-content :is(button, label, summary, [role="tab"]):is(.text-xs, .text-sm, .text-\[11px\], .text-\[12px\]) {
+  font-size: var(--uni-label-size);
+  line-height: 1.6;
+}
+@media screen and (width < 48rem) {
+  #main-content .mobile-study-tabs button {
+    font-size: clamp(var(--uni-caption-size), 3.65vw, var(--uni-label-size));
+  }
+
+  #main-content :is(input:not([type]), input[type="text"], input[type="search"], input[type="number"], select, textarea) {
+    font-size: var(--uni-ui-size);
+  }
+}

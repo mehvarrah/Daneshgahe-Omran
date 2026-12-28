@@ -120,7 +120,7 @@ export function Answer({ item, q, fa, result, submit, pending, remember }: {
       </details>
     )}
 
-    <h2 dir={q.english && !/[\u0600-\u06FF]/.test(q.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={q.prompt}/></h2>
+    <h2 className="uni-prose" dir={q.english && !/[\u0600-\u06FF]/.test(q.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={q.prompt}/></h2>
 
     {item.id === 'volume' && <Footing fa={fa} second={item.slot === 1}/>}
     {diagram && <DiagramZoom fa={fa}>{diagram}</DiagramZoom>}

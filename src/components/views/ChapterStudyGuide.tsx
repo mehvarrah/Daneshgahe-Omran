@@ -497,14 +497,14 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
                       </div>
 
                       {langMode !== 'en' && (
-                        <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+                        <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 uni-prose whitespace-pre-line">
                           <RichMathText text={sec.bodyFa} />
                         </div>
                       )}
 
                       {langMode !== 'fa' && (
                         <div
-                          className={`leading-relaxed whitespace-pre-line ${
+                          className={`uni-prose whitespace-pre-line ${
                             langMode === 'bi'
                               ? 'text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800'
                               : 'text-xs sm:text-sm text-slate-700 dark:text-slate-200'

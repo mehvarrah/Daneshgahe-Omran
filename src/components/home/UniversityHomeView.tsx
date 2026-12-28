@@ -419,7 +419,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 <img src={item.image} width={600} height={448} alt="" loading="lazy" decoding="async" fetchPriority="low"/>
                 <span>{text(...(START_HERE_LEVEL[item.id] ?? [item.audienceFa, item.audienceEn]))}</span>
               </span>
-              <span className="campus-path-title">{text(item.titleFa, item.titleEn)}</span>
+              <span className="campus-path-title uni-heading">{text(item.titleFa, item.titleEn)}</span>
               <BilingualSubtitle as="span" langMode={langMode} fa={item.titleFa} en={item.titleEn} />
               <span className="campus-summary">{text(item.summaryFa, item.summaryEn)}</span>
               <span className="campus-open">{text(item.ctaFa, item.ctaEn)}<Arrow size={16}/></span>

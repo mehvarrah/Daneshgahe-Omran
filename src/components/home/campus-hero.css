@@ -45,7 +45,7 @@
   align-items: center;
   gap: 10px;
 }
-.campus-eyebrow { color: var(--campus-blue); font-weight: 700; font-size: 15px; }
+.campus-eyebrow { color: var(--campus-blue); font-weight: 700; font-size: var(--uni-ui-size); }
 .campus-eyebrow svg { color: var(--tone-amber-ink); }
 .campus-copy h1 {
   margin-block: 16px;
@@ -58,7 +58,7 @@
 .campus-copy:dir(ltr) h1 { font-size: 4.1cqi; line-height: 1.1; letter-spacing: -.045em; }
 .campus-lead {
   max-width: 27em;
-  font-size: clamp(16px,1.42cqi,20px);
+  font-size: var(--uni-reading-size);
   line-height: 1.95;
   text-wrap: pretty;
   color: var(--obs-ink-muted);
@@ -81,7 +81,7 @@
   padding: 6px 10px;
   gap: 8px;
   border-radius: 16px;
-  font-size: 15px;
+  font-size: var(--uni-ui-size);
   font-weight: 700;
   line-height: 1.55;
   justify-content: center;
@@ -125,7 +125,7 @@
   padding: 6px;
   padding-inline-start: 16px;
   color: var(--campus-ink);
-  font-size: 14px;
+  font-size: var(--uni-label-size);
   font-weight: 700;
   cursor: pointer;
 }
@@ -147,7 +147,7 @@
 }
 @container campus (width < 1040px) {
   .campus-copy { width: 47%; padding-inline-start: 3cqi; }
-  .campus-actions > button, .campus-links > button { padding-inline: 6px; font-size: 14px; gap: 6px; }
+  .campus-actions > button, .campus-links > button { padding-inline: 6px; font-size: var(--uni-label-size); gap: 6px; }
 }
 @container campus (width < 850px) {
   .campus-hero { flex-direction: column-reverse; border-radius: 24px; }
@@ -158,12 +158,12 @@
     top: -12%;
     mask-image: linear-gradient(black 63%,transparent 79%);
   }
-  .campus-question { bottom: 2%; inset-inline-end: 4%; font-size: 13px; gap: 7px; }
+  .campus-question { bottom: 2%; inset-inline-end: 4%; font-size: var(--uni-caption-size); gap: 7px; }
   .campus-question span { width: 28px; height: 28px; }
   .campus-copy { width: 100%; padding: 16px 5cqi 54px; text-align: center; }
   .campus-copy h1, .campus-copy:dir(ltr) h1 { font-size: clamp(20px,5.8cqi,40px); margin-block: 8px; }
   .campus-copy h1 span { display: inline; }
-  .campus-lead { margin-inline: auto; font-size: 16px; }
+  .campus-lead { margin-inline: auto; font-size: var(--uni-ui-size); }
   .campus-eyebrow { justify-content: center; }
   .campus-actions, .campus-links { margin-inline: auto; width: 100%; }
 }
@@ -175,11 +175,11 @@
   .campus-actions, .campus-links { order: 2; }
   .campus-copy h1 { margin-block: 4px; }
   .campus-lead, .campus-math, .campus-eyebrow svg { display: none; }
-  .campus-eyebrow { order: 1; font-size: 16px; font-weight: 400; line-height: 1.95; color: var(--obs-ink-muted); }
+  .campus-eyebrow { order: 1; font-size: var(--uni-ui-size); font-weight: 400; line-height: 1.95; color: var(--obs-ink-muted); }
   .campus-actions { margin-top: 16px; gap: 10px; }
   .campus-links { margin-top: 10px; gap: 10px; grid-template-columns: minmax(0, 1fr); }
-  .campus-links .campus-journey { font-size: 15px; gap: 10px; }
+  .campus-links .campus-journey { font-size: var(--uni-ui-size); gap: 10px; }
 }
 @container campus (width < 325px) {
-  .campus-actions > button { padding-inline: 4px; gap: 4px; font-size: 13px; }
+  .campus-actions > button { padding-inline: 4px; gap: 4px; font-size: var(--uni-caption-size); }
 }

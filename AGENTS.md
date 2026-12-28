@@ -41,6 +41,7 @@ Every commit is guarded by `npm run test:unit` (331+ tests), `npm run lint` (`ts
 
 4. **Image, Font & CSS Guards (`assets_and_images.test.ts`, `css_and_motion.test.ts`):**
    - Raster images in `public/images/` and `src/assets/images/` must be valid `.webp` (or `.avif`); never commit `.jpg`/`.jpeg`. If you add new `.webp` images to `public/images/` or `src/assets/images/`, update the expected count in `src/platform/assets_and_images.test.ts`.
+   - Follow [university typography](docs/TYPOGRAPHY.md) for Persian and English text. Shared sizes and prose alignment live in `src/platform/design/typography.css`.
    - `public/fonts/` currently ships only self-hosted `Vazirmatn-Variable.woff2`. Do **not** add external `fonts.googleapis.com` links to `index.html` (enforced by `src/platform/seo_crawler_readiness.test.ts`).
    - Never use Tailwind wildcard `transition-all` in `src/` (specify explicit properties like `transition-colors`, `transition-transform`, `transition-opacity`).
 

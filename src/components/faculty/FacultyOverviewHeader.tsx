@@ -85,7 +85,7 @@ export function FacultyOverviewHeader({
           />
         </div>
         <div
-          className="faculty-next-title font-bold text-sm leading-6 [overflow-wrap:anywhere]"
+          className="faculty-next-title uni-heading font-bold text-sm leading-6 [overflow-wrap:anywhere]"
           data-new-study={step.action === 'start'}
         >
           <RichMathText text={fa ? step.target.titleFa : step.target.titleEn} />

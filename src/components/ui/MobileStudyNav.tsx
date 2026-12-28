@@ -43,7 +43,7 @@ export function MobileStudyNav({ label, items, active, select }: Props) {
           aria-pressed={active === item.id}
           aria-controls={item.disabled ? undefined : item.id}
           onClick={() => select(item.id)}
-          className="flex-1 min-w-0 min-h-[44px] px-2 rounded-[14px] text-[14.5px] font-bold text-[#2b4c68] dark:text-[#c7dff4] aria-pressed:bg-white dark:aria-pressed:bg-[#0A84FF] aria-pressed:text-[#0056b8] dark:aria-pressed:text-white aria-pressed:shadow-xs transition-colors cursor-pointer [overflow-wrap:anywhere] disabled:opacity-40"
+          className="flex-auto min-w-0 min-h-[44px] px-1 rounded-[14px] text-sm font-bold text-[#2b4c68] dark:text-[#c7dff4] aria-pressed:bg-white dark:aria-pressed:bg-[#0A84FF] aria-pressed:text-[#0056b8] dark:aria-pressed:text-white aria-pressed:shadow-xs transition-colors cursor-pointer [overflow-wrap:anywhere] disabled:opacity-40"
         >
           {item.label}
         </button>
