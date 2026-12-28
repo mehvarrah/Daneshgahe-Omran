@@ -76,6 +76,14 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Gemini · Smart Konkoor Planner Redesign (`/journey` → `برنامه‌ریز کنکور`)
+- **Scope:** Redesigned `SmartPlannerPanel.tsx` and `planner.css` into an architectural University Blue & Liquid Glass Study Command Studio:
+  - Replaced the flat form-first header and removed technical `"بدون API پولی"` copy with a deep blueprint hero banner, clear focal CTA (`شروع مطالعه در اتاق تمرکز`), live SVG countdown dial + effective hours budget (or inline Persian quick-date entry when unset — still never guessing exam dates), and an unboxed 4-metric KPI strip.
+  - Collapsed the settings form by default so today's actionable plan is immediately visible above the fold; fixed the high-severity `.trip [aria-pressed="true"]` specificity bug that rendered active subject-level buttons (`متوسط`) as unreadable white-on-pale-blue and clobbered rest-day toggles.
+  - Added a proportional stacked daily time-allocation bar, interactive 7-day selector strip + detail slot deck, multi-color subject priority breakdown with clean `|` numeric separators (avoiding Persian `·`/`۰` kerning confusion), and a 4-phase vertical roadmap timeline.
+- **Verification:** `npm run test:unit` (835/835 pass), `npm run lint` (0 errors), `npm run build` (clean), and headless Chromium verified desktop `1440×900` (light & dark, collapsed & expanded settings, countdown dial, catch-up banner, 7-day switching) plus mobile `390×844` and `320×568` with 0 horizontal overflow and 0 console errors.
+- **Next Step:** Ready for user's next request.
+
 ### 2026-12-28 — Gemini · Mobile Calculator Tab Scroll Stability & KaTeX Rendering Fix
 - **Scope:** Fixed two user-reported mobile bugs in `/calculators` (and shared `MobileStudyNav`):
   - **Tab Scroll Jump Fix:** Updated `MobileStudyNav.tsx` so direct tab clicks pass `focus = false` (no `scrollIntoView` jump while already looking at the tab bar), updated `focusStudySection()` to anchor cleanly to `.mobile-study-tabs` only when off-screen for external jump buttons (`دیدن نتایج`), and added stable mobile `min-height` and `scroll-margin-top` in `mobile-labs.css` and `mobile-study.css`.
