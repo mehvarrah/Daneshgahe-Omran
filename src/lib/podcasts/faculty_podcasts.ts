@@ -1,0 +1,140 @@
+import { resolveMediaRepoUrls } from '../../platform/media/media_resolver';
+import type { ChopraAudioEpisode } from '../chopra/chopra_ch01_audio';
+
+/**
+ * NotebookLM faculty podcasts (Persian Deep Dive), played with the same
+ * beautiful player as the Chopra podcasts. Files live in the media repo
+ * (mehvarrah/daneshkade-omran-media): jsDelivr primary, GitHub Raw
+ * fallback via resolveMediaRepoUrls. fac01 episodes live in
+ * src/lib/mechanics/fac01_podcasts.ts.
+ */
+
+interface PodcastSpec {
+  id: string;
+  path: string;
+  badge: string;
+  durationSec: number;
+  kickerFa: string;
+  kickerEn: string;
+  titleFa: string;
+  titleEn: string;
+  subtitleFaPrefix: string;
+  subtitleFaCode: string;
+  subtitleFaSuffix: string;
+  subtitleEn: string;
+  ariaFa: string;
+  ariaEn: string;
+}
+
+function makeEpisode(spec: PodcastSpec): ChopraAudioEpisode {
+  const urls = resolveMediaRepoUrls(spec.path);
+  return {
+    id: spec.id,
+    chapterBadge: spec.badge,
+    gradientId: `${spec.id}-wave`,
+    testId: `${spec.id}-podcast-player`,
+    audioUrl: urls.primaryUrl,
+    fallbackAudioUrl: urls.fallbackUrl,
+    downloadName: spec.path.split('/').pop() ?? `${spec.id}.m4a`,
+    defaultDurationSec: spec.durationSec,
+    kickerFa: spec.kickerFa,
+    kickerEn: spec.kickerEn,
+    titleFa: spec.titleFa,
+    titleEn: spec.titleEn,
+    subtitleFaPrefix: spec.subtitleFaPrefix,
+    subtitleFaCode: spec.subtitleFaCode,
+    subtitleFaSuffix: spec.subtitleFaSuffix,
+    subtitleEn: spec.subtitleEn,
+    downloadAriaFa: `دانلود ${spec.ariaFa}`,
+    downloadAriaEn: `Download ${spec.ariaEn}`,
+    scrubberAriaFa: `نوار زمان ${spec.ariaFa}`,
+    scrubberAriaEn: `${spec.ariaEn} timeline`,
+    playAriaFa: `پخش ${spec.ariaFa}`,
+    playAriaEn: `Play ${spec.ariaEn}`,
+    chapters: [],
+  };
+}
+
+export const FAC12_MATH_INTRO_PODCAST = makeEpisode({
+  id: 'fac12-math-intro-ep01',
+  path: 'audio/fac12-math/fac12-math-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 24 * 60 + 50,
+  kickerFa: 'پادکست صوتی · مقدمهٔ ریاضیات مهندسی',
+  kickerEn: 'Audio Podcast · Introduction to Engineering Mathematics',
+  titleFa: 'درک شهودی حساب دیفرانسیل و انتگرال',
+  titleEn: 'An Intuitive Understanding of Calculus',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع حساب دیفرانسیل و انتگرال — از حد و',
+  subtitleFaCode: 'dy/dx',
+  subtitleFaSuffix: 'تا نرخ تغییر و کاربردش در مهندسی عمران.',
+  subtitleEn:
+    'Two-host educational podcast introducing calculus: limits, derivatives, integrals and why civil engineers need them.',
+  ariaFa: 'پادکست مقدمهٔ ریاضیات مهندسی',
+  ariaEn: 'the engineering mathematics intro podcast',
+});
+
+export const FAC03_GEOTECH_INTRO_PODCAST = makeEpisode({
+  id: 'fac03-geotech-intro-ep01',
+  path: 'audio/fac03-geotech/fac03-geotech-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 21 * 60 + 35,
+  kickerFa: 'پادکست صوتی · مقدمهٔ مکانیک خاک و پی',
+  kickerEn: 'Audio Podcast · Introduction to Soil Mechanics',
+  titleFa: 'چگونه خاک بار سازه‌ها را تحمل می‌کند',
+  titleEn: 'How Soil Carries the Load of Structures',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع مکانیک خاک — از سه فاز خاک و',
+  subtitleFaCode: 'e = Vv/Vs',
+  subtitleFaSuffix: 'تا مسیر انتقال بار از پی به زمین.',
+  subtitleEn:
+    'Two-host educational podcast introducing soil mechanics: soil phases, void ratio and how foundations pass load to the ground.',
+  ariaFa: 'پادکست مقدمهٔ مکانیک خاک',
+  ariaEn: 'the soil mechanics intro podcast',
+});
+
+export const FAC03_GEOTECH_WATER_PODCAST = makeEpisode({
+  id: 'fac03-geotech-water-ep02',
+  path: 'audio/fac03-geotech/fac03-geotech-water-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 25 * 60 + 49,
+  kickerFa: 'پادکست صوتی · آب و خاک',
+  kickerEn: 'Audio Podcast · Water and Soil',
+  titleFa: 'تأثیر آب بر مقاومت و نشست خاک',
+  titleEn: 'How Water Affects Soil Strength and Settlement',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دربارهٔ نقش آب در خاک — از تنش مؤثر',
+  subtitleFaCode: "σ' = σ − u",
+  subtitleFaSuffix: 'تا تحکیم، نشست و افت مقاومت خاک اشباع.',
+  subtitleEn:
+    'Two-host educational podcast on water in soil: effective stress, consolidation, settlement and strength loss.',
+  ariaFa: 'پادکست تأثیر آب بر خاک',
+  ariaEn: 'the water and soil podcast',
+});
+
+export const FAC04_HIGHWAY_INTRO_PODCAST = makeEpisode({
+  id: 'fac04-highway-intro-ep01',
+  path: 'audio/fac04-highway-transport/fac04-highway-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 23 * 60 + 40,
+  kickerFa: 'پادکست صوتی · مقدمهٔ راهسازی و حمل‌ونقل',
+  kickerEn: 'Audio Podcast · Introduction to Highway Engineering',
+  titleFa: 'رازهای مهندسی زیر آسفالت جاده‌ها',
+  titleEn: 'The Engineering Secrets Beneath Road Asphalt',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع راهسازی — از بستر و زیراساس تا',
+  subtitleFaCode: 'CBR',
+  subtitleFaSuffix: 'و لایه‌های روسازی که بار چرخ را پخش می‌کنند.',
+  subtitleEn:
+    'Two-host educational podcast introducing highway engineering: subgrade, pavement layers and how roads carry wheel loads.',
+  ariaFa: 'پادکست مقدمهٔ راهسازی',
+  ariaEn: 'the highway engineering intro podcast',
+});
+
+/** Lesson subtopic id -> faculty podcast episode shown on that lesson. */
+export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode>> = {
+  f12_b1: FAC12_MATH_INTRO_PODCAST,
+  f3_phase: FAC03_GEOTECH_INTRO_PODCAST,
+  f3_effective_stress: FAC03_GEOTECH_WATER_PODCAST,
+  f4_intro: FAC04_HIGHWAY_INTRO_PODCAST,
+};
+
+export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {
+  return FACULTY_LESSON_PODCASTS[lessonId] ?? null;
+}

@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Muse · fac12/fac03/fac04 NotebookLM podcasts with Chopra player
+- **Baseline:** `5decb1f` (origin/main). **Scope:** Connected four NotebookLM Persian podcasts with the same `ChopraChapterAudioPlayer` via `resolveMediaRepoUrls` (jsDelivr primary, raw fallback): math «درک شهودی حساب دیفرانسیل و انتگرال» (24:50) on `f12_b1`, geotech «چگونه خاک بار سازه‌ها را تحمل می‌کند» (21:35) on `f3_phase`, geotech water «تأثیر آب بر مقاومت و نشست خاک» (25:49) on `f3_effective_stress`, highway «رازهای مهندسی زیر آسفالت جاده‌ها» (23:40) on `f4_intro`. Media paths `audio/fac12-math/`, `audio/fac03-geotech/`, `audio/fac04-highway-transport/` in the media repo.
+- **Files:** `src/lib/podcasts/faculty_podcasts.ts` (+ guard test), `src/components/lesson/FacultyPodcastPlayer.tsx`, wiring in `UniversityLessonView.tsx`.
+- **Verification:** `npm run check` green (content 3313, UI 841, schema 4005; unit/backend/calculators in check), build OK, mobile screenshots of all four players (`podcast-math/geotech/geotech-water/highway.png`). **Open risk:** headless browser cannot reach the CDN, so screenshots show the player's error state; raw URLs verified separately.
+
 ### 2026-12-28 — Muse · fac01 NotebookLM intro podcasts with Chopra player
 - **Baseline:** `5c209a6` (origin/main). **Scope:** Connected Morteza's NotebookLM intro podcasts — statics «جنگ نامرئی نیروها در استاتیک» (21:12) on `f1_statics_basics` and strength «چرا سازه‌ها زیر بار خراب نمی‌شوند» (21:58) on the mechanics intro (`f1_stress_strain`) — using the same `ChopraChapterAudioPlayer`, media-repo logical paths `audio/fac01-statics/fac01-{statics,strength}-intro-ep01.m4a` via `resolveMediaRepoUrls` (jsDelivr primary, raw fallback).
 - **Files:** `src/lib/mechanics/fac01_podcasts.ts` (+ guard test), `src/components/lesson/Fac01PodcastPlayer.tsx`, wiring in `UniversityLessonView.tsx` and `MechanicsIntroView.tsx`.
