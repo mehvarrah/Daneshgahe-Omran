@@ -13,6 +13,8 @@ import { isSpeechSupported, speakEnglish } from '../../lib/english/english_speec
 
 interface EnglishMsc1264BankPanelProps {
   langMode: LangMode;
+  accent: 'en-US' | 'en-GB';
+  speechRate: number;
   onOpenLesson: (lessonId: string) => void;
 }
 
@@ -28,6 +30,8 @@ const normalizeSearch = (s: string) =>
 
 export const EnglishMsc1264BankPanel: React.FC<EnglishMsc1264BankPanelProps> = ({
   langMode,
+  accent,
+  speechRate,
   onOpenLesson,
 }) => {
   const isEnOnly = langMode === 'en';
@@ -244,7 +248,7 @@ export const EnglishMsc1264BankPanel: React.FC<EnglishMsc1264BankPanelProps> = (
                       {speechOk && (
                         <button
                           type="button"
-                          onClick={() => speakEnglish(item.term)}
+                          onClick={() => speakEnglish(item.term, { accent, rate: speechRate })}
                           aria-label={isEnOnly ? `Pronounce ${item.term}` : `پخش تلفظ ${item.term}`}
                           className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#0066D6] hover:bg-[#E5F2FF] transition-colors cursor-pointer dark:bg-[#173B59] dark:text-[#64B5FF]"
                         >

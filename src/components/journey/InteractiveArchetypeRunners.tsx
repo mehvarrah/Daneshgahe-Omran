@@ -1,3 +1,4 @@
+import { isSpeechSupported, speakEnglish, stopEnglishSpeech } from '../../lib/english/english_speech';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -1056,22 +1057,24 @@ function AudioTranscriptRunner({
   const [passed, setPassed] = useState(false);
   const [hintsShown, setHintsShown] = useState(0);
 
-  const speechAvailable =
-    typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined';
+  const speechAvailable = isSpeechSupported();
 
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
+  useEffect(() => () => {
+    if (exercise.audioLang === 'en-US') stopEnglishSpeech();
+    else if (speechAvailable) window.speechSynthesis.cancel();
+  }, [exercise.audioLang, exercise.audioTextEn, speechAvailable]);
 
   const toggleSpeech = () => {
     if (!speechAvailable) return;
     if (speaking) {
-      window.speechSynthesis.cancel();
+      if (exercise.audioLang === 'en-US') stopEnglishSpeech();
+      else window.speechSynthesis.cancel();
       setSpeaking(false);
+      return;
+    }
+    if (exercise.audioLang === 'en-US') {
+      const finish = () => setSpeaking(false);
+      setSpeaking(speakEnglish(exercise.audioTextEn, { rate, onEnd: finish, onCancel: finish }));
       return;
     }
     window.speechSynthesis.cancel();

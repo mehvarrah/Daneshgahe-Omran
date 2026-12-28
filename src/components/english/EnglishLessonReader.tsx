@@ -1,3 +1,4 @@
+import { ReadEnglishButton } from './EnglishVoicePanel';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -333,6 +334,10 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
                   <p dir="ltr" className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-[#0D1C29] rounded-xl p-3.5 text-left leading-relaxed">
                     {step.bodyEn}
                   </p>
+                )}
+                {speechReady && step.bodyEn && (
+                  <ReadEnglishButton en={isEnOnly} accent={accent} rate={speechRate} text={step.bodyEn}
+                    label={isEnOnly ? 'Listen to this paragraph' : 'شنیدن متن انگلیسی'} />
                 )}
                 {step.formulaLatex && (
                   <div

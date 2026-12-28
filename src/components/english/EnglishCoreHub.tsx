@@ -1,3 +1,5 @@
+import { EnglishVoicePanel } from './EnglishVoicePanel';
+import { stopEnglishSpeech } from '../../lib/english/english_speech';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
@@ -13,7 +15,6 @@ import {
   RefreshCw,
   Sparkles,
   Target,
-  Volume2,
   Wrench,
 } from 'lucide-react';
 import type { LangMode } from '../views/ChapterSandbox';
@@ -115,6 +116,8 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
     nonce: number;
   }>({ domain: 'all', nonce: 0 });
   const [learner, setLearner] = useState<EnglishLearnerState>(() => readEnglishLearnerState());
+  useEffect(() => stopEnglishSpeech, [activeTab, activeLessonId, activeEspLessonId,
+    learner.accentPreference, learner.speechRate]);
   const learnerRef = useRef<EnglishLearnerState>(learner);
   learnerRef.current = learner;
 
@@ -454,44 +457,8 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
             : 'آموزش یکپارچه انگلیسی عمومی (از پایه تا C2)، زبان تخصصی ۷ گرایش مهندسی عمران، تمرین شنیداری و تلفظ با مرور فاصله‌دار علمی SM-2 و آمادگی آزمون ارشد ۱۲۶۴.'
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 text-[#647783] dark:text-[#94A8B6]">
-              <Volume2 className="w-3.5 h-3.5 text-[#007AFF]" />
-              {isEnOnly ? 'Voice:' : 'لهجه تلفظ:'}
-            </span>
-            <div className="inline-flex p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
-              {(['en-US', 'en-GB'] as const).map((acc) => (
-                <button
- key={acc}
- type="button"
- onClick={() => handleSpeechPrefChange({ accentPreference: acc })}
- className={`ios-tab-press min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
- learner.accentPreference === acc
- ? 'bg-[#173B59] text-white'
- : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
- }`}
- >
-                  {acc === 'en-US' ? 'US' : 'UK'}
-                </button>
-              ))}
-            </div>
-            <div className="inline-flex p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
-              {([0.75, 1, 1.15] as const).map((rate) => (
-                <button
- key={rate}
- type="button"
- onClick={() => handleSpeechPrefChange({ speechRate: rate })}
- className={`ios-tab-press min-h-[34px] px-2 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap ${
- learner.speechRate === rate
- ? 'bg-[#173B59] text-white'
- : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
- }`}
- >
-                  {rate}x
-                </button>
-              ))}
-            </div>
-          </div>
+          <EnglishVoicePanel en={isEnOnly} accent={learner.accentPreference}
+            rate={learner.speechRate} onChange={handleSpeechPrefChange} />
         }
       />
 
@@ -843,6 +810,8 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
       {/* ===================== TAB 6: CIVIL M.SC. 1264 PREP STUDIO ===================== */}
       {activeTab === 'msc_1264' && (
         <EnglishMsc1264View
+          accent={learner.accentPreference}
+          speechRate={learner.speechRate}
           langMode={langMode}
           examAttempts={learner.examAttempts}
           onSubmitMockExam={handleSubmitMockExam}

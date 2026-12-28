@@ -34,6 +34,8 @@ import { EnglishMsc1264BankPanel } from './EnglishMsc1264BankPanel';
 
 interface EnglishMsc1264ViewProps {
   langMode: LangMode;
+  accent: 'en-US' | 'en-GB';
+  speechRate: number;
   examAttempts: EnglishExamAttempt[];
   onSubmitMockExam: (params: {
     exam: MscMockExam;
@@ -48,6 +50,8 @@ type MscSubTab = 'mock_exams' | 'arshad_bank' | 'strategies' | 'history';
 
 export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
   langMode,
+  accent,
+  speechRate,
   examAttempts,
   onSubmitMockExam,
   onOpenLesson,
@@ -722,7 +726,7 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
 
       {/* ===================== SUB-TAB 2: KONKOOR 1400–1405 BANK ===================== */}
       {subTab === 'arshad_bank' && (
-        <EnglishMsc1264BankPanel langMode={langMode} onOpenLesson={onOpenLesson} />
+        <EnglishMsc1264BankPanel accent={accent} speechRate={speechRate} langMode={langMode} onOpenLesson={onOpenLesson} />
       )}
 
       {/* ===================== SUB-TAB 3: REAL EXAM HISTORY ===================== */}

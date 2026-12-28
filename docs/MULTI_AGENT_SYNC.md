@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · English read-aloud
+
+- Faculty 13 Studio now offers voice previews, US/UK device preferences, custom text and paragraph playback. The shared player prioritizes labeled higher-quality voices, expands common engineering units and retries failed online speech locally when available. Only voice IDs are stored on the device. Online voices may send text to their provider.
+- Build, typecheck, 22 English tests and 5 architecture tests passed. Chromium with simulated voices passed at 320/360/390/430/1280 px across both themes. Reload retained the voice and cleared the text. Next check actual audio on iOS and Android.
+
 ### Codex · Faculty illustrations (review branch)
 
 - Inline vector scenes for 14 faculty headers with bilingual figure notes, native disclosure and reduced motion. No external images. Pending browser and build checks because the cloud runtime was unavailable.
