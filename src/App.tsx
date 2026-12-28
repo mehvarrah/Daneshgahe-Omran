@@ -91,6 +91,7 @@ import {
   MechanicsIntroView,
   NativeAssignmentsView,
   NativeModulePlayer,
+  PodcastsHubView,
   StudyDeskDashboardView,
   JourneyView,
   importFacultiesPortalView,
@@ -194,6 +195,9 @@ function AppShell() {
   const [routeNotice, setRouteNotice] = useState<boolean>(() => initialRoute.routeNotFound);
   const [selectedChapterId, setSelectedChapterId] = useState<string>(
     () => initialRoute.selectedChapterId
+  );
+  const [selectedEpisodeId, setSelectedEpisodeId] = useState<string | null>(
+    () => initialRoute.selectedEpisodeId
   );
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
@@ -488,6 +492,8 @@ function AppShell() {
         setSelectedChapterId(parsed.selectedChapterId);
       } else if (parsed.activeView === 'assignments') {
         setActiveAssignmentTab(parsed.activeAssignmentTab);
+      } else if (parsed.activeView === 'podcasts') {
+        setSelectedEpisodeId(parsed.selectedEpisodeId);
       } else if (parsed.activeView === 'calculators' && parsed.calcInitialId) {
         setBenchSeed(undefined);
         setCalcInitialId(parsed.calcInitialId);
@@ -580,6 +586,11 @@ function AppShell() {
         langMode === 'en'
           ? 'My Study Desk · Civil Engineering University'
           : 'میز مطالعهٔ من · دانشگاه عمران';
+    } else if (activeView === 'podcasts') {
+      document.title =
+        langMode === 'en'
+          ? 'Podcasts (43 Episodes) · Civil Engineering University'
+          : 'پادکست‌های دانشگاه عمران (۴۳ اپیزود)';
     } else if (activeView === 'chapter') {
       if (fullCatalog && currentChapter) {
         document.title = `${fullCatalog.getChapterDisplay(currentChapter, langMode).primaryTitle} · دانشگاه عمران`;
@@ -782,6 +793,15 @@ function AppShell() {
     setActiveView('dashboard');
     resetPlayerAndScroll(buildCleanPath({ view: 'dashboard' }));
   }, [resetPlayerAndScroll]);
+
+  const openPodcasts = useCallback(
+    (episodeId: string | null = null) => {
+      setSelectedEpisodeId(episodeId);
+      setActiveView('podcasts');
+      resetPlayerAndScroll(buildCleanPath({ view: 'podcasts', episodeId }));
+    },
+    [resetPlayerAndScroll]
+  );
 
   const openCalculatorsTo = useCallback(
     (
@@ -1319,6 +1339,7 @@ function AppShell() {
               onOpenSaved={openSaved}
               onOpenDashboard={openDashboard}
               onOpenJourney={openJourney}
+              onOpenPodcasts={openPodcasts}
             />}
 
             <div
@@ -1682,6 +1703,16 @@ function AppShell() {
                         />
                       </div>
                     )}
+                    {activeView === 'podcasts' && (
+                      <div key="podcasts" className="uni-view-enter">
+                        <PodcastsHubView
+                          langMode={langMode}
+                          initialEpisodeId={selectedEpisodeId}
+                          onOpenLesson={(facId, lessonId) => openFaculties(facId, lessonId)}
+                          onOpenFaculties={openFaculties}
+                        />
+                      </div>
+                    )}
                   </Suspense>
                 </ErrorBoundary>
               </main>
@@ -1715,6 +1746,7 @@ function AppShell() {
                 onOpenSaved={openSaved}
                 onExportProgress={handleExportProgress}
                 onOpenJourney={openJourney}
+                onOpenPodcasts={openPodcasts}
               />
             </div>
 
@@ -1740,6 +1772,7 @@ function AppShell() {
               onOpenSaved={openSaved}
               onOpenDashboard={openDashboard}
               onOpenJourney={openJourney}
+              onOpenPodcasts={openPodcasts}
               onExportProgress={handleExportProgress}
             />
             </>}

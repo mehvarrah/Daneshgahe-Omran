@@ -1,0 +1,444 @@
+import {
+  CHOPRA_ALL_AUDIO_EPISODES,
+  formatAudioTime,
+  type ChopraAudioEpisode,
+} from '../chopra/chopra_ch01_audio';
+import {
+  FAC01_STATICS_INTRO_PODCAST,
+  FAC01_STRENGTH_INTRO_PODCAST,
+} from '../mechanics/fac01_podcasts';
+import {
+  FAC02_STRUCTURAL_INTRO_PODCAST,
+  FAC03_GEOTECH_INTRO_PODCAST,
+  FAC03_GEOTECH_WATER_PODCAST,
+  FAC04_HIGHWAY_INTRO_PODCAST,
+  FAC05_CONCRETE_INTRO_PODCAST,
+  FAC06_STEEL_DESIGN_PODCAST,
+  FAC06_STEEL_INTRO_PODCAST,
+  FAC07_EARTHQUAKE_INTRO_PODCAST,
+  FAC08_WATER_INTRO_PODCAST,
+  FAC09_SURVEYING_INTRO_PODCAST,
+  FAC09_SURVEYING_LIDAR_PODCAST,
+  FAC10_CONSTRUCTION_INTRO_PODCAST,
+  FAC10_CONSTRUCTION_ROADMAP_PODCAST,
+  FAC11_SPECIAL_INTRO_PODCAST,
+  FAC12_MATH_INTRO_PODCAST,
+  FAC13_ENGLISH_INTRO_PODCAST,
+  FAC13_ENGLISH_TERMS_PODCAST,
+  FAC14_BASIC_SCIENCES_INTRO_PODCAST,
+} from './faculty_podcasts';
+
+export type PodcastSeries = 'faculties' | 'chopra';
+export type PodcastFilterTab = 'all' | 'faculties' | 'chopra' | 'saved' | 'listened';
+
+export interface PodcastFacultyMeta {
+  id: string;
+  code: string;
+  titleFa: string;
+  titleEn: string;
+  order: number;
+}
+
+export interface PodcastCatalogEntry {
+  id: string;
+  episode: ChopraAudioEpisode;
+  series: PodcastSeries;
+  facultyId: string;
+  facultyCode: string;
+  facultyTitleFa: string;
+  facultyTitleEn: string;
+  lessonId: string;
+  lessonTitleFa: string;
+  lessonTitleEn: string;
+  episodeLabel: string;
+  durationSec: number;
+  durationText: string;
+  chapterCount: number;
+  hasApproximateChapters: boolean;
+  order: number;
+  searchText: string;
+}
+
+export interface PodcastLibraryState {
+  lastEpisodeId: string | null;
+  listenedIds: string[];
+  savedIds: string[];
+}
+
+export const PODCAST_LIBRARY_STORAGE_KEY = 'omran_podcast_library_v1';
+
+export const PODCAST_FACULTIES: readonly PodcastFacultyMeta[] = [
+  { id: 'fac14', code: 'CE-050', titleFa: 'علوم پایه و مکانیک مهندسی', titleEn: 'Basic Sciences & Mechanics', order: 1 },
+  { id: 'fac12', code: 'CE-000', titleFa: 'ریاضیات و محاسبات مهندسی', titleEn: 'Engineering Mathematics', order: 2 },
+  { id: 'fac01', code: 'CE-100', titleFa: 'استاتیک و مقاومت مصالح', titleEn: 'Statics & Mechanics of Materials', order: 3 },
+  { id: 'fac02', code: 'CE-200', titleFa: 'تحلیل سازه', titleEn: 'Structural Analysis', order: 4 },
+  { id: 'fac03', code: 'CE-300', titleFa: 'مکانیک خاک و مهندسی پی', titleEn: 'Soil Mechanics & Foundations', order: 5 },
+  { id: 'fac04', code: 'CE-400', titleFa: 'راهسازی و حمل‌ونقل', titleEn: 'Highway & Transportation', order: 6 },
+  { id: 'fac05', code: 'CE-500', titleFa: 'مهندسی بتن و بتن‌آرمه', titleEn: 'Concrete & Reinforced Concrete', order: 7 },
+  { id: 'fac06', code: 'CE-600', titleFa: 'مهندسی فولاد', titleEn: 'Structural Steel Design', order: 8 },
+  { id: 'fac07', code: 'CE-700', titleFa: 'زلزله و دینامیک سازه', titleEn: 'Earthquake & Structural Dynamics', order: 9 },
+  { id: 'fac08', code: 'CE-800', titleFa: 'مهندسی آب و محیط‌زیست', titleEn: 'Water & Environmental Eng.', order: 10 },
+  { id: 'fac09', code: 'CE-900', titleFa: 'نقشه‌برداری و ژئوماتیک', titleEn: 'Surveying & Geomatics', order: 11 },
+  { id: 'fac10', code: 'CE-950', titleFa: 'مدیریت ساخت و اجرا', titleEn: 'Construction Management', order: 12 },
+  { id: 'fac11', code: 'CE-990', titleFa: 'سازه‌های خاص', titleEn: 'Special Structures', order: 13 },
+  { id: 'fac13', code: 'ENG-000', titleFa: 'زبان انگلیسی عمران', titleEn: 'English for Civil Engineers', order: 14 },
+] as const;
+
+const FACULTY_META_MAP = new Map<string, PodcastFacultyMeta>(
+  PODCAST_FACULTIES.map((fac) => [fac.id, fac])
+);
+
+function buildSearchText(
+  episode: ChopraAudioEpisode,
+  fac: PodcastFacultyMeta,
+  lessonTitleFa: string,
+  lessonTitleEn: string,
+  episodeLabel: string
+): string {
+  const chaptersText = episode.chapters
+    .map((ch) => `${ch.sectionRef} ${ch.titleFa} ${ch.titleEn}`)
+    .join(' ');
+  return [
+    episode.id,
+    episodeLabel,
+    episode.kickerFa,
+    episode.kickerEn,
+    episode.titleFa,
+    episode.titleEn,
+    episode.subtitleFaPrefix,
+    episode.subtitleFaCode,
+    episode.subtitleFaSuffix,
+    episode.subtitleEn,
+    fac.code,
+    fac.titleFa,
+    fac.titleEn,
+    lessonTitleFa,
+    lessonTitleEn,
+    chaptersText,
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+
+function makeFacultyEntry(
+  episode: ChopraAudioEpisode,
+  facultyId: string,
+  lessonId: string,
+  lessonTitleFa: string,
+  lessonTitleEn: string,
+  order: number
+): PodcastCatalogEntry {
+  const fac = FACULTY_META_MAP.get(facultyId)!;
+  return {
+    id: episode.id,
+    episode,
+    series: 'faculties',
+    facultyId: fac.id,
+    facultyCode: fac.code,
+    facultyTitleFa: fac.titleFa,
+    facultyTitleEn: fac.titleEn,
+    lessonId,
+    lessonTitleFa,
+    lessonTitleEn,
+    episodeLabel: episode.chapterBadge,
+    durationSec: episode.defaultDurationSec,
+    durationText: formatAudioTime(episode.defaultDurationSec),
+    chapterCount: episode.chapters.length,
+    hasApproximateChapters: Boolean(episode.approximateChapters),
+    order,
+    searchText: buildSearchText(episode, fac, lessonTitleFa, lessonTitleEn, episode.chapterBadge),
+  };
+}
+
+const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
+  makeFacultyEntry(
+    FAC14_BASIC_SCIENCES_INTRO_PODCAST,
+    'fac14',
+    'f12_physics1',
+    'فیزیک ۱ (۱ از ۵): اندازه‌گیری، بردارها و حرکت',
+    'Physics I (1 of 5): Measurement, Vectors & Motion',
+    1
+  ),
+  makeFacultyEntry(
+    FAC12_MATH_INTRO_PODCAST,
+    'fac12',
+    'f12_b1',
+    'B1 · توابع مهندسی، حد و پیوستگی',
+    'B1 · Engineering Functions, Limits & Continuity',
+    2
+  ),
+  makeFacultyEntry(
+    FAC01_STATICS_INTRO_PODCAST,
+    'fac01',
+    'f1_statics_basics',
+    'مبانی استاتیک',
+    'Statics Fundamentals',
+    3
+  ),
+  makeFacultyEntry(
+    FAC01_STRENGTH_INTRO_PODCAST,
+    'fac01',
+    'f1_stress_strain',
+    'تنش و کرنش',
+    'Stress & Strain',
+    4
+  ),
+  makeFacultyEntry(
+    FAC02_STRUCTURAL_INTRO_PODCAST,
+    'fac02',
+    'f2_intro_foundations',
+    'مبانی تحلیل سازه از صفر: مسیر بار، بارها و تکیه‌گاه‌ها',
+    'Intro from Zero: Load Paths, Loads & Supports',
+    5
+  ),
+  makeFacultyEntry(
+    FAC03_GEOTECH_INTRO_PODCAST,
+    'fac03',
+    'f3_phase',
+    'مشخصات فیزیکی خاک',
+    'Phase Relationships & Index Properties',
+    6
+  ),
+  makeFacultyEntry(
+    FAC03_GEOTECH_WATER_PODCAST,
+    'fac03',
+    'f3_effective_stress',
+    'تنش مؤثر',
+    'Effective Stress Principle',
+    7
+  ),
+  makeFacultyEntry(
+    FAC04_HIGHWAY_INTRO_PODCAST,
+    'fac04',
+    'f4_intro',
+    'مبانی راهسازی',
+    'Highway Engineering Basics',
+    8
+  ),
+  makeFacultyEntry(
+    FAC05_CONCRETE_INTRO_PODCAST,
+    'fac05',
+    'f5_cement_agg',
+    'مبانی بتن، تولید سیمان و تیپ‌های سیمان',
+    'Concrete Fundamentals, Cement & Types',
+    9
+  ),
+  makeFacultyEntry(
+    FAC06_STEEL_INTRO_PODCAST,
+    'fac06',
+    'f6_intro_fundamentals',
+    'مبانی سازه‌های فولادی، مسیر بار و نقشه‌خوانی',
+    'Steel Structures Fundamentals, Load Path & Drawings',
+    10
+  ),
+  makeFacultyEntry(
+    FAC06_STEEL_DESIGN_PODCAST,
+    'fac06',
+    'f6_design_philosophy',
+    'فلسفه طراحی، حالات حدی و LRFD در برابر ASD',
+    'Design Philosophy, Limit States & LRFD vs. ASD',
+    11
+  ),
+  makeFacultyEntry(
+    FAC07_EARTHQUAKE_INTRO_PODCAST,
+    'fac07',
+    'f7_seismology',
+    'مبانی زلزله‌شناسی',
+    'Fundamentals of Seismology',
+    12
+  ),
+  makeFacultyEntry(
+    FAC08_WATER_INTRO_PODCAST,
+    'fac08',
+    'f8_water_zero',
+    'فیزیک و شیمی آب از صفر و زبان واحدها',
+    'Water Physics/Chemistry from Zero & Units',
+    13
+  ),
+  makeFacultyEntry(
+    FAC09_SURVEYING_INTRO_PODCAST,
+    'fac09',
+    'f9_basics',
+    'مبانی نقشه‌برداری',
+    'Surveying Fundamentals & Error Theory',
+    14
+  ),
+  makeFacultyEntry(
+    FAC09_SURVEYING_LIDAR_PODCAST,
+    'fac09',
+    'f9_photogram',
+    'فتوگرامتری',
+    'Photogrammetry & UAV Mapping',
+    15
+  ),
+  makeFacultyEntry(
+    FAC10_CONSTRUCTION_INTRO_PODCAST,
+    'fac10',
+    'f10_execution',
+    'نظام فنی و اجرایی و مبانی مدیریت ساخت',
+    'Construction Lifecycle, Actors & Delivery Models',
+    16
+  ),
+  makeFacultyEntry(
+    FAC10_CONSTRUCTION_ROADMAP_PODCAST,
+    'fac10',
+    'f10_planning',
+    'شبکه PDM/AON، تقویم، گذرهای CPM و ریسک PERT',
+    'PDM/AON Networks, Calendars, CPM Float & PERT',
+    17
+  ),
+  makeFacultyEntry(
+    FAC11_SPECIAL_INTRO_PODCAST,
+    'fac11',
+    'f11_tall',
+    'سازه‌های بلند',
+    'Tall Buildings & Lateral Systems',
+    18
+  ),
+  makeFacultyEntry(
+    FAC13_ENGLISH_INTRO_PODCAST,
+    'fac13',
+    'eng_g_pre_a1_01',
+    'بنیادهای انگلیسی: آواشناسی IPA و ارتباط پایه',
+    'Foundations: IPA Sounds, Verb "to be" & Campus Survival',
+    19
+  ),
+  makeFacultyEntry(
+    FAC13_ENGLISH_TERMS_PODCAST,
+    'fac13',
+    'eng_esp_str_01',
+    'انگلیسی تخصصی سازه، بتن‌آرمه، فولاد و زلزله',
+    'Structural Mechanics, RC/Steel & Seismic English',
+    20
+  ),
+];
+
+const FAC07_META = FACULTY_META_MAP.get('fac07')!;
+
+const CHOPRA_ENTRIES: readonly PodcastCatalogEntry[] = CHOPRA_ALL_AUDIO_EPISODES.map((episode, idx) => {
+  const chNum = idx + 1;
+  const padded = String(chNum).padStart(2, '0');
+  const lessonId = `f7_ch${padded}`;
+  const lessonTitleFa = `دینامیک سازه چوپرا · فصل ${chNum.toLocaleString('fa-IR')}`;
+  const lessonTitleEn = `Chopra Dynamics · Chapter ${chNum}`;
+  const episodeLabel = `Ch. ${padded}`;
+  return {
+    id: episode.id,
+    episode,
+    series: 'chopra' as const,
+    facultyId: FAC07_META.id,
+    facultyCode: FAC07_META.code,
+    facultyTitleFa: FAC07_META.titleFa,
+    facultyTitleEn: FAC07_META.titleEn,
+    lessonId,
+    lessonTitleFa,
+    lessonTitleEn,
+    episodeLabel,
+    durationSec: episode.defaultDurationSec,
+    durationText: formatAudioTime(episode.defaultDurationSec),
+    chapterCount: episode.chapters.length,
+    hasApproximateChapters: Boolean(episode.approximateChapters),
+    order: 100 + chNum,
+    searchText: buildSearchText(episode, FAC07_META, lessonTitleFa, lessonTitleEn, episodeLabel),
+  };
+});
+
+export const PODCAST_CATALOG: readonly PodcastCatalogEntry[] = [
+  ...FACULTY_INTRO_ENTRIES,
+  ...CHOPRA_ENTRIES,
+];
+
+export const PODCAST_TOTAL_COUNT = PODCAST_CATALOG.length;
+export const PODCAST_FACULTIES_SERIES_COUNT = FACULTY_INTRO_ENTRIES.length;
+export const PODCAST_CHOPRA_SERIES_COUNT = CHOPRA_ENTRIES.length;
+
+export const PODCAST_TOTAL_DURATION_SEC = PODCAST_CATALOG.reduce(
+  (sum, item) => sum + item.durationSec,
+  0
+);
+
+export function getPodcastById(id: string | null | undefined): PodcastCatalogEntry | null {
+  if (!id) return null;
+  return PODCAST_CATALOG.find((item) => item.id === id) ?? null;
+}
+
+export function formatTotalListeningDuration(totalSec: number, isFa: boolean): string {
+  const safe = Number.isFinite(totalSec) && totalSec > 0 ? Math.round(totalSec) : 0;
+  const totalMins = Math.round(safe / 60);
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (isFa) {
+    if (hours === 0) return `${mins.toLocaleString('fa-IR')} دقیقه`;
+    if (mins === 0) return `${hours.toLocaleString('fa-IR')} ساعت`;
+    return `${hours.toLocaleString('fa-IR')} ساعت و ${mins.toLocaleString('fa-IR')} دقیقه`;
+  }
+  if (hours === 0) return `${mins} min`;
+  if (mins === 0) return `${hours}h`;
+  return `${hours}h ${mins}m`;
+}
+
+export interface PodcastFilterCriteria {
+  query: string;
+  tab: PodcastFilterTab;
+  facultyId: string;
+  savedIds: ReadonlySet<string>;
+  listenedIds: ReadonlySet<string>;
+}
+
+export function filterPodcastCatalog(
+  items: readonly PodcastCatalogEntry[],
+  criteria: PodcastFilterCriteria
+): PodcastCatalogEntry[] {
+  const tokens = criteria.query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return items.filter((item) => {
+    if (criteria.tab === 'faculties' && item.series !== 'faculties') return false;
+    if (criteria.tab === 'chopra' && item.series !== 'chopra') return false;
+    if (criteria.tab === 'saved' && !criteria.savedIds.has(item.id)) return false;
+    if (criteria.tab === 'listened' && !criteria.listenedIds.has(item.id)) return false;
+    if (criteria.facultyId !== 'all' && item.facultyId !== criteria.facultyId) return false;
+    if (tokens.length > 0 && !tokens.every((tok) => item.searchText.includes(tok))) return false;
+    return true;
+  });
+}
+
+export function getAdjacentPodcasts(
+  list: readonly PodcastCatalogEntry[],
+  currentId: string
+): { prev: PodcastCatalogEntry | null; next: PodcastCatalogEntry | null } {
+  const idx = list.findIndex((item) => item.id === currentId);
+  if (idx === -1) return { prev: null, next: null };
+  return {
+    prev: idx > 0 ? list[idx - 1] : null,
+    next: idx < list.length - 1 ? list[idx + 1] : null,
+  };
+}
+
+export function normalizePodcastLibraryState(raw: unknown): PodcastLibraryState {
+  const validIds = new Set(PODCAST_CATALOG.map((item) => item.id));
+  if (!raw || typeof raw !== 'object') {
+    return { lastEpisodeId: null, listenedIds: [], savedIds: [] };
+  }
+  const obj = raw as Record<string, unknown>;
+  const lastEpisodeId =
+    typeof obj.lastEpisodeId === 'string' && validIds.has(obj.lastEpisodeId)
+      ? obj.lastEpisodeId
+      : null;
+  const toUniqueValid = (value: unknown): string[] => {
+    if (!Array.isArray(value)) return [];
+    const out = new Set<string>();
+    for (const entry of value) {
+      if (typeof entry === 'string' && validIds.has(entry)) out.add(entry);
+    }
+    return [...out];
+  };
+  return {
+    lastEpisodeId,
+    listenedIds: toUniqueValid(obj.listenedIds),
+    savedIds: toUniqueValid(obj.savedIds),
+  };
+}

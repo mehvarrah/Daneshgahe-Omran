@@ -21,6 +21,7 @@ export type ActiveView =
   | 'saved'
   | 'journey'
   | 'dashboard'
+  | 'podcasts'
   | 'player';
 
 export interface RouteMovie {
@@ -47,6 +48,7 @@ export interface ParsedHashRoute {
   activeMovie: RouteMovie | null;
   activeMovieIdx: number | undefined;
   activeAssignmentTab: AssignmentTab;
+  selectedEpisodeId: string | null;
   calcInitialId?: CalculatorId;
   /** Set for email links: /verify-email and /reset-password (token in query). */
   authAction: 'verify' | 'reset' | null;
@@ -84,6 +86,7 @@ export type CleanRouteTarget =
   | { view: 'saved' }
   | { view: 'journey' }
   | { view: 'dashboard' }
+  | { view: 'podcasts'; episodeId?: string | null }
   | { view: 'player'; chapterId: string; file: string; idx?: number };
 
 /**
@@ -108,6 +111,7 @@ function createBaseRoute(): ParsedHashRoute {
     activeMovie: null,
     activeMovieIdx: undefined,
     activeAssignmentTab: 'calendar',
+    selectedEpisodeId: null,
     authAction: null,
     authToken: null,
     routeNotFound: false,
@@ -324,6 +328,18 @@ function parseNormalizedRoute(
   if (normalizedPath === 'dashboard') {
     return { route: { ...base, activeView: 'dashboard' }, recognized: true };
   }
+  if (normalizedPath === 'podcasts') {
+    const params = new URLSearchParams(queryPart || '');
+    const ep = params.get('ep');
+    return {
+      route: {
+        ...base,
+        activeView: 'podcasts',
+        selectedEpisodeId: ep && ep.trim() ? ep.trim() : null,
+      },
+      recognized: true,
+    };
+  }
 
   if (chapters.some((c) => c.id === normalizedPath) || VALID_CHAPTER_IDS.has(normalizedPath)) {
     return {
@@ -380,6 +396,10 @@ export function buildCleanPath(target: CleanRouteTarget): string {
       return '/journey';
     case 'dashboard':
       return '/dashboard';
+    case 'podcasts':
+      return target.episodeId
+        ? `/podcasts?ep=${encodeURIComponent(target.episodeId)}`
+        : '/podcasts';
     case 'player':
       return `/player/${target.chapterId}/${encodeURIComponent(target.file)}${
         typeof target.idx === 'number' ? `?idx=${target.idx}` : ''
@@ -425,6 +445,8 @@ function buildCanonicalPathFromParsed(
       return buildCleanPath({ view: 'journey' });
     case 'dashboard':
       return buildCleanPath({ view: 'dashboard' });
+    case 'podcasts':
+      return buildCleanPath({ view: 'podcasts', episodeId: route.selectedEpisodeId });
     case 'player': {
       const file = route.activeMovie?.file ?? playerFile;
       const idx = route.activeMovieIdx ?? playerIdx;
@@ -528,7 +550,7 @@ export function canonicalizeRouteUrl(
   const pathPart = normalizedPath ? `/${normalizedPath}` : '/';
   const params = new URLSearchParams((search || '').replace(/^\?/, ''));
   const kept = new URLSearchParams();
-  for (const key of ['lesson', 'idx']) {
+  for (const key of ['lesson', 'idx', 'ep']) {
     const val = params.get(key);
     if (val) kept.set(key, val);
   }

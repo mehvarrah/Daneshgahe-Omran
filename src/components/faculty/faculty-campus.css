@@ -193,7 +193,7 @@
     border-radius: 999px;
   }
 
-  /* Directory hero card on mobile: calm deep-navy editorial header matching CivilIntroView */
+  /* Directory hero card on mobile: airy sky-blue glass in light mode, deep-navy editorial header in dark mode */
   .faculty-directory .directory-banner {
     padding: 0;
     background: transparent;
@@ -212,28 +212,45 @@
     flex-direction: column;
     justify-content: center;
     gap: 6px;
-    min-height: 112px;
+    min-height: 108px;
     padding: 20px 18px;
     border-radius: 24px;
-    color: #ffffff;
-    background: linear-gradient(150deg, #10375c 0%, #09243d 62%, #061a2e 100%);
-    box-shadow: 0 12px 28px -16px rgba(6, 26, 46, 0.55);
+    color: #0d2d4a;
+    border: 1px solid rgba(0, 102, 214, 0.14);
+    background: linear-gradient(145deg, #f4f9ff 0%, #e5f2ff 58%, #d7ebff 100%);
+    box-shadow: 0 10px 24px -16px rgba(8, 56, 110, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
   .directory-banner > div:first-child .uni-h1 {
     font-size: 25px;
     font-weight: 900;
-    color: #ffffff;
+    color: #0d2d4a;
     line-height: 1.35;
   }
   .directory-banner > div:first-child p {
     display: block;
     font-size: 14.5px;
     line-height: 1.75;
-    color: #d3ebff;
+    color: #3f5e7a;
     margin: 0;
   }
   .directory-banner > div:first-child::before {
     max-width: 58%;
+    opacity: 0.22;
+    filter: saturate(0.95);
+  }
+  .dark .directory-banner > div:first-child {
+    color: #ffffff;
+    border-color: rgba(120, 185, 255, 0.16);
+    background: linear-gradient(150deg, #10375c 0%, #09243d 62%, #061a2e 100%);
+    box-shadow: 0 12px 28px -16px rgba(6, 26, 46, 0.55);
+  }
+  .dark .directory-banner > div:first-child .uni-h1 {
+    color: #ffffff;
+  }
+  .dark .directory-banner > div:first-child p {
+    color: #d3ebff;
+  }
+  .dark .directory-banner > div:first-child::before {
     opacity: 0.16;
     filter: brightness(1.3);
   }

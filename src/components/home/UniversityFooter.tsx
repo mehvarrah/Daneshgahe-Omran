@@ -105,6 +105,7 @@ export interface UniversityFooterProps {
   onOpenSaved: () => void;
   onExportProgress: () => void;
   onOpenJourney?: () => void;
+  onOpenPodcasts?: (episodeId?: string | null) => void;
 }
 
 export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
@@ -130,6 +131,7 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
   onOpenSaved,
   onExportProgress,
   onOpenJourney,
+  onOpenPodcasts,
 }) => {
   const isFa = langMode !== 'en';
   const NavChevron = isFa ? ArrowLeft : ArrowRight;
@@ -352,6 +354,15 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
                 id="resources"
                 title={isFa ? 'منابع و مسیر مطالعه' : 'Resources & Study Path'}
               >
+                {onOpenPodcasts && (
+                  <li>
+                    <FooterActionLink
+                      label={isFa ? 'پادکست‌های دانشگاه (۴۳ اپیزود)' : 'University Podcasts (43)'}
+                      onClick={() => onOpenPodcasts(null)}
+                      Chevron={NavChevron}
+                    />
+                  </li>
+                )}
                 <li>
                   <FooterActionLink
                     label={isFa ? 'پیش‌فصل ۰: شروع از پایه' : 'Pre-Ch. 0: Start From Zero'}

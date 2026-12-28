@@ -95,3 +95,9 @@ export const DeferredMount: React.FC<{
 export const importJourneyView = () =>
   import('../components/journey/JourneyView').then(m => ({ default: m.JourneyView }));
 export const JourneyView = lazyWithRetry(importJourneyView);
+
+export const importPodcastsHubView = () =>
+  import('../components/podcasts/PodcastsHubView').then((m) => ({
+    default: m.PodcastsHubView,
+  }));
+export const PodcastsHubView = lazyWithRetry(importPodcastsHubView);

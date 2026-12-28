@@ -3,6 +3,7 @@ import {
   BookOpenCheck,
   Box,
   GraduationCap,
+  Headphones,
   LayoutDashboard,
   Map,
   Sparkles,
@@ -18,6 +19,7 @@ import {
   importCivilIntroView,
   importJourneyView,
   importNativeAssignmentsView,
+  importPodcastsHubView,
   importStudyDeskDashboardView,
 } from '../lazy_views';
 
@@ -27,6 +29,7 @@ export interface ResourceActions {
   savedCount: number;
   onOpenJourney: () => void;
   onOpenDashboard: () => void;
+  onOpenPodcasts: (episodeId?: string | null) => void;
   onOpenCivilIntro: () => void;
   onOpenAnimations: (scene?: AnimationSceneId) => void;
   onOpenAssignments: (tab?: AssignmentTab) => void;
@@ -59,6 +62,13 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
         ? `${actions.savedCount.toLocaleString('fa-IR')} مورد · پشتیبان‌گیری`
         : `${actions.savedCount} saved · Backup`,
       onSelect: actions.onOpenSaved,
+    },
+    {
+      id: 'podcasts', icon: <Headphones/>, tone: 'sky',
+      title: fa ? 'پادکست‌های دانشگاه' : 'Podcasts',
+      subtitle: fa ? '۴۳ اپیزود · ۱۴ دانشکده و چوپرا' : '43 episodes · 14 faculties & Chopra',
+      onSelect: () => actions.onOpenPodcasts(null),
+      onPrefetch: () => prefetchOnce('view:podcasts', importPodcastsHubView),
     },
     {
       id: 'civil_intro', icon: <GraduationCap/>, tone: 'amber',
