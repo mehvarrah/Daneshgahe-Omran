@@ -1,11 +1,12 @@
 import './faculty-campus.css';
-import React, { useState } from 'react';
+import React from 'react';
+import { useStudyHistory } from '../ui/useStudyHistory';
 import { useSearchField } from '../ui/useSearchField';
 import { ArrowLeft, ArrowRight, BookOpen, Compass, GraduationCap, LayoutGrid, List, Play, Search, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { FACULTY_CURRICULUM_GRAPH } from '../../data/curriculum_graph';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
-import { FACULTY_FILTERS, getDirectoryResults, type FacultyFilter } from '../../lib/faculty/faculty_directory';
+import { FACULTY_FILTERS, getDirectoryResults } from '../../lib/faculty/faculty_directory';
 import { FacultyCardHoverChrome, FacultyEmblemBadge, handleIosCardPointerMove } from './FacultyEmblem';
 import { getBalancedMd2Xl3Span } from '../ui/UniversityUiPrimitives';
 
@@ -25,9 +26,9 @@ export function FacultyDirectory({
   const lang = fa ? 'fa' : 'en';
   const format = new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format;
   const Arrow = fa ? ArrowLeft : ArrowRight;
-  const [cards, setCards] = useState(false);
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<FacultyFilter>('all');
+  const [cards, setCards] = useStudyHistory('cards', false);
+  const [query, setQuery] = useStudyHistory('directoryQuery', '');
+  const [filter, setFilter] = useStudyHistory('filter', 'all');
   const { input, keepCaret, focusInput } = useSearchField();
   const searching = Boolean(query.trim());
   const compact = !cards && !searching;

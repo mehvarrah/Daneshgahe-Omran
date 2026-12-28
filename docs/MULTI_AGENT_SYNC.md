@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · Mobile Back in faculty lists
+- Preserve faculty filters, syllabus page, display mode and active study pane per history entry. Queries stay in a bounded in-memory cache for this tab. The fallback history state contains only an opaque key. Restore the pane without re-running a queued focus jump.
+- Reproduced the lost Newton filter and verified the fix on mobile Chromium at widths 320, 390 and 430. Back restored both query and scroll offset without refocusing the input. Added a mobile browser regression in scripts/verify_browser_e2e.mjs.
+
 ### 2026-12-28 — Codex · Mobile search focus
 - Retain the caret when tapping search filters, suggestions and Clear. Keep keyboard navigation inside the result list. Search and tool dialogs share visual viewport sizing and offset handling.
 - Build, lint and all 809 unit checks passed. In mobile Chromium, filter + Clear caused 2 blurs before and 0 after. Also verified faculty search, ArrowDown, close behavior and simulated viewport panning.

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useStudyHistory } from './useStudyHistory';
 import { CheckCircle2, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import type { FacultyCurriculumNode } from '../../lib/learning/study_progress';
@@ -18,9 +19,9 @@ interface Props {
 const pageSize = 8;
 
 export function MobileSyllabus({ nodes, completed, langMode, onStudy, loading, children }: Props) {
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const [detailed, setDetailed] = useState(false);
+  const [query, setQuery] = useStudyHistory('syllabusQuery', '');
+  const [page, setPage] = useStudyHistory('page', 0);
+  const [detailed, setDetailed] = useStudyHistory('detailed', false);
   const fa = langMode !== 'en';
   const Next = fa ? ChevronLeft : ChevronRight;
   const number = new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format;

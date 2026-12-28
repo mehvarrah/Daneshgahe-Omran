@@ -1,4 +1,5 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useStudyHistory } from './useStudyHistory';
 import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
 import '../mobile-study.css';
 
@@ -10,15 +11,22 @@ export function focusStudySection(id: string) {
   section.scrollIntoView({ block: 'start', behavior: instant ? 'instant' : 'smooth' });
 }
 
-// The selected pane belongs to a single lesson/faculty. A change of route starts at its first pane.
+// A fresh visit starts on the first pane. Back restores the pane without
+// moving focus or overriding the browser's own scroll restoration.
 export function useStudySection(owner: string, first: string) {
-  const [selection, setSelection] = useState({ owner, id: first });
-  if (selection.owner !== owner) setSelection({ owner, id: first });
+  const [selection, setSelection] = useStudyHistory('pane', { owner, id: first });
+  const pending = useRef<string | null>(null);
   const select = useCallback((id: string, focus = true) => {
+    pending.current = focus ? id : null;
     setSelection({ owner, id });
-    if (focus) requestAnimationFrame(() => focusStudySection(id));
-  }, [owner]);
-  return { active: selection.id, select };
+  }, [owner, setSelection]);
+  useLayoutEffect(() => {
+    if (selection.owner === owner && pending.current === selection.id) {
+      focusStudySection(selection.id);
+    }
+    pending.current = null;
+  }, [owner, selection]);
+  return { active: selection.owner === owner ? selection.id : first, select };
 }
 
 interface Props {

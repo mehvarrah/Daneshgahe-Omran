@@ -656,6 +656,29 @@ async function main() {
       assert(`Calculators ${vp.width}x${vp.height} zero horizontal overflow`, calcOk && calcOverflow <= 1, `overflow=${calcOverflow}px`);
     }
 
+    // A native Back should reopen the same filtered course list, not a new search session.
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 390, height: 844, deviceScaleFactor: 2, mobile: true,
+    });
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/faculty/fac14` });
+    const syllabusSearch = '#faculty-syllabus-section input[type=search]';
+    const listReady = await waitForSelector(cdp, syllabusSearch, 12000);
+    if (listReady) {
+      await cdp.evalExpr(`(() => {
+        const field = document.querySelector('${syllabusSearch}');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'نیوتن');
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      await cdp.evalExpr(`Array.from(document.querySelectorAll('#faculty-syllabus-section button'))
+        .find(b => b.getClientRects().length && /نیوتن|Newton/i.test(b.textContent))?.click()`);
+    }
+    const lessonReady = listReady && await waitForSelector(cdp, '.lesson-prose', 12000);
+    if (lessonReady) await cdp.evalExpr('history.back()');
+    const listRestored = lessonReady && await waitForSelector(cdp, syllabusSearch);
+    assert('Back restores the faculty filter without opening the keyboard', listRestored && await cdp.evalExpr(
+      `document.querySelector('${syllabusSearch}').value === 'نیوتن' && !document.activeElement.matches('input')`
+    ));
+
     // The long modulus unit used to squeeze the Persian name to one letter per line.
     console.log('=== 7B. Formula Explorer on narrow phones ===');
     await cdp.send('Emulation.setDeviceMetricsOverride', {
