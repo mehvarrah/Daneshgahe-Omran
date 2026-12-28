@@ -32,6 +32,12 @@ import {
   FAC03_GEOTECH_SHEAR_PODCAST,
   FAC04_FLEXIBLE_PAVEMENT_PODCAST,
   FAC05_RC_BEAM_FLEXURE_PODCAST,
+  FAC12_MATH_DEFINITE_INTEGRAL_PODCAST,
+  FAC01_BEAM_BENDING_PODCAST,
+  FAC02_SLOPE_DEFLECTION_PODCAST,
+  FAC06_STEEL_BUCKLING_PODCAST,
+  FAC08_FLUID_BERNOULLI_PODCAST,
+  FAC11_BRIDGES_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -324,6 +330,12 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC03_GEOTECH_SHEAR_PODCAST, 'fac03', 'f3_shear_strength', 'مقاومت برشی خاک', 'Shear Strength & Mohr-Coulomb', 24),
   makeFacultyEntry(FAC04_FLEXIBLE_PAVEMENT_PODCAST, 'fac04', 'f4_flex_pave', 'روسازی انعطاف‌پذیر', 'Flexible Pavement Design', 25),
   makeFacultyEntry(FAC05_RC_BEAM_FLEXURE_PODCAST, 'fac05', 'f5_beam_design', 'تحلیل و طراحی خمشی تیر (مستطیلی، T و دوبل‌آرماتوره)', 'RC Beam Flexural Design (Rect, T-Beam & Doubly Reinforced)', 26),
+  makeFacultyEntry(FAC12_MATH_DEFINITE_INTEGRAL_PODCAST, 'fac12', 'f12_b5', 'B5 · انتگرال معین، قضیه بنیادی و کاربردهای تجمعی', 'B5 · Definite Integrals & Civil Applications', 27),
+  makeFacultyEntry(FAC01_BEAM_BENDING_PODCAST, 'fac01', 'f1_bending', 'خمش تیرها', 'Beam Bending', 28),
+  makeFacultyEntry(FAC02_SLOPE_DEFLECTION_PODCAST, 'fac02', 'f2_slope_deflection', 'روش شیب و افت', 'Slope-Deflection Method', 29),
+  makeFacultyEntry(FAC06_STEEL_BUCKLING_PODCAST, 'fac06', 'f6_compression', 'اعضای فشاری و کمانش کلی و موضعی', 'Compression Members & Buckling', 30),
+  makeFacultyEntry(FAC08_FLUID_BERNOULLI_PODCAST, 'fac08', 'f8_fluids', 'مکانیک سیالات', 'Fluid Mechanics', 31),
+  makeFacultyEntry(FAC11_BRIDGES_PODCAST, 'fac11', 'f11_bridges', 'پل‌سازی', 'Bridge Engineering Systems', 32),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;

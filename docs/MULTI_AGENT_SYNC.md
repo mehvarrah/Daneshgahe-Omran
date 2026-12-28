@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Muse · 6 more lesson-specific NotebookLM podcasts (integral, bending, slope-deflection, steel buckling, fluids, bridges)
+- **Baseline:** `c712676` (origin/main). **Scope:** Generated six Persian Deep Dive NotebookLM podcasts, each specific to its exact lesson with a tuned Persian prompt and reputable sources (OpenStax/MIT OCW/university notes), uploaded via cloud browser to the media repo (head `5da129d`, raw URLs verified), and connected with `ChopraChapterAudioPlayer` + `resolveMediaRepoUrls`: definite integral «مهار فشار سد با انتگرال معین» 27:23 on `f12_b5`, beam bending «تنش‌های خمشی و برشی در تیرها» 19:13 on `f1_bending`, slope-deflection «منطق فیزیکی روش شیب و افت» 15:46 on `f2_slope_deflection`, steel buckling «فیزیک پشت کمانش ستون‌های فولادی» 13:52 on `f6_compression`, fluid mechanics «راز تناقض سرعت و فشار در سیالات» 26:29 on `f8_fluids`, bridges «مسیر انتقال بار و آبشستگی پل‌ها» 12:24 on `f11_bridges`. Episodes in `src/lib/podcasts/faculty_podcasts.ts`, catalog entries 27–32 in `podcast_catalog.ts` (faculties series 26→32, total 49→55), guard tests extended. No design/route change; Chopra `audio/fac07/chopra/` untouched.
+- **Verification:** see commit message / podcast report. **Next:** continue lesson-by-lesson (e.g. bearing capacity, geometric design, RC shear, CPM) within NotebookLM limits.
+
 ### 2026-12-28 — Codex · Statics and mechanics of materials
 - Synced with `0cb3a24`. The fac01 entry and the truss lesson share a 2D/3D truss driven by `computeTrussForces`. The directory uses existing lesson routes and module keys, including the duplicate chapter 12 entry.
 - All 164 module players use one timeline for play, pause, speed, seek, step selection and changing views. The new drawings cover 82 modules and the new 3D assemblies cover 74, plus the statics truss. Other exercises retain the existing renderers. The animated positions, colors and deflections are illustrative.

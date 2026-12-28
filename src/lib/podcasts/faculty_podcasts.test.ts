@@ -26,6 +26,12 @@ import {
   FAC03_GEOTECH_SHEAR_PODCAST,
   FAC04_FLEXIBLE_PAVEMENT_PODCAST,
   FAC05_RC_BEAM_FLEXURE_PODCAST,
+  FAC12_MATH_DEFINITE_INTEGRAL_PODCAST,
+  FAC01_BEAM_BENDING_PODCAST,
+  FAC02_SLOPE_DEFLECTION_PODCAST,
+  FAC06_STEEL_BUCKLING_PODCAST,
+  FAC08_FLUID_BERNOULLI_PODCAST,
+  FAC11_BRIDGES_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -69,6 +75,12 @@ test('intro podcasts are removed from first lessons; topic episodes stay', () =>
   assert.equal(facultyPodcastForLesson('f3_shear_strength'), FAC03_GEOTECH_SHEAR_PODCAST);
   assert.equal(facultyPodcastForLesson('f4_flex_pave'), FAC04_FLEXIBLE_PAVEMENT_PODCAST);
   assert.equal(facultyPodcastForLesson('f5_beam_design'), FAC05_RC_BEAM_FLEXURE_PODCAST);
+  assert.equal(facultyPodcastForLesson('f12_b5'), FAC12_MATH_DEFINITE_INTEGRAL_PODCAST);
+  assert.equal(facultyPodcastForLesson('f1_bending'), FAC01_BEAM_BENDING_PODCAST);
+  assert.equal(facultyPodcastForLesson('f2_slope_deflection'), FAC02_SLOPE_DEFLECTION_PODCAST);
+  assert.equal(facultyPodcastForLesson('f6_compression'), FAC06_STEEL_BUCKLING_PODCAST);
+  assert.equal(facultyPodcastForLesson('f8_fluids'), FAC08_FLUID_BERNOULLI_PODCAST);
+  assert.equal(facultyPodcastForLesson('f11_bridges'), FAC11_BRIDGES_PODCAST);
 });
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
@@ -97,6 +109,12 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
     [FAC03_GEOTECH_SHEAR_PODCAST, 'audio/fac03-geotech/fac03-geotech-shear-ep03.m4a'],
     [FAC04_FLEXIBLE_PAVEMENT_PODCAST, 'audio/fac04-highway-transport/fac04-flexible-pavement-ep02.m4a'],
     [FAC05_RC_BEAM_FLEXURE_PODCAST, 'audio/fac05-concrete/fac05-rc-beam-flexure-ep02.m4a'],
+    [FAC12_MATH_DEFINITE_INTEGRAL_PODCAST, 'audio/fac12-math/fac12-math-definite-integral-ep03.m4a'],
+    [FAC01_BEAM_BENDING_PODCAST, 'audio/fac01-statics/fac01-beam-bending-ep04.m4a'],
+    [FAC02_SLOPE_DEFLECTION_PODCAST, 'audio/fac02-structural-analysis/fac02-slope-deflection-ep03.m4a'],
+    [FAC06_STEEL_BUCKLING_PODCAST, 'audio/fac06-steel/fac06-steel-buckling-ep03.m4a'],
+    [FAC08_FLUID_BERNOULLI_PODCAST, 'audio/fac08-water-environment/fac08-fluid-mechanics-bernoulli-ep02.m4a'],
+    [FAC11_BRIDGES_PODCAST, 'audio/fac11-special-structures/fac11-bridges-ep02.m4a'],
   ] as const) {
     assert.ok(episode.audioUrl.includes('cdn.jsdelivr.net'), episode.audioUrl);
     assert.ok(episode.audioUrl.endsWith(path), episode.audioUrl);
@@ -150,6 +168,13 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC03_GEOTECH_SHEAR_PODCAST.defaultDurationSec, 23 * 60 + 4);
   assert.equal(FAC04_FLEXIBLE_PAVEMENT_PODCAST.defaultDurationSec, 24 * 60 + 44);
   assert.equal(FAC05_RC_BEAM_FLEXURE_PODCAST.defaultDurationSec, 18 * 60 + 38);
+  assert.equal(FAC12_MATH_DEFINITE_INTEGRAL_PODCAST.titleFa, 'مهار فشار سد با انتگرال معین');
+  assert.equal(FAC12_MATH_DEFINITE_INTEGRAL_PODCAST.defaultDurationSec, 27 * 60 + 23);
+  assert.equal(FAC01_BEAM_BENDING_PODCAST.defaultDurationSec, 19 * 60 + 13);
+  assert.equal(FAC02_SLOPE_DEFLECTION_PODCAST.defaultDurationSec, 15 * 60 + 46);
+  assert.equal(FAC06_STEEL_BUCKLING_PODCAST.defaultDurationSec, 13 * 60 + 52);
+  assert.equal(FAC08_FLUID_BERNOULLI_PODCAST.defaultDurationSec, 26 * 60 + 29);
+  assert.equal(FAC11_BRIDGES_PODCAST.defaultDurationSec, 12 * 60 + 24);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

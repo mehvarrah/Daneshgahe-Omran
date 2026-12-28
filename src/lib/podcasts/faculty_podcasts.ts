@@ -483,6 +483,109 @@ export const FAC05_RC_BEAM_FLEXURE_PODCAST = makeEpisode({
   ariaEn: 'the RC beam flexure podcast',
 });
 
+
+export const FAC12_MATH_DEFINITE_INTEGRAL_PODCAST = makeEpisode({
+  id: 'fac12-math-definite-integral-ep03',
+  path: 'audio/fac12-math/fac12-math-definite-integral-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 27 * 60 + 23,
+  kickerFa: 'پادکست صوتی · انتگرال معین و قضیهٔ بنیادی',
+  kickerEn: 'Audio Podcast · Definite Integrals and the Fundamental Theorem',
+  titleFa: 'مهار فشار سد با انتگرال معین',
+  titleEn: 'Taming Dam Pressure with the Definite Integral',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص درس انتگرال معین — از مجموع ریمان و انباشت تا قضیهٔ بنیادی',
+  subtitleFaCode: '∫ₐᵇ f(x) dx = F(b) − F(a)',
+  subtitleFaSuffix: 'و کاربردش در حجم خاکبرداری، مرکز سطح و فشار آب سد.',
+  subtitleEn: 'Two-host educational podcast on definite integrals: Riemann sums, accumulation, the Fundamental Theorem and civil applications.',
+  ariaFa: 'پادکست انتگرال معین و قضیهٔ بنیادی',
+  ariaEn: 'the definite integral podcast',
+});
+
+export const FAC01_BEAM_BENDING_PODCAST = makeEpisode({
+  id: 'fac01-beam-bending-ep04',
+  path: 'audio/fac01-statics/fac01-beam-bending-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 19 * 60 + 13,
+  kickerFa: 'پادکست صوتی · خمش تیرها در مقاومت مصالح',
+  kickerEn: 'Audio Podcast · Beam Bending in Mechanics of Materials',
+  titleFa: 'تنش‌های خمشی و برشی در تیرها',
+  titleEn: 'Flexural and Shear Stresses in Beams',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص درس خمش تیر — از محور خنثی و توزیع خطی تنش تا فرمول خمش',
+  subtitleFaCode: 'σ = My/I',
+  subtitleFaSuffix: 'و چرا مقطع I شکل اقتصادی‌ترین پاسخ به خمش است.',
+  subtitleEn: 'Two-host educational podcast on beam bending: neutral axis, linear stress distribution, flexure formula and section modulus.',
+  ariaFa: 'پادکست خمش تیرها',
+  ariaEn: 'the beam bending podcast',
+});
+
+export const FAC02_SLOPE_DEFLECTION_PODCAST = makeEpisode({
+  id: 'fac02-slope-deflection-ep03',
+  path: 'audio/fac02-structural-analysis/fac02-slope-deflection-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 15 * 60 + 46,
+  kickerFa: 'پادکست صوتی · روش شیب و افت',
+  kickerEn: 'Audio Podcast · Slope-Deflection Method',
+  titleFa: 'منطق فیزیکی روش شیب و افت',
+  titleEn: 'The Physical Logic of the Slope-Deflection Method',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص روش شیب و افت — از چرخش گره‌ها و لنگر گیرداری تا سختی چرخشی',
+  subtitleFaCode: '4EI/L',
+  subtitleFaSuffix: 'و تعادل گره‌ها در قاب نامعین و حرکت جانبی.',
+  subtitleEn: 'Two-host educational podcast on slope-deflection: joint rotations, fixed-end moments, rotational stiffness and sidesway.',
+  ariaFa: 'پادکست روش شیب و افت',
+  ariaEn: 'the slope-deflection podcast',
+});
+
+export const FAC06_STEEL_BUCKLING_PODCAST = makeEpisode({
+  id: 'fac06-steel-buckling-ep03',
+  path: 'audio/fac06-steel/fac06-steel-buckling-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 13 * 60 + 52,
+  kickerFa: 'پادکست صوتی · اعضای فشاری و کمانش فولاد',
+  kickerEn: 'Audio Podcast · Steel Compression Members and Buckling',
+  titleFa: 'فیزیک پشت کمانش ستون‌های فولادی',
+  titleEn: 'The Physics Behind Steel Column Buckling',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص کمانش فولاد — از کمانش اویلر و لاغری تا کمانش موضعی بال و جان',
+  subtitleFaCode: 'KL/r',
+  subtitleFaSuffix: 'و نقش طول مؤثر و مهاربندی در ظرفیت ستون.',
+  subtitleEn: 'Two-host educational podcast on steel buckling: Euler buckling, slenderness, effective length and local buckling.',
+  ariaFa: 'پادکست کمانش ستون‌های فولادی',
+  ariaEn: 'the steel buckling podcast',
+});
+
+export const FAC08_FLUID_BERNOULLI_PODCAST = makeEpisode({
+  id: 'fac08-fluid-mechanics-bernoulli-ep02',
+  path: 'audio/fac08-water-environment/fac08-fluid-mechanics-bernoulli-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 26 * 60 + 29,
+  kickerFa: 'پادکست صوتی · مکانیک سیالات: پیوستگی، برنولی و رینولدز',
+  kickerEn: 'Audio Podcast · Fluid Mechanics: Continuity, Bernoulli and Reynolds',
+  titleFa: 'راز تناقض سرعت و فشار در سیالات',
+  titleEn: 'The Secret of the Speed–Pressure Paradox in Fluids',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص مکانیک سیالات — از پیوستگی و برنولی تا عدد رینولدز',
+  subtitleFaCode: 'Q = A·V',
+  subtitleFaSuffix: 'و تفاوت جریان آرام و آشفته و افت انرژی واقعی.',
+  subtitleEn: 'Two-host educational podcast on fluid mechanics: continuity, Bernoulli energy, Reynolds number and head loss.',
+  ariaFa: 'پادکست مکانیک سیالات و برنولی',
+  ariaEn: 'the fluid mechanics and Bernoulli podcast',
+});
+
+export const FAC11_BRIDGES_PODCAST = makeEpisode({
+  id: 'fac11-bridges-ep02',
+  path: 'audio/fac11-special-structures/fac11-bridges-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 12 * 60 + 24,
+  kickerFa: 'پادکست صوتی · پل‌سازی و سیستم‌های سازه‌ای پل',
+  kickerEn: 'Audio Podcast · Bridge Engineering Systems',
+  titleFa: 'مسیر انتقال بار و آبشستگی پل‌ها',
+  titleEn: 'Load Path and Scour in Bridges',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص درس پل‌سازی — از مسیر بار عرشه تا پی و انواع سیستم پل تا آبشستگی',
+  subtitleFaCode: 'scour',
+  subtitleFaSuffix: 'و تکیه‌گاه، درز انبساط و عمر و بازرسی پل.',
+  subtitleEn: 'Two-host educational podcast on bridges: load path, structural systems, bearings, expansion joints and scour.',
+  ariaFa: 'پادکست پل‌سازی',
+  ariaEn: 'the bridge engineering podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -524,6 +627,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f3_shear_strength: FAC03_GEOTECH_SHEAR_PODCAST,
   f4_flex_pave: FAC04_FLEXIBLE_PAVEMENT_PODCAST,
   f5_beam_design: FAC05_RC_BEAM_FLEXURE_PODCAST,
+  f12_b5: FAC12_MATH_DEFINITE_INTEGRAL_PODCAST,
+  f1_bending: FAC01_BEAM_BENDING_PODCAST,
+  f2_slope_deflection: FAC02_SLOPE_DEFLECTION_PODCAST,
+  f6_compression: FAC06_STEEL_BUCKLING_PODCAST,
+  f8_fluids: FAC08_FLUID_BERNOULLI_PODCAST,
+  f11_bridges: FAC11_BRIDGES_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {
