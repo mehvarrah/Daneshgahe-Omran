@@ -321,7 +321,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             <div className="campus-actions">
               <UniversityGlassActionButton
                 size="lg" material="tinted" isRtl={isRtl}
-                className="bg-[#006de5] hover:bg-[#0062cc] text-white dark:bg-[#006adf]"
+                className="campus-primary"
                 pendingLabel={isRtl ? <span dir="rtl">در حال ورود…</span> : 'Opening…'}
                 successLabel={isRtl ? <span dir="rtl">خوش آمدید</span> : 'Welcome'}
                 onAction={() => undefined}
@@ -334,8 +334,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 onMouseEnter={() => prefetchOnce('view:faculties', preloadFacultiesPortalView)}
                 onClick={() => onOpenFaculties(null)}
                 icon={<Landmark size={18}/>} iconPosition="start">
-                <span className="md:hidden">{text('دانشکده‌ها', 'Faculties')}</span>
-                <span className="hidden md:inline">{text(`ورود به ${number(stats.totalFaculties)} دانشکده`, `Explore ${stats.totalFaculties} faculties`)}</span>
+                <span className="xl:hidden">{text('دانشکده‌ها', 'Faculties')}</span>
+                <span className="hidden xl:inline">{text(`ورود به ${number(stats.totalFaculties)} دانشکده`, `Explore ${stats.totalFaculties} faculties`)}</span>
               </UniversityGlassButton>
             </div>
             <div className="campus-links">

@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Codex · Home actions and university footer
+
+- Aligned the home actions and restored the mobile footer outside Journey. Added a 3.3 KB dusk bridge, collapsible university directory, dock clearance and reachable back-to-top button.
+- Build, typecheck and 21 focused tests passed. Chromium covered 320, 360, 390, 430, 768, 1024 and 1280 px across fa/bi/en and light/dark. Checked the three home destinations, accordion, dock clearance and scroll-to-top. Captures in /workspace/mobile-qa/home-{before,final}-*.png.
+
 ### 2026-12-28 — Codex · English read-aloud
 
 - Faculty 13 Studio now offers voice previews, US/UK device preferences, custom text and paragraph playback. The shared player prioritizes labeled higher-quality voices, expands common engineering units and retries failed online speech locally when available. Only voice IDs are stored on the device. Online voices may send text to their provider.

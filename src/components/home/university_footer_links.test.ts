@@ -49,3 +49,10 @@ test('footer quick chips stay thumb-friendly on mobile', () => {
   assert.match(css, /\.campus-footer-quick \{[^}]*grid-template-columns: repeat\(2,/);
   assert.match(footer, /campus-footer-bridge/);
 });
+
+test('the mobile footer is reachable outside the journey shell', () => {
+  const app = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.match(app, /activeView !== 'journey' && <>\s*<div data-reader-chrome="hide">\s*<UniversityFooter/);
+  assert.match(footer, /onClick=\{scrollToTop\}/);
+  assert.match(css, /padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom/);
+});
