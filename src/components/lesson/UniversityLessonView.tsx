@@ -201,7 +201,11 @@ const ChopraCh05AudioPlayer = lazy(() =>
 const ChopraLessonAudioPlayer = lazy(() =>
   import('../chopra/ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraLessonAudioPlayer }))
 );
+const Fac01LessonPodcastPlayer = lazy(() =>
+  import('./Fac01PodcastPlayer').then((m) => ({ default: m.Fac01LessonPodcastPlayer }))
+);
 import type { StaticsModeId } from '../../lib/mechanics/statics_calculator';
+import { fac01PodcastForLesson } from '../../lib/mechanics/fac01_podcasts';
 import type { StructuralLabModeId } from '../../lib/structural/structural_analysis_calculator';
 import type { GeotechModeId } from '../../lib/civil_calculators/geotech_calculator';
 import type { HighwayModeId } from '../../lib/civil_calculators/highway_calculator';
@@ -867,6 +871,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {hasCompactChopraPodcast && (
         <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
           <ChopraLessonAudioPlayer lessonId={lesson.subtopicId} isFa={isRtl} compact={false} studyLayout={false} />
+        </Suspense>
+      )}
+
+      {fac01PodcastForLesson(lesson.subtopicId) && (
+        <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
+          <Fac01LessonPodcastPlayer lessonId={lesson.subtopicId} isFa={isRtl} />
         </Suspense>
       )}
 

@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-28 — Muse · fac01 NotebookLM intro podcasts with Chopra player
+- **Baseline:** `5c209a6` (origin/main). **Scope:** Connected Morteza's NotebookLM intro podcasts — statics «جنگ نامرئی نیروها در استاتیک» (21:12) on `f1_statics_basics` and strength «چرا سازه‌ها زیر بار خراب نمی‌شوند» (21:58) on the mechanics intro (`f1_stress_strain`) — using the same `ChopraChapterAudioPlayer`, media-repo logical paths `audio/fac01-statics/fac01-{statics,strength}-intro-ep01.m4a` via `resolveMediaRepoUrls` (jsDelivr primary, raw fallback).
+- **Files:** `src/lib/mechanics/fac01_podcasts.ts` (+ guard test), `src/components/lesson/Fac01PodcastPlayer.tsx`, wiring in `UniversityLessonView.tsx` and `MechanicsIntroView.tsx`.
+- **Verification:** `npm run check` green (unit 801, content 3313, UI 841, schema 4005; backend/calculators in check), build OK, mobile screenshots of both players. **Open risk:** audio files were still uploading to the media repo at wiring time (CDN/raw 404 until upload lands); player shows its error state until then.
+
 ### 2026-12-27 — Gemini · fac14 (CE-050) Baseline Audit + Benchmark Lesson `f12_physics1_newton`
 - **Scope:** Audited all **34/34** `fac14` lessons via `UNIVERSITY_FACULTIES` and `loadFacultyLessons('fac14')` (0 duplicates, 0 missing, 0 extra; baseline `150` `exercises`, `145` `academicExt.tieredExercises`, `162` `academicExt.flashcards`, `34` `academicExt`, `0` `visualFigures` — noting `tieredExercises`/`flashcards` live under `academicExt`, and `/app/applet` has no `.git` metadata). Completed benchmark lesson **`f12_physics1_newton`** (`SCI-P1-2`) end-to-end with pure DOM-free Coulomb friction engine, live FBD + `f(T)` curve lab, and upgraded bilingual content while keeping all existing IDs intact.
 - **Files Created / Modified:**
