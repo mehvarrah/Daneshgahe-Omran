@@ -289,7 +289,7 @@ export function calcSurveyingLab(mode: SurveyingModeId, raw: SurveyingLabInputs)
     };
   }
 
-  // mode === 'gnss_photogram'
+  if (mode === 'gnss_photogram') {
   const fmm = raw.f_mm ?? 35.0;
   const Hagl = raw.H_agl_m ?? 180;
   const hObj = raw.h_obj_m ?? 24;
@@ -340,4 +340,10 @@ export function calcSurveyingLab(mode: SurveyingModeId, raw: SurveyingLabInputs)
       },
     ],
   };
+  }
+
+  return invalid(
+    `حالت محاسباتی نقشه‌برداری نامعتبر است: ${String(mode)}`,
+    `Unknown surveying calculator mode: ${String(mode)}`
+  );
 }

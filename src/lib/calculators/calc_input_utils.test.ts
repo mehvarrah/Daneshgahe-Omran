@@ -10,6 +10,11 @@ import {
   formatCalcReport,
   getLabCategory,
 } from './calc_input_utils';
+import { calcHighwayLab } from '../civil_calculators/highway_calculator';
+import { calcSurveyingLab } from '../civil_calculators/surveying_calculator';
+import { calcSpecialStructuresLab } from '../civil_calculators/special_structures_calculator';
+import { calcGeotechLab } from '../civil_calculators/geotech_calculator';
+import { solveFrame2D } from '../structural/frame2d_engine';
 
 test('calculators catalog has sequential 01..28 numbering with unique IDs and valid categories', () => {
   assert.equal(CALCULATORS.length, 28);
@@ -100,4 +105,37 @@ test('formatCalcReport generates clean SI summary without raw LaTeX dollar delim
   assert.ok(report.includes('125.00 MPa'));
   assert.ok(!report.includes('$'));
   assert.ok(report.includes('01.'));
+});
+
+test('parseCalcNumber and sanitizeLiveDecimalInput support ASCII & Persian/Arabic thousands separators and reject malformed groupings', () => {
+  assert.equal(parseCalcNumber('1,250.5'), 1250.5);
+  assert.equal(parseCalcNumber('1,250,000'), 1250000);
+  assert.equal(parseCalcNumber('-12,345.67'), -12345.67);
+  assert.equal(parseCalcNumber('۱٬۲۵۰٫۵'), 1250.5);
+  assert.equal(parseCalcNumber('۱٬۲۵۰٬۰۰۰'), 1250000);
+  assert.equal(parseCalcNumber('1 250.5'), 1250.5);
+  assert.equal(parseCalcNumber('12,5'), 12.5);
+  assert.equal(parseCalcNumber('۱۲،۵'), 12.5);
+  assert.equal(parseCalcNumber('0,125'), 0.125);
+  assert.ok(Number.isNaN(parseCalcNumber('1,2,3')));
+  assert.ok(Number.isNaN(parseCalcNumber('1,23.5')));
+
+  assert.equal(sanitizeLiveDecimalInput('1,250.5'), '1250.5');
+  assert.equal(sanitizeLiveDecimalInput('۱٬۲۵۰٫۵'), '1250.5');
+  assert.equal(sanitizeLiveDecimalInput('۱۲،۵'), '12.5');
+});
+
+test('civil calculators explicitly reject unknown modes instead of falling through to the last mode', () => {
+  const badMode = 'non_existent_mode' as never;
+  assert.equal(calcHighwayLab(badMode, {}).ok, false);
+  assert.equal(calcSurveyingLab(badMode, {}).ok, false);
+  assert.equal(calcSpecialStructuresLab(badMode, {}).ok, false);
+  assert.equal(calcGeotechLab(badMode, {}).ok, false);
+});
+
+test('solveFrame2D safely returns ok: false when model or nodes/members arrays are missing or malformed', () => {
+  assert.equal(solveFrame2D(undefined as never).ok, false);
+  assert.equal(solveFrame2D({} as never).ok, false);
+  assert.equal(solveFrame2D({ nodes: [], members: undefined } as never).ok, false);
+  assert.equal(solveFrame2D({ nodes: [undefined, undefined], members: [undefined] } as never).ok, false);
 });

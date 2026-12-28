@@ -54,6 +54,7 @@ import {
 import {
   formatCountdown,
   getArchiveSummaryStats,
+  getArshadSolutionPresentation,
   getBestAttemptByYear,
   getRecommendedDurationSeconds,
   toLocaleDigits,
@@ -1044,9 +1045,9 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     <>
                       <div
                         className="uni-prose mt-3.5 font-bold text-[#102B42] dark:text-white"
-                        dir={q.english || !fa ? 'ltr' : 'rtl'}
+                        dir={q.english ? 'ltr' : 'rtl'}
                       >
-                        <RichMathText text={fa ? q.promptFa : q.promptEn} />
+                        <RichMathText text={fa ? q.promptFa : q.english ? q.promptEn : q.promptFa} />
                       </div>
 
                       {renderPassageAndFigure(q)}
@@ -1056,7 +1057,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   {/* 4 Interactive Options */}
                   <div
                     className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-                    dir={q.english ? 'ltr' : undefined}
+                    dir={q.english ? 'ltr' : 'rtl'}
                   >
                     {CHOICES.map((choiceNum, idx) => {
                       const isSelected = selected === choiceNum;
@@ -1195,38 +1196,47 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   </div>
 
                   {/* Expandable Descriptive Solution & Exam Tip */}
-                  {solutionOpen && (
-                    <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
-                        <span>
-                          {t(
-                            `پاسخ تشریحی کامل (${exam.keyStatus === 'solved_from_booklet' ? 'کلید حل‌شده از دفترچه' : 'کلید رسمی سنجش'}: گزینه ${num(q.correctChoice)})`,
-                            `Full Step-by-Step Solution (${exam.keyStatus === 'solved_from_booklet' ? 'Booklet Solved Key' : 'Official Sanjesh Key'}: Option ${q.correctChoice})`
-                          )}
-                        </span>
-                        {!fa && q.translationStatus !== 'bilingual' && (
-                          <span className="rounded-lg bg-slate-500/10 px-2 py-0.5 text-[10px] font-bold text-[#516b7e] dark:text-[#9AC0DC]">
-                            Persian solution only (not yet translated to English)
+                  {solutionOpen && (() => {
+                    const sol = getArshadSolutionPresentation(q, fa);
+                    return (
+                      <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
+                          <span>
+                            {t(
+                              `پاسخ تشریحی کامل (${getKeyAlignmentLabel(keyAlignmentStatus, true)}: گزینه ${num(q.correctChoice)})`,
+                              `Full Step-by-Step Solution (${getKeyAlignmentLabel(keyAlignmentStatus, false)}: Option ${q.correctChoice})`
+                            )}
                           </span>
-                        )}
-                      </div>
+                          {sol.isPersianFallback && (
+                            <span
+                              data-testid={`arshad-fa-fallback-badge-${q.id}`}
+                              className="rounded-lg bg-slate-500/10 px-2 py-0.5 text-[10px] font-bold text-[#516b7e] dark:text-[#9AC0DC]"
+                            >
+                              Persian Explanation · پاسخ تشریحی فارسی
+                            </span>
+                          )}
+                        </div>
 
-                      <div
-                        className="uni-prose whitespace-pre-line text-[#102B42] dark:text-[#E6EDF3]"
-                        dir={!fa && q.translationStatus !== 'bilingual' ? 'rtl' : undefined}
-                      >
-                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} />
-                      </div>
+                        <div
+                          className="uni-prose whitespace-pre-line text-[#102B42] dark:text-[#E6EDF3]"
+                          dir={sol.dir}
+                        >
+                          <RichMathText text={sol.solutionText} />
+                        </div>
 
-                      <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">
-                        <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
-                        <span>
-                          <strong className="me-1">{t('نکته کنکوری:', 'Exam Tip:')}</strong>
-                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} />
-                        </span>
+                        <div
+                          dir={sol.dir}
+                          className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]"
+                        >
+                          <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
+                          <span>
+                            <strong className="me-1">{t('نکته کنکوری:', 'Exam Tip:')}</strong>
+                            <RichMathText text={sol.tipText} />
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
                 </article>
               );
             })}
@@ -1396,6 +1406,24 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                           `Single-Subject Report: ${ARSHAD_1264_SUBJECT_MAP[subjectFilter].titleEn}`
                         )}
                   </h3>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span
+                        data-testid="arshad-report-key-provenance"
+                        className="inline-flex items-center gap-1 rounded-lg bg-sky-500/10 px-2.5 py-1 text-[11px] font-extrabold text-sky-900 dark:text-sky-200"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>
+                          {getKeyAlignmentLabel(
+                            exam.keyStatus === 'final'
+                              ? 'matched_final'
+                              : exam.keyStatus === 'solved_from_booklet'
+                                ? 'solved_from_booklet'
+                                : 'matched_preliminary',
+                            fa
+                          )}
+                        </span>
+                      </span>
+                    </div>
                   {accountSyncNote && (
                     <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                       <ShieldCheck className="h-3.5 w-3.5" />
@@ -1411,6 +1439,21 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                   </span>
                 </div>
               </div>
+
+              {timedReport && timedReport.disputedCount > 0 && (
+                <div
+                  data-testid="arshad-report-disputed-notice"
+                  className="mt-4 flex items-start gap-2 rounded-2xl border border-[#f59e0b]/60 bg-[#fff5df] px-4 py-3 text-xs font-bold leading-6 text-[#92400e] dark:border-[#b45309] dark:bg-[#45351c] dark:text-[#ffd78b]"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b45309] dark:text-[#fbbf24]" />
+                  <span>
+                    {t(
+                      `${num(timedReport.disputedCount)} سؤال دارای مغایرت چاپی/علمی ثبت‌شده در پایش علمی (مانند خطای چاپی دفترچه) از نمره منفی و مخرج درصد حذف شد تا امتیاز شما ناعادلانه کسر نشود.`,
+                      `${timedReport.disputedCount} scientifically disputed/errata-flagged item(s) were excluded from negative marking and the score denominator.`
+                    )}
+                  </span>
+                </div>
+              )}
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-4 dark:border-[#244766] dark:bg-[#173B59]">
@@ -1698,23 +1741,27 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       </span>
                     </div>
 
-                    {graded && (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
-                          graded.status === 'correct'
-                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                      {graded && (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                            graded.status === 'correct'
+                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                              : graded.status === 'wrong'
+                                ? 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
+                                : graded.status === 'disputed' || graded.status === 'cancelled'
+                                  ? 'border border-[#f59e0b]/60 bg-[#fff5df] text-[#92400e] dark:border-[#b45309] dark:bg-[#45351c] dark:text-[#ffd78b]'
+                                  : 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {graded.status === 'correct'
+                            ? t('درست (+۳)', 'Correct')
                             : graded.status === 'wrong'
-                              ? 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
-                              : 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
-                        }`}
-                      >
-                        {graded.status === 'correct'
-                          ? t('درست (+۳)', 'Correct')
-                          : graded.status === 'wrong'
-                            ? t(`غلط (−۱) · صحیح: ${num(q.correctChoice)}`, `Wrong · Key: ${q.correctChoice}`)
-                            : t(`نزده (۰) · صحیح: ${num(q.correctChoice)}`, `Blank · Key: ${q.correctChoice}`)}
-                      </span>
-                    )}
+                              ? t(`غلط (−۱) · صحیح: ${num(q.correctChoice)}`, `Wrong · Key: ${q.correctChoice}`)
+                              : graded.status === 'disputed' || graded.status === 'cancelled'
+                                ? t('مغایرت علمی (حذف از نمره منفی)', 'Disputed (Excluded from Penalty)')
+                                : t(`نزده (۰) · صحیح: ${num(q.correctChoice)}`, `Blank · Key: ${q.correctChoice}`)}
+                        </span>
+                      )}
                   </div>
 
                   {q.englishStemEn ? (
@@ -1725,9 +1772,9 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     <>
                       <div
                         className="uni-prose mt-3.5 font-bold text-[#102B42] dark:text-white"
-                        dir={q.english || !fa ? 'ltr' : 'rtl'}
+                        dir={q.english ? 'ltr' : 'rtl'}
                       >
-                        <RichMathText text={fa ? q.promptFa : q.promptEn} />
+                        <RichMathText text={fa ? q.promptFa : q.english ? q.promptEn : q.promptFa} />
                       </div>
 
                       {renderPassageAndFigure(q)}
@@ -1736,7 +1783,7 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
                   <div
                     className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-                    dir={q.english ? 'ltr' : undefined}
+                    dir={q.english ? 'ltr' : 'rtl'}
                   >
                     {CHOICES.map((choiceNum, idx) => {
                       const isSelected = selected === choiceNum;
@@ -1799,43 +1846,66 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                     })}
                   </div>
 
-                  {graded && (
-                    <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
-                      <div className="uni-prose whitespace-pre-line text-[#102B42] dark:text-[#E6EDF3]">
-                        <RichMathText text={fa ? q.solutionFa : q.solutionEn} />
-                      </div>
-                      <div className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]">
-                        <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
-                        <span>
-                          <RichMathText text={fa ? q.examTipFa : q.examTipEn} />
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        {onStartMission && (
-                          <button
-                            type="button"
-                            onClick={() => onStartMission(q.missionId)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#ffcf60] bg-[#fff5df] px-3 py-1.5 text-xs font-extrabold text-[#98500e] transition-colors hover:bg-[#ffebbd] dark:border-[#805d23] dark:bg-[#45351c] dark:text-[#ffd78b]"
-                          >
-                            <Play className="h-3.5 w-3.5" />
-                            <span>{t('تمرین در گام یادگیری', 'Practice Mission')}</span>
-                          </button>
+                  {graded && (() => {
+                    const sol = getArshadSolutionPresentation(q, fa);
+                    const { auditItem: timedAudit } = getScientificAuditStatusForQuestion(q.id);
+                    return (
+                      <div className="mt-4 space-y-3 rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
+                        {timedAudit?.scientificStatus === 'discrepancy_flagged' && timedAudit.discrepancyReasonFa && (
+                          <div className="flex items-start gap-2 rounded-xl border border-[#f59e0b]/60 bg-[#fff5df] px-3 py-2 text-xs font-bold leading-6 text-[#92400e] dark:border-[#b45309] dark:bg-[#45351c] dark:text-[#ffd78b]">
+                            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                            <span>{fa ? timedAudit.discrepancyReasonFa : timedAudit.discrepancyReasonEn}</span>
+                          </div>
                         )}
-                        <a
-                          href={lessonUrl}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#0066D6]/35 bg-[#E5F2FF] px-3 py-1.5 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:border-[#64B5FF]/35 dark:bg-[#173B59] dark:text-[#64B5FF]"
+                        {sol.isPersianFallback && (
+                          <div className="flex justify-end">
+                            <span className="rounded-lg bg-slate-500/10 px-2 py-0.5 text-[10px] font-bold text-[#516b7e] dark:text-[#9AC0DC]">
+                              Persian Explanation · پاسخ تشریحی فارسی
+                            </span>
+                          </div>
+                        )}
+                        <div
+                          className="uni-prose whitespace-pre-line text-[#102B42] dark:text-[#E6EDF3]"
+                          dir={sol.dir}
                         >
-                          <BookOpen className="h-3.5 w-3.5" />
+                          <RichMathText text={sol.solutionText} />
+                        </div>
+                        <div
+                          dir={sol.dir}
+                          className="flex items-start gap-2 rounded-xl bg-[#fff5df] px-3.5 py-2.5 text-xs font-bold leading-7 text-[#98500e] dark:bg-[#45351c] dark:text-[#ffd78b]"
+                        >
+                          <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
                           <span>
-                            {fa
-                              ? `آموزش در ${q.facultyNameFa}: ${q.lessonTitleFa}`
-                              : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`}
+                            <RichMathText text={sol.tipText} />
                           </span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {onStartMission && (
+                            <button
+                              type="button"
+                              onClick={() => onStartMission(q.missionId)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#ffcf60] bg-[#fff5df] px-3 py-1.5 text-xs font-extrabold text-[#98500e] transition-colors hover:bg-[#ffebbd] dark:border-[#805d23] dark:bg-[#45351c] dark:text-[#ffd78b]"
+                            >
+                              <Play className="h-3.5 w-3.5" />
+                              <span>{t('تمرین در گام یادگیری', 'Practice Mission')}</span>
+                            </button>
+                          )}
+                          <a
+                            href={lessonUrl}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#0066D6]/35 bg-[#E5F2FF] px-3 py-1.5 text-xs font-extrabold text-[#0066D6] transition-colors hover:bg-[#D0E7FF] dark:border-[#64B5FF]/35 dark:bg-[#173B59] dark:text-[#64B5FF]"
+                          >
+                            <BookOpen className="h-3.5 w-3.5" />
+                            <span>
+                              {fa
+                                ? `آموزش در ${q.facultyNameFa}: ${q.lessonTitleFa}`
+                                : `Study in ${q.facultyNameEn}: ${q.lessonTitleEn}`}
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
                 </article>
               );
             })}

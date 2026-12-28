@@ -168,7 +168,7 @@ export function getKeyAlignmentLabel(
     case 'matched_preliminary':
       return fa ? 'منطبق با کلید اولیه سنجش' : 'Matched (Preliminary Key)';
     case 'solved_from_booklet':
-      return fa ? 'حل‌شده از دفترچه رسمی' : 'Solved from Official Booklet';
+      return fa ? 'پاسخنامه پیشنهادی دفترچه' : 'Booklet Proposed Key';
     case 'mismatch':
       return fa ? 'مغایرت با کلید رسمی' : 'Key Mismatch';
     case 'missing_in_pdf':

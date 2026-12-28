@@ -430,7 +430,7 @@ export function calcGeotechLab(mode: GeotechModeId, raw: GeotechLabInputs): Calc
     };
   }
 
-  // mode === 'bearing_capacity'
+  if (mode === 'bearing_capacity') {
   const shape = raw.shape === 'square' ? 'square' : raw.shape === 'circle' ? 'circle' : 'strip';
   const B = raw.B_m ?? 2.0;
   const Df = raw.Df_m ?? 1.2;
@@ -503,4 +503,10 @@ export function calcGeotechLab(mode: GeotechModeId, raw: GeotechLabInputs): Calc
       },
     ],
   };
+  }
+
+  return invalid(
+    `حالت محاسباتی ژئوتکنیک نامعتبر است: ${String(mode)}`,
+    `Unknown geotechnical calculator mode: ${String(mode)}`
+  );
 }

@@ -346,20 +346,36 @@ test('gradeArshadExtractedExam computes exact 3:1 negative marking and 7 M.Sc. w
     mixedAnswers[q.id] = ((q.correctChoice % 4) + 1) as 1 | 2 | 3 | 4;
   });
 
-  const report = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'all');
-  assert.equal(report.total, 110);
-  assert.equal(report.correct, 60);
-  assert.equal(report.wrong, 30);
-  assert.equal(report.blank, 20);
+  // Raw unexcluded grading mode verifies exact 110-question 3:1 math
+  const rawReport = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'all', { excludeDisputed: false });
+  assert.equal(rawReport.total, 110);
+  assert.equal(rawReport.correct, 60);
+  assert.equal(rawReport.wrong, 30);
+  assert.equal(rawReport.blank, 20);
+  assert.equal(rawReport.disputedCount, 0);
   // (3*60 - 30) / (3*110) * 100 = 150 / 330 * 100 = 45.45%
-  assert.equal(report.overallPercent, 45.45);
-  assert.equal(report.subjects.length, 6);
-  assert.equal(report.subdisciplines.length, ARSHAD_1264_SUBDISCIPLINES.length);
-  assert.equal(report.wrongQuestionIds.length, 30);
+  assert.equal(rawReport.overallPercent, 45.45);
+  assert.equal(rawReport.subjects.length, 6);
+  assert.equal(rawReport.subdisciplines.length, ARSHAD_1264_SUBDISCIPLINES.length);
+  assert.equal(rawReport.wrongQuestionIds.length, 30);
 
-  // Single-subject slice (Math = 15 questions)
+  // Default fair grading mode excludes audit-flagged disputed items (q_1405_65, q_1405_68) from negative marking
+  const fairReport = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'all');
+  assert.equal(fairReport.disputedCount, 2);
+  assert.deepEqual(fairReport.disputedQuestionIds, ['q_1405_65', 'q_1405_68']);
+  assert.equal(fairReport.total, 108);
+  assert.equal(fairReport.correct, 60);
+  assert.equal(fairReport.wrong, 28);
+  assert.equal(fairReport.blank, 20);
+  assert.ok(!fairReport.wrongQuestionIds.includes('arshad-1405-q65'));
+  assert.ok(!fairReport.wrongQuestionIds.includes('arshad-1405-q68'));
+  // (3*60 - 28) / (3*108) * 100 = 152 / 324 * 100 = 46.91%
+  assert.equal(fairReport.overallPercent, 46.91);
+
+  // Single-subject slice (Math = 15 questions, zero disputed items)
   const mathOnly = gradeArshadExtractedExam(exam1405, qs, mixedAnswers, 'math');
   assert.equal(mathOnly.total, 15);
+  assert.equal(mathOnly.disputedCount, 0);
   assert.equal(mathOnly.subjects.length, 1);
   assert.equal(mathOnly.subjects[0].subjectId, 'math');
 });

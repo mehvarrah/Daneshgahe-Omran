@@ -9,6 +9,7 @@ import {
   gradeCustomExam,
   pickCustomExamSet,
 } from './custom_exam.ts';
+import { getArshadSolutionPresentation } from './arshad_1264_engine.ts';
 
 function mockQ(overrides: Partial<ArshadExtractedQuestion> & Pick<ArshadExtractedQuestion, 'id'>): ArshadExtractedQuestion {
   return {
@@ -98,4 +99,52 @@ test('findSimilarQuestions and getTopRecurringTopics prioritize real lesson freq
   const topics = getTopRecurringTopics(POOL, 3);
   assert.equal(topics[0]?.lessonId, 'l_eff_stress');
   assert.equal(topics[0]?.count, 2);
+});
+
+test('gradeCustomExam excludes disputed audit items (q_1405_65, q_1405_68) from negative marking', () => {
+  const mixed = [
+    mockQ({ id: 'q1', correctChoice: 2 }),
+    mockQ({ id: 'q_1405_65', questionNumber: 65, correctChoice: 4 }),
+    mockQ({ id: 'q_1405_68', questionNumber: 68, correctChoice: 2 }),
+  ];
+  const report = gradeCustomExam(
+    mixed,
+    { q1: 2, q_1405_65: 1, q_1405_68: 3 },
+    { q1: 20_000, q_1405_65: 30_000, q_1405_68: 25_000 },
+    true
+  );
+  assert.equal(report.total, 1);
+  assert.equal(report.correct, 1);
+  assert.equal(report.wrong, 0);
+  assert.equal(report.disputed, 2);
+  assert.deepEqual(report.disputedQuestionIds, ['q_1405_65', 'q_1405_68']);
+  assert.equal(report.netPercent, 100);
+});
+
+test('getArshadSolutionPresentation forces RTL and Persian fallback flag when EN mode lacks English translation', () => {
+  const faOnly = getArshadSolutionPresentation(
+    {
+      solutionFa: 'محاسبهٔ تنش مؤثر در خاک اشباع.',
+      solutionEn: 'محاسبهٔ تنش مؤثر در خاک اشباع.',
+      examTipFa: 'واحد kPa را کنترل کنید.',
+      examTipEn: 'واحد kPa را کنترل کنید.',
+      translationStatus: 'fa_only',
+    },
+    false
+  );
+  assert.equal(faOnly.dir, 'rtl');
+  assert.equal(faOnly.isPersianFallback, true);
+
+  const realBilingual = getArshadSolutionPresentation(
+    {
+      solutionFa: 'محاسبهٔ تنش مؤثر.',
+      solutionEn: 'Compute effective stress from total stress minus pore pressure.',
+      examTipFa: 'نکته.',
+      examTipEn: 'Verify kPa units.',
+      translationStatus: 'bilingual',
+    },
+    false
+  );
+  assert.equal(realBilingual.dir, 'ltr');
+  assert.equal(realBilingual.isPersianFallback, false);
 });

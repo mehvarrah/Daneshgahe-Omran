@@ -49,6 +49,7 @@ import { RichMathText } from '../lesson/TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { useJourneyOwner } from './useJourneyOwner';
 import { canonicalLessonId } from '../../lib/journey/missions';
+import { getArshadSolutionPresentation } from '../../lib/journey/arshad_1264_engine';
 import './custom_exam.css';
 
 export interface CustomExamCompletionPayload {
@@ -83,17 +84,19 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   const n = (v: number) => v.toLocaleString(isEn ? 'en-US' : 'fa-IR');
 
   const restoredDraft = useMemo(() => {
-    if (initialSubject) return null;
     const draft = readCustomExamDraft(owner);
     if (!draft) return null;
     const qs = resolveDraftQuestions(draft, ARSHAD_1264_QUESTIONS);
     if (qs.length === 0) return null;
     return { draft, questions: qs };
-  }, [owner, initialSubject]);
+  }, [owner]);
 
   const [selectedYears, setSelectedYears] = useState<ArshadExamYear['year'][]>([]);
   const [selectedSubjects, setSelectedSubjects] = useState<ArshadSubjectId[]>(() =>
-    initialSubject ? [initialSubject] : []
+    !restoredDraft && initialSubject ? [initialSubject] : []
+  );
+  const [pendingInitialSubject, setPendingInitialSubject] = useState<ArshadSubjectId | null>(() =>
+    restoredDraft && initialSubject ? initialSubject : null
   );
   const [keyStatus, setKeyStatus] = useState<KeyAlignmentFilter>('all');
   const [lessonId, setLessonId] = useState<string | null>(null);
@@ -158,13 +161,41 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
 
   useEffect(() => {
     if (!initialSubject) return;
-    clearCustomExamDraft(owner);
+    const existingDraft = readCustomExamDraft(owner);
+    const hasActiveDraft =
+      (existingDraft && resolveDraftQuestions(existingDraft, ARSHAD_1264_QUESTIONS).length > 0) ||
+      (mode === 'exam' && examQuestionsRef.current.length > 0);
+    if (hasActiveDraft) {
+      setPendingInitialSubject(initialSubject);
+      return;
+    }
     setSelectedSubjects([initialSubject]);
     setLessonId(null);
     setPreviewPage(1);
     setMode('browse');
     onClearInitialSubject?.();
-  }, [initialSubject, onClearInitialSubject, owner]);
+  }, [initialSubject, mode, onClearInitialSubject, owner]);
+
+  const confirmReplaceDraftWithSubject = () => {
+    if (!pendingInitialSubject) return;
+    const nextSubject = pendingInitialSubject;
+    clearCustomExamDraft(owner);
+    setPendingInitialSubject(null);
+    setExamQuestions([]);
+    setSelections({});
+    setPerQMs({});
+    setDeadlineMs(null);
+    setSelectedSubjects([nextSubject]);
+    setLessonId(null);
+    setPreviewPage(1);
+    setMode('browse');
+    onClearInitialSubject?.();
+  };
+
+  const keepCurrentDraftExam = () => {
+    setPendingInitialSubject(null);
+    onClearInitialSubject?.();
+  };
 
   // Persist active exam draft so refresh/backgrounding preserves timer & selections
   useEffect(() => {
@@ -352,7 +383,7 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
     if (status === 'matched_preliminary') {
       return <span className="jy-ce-badge prelim">{t('کلید اولیه', 'Preliminary key')}</span>;
     }
-    return <span className="jy-ce-badge booklet">{t('حل‌شده از دفترچه', 'Solved from booklet')}</span>;
+    return <span className="jy-ce-badge booklet">{t('پاسخنامه پیشنهادی دفترچه', 'Booklet proposed key')}</span>;
   };
 
   const renderQuestionMedia = (q: ArshadExtractedQuestion) => {
@@ -434,6 +465,49 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
 
     return (
       <div className="jy-ce" data-testid="custom-exam-runner">
+        {pendingInitialSubject && (
+          <section
+            role="alertdialog"
+            aria-label={t('تأیید شروع آزمون جدید', 'Confirm replacing active exam draft')}
+            data-testid="custom-exam-draft-conflict-banner"
+            className="jy-panel mb-3 border border-amber-400/70 bg-amber-50/90 dark:border-amber-500/60 dark:bg-amber-950/40"
+          >
+            <div className="jy-ce-head">
+              <div>
+                <strong>
+                  {t(
+                    'یک آزمون نیمه‌تمام فعال دارید',
+                    'You have an active in-progress exam'
+                  )}
+                </strong>
+                <p className="jy-an-sub">
+                  {t(
+                    `آیا می‌خواهید آزمون قبلی را ادامه دهید یا آن را پاک کرده و فیلتر «${ARSHAD_1264_SUBJECT_MAP[pendingInitialSubject].shortFa}» را باز کنید؟`,
+                    `Continue your active exam or discard it to filter by "${ARSHAD_1264_SUBJECT_MAP[pendingInitialSubject].shortEn}"?`
+                  )}
+                </p>
+              </div>
+              <div className="jy-ce-actions">
+                <button
+                  type="button"
+                  className="jy-ce-btn primary"
+                  data-testid="custom-exam-keep-draft"
+                  onClick={keepCurrentDraftExam}
+                >
+                  {t('ادامه آزمون قبلی', 'Resume current exam')}
+                </button>
+                <button
+                  type="button"
+                  className="jy-ce-btn"
+                  data-testid="custom-exam-discard-draft"
+                  onClick={confirmReplaceDraftWithSubject}
+                >
+                  {t('شروع آزمون جدید', 'Discard & start new')}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
         <section className="jy-panel">
           <div className="jy-ce-head">
             <div>
@@ -664,6 +738,18 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
             </div>
           </div>
 
+          {report.disputed > 0 && (
+            <p
+              data-testid="custom-exam-disputed-notice"
+              className="mt-3 rounded-xl border border-amber-400/60 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900 dark:border-amber-500/50 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              {t(
+                `${n(report.disputed)} سؤال دارای مغایرت علمی/چاپی از نمره منفی و مخرج درصد حذف شد.`,
+                `${report.disputed} scientifically disputed question(s) were excluded from negative marking and denominator.`
+              )}
+            </p>
+          )}
+
           <div className="jy-ce-chips jy-ce-section">
             <button
               type="button"
@@ -725,7 +811,9 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                   {keyBadge(q.keyAlignmentStatus)}
                   <span>{n(secs)} {t('ثانیه', 's')}</span>
                   <span>
-                    {picked === undefined
+                    {report.disputedQuestionIds.includes(q.id)
+                      ? t('مغایرت علمی (حذف از نمره منفی)', 'Disputed (Excluded)')
+                      : picked === undefined
                       ? t('نزده', 'Blank')
                       : isCorrect
                       ? t('درست ✓', 'Correct ✓')
@@ -736,12 +824,25 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
                   <RichMathText text={q.english ? q.promptEn || q.promptFa : q.promptFa} />
                 </div>
                 {renderQuestionMedia(q)}
-                <div className="jy-ce-sol">
-                  <strong>{t('پاسخ صحیح: گزینه', 'Answer: option')} {q.english ? q.correctChoice : n(q.correctChoice)}</strong>
-                  <div className="jy-ce-sol-body uni-prose" dir="rtl">
-                    <RichMathText text={q.solutionFa} />
-                  </div>
-                </div>
+                {(() => {
+                  const sol = getArshadSolutionPresentation(q, fa);
+                  return (
+                    <div className="jy-ce-sol">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong>
+                          {t('پاسخ صحیح: گزینه', 'Answer: option')}{' '}
+                          {q.english ? q.correctChoice : n(q.correctChoice)}
+                        </strong>
+                        {sol.isPersianFallback && (
+                          <span className="jy-ce-badge">Persian Explanation · پاسخ تشریحی فارسی</span>
+                        )}
+                      </div>
+                      <div className="jy-ce-sol-body uni-prose" dir={sol.dir}>
+                        <RichMathText text={sol.solutionText} />
+                      </div>
+                    </div>
+                  );
+                })()}
                 <div className="jy-ce-actions">
                   <button
                     type="button"

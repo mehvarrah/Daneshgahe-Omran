@@ -77,6 +77,8 @@ import {
   loadValidatedStringArray,
   saveValidatedJson,
   setSafe,
+  collectExtendedBackupStores,
+  restoreExtendedBackupStores,
   validateProgressBackup,
 } from './platform/storage/safe_storage';
 import { formatBilingualInline, getLangModeMeta } from './platform/i18n/bilingual';
@@ -1029,9 +1031,10 @@ function AppShell() {
     const readerBookmarks = parseOptionalJson<unknown[]>('omran_reader_bookmarks_v1');
     const journey = parseOptionalJson<unknown>('omran_journey_v1');
     const englishState = parseOptionalJson<unknown>('daneshkade_english_state_v1');
+    const extendedStores = collectExtendedBackupStores();
 
     const payload = {
-      schemaVersion: 1 as const,
+      schemaVersion: 2 as const,
       exportedAt: new Date().toISOString(),
       completedIds,
       savedIds,
@@ -1045,6 +1048,7 @@ function AppShell() {
       ...(Array.isArray(readerBookmarks) && readerBookmarks.length > 0 ? { readerBookmarks } : {}),
       ...(journey ? { journey } : {}),
       ...(englishState ? { englishState } : {}),
+      ...(extendedStores ? { extendedStores } : {}),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1077,8 +1081,8 @@ function AppShell() {
         if (!parsed) {
           setImportFeedback({
             ok: false,
-            fa: 'ساختار فایل JSON معتبر نیست (schemaVersion=1 الزامی است).',
-            en: 'Invalid progress backup JSON schema.',
+            fa: 'ساختار فایل JSON معتبر نیست (schemaVersion=1 یا 2 الزامی است).',
+            en: 'Invalid progress backup JSON schema (expected schemaVersion 1 or 2).',
           });
           notifyGlassToast(
             uiLang === 'fa' ? 'فایل پشتیبان معتبر نیست' : 'Invalid backup file',
@@ -1133,10 +1137,14 @@ function AppShell() {
         if (parsed.englishState) {
           saveValidatedJson('daneshkade_english_state_v1', parsed.englishState);
         }
+        if (parsed.extendedStores) {
+          restoreExtendedBackupStores(parsed.extendedStores);
+        }
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new Event(HOME_STUDY_PROGRESS_EVENT));
           window.dispatchEvent(new Event('fac04-study-updated'));
           window.dispatchEvent(new Event('fac03-study-updated'));
+          window.dispatchEvent(new Event('daneshkade-fac10-updated'));
         }
 
         const restoredLessonsCount = parsed.completedLessonIds?.length ?? completedLessonIds.length;

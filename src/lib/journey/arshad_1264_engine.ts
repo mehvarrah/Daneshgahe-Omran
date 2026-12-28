@@ -8,11 +8,81 @@ import {
   type ArshadExamYear,
   type ArshadSubjectId,
 } from '../../data/arshad/arshad_1264_exams';
+import { CM_PILOT_AUDIT_ITEMS } from '../../data/arshad/arshad_1264_audit_catalog';
 import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 export type ArshadAnswerMap = Record<number, ArshadChoice>;
 
-export type ArshadQuestionStatus = 'correct' | 'wrong' | 'blank' | 'unkeyed';
+export type ArshadQuestionStatus = 'correct' | 'wrong' | 'blank' | 'unkeyed' | 'disputed' | 'cancelled';
+
+/**
+ * Question IDs flagged with confirmed print/physical discrepancies during scientific audit
+ * (e.g. q_1405_65 print error c_u=6 vs 60 kPa; q_1405_68 missing porosity n).
+ * Excluded from negative marking by default so learners are never unfairly penalized.
+ */
+export const ARSHAD_DISPUTED_QUESTION_IDS: ReadonlySet<string> = new Set(
+  CM_PILOT_AUDIT_ITEMS.filter((item) => item.scientificStatus === 'discrepancy_flagged').map(
+    (item) => item.questionId
+  )
+);
+
+const PERSIAN_CHAR_RE = /[\u0600-\u06FF]/;
+
+export function hasPersianScript(text: string): boolean {
+  return PERSIAN_CHAR_RE.test(text);
+}
+
+/**
+ * Resolves the display text, text direction, and honest fallback flag for Arshad 1264
+ * explanations/tips so Persian explanations never render in broken LTR inside EN mode.
+ */
+export function getArshadSolutionPresentation(
+  question: {
+    readonly solutionFa: string;
+    readonly solutionEn?: string;
+    readonly examTipFa: string;
+    readonly examTipEn?: string;
+    readonly translationStatus?: 'bilingual' | 'en_stem_fa_solution' | 'fa_only';
+  },
+  fa: boolean
+): {
+  readonly solutionText: string;
+  readonly tipText: string;
+  readonly dir: 'rtl' | 'ltr';
+  readonly isPersianFallback: boolean;
+} {
+  if (fa) {
+    return {
+      solutionText: question.solutionFa,
+      tipText: question.examTipFa,
+      dir: 'rtl',
+      isPersianFallback: false,
+    };
+  }
+  const hasRealEnSolution =
+    question.translationStatus === 'bilingual' &&
+    Boolean(question.solutionEn?.trim()) &&
+    question.solutionEn!.trim() !== question.solutionFa.trim() &&
+    !hasPersianScript(question.solutionEn!);
+
+  if (hasRealEnSolution) {
+    const hasRealEnTip =
+      Boolean(question.examTipEn?.trim()) && !hasPersianScript(question.examTipEn!);
+    return {
+      solutionText: question.solutionEn!,
+      tipText: hasRealEnTip ? question.examTipEn! : question.examTipFa,
+      dir: 'ltr',
+      isPersianFallback: false,
+    };
+  }
+
+  return {
+    solutionText: question.solutionFa,
+    tipText: question.examTipFa,
+    dir: 'rtl',
+    isPersianFallback: true,
+  };
+}
 
 export interface ArshadQuestionResult {
   readonly questionNumber: number;
@@ -34,6 +104,7 @@ export interface ArshadSubjectScore {
   readonly correct: number;
   readonly wrong: number;
   readonly blank: number;
+  readonly disputed?: number;
   /** Exact Sanjesh 3:1 negative-marking percentage, rounded to 2 decimals. */
   readonly percent: number;
 }
@@ -293,12 +364,21 @@ export interface ArshadExtractedExamReport {
   readonly correct: number;
   readonly wrong: number;
   readonly blank: number;
+  readonly disputedCount: number;
+  readonly disputedQuestionIds: readonly string[];
   readonly overallPercent: number;
   readonly normalizedScoreForAccount: number;
   readonly subjects: readonly ArshadSubjectScore[];
   readonly subdisciplines: readonly ArshadSubdisciplineScore[];
   readonly items: readonly ArshadExtractedGradeItem[];
   readonly wrongQuestionIds: readonly string[];
+}
+
+export interface GradeArshadExtractedOptions {
+  /** When true (default), audit-flagged disputed items (e.g. q_1405_65, q_1405_68) are excluded from negative marking & denominator. */
+  readonly excludeDisputed?: boolean;
+  /** Optional explicit set of cancelled question IDs excluded from grading. */
+  readonly cancelledQuestionIds?: ReadonlySet<string>;
 }
 
 /**
@@ -313,6 +393,7 @@ export function getExtractedTimedDurationSeconds(questionCount: number): number 
 /**
  * Grades interactive extracted Konkoor questions using official Sanjesh 3:1 negative marking
  * and 7-orientation Civil Engineering M.Sc. (Code 1264) weighted track averages.
+ * Disputed/cancelled questions flagged by scientific audit never incur negative marking.
  */
 export function gradeArshadExtractedExam(
   exam: ArshadExamYear,
@@ -323,8 +404,12 @@ export function gradeArshadExtractedExam(
     readonly correctChoice: ArshadChoice;
   }[],
   answers: Readonly<Record<string, ArshadChoice | undefined>>,
-  scopeSubjectId: ArshadSubjectId | 'all' = 'all'
+  scopeSubjectId: ArshadSubjectId | 'all' = 'all',
+  options: GradeArshadExtractedOptions = {}
 ): ArshadExtractedExamReport {
+  const excludeDisputed = options.excludeDisputed ?? true;
+  const cancelledIds = options.cancelledQuestionIds;
+
   const activeQuestions =
     scopeSubjectId === 'all'
       ? questions
@@ -332,36 +417,56 @@ export function gradeArshadExtractedExam(
 
   const items: ArshadExtractedGradeItem[] = [];
   const wrongQuestionIds: string[] = [];
+  const disputedQuestionIds: string[] = [];
   const bySubject = new Map<
     ArshadSubjectId,
-    { total: number; correct: number; wrong: number; blank: number }
+    { total: number; scored: number; correct: number; wrong: number; blank: number; disputed: number }
   >();
 
   let totalCorrect = 0;
   let totalWrong = 0;
   let totalBlank = 0;
+  let totalDisputed = 0;
 
   for (const q of activeQuestions) {
     const selected = answers[q.id] ?? null;
     const correctKey = q.correctChoice;
     let status: ArshadQuestionStatus;
 
-    const bucket = bySubject.get(q.subjectId) ?? { total: 0, correct: 0, wrong: 0, blank: 0 };
+    const bucket = bySubject.get(q.subjectId) ?? {
+      total: 0,
+      scored: 0,
+      correct: 0,
+      wrong: 0,
+      blank: 0,
+      disputed: 0,
+    };
     bucket.total += 1;
 
-    if (selected === null) {
-      status = 'blank';
-      bucket.blank += 1;
-      totalBlank += 1;
-    } else if (selected === correctKey) {
-      status = 'correct';
-      bucket.correct += 1;
-      totalCorrect += 1;
+    const isCancelled = Boolean(cancelledIds?.has(q.id));
+    const isDisputed = excludeDisputed && ARSHAD_DISPUTED_QUESTION_IDS.has(q.id);
+
+    if (isCancelled || isDisputed) {
+      status = isCancelled ? 'cancelled' : 'disputed';
+      bucket.disputed += 1;
+      totalDisputed += 1;
+      disputedQuestionIds.push(q.id);
     } else {
-      status = 'wrong';
-      bucket.wrong += 1;
-      totalWrong += 1;
-      wrongQuestionIds.push(`arshad-${exam.year}-q${q.questionNumber}`);
+      bucket.scored += 1;
+      if (selected === null) {
+        status = 'blank';
+        bucket.blank += 1;
+        totalBlank += 1;
+      } else if (selected === correctKey) {
+        status = 'correct';
+        bucket.correct += 1;
+        totalCorrect += 1;
+      } else {
+        status = 'wrong';
+        bucket.wrong += 1;
+        totalWrong += 1;
+        wrongQuestionIds.push(`arshad-${exam.year}-q${q.questionNumber}`);
+      }
     }
 
     bySubject.set(q.subjectId, bucket);
@@ -381,23 +486,26 @@ export function gradeArshadExtractedExam(
   for (const slice of exam.subjects) {
     const bucket = bySubject.get(slice.subjectId);
     if (!bucket || bucket.total === 0) continue;
-    const percent = computeSanjeshPercent(bucket.correct, bucket.wrong, bucket.total);
-    percentBySubject.set(slice.subjectId, percent);
+    const percent = computeSanjeshPercent(bucket.correct, bucket.wrong, bucket.scored);
+    if (bucket.scored > 0) {
+      percentBySubject.set(slice.subjectId, percent);
+    }
     subjects.push({
       subjectId: slice.subjectId,
       from: slice.from,
       to: slice.to,
       pdfPage: slice.pdfPage,
-      total: bucket.total,
+      total: bucket.scored,
       correct: bucket.correct,
       wrong: bucket.wrong,
       blank: bucket.blank,
+      disputed: bucket.disputed,
       percent,
     });
   }
 
-  const totalQuestions = activeQuestions.length;
-  const overallPercent = computeSanjeshPercent(totalCorrect, totalWrong, totalQuestions);
+  const scoredQuestions = activeQuestions.length - totalDisputed;
+  const overallPercent = computeSanjeshPercent(totalCorrect, totalWrong, scoredQuestions);
 
   const subdisciplines: ArshadSubdisciplineScore[] = ARSHAD_1264_SUBDISCIPLINES.map((sub) => {
     let weightedSum = 0;
@@ -420,18 +528,20 @@ export function gradeArshadExtractedExam(
 
   const normalizedScoreForAccount = Math.max(
     0,
-    Math.min(totalQuestions, Math.round((Math.max(0, overallPercent) / 100) * totalQuestions))
+    Math.min(scoredQuestions, Math.round((Math.max(0, overallPercent) / 100) * scoredQuestions))
   );
 
   return {
     year: exam.year,
     bookletCode: exam.bookletCode,
     scopeSubjectId,
-    total: totalQuestions,
+    total: scoredQuestions,
     answered: totalCorrect + totalWrong,
     correct: totalCorrect,
     wrong: totalWrong,
     blank: totalBlank,
+    disputedCount: totalDisputed,
+    disputedQuestionIds,
     overallPercent,
     normalizedScoreForAccount,
     subjects,

@@ -30,6 +30,8 @@ const KNOWN_TOP_LEVEL_KEYS = new Set([
   'mathMastery',
   'readerBookmarks',
   'englishState',
+  'journey',
+  'extendedStores',
   // Extended legacy & Chopra localStorage keys
   'legacyFac03Bookmarks',
   'legacyFac04Bookmarks',
@@ -477,16 +479,16 @@ export function parseAndNormalizeImportPayload(input: {
     ]);
   }
 
-  if (input.sourceKind === 'json_backup_v1' && obj.schemaVersion !== 1) {
+  if (input.sourceKind === 'json_backup_v1' && obj.schemaVersion !== 1 && obj.schemaVersion !== 2) {
     return buildEmptyFailedPlan(input.sourceKind, JSON.stringify(obj), [
       {
         severity: 'error',
         key: 'schemaVersion',
         code: 'UNSUPPORTED_SCHEMA_VERSION',
         messageFa:
-          'نسخهٔ فایل پشتیبان پشتیبانی نمی‌شود (تنها schemaVersion: 1 معتبر است). لطفاً فایل پشتیبان دانشگاه عمران را انتخاب کنید.',
+          'نسخهٔ فایل پشتیبان پشتیبانی نمی‌شود (تنها schemaVersion: 1 یا 2 معتبر است). لطفاً فایل پشتیبان دانشگاه عمران را انتخاب کنید.',
         messageEn:
-          'Unsupported backup schema version (expected schemaVersion: 1). Please choose a valid Daneshgahe Omran backup.',
+          'Unsupported backup schema version (expected schemaVersion: 1 or 2). Please choose a valid Daneshgahe Omran backup.',
       },
     ]);
   }

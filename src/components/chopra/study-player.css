@@ -4,7 +4,7 @@
 [data-study-player] .podcast-play { min-width: 0; }
 [data-study-player] .podcast-speed { min-height: 36px; }
 [data-study-player] .podcast-mute { min-height: 32px; min-width: 24px; }
-[data-study-player] a[download] { min-height: 40px; }
+[data-study-player] :is(a[download], [data-audio-download]) { min-height: 40px; }
 [data-study-player] [role="slider"] { height: 48px; }
 [data-study-player] [role="group"] { flex-shrink: 0; }
 

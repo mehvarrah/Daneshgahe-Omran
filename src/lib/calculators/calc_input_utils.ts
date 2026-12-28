@@ -80,14 +80,43 @@ export const MODE_SELECTOR_KEYS: ReadonlySet<string> = new Set([
 
 /**
  * Normalizes Persian (۰-۹) and Arabic-Indic (٠-٩) numerals, Arabic decimal separator (٫),
- * and typographic minus signs (−, –) into clean ASCII characters.
+ * Arabic thousands separator (٬), and typographic minus signs (−, –) into clean ASCII characters.
  */
 export function normalizeNumericDigits(raw: string): string {
   return raw
     .replace(/[۰-۹]/g, (ch) => String(ch.charCodeAt(0) - 0x06f0))
     .replace(/[٠-٩]/g, (ch) => String(ch.charCodeAt(0) - 0x0660))
-    .replace(/[٫،]/g, '.')
+    .replace(/٫/g, '.')
+    .replace(/٬/g, ',')
     .replace(/[−–—]/g, '-');
+}
+
+const STRICT_THOUSANDS_RE = /^[+-]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?$/;
+const SPACE_THOUSANDS_RE = /^[+-]?[1-9]\d{0,2}(?:[ \u00A0\u2009\u202F]\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?$/;
+
+/**
+ * Normalizes valid thousands separators (e.g. "1,250.5", "۱٬۲۵۰٫۵", "1 250.5") and
+ * unambiguous single-comma decimal notation (e.g. "12,5", "0,125", "۱۲،۵") without
+ * silently accepting malformed comma groupings like "1,2,3".
+ */
+function normalizeNumberSeparators(asciiTrimmed: string): string {
+  if (SPACE_THOUSANDS_RE.test(asciiTrimmed)) {
+    return asciiTrimmed.replace(/[ \u00A0\u2009\u202F]/g, '');
+  }
+  const unifiedComma = asciiTrimmed.replace(/،/g, ',');
+  if (!unifiedComma.includes(',')) return unifiedComma;
+
+  if (STRICT_THOUSANDS_RE.test(unifiedComma)) {
+    return unifiedComma.replace(/,/g, '');
+  }
+
+  // Single comma with no decimal point and not matching thousands grouping (e.g. "12,5", "0,125")
+  const commaCount = (unifiedComma.match(/,/g) ?? []).length;
+  if (commaCount === 1 && !unifiedComma.includes('.')) {
+    return unifiedComma.replace(',', '.');
+  }
+
+  return unifiedComma;
 }
 
 /**
@@ -95,7 +124,8 @@ export function normalizeNumericDigits(raw: string): string {
  * intermediate states like "", "-", ".", "-.", "0.", "0.0", "1e-" intact so typing never jumps.
  */
 export function sanitizeLiveDecimalInput(raw: string): string {
-  const normalized = normalizeNumericDigits(raw).replace(/\s+/g, '');
+  const trimmed = normalizeNumericDigits(raw).trim();
+  const normalized = normalizeNumberSeparators(trimmed).replace(/\s+/g, '');
   if (normalized === '') return '';
 
   // Allow optional leading sign, digits, single decimal dot, and optional scientific exponent.
@@ -128,7 +158,7 @@ export function sanitizeLiveDecimalInput(raw: string): string {
 export function parseCalcNumber(raw: number | string | undefined): number {
   if (raw === undefined || raw === null) return Number.NaN;
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
-  const cleaned = normalizeNumericDigits(raw).trim();
+  const cleaned = normalizeNumberSeparators(normalizeNumericDigits(raw).trim());
   if (
     cleaned === '' ||
     cleaned === '-' ||

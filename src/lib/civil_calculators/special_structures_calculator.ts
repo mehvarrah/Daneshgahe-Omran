@@ -458,6 +458,7 @@ export function calcSpecialStructuresLab(
     };
   }
 
+  if (mode === 'shell_cable_spatial') {
   // 5. Thin Shells, Domes & Suspended Parabolic Cables
   const R = raw.R_dome_m ?? 28;
   const phiDeg = raw.phi_edge_deg ?? 38;
@@ -548,4 +549,10 @@ export function calcSpecialStructuresLab(
     warningsFa,
     warningsEn,
   };
+  }
+
+  return invalid(
+    `حالت محاسباتی سازه‌های خاص نامعتبر است: ${String(mode)}`,
+    `Unknown special structures calculator mode: ${String(mode)}`
+  );
 }

@@ -1734,7 +1734,8 @@ export function calcHighwayLab(mode: HighwayModeId, raw: HighwayLabInputs): Calc
   };
   }
 
-  // mode === 'econ_env_resilience' (Stage 11: Transport Economics CBA, Noise/CO2, Green RAP & Climate Resilience)
+  if (mode === 'econ_env_resilience') {
+  // Stage 11: Transport Economics CBA, Noise/CO2, Green RAP & Climate Resilience
   const eco_capex = raw.eco_capex_m ?? 45.0;
   const eco_om = raw.eco_om_m_yr ?? 1.2;
   const eco_aadt = raw.eco_aadt ?? 24000;
@@ -1911,4 +1912,10 @@ export function calcHighwayLab(mode: HighwayModeId, raw: HighwayLabInputs): Calc
       },
     ],
   };
+  }
+
+  return invalid(
+    `حالت محاسباتی راه و ترابری نامعتبر است: ${String(mode)}`,
+    `Unknown highway calculator mode: ${String(mode)}`
+  );
 }

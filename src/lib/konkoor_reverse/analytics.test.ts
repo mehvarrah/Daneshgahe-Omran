@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OFFICIAL_KEYS} from '../../data/konkoor_reverse/official_keys';
+import {TOPIC_PATTERNS} from '../../data/konkoor_reverse/patterns';
 import {
+  computeArshad12YearBankStats,
   computeOptionDistribution,
   computeSubjectShare,
   computeUniformityChiSquare,
@@ -47,4 +49,31 @@ test('computeSubjectShare highlights Math share rise from 135Q to 110Q regime', 
 test('computeUniformityChiSquare is 0 for perfectly uniform counts', () => {
   assert.equal(computeUniformityChiSquare([25, 25, 25, 25]), 0);
   assert.ok(computeUniformityChiSquare([40, 20, 20, 20]) > 10);
+});
+
+test('computeArshad12YearBankStats derives exact counts from the full 12-year 1,560-question bank', () => {
+  const stats = computeArshad12YearBankStats();
+  assert.equal(stats.totalQuestions, 1560);
+  assert.equal(stats.yearCount, 12);
+  assert.equal(stats.minYear, 1394);
+  assert.equal(stats.maxYear, 1405);
+  assert.equal(stats.bySubject.length, 6);
+  const subjectSum = stats.bySubject.reduce((sum, s) => sum + s.count, 0);
+  assert.equal(subjectSum, 1560);
+  assert.equal(stats.topLessons.length, 6);
+  for (let i = 1; i < stats.topLessons.length; i++) {
+    assert.ok(stats.topLessons[i - 1].count >= stats.topLessons[i].count);
+  }
+  assert.ok(stats.topLessons.every((l) => l.yearsAppeared >= 1 && l.yearsAppeared <= 12));
+});
+
+test('TOPIC_PATTERNS designerAlgorithm descriptions avoid dogmatic exam-guarantee claims', () => {
+  const forbidden = /(تست قطعی|قطعی|تضمینی|مطمئن‌ترین|مفت‌ترین|صددرصد)/;
+  for (const pattern of TOPIC_PATTERNS) {
+    assert.equal(
+      forbidden.test(pattern.designerAlgorithm),
+      false,
+      `Pattern ${pattern.id} still contains dogmatic prediction wording: ${pattern.designerAlgorithm}`
+    );
+  }
 });

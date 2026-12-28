@@ -1,6 +1,7 @@
 import type { ArshadChoice, ArshadExamYear, ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_q_types';
 import { matchesSearchQuery } from '../../platform/i18n/search_normalize';
+import { ARSHAD_DISPUTED_QUESTION_IDS } from './arshad_1264_engine';
 
 export type KeyAlignmentFilter =
   | 'all'
@@ -30,6 +31,7 @@ export interface CustomExamSubjectStat {
   correct: number;
   wrong: number;
   blank: number;
+  disputed?: number;
   netPercent: number;
   avgSeconds: number;
 }
@@ -39,6 +41,8 @@ export interface CustomExamReport {
   correct: number;
   wrong: number;
   blank: number;
+  disputed: number;
+  disputedQuestionIds: string[];
   negativeMarking: boolean;
   netPercent: number;
   totalSeconds: number;
@@ -114,21 +118,27 @@ export function gradeCustomExam(
   questions: readonly ArshadExtractedQuestion[],
   selections: Readonly<Record<string, ArshadChoice | undefined>>,
   perQuestionMs: Readonly<Record<string, number | undefined>>,
-  negativeMarking: boolean
+  negativeMarking: boolean,
+  options: { excludeDisputed?: boolean; cancelledQuestionIds?: ReadonlySet<string> } = {}
 ): CustomExamReport {
+  const excludeDisputed = options.excludeDisputed ?? true;
+  const cancelledIds = options.cancelledQuestionIds;
+
   let correct = 0;
   let wrong = 0;
   let blank = 0;
+  let disputed = 0;
   let totalMs = 0;
   let answeredMs = 0;
   let slowestQuestionId: string | null = null;
   let slowestMs = -1;
   const blankQuestionIds: string[] = [];
   const wrongQuestionIds: string[] = [];
+  const disputedQuestionIds: string[] = [];
 
   const subMap = new Map<
     ArshadSubjectId,
-    { total: number; correct: number; wrong: number; blank: number; ms: number }
+    { total: number; scored: number; correct: number; wrong: number; blank: number; disputed: number; ms: number }
   >();
 
   for (const q of questions) {
@@ -140,47 +150,70 @@ export function gradeCustomExam(
       slowestQuestionId = q.id;
     }
 
-    const acc = subMap.get(q.subjectId) ?? { total: 0, correct: 0, wrong: 0, blank: 0, ms: 0 };
+    const acc = subMap.get(q.subjectId) ?? {
+      total: 0,
+      scored: 0,
+      correct: 0,
+      wrong: 0,
+      blank: 0,
+      disputed: 0,
+      ms: 0,
+    };
     acc.total += 1;
     acc.ms += ms;
 
-    if (picked === undefined) {
-      blank += 1;
-      acc.blank += 1;
-      blankQuestionIds.push(q.id);
-    } else if (picked === q.correctChoice) {
-      correct += 1;
-      acc.correct += 1;
-      answeredMs += ms;
+    const isExcluded =
+      Boolean(cancelledIds?.has(q.id)) ||
+      (excludeDisputed && ARSHAD_DISPUTED_QUESTION_IDS.has(q.id));
+
+    if (isExcluded) {
+      disputed += 1;
+      acc.disputed += 1;
+      disputedQuestionIds.push(q.id);
     } else {
-      wrong += 1;
-      acc.wrong += 1;
-      answeredMs += ms;
-      wrongQuestionIds.push(q.id);
+      acc.scored += 1;
+      if (picked === undefined) {
+        blank += 1;
+        acc.blank += 1;
+        blankQuestionIds.push(q.id);
+      } else if (picked === q.correctChoice) {
+        correct += 1;
+        acc.correct += 1;
+        answeredMs += ms;
+      } else {
+        wrong += 1;
+        acc.wrong += 1;
+        answeredMs += ms;
+        wrongQuestionIds.push(q.id);
+      }
     }
     subMap.set(q.subjectId, acc);
   }
 
   const answeredCount = correct + wrong;
+  const scoredTotal = questions.length - disputed;
   const bySubject: CustomExamSubjectStat[] = [...subMap.entries()]
     .map(([subjectId, a]) => ({
       subjectId,
-      total: a.total,
+      total: a.scored,
       correct: a.correct,
       wrong: a.wrong,
       blank: a.blank,
-      netPercent: computeNetPercent(a.correct, a.wrong, a.total, negativeMarking),
+      disputed: a.disputed,
+      netPercent: computeNetPercent(a.correct, a.wrong, a.scored, negativeMarking),
       avgSeconds: a.total > 0 ? Math.round(a.ms / 1000 / a.total) : 0,
     }))
     .sort((a, b) => b.total - a.total);
 
   return {
-    total: questions.length,
+    total: scoredTotal,
     correct,
     wrong,
     blank,
+    disputed,
+    disputedQuestionIds,
     negativeMarking,
-    netPercent: computeNetPercent(correct, wrong, questions.length, negativeMarking),
+    netPercent: computeNetPercent(correct, wrong, scoredTotal, negativeMarking),
     totalSeconds: Math.round(totalMs / 1000),
     avgSecondsPerAnswered: answeredCount > 0 ? Math.round(answeredMs / 1000 / answeredCount) : 0,
     slowestQuestionId,

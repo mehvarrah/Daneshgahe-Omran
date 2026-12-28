@@ -7,7 +7,12 @@ import {
   normalizeSearchText,
   tokenizeSearchQuery,
 } from '../i18n/search_normalize';
-import { validateProgressBackup } from '../storage/safe_storage';
+import {
+  EXTENDED_BACKUP_STORAGE_REGISTRY,
+  collectExtendedBackupStores,
+  restoreExtendedBackupStores,
+  validateProgressBackup,
+} from '../storage/safe_storage';
 
 function walkTsxFiles(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -101,8 +106,70 @@ test('validateProgressBackup supports legacy v1 payloads and full-fidelity lesso
 
   // 3. Invalid schemaVersion or non-object payloads are rejected
   assert.equal(validateProgressBackup('[]'), null);
-  assert.equal(validateProgressBackup('{"schemaVersion":2}'), null);
+  assert.equal(validateProgressBackup('{"schemaVersion":99}'), null);
   assert.equal(validateProgressBackup('not-json'), null);
+
+  // 4. Schema v2 round-trip covers all extended stores (podcasts, fluids, chopra, fac10, frame2d, soil-lab, konkoor-reverse, arshad-history)
+  const mem = new Map<string, string>();
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = {
+    localStorage: {
+      getItem: (k: string) => (mem.has(k) ? mem.get(k)! : null),
+      setItem: (k: string, v: string) => { mem.set(k, String(v)); },
+      removeItem: (k: string) => { mem.delete(k); },
+    },
+  };
+  try {
+    for (const spec of EXTENDED_BACKUP_STORAGE_REGISTRY) {
+      mem.set(
+        spec.storageKey,
+        spec.encoding === 'string' ? 'site_engineer' : JSON.stringify({ marker: spec.id, ok: true })
+      );
+    }
+    const collected = collectExtendedBackupStores();
+    assert.ok(collected);
+    assert.equal(Object.keys(collected).length, EXTENDED_BACKUP_STORAGE_REGISTRY.length);
+
+    const backupJson = JSON.stringify({
+      schemaVersion: 2,
+      exportedAt: '2026-12-28T00:00:00.000Z',
+      completedIds: ['m1'],
+      savedIds: [],
+      solvedProblems: [],
+      examHistory: [],
+      extendedStores: {
+        ...collected,
+        unregisteredEvilKey: { bad: true },
+        __proto__: { polluted: true },
+      },
+    });
+    const validated = validateProgressBackup(backupJson);
+    assert.ok(validated);
+    assert.equal(validated.schemaVersion, 2);
+    assert.ok(validated.extendedStores);
+    assert.equal(Object.keys(validated.extendedStores).length, EXTENDED_BACKUP_STORAGE_REGISTRY.length);
+    assert.equal('unregisteredEvilKey' in validated.extendedStores, false);
+
+    // Clear storage completely and restore from validated v2 backup
+    mem.clear();
+    const restoredCount = restoreExtendedBackupStores(validated.extendedStores);
+    assert.equal(restoredCount, EXTENDED_BACKUP_STORAGE_REGISTRY.length);
+    for (const spec of EXTENDED_BACKUP_STORAGE_REGISTRY) {
+      const raw = mem.get(spec.storageKey);
+      assert.ok(raw, `Expected ${spec.storageKey} to be restored`);
+      if (spec.encoding === 'string') {
+        assert.equal(raw, 'site_engineer');
+      } else {
+        assert.deepEqual(JSON.parse(raw), { marker: spec.id, ok: true });
+      }
+    }
+  } finally {
+    if (prevWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    } else {
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
+  }
 });
 
 test('no formula container uses left-clipping flex justify-center overflow-x-auto classes', () => {

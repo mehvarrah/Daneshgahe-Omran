@@ -589,8 +589,10 @@ function condenseReleasedElement(
 }
 
 export function solveFrame2D(model: FrameModel): FrameSolveResult {
-  const analysisMode: AnalysisMode = model.analysisMode === 'p_delta' ? 'p_delta' : 'first_order';
+  const analysisMode: AnalysisMode = model?.analysisMode === 'p_delta' ? 'p_delta' : 'first_order';
   const defaultScope = buildAnalysisScope(analysisMode);
+  const safeNodes = Array.isArray(model?.nodes) ? model.nodes : [];
+  const safeMembers = Array.isArray(model?.members) ? model.members : [];
   const fail = (fa: string, en: string, scopeOverride?: FrameAnalysisScope): FrameSolveResult => ({
     ok: false,
     errorFa: fa,
@@ -598,7 +600,7 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     warningsFa: [],
     warningsEn: [],
     analysisScope: scopeOverride ?? defaultScope,
-    dofCount: model.nodes.length * 3,
+    dofCount: safeNodes.length * 3,
     freeDofCount: 0,
     reactionCount: 0,
     indeterminacyDeg: 0,
@@ -615,10 +617,24 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     sumMzResidual_kNm: 0,
   });
 
-  if (model.nodes.length < 2 || model.members.length < 1) {
+  if (!model || !Array.isArray(model.nodes) || !Array.isArray(model.members)) {
+    return fail(
+      'مدل سازه نامعتبر است: آرایه گره‌ها (nodes) و اعضا (members) باید تعریف شده باشند.',
+      'Invalid structural model: nodes and members arrays must be defined.'
+    );
+  }
+
+  if (safeNodes.length < 2 || safeMembers.length < 1) {
     return fail(
       'برای تحلیل سازه حداقل ۲ گره و ۱ عضو لازم است.',
       'At least 2 nodes and 1 member are required for analysis.'
+    );
+  }
+
+  if (safeNodes.some((n) => !n || typeof n !== 'object') || safeMembers.some((m) => !m || typeof m !== 'object')) {
+    return fail(
+      'مدل سازه شامل گره یا عضو خالی/نامعتبر است.',
+      'Structural model contains an empty or malformed node/member entry.'
     );
   }
 

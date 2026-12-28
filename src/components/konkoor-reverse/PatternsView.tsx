@@ -189,7 +189,7 @@ export function PatternsView({initialSubject, onStartSubtopicQuiz}: PatternsView
             یادگیری ساده پرتکرارترین‌ها
           </h2>
           <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-            امتیاز اولویت از ۱۰۰ برآورد آموزشی است و ضریب رسمی کنکور نیست.
+            فراوانی‌ها بر اساس سابقهٔ تاریخی بانک ۱۲ دوره (۱۳۹۴–۱۴۰۵، ۱٬۵۶۰ سؤال) برآورد شده‌اند؛ امتیاز اولویت آموزشی است و تضمین قطعی طرح سؤال یا ضریب رسمی سنجش نیست.
           </p>
         </div>
 

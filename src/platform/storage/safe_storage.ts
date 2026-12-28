@@ -14,8 +14,28 @@ export interface ExamHistoryEntry {
   total: number;
 }
 
+export const EXTENDED_BACKUP_STORAGE_REGISTRY = [
+  { id: 'podcastLibrary', storageKey: 'omran_podcast_library_v1', encoding: 'json' },
+  { id: 'fluidsAssessment', storageKey: 'daneshkade_fluids_assessment_v1', encoding: 'json' },
+  { id: 'chopraStudio', storageKey: 'civil_uni_chopra_studio_v1', encoding: 'json' },
+  { id: 'fac10Learning', storageKey: 'daneshkade_fac10_learning_store_v1', encoding: 'json' },
+  { id: 'fac10ActiveRole', storageKey: 'daneshkade_fac10_active_role_v1', encoding: 'string' },
+  { id: 'fac10ReviewedSources', storageKey: 'daneshkade_fac10_reviewed_sources_v1', encoding: 'json' },
+  { id: 'fac10CompletedWorkshops', storageKey: 'daneshkade_fac10_completed_workshops_v1', encoding: 'json' },
+  { id: 'fac10Portfolio', storageKey: 'daneshkade_fac10_portfolio_v1', encoding: 'json' },
+  { id: 'fac10Assistant', storageKey: 'daneshkade_fac10_assistant_v1', encoding: 'json' },
+  { id: 'fac10SoftwareProficiency', storageKey: 'daneshkade_fac10_software_proficiency_v1', encoding: 'json' },
+  { id: 'frame2dAutosave', storageKey: 'civil_uni_frame2d_autosave_v1', encoding: 'json' },
+  { id: 'soilLabRuns', storageKey: 'omran.soil-lab.v1', encoding: 'json' },
+  { id: 'konkoorReverse', storageKey: 'omran_konkoor_reverse_v1', encoding: 'json' },
+  { id: 'arshadHistory', storageKey: 'omran_arshad_1264_history_v1', encoding: 'json' },
+] as const;
+
+export type ExtendedBackupStoreId = (typeof EXTENDED_BACKUP_STORAGE_REGISTRY)[number]['id'];
+export type ExtendedBackupStores = Partial<Record<ExtendedBackupStoreId, unknown>>;
+
 export interface ProgressBackupPayload {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   exportedAt: string;
   completedIds: string[];
   savedIds: string[];
@@ -29,6 +49,7 @@ export interface ProgressBackupPayload {
   readerBookmarks?: unknown[];
   englishState?: unknown;
   journey?: unknown;
+  extendedStores?: ExtendedBackupStores;
 }
 
 const FORBIDDEN_RECORD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -176,12 +197,96 @@ export function loadValidatedExamHistory(key: string, maxEntries = 20): ExamHist
   }
 }
 
+const EXTENDED_STORE_BY_ID = new Map<
+  string,
+  (typeof EXTENDED_BACKUP_STORAGE_REGISTRY)[number]
+>(EXTENDED_BACKUP_STORAGE_REGISTRY.map((entry) => [entry.id, entry]));
+
+const MAX_EXTENDED_STORE_BYTES = 512_000;
+
+function sanitizeExtendedStores(raw: unknown): ExtendedBackupStores | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: ExtendedBackupStores = {};
+  let count = 0;
+  for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (FORBIDDEN_RECORD_KEYS.has(key) || val === undefined || val === null) continue;
+    const spec = EXTENDED_STORE_BY_ID.get(key);
+    if (!spec) continue;
+    if (spec.encoding === 'string') {
+      if (typeof val !== 'string' || val.length === 0 || val.length > 256) continue;
+      out[spec.id] = val;
+      count += 1;
+      continue;
+    }
+    try {
+      const serialized = JSON.stringify(val);
+      if (!serialized || serialized.length > MAX_EXTENDED_STORE_BYTES) continue;
+      out[spec.id] = val;
+      count += 1;
+    } catch {
+      continue;
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
+/**
+ * Collects all registered extended stores currently saved in localStorage for schemaVersion 2 export.
+ */
+export function collectExtendedBackupStores(): ExtendedBackupStores | undefined {
+  const out: ExtendedBackupStores = {};
+  let count = 0;
+  for (const spec of EXTENDED_BACKUP_STORAGE_REGISTRY) {
+    const raw = getSafe(spec.storageKey);
+    if (raw === null || raw.trim().length === 0) continue;
+    if (spec.encoding === 'string') {
+      out[spec.id] = raw.slice(0, 256);
+      count += 1;
+      continue;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed !== null && parsed !== undefined) {
+        out[spec.id] = parsed;
+        count += 1;
+      }
+    } catch {
+      // Skip corrupt local key safely
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
+/**
+ * Restores registered extended stores from a validated schemaVersion 2 backup payload.
+ * Returns the number of extended stores written back to storage.
+ */
+export function restoreExtendedBackupStores(stores: ExtendedBackupStores | undefined): number {
+  if (!stores) return 0;
+  let restored = 0;
+  for (const spec of EXTENDED_BACKUP_STORAGE_REGISTRY) {
+    const val = stores[spec.id];
+    if (val === undefined || val === null) continue;
+    if (spec.encoding === 'string') {
+      if (typeof val === 'string' && setSafe(spec.storageKey, val.slice(0, 256))) {
+        restored += 1;
+      }
+      continue;
+    }
+    if (saveValidatedJson(spec.storageKey, val)) {
+      restored += 1;
+    }
+  }
+  return restored;
+}
+
 export function validateProgressBackup(rawJson: string): ProgressBackupPayload | null {
   try {
     const parsed = JSON.parse(rawJson);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
     const o = parsed as Record<string, unknown>;
-    if (o.schemaVersion !== 1) return null;
+    if (o.schemaVersion !== 1 && o.schemaVersion !== 2) return null;
+    const schemaVersion: 1 | 2 = o.schemaVersion;
 
     const cleanStrings = (arr: unknown, maxLen = 1000): string[] => {
       if (!Array.isArray(arr)) return [];
@@ -235,8 +340,10 @@ export function validateProgressBackup(rawJson: string): ProgressBackupPayload |
       ? o.readerBookmarks.slice(0, 120)
       : undefined;
 
+    const extendedStores = sanitizeExtendedStores(o.extendedStores);
+
     return {
-      schemaVersion: 1,
+      schemaVersion,
       exportedAt: typeof o.exportedAt === 'string' ? o.exportedAt : new Date().toISOString(),
       completedIds: cleanStrings(o.completedIds),
       savedIds: cleanStrings(o.savedIds),
@@ -253,6 +360,7 @@ export function validateProgressBackup(rawJson: string): ProgressBackupPayload |
       ...(o.englishState && typeof o.englishState === 'object' && !Array.isArray(o.englishState)
         ? { englishState: o.englishState }
         : {}),
+      ...(extendedStores !== undefined ? { extendedStores } : {}),
     };
   } catch {
     return null;

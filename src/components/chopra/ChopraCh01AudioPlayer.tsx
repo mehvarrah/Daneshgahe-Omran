@@ -3,9 +3,11 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  ExternalLink,
   Gauge,
   Headphones,
   ListMusic,
+  Loader2,
   Pause,
   Play,
   RotateCcw,
@@ -36,6 +38,7 @@ import {
   type ChopraAudioEpisode,
 } from '../../lib/chopra/chopra_ch01_audio';
 import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../../platform/design/liquid_glass_policy';
+import { downloadMediaViaBlob } from '../../platform/media/download_media';
 import { readStudyPreferences } from '../../platform/preferences/study_preferences';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import './study-player.css';
@@ -111,7 +114,14 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   const [hoverPercent, setHoverPercent] = useState<number>(0);
   const [expanded, setExpanded] = useState(!compact);
   const [sourceIndex, setSourceIndex] = useState(0);
-  const sources = [episode.audioUrl, episode.fallbackAudioUrl, episode.localAudioUrl].filter(Boolean);
+  const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'error'>('idle');
+  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
+  const [downloadFallbackUrl, setDownloadFallbackUrl] = useState<string>('');
+  const downloadAbortRef = useRef<AbortController | null>(null);
+  const sources = useMemo(
+    () => [episode.audioUrl, episode.fallbackAudioUrl, episode.localAudioUrl].filter(Boolean) as string[],
+    [episode.audioUrl, episode.fallbackAudioUrl, episode.localAudioUrl]
+  );
   const previousEpisode = useRef(episode.id);
   const activeAudioSrc = sources[sourceIndex] ?? episode.audioUrl;
 
@@ -125,6 +135,11 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   useEffect(() => {
     if (previousEpisode.current === episode.id) return;
     previousEpisode.current = episode.id;
+    downloadAbortRef.current?.abort();
+    downloadAbortRef.current = null;
+    setDownloadState('idle');
+    setDownloadProgress(null);
+    setDownloadFallbackUrl('');
     setIsPlaying(false);
     setIsBuffering(false);
     setHasError(false);
@@ -134,6 +149,46 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
     setBufferedRatio(0);
     setHoverTime(null);
   }, [episode.id, episode.defaultDurationSec]);
+
+  useEffect(() => {
+    return () => {
+      downloadAbortRef.current?.abort();
+      downloadAbortRef.current = null;
+    };
+  }, []);
+
+  const handleDownloadAudio = useCallback(async () => {
+    if (downloadState === 'downloading') return;
+    downloadAbortRef.current?.abort();
+    const controller = new AbortController();
+    downloadAbortRef.current = controller;
+    setDownloadState('downloading');
+    setDownloadProgress(null);
+    setDownloadFallbackUrl('');
+
+    const orderedCandidates = [activeAudioSrc, ...sources];
+    const result = await downloadMediaViaBlob(orderedCandidates, episode.downloadName, {
+      signal: controller.signal,
+      onProgress: (percent) => {
+        if (!controller.signal.aborted) {
+          setDownloadProgress(percent);
+        }
+      },
+    });
+
+    if (controller.signal.aborted) return;
+    downloadAbortRef.current = null;
+
+    if (result.ok) {
+      setDownloadState('idle');
+      setDownloadProgress(null);
+      notifyGlassToast(isFa ? 'فایل صوتی M4A دانلود شد.' : 'M4A audio file downloaded.');
+    } else if (!result.aborted) {
+      setDownloadState('error');
+      setDownloadProgress(null);
+      setDownloadFallbackUrl(result.fallbackUrl || activeAudioSrc);
+    }
+  }, [activeAudioSrc, downloadState, episode.downloadName, isFa, sources]);
 
   const reducedMotion = useMemo(
     () =>
@@ -641,24 +696,42 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                 >
                   {formatAudioTime(duration)}
                 </span>
-                <a
-                  href={activeAudioSrc}
-                  download={episode.downloadName}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  data-audio-download="true"
+                  data-testid="audio-download-m4a"
+                  disabled={downloadState === 'downloading'}
+                  onClick={() => void handleDownloadAudio()}
+                  aria-busy={downloadState === 'downloading'}
                   aria-label={isFa ? episode.downloadAriaFa : episode.downloadAriaEn}
-                  className="lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150"
+                  className="lg-surface inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 disabled:opacity-70 cursor-pointer transition-colors duration-150"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
-                  <span className={studyLayout ? 'hidden sm:inline' : ''}>{isFa ? 'دانلود M4A' : 'Download M4A'}</span>
-                </a>
+                  {downloadState === 'downloading' ? (
+                    <Loader2 className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF] animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
+                  )}
+                  <span className={studyLayout && downloadState !== 'downloading' ? 'hidden sm:inline' : ''}>
+                    {downloadState === 'downloading'
+                      ? downloadProgress !== null
+                        ? isFa
+                          ? `در حال دانلود… ${downloadProgress.toLocaleString('fa-IR')}٪`
+                          : `Downloading… ${downloadProgress}%`
+                        : isFa
+                          ? 'در حال دانلود…'
+                          : 'Downloading…'
+                      : isFa
+                        ? 'دانلود M4A'
+                        : 'Download M4A'}
+                  </span>
+                </button>
               </div>
             </div>
 
             {!studyLayout && episodeDescription}
 
-            {/* Active Chapter Pill */}
-            {(activeChapter || isBuffering || hasError) && (
+            {/* Active Chapter Pill & Status */}
+            {(activeChapter || isBuffering || hasError || downloadState === 'error') && (
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {activeChapter && (
                   <span className="inline-flex items-center gap-1.5 max-w-full overflow-hidden rounded-full bg-white/75 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 px-3 py-1 font-semibold text-[#0F273B] dark:text-slate-100 leading-normal">
@@ -691,6 +764,37 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                       ? 'خطا در بارگذاری فایل صوتی — لطفاً دوباره تلاش کنید.'
                       : 'Unable to load audio stream — please retry.'}
                   </span>
+                )}
+                {downloadState === 'error' && (
+                  <div
+                    role="alert"
+                    data-testid="audio-download-error"
+                    className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:text-amber-200"
+                  >
+                    <span>
+                      {isFa
+                        ? 'دانلود مستقیم با خطا مواجه شد.'
+                        : 'Direct download failed.'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleDownloadAudio()}
+                      className="underline font-bold cursor-pointer"
+                    >
+                      {isFa ? 'تلاش مجدد' : 'Retry'}
+                    </button>
+                    {downloadFallbackUrl && (
+                      <a
+                        href={downloadFallbackUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 underline font-bold"
+                      >
+                        <span>{isFa ? 'لینک مستقیم فایل' : 'Direct audio link'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
                 )}
               </div>
             )}
