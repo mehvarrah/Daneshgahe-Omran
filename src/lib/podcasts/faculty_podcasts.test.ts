@@ -13,6 +13,13 @@ import {
   FAC02_STRUCTURAL_INTRO_PODCAST,
   FAC05_CONCRETE_INTRO_PODCAST,
   FAC08_WATER_INTRO_PODCAST,
+  FAC09_SURVEYING_INTRO_PODCAST,
+  FAC09_SURVEYING_LIDAR_PODCAST,
+  FAC10_CONSTRUCTION_INTRO_PODCAST,
+  FAC10_CONSTRUCTION_ROADMAP_PODCAST,
+  FAC14_BASIC_SCIENCES_INTRO_PODCAST,
+  FAC13_ENGLISH_INTRO_PODCAST,
+  FAC13_ENGLISH_TERMS_PODCAST,
   facultyPodcastForLesson,
 } from './faculty_podcasts';
 
@@ -28,6 +35,13 @@ test('faculty podcasts are wired to their intro lessons', () => {
   assert.equal(facultyPodcastForLesson('f2_intro_foundations'), FAC02_STRUCTURAL_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f5_cement_agg'), FAC05_CONCRETE_INTRO_PODCAST);
   assert.equal(facultyPodcastForLesson('f8_water_zero'), FAC08_WATER_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f9_basics'), FAC09_SURVEYING_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f9_photogram'), FAC09_SURVEYING_LIDAR_PODCAST);
+  assert.equal(facultyPodcastForLesson('f10_execution'), FAC10_CONSTRUCTION_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('f10_planning'), FAC10_CONSTRUCTION_ROADMAP_PODCAST);
+  assert.equal(facultyPodcastForLesson('f12_physics1'), FAC14_BASIC_SCIENCES_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('eng_g_pre_a1_01'), FAC13_ENGLISH_INTRO_PODCAST);
+  assert.equal(facultyPodcastForLesson('eng_esp_str_01'), FAC13_ENGLISH_TERMS_PODCAST);
   assert.equal(facultyPodcastForLesson('f1_statics_basics'), null);
   assert.equal(facultyPodcastForLesson('f7_ch01'), null);
 });
@@ -45,6 +59,13 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
     [FAC02_STRUCTURAL_INTRO_PODCAST, 'audio/fac02-structural-analysis/fac02-structural-intro-ep01.m4a'],
     [FAC05_CONCRETE_INTRO_PODCAST, 'audio/fac05-concrete/fac05-concrete-intro-ep01.m4a'],
     [FAC08_WATER_INTRO_PODCAST, 'audio/fac08-water-environment/fac08-water-intro-ep01.m4a'],
+    [FAC09_SURVEYING_INTRO_PODCAST, 'audio/fac09-surveying/fac09-surveying-intro-ep01.m4a'],
+    [FAC09_SURVEYING_LIDAR_PODCAST, 'audio/fac09-surveying/fac09-surveying-lidar-ep02.m4a'],
+    [FAC10_CONSTRUCTION_INTRO_PODCAST, 'audio/fac10-construction/fac10-construction-intro-ep01.m4a'],
+    [FAC10_CONSTRUCTION_ROADMAP_PODCAST, 'audio/fac10-construction/fac10-construction-roadmap-ep02.m4a'],
+    [FAC14_BASIC_SCIENCES_INTRO_PODCAST, 'audio/fac14-basic-sciences/fac14-basic-sciences-intro-ep01.m4a'],
+    [FAC13_ENGLISH_INTRO_PODCAST, 'audio/fac13-english/fac13-english-intro-ep01.m4a'],
+    [FAC13_ENGLISH_TERMS_PODCAST, 'audio/fac13-english/fac13-english-terms-ep02.m4a'],
   ] as const) {
     assert.ok(episode.audioUrl.includes('cdn.jsdelivr.net'), episode.audioUrl);
     assert.ok(episode.audioUrl.endsWith(path), episode.audioUrl);
@@ -77,6 +98,20 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC05_CONCRETE_INTRO_PODCAST.defaultDurationSec, 20 * 60 + 19);
   assert.equal(FAC08_WATER_INTRO_PODCAST.titleFa, 'نبرد فیزیکی آب از لوله تا فاضلاب');
   assert.equal(FAC08_WATER_INTRO_PODCAST.defaultDurationSec, 22 * 60 + 8);
+  assert.equal(FAC09_SURVEYING_INTRO_PODCAST.titleFa, 'چالش‌های واقعی نقشه‌برداری و طراحی مسیر');
+  assert.equal(FAC09_SURVEYING_INTRO_PODCAST.defaultDurationSec, 26 * 60 + 10);
+  assert.equal(FAC09_SURVEYING_LIDAR_PODCAST.titleFa, 'نقشه‌برداری عمران از مثلث فیثاغورس تا لایدار');
+  assert.equal(FAC09_SURVEYING_LIDAR_PODCAST.defaultDurationSec, 17 * 60 + 36);
+  assert.equal(FAC10_CONSTRUCTION_INTRO_PODCAST.titleFa, 'انفجار هزینه در پروژه‌های عمرانی');
+  assert.equal(FAC10_CONSTRUCTION_INTRO_PODCAST.defaultDurationSec, 23 * 60 + 32);
+  assert.equal(FAC10_CONSTRUCTION_ROADMAP_PODCAST.titleFa, 'نقشه راه مدیریت ساخت در عمران');
+  assert.equal(FAC10_CONSTRUCTION_ROADMAP_PODCAST.defaultDurationSec, 16 * 60 + 20);
+  assert.equal(FAC14_BASIC_SCIENCES_INTRO_PODCAST.titleFa, 'جنگ پنهان نیروهای طبیعت درون سازه‌ها');
+  assert.equal(FAC14_BASIC_SCIENCES_INTRO_PODCAST.defaultDurationSec, 24 * 60 + 54);
+  assert.equal(FAC13_ENGLISH_INTRO_PODCAST.titleFa, 'از توربین بادی ویلیام تا مهندسی عمران');
+  assert.equal(FAC13_ENGLISH_INTRO_PODCAST.defaultDurationSec, 15 * 60 + 20);
+  assert.equal(FAC13_ENGLISH_TERMS_PODCAST.titleFa, 'کلماتی که مانع فروپاشی سازه‌ها می‌شوند');
+  assert.equal(FAC13_ENGLISH_TERMS_PODCAST.defaultDurationSec, 12 * 60 + 37);
 });
 
 test('lesson view renders faculty podcasts with the Chopra player', () => {
@@ -91,4 +126,10 @@ test('lesson view renders faculty podcasts with the Chopra player', () => {
     'utf8'
   );
   assert.ok(wrapper.includes('ChopraChapterAudioPlayer'));
+  const englishReader = readFileSync(
+    new URL('../../components/english/EnglishLessonReader.tsx', import.meta.url),
+    'utf8'
+  );
+  assert.ok(englishReader.includes('FacultyLessonPodcastPlayer'));
+  assert.ok(englishReader.includes('facultyPodcastForLesson(lesson.id)'));
 });

@@ -37,6 +37,13 @@ import { EnglishExerciseRunner } from './EnglishExerciseRunner';
 import { TextbookMath } from '../lesson/TextbookMath';
 import { getBalancedTwoColSpan, UniversityTabBar } from '../ui/UniversityUiPrimitives';
 import { ReaderModeToggleButton } from '../reader/ReaderModeToggleButton';
+import { facultyPodcastForLesson } from '../../lib/podcasts/faculty_podcasts';
+
+const FacultyLessonPodcastPlayer = React.lazy(() =>
+  import('../lesson/FacultyPodcastPlayer').then((m) => ({
+    default: m.FacultyLessonPodcastPlayer,
+  }))
+);
 
 interface EnglishLessonReaderProps {
   lesson: EnglishLesson;
@@ -276,6 +283,12 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
           />
         </div>
       </div>
+
+      {facultyPodcastForLesson(lesson.id) && (
+        <React.Suspense fallback={null}>
+          <FacultyLessonPodcastPlayer lessonId={lesson.id} isFa={!isEnOnly} />
+        </React.Suspense>
+      )}
 
       {/* ===================== STAGE 1: STUDY & VOCAB ===================== */}
       {stage === 'study' && (

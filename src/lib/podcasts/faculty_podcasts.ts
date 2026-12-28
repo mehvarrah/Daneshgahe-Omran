@@ -254,6 +254,132 @@ export const FAC08_WATER_INTRO_PODCAST = makeEpisode({
   ariaEn: 'the water engineering intro podcast',
 });
 
+export const FAC09_SURVEYING_INTRO_PODCAST = makeEpisode({
+  id: 'fac09-surveying-intro-ep01',
+  path: 'audio/fac09-surveying/fac09-surveying-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 26 * 60 + 10,
+  kickerFa: 'پادکست صوتی · مقدمهٔ نقشه‌برداری و ژئوماتیک',
+  kickerEn: 'Audio Podcast · Introduction to Surveying and Geomatics',
+  titleFa: 'چالش‌های واقعی نقشه‌برداری و طراحی مسیر',
+  titleEn: 'The Real Challenges of Surveying and Route Design',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع نقشه‌برداری — از مقیاس و آزیموت تا خطای اندازه‌گیری',
+  subtitleFaCode: 'σ',
+  subtitleFaSuffix: 'و طراحی مسیر راه و راه‌آهن روی زمین واقعی.',
+  subtitleEn:
+    'Two-host educational podcast introducing surveying: scale, azimuth, measurement error and route design on real terrain.',
+  ariaFa: 'پادکست مقدمهٔ نقشه‌برداری',
+  ariaEn: 'the surveying intro podcast',
+});
+
+export const FAC09_SURVEYING_LIDAR_PODCAST = makeEpisode({
+  id: 'fac09-surveying-lidar-ep02',
+  path: 'audio/fac09-surveying/fac09-surveying-lidar-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 17 * 60 + 36,
+  kickerFa: 'پادکست صوتی · ابزار و فناوری نقشه‌برداری',
+  kickerEn: 'Audio Podcast · Surveying Instruments and Technology',
+  titleFa: 'نقشه‌برداری عمران از مثلث فیثاغورس تا لایدار',
+  titleEn: 'Civil Surveying from Pythagoras to LiDAR',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دربارهٔ تکامل ابزار نقشه‌برداری — از مثلث‌بندی و توتال‌استیشن تا',
+  subtitleFaCode: 'LiDAR',
+  subtitleFaSuffix: 'و ابر نقطه‌ای سه‌بعدی زمین و سازه.',
+  subtitleEn:
+    'Two-host educational podcast on surveying technology: triangulation, total stations, LiDAR and 3D point clouds.',
+  ariaFa: 'پادکست لایدار و ابزار نقشه‌برداری',
+  ariaEn: 'the LiDAR surveying podcast',
+});
+
+export const FAC10_CONSTRUCTION_INTRO_PODCAST = makeEpisode({
+  id: 'fac10-construction-intro-ep01',
+  path: 'audio/fac10-construction/fac10-construction-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 23 * 60 + 32,
+  kickerFa: 'پادکست صوتی · مقدمهٔ مدیریت ساخت و اجرا',
+  kickerEn: 'Audio Podcast · Introduction to Construction Management',
+  titleFa: 'انفجار هزینه در پروژه‌های عمرانی',
+  titleEn: 'Why Civil Project Costs Explode',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع مدیریت ساخت — از چرخهٔ عمر پروژه و برآورد هزینه تا',
+  subtitleFaCode: 'EVM',
+  subtitleFaSuffix: 'و کنترل انحراف زمان و بودجه در کارگاه.',
+  subtitleEn:
+    'Two-host educational podcast introducing construction management: project lifecycle, cost estimation, earned value and control.',
+  ariaFa: 'پادکست مقدمهٔ مدیریت ساخت',
+  ariaEn: 'the construction management intro podcast',
+});
+
+export const FAC10_CONSTRUCTION_ROADMAP_PODCAST = makeEpisode({
+  id: 'fac10-construction-roadmap-ep02',
+  path: 'audio/fac10-construction/fac10-construction-roadmap-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 16 * 60 + 20,
+  kickerFa: 'پادکست صوتی · نقشهٔ راه و برنامه‌ریزی ساخت',
+  kickerEn: 'Audio Podcast · Construction Roadmap and Planning',
+  titleFa: 'نقشه راه مدیریت ساخت در عمران',
+  titleEn: 'The Roadmap of Construction Management',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دربارهٔ مسیر یادگیری مدیریت ساخت — از برنامه‌ریزی و شبکهٔ',
+  subtitleFaCode: 'CPM',
+  subtitleFaSuffix: 'تا تخصیص منابع، ریسک و تحویل پروژه.',
+  subtitleEn:
+    'Two-host educational podcast on the construction management roadmap: planning, CPM networks, resources, risk and handover.',
+  ariaFa: 'پادکست نقشهٔ راه مدیریت ساخت',
+  ariaEn: 'the construction roadmap podcast',
+});
+
+export const FAC14_BASIC_SCIENCES_INTRO_PODCAST = makeEpisode({
+  id: 'fac14-basic-sciences-intro-ep01',
+  path: 'audio/fac14-basic-sciences/fac14-basic-sciences-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 24 * 60 + 54,
+  kickerFa: 'پادکست صوتی · مقدمهٔ علوم پایه و مکانیک مهندسی',
+  kickerEn: 'Audio Podcast · Introduction to Basic Sciences',
+  titleFa: 'جنگ پنهان نیروهای طبیعت درون سازه‌ها',
+  titleEn: 'The Hidden War of Natural Forces Inside Structures',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع فیزیک و علوم پایه — از قانون نیوتن',
+  subtitleFaCode: 'F = ma',
+  subtitleFaSuffix: 'تا انرژی، اصطکاک و شیمی مصالح در دل سازه.',
+  subtitleEn:
+    'Two-host educational podcast introducing basic sciences for civil engineers: Newton, energy, friction and material chemistry.',
+  ariaFa: 'پادکست مقدمهٔ علوم پایه',
+  ariaEn: 'the basic sciences intro podcast',
+});
+
+export const FAC13_ENGLISH_INTRO_PODCAST = makeEpisode({
+  id: 'fac13-english-intro-ep01',
+  path: 'audio/fac13-english/fac13-english-intro-ep01.m4a',
+  badge: 'EP. 1',
+  durationSec: 15 * 60 + 20,
+  kickerFa: 'پادکست صوتی · مقدمهٔ زبان انگلیسی مهندس عمران',
+  kickerEn: 'Audio Podcast · Introduction to English for Civil Engineers',
+  titleFa: 'از توربین بادی ویلیام تا مهندسی عمران',
+  titleEn: 'From William’s Wind Turbine to Civil Engineering',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع انگلیسی عمران — از سطح',
+  subtitleFaCode: 'Pre-A1 → A2',
+  subtitleFaSuffix: 'تا واژگان روزمرهٔ کلاس، آزمایشگاه و کارگاه.',
+  subtitleEn:
+    'Two-host educational podcast introducing English for civil engineers: Pre-A1 to A2 foundations and campus/workshop vocabulary.',
+  ariaFa: 'پادکست مقدمهٔ انگلیسی عمران',
+  ariaEn: 'the English for civil engineers intro podcast',
+});
+
+export const FAC13_ENGLISH_TERMS_PODCAST = makeEpisode({
+  id: 'fac13-english-terms-ep02',
+  path: 'audio/fac13-english/fac13-english-terms-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 12 * 60 + 37,
+  kickerFa: 'پادکست صوتی · اصطلاحات تخصصی انگلیسی عمران',
+  kickerEn: 'Audio Podcast · Civil Engineering Terminology',
+  titleFa: 'کلماتی که مانع فروپاشی سازه‌ها می‌شوند',
+  titleEn: 'The Words That Keep Structures Standing',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی دربارهٔ اصطلاحات تخصصی سازه — از',
+  subtitleFaCode: 'load / stress / strain',
+  subtitleFaSuffix: 'تا خواندن نقشه و مشخصات فنی به انگلیسی.',
+  subtitleEn:
+    'Two-host educational podcast on structural terminology: load, stress, strain and reading drawings and specifications in English.',
+  ariaFa: 'پادکست اصطلاحات تخصصی انگلیسی عمران',
+  ariaEn: 'the civil engineering terminology podcast',
+});
+
 /** Lesson subtopic id -> faculty podcast episode shown on that lesson. */
 export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode>> = {
   f12_b1: FAC12_MATH_INTRO_PODCAST,
@@ -267,6 +393,13 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f2_intro_foundations: FAC02_STRUCTURAL_INTRO_PODCAST,
   f5_cement_agg: FAC05_CONCRETE_INTRO_PODCAST,
   f8_water_zero: FAC08_WATER_INTRO_PODCAST,
+  f9_basics: FAC09_SURVEYING_INTRO_PODCAST,
+  f9_photogram: FAC09_SURVEYING_LIDAR_PODCAST,
+  f10_execution: FAC10_CONSTRUCTION_INTRO_PODCAST,
+  f10_planning: FAC10_CONSTRUCTION_ROADMAP_PODCAST,
+  f12_physics1: FAC14_BASIC_SCIENCES_INTRO_PODCAST,
+  eng_g_pre_a1_01: FAC13_ENGLISH_INTRO_PODCAST,
+  eng_esp_str_01: FAC13_ENGLISH_TERMS_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {
