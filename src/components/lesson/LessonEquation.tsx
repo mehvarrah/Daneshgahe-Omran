@@ -39,6 +39,7 @@ function EquationLine({ expr, fa, enlarged }: EquationProps) {
   return (
     <div className="min-w-0 max-w-full">
       <div ref={box} dir="ltr" role={wide ? 'region' : undefined} tabIndex={wide ? 0 : undefined}
+        data-scrollable={wide ? 'true' : undefined}
         aria-label={wide ? (fa ? 'فرمول با پیمایش افقی' : 'Horizontally scrollable equation') : undefined}
         className="formula-scroll-box rounded-md focus-visible:outline-2 focus-visible:outline-[#007aff]">
         <div ref={content} className="w-max">

@@ -131,6 +131,7 @@ import type { LessonVisualFigure, StandardUniversityLesson } from '../../data/un
 import type { FluidWorkbenchTabId } from '../../data/fluids_course/types';
 import { getBidirectionalLinksForLesson } from '../../data/faculties/fac07/chopra_tracking_matrix';
 import { TextbookMath, RichMathText } from './TextbookMath';
+import { TrussExampleSchematic } from './TrussExampleSchematic';
 import {
   getBalancedLgTwoColSpan,
   getBalancedTwoColSpan,
@@ -1488,6 +1489,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#0B1722] border border-[#647783]/22 dark:border-[#243B4E] rounded-xl p-3">
             <RichMathText text={langMode === 'en' ? lesson.workedExample.givenEn : lesson.workedExample.givenFa} />
           </p>
+          <TrussExampleSchematic subtopicId={lesson.subtopicId} fa={langMode !== 'en'} />
           <div className="space-y-2.5">
             {lesson.workedExample.steps.map((st, idx) => (
               <div key={idx} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-3 space-y-1.5">

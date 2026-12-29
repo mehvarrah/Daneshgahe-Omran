@@ -358,6 +358,7 @@
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   padding-block: 0.25rem 0.4rem;
   padding-inline: 0.2rem;
   scrollbar-width: none;
@@ -390,7 +391,42 @@
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   max-width: 100%;
+  padding-block-end: 0.15rem;
+  scrollbar-width: none;
+}
+
+.formula-scroll-box::-webkit-scrollbar {
+  display: none;
+}
+
+.formula-scroll-box[data-scrollable="true"] {
+  padding-block-end: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 59, 89, 0.32) transparent;
+}
+
+.dark .formula-scroll-box[data-scrollable="true"] {
+  scrollbar-color: rgba(186, 222, 255, 0.32) transparent;
+}
+
+.formula-scroll-box[data-scrollable="true"]::-webkit-scrollbar {
+  display: block;
+  height: 4px;
+}
+
+.formula-scroll-box[data-scrollable="true"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formula-scroll-box[data-scrollable="true"]::-webkit-scrollbar-thumb {
+  background-color: rgba(23, 59, 89, 0.28);
+  border-radius: 9999px;
+}
+
+.dark .formula-scroll-box[data-scrollable="true"]::-webkit-scrollbar-thumb {
+  background-color: rgba(186, 222, 255, 0.3);
 }
 
 .formula-scroll-box > * {
@@ -403,8 +439,12 @@
   width: max-content;
 }
 
+/* Reset BOTH overflow axes and overscroll-behavior on inner .katex-display so
+   CSS Overflow spec does not coerce overflow-x: visible back to auto and trap
+   touch swipes inside a nested container. */
 .formula-scroll-box .katex-display {
-  overflow-x: visible;
+  overflow: visible;
+  overscroll-behavior-x: auto;
 }
 
 .table-scroll-box {
