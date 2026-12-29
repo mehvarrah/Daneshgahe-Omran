@@ -130,6 +130,9 @@ export default defineConfig(({ command }) => {
           'images/university_crest.webp',
           'images/campus-bridge.svg',
           'fonts/Vazirmatn-Variable.woff2',
+          'fonts/Mahin-Variable.woff2',
+          'fonts/IRANSansX-Regular.woff2',
+          'fonts/IRANSansX-Bold.woff2',
         ],
         manifest: {
           id: '/',

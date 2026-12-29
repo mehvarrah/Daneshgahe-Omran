@@ -94,14 +94,21 @@
     <script>
       (function () {
         try {
+          var root = document.documentElement;
           var raw = window.localStorage.getItem('mecmovies_theme_v1');
           var theme = raw && raw.charAt(0) === '"' ? JSON.parse(raw) : raw;
           if (theme === 'dark') {
-            var root = document.documentElement;
             root.classList.add('dark');
             root.style.colorScheme = 'dark';
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', '#09131D');
+          }
+          var prefsRaw = window.localStorage.getItem('omran_study_prefs_v1');
+          if (prefsRaw) {
+            var prefs = JSON.parse(prefsRaw);
+            if (prefs && (prefs.siteFont === 'iransansx' || prefs.siteFont === 'mahin')) {
+              root.dataset.siteFont = prefs.siteFont;
+            }
           }
         } catch (e) {}
       })();

@@ -20,6 +20,7 @@ test('normalizeStudyPreferences clamps invalid fields safely to defaults', () =>
       autoJumpReadingPart: 'yes',
       autoCuePodcast: false,
       deskSurface: 'sepia',
+      siteFont: 'unknown-font',
     }),
     {
       defaultPlaybackRate: 1,
@@ -27,6 +28,7 @@ test('normalizeStudyPreferences clamps invalid fields safely to defaults', () =>
       autoJumpReadingPart: true,
       autoCuePodcast: false,
       deskSurface: 'sepia',
+      siteFont: 'vazirmatn',
     }
   );
   assert.deepEqual(
@@ -36,6 +38,7 @@ test('normalizeStudyPreferences clamps invalid fields safely to defaults', () =>
       autoJumpReadingPart: false,
       autoCuePodcast: true,
       deskSurface: 'theme',
+      siteFont: 'iransansx',
     }),
     {
       defaultPlaybackRate: 1.25,
@@ -43,8 +46,10 @@ test('normalizeStudyPreferences clamps invalid fields safely to defaults', () =>
       autoJumpReadingPart: false,
       autoCuePodcast: true,
       deskSurface: 'theme',
+      siteFont: 'iransansx',
     }
   );
+  assert.equal(normalizeStudyPreferences({ siteFont: 'mahin' }).siteFont, 'mahin');
 });
 
 test('formatMediaTimestamp formats mm:ss and h:mm:ss cleanly', () => {

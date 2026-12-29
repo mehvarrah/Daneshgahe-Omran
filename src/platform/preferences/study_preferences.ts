@@ -3,6 +3,7 @@ import { getSafe, setSafe } from '../storage/safe_storage';
 export type StudyPlaybackRate = 0.75 | 1 | 1.25 | 1.5;
 export type DailyReviewTarget = 5 | 10 | 20 | 30;
 export type DeskSurfacePreference = 'theme' | 'sepia';
+export type SiteFontPreference = 'vazirmatn' | 'mahin' | 'iransansx';
 
 export interface StudyDeskPreferences {
   defaultPlaybackRate: StudyPlaybackRate;
@@ -10,6 +11,7 @@ export interface StudyDeskPreferences {
   autoJumpReadingPart: boolean;
   autoCuePodcast: boolean;
   deskSurface: DeskSurfacePreference;
+  siteFont: SiteFontPreference;
 }
 
 export const STUDY_PREFS_STORAGE_KEY = 'omran_study_prefs_v1';
@@ -20,6 +22,7 @@ export const DEFAULT_STUDY_PREFERENCES: StudyDeskPreferences = {
   autoJumpReadingPart: true,
   autoCuePodcast: true,
   deskSurface: 'theme',
+  siteFont: 'vazirmatn',
 };
 
 const ALLOWED_RATES: readonly StudyPlaybackRate[] = [0.75, 1, 1.25, 1.5];
@@ -42,6 +45,11 @@ export function normalizeStudyPreferences(raw: unknown): StudyDeskPreferences {
   const deskSurface: DeskSurfacePreference =
     obj.deskSurface === 'sepia' ? 'sepia' : 'theme';
 
+  const siteFont: SiteFontPreference =
+    obj.siteFont === 'iransansx' || obj.siteFont === 'mahin'
+      ? obj.siteFont
+      : 'vazirmatn';
+
   return {
     defaultPlaybackRate: rate,
     dailyReviewTarget: target,
@@ -54,7 +62,18 @@ export function normalizeStudyPreferences(raw: unknown): StudyDeskPreferences {
         ? obj.autoCuePodcast
         : DEFAULT_STUDY_PREFERENCES.autoCuePodcast,
     deskSurface,
+    siteFont,
   };
+}
+
+export function applySiteFontPreference(font: SiteFontPreference): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (font === 'iransansx' || font === 'mahin') {
+    root.dataset.siteFont = font;
+  } else {
+    delete root.dataset.siteFont;
+  }
 }
 
 export function readStudyPreferences(): StudyDeskPreferences {
@@ -75,6 +94,7 @@ export function writeStudyPreferences(
     ...patch,
   });
   setSafe(STUDY_PREFS_STORAGE_KEY, JSON.stringify(next));
+  applySiteFontPreference(next.siteFont);
   return next;
 }
 

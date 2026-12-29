@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Shield,
   Sliders,
+  Type,
   Upload,
   User,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import { HOME_FACULTIES_LITE } from '../../data/home_catalog_lite';
 import {
   type DailyReviewTarget,
   type DeskSurfacePreference,
+  type SiteFontPreference,
   type StudyDeskPreferences,
   type StudyPlaybackRate,
 } from '../../platform/preferences/study_preferences';
@@ -433,6 +435,80 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Site Typeface (Vazirmatn / IRANSansX) */}
+        <div className="space-y-2 border-t border-current/10 pt-4">
+          <div className={`text-xs font-semibold flex items-center gap-1.5 ${mutedClass}`}>
+            <Type className="w-3.5 h-3.5" />
+            <span>{isFa ? 'قلم نمایش سایت (فونت محلی)' : 'Site typeface (local WOFF2)'}</span>
+          </div>
+          <div
+            role="group"
+            aria-label={isFa ? 'انتخاب قلم نمایش سایت' : 'Choose site typeface'}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+          >
+            {(
+              [
+                {
+                  key: 'vazirmatn' as SiteFontPreference,
+                  titleFa: 'وزیرمتن (پیش‌فرض)',
+                  titleEn: 'Vazirmatn (Default)',
+                  sampleFa: 'تحلیل سازه و مقاومت مصالح — ۱۴۰۵',
+                  sampleEn: 'Structural Analysis & Mechanics — 2026',
+                  previewClass: 'font-preview-vazirmatn',
+                  noticeFa: 'قلم نمایش سایت به وزیرمتن تغییر یافت.',
+                  noticeEn: 'Site typeface switched to Vazirmatn.',
+                },
+                {
+                  key: 'mahin' as SiteFontPreference,
+                  titleFa: 'مهین (وریبل دانشگاهی)',
+                  titleEn: 'Mahin (Academic Variable)',
+                  sampleFa: 'تحلیل سازه و مقاومت مصالح — ۱۴۰۵',
+                  sampleEn: 'Structural Analysis & Mechanics — 2026',
+                  previewClass: 'font-preview-mahin',
+                  noticeFa: 'قلم نمایش سایت به مهین (نسخهٔ دانشگاهی) تغییر یافت.',
+                  noticeEn: 'Site typeface switched to Mahin Academic Variable.',
+                },
+                {
+                  key: 'iransansx' as SiteFontPreference,
+                  titleFa: 'ایران‌سنس‌اکس (IRANSansX)',
+                  titleEn: 'IRANSansX',
+                  sampleFa: 'تحلیل سازه و مقاومت مصالح — ۱۴۰۵',
+                  sampleEn: 'Structural Analysis & Mechanics — 2026',
+                  previewClass: 'font-preview-iransansx',
+                  noticeFa: 'قلم نمایش سایت به ایران‌سنس‌اکس تغییر یافت.',
+                  noticeEn: 'Site typeface switched to IRANSansX.',
+                },
+              ] as const
+            ).map((opt) => {
+              const active = studyPrefs.siteFont === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  data-testid={`settings-font-${opt.key}`}
+                  aria-pressed={active}
+                  onClick={() => {
+                    onUpdateStudyPrefs({ siteFont: opt.key });
+                    showNotice(opt.noticeFa, opt.noticeEn);
+                  }}
+                  className={`min-h-[60px] px-3.5 py-2.5 rounded-xl border text-start transition-colors cursor-pointer flex flex-col justify-center gap-0.5 ${opt.previewClass} ${
+                    active
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  <span className="text-sm font-bold leading-snug">
+                    {isFa ? opt.titleFa : opt.titleEn}
+                  </span>
+                  <span className={`text-xs leading-relaxed ${active ? 'text-white/85' : mutedClass}`}>
+                    {isFa ? opt.sampleFa : opt.sampleEn}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

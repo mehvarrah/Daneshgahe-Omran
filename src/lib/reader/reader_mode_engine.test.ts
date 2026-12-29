@@ -193,7 +193,7 @@ test('Bookmark create and delete operations preserve immutability and ordering',
 
 test('Font registry includes required Persian and English long-form faces with valid fallback stacks', () => {
   const ids = new Set(READER_FONTS.map((f) => f.id));
-  for (const required of ['vazirmatn', 'estedad', 'noto_arabic', 'literata', 'source_serif', 'georgia', 'jakarta', 'system'] as const) {
+  for (const required of ['vazirmatn', 'mahin', 'iransansx', 'estedad', 'noto_arabic', 'literata', 'source_serif', 'georgia', 'jakarta', 'system'] as const) {
     assert.ok(ids.has(required), `Missing required font option: ${required}`);
   }
   for (const font of READER_FONTS) {

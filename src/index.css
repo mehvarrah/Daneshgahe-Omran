@@ -22,6 +22,56 @@
   font-display: swap;
 }
 
+/* Self-hosted Mahin academic variable font (SIL OFL 1.1 derivative of Vazirmatn with smoothed optical avar curve & calibrated metrics) */
+@font-face {
+  font-family: 'Mahin';
+  src: url('/fonts/Mahin-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Self-hosted IRANSansX static Regular + Bold WOFF2 (selectable alongside Vazirmatn in Settings & Reader) */
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('/fonts/IRANSansX-Regular.woff2') format('woff2');
+  font-weight: 100 599;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('/fonts/IRANSansX-Bold.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root[data-site-font="mahin"] {
+  --font-sans: 'Mahin', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Mahin', 'Vazirmatn', monospace;
+  font-optical-sizing: auto;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+:root[data-site-font="iransansx"] {
+  --font-sans: 'IRANSansX', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'IRANSansX', 'Vazirmatn', monospace;
+}
+
+.font-preview-vazirmatn {
+  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
+
+.font-preview-mahin {
+  font-family: 'Mahin', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
+
+.font-preview-iransansx {
+  font-family: 'IRANSansX', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
+
 /* Unified Civil Engineering Visual Identity Tokens («دانشگاه عمران»)
    60% White/Off-White (#FFFFFF / #F4F6F8) · 30% Petroleum Navy (#173B59) · 10% Engineering Gold (#007AFF) · Steel Gray (#647783) */
 @theme {

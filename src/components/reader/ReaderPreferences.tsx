@@ -114,6 +114,33 @@ export function ReaderPreferences({ en, palette, advanced, close }: Props) {
         </div>
       </fieldset>
 
+      <fieldset className="space-y-1.5">
+        <legend className="font-semibold">{en ? 'Typeface' : 'قلم مطالعه'}</legend>
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              { id: 'vazirmatn', fa: 'وزیرمتن', en: 'Vazirmatn', cls: 'font-preview-vazirmatn' },
+              { id: 'mahin', fa: 'مهین', en: 'Mahin', cls: 'font-preview-mahin' },
+              { id: 'iransansx', fa: 'ایران‌سنس', en: 'IRANSansX', cls: 'font-preview-iransansx' },
+            ] as const
+          ).map(opt => {
+            const active = settings.fontFamily === opt.id;
+            return (
+              <button
+                type="button"
+                key={opt.id}
+                aria-pressed={active}
+                onClick={() => updateSettings({ fontFamily: opt.id })}
+                className={`${button} ${opt.cls} px-1.5`}
+                style={control(active)}
+              >
+                {en ? opt.en : opt.fa}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
       <div className="grid grid-cols-2 gap-2 border-t pt-3" style={{ borderColor: palette.border }}>
         <button type="button" className={`${button} flex gap-1.5 items-center justify-center`} style={control(false)} onClick={resetTypography}>
           <RotateCcw size={16} aria-hidden="true" />{en ? 'Reset text' : 'متن پیش‌فرض'}

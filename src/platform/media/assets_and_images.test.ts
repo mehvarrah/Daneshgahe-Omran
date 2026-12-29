@@ -98,6 +98,16 @@ test('all active public/images and src/assets/images raster files are valid WebP
   );
   assert.equal(srcWebpCount, 14, 'Expected 14 active optimized WebP files in src/assets/images (including ch02_building_sdof_concept.webp)');
 
-  const fontFiles = fs.readdirSync(path.resolve(process.cwd(), 'public/fonts'));
-  assert.deepEqual(fontFiles, ['Vazirmatn-Variable.woff2']);
+  const fontsDir = path.resolve(process.cwd(), 'public/fonts');
+  const fontFiles = fs.readdirSync(fontsDir).sort();
+  assert.deepEqual(fontFiles, [
+    'IRANSansX-Bold.woff2',
+    'IRANSansX-Regular.woff2',
+    'Mahin-Variable.woff2',
+    'Vazirmatn-Variable.woff2',
+  ]);
+  for (const fontFile of fontFiles) {
+    const magic = fs.readFileSync(path.join(fontsDir, fontFile)).subarray(0, 4).toString('ascii');
+    assert.equal(magic, 'wOF2', `Invalid WOFF2 signature in public/fonts/${fontFile}`);
+  }
 });

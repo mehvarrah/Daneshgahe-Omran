@@ -12,9 +12,14 @@ import {
   shouldAutoCheckForUpdate,
   triggerPWACheckForUpdate,
 } from './platform/pwa/pwa_state';
+import {
+  applySiteFontPreference,
+  readStudyPreferences,
+} from './platform/preferences/study_preferences';
 import './index.css';
 
 if (typeof window !== 'undefined') {
+  applySiteFontPreference(readStudyPreferences().siteFont);
   primeBeforeInstallPromptCapture();
 
   window.addEventListener('vite:preloadError', (event) => {

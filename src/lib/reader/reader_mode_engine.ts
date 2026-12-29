@@ -12,6 +12,8 @@ export type ResolvedReaderTheme = 'light' | 'sepia' | 'dark' | 'custom';
 
 export type ReaderFontId =
   | 'vazirmatn'
+  | 'mahin'
+  | 'iransansx'
   | 'estedad'
   | 'noto_arabic'
   | 'literata'
@@ -118,6 +120,28 @@ export const READER_FONTS: readonly ReaderFontOption[] = [
     supportsWeight500: true,
     noteFa: 'فونت متغیر محلی، بهترین وضوح برای متون علمی فارسی و فرمول‌های ترکیبی',
     noteEn: 'Local variable WOFF2; crisp Persian shaping and mixed technical prose',
+  },
+  {
+    id: 'mahin',
+    labelFa: 'مهین (وریبل دانشگاهی)',
+    labelEn: 'Mahin (Academic Variable)',
+    category: 'persian',
+    styleKind: 'sans',
+    cssStack: "'Mahin', 'Vazirmatn', system-ui, -apple-system, sans-serif",
+    supportsWeight500: true,
+    noteFa: 'فونت وریبل اختصاصی دانشگاه (بر پایهٔ وزیرمتن OFL) با منحنی وزن نرم، فاصلهٔ واژهٔ بهینه و هم‌ترازی دقیق کنار فرمول‌ها',
+    noteEn: 'Custom university variable WOFF2 (OFL derivative of Vazirmatn) with smoothed optical weights & calibrated spacing',
+  },
+  {
+    id: 'iransansx',
+    labelFa: 'ایران‌سنس‌اکس (محلی فارسی)',
+    labelEn: 'IRANSansX (Persian Local)',
+    category: 'persian',
+    styleKind: 'sans',
+    cssStack: "'IRANSansX', 'Vazirmatn', system-ui, -apple-system, sans-serif",
+    supportsWeight500: false,
+    noteFa: 'فونت محلی IRANSansX در دو وزن معمولی و ضخیم، خوانا و روان برای مطالعهٔ طولانی',
+    noteEn: 'Self-hosted IRANSansX Regular & Bold WOFF2 for crisp Persian reading',
   },
   {
     id: 'estedad',
