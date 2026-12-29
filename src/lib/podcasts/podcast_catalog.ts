@@ -44,6 +44,12 @@ import {
   FAC10_CPM_PERT_PODCAST,
   FAC09_LEVELING_PODCAST,
   FAC12_MATH_ODE_PODCAST,
+  FAC01_EQUILIBRIUM_PODCAST,
+  FAC02_INFLUENCE_LINES_PODCAST,
+  FAC03_GEOTECH_CONSOLIDATION_PODCAST,
+  FAC04_TRAFFIC_FLOW_PODCAST,
+  FAC06_STEEL_TENSION_PODCAST,
+  FAC08_HYDROLOGY_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -348,6 +354,12 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC10_CPM_PERT_PODCAST, 'fac10', 'f10_cpm_pert', 'برنامه‌ریزی CPM و PERT', 'CPM and PERT Scheduling', 36),
   makeFacultyEntry(FAC09_LEVELING_PODCAST, 'fac09', 'f9_leveling', 'ترازیابی', 'Leveling', 37),
   makeFacultyEntry(FAC12_MATH_ODE_PODCAST, 'fac12', 'f12_e1', 'E1 · مدل‌سازی با ODE و معادلات مرتبه اول', 'E1 · ODE Modeling & First-Order ODEs', 38),
+  makeFacultyEntry(FAC01_EQUILIBRIUM_PODCAST, 'fac01', 'f1_equilibrium', 'تعادل ذرات و اجسام صلب', 'Equilibrium of Particles & Rigid Bodies', 39),
+  makeFacultyEntry(FAC02_INFLUENCE_LINES_PODCAST, 'fac02', 'f2_influence_lines', 'خطوط تأثیر، مولر–برسلو و بارهای متحرک پل', 'Influence Lines, Müller–Breslau & Moving Loads', 40),
+  makeFacultyEntry(FAC03_GEOTECH_CONSOLIDATION_PODCAST, 'fac03', 'f3_consolidation', 'تحکیم', '1D Consolidation', 41),
+  makeFacultyEntry(FAC04_TRAFFIC_FLOW_PODCAST, 'fac04', 'f4_traffic', 'مهندسی ترافیک', 'Traffic Flow Theory', 42),
+  makeFacultyEntry(FAC06_STEEL_TENSION_PODCAST, 'fac06', 'f6_tension', 'اعضای کششی', 'Tension Members & Net Area', 43),
+  makeFacultyEntry(FAC08_HYDROLOGY_PODCAST, 'fac08', 'f8_hydrology', 'هیدرولوژی', 'Engineering Hydrology', 44),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;

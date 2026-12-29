@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-29 — Muse · 6 more lesson-specific NotebookLM podcasts (equilibrium, influence lines, consolidation, traffic flow, steel tension, hydrology)
+- **Baseline:** `a0fa2e3` (origin/main). **Scope:** Generated six Persian Deep Dive NotebookLM podcasts with colloquial (informal) lesson-specific prompts and reputable open sources, uploaded via cloud browser to the media repo (head `154fe81`, raw URLs verified HTTP 200 with matching sizes), and connected with `ChopraChapterAudioPlayer` + `resolveMediaRepoUrls`: equilibrium «از نمودار جسم آزاد تا تعادل گشتاورها» 21:22 on `f1_equilibrium`, influence lines «خط تأثیر و بارهای متحرک پل» 22:14 on `f2_influence_lines`, consolidation «راز نشست تدریجی خاکهای رسی» 21:02 on `f3_consolidation`, traffic flow «فیزیک موج شوک و ترافیک ارواح» 15:21 on `f4_traffic`, steel tension «پاشنه آشیل اعضای کششی سازههای فولادی» 23:03 on `f6_tension`, hydrology «هیدرولوژی مهندسی و مهار سیلهای شهری» 16:28 on `f8_hydrology`. Episodes in `src/lib/podcasts/faculty_podcasts.ts`, catalog entries 39–44 in `podcast_catalog.ts` (faculties series 38→44, total 61→67), guard tests extended. No design/route change; Chopra `audio/fac07/chopra/` untouched.
+- **Verification:** media raw URLs HTTP 200; catalog/guard counts updated. **Next:** continue lesson-by-lesson within NotebookLM limits.
+
 ### 2026-12-29 — Codex · Faculty directory and mobile podcast player
 - Synced and pushed the previous entrances commit `736ff92`. Reworked the directory header with an original 33,790-byte campus WebP, one beginner shortcut, search and view controls together, and accessible subject filters. The mechanics chapters remain inside CE-100. No data migration.
 - Below 40rem, the existing player keeps the artwork, waveform, speed, download and transport controls visible. Settings reveal the description, volume and chapter controls. The audio element and playback persistence are unchanged. At 390 px the first statics player measured 224 px high, previously 641 px.

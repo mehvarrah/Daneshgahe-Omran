@@ -38,6 +38,12 @@ import {
   FAC10_CPM_PERT_PODCAST,
   FAC09_LEVELING_PODCAST,
   FAC12_MATH_ODE_PODCAST,
+  FAC01_EQUILIBRIUM_PODCAST,
+  FAC02_INFLUENCE_LINES_PODCAST,
+  FAC03_GEOTECH_CONSOLIDATION_PODCAST,
+  FAC04_TRAFFIC_FLOW_PODCAST,
+  FAC06_STEEL_TENSION_PODCAST,
+  FAC08_HYDROLOGY_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -93,6 +99,12 @@ test('intro podcasts are removed from first lessons; topic episodes stay', () =>
   assert.equal(facultyPodcastForLesson('f10_cpm_pert'), FAC10_CPM_PERT_PODCAST);
   assert.equal(facultyPodcastForLesson('f9_leveling'), FAC09_LEVELING_PODCAST);
   assert.equal(facultyPodcastForLesson('f12_e1'), FAC12_MATH_ODE_PODCAST);
+  assert.equal(facultyPodcastForLesson('f1_equilibrium'), FAC01_EQUILIBRIUM_PODCAST);
+  assert.equal(facultyPodcastForLesson('f2_influence_lines'), FAC02_INFLUENCE_LINES_PODCAST);
+  assert.equal(facultyPodcastForLesson('f3_consolidation'), FAC03_GEOTECH_CONSOLIDATION_PODCAST);
+  assert.equal(facultyPodcastForLesson('f4_traffic'), FAC04_TRAFFIC_FLOW_PODCAST);
+  assert.equal(facultyPodcastForLesson('f6_tension'), FAC06_STEEL_TENSION_PODCAST);
+  assert.equal(facultyPodcastForLesson('f8_hydrology'), FAC08_HYDROLOGY_PODCAST);
 });
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
@@ -133,6 +145,12 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
     [FAC10_CPM_PERT_PODCAST, 'audio/fac10-construction/fac10-cpm-pert-ep03.m4a'],
     [FAC09_LEVELING_PODCAST, 'audio/fac09-surveying/fac09-leveling-ep03.m4a'],
     [FAC12_MATH_ODE_PODCAST, 'audio/fac12-math/fac12-math-ode-first-order-ep04.m4a'],
+    [FAC01_EQUILIBRIUM_PODCAST, 'audio/fac01-statics/fac01-equilibrium-ep05.m4a'],
+    [FAC02_INFLUENCE_LINES_PODCAST, 'audio/fac02-structural-analysis/fac02-influence-lines-ep04.m4a'],
+    [FAC03_GEOTECH_CONSOLIDATION_PODCAST, 'audio/fac03-geotech/fac03-geotech-consolidation-ep05.m4a'],
+    [FAC04_TRAFFIC_FLOW_PODCAST, 'audio/fac04-highway-transport/fac04-traffic-flow-ep04.m4a'],
+    [FAC06_STEEL_TENSION_PODCAST, 'audio/fac06-steel/fac06-steel-tension-ep04.m4a'],
+    [FAC08_HYDROLOGY_PODCAST, 'audio/fac08-water-environment/fac08-hydrology-ep03.m4a'],
   ] as const) {
     assert.ok(episode.audioUrl.includes('cdn.jsdelivr.net'), episode.audioUrl);
     assert.ok(episode.audioUrl.endsWith(path), episode.audioUrl);
@@ -193,6 +211,18 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC06_STEEL_BUCKLING_PODCAST.defaultDurationSec, 13 * 60 + 52);
   assert.equal(FAC08_FLUID_BERNOULLI_PODCAST.defaultDurationSec, 26 * 60 + 29);
   assert.equal(FAC11_BRIDGES_PODCAST.defaultDurationSec, 12 * 60 + 24);
+  assert.equal(FAC01_EQUILIBRIUM_PODCAST.titleFa, 'از نمودار جسم آزاد تا تعادل گشتاورها');
+  assert.equal(FAC01_EQUILIBRIUM_PODCAST.defaultDurationSec, 21 * 60 + 22);
+  assert.equal(FAC02_INFLUENCE_LINES_PODCAST.titleFa, 'خط تأثیر و بارهای متحرک پل');
+  assert.equal(FAC02_INFLUENCE_LINES_PODCAST.defaultDurationSec, 22 * 60 + 14);
+  assert.equal(FAC03_GEOTECH_CONSOLIDATION_PODCAST.titleFa, 'راز نشست تدریجی خاکهای رسی');
+  assert.equal(FAC03_GEOTECH_CONSOLIDATION_PODCAST.defaultDurationSec, 21 * 60 + 2);
+  assert.equal(FAC04_TRAFFIC_FLOW_PODCAST.titleFa, 'فیزیک موج شوک و ترافیک ارواح');
+  assert.equal(FAC04_TRAFFIC_FLOW_PODCAST.defaultDurationSec, 15 * 60 + 21);
+  assert.equal(FAC06_STEEL_TENSION_PODCAST.titleFa, 'پاشنه آشیل اعضای کششی سازههای فولادی');
+  assert.equal(FAC06_STEEL_TENSION_PODCAST.defaultDurationSec, 23 * 60 + 3);
+  assert.equal(FAC08_HYDROLOGY_PODCAST.titleFa, 'هیدرولوژی مهندسی و مهار سیلهای شهری');
+  assert.equal(FAC08_HYDROLOGY_PODCAST.defaultDurationSec, 16 * 60 + 28);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

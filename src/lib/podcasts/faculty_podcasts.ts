@@ -688,6 +688,109 @@ export const FAC12_MATH_ODE_PODCAST = makeEpisode({
   ariaEn: 'the first-order ODE podcast',
 });
 
+
+export const FAC01_EQUILIBRIUM_PODCAST = makeEpisode({
+  id: 'fac01-equilibrium-ep05',
+  path: 'audio/fac01-statics/fac01-equilibrium-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 21 * 60 + 22,
+  kickerFa: 'پادکست صوتی · تعادل ذرات و اجسام صلب',
+  kickerEn: 'Audio Podcast · Equilibrium of Particles & Rigid Bodies',
+  titleFa: 'از نمودار جسم آزاد تا تعادل گشتاورها',
+  titleEn: 'From Free-Body Diagrams to Moment Equilibrium',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص تعادل — از نمودار جسم آزاد و عکس‌العمل‌های تکیه‌گاهی تا شرط‌های تعادل',
+  subtitleFaCode: 'ΣF = 0 , ΣM = 0',
+  subtitleFaSuffix: 'و انتخاب هوشمندانهٔ نقطهٔ گشتاور و فرق تعادل ذره و جسم صلب.',
+  subtitleEn: 'Two-host educational podcast on equilibrium: free-body diagrams, support reactions, equilibrium equations and choosing the moment center.',
+  ariaFa: 'پادکست تعادل ذرات و اجسام صلب',
+  ariaEn: 'the equilibrium podcast',
+});
+
+export const FAC02_INFLUENCE_LINES_PODCAST = makeEpisode({
+  id: 'fac02-influence-lines-ep04',
+  path: 'audio/fac02-structural-analysis/fac02-influence-lines-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 22 * 60 + 14,
+  kickerFa: 'پادکست صوتی · خطوط تأثیر و بارهای متحرک',
+  kickerEn: 'Audio Podcast · Influence Lines & Moving Loads',
+  titleFa: 'خط تأثیر و بارهای متحرک پل',
+  titleEn: 'Influence Lines and Moving Bridge Loads',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص خطوط تأثیر — از اصل مولر–برسلو و آزادکردن قید تا جایگذاری قطار بار',
+  subtitleFaCode: 'Müller–Breslau',
+  subtitleFaSuffix: 'و پوش پاسخ و بیشینهٔ اثر بار متحرک روی پل.',
+  subtitleEn: 'Two-host educational podcast on influence lines: Müller–Breslau, moving load placement and response envelopes for bridges.',
+  ariaFa: 'پادکست خطوط تأثیر',
+  ariaEn: 'the influence lines podcast',
+});
+
+export const FAC03_GEOTECH_CONSOLIDATION_PODCAST = makeEpisode({
+  id: 'fac03-geotech-consolidation-ep05',
+  path: 'audio/fac03-geotech/fac03-geotech-consolidation-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 21 * 60 + 2,
+  kickerFa: 'پادکست صوتی · تحکیم خاک',
+  kickerEn: 'Audio Podcast · Soil Consolidation',
+  titleFa: 'راز نشست تدریجی خاکهای رسی',
+  titleEn: 'The Secret of Slow Clay Settlement',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص تحکیم — از فشار آب حفره‌ای اضافی و نظریهٔ ترزاقی تا درجهٔ تحکیم',
+  subtitleFaCode: 'U = f(Tv)',
+  subtitleFaSuffix: 'و پیش‌تحکیمی و نشست اولیه و ثانویهٔ رس نرم.',
+  subtitleEn: 'Two-host educational podcast on 1D consolidation: excess pore pressure, Terzaghi theory, degree of consolidation and OCR.',
+  ariaFa: 'پادکست تحکیم خاک',
+  ariaEn: 'the soil consolidation podcast',
+});
+
+export const FAC04_TRAFFIC_FLOW_PODCAST = makeEpisode({
+  id: 'fac04-traffic-flow-ep04',
+  path: 'audio/fac04-highway-transport/fac04-traffic-flow-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 15 * 60 + 21,
+  kickerFa: 'پادکست صوتی · مهندسی ترافیک',
+  kickerEn: 'Audio Podcast · Traffic Flow Theory',
+  titleFa: 'فیزیک موج شوک و ترافیک ارواح',
+  titleEn: 'Shockwave Physics and Phantom Traffic',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص جریان ترافیک — از حجم و سرعت و چگالی تا ظرفیت و سطح خدمت',
+  subtitleFaCode: 'q = k · v',
+  subtitleFaSuffix: 'و موج شوک و دلیل ایستادن ترافیک بدون هیچ مانعی.',
+  subtitleEn: 'Two-host educational podcast on traffic flow: flow, speed, density, capacity, level of service and shockwaves.',
+  ariaFa: 'پادکست مهندسی ترافیک',
+  ariaEn: 'the traffic flow podcast',
+});
+
+export const FAC06_STEEL_TENSION_PODCAST = makeEpisode({
+  id: 'fac06-steel-tension-ep04',
+  path: 'audio/fac06-steel/fac06-steel-tension-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 23 * 60 + 3,
+  kickerFa: 'پادکست صوتی · اعضای کششی فولادی',
+  kickerEn: 'Audio Podcast · Steel Tension Members',
+  titleFa: 'پاشنه آشیل اعضای کششی سازههای فولادی',
+  titleEn: 'The Achilles Heel of Steel Tension Members',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص اعضای کششی — از تسلیم مقطع ناخالص و گسیختگی مقطع خالص تا تأخیر برشی',
+  subtitleFaCode: 'Ag / An / Ae',
+  subtitleFaSuffix: 'و بلوک برشی و چرا اتصال ضعیف‌ترین حلقه است.',
+  subtitleEn: 'Two-host educational podcast on steel tension members: gross yielding, net rupture, shear lag and block shear.',
+  ariaFa: 'پادکست اعضای کششی فولادی',
+  ariaEn: 'the steel tension members podcast',
+});
+
+export const FAC08_HYDROLOGY_PODCAST = makeEpisode({
+  id: 'fac08-hydrology-ep03',
+  path: 'audio/fac08-water-environment/fac08-hydrology-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 16 * 60 + 28,
+  kickerFa: 'پادکست صوتی · هیدرولوژی مهندسی',
+  kickerEn: 'Audio Podcast · Engineering Hydrology',
+  titleFa: 'هیدرولوژی مهندسی و مهار سیلهای شهری',
+  titleEn: 'Engineering Hydrology and Urban Flood Control',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص هیدرولوژی — از چرخهٔ آب و منحنی شدت–مدت–فراوانی تا روش منطقی',
+  subtitleFaCode: 'Q = C · i · A',
+  subtitleFaSuffix: 'و هیدروگراف و دورهٔ بازگشت سیل و طراحی زهکشی.',
+  subtitleEn: 'Two-host educational podcast on engineering hydrology: water balance, IDF curves, rational method, hydrographs and return period.',
+  ariaFa: 'پادکست هیدرولوژی مهندسی',
+  ariaEn: 'the engineering hydrology podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -741,6 +844,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f10_cpm_pert: FAC10_CPM_PERT_PODCAST,
   f9_leveling: FAC09_LEVELING_PODCAST,
   f12_e1: FAC12_MATH_ODE_PODCAST,
+  f1_equilibrium: FAC01_EQUILIBRIUM_PODCAST,
+  f2_influence_lines: FAC02_INFLUENCE_LINES_PODCAST,
+  f3_consolidation: FAC03_GEOTECH_CONSOLIDATION_PODCAST,
+  f4_traffic: FAC04_TRAFFIC_FLOW_PODCAST,
+  f6_tension: FAC06_STEEL_TENSION_PODCAST,
+  f8_hydrology: FAC08_HYDROLOGY_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {
