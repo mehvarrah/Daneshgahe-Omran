@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { ArrowUpRight, BookOpen, CheckCircle2, ChevronDown, PlayCircle } from 'lucide-react';
 import { FAC01_STATICS_TRACK, FAC01_MOM_TRACK } from '../../../data/faculties/fac01/fac01_core_curriculum';
 import type { LangMode } from '../../../contracts/app';
@@ -15,7 +15,6 @@ type Props = {
   studied: string[];
   openLesson: (id: string) => void;
   openChapter: (id: string) => void;
-  studyAction: ReactNode;
 };
 const chapters = FAC01_MOM_TRACK.filter((c) => c.chapterId);
 const lessons = FAC01_STATICS_TRACK.filter((c) => c.subtopicId && c.hasFullLesson);
@@ -26,7 +25,6 @@ export default function School({
   openChapter,
   studied,
   finished,
-  studyAction,
 }: Props) {
   const fa = lang !== 'en',
     num = (n: number) => n.toLocaleString(fa ? 'fa-IR' : 'en');
@@ -47,8 +45,7 @@ export default function School({
     <div className="me-school">
       <div className="me-feature">
         <div className="me-hub">
-          <h1>{t('استاتیک و مقاومت مصالح', 'Statics & Mechanics of Materials')}</h1>
-          {lang === 'bi' && <small dir="ltr">Statics & Mechanics of Materials</small>}
+          <h2>{t('آزمایش خرپای متقارن', 'Symmetric truss lab')}</h2>
           <TrussStage res={computeTrussForces(24, 8, height)} fa={fa} interactive />
           <label className="me-height">
             <span>{t('ارتفاع خرپا را تغییر بده', 'Change the truss height')}</span>
@@ -135,7 +132,6 @@ export default function School({
               </button>
             )}
           </div>
-          {studyAction}
         </div>
       </div>
     </div>

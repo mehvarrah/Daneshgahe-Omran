@@ -1,4 +1,5 @@
 import './faculty-campus.css';
+import { FacultyModel } from './FacultyScene';
 import React from 'react';
 import { useStudyHistory } from '../ui/useStudyHistory';
 import { useSearchField } from '../ui/useSearchField';
@@ -7,7 +8,7 @@ import type { LangMode } from '../../contracts/app';
 import { FACULTY_CURRICULUM_GRAPH } from '../../data/curriculum_graph';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
 import { FACULTY_FILTERS, getDirectoryResults } from '../../lib/faculty/faculty_directory';
-import { FacultyCardHoverChrome, FacultyEmblemBadge, handleIosCardPointerMove } from './FacultyEmblem';
+import { FacultyCardHoverChrome, handleIosCardPointerMove } from './FacultyEmblem';
 import { getBalancedMd2Xl3Span } from '../ui/UniversityUiPrimitives';
 
 interface DirectoryProps {
@@ -153,7 +154,7 @@ export function FacultyDirectory({
               className={`${getBalancedMd2Xl3Span(idx, results.length)} relative lg-faculty-card ios-card-enter group rounded-[26px] flex gap-3 ${compact ? 'p-3 items-center lg:items-stretch lg:flex-col lg:p-5' : 'p-4 sm:p-5 flex-col'}`}>
               <FacultyCardHoverChrome isRtl={fa} />
               <div className="school-heading flex items-center gap-3 min-w-0 flex-auto lg:flex-initial">
-                <FacultyEmblemBadge facultyId={fac.id} size="md" className="school-seal" />
+                <div className="fac-entry-thumb"><FacultyModel id={fac.id} thumbnail /></div>
                 <div className="min-w-0">
                   <div className="directory-meta text-xs leading-5 text-[#476177] dark:text-[#b4ccdf]">
                     <bdi dir="ltr" className="font-bold text-[#0056b8] dark:text-[#8dcaff]">{fac.code}</bdi>

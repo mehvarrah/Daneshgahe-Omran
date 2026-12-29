@@ -632,14 +632,14 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
 
         <div data-school={activeFaculty.id} className="faculty-study flex-1 min-w-0 w-full space-y-3 lg:space-y-6">
           <FacultyOverviewHeader
-            mechanics={activeFaculty.id === 'fac01' ? studyAction => (
+            key={activeFaculty.id}
+            mechanics={activeFaculty.id === 'fac01' ? (
               <Suspense fallback={<div className="h-96 rounded-3xl lg-card" />}>
                 <MechanicsSchool
                   lang={langMode}
                   modules={getMechanicsModules}
                   finished={completedModuleKeys}
                   studied={completedLessonIds}
-                  studyAction={studyAction}
                   openLesson={id => onSelectFaculty('fac01', id)}
                   openChapter={chapterId => onNavigateAsset({kind: 'chapter', chapterId})}
                 />

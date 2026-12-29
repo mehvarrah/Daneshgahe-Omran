@@ -661,6 +661,17 @@ async function main() {
       width: 390, height: 844, deviceScaleFactor: 2, mobile: true,
     });
     await cdp.send('Page.navigate', { url: `${BASE_URL}/faculty/fac14` });
+    // A home-card aspect ratio once clipped everything below the illustration on mobile.
+    const hasStudyAction = await waitForSelector(cdp, '.faculty-intro .fac-entry-start', 12000);
+    const entranceFits = hasStudyAction && await cdp.evalExpr(`(() => {
+      const cover = document.querySelector('.fac-entry-cover').getBoundingClientRect();
+      const start = document.querySelector('.fac-entry-start').getBoundingClientRect();
+      const title = document.querySelector('.fac-entry-copy h1').getBoundingClientRect();
+      return title.height > 0 && title.top >= cover.top && title.bottom <= start.top
+        && start.height >= 44 && start.bottom <= cover.bottom
+        && start.left >= 0 && start.right <= innerWidth;
+    })()`);
+    assert('Mobile faculty cover displays the title and complete lesson action', entranceFits);
     const syllabusSearch = '#faculty-syllabus-section input[type=search]';
     const listReady = await waitForSelector(cdp, syllabusSearch, 12000);
     if (listReady) {

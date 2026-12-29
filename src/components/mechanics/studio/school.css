@@ -11,7 +11,7 @@
   padding-top: 16px;
   box-shadow: 0 10px 24px #06264b17;
 }
-.me-school .me-hub h1 {
+.me-school .me-hub h2 {
   font-size: clamp(20px, 2.1vw, 25px);
   color: white;
   line-height: 1.55;
@@ -19,11 +19,6 @@
   text-align: center !important;
   padding: 0 12px;
   letter-spacing: normal;
-}
-.me-hub small {
-  text-align: center;
-  display: block;
-  color: #a8cdf2;
 }
 .me-hub .me-static {
   border-radius: 0;
@@ -147,19 +142,6 @@
 }
 .me-listfoot button[aria-expanded='true'] svg {
   transform: rotate(180deg);
-}
-.me-directory .faculty-next {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.me-directory .faculty-next button {
-  background: var(--fill);
-  color: #fff;
-  padding-inline: 14px;
-}
-.me-directory .faculty-next button svg {
-  color: #fff;
 }
 @media (min-width: 800px) {
   .me-feature {
