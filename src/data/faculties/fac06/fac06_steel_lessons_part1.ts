@@ -1222,8 +1222,8 @@ export const FAC06_STEEL_LESSONS_PART1: Record<string, StandardUniversityLesson>
     subtopicId: 'f6_sections_geometry',
     facultyId: 'fac06',
     code: 'CE-601A',
-    titleFa: 'هندسه مقاطع فولادی، خواص سطح مقطع ($A, I, S, Z, r, J$)، جداول اشتال و طبقه‌بندی فشردگی',
-    titleEn: 'Steel Cross-Section Geometry, Section Properties ($A, I, S, Z, r, J$), Profile Tables & Compactness Classification',
+    titleFa: 'هندسه مقاطع فولادی، خواص سطح مقطع $(A, I, S, Z, r, J)$، جداول اشتال و طبقه‌بندی فشردگی',
+    titleEn: 'Steel Cross-Section Geometry, Section Properties $(A, I, S, Z, r, J)$, Profile Tables & Compactness Classification',
     prerequisitesFa: [
       'خواص مصالح و منحنی تنش–کرنش فولاد (درس CE-601)',
       'مرکز سطح و ممان اینرسی مستطیل (مقاومت مصالح پایه)',

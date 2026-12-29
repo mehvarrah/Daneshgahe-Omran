@@ -175,12 +175,12 @@ export const SpecialStructuresCoreHub: React.FC<SpecialStructuresCoreHubProps> =
                     {getPathIcon(path.id)}
                     <span>{isEn ? path.titleEn : path.titleFa}</span>
                   </div>
-                  <span className="text-[11px] font-mono-tabular font-semibold text-[#476177] dark:text-[#9CB2C2]">
-                    {path.subtopicIds.length} {isEn ? 'topics' : 'زیرموضوع'}
+                  <span className="text-xs font-mono-tabular font-semibold text-[#476177] dark:text-[#9CB2C2]">
+                    {isEn ? `${path.subtopicIds.length} topics` : `${path.subtopicIds.length.toLocaleString('fa-IR')} زیرموضوع`}
                   </span>
                 </div>
                 {isBi && (
-                  <div dir="ltr" className="text-[11px] font-medium text-[#476177] dark:text-[#9CB2C2]">
+                  <div dir="ltr" className="text-xs font-medium text-[#476177] dark:text-[#9CB2C2]">
                     {path.titleEn}
                   </div>
                 )}
@@ -221,7 +221,7 @@ export const SpecialStructuresCoreHub: React.FC<SpecialStructuresCoreHubProps> =
                               {isEn ? sub.titleEn : sub.titleFa}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#476177] dark:text-[#9CB2C2] flex items-center gap-1.5 flex-wrap">
+                          <div className="text-xs text-[#476177] dark:text-[#9CB2C2] flex items-center gap-1.5 flex-wrap">
                             {lesson?.code && (
                               <span dir="ltr" className="font-mono-tabular font-semibold">
                                 {lesson.code}

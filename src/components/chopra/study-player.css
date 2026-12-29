@@ -1,4 +1,5 @@
-/* Chapters with the study layout keep the full Gemini player above the book. Size it to the lesson column. */
+/* Keep every podcast player responsive to its own card width, not viewport width. */
+.podcast-player,
 [data-study-player] { container-type: inline-size; }
 [data-study-player] :is(.podcast-play, .podcast-skip, .podcast-index) { min-height: 44px; }
 [data-study-player] .podcast-play { min-width: 0; }
@@ -8,9 +9,31 @@
 [data-study-player] [role="slider"] { height: 48px; }
 [data-study-player] [role="group"] { flex-shrink: 0; }
 
-@container (width < 55rem) {
-  [data-study-player] .audio-controls { flex-direction: column; }
-  [data-study-player] .podcast-options { justify-content: center; }
+.podcast-player .audio-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+.podcast-player .podcast-options {
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@container (width >= 54rem) {
+  .podcast-player .audio-controls {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .podcast-player .podcast-transport {
+    justify-content: flex-start;
+  }
+  .podcast-player .podcast-options {
+    justify-content: flex-end;
+  }
 }
 @container (width < 36rem) {
   [data-study-player] .podcast-index { padding-inline: 10px; }

@@ -224,10 +224,19 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               className="lg-btn-clear min-h-11 rounded-2xl px-3 flex items-center gap-1.5 cursor-pointer aria-pressed:bg-[#0062cb]! aria-pressed:text-white! font-bold text-sm"
             >
               <Headphones size={17} aria-hidden="true" />
-              <span>{isRtl ? 'پادکست' : 'Audio'}</span>
-              <span className="hidden min-[380px]:inline">
-                {isRtl ? toPersianDigits(totalAudioCount) : totalAudioCount}
-              </span>
+              {isRtl ? (
+                <>
+                  <span className="hidden min-[380px]:inline">
+                    {toPersianDigits(totalAudioCount)}
+                  </span>
+                  <span>پادکست</span>
+                </>
+              ) : (
+                <>
+                  <span>Audio</span>
+                  <span className="hidden min-[380px]:inline">{totalAudioCount}</span>
+                </>
+              )}
             </button>
             <button
               type="button"

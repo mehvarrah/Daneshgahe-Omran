@@ -44,7 +44,7 @@ export const FAC01_STATICS_INTRO_PODCAST: ChopraAudioEpisode = {
 
 export const FAC01_STRENGTH_INTRO_PODCAST: ChopraAudioEpisode = {
   id: 'fac01-strength-intro-ep01',
-  chapterBadge: 'EP. 1',
+  chapterBadge: 'EP. 2',
   gradientId: 'fac01-strength-intro-wave',
   testId: 'fac01-strength-intro-podcast-player',
   audioUrl: STRENGTH_INTRO_URLS.primaryUrl,

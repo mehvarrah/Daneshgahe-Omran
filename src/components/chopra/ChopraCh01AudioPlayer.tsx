@@ -38,6 +38,7 @@ import {
   type ChopraAudioChapter,
   type ChopraAudioEpisode,
 } from '../../lib/chopra/chopra_ch01_audio';
+import { toPersianDigits } from '../../lib/chopra/chopra_chapter_cards';
 import { readDocumentDarkMode, subscribeDocumentDarkMode } from '../../platform/design/liquid_glass_policy';
 import { downloadMediaViaBlob } from '../../platform/media/download_media';
 import { readStudyPreferences } from '../../platform/preferences/study_preferences';
@@ -539,7 +540,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
       data-podcast-details={showDetails}
       data-playing={isPlaying ? 'true' : 'false'}
       data-cued-position={Math.floor(currentTime)}
-      className="lg-card relative rounded-3xl overflow-hidden border border-white/65 dark:border-white/15"
+      className="podcast-player lg-card relative rounded-3xl overflow-hidden border border-white/65 dark:border-white/15"
     >
       {/* Hidden native HTML5 audio element */}
       <audio
@@ -587,7 +588,11 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between flex-wrap gap-1 text-sm">
               <strong>{isFa ? 'پادکست فصل' : 'Podcast'}</strong>
-              <span dir="ltr" className="tabular-nums">{formatAudioTime(currentTime)} / {formatAudioTime(duration)}</span>
+              <span dir="ltr" className="tabular-nums">
+                {isFa ? toPersianDigits(formatAudioTime(currentTime)) : formatAudioTime(currentTime)}
+                {' / '}
+                {isFa ? toPersianDigits(formatAudioTime(duration)) : formatAudioTime(duration)}
+              </span>
             </div>
             {hasError ? (
               <span role="alert" className="text-sm">{isFa ? 'خطا در دریافت صدا' : 'Audio unavailable'}</span>
@@ -690,12 +695,15 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
 
           {/* Episode Title, Active Chapter Context, & Actions */}
           <div className="podcast-info flex-1 min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="podcast-kicker inline-flex items-center gap-1.5 rounded-full border border-[#007AFF]/25 dark:border-[#64B5FF]/30 bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 px-3 py-1 text-xs font-bold text-[#0066D6] dark:text-[#7CC4FF]">
+            <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+              <div className="podcast-kicker inline-flex items-center gap-1.5 max-w-full min-w-0 rounded-full border border-[#007AFF]/25 dark:border-[#64B5FF]/30 bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 px-3 py-1 text-xs font-bold text-[#0066D6] dark:text-[#7CC4FF]">
                 <Headphones className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">{studyLayout ? (isFa ? 'پادکست فصل' : 'Podcast') : episodeLabel}</span>
+                <span className="hidden sm:inline truncate">{studyLayout ? (isFa ? 'پادکست فصل' : 'Podcast') : episodeLabel}</span>
                 <span className="sm:hidden">
-                  {isFa ? 'پادکست' : 'Podcast'} · <bdi dir="ltr">{formatAudioTime(duration)}</bdi>
+                  {isFa ? 'پادکست' : 'Podcast'} ·{' '}
+                  <bdi dir="ltr">
+                    {isFa ? toPersianDigits(formatAudioTime(duration)) : formatAudioTime(duration)}
+                  </bdi>
                 </span>
               </div>
 
@@ -704,7 +712,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                   dir="ltr"
                   className="lg-surface rounded-full px-2.5 py-1 text-xs font-mono-tabular font-semibold text-[#173B59] dark:text-slate-200"
                 >
-                  {formatAudioTime(duration)}
+                  {isFa ? toPersianDigits(formatAudioTime(duration)) : formatAudioTime(duration)}
                 </span>
                 <button
                   type="button"
@@ -847,8 +855,10 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                 className="pointer-events-none absolute -top-7 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-[#0F273B]/92 dark:bg-slate-900/95 text-white px-2.5 py-0.5 text-xs font-mono-tabular shadow-md border border-white/20"
               >
                 {hoverChapter
-                  ? `${formatAudioTime(hoverTime)} · ${episode.approximateChapters ? '~' : ''}${hoverChapter.sectionRef}`
-                  : formatAudioTime(hoverTime)}
+                  ? `${isFa ? toPersianDigits(formatAudioTime(hoverTime)) : formatAudioTime(hoverTime)} · ${episode.approximateChapters ? '~' : ''}${hoverChapter.sectionRef}`
+                  : isFa
+                    ? toPersianDigits(formatAudioTime(hoverTime))
+                    : formatAudioTime(hoverTime)}
               </div>
             )}
 
@@ -910,23 +920,29 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
               data-testid="audio-current-time"
               className="font-bold text-[#0F273B] dark:text-white"
             >
-              {formatAudioTime(currentTime)}
+              {isFa ? toPersianDigits(formatAudioTime(currentTime)) : formatAudioTime(currentTime)}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {Math.round(progressRatio * 100)}%
+              {isFa
+                ? `${toPersianDigits(Math.round(progressRatio * 100))}٪`
+                : `${Math.round(progressRatio * 100)}%`}
             </span>
             <span data-testid="audio-remaining-time">
-              -{formatAudioTime(remainingSec)}<span className="hidden sm:inline"> / {formatAudioTime(duration)}</span>
+              −{isFa ? toPersianDigits(formatAudioTime(remainingSec)) : formatAudioTime(remainingSec)}
+              <span className="hidden sm:inline">
+                {' / '}
+                {isFa ? toPersianDigits(formatAudioTime(duration)) : formatAudioTime(duration)}
+              </span>
             </span>
           </div>
         </div>
 
         {/* Transport & Precision Controls Deck */}
-        <div className="audio-controls flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="audio-controls flex flex-col items-stretch gap-3 min-w-0">
           {/* Primary Media Transport (universal LTR order: -15s | Play/Pause | +15s) */}
           <div
             dir="ltr"
-            className="podcast-transport flex items-center justify-center lg:justify-start gap-2.5"
+            className="podcast-transport flex flex-wrap items-center justify-center gap-2.5 max-w-full"
             role="group"
             aria-label={isFa ? 'کنترل‌های پخش صوتی' : 'Audio transport controls'}
           >
@@ -938,7 +954,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
               className="podcast-skip lg-surface inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-full text-xs font-mono-tabular font-bold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 text-[#007AFF] dark:text-[#64B5FF]" />
-              <span>15</span>
+              <span>{isFa ? toPersianDigits(15) : '15'}</span>
             </button>
 
             <UniversityGlassButton
@@ -983,7 +999,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
               aria-label={isFa ? '۱۵ ثانیه به جلو' : 'Forward 15 seconds'}
               className="podcast-skip lg-surface inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-full text-xs font-mono-tabular font-bold text-[#0F273B] dark:text-slate-100 hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/50 transition-colors duration-150 cursor-pointer"
             >
-              <span>15</span>
+              <span>{isFa ? toPersianDigits(15) : '15'}</span>
               <RotateCw className="w-4 h-4 text-[#007AFF] dark:text-[#64B5FF]" />
             </button>
           </div>
@@ -995,11 +1011,11 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
           </button>
 
           {/* Speed Selector + Volume Slider + Chapter Drawer Toggle */}
-          <div className="podcast-options flex flex-wrap items-center justify-center lg:justify-end gap-2.5">
+          <div className="podcast-options flex flex-wrap items-center justify-center gap-2.5 min-w-0 max-w-full">
             {/* Playback Speed Liquid Glass Selector */}
             <div
               dir="ltr"
-              className="podcast-rate lg-surface inline-flex items-center gap-1 rounded-full p-1"
+              className="podcast-rate lg-surface inline-flex flex-wrap items-center justify-center gap-1 max-w-full rounded-full p-1"
               role="group"
               aria-label={isFa ? 'سرعت پخش صدا' : 'Playback speed'}
             >
@@ -1009,15 +1025,15 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                 onClick={handleCycleSpeed}
                 aria-label={
                   isFa
-                    ? `تغییر سرعت پخش (فعلی ${playbackRate} برابر)`
+                    ? `تغییر سرعت پخش (فعلی ${toPersianDigits(playbackRate).replace('.', '٫')} برابر)`
                     : `Cycle playback speed (current ${playbackRate}x)`
                 }
-                className="podcast-speed inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] rounded-full px-3 py-1.5 text-xs font-mono-tabular font-bold text-[#0066D6] dark:text-[#7CC4FF] hover:bg-[#007AFF]/10 transition-colors duration-150 cursor-pointer"
+                className="podcast-speed inline-flex sm:hidden items-center justify-center gap-1 min-h-[44px] min-w-[44px] rounded-full px-3 py-1.5 text-xs font-mono-tabular font-bold text-[#0066D6] dark:text-[#7CC4FF] hover:bg-[#007AFF]/10 transition-colors duration-150 cursor-pointer"
               >
                 <Gauge className="w-3.5 h-3.5" />
-                <span>{playbackRate}×</span>
+                <span>{isFa ? toPersianDigits(playbackRate).replace('.', '٫') : playbackRate}×</span>
               </button>
-              <div className="hidden sm:flex items-center gap-0.5 pe-0.5">
+              <div className="hidden sm:flex items-center gap-0.5 px-0.5">
                 {CHOPRA_CH01_PLAYBACK_RATES.map((rate) => {
                   const active = Math.abs(playbackRate - rate) < 0.01;
                   return (
@@ -1033,7 +1049,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                           : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
                       }`}
                     >
-                      {rate}×
+                      {isFa ? toPersianDigits(rate).replace('.', '٫') : rate}×
                     </button>
                   );
                 })}
@@ -1095,7 +1111,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                 <ListMusic className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
                 <span className={studyLayout ? "hidden sm:inline" : ""}>
                   {isFa
-                    ? `سرفصل‌ها (${episode.chapters.length})`
+                    ? `سرفصل‌ها (${toPersianDigits(episode.chapters.length)})`
                     : `Chapters (${episode.chapters.length})`}
                 </span>
                 {chaptersOpen ? (
@@ -1170,7 +1186,8 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                             : 'bg-slate-200/75 dark:bg-white/10 text-[#173B59] dark:text-slate-200'
                         }`}
                       >
-                        {episode.approximateChapters ? `~${formatAudioTime(ch.timeSec)}` : formatAudioTime(ch.timeSec)}
+                        {episode.approximateChapters ? '~' : ''}
+                        {isFa ? toPersianDigits(formatAudioTime(ch.timeSec)) : formatAudioTime(ch.timeSec)}
                       </span>
                       <span
                         dir="ltr"
@@ -1188,7 +1205,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                             : 'text-[#0F273B] dark:text-slate-100'
                         }`}
                       >
-                        {ch.index}. <RichMathText text={isFa ? ch.titleFa : ch.titleEn} />
+                        {isFa ? toPersianDigits(ch.index) : ch.index}. <RichMathText text={isFa ? ch.titleFa : ch.titleEn} />
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
                         <RichMathText text={isFa ? ch.summaryFa : ch.summaryEn} />

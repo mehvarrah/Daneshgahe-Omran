@@ -8,8 +8,8 @@ export const FAC05_CONCRETE_LESSONS_PART1: Record<string, StandardUniversityLess
     subtopicId: 'f5_cement_agg',
     facultyId: 'fac05',
     code: 'CE-501',
-    titleFa: 'مبانی بتن، تاریخچه، تولید سیمان پرتلند و انتخاب تیپ سیمان (CT-01 و CT-02)',
-    titleEn: 'Concrete Fundamentals, Portland Cement Manufacturing & Cement Types (CT-01 & CT-02)',
+    titleFa: 'مبانی بتن، تاریخچه، تولید سیمان پرتلند و انتخاب تیپ سیمان',
+    titleEn: 'Concrete Fundamentals, Portland Cement Manufacturing & Cement Types',
     prerequisitesFa: [
       'شیمی پایه دبیرستان (واکنش شیمیایی، اکسیدهای معدنی و pH قلیایی)',
       'فیزیک پایه: جرم، حجم و چگالی ($\\rho = m/V$)',
@@ -433,8 +433,8 @@ export const FAC05_CONCRETE_LESSONS_PART1: Record<string, StandardUniversityLess
     subtopicId: 'f5_hydration_chem',
     facultyId: 'fac05',
     code: 'CT-503',
-    titleFa: 'شیمی سیمان، سینتیک هیدراتاسیون، گرمازایی و مکانیسم گیرش (CT-03)',
-    titleEn: 'Cement Chemistry, Hydration Kinetics, Heat Evolution & Setting (CT-03)',
+    titleFa: 'شیمی سیمان، سینتیک هیدراتاسیون، گرمازایی و مکانیسم گیرش',
+    titleEn: 'Cement Chemistry, Hydration Kinetics, Heat Evolution & Setting',
     prerequisitesFa: [
       'مبانی بتن و ترکیبات کلینکر پرتلند (CE-501)',
       'شیمی پایه: واکنش‌های گرمازا (Exothermic) و pH محلول‌های قلیایی',
@@ -819,8 +819,8 @@ export const FAC05_CONCRETE_LESSONS_PART1: Record<string, StandardUniversityLess
     subtopicId: 'f5_aggregates_water',
     facultyId: 'fac05',
     code: 'CT-504',
-    titleFa: 'سنگ‌دانه‌ها، دانه‌بندی ASTM C33، رطوبت SSD و کیفیت آب اختلاط (CT-04 و CT-05)',
-    titleEn: 'Aggregates, ASTM C33 Gradation, SSD Moisture & Mixing Water Quality (CT-04 & CT-05)',
+    titleFa: 'سنگ‌دانه‌ها، دانه‌بندی ASTM C33، رطوبت SSD و کیفیت آب اختلاط',
+    titleEn: 'Aggregates, ASTM C33 Gradation, SSD Moisture & Mixing Water Quality',
     prerequisitesFa: [
       'مبانی بتن و حجم مطلق اجزا (CE-501)',
       'درصدگیری، خواندن نمودار نیمه‌لگاریتمی و تبدیل غلظت ppm (mg/L)',

@@ -749,8 +749,8 @@ export const CHOPRA_CH08_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     index: 2,
     timeSec: 125,
     sectionRef: 'Sec. 8.1',
-    titleFa: 'جداسازی مکان و زمان ($u(x,t) = \\psi(x)z(t)$)، تمثیل گروه رقصندگان و پارامترهای تعمیم‌یافته',
-    titleEn: 'Space–Time Separation ($u(x,t) = \\psi(x)z(t)$), Dance-Troupe Analogy & Generalized Parameters',
+    titleFa: 'جداسازی مکان و زمان $(u(x,t) = \\psi(x)z(t))$، تمثیل گروه رقصندگان و پارامترهای تعمیم‌یافته',
+    titleEn: 'Space–Time Separation $(u(x,t) = \\psi(x)z(t))$, Dance-Troupe Analogy & Generalized Parameters',
     summaryFa:
       'فرض جداسازی شکل تغییرشکل مکانی $\\psi(x)$ از مختصه تعمیم‌یافته زمانی $z(t)$ (تمثیل رهبر گروه رقصندگان) و فشرده‌سازی معادله حرکت در قالب $\\tilde{m}\\ddot{z} + \\tilde{c}\\dot{z} + \\tilde{k}z = \\tilde{p}(t)$.',
     summaryEn:

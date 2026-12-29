@@ -143,7 +143,11 @@ export function FacultyOverviewHeader({
             <bdi dir="ltr">{faculty.code}</bdi>
             <span>{fa ? graph.recommendedTermFa : graph.recommendedTermEn}</span>
           </div>
-          <h1 className="uni-h1">{fa ? faculty.titleFa : faculty.titleEn}</h1>
+          <h1 className="uni-h1">
+            {fa
+              ? faculty.titleFa.replace(/^دانشکده\s+/, '')
+              : faculty.titleEn.replace(/^Faculty of\s+/i, '')}
+          </h1>
           {langMode === 'bi' && (
             <p className="fac-entry-english" dir="ltr">
               {faculty.titleEn}

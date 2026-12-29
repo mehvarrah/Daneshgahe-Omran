@@ -361,7 +361,7 @@ export const FAC13_CURRICULUM_NODES: readonly FacultyCurriculumNode[] = [
     kind: 'english_studio',
     targetId: 'eng_g_pre_a1_01',
     code: 'Pre-A1',
-    titleFa: 'بنیادهای انگلیسی: الفبای آوایی IPA و فعل «to be»',
+    titleFa: 'بنیادهای انگلیسی: الفبای آوایی IPA و فعل «to\u00A0be»',
     titleEn: 'Pre-A1 · Foundations: IPA Sounds & Verb "to be"',
     groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
     groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',

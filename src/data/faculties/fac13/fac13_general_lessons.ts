@@ -506,10 +506,10 @@ export const FAC13_GENERAL_LESSONS: EnglishLesson[] = [
     cefrLevel: 'Pre-A1',
     skillFocus: 'pronunciation',
     titleEn: 'Foundations: IPA Sounds, Verb "to be" & Campus Survival',
-    titleFa: 'بنیادهای انگلیسی: الفبای آوایی IPA، فعل «to be» و ارتباط پایه دانشگاهی',
+    titleFa: 'بنیادهای انگلیسی: الفبای آوایی IPA، فعل «to\u00A0be» و ارتباط پایه دانشگاهی',
     objectivesFa: [
       'تشخیص نقش الفبای آوایی IPA و تکیه واژه (Word Stress) در تلفظ صحیح کلمات پایه و مهندسی',
-      'ساخت جملات خبری و پرسشی دقیق با فعل «to be» (am / is / are) برای معرفی خود و محیط',
+      'ساخت جملات خبری و پرسشی دقیق با فعل «to\u00A0be» (am / is / are) برای معرفی خود و محیط',
       'استفاده درست از حروف تعریف نکره (a / an) و مکالمه کوتاه روز اول دانشگاه',
     ],
     objectivesEn: [

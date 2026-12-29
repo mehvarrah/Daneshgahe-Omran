@@ -36,6 +36,7 @@ import { ChopraChapterAudioPlayer } from '../chopra/ChopraCh01AudioPlayer';
 import { UniversityTabBar } from '../ui/UniversityUiPrimitives';
 import { UniversityGlassButton } from '../university-glass';
 import { RichMathText } from '../lesson/TextbookMath';
+import { toPersianDigits } from '../../lib/chopra/chopra_chapter_cards';
 import './podcasts-hub.css';
 
 export interface PodcastsHubViewProps {
@@ -242,7 +243,7 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       data-testid="podcasts-hub-view"
-      className="min-w-0 space-y-5 sm:space-y-6"
+      className="min-w-0 overflow-x-clip space-y-5 sm:space-y-6"
     >
       {/* Light-mode sky-blue Liquid Glass Hero (deep-navy solely under .dark) */}
       <section className="podcasts-hero">
@@ -338,7 +339,10 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
               </span>
             </div>
             <span className="font-mono-tabular text-xs opacity-80">
-              {selectedEntry.episodeLabel} · {selectedEntry.durationText}
+              {selectedEntry.episodeLabel} ·{' '}
+              <bdi dir="ltr">
+                {isFa ? toPersianDigits(selectedEntry.durationText) : selectedEntry.durationText}
+              </bdi>
             </span>
           </div>
 
@@ -602,7 +606,7 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
                           <span>{isFa ? entry.facultyTitleFa : entry.facultyTitleEn}</span>
                           <span aria-hidden="true">·</span>
                           <span dir="ltr" className="font-mono-tabular">
-                            {entry.durationText}
+                            {isFa ? toPersianDigits(entry.durationText) : entry.durationText}
                           </span>
                           {entry.chapterCount > 0 && (
                             <>
