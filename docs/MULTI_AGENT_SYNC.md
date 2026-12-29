@@ -76,6 +76,10 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-29 — Codex · Production stylesheet activation
+- The studio smoke run found that the production CSP rejected the inline stylesheet preload handler. The main module now activates the same preload after attaching load and error listeners, including on warm cache hits. The server CSP is unchanged. The browser test waits for the mounted timeline instead of matching the static faculty index.
+- After this change, `npm run lint`, `npm run build` and all 24 focused studio browser checks passed on the isolated production server in Chromium, including CSS activation, the five FEM experiments, six workshops, Back, and console checks. The full check suite is reported in the gallery entry. No remote push for these studio changes.
+
 ### 2026-12-29 — Codex · Course workshops in the 3D studio
 - Integrated four upstream commits through `9811a74`. The new Workshops tab in `/animations` reuses the course asphalt plant, road machinery and soil labs, plus the mechanics, advanced stability/fracture and Chopra viewers. Each scene loads on demand. The six WebP covers (106,398 bytes combined) are captures of these models. Portrait cameras preserve horizontal framing.
 - Verified Back, restored focus, all six WebGL entrances, examples of switching machines/stations/models, and the oedometer link to `fac03/f3_consolidation` and back in Chromium. Gallery checks passed at 320/360/390/430/1366 px, light/dark, fa/en/bi. No physical iOS testing or exhaustive per-model validation. No database changes.

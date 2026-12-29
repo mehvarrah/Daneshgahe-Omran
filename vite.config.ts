@@ -31,7 +31,7 @@ function nonBlockingCssPlugin(): Plugin {
       return html.replace(
         /<link\s+rel="stylesheet"\s+([^>]*href="\/assets\/[^"]+\.css"[^>]*)>/g,
         (_full, attrs: string) =>
-          `<link id="app-main-css" rel="preload" as="style" ${attrs} onload="this.onload=null;this.rel='stylesheet';window.__OMRAN_CSS_READY__=true;" /><noscript><link rel="stylesheet" ${attrs} /></noscript>`
+          `<link id="app-main-css" rel="preload" as="style" ${attrs} /><noscript><link rel="stylesheet" ${attrs} /></noscript>`
       );
     },
   };

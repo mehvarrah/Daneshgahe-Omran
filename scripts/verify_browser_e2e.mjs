@@ -590,8 +590,12 @@ async function main() {
 
     console.log('=== 7. Testing 3D Animations Studio & Multi-Viewport Zero Horizontal Overflow ===');
     await cdp.send('Page.navigate', { url: `${BASE_URL}/#animations` });
-    const animLoaded = await waitForText(cdp, 'FEM', 10000);
+    const animLoaded = await waitForSelector(cdp, '#studio-panel-fem .fem-time input', 25000);
     assert('3D Animations Studio renders cleanly', animLoaded);
+    assert('Production CSS is active without a CSP-blocked inline handler', await cdp.evalExpr(`(() => {
+      const css = document.getElementById('app-main-css');
+      return !css || (css.rel === 'stylesheet' && !!css.sheet && !css.hasAttribute('onload'));
+    })()`));
     for (const scene of ['tension_comp', 'cantilever', 'cross_section', 'material_lab', 'load_path']) {
       const selector = '[data-experiment="' + scene + '"]';
       const found = await waitForSelector(cdp, selector, 10000);

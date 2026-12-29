@@ -84,38 +84,22 @@ if (typeof window !== 'undefined') {
 
 function waitForMainStylesheet(): Promise<void> {
   if (typeof document === 'undefined') return Promise.resolve();
-  const win = window as Window & { __OMRAN_CSS_READY__?: boolean };
+  // The production CSP blocks inline event handlers. Promote the preload from
+  // this module even if the browser finished downloading it before JS started.
   const link = document.getElementById('app-main-css') as HTMLLinkElement | null;
-  if (!link || win.__OMRAN_CSS_READY__ || link.rel === 'stylesheet') {
-    return Promise.resolve();
-  }
+  if (!link || link.rel === 'stylesheet') return Promise.resolve();
   return new Promise((resolve) => {
-    let done = false;
     const finish = () => {
-      if (done) return;
-      done = true;
-      if (link.rel !== 'stylesheet') {
-        link.rel = 'stylesheet';
-      }
+      window.clearTimeout(timer);
+      link.removeEventListener('load', finish);
+      link.removeEventListener('error', finish);
       resolve();
     };
     const timer = window.setTimeout(finish, 3000);
-    link.addEventListener(
-      'load',
-      () => {
-        window.clearTimeout(timer);
-        finish();
-      },
-      { once: true }
-    );
-    link.addEventListener(
-      'error',
-      () => {
-        window.clearTimeout(timer);
-        finish();
-      },
-      { once: true }
-    );
+    link.addEventListener('load', finish);
+    link.addEventListener('error', finish);
+    link.rel = 'stylesheet';
+    if (link.sheet) finish();
   });
 }
 
