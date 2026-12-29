@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-29 — Codex · Master's exam preparation on Today
+- Baseline 7671a4b already contains the exact supplied IRANSansX files and registers regular and bold.
+- Today now links planning, placement, subject tests, past papers and mistake review in study order. Exam goals expand the sequence by default. Local UI change with no persistence migration.
+- npm run check and production build passed. Chromium opened all five destinations across 320, 360, 390, 430 and 1280 px in Persian/English and light/dark cases without document overflow. Next milestone is continuity between completing an exam and the following day's study plan.
+
 ### 2026-12-29 — Codex · CE-100 worked examples and independent practice
 - ProblemFigure shares the player artwork for pins, direct shear, spherical vessels and section profiles. Other variants use the existing engineering diagram with the studio palette. In numerical practice the figure omits solved quantities until the learner answers correctly or views the solution. A new question restores the hidden state.
 - npm run check and npm run build passed. The new regression renders all 164 modules with and without results. Chromium verified example, practice, show solution and new question in eight modules at phone and desktop sizes. No account, grading, progress schema or server changes.

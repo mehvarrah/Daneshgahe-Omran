@@ -258,3 +258,10 @@
   .jy-row:hover:not(:disabled) strong,.jy-goal:hover strong {color:var(--jy-accent)}
   .jy-copy button:hover {transform:translateY(-2px)}
 }
+
+.jy-exam-path {grid-column:1/-1}
+.jy-exam-path ol {list-style:none;padding:0;margin:0}
+.jy-exam-path .jy-row {width:100%;min-height:54px;text-align:start}
+.jy-exam-path .jy-row b {display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:50%;background:#1671d51c;color:inherit;font-variant-numeric:tabular-nums}
+@media(min-width:850px){.jy-exam-path ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}}
+.jy-exam-path summary {cursor:pointer;font-weight:700;font-size:1.1rem;min-height:44px;align-content:center}

@@ -610,6 +610,7 @@ function Roadmap({
             onReview={() => startReview(due, due[0]?.id, activeStageIndex)}
             onMistakes={() => mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes')}
             onPlacement={placement} onPath={() => setExamTab('roadmap')}
+            onPractice={() => setExamTab('custom_exam')} onExam={() => setExamTab('arshad_archive')}
             onPlanner={() => setExamTab('smart_planner')}/>
         ) : examTab === 'focus' ? (
           <FocusRoom lang={langMode} timer={focus} records={p.study?.focus}

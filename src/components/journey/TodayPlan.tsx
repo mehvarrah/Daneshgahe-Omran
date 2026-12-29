@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, CalendarClock, ChartNoAxesColumn, ChevronLeft, ChevronRight, Clock3,
+import { ArrowLeft, ArrowRight, BookOpenCheck, ChartNoAxesColumn, ChevronLeft, ChevronRight, Clock3,
   Flame, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Target, Timer } from 'lucide-react';
 import type { Run } from './Session';
 import type { LangMode } from '../../contracts/app';
@@ -17,6 +17,7 @@ type TodayProps = {
   summary: ReturnType<typeof plan>; streak: number; greet: boolean;
   onContinue: () => void; configure: () => void; onReview: () => void;
   onMistakes: () => void; onPlacement: () => void; onPath: () => void;
+  onPractice?: () => void; onExam?: () => void;
   onPlanner?: () => void;
   resume?: { run: Run; index: number }; save: (p: Progress) => void;
 };
@@ -58,7 +59,7 @@ export function StudyWeek({ week, fa }: { week: ReturnType<typeof recentStudy>; 
 }
 
 export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinue, configure,
-  onReview, onMistakes, onPlacement, onPath, onPlanner, resume, save }: TodayProps) {
+  onReview, onMistakes, onPlacement, onPath, onPlanner, onPractice, onExam, resume, save }: TodayProps) {
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
@@ -123,6 +124,24 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
           </div>
         </div>
       </section>
+      {onPlanner && onPractice && onExam && (
+        <details className="jy-panel jy-exam-path" open={p.goal === 'exam'}>
+          <summary>{t('مسیر آمادگی کنکور ارشد', 'Master’s exam preparation')}</summary>
+          <ol>
+            {([
+              [t('برنامهٔ مطالعه', 'Study plan'), p.examDate ? t('برنامهٔ این هفته را ببین', 'See this week’s schedule') : t('تاریخ آزمون و گرایش را انتخاب کن', 'Choose your date and specialty'), onPlanner],
+              [t('تعیین سطح', 'Placement'), t('نقطهٔ شروع درس‌ها را پیدا کن', 'Find your starting level'), onPlacement],
+              [t('آزمون مبحثی', 'Subject test'), t('درس و تعداد سؤال را انتخاب کن', 'Choose a subject and question count'), onPractice],
+              [t('آزمون سال‌های گذشته', 'Past papers'), t('یک دفترچه را زمان‌دار حل کن', 'Sit a timed paper'), onExam],
+              [t('تحلیل و جبران', 'Review and repair'), t('به دفترچهٔ اشتباهات برگرد', 'Revisit your mistake notebook'), onMistakes],
+            ] as const).map(([name, hint, action], index) => (
+              <li key={index}><button className="jy-row" data-testid={index === 0 ? 'today-open-planner' : undefined} onClick={action}>
+                <b aria-hidden="true">{n(index + 1)}</b><span><strong>{name}</strong>{hint}</span><Go/>
+              </button></li>
+            ))}
+          </ol>
+        </details>
+      )}
       <section className="jy-panel jy-next">
         <h2>{t('گام‌های بعدی', 'Up next')}</h2>
         <button className="jy-row" data-testid="journey-strip-reviews" disabled={!due.length} onClick={onReview}>
@@ -139,18 +158,7 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
           <span><strong>{newLearner ? t('تعیین سطح', 'Placement') : t('نقشهٔ یادگیری', 'Learning map')}</strong>
             {newLearner ? t('نقطهٔ شروع خودت را پیدا کن', 'Find your starting point') : t(n(summary.finished.length) + ' مرحله کامل شده', n(summary.finished.length) + ' steps complete')}</span><Go/>
         </button>
-        {onPlanner && p.goal === 'exam' && (
-          <button className="jy-row" data-testid="today-open-planner" onClick={onPlanner}>
-            <span className="jy-symbol mint"><CalendarClock/></span>
-            <span>
-              <strong>{t('برنامه‌ریز هوشمند کنکور', 'Smart Konkoor planner')}</strong>
-              {p.examDate
-                ? t('برنامهٔ روزانه، هفتگی و جمع‌بندی تا روز آزمون', 'Daily, weekly & final-review schedule')
-                : t('تاریخ کنکور و گرایش هدفت را تنظیم کن', 'Set your exam date & target specialty')}
-            </span>
-            <Go/>
-          </button>
-        )}
+
       </section>
       <StudyWeek week={week} fa={fa}/>
     </div>
