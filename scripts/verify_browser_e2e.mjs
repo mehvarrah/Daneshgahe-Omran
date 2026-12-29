@@ -592,41 +592,28 @@ async function main() {
     await cdp.send('Page.navigate', { url: `${BASE_URL}/#animations` });
     const animLoaded = await waitForText(cdp, 'FEM', 10000);
     assert('3D Animations Studio renders cleanly', animLoaded);
-    // Exercise peak fracture/spark phase (progress = 0.78) across scenes to guard against Three.js Euler warnings
-    await cdp.evalExpr(`(() => {
-      const rng = document.querySelector('main input[type="range"]');
-      if (!rng) return false;
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(rng, '0.78');
-      rng.dispatchEvent(new Event('input', { bubbles: true }));
-      rng.dispatchEvent(new Event('change', { bubbles: true }));
-      return true;
-    })()`);
-    await new Promise((r) => setTimeout(r, 350));
-    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('تیر طره') || b.textContent.includes('Cantilever'))?.click()`);
-    await new Promise((r) => setTimeout(r, 400));
-    await cdp.evalExpr(`(() => {
-      const rng = document.querySelector('main input[type="range"]');
-      if (!rng) return false;
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(rng, '0.78');
-      rng.dispatchEvent(new Event('input', { bubbles: true }));
-      rng.dispatchEvent(new Event('change', { bubbles: true }));
-      return true;
-    })()`);
-    await new Promise((r) => setTimeout(r, 350));
-    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('تست کشش') || b.textContent.includes('Steel vs Concrete'))?.click()`);
-    await new Promise((r) => setTimeout(r, 400));
-    await cdp.evalExpr(`(() => {
-      const rng = document.querySelector('main input[type="range"]');
-      if (!rng) return false;
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(rng, '0.78');
-      rng.dispatchEvent(new Event('input', { bubbles: true }));
-      rng.dispatchEvent(new Event('change', { bubbles: true }));
-      return true;
-    })()`);
-    await new Promise((r) => setTimeout(r, 400));
+    for (const scene of ['tension_comp', 'cantilever', 'cross_section', 'material_lab', 'load_path']) {
+      const selector = '[data-experiment="' + scene + '"]';
+      const found = await waitForSelector(cdp, selector, 10000);
+      if (found) {
+        await cdp.evalExpr(`document.querySelector('${selector}').click()`);
+        await waitForSelector(cdp, selector + '[aria-pressed=true]');
+        await cdp.evalExpr(`(() => {
+          const rng = document.querySelector('.fem-time input');
+          const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          set.call(rng, '0.78');
+          rng.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`);
+      }
+      const ready = found && await waitForSelector(cdp, '.fem-time input[aria-valuetext="78%"]');
+      const valid = ready && await cdp.evalExpr(`(() => {
+        const panel = document.querySelector('.fem-mount');
+        return !!panel.querySelector('canvas, svg') && panel.clientWidth > 0 &&
+          document.querySelectorAll('.fem-readings b').length === 2 &&
+          !/NaN|Infinity/.test(document.querySelector('.fem-readings').innerText);
+      })()`);
+      assert('Studio scrub, stage and readouts for ' + scene, valid);
+    }
 
     // Multi-viewport responsive horizontal overflow audit across 360..1280px
     const viewports = [

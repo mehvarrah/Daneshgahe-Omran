@@ -1,0 +1,489 @@
+.fem-studio {
+  --paper: #fff;
+  --line: #0b325817;
+  --primary: #095fc3;
+  --muted: #516883;
+  --tint: #eaf3ff;
+  --heat: #bd4712;
+  color: #102a47;
+  min-width: 0;
+  container: fem / inline-size;
+  scroll-margin-top: 90px;
+}
+.dark .fem-studio {
+  --paper: #102336;
+  --line: #c8e3ff20;
+  --primary: #87caff;
+  --muted: #b0c6db;
+  --tint: #1d3955;
+  --heat: #ffaf75;
+  color: #eef6ff;
+}
+.fem-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.fem-picker,
+.fem-title,
+.fem-time,
+.fem-transport,
+.fem-readings,
+.fem-lesson h3,
+.fem-more,
+.fem-plot > div {
+  display: flex;
+  align-items: center;
+}
+.fem-picker {
+  gap: 3px;
+  margin: 0 0 10px;
+}
+.fem-picker button,
+.fem-title button,
+.fem-transport button,
+.fem-return,
+.fem-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 720;
+  color: var(--muted);
+  touch-action: manipulation;
+  border-radius: 15px;
+  position: relative;
+}
+.fem-picker button {
+  flex: 1;
+}
+.fem-picker button[aria-pressed='true'] {
+  color: white;
+  background: #0668d4;
+  box-shadow: 0 4px 12px -5px #065fc474;
+}
+.fem-more {
+  color: var(--primary);
+  gap: 6px;
+}
+
+.fem-more select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.fem-studio :is(button, input, summary):focus-visible,
+.fem-more:focus-within {
+  outline: 3px solid #feab30;
+  outline-offset: -2px;
+}
+.fem-player,
+.fem-notes {
+  min-width: 0;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  overflow: hidden;
+  box-shadow: 0 8px 26px -16px #0e345844;
+  align-self: start;
+}
+.fem-viewport {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 35%, #fbfeff 4%, transparent 66%),
+    linear-gradient(155deg, #dcefff, #eaf5ff 75%, #c9e2ff);
+}
+.dark .fem-viewport {
+  background: radial-gradient(ellipse at 50% 32%, #204c7b, #0d2038 80%);
+}
+.fem-viewport::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, currentColor 0.7px, transparent 0.7px),
+    linear-gradient(currentColor 0.7px, transparent 0.7px);
+  color: var(--primary);
+  background-size: 23px 23px;
+  opacity: 0.095;
+  mask-image: linear-gradient(transparent, #000 34%, #000 82%, transparent);
+}
+.fem-title {
+  gap: 6px;
+  padding: 10px 12px 0;
+}
+.fem-title h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(16px, 4.7cqi, 21px);
+  line-height: 1.55;
+  font-weight: 850;
+  margin: 0;
+  text-align: start;
+}
+.fem-title small {
+  display: block;
+  font-weight: 550;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: start;
+}
+.fem-title button {
+  background: color-mix(in srgb, var(--paper) 74%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--primary);
+}
+.fem-title button[aria-pressed='true'] {
+  color: white;
+  background: #1a4779;
+}
+.fem-mount {
+  width: 100%;
+  position: relative;
+  height: clamp(185px, min(80cqi, 100svh - 575px), 370px);
+  direction: ltr;
+}
+.fem-mount canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fem-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+}
+.fem-readings {
+  padding: 0 12px 12px;
+  gap: 8px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.fem-readings > div {
+  flex: 1;
+  display: grid;
+  text-align: center;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  border: 1px solid var(--line);
+  color: var(--primary);
+  padding: 7px;
+  line-height: 1.55;
+}
+.fem-readings > div + div {
+  color: var(--heat);
+}
+.fem-readings span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.fem-readings b {
+  font-size: clamp(16px, 4cqi, 20px);
+  font-weight: 850;
+}
+.fem-deck {
+  padding: 0 18px 13px;
+}
+.fem-time {
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.fem-time input {
+  min-width: 0;
+  flex: 1;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  margin: 0;
+  height: 44px;
+}
+.fem-time input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #0877ed var(--progress), var(--line) var(--progress));
+}
+.fem-time input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: #0673eb;
+  box-shadow: 0 1px 5px #0e366567;
+}
+.fem-time input::-moz-range-track {
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #0877ed var(--progress), var(--line) var(--progress));
+}
+.fem-time input::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: #0673eb;
+}
+.fem-time output {
+  min-width: 40px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: end;
+  color: var(--muted);
+}
+.fem-transport {
+  justify-content: space-between;
+  max-width: 414px;
+  margin: auto;
+}
+.fem-transport button {
+  color: inherit;
+  border-radius: 50%;
+}
+.fem-transport button:last-child {
+  color: var(--primary);
+  font-size: 15px;
+}
+.fem-transport .fem-play {
+  background: linear-gradient(150deg, #0585ff, #0454c0);
+  color: white;
+  box-shadow: 0 4px 13px #0065da33;
+  width: 50px;
+  height: 50px;
+}
+.fem-notes {
+  padding: 16px;
+}
+.fem-lesson h3 {
+  gap: 7px;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: start;
+}
+.fem-lesson h3 svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.fem-lesson p {
+  font-size: 16px;
+  line-height: 1.94;
+  margin-block: 7px 12px;
+}
+.fem-lesson details {
+  border-block: 1px solid var(--line);
+  padding-block: 3px;
+}
+.fem-lesson summary,
+.fem-setting {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.fem-lesson summary {
+  min-height: 44px;
+  align-content: center;
+}
+.fem-lesson details > div {
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.fem-setting {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.fem-setting bdi {
+  color: var(--primary);
+}
+.fem-setting input {
+  width: 100%;
+  direction: ltr;
+  grid-column: 1/-1;
+  min-height: 44px;
+  accent-color: #086dd5;
+  cursor: pointer;
+}
+.fem-plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  direction: ltr;
+  gap: 8px;
+  margin-block: 12px;
+}
+.fem-plot {
+  color: var(--primary);
+  border-radius: 14px;
+  padding: 8px;
+  background: var(--tint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fem-plot[data-warm='true'] {
+  color: var(--heat);
+  background: color-mix(in srgb, var(--heat) 8%, transparent);
+}
+.fem-plot > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.fem-plot svg {
+  width: 100%;
+  display: block;
+}
+.fem-more {
+  margin-top: 7px;
+}
+.fem-return {
+  padding: 0 14px;
+  background: var(--tint);
+  margin-bottom: 10px;
+}
+@container fem (width < 340px) {
+  .fem-picker button {
+    font-size: 13px;
+  }
+  .fem-picker {
+    gap: 1px;
+  }
+  .fem-deck {
+    padding-inline: 12px;
+  }
+  .fem-title {
+    padding-inline: 8px;
+  }
+  .fem-notes {
+    padding: 12px;
+  }
+}
+@container fem (width >= 630px) {
+  .fem-picker button {
+    font-size: 16px;
+  }
+  .fem-mount {
+    height: clamp(294px, 100svh - 485px, 436px);
+  }
+  .fem-title {
+    padding-inline: 19px;
+  }
+  .fem-readings {
+    padding-inline: 18px;
+  }
+}
+@container fem (width >= 840px) {
+  .fem-layout {
+    grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .fem-notes {
+    padding: 20px;
+  }
+  .fem-lesson h3 {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fem-studio button {
+    transition:
+      transform 0.18s ease,
+      background-color 0.2s ease;
+  }
+  .fem-studio button:active {
+    transform: scale(0.94);
+  }
+}
+
+.fem-axis {
+  margin: -3px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+@media (width < 640px) and (height < 780px) {
+  .studio-heading {
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+  .fem-picker {
+    margin-bottom: 5px;
+  }
+  .fem-title {
+    padding-top: 5px;
+  }
+  .fem-readings {
+    padding: 0 7px 7px;
+  }
+  .fem-readings > div {
+    line-height: 1.35;
+    padding: 4px 2px;
+  }
+  .fem-deck {
+    padding-bottom: 7px;
+  }
+  .fem-transport .fem-play {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.fem-unavailable {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 8px;
+  direction: inherit;
+  font-size: 13px;
+}
+.fem-unavailable svg {
+  height: 100%;
+  max-width: 100%;
+}
+.fem-viewport:has(.fem-unavailable) .fem-title button,
+.fem-mount:has(.fem-unavailable) canvas {
+  visibility: hidden;
+}
+
+@media (width < 640px) and (height < 730px) {
+  /* Reserve the safe bottom dock even when the experiment caption wraps. */
+  .fem-mount {
+    height: clamp(150px, 100svh - 504px, 200px);
+  }
+  .fem-deck {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) repeat(4, 44px);
+    direction: ltr;
+    align-items: center;
+    padding: 6px;
+  }
+  .fem-time {
+    grid-area: 1/2;
+    margin-inline: 5px;
+  }
+  .fem-time output {
+    display: none;
+  }
+  .fem-transport {
+    display: contents;
+  }
+  .fem-transport button:first-child {
+    grid-area: 1/1;
+  }
+  .fem-title small {
+    font-size: 11.5px;
+  }
+}
