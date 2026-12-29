@@ -5,7 +5,7 @@ import { cyan, Drawing, fmt, gold, mint, pale, Vector, red } from './Drawing';
 import type { NativeModuleSpec } from '../../../data/module_specs';
 
 type Props = { p: Inputs; phase: number; spec: NativeModuleSpec; fa: boolean };
-export function SectionPlate({ p, phase, spec, fa }: Props) {
+export function SectionPlate({ p, phase, spec, fa, reveal = true }: Props & { reveal?: boolean }) {
   const shear = spec.diagram === 'transverse_shear';
   const peak = spec.fields[1].compute(p);
   const shape = profileFor(spec.key);
@@ -69,15 +69,19 @@ export function SectionPlate({ p, phase, spec, fa }: Props) {
           <text x="81" y="24" fill={pale}>
             {p.b} × {p.h} mm
           </text>
-          <text x="249" y="24" fill={cyan}>
-            {shear ? 'τmax' : '|σ|max'} = {fmt(peak)} MPa
-          </text>
-          <text x="78" y="211" fill={gold}>
-            y = {fmt(z - centroid)} mm
-          </text>
-          <text x="250" y="211" fill={mint}>
-            {shear ? 'τ' : 'σ'} = {fmt(peak * ratio(z, shear), 2)} MPa
-          </text>
+          {reveal && (
+            <>
+              <text x="249" y="24" fill={cyan}>
+                {shear ? 'τmax' : '|σ|max'} = {fmt(peak)} MPa
+              </text>
+              <text x="78" y="211" fill={gold}>
+                y = {fmt(z - centroid)} mm
+              </text>
+              <text x="250" y="211" fill={mint}>
+                {shear ? 'τ' : 'σ'} = {fmt(peak * ratio(z, shear), 2)} MPa
+              </text>
+            </>
+          )}
         </>
       )}
     </Drawing>

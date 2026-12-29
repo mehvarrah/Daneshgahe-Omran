@@ -4,8 +4,15 @@ import type { Inputs } from '../../../lib/mechanics/lesson_motion';
 import { Text, Datum } from '../study/figures/Parts';
 import { Drawing, Vector, cyan, mint, pale, gold, fmt, red } from './Drawing';
 
-type Props = { spec: NativeModuleSpec; p: Inputs; phase: number; fa: boolean; scene: AnimSceneKind };
-export function DirectShearPlate({ spec, p, phase, scene, fa }: Props) {
+type Props = {
+  spec: NativeModuleSpec;
+  p: Inputs;
+  phase: number;
+  fa: boolean;
+  reveal?: boolean;
+  scene: AnimSceneKind;
+};
+export function DirectShearPlate({ spec, p, phase, scene, fa, reveal = true }: Props) {
   const [area, stress] = spec.fields.map((field) => field.compute(p));
   const k = phase * phase * (3 - 2 * phase);
   const cut = scene === 'shear_cut' || scene === 'live_lab';
@@ -79,12 +86,12 @@ export function DirectShearPlate({ spec, p, phase, scene, fa }: Props) {
                     </>
                   )}
               <Text x={180} y={62 - gap / 2}>
-                A = {fmt(area)} mm²
+                {reveal ? `A = ${fmt(area)} mm²` : `b = ${p.b} mm · t = ${p.t} mm`}
               </Text>
             </>
           )}
           <Text x={180} y={216} color={mint}>
-            τ = P / A = {fmt(stress)} MPa
+            {reveal ? `τ = P / A = ${fmt(stress)} MPa` : 'τ = ?'}
           </Text>
         </>
       )}
@@ -92,7 +99,7 @@ export function DirectShearPlate({ spec, p, phase, scene, fa }: Props) {
   );
 }
 
-export function SpherePlate({ spec, p, phase, scene, fa }: Props) {
+export function SpherePlate({ spec, p, phase, scene, fa, reveal = true }: Props) {
   const [sigma, tau] = spec.fields.map((field) => field.compute(p));
   const k = phase * phase * (3 - 2 * phase);
   const thin = p.r / p.t >= 10;
@@ -193,9 +200,11 @@ export function SpherePlate({ spec, p, phase, scene, fa }: Props) {
               ? fa
                 ? 'خارج از محدودهٔ جدارنازک'
                 : 'Outside thin-wall range'
-              : scene === 'mohr_build'
-                ? `τ = σ₁ / 2 = ${fmt(tau)} MPa`
-                : `σ₁ = σ₂ = ${fmt(sigma)} MPa`}
+              : !reveal
+                ? 'σ₁ = σ₂ = ?'
+                : scene === 'mohr_build'
+                  ? `τ = σ₁ / 2 = ${fmt(tau)} MPa`
+                  : `σ₁ = σ₂ = ${fmt(sigma)} MPa`}
           </Text>
         </>
       )}

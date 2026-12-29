@@ -9,6 +9,7 @@
   box-shadow: 0 6px 20px #173a6708;
 }
 .ce-plate-view,
+.ce-problem-figure,
 .me-viewport[data-three='false'],
 .ce-study .ce-thumb {
   color: #e4f2ff;
@@ -183,4 +184,12 @@
     font-weight: 650;
     cursor: pointer;
   }
+}
+
+.ce-study .ce-problem-figure {
+  width: 100%;
+  aspect-ratio: 360 / 236;
+  border-radius: 15px;
+  overflow: hidden;
+  contain: layout paint;
 }

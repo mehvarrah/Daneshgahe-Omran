@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-29 — Codex · CE-100 worked examples and independent practice
+- ProblemFigure shares the player artwork for pins, direct shear, spherical vessels and section profiles. Other variants use the existing engineering diagram with the studio palette. In numerical practice the figure omits solved quantities until the learner answers correctly or views the solution. A new question restores the hidden state.
+- npm run check and npm run build passed. The new regression renders all 164 modules with and without results. Chromium verified example, practice, show solution and new question in eight modules at phone and desktop sizes. No account, grading, progress schema or server changes.
+- Future visual work can extend the shared geometry to additional variants. Keep derived labels out of independent practice.
+
 ### 2026-12-29 — Codex · CE-100 illustrated mechanics
 - Rebased on 092fef8. The 11 statics readings and 16 chapter guides now feature 27 bilingual, scrubbable SVG figures. Reference photos, the truss artwork and the detailed schematics remain available. Diagram zoom pans inside its viewport. Motion stops offscreen and in hidden tabs. Reduced motion starts at a still frame.
 - M1.3 and M14.1 each have six new steps. They use the actual module inputs and fields for direct shear and the free outer surface of a spherical shell. Cylinder formulas stay with the cylindrical models. This review covered these two modules, not every worked solution.

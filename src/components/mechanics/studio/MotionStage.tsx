@@ -1,5 +1,4 @@
-import { DirectShearPlate, SpherePlate } from './ElementPlate';
-import { resolveSubVariant } from '../../../lib/reader/diagram_subvariant';
+import { sharedPlate } from './ProblemFigure';
 import { animateVisible } from './animateVisible';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
@@ -31,9 +30,8 @@ import {
 } from '../../../lib/mechanics/lesson_motion';
 import { prefersReducedMotion } from '../../../platform/webgl/motion_preferences';
 import { readingFor } from './readings';
-import { GearPlate, SectionPlate, AxialPlate } from './Profiles';
+import { GearPlate, AxialPlate } from './Profiles';
 import { BeamPlate } from './BeamPlate';
-import { PinPlate } from './PinPlate';
 import { CirclePlate, TwistPlate, DeflectionPlate } from './ResponsePlates';
 import { ErrorBoundary } from '../../ui/ErrorBoundary';
 
@@ -65,20 +63,13 @@ function Plate({
   change: (v: number) => void;
 }) {
   const props = { spec, p, phase, fa };
-  const variant = resolveSubVariant(spec.diagram, spec.key);
-  if (variant === 'direct_shear') return <DirectShearPlate {...props} scene={slide.animScene} />;
-  if (variant === 'spherical_vessel') return <SpherePlate {...props} scene={slide.animScene} />;
+  const shared = sharedPlate({ ...props, scene: slide.animScene });
+  if (shared) return shared;
   switch (hasSpecialRig(spec.key) ? null : spec.diagram) {
-    case 'pin_clevis':
-    case 'double_shear':
-      return <PinPlate {...props} scene={slide.animScene} double={spec.diagram === 'double_shear'} />;
     case 'gear_train':
       return <GearPlate {...props} />;
     case 'axial_bar':
       return <AxialPlate {...props} />;
-    case 'beam_flexure':
-    case 'transverse_shear':
-      return <SectionPlate {...props} />;
     case 'beam_diagrams':
       return <BeamPlate {...props} move={change} />;
     case 'torsion_shaft':

@@ -1,6 +1,6 @@
 import { CourseTitle, moduleHeading } from '../mechanics/study/CourseTitle';
 import { CourseTabs } from '../mechanics/study/CourseTabs';
-import {SectionPlate} from '../mechanics/studio/Profiles';
+import { ProblemFigure } from '../mechanics/studio/ProblemFigure';
 import React, {useState, useEffect, useMemo} from 'react';
 import {
   CheckCircle2,
@@ -15,7 +15,6 @@ import {
 import type { LangMode } from '../../contracts/app';
 import type { NativeModulePlayerProps, PracticeSubTab } from '../mechanics/studio/player_types';
 export type { NativeModulePlayerProps } from '../mechanics/studio/player_types';
-import { EngineeringDiagram } from '../diagrams/EngineeringDiagram';
 import {MotionStage} from '../mechanics/studio/MotionStage';
 import {Header} from '../mechanics/studio/Header';
 import {constrainInputs} from '../../lib/mechanics/lesson_motion';
@@ -275,13 +274,7 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
         {sceneIdx === 1 && (
           <div className="ce-example grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                {spec.diagram === 'beam_flexure' || spec.diagram === 'transverse_shear' ? (
-                       <div className="me-blueprint w-full h-full rounded-xl">
-                         <SectionPlate spec={spec} p={simParams} phase={.65} fa={isRtl} />
-                       </div>
-                     ) : (<EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={simParams} animPhase={0.65} mode="stage" langMode={langMode} />)}
-              </div>
+              <ProblemFigure spec={spec} p={simParams} lang={langMode} />
 
               <div className="space-y-2">
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -397,13 +390,8 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
                     </button>
                   </div>
 
-                  <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                    {spec.diagram === 'beam_flexure' || spec.diagram === 'transverse_shear' ? (
-                       <div className="me-blueprint w-full h-full rounded-xl">
-                         <SectionPlate spec={spec} p={tryParams} phase={.65} fa={isRtl} />
-                       </div>
-                     ) : (<EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={tryParams} animPhase={0.5} mode="stage" langMode={langMode} />)}
-                  </div>
+                  <ProblemFigure spec={spec} p={tryParams} lang={langMode}
+                      reveal={showTrySolution || spec.fields.every(f => tryFieldStatus[f.id] === 'correct')} />
 
                   <div className="grid grid-cols-2 gap-2">
                     {spec.params.map((pm) => (
