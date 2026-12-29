@@ -1,3 +1,4 @@
+import { elementModel } from '../../data/chapters/lesson_types';
 import type { DiagramType } from '../../data/module_specs';
 
 export type DiagramSubVariant =
@@ -5,6 +6,7 @@ export type DiagramSubVariant =
   | 'pin_double'
   | 'shear_key_gear'
   | 'two_bar_truss'
+  | 'direct_shear'
   | 'axial_basic'
   | 'bolted_flange'
   | 'bolted_splice'
@@ -86,6 +88,7 @@ export function resolveSubVariant(diagram: DiagramType, modKey?: string): Diagra
   if (diagram === 'inertia_mohr') return 'inertia_mohr';
 
   if (diagram === 'axial_bar') {
+    if (elementModel(k) === 'direct_shear') return 'direct_shear';
     if (k.includes('m01_09')) return 'shear_key_gear';
     if (k.includes('m01_04')) return 'two_bar_truss';
     return 'axial_basic';
@@ -166,7 +169,7 @@ export function resolveSubVariant(diagram: DiagramType, modKey?: string): Diagra
   }
 
   if (diagram === 'pressure_vessel') {
-    if (k.includes('m14_01')) return 'spherical_vessel';
+    if (elementModel(k) === 'spherical_vessel') return 'spherical_vessel';
     if (k.includes('m14_03')) return 'helical_weld';
     if (k.includes('m14_04') || k.includes('m14_05')) return 'tank_strain_gage';
     return 'cylindrical_vessel';

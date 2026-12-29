@@ -87,6 +87,19 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = memo(({
 
   const renderContent = () => {
     switch (v) {
+      case 'direct_shear': {
+        const shift = phase * 18;
+        return (
+          <g>
+            <rect x={100 + shift} y="61" width="180" height="46" rx="5" className="fill-sky-600/30 stroke-sky-600 dark:stroke-sky-400" strokeWidth="2" />
+            <rect x={100 - shift} y="113" width="180" height="46" rx="5" className="fill-teal-600/30 stroke-teal-600 dark:stroke-teal-400" strokeWidth="2" />
+            <path d="M56 110H324" strokeDasharray="5 3" className="stroke-rose-500" strokeWidth="2" />
+            <path d={`M${280+shift} 86H348`} className="stroke-amber-600 dark:stroke-amber-400" markerEnd={`url(#${arrowAmber})`} strokeWidth="3" />
+            <path d={`M${100-shift} 135H32`} className="stroke-amber-600 dark:stroke-amber-400" markerEnd={`url(#${arrowAmber})`} strokeWidth="3" />
+            {showLabels && <text x="190" y="188" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[14px] font-bold">V = {p.P} kN · A = {p.b * p.t} mm²</text>}
+          </g>
+        );
+      }
       case 'pin_single':
       case 'pin_double': {
         const isDouble = v === 'pin_double';

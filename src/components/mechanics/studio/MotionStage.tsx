@@ -1,3 +1,5 @@
+import { DirectShearPlate, SpherePlate } from './ElementPlate';
+import { resolveSubVariant } from '../../../lib/reader/diagram_subvariant';
 import { animateVisible } from './animateVisible';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
@@ -63,6 +65,9 @@ function Plate({
   change: (v: number) => void;
 }) {
   const props = { spec, p, phase, fa };
+  const variant = resolveSubVariant(spec.diagram, spec.key);
+  if (variant === 'direct_shear') return <DirectShearPlate {...props} scene={slide.animScene} />;
+  if (variant === 'spherical_vessel') return <SpherePlate {...props} scene={slide.animScene} />;
   switch (hasSpecialRig(spec.key) ? null : spec.diagram) {
     case 'pin_clevis':
     case 'double_shear':

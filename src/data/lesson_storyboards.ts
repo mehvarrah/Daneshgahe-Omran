@@ -1,37 +1,8 @@
+import { elementModel, type LessonSlide } from './chapters/lesson_types';
+import { directShearSteps, sphereSteps } from './chapters/element_steps';
 import { DiagramType, NativeModuleSpec } from './module_specs';
 
-export type AnimSceneKind =
-  | 'overview'
-  | 'fbd_forces'
-  | 'explode_load'
-  | 'cut_gross'
-  | 'cut_net'
-  | 'shear_cut'
-  | 'bearing_proj'
-  | 'wedge_fbd'
-  | 'curve_trace'
-  | 'torsion_twist'
-  | 'beam_sweep'
-  | 'centroid_build'
-  | 'shear_slip'
-  | 'elastic_super'
-  | 'mohr_build'
-  | 'vessel_cut'
-  | 'stress_profile'
-  | 'elastic_unload'
-  | 'live_lab';
-
-export interface LessonSlide {
-  id: string;
-  animScene: AnimSceneKind;
-  titleFa: string;
-  titleEn: string;
-  narrationFa: string;
-  narrationEn: string;
-  calloutFa: string;
-  calloutEn: string;
-  eq?: string;
-}
+export type { AnimSceneKind, LessonSlide } from './chapters/lesson_types';
 
 /**
  * Generates a rich 6-to-7 slide choreographed interactive storyboard for EVERY module
@@ -39,6 +10,9 @@ export interface LessonSlide {
  */
 export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] {
   const d: DiagramType = spec.diagram;
+  const variant = elementModel(spec.key);
+  if (variant === 'direct_shear') return directShearSteps();
+  if (variant === 'spherical_vessel') return sphereSteps();
   const th0 = spec.theorySteps[0];
   const th1 = spec.theorySteps[1];
   const th2 = spec.theorySteps[2];
@@ -1137,20 +1111,15 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
   // CHAPTER 14: THIN-WALLED PRESSURE VESSELS (6 Slides)
   // =========================================================================
   if (d === 'pressure_vessel') {
-    const isSphere = spec.key.includes('m14_01');
     const isHelical = spec.key.includes('m14_03');
     return [
       {
         id: 'pv-1',
         animScene: 'overview',
-        titleFa: isSphere
-          ? 'گام ۱: مخزن کروی جدارنازک تحت فشار داخلی یکنواخت p'
-          : isHelical
+        titleFa: isHelical
           ? 'گام ۱: مخزن استوانه‌ای با درز جوش مارپیچی با زاویه β'
           : 'گام ۱: مخزن استوانه‌ای جدارنازک و شرط هندسی r/t ≥ 10',
-        titleEn: isSphere
-          ? 'Step 1: Thin-Walled Spherical Pressure Vessel'
-          : isHelical
+        titleEn: isHelical
           ? 'Step 1: Cylindrical Pressure Vessel With Helical Weld'
           : 'Step 1: Thin-Walled Cylinder & r/t ≥ 10 Criterion',
         narrationFa: spec.problemFa,
@@ -1164,15 +1133,11 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
         animScene: 'fbd_forces',
         titleFa: 'گام ۲: تعادل فشار داخلی سیال با تنش حلقوی دیواره (Hoop Equilibrium)',
         titleEn: 'Step 2: Free-Body Pressure Balance for Hoop Stress σ₁',
-        narrationFa: isSphere
-          ? 'با برش نیم‌کره، فشار داخلی روی دایره πr² (نیروی p·πr²) توسط تنش یکنواخت محیطی روی رینگ دیواره (2πr·t) متعادل می‌شود.'
-          : 'با برش طولی استوانه، فشار داخلی p روی مساحت مستطیل تصویرشده (2r·L) توسط دو دیواره برش‌خورده (2t·L) تحمل می‌شود و σ₁ = p·r/t به‌دست می‌آید.',
-        narrationEn: isSphere
-          ? 'Cut the sphere through its equator: fluid force p·(πr²) balances membrane tension σ·(2πr·t) around the thin ring.'
-          : 'Slice the cylinder longitudinally: internal pressure force p·(2r·L) is balanced by two wall strips 2·σ₁·(t·L), yielding σ₁ = pr/t.',
+        narrationFa: 'با برش طولی استوانه، فشار داخلی p روی مساحت مستطیل تصویرشده (2r·L) توسط دو دیواره برش‌خورده (2t·L) تحمل می‌شود و σ₁ = p·r/t به‌دست می‌آید.',
+        narrationEn: 'Slice the cylinder longitudinally: internal pressure force p·(2r·L) is balanced by two wall strips 2·σ₁·(t·L), yielding σ₁ = pr/t.',
         calloutFa: 'در مخزن استوانه‌ای، تنش محیطی (حلقوی) دقیقاً دو برابر تنش طولی است!',
         calloutEn: 'In a closed cylindrical tank, hoop stress is twice the longitudinal stress (σ₁ = 2·σ₂).',
-        eq: isSphere ? 'σ = p·r / (2t)' : 'σ₁ = p·r / t   (Hoop Stress)',
+        eq: 'σ₁ = p·r / t   (Hoop Stress)',
       },
       {
         id: 'pv-3',
@@ -1187,7 +1152,7 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
           : 'Cut perpendicular to the cylinder axis: end-cap pressure p·πr² pulls the circular wall area 2πr·t, producing axial stress σ₂ = pr/(2t).',
         calloutFa: isHelical ? 'درز جوش طولی مستقیماً تحت بیشترین تنش محیطی (σ₁) قرار دارد!' : 'به همین دلیل شکست مخازن استوانه‌ای معمولاً با شکاف طولی (عمود بر تنش حلقوی) آغاز می‌شود.',
         calloutEn: isHelical ? 'Longitudinal seam welds see full σ₁, whereas helical seams experience combined (σ_n, τ_w).' : 'Over-pressurized cylinders split longitudinally perpendicular to the larger hoop stress σ₁!',
-        eq: isSphere ? 'σ₁ = σ₂ = p·r / (2t)' : 'σ₂ = p·r / (2t)   (Axial Stress)',
+        eq: 'σ₂ = p·r / (2t)   (Axial Stress)',
       },
       {
         id: 'pv-4',
@@ -1200,7 +1165,7 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
           'In-plane max shear in a cylinder is only pr/(4t), yet including out-of-plane stress σ₃ = 0 yields a larger 3D Mohr circle with absolute max shear τ_max,abs = pr/(2t)!',
         calloutFa: 'در مخزن کروی برش درون‌صفحه صفر است اما برش سه‌بعدی برابر pr/(4t) وجود دارد!',
         calloutEn: 'Even a spherical vessel (zero in-plane shear) still carries 3D shear τ_abs = pr/(4t)!',
-        eq: isSphere ? 'τ_max,abs = σ / 2 = p·r / (4t)' : 'τ_max,abs = σ₁ / 2 = p·r / (2t)',
+        eq: 'τ_max,abs = σ₁ / 2 = p·r / (2t)',
       },
       {
         id: 'pv-5',

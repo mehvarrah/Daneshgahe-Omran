@@ -1,3 +1,4 @@
+import { elementModel } from './chapters/lesson_types';
 import { profileFor, sectionProfile } from './chapters/section_profile';
 
 export type DiagramType =
@@ -308,20 +309,23 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
     if (m.file.includes('m01_11') || m.file.includes('m01_12') || m.file.includes('m01_13')) {
       return makeInclinedPlaneSpec(key);
     }
+    const direct = elementModel(m.file) === 'direct_shear';
     const isPunch = m.file.includes('m01_10');
     const isFlange = m.file.includes('m01_06');
     const isKey = m.file.includes('m01_09');
     return {
       key,
       diagram: isPunch ? 'punch_shear' : isFlange ? 'bolted_flange' : 'axial_bar',
-      problemFa: isPunch
+      problemFa: direct
+        ? 'نیروی برشی P روی سطح مستطیلی به عرض b و عمق t منتقل می‌شود. تنش برشی میانگین را محاسبه کنید.'
+        : isPunch
         ? 'برای ایجاد سوراخ به قطر d در ورق به ضخامت t، پانچ نیروی P وارد می‌کند. مساحت برش‌خورده جداره استوانه و تنش برشی پانچ را بیابید.'
         : isFlange
         ? 'در اتصال فلنج پیچی با n پیچ به قطر d، گشتاور یا نیروی برشی بین صفحات انتقال می‌یابد. تنش برشی میانگین در هر پیچ را محاسبه کنید.'
         : isKey
         ? 'یک خار مستطیلی به عرض b و طول L گشتاور T را از شفت به شعاع r به چرخ‌دنده منتقل می‌کند. نیروی برشی و تنش برشی خار را بیابید.'
         : 'با داشتن نیروی محوری یا برشی P و ابعاد سطح مقطع (عرض b و ضخامت t)، تنش میانگین ایجادشده در عضو را محاسبه کنید.',
-      problemEn: m.comment,
+      problemEn: direct ? 'Find the average shear stress when force P acts along a rectangular interface of width b and depth t.' : m.comment,
       theorySteps: [
         {
           titleFa: 'تشخیص سطح مقطع مؤثر',
@@ -343,7 +347,7 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           titleEn: 'Compute Average Stress',
           bodyFa: 'با تبدیل نیرو به نیوتن و مساحت به میلی‌متر مربع، تنش مستقیماً بر حسب مگاپاسکال (MPa) حاصل می‌شود.',
           bodyEn: 'Converting force to Newtons (kN × 1000) and area to mm² yields stress directly in MPa.',
-          eq: isPunch || isFlange || isKey ? 'τ_avg = V / A_v' : 'σ_avg = P / A',
+          eq: direct || isPunch || isFlange || isKey ? 'τ_avg = V / A_v' : 'σ_avg = P / A',
         },
       ],
       params: isPunch
@@ -387,10 +391,10 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
             },
             {
               id: 'stress',
-              labelFa: 'تنش میانگین',
-              labelEn: 'Average Stress',
+              labelFa: direct ? 'تنش برشی میانگین' : 'تنش میانگین',
+              labelEn: direct ? 'Average shear stress' : 'Average Stress',
               unit: 'MPa',
-              formulaStr: 'σ = (P × 1000) / (b · t)',
+              formulaStr: direct ? 'τ = (P × 1000) / (b · t)' : 'σ = (P × 1000) / (b · t)',
               compute: (p) => (p.P * 1000) / (p.b * p.t),
             },
           ],
@@ -1316,20 +1320,20 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
   }
 
   if (chId === 'ch14') {
-    const isSphere = m.file.includes('m14_01');
+    const isSphere = elementModel(m.file) === 'spherical_vessel';
     return {
       key,
       diagram: 'pressure_vessel',
       problemFa: isSphere
-        ? 'یک مخزن کروی جدارنازک با شعاع داخلی r و ضخامت دیواره t تحت فشار داخلی p قرار دارد. تنش نرمال غشایی و بیشینه برش دیواره را محاسبه کنید.'
+        ? 'یک مخزن کروی جدارنازک با شعاع داخلی r و ضخامت دیواره t تحت فشار داخلی p قرار دارد. تنش نرمال غشایی و بیشینه برش در سطح بیرونی آزاد دیواره را محاسبه کنید.'
         : 'مخزنی استوانه‌ای به شعاع داخلی r و ضخامت t تحت فشار داخلی p است. تنش محیطی (حلقوی) σ_hoop، تنش محوری σ_axial و برش مطلق را تعیین کنید.',
-      problemEn: m.comment,
+      problemEn: isSphere ? 'Determine the membrane stress and maximum shear at the free outer surface of a thin spherical pressure vessel.' : m.comment,
       theorySteps: [
         {
           titleFa: 'شرط جدارنازک، تنش‌های اصلی و برش مطلق ۳بعدی',
           titleEn: 'Thin-Wall Criterion, Membrane Stresses & 3D Max Shear',
-          bodyFa: 'برای r/t ≥ 10 توزیع تنش یکنواخت است. نکته مهم: در استوانه برش داخل صفحه pr/(4t) است اما با لحاظ سطح آزاد بیرونی (σ₃=0)، بیشینه برش مطلق برابر pr/(2t) می‌باشد!',
-          bodyEn: 'For r/t ≥ 10, stresses are uniform across t. Crucial 3D check: in-plane cylinder shear is pr/(4t), whereas with outer σ₃ = 0, absolute max shear is τ_max,abs = σ₁/2 = pr/(2t).',
+          bodyFa: isSphere ? 'در تقریب غشایی، تنش‌های دو راستای مماسی کره برابرند. روی سطح بیرونی آزاد تنش شعاعی صفر است و بیشینه برش سه‌بعدی نصف تنش غشایی است.' : 'برای r/t ≥ 10 توزیع تنش یکنواخت است. نکته مهم: در استوانه برش داخل صفحه pr/(4t) است اما با لحاظ سطح آزاد بیرونی (σ₃=0)، بیشینه برش مطلق برابر pr/(2t) می‌باشد!',
+          bodyEn: isSphere ? 'The two tangential stresses are equal. At the free outer surface, radial stress is zero and maximum shear is half the membrane stress.' : 'For r/t ≥ 10, stresses are uniform across t. Crucial 3D check: in-plane cylinder shear is pr/(4t), whereas with outer σ₃ = 0, absolute max shear is τ_max,abs = σ₁/2 = pr/(2t).',
           eq: isSphere ? 'σ_sphere = (p · r) / (2t)  ,  τ_max,abs = (p · r) / (4t)' : 'σ_hoop = (p · r) / t  ,  σ_axial = (p · r) / (2t)  ,  τ_max,abs = (p · r) / (2t)',
         },
       ],
@@ -1385,16 +1389,16 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           ],
       checkpoints: [
         {
-          qFa: 'در مخزن استوانه‌ای جدارنازک، نسبت تنش محیطی (حلقوی) به تنش محوری چقدر است؟',
-          qEn: 'In a cylindrical thin-walled pressure vessel, what is the ratio of hoop stress to longitudinal stress?',
+          qFa: isSphere ? 'نسبت دو تنش اصلی مماسی در یک مخزن کروی جدارنازک تحت فشار یکنواخت چقدر است؟' : 'در مخزن استوانه‌ای جدارنازک، نسبت تنش محیطی (حلقوی) به تنش محوری چقدر است؟',
+          qEn: isSphere ? 'What is the ratio of the two tangential principal stresses of a uniformly pressurized thin sphere?' : 'In a cylindrical thin-walled pressure vessel, what is the ratio of hoop stress to longitudinal stress?',
           options: [
             { fa: '۲ برابر (σ_hoop = 2 · σ_axial)', en: '2× (σ_hoop = 2 · σ_axial)' },
             { fa: 'برابر (۱ به ۱)', en: '1× (equal)' },
             { fa: 'نصف (۰.۵ برابر)', en: '0.5× (half)' },
           ],
-          answerIdx: 0,
-          explainFa: 'چون pr/t دو برابر pr/(2t) است، تنش حلقوی دو برابر تنش طولی است.',
-          explainEn: 'Hoop stress pr/t is twice longitudinal stress pr/(2t).',
+          answerIdx: isSphere ? 1 : 0,
+          explainFa: isSphere ? 'به دلیل تقارن کروی هر دو تنش مماسی برابر pr/(2t) هستند.' : 'چون pr/t دو برابر pr/(2t) است، تنش حلقوی دو برابر تنش طولی است.',
+          explainEn: isSphere ? 'By symmetry both tangential stresses equal pr/(2t).' : 'Hoop stress pr/t is twice longitudinal stress pr/(2t).',
         },
       ],
     };
