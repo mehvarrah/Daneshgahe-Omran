@@ -46,3 +46,21 @@ test('leaves pure Persian prose and Persian-unit counts untouched', () => {
     { kind: 'text', val: prose },
   ]);
 });
+
+test('isolates variable-first inequalities and equations inside RTL headings', () => {
+  assert.deepEqual(splitBidiProtectedPlainText('تنش در مخازن استوانه‌ای و کروی (r/t ≥ 10)'), [
+    { kind: 'text', val: 'تنش در مخازن استوانه‌ای و کروی (' },
+    { kind: 'ltr', val: 'r/t ≥ 10' },
+    { kind: 'text', val: ')' },
+  ]);
+  assert.deepEqual(splitBidiProtectedPlainText('بیشینه تنش برشی مطلق سه‌بعدی (σ₃ = 0)'), [
+    { kind: 'text', val: 'بیشینه تنش برشی مطلق سه‌بعدی (' },
+    { kind: 'ltr', val: 'σ₃ = 0' },
+    { kind: 'text', val: ')' },
+  ]);
+  assert.deepEqual(splitBidiProtectedPlainText('جریان برشی q = VQ/I در تیر'), [
+    { kind: 'text', val: 'جریان برشی ' },
+    { kind: 'ltr', val: 'q = VQ/I' },
+    { kind: 'text', val: ' در تیر' },
+  ]);
+});

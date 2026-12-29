@@ -15,15 +15,15 @@
   --uni-ui-size: 1rem;
   --uni-title-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
   --uni-section-size: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
-  --uni-subheading-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --uni-subheading-size: clamp(1.0625rem, 1rem + 0.35vw, 1.21875rem);
 }
 
 /* Direction can change several times on one bilingual page. Inherit from
    the nearest explicit boundary. The build tool rewrites :dir() using
    :lang(), which misses an English block inside a Persian document. */
 :root, [dir="rtl"], [lang|="fa"]:not([dir]) {
-  --uni-reading-size: clamp(1.0625rem, 4.45vw, 1.125rem);
-  --uni-reading-leading: 2;
+  --uni-reading-size: clamp(0.96875rem, 4.1vw, 1.0625rem);
+  --uni-reading-leading: 1.95;
   --uni-reading-align: start;
   @media (width >= 30rem) {
     --uni-reading-align: justify;

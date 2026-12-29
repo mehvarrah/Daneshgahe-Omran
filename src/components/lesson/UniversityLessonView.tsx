@@ -2544,51 +2544,47 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {/* Tiered Worked Examples (Basic -> Intermediate -> Advanced) + Case Studies */}
       {ext && (ext.tieredExamples?.length || ext.caseStudies?.length) ? (
         <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9b`} minHeight={340}>
-        <section className="cv-auto bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
+        <section className="cv-auto bg-transparent border-0 p-0 sm:bg-white sm:dark:bg-[#122333] sm:border sm:border-[#647783]/22 sm:dark:border-[#243B4E] sm:rounded-2xl sm:p-6 space-y-5">
           {ext.tieredExamples && ext.tieredExamples.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-base font-bold text-[#173B59] dark:text-white">
+              <h2 className="uni-h2 text-[#173B59] dark:text-white">
                 {t('۹ب. مثال‌های حل‌شده سه‌سطحی (مقدماتی، متوسط، پیشرفته)', '9B. 3-Level Solved Examples (Basic, Intermediate, Advanced)')}
               </h2>
               <div className="space-y-4">
                 {ext.tieredExamples.map((ex, idx) => (
                   <article
                     key={idx}
-                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-3"
+                    className="rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-3.5 sm:p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-teal-800 dark:text-teal-300">
                         <RichMathText text={langMode === 'en' ? ex.levelEn : ex.levelFa} />
                       </span>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         <RichMathText text={langMode === 'en' ? ex.standardBasisEn : ex.standardBasisFa} />
                       </span>
                     </div>
-                    <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
+                    <h3 className="uni-h3 font-bold text-[#173B59] dark:text-white">
                       <RichMathText text={langMode === 'en' ? ex.titleEn : ex.titleFa} />
                     </h3>
-                    <p className="text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg p-3 leading-relaxed">
+                    <p className="text-slate-700 dark:text-slate-300 bg-slate-50/70 dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-xl p-3">
                       <RichMathText text={langMode === 'en' ? ex.givenEn : ex.givenFa} />
                     </p>
-                    <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                    <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                       <strong>{uiLang === 'fa' ? 'فرضیات: ' : 'Assumptions: '}</strong>
                       <RichMathText text={(langMode === 'en' ? ex.assumptionsEn : ex.assumptionsFa).join(' · ')} />
                     </div>
                     <div className="space-y-2">
                       {ex.steps.map((st, sIdx) => (
-                        <div key={sIdx} className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1.5">
-                          <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                        <div key={sIdx} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#122333] p-3 space-y-1.5">
+                          <div className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
                             <RichMathText text={langMode === 'en' ? st.en : st.fa} />
                           </div>
-                          {st.latex && (
-                            <div dir="ltr" className="formula-scroll-box text-teal-800 dark:text-teal-300">
-                              <TextbookMath expr={st.latex} displayMode size="sm" defer />
-                            </div>
-                          )}
+                          {st.latex && <LessonEquation expr={st.latex} fa={isRtl} />}
                         </div>
                       ))}
                     </div>
-                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-3 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                    <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-3 text-sm font-semibold text-emerald-900 dark:text-emerald-200 leading-relaxed">
                       <RichMathText text={langMode === 'en' ? ex.answerEn : ex.answerFa} />
                     </div>
                   </article>
@@ -2599,36 +2595,48 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
           {ext.caseStudies && ext.caseStudies.length > 0 && (
             <div className="space-y-3 pt-4 border-t border-[#647783]/22 dark:border-[#243B4E]">
-              <h2 className="text-base font-bold text-[#173B59] dark:text-white">
+              <h2 className="uni-h2 text-[#173B59] dark:text-white">
                 {t('۱۰ب. مطالعه موردی مهندسی و درس‌آموخته‌ها', '10B. Engineering Case Study & Lessons Learned')}
               </h2>
               {ext.caseStudies.map((cs) => (
                 <article
                   key={cs.id}
-                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2.5 text-xs"
+                  className="rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-3.5 sm:p-5 space-y-3"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#173B59] dark:text-white">
+                  <div className="space-y-1.5">
+                    <h3 className="uni-h3 font-bold text-[#173B59] dark:text-white">
                       <RichMathText text={langMode === 'en' ? cs.titleEn : cs.titleFa} />
                     </h3>
-                    <span className="font-mono-tabular text-[11px] text-amber-800 dark:text-amber-300 font-semibold">
+                    <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                       {cs.isHypothetical
                         ? uiLang === 'fa' ? 'مطالعه آموزشی فرضی (شفاف)' : 'Hypothetical Educational Case'
                         : uiLang === 'fa' ? 'پروژه مستند' : 'Documented Project'}
-                    </span>
+                    </div>
                   </div>
-                  <div className="text-slate-500 dark:text-slate-400">
-                    <RichMathText text={`${langMode === 'en' ? cs.contextEn : cs.contextFa} · ${cs.standardBasis}`} />
+                  <div className="space-y-1 text-sm text-slate-600 dark:text-slate-400 border-b border-[#647783]/15 dark:border-[#243B4E] pb-2.5">
+                    <div className="leading-relaxed">
+                      <RichMathText text={langMode === 'en' ? cs.contextEn : cs.contextFa} />
+                    </div>
+                    {cs.standardBasis && (
+                      <div
+                        dir={/[\u0600-\u06FF]/.test(cs.standardBasis) ? undefined : 'ltr'}
+                        className={`text-xs text-slate-500 dark:text-slate-400 leading-relaxed ${
+                          /[\u0600-\u06FF]/.test(cs.standardBasis) ? '' : 'text-left'
+                        }`}
+                      >
+                        <RichMathText text={cs.standardBasis} />
+                      </div>
+                    )}
                   </div>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <p className="text-slate-700 dark:text-slate-300">
                     <strong>{uiLang === 'fa' ? 'صورت مسئله: ' : 'Challenge: '}</strong>
                     <RichMathText text={langMode === 'en' ? cs.problemEn : cs.problemFa} />
                   </p>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <p className="text-slate-700 dark:text-slate-300">
                     <strong>{uiLang === 'fa' ? 'راه‌حل مهندسی: ' : 'Engineering Solution: '}</strong>
                     <RichMathText text={langMode === 'en' ? cs.solutionSummaryEn : cs.solutionSummaryFa} />
                   </p>
-                  <ul className="list-disc ps-4 space-y-1 text-slate-700 dark:text-slate-300">
+                  <ul className="list-disc ps-5 space-y-1.5 text-slate-700 dark:text-slate-300">
                     {(langMode === 'en' ? cs.lessonsLearnedEn : cs.lessonsLearnedFa).map((lItem, i) => (
                       <li key={i}><RichMathText text={lItem} /></li>
                     ))}

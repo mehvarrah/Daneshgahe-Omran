@@ -699,12 +699,12 @@ export const FAC02_DETERMINATE_BEAMS_LESSONS: Record<string, StandardUniversityL
     diagramCaptionEn: 'Method of Joints (2 eqns), Ritter section cut ($\\le 3$ unknowns), zero-force bar detection, and explicit Tension/Compression callouts.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_axial_clevis_test.webp',
-        titleFa: 'آزمایشگاه اتصال مفصلی دوصله‌ای و محور انتقال نیروی کششی/فشاری',
-        titleEn: 'Pinned Clevis & Axial Bar Test Rig Demonstrating Two-Force Member Action',
-        captionFa: 'اتصال پین ایده‌آل اجازه دوران می‌دهد تا نیرو تنها در راستای محور میله (کشش یا فشار خالص) منتقل شود.',
-        captionEn: 'Ideal pin connection eliminates end bending so force travels strictly axially.',
-        kind: 'lab_setup',
+        src: '/images/lessons/truss_gusset_joint.webp',
+        titleFa: 'خرپای سقفی فولادی پرات با اتصالات ورق گره (Gusset Plate) پیچی',
+        titleEn: 'Wide-Span Steel Pratt Roof Truss with Bolted Gusset-Plate Joints',
+        captionFa: 'اعضای یال بالا، یال پایین، قائم و قطری در گره‌ها از طریق ورق گره به یکدیگر می‌رسند؛ هم‌راستایی محورهای اعضا در مرکز گره، لنگر ثانویه را به حداقل می‌رساند.',
+        captionEn: 'Top chord, bottom chord, verticals, and diagonals converge concentrically at bolted gusset plates to carry loads primarily through axial action.',
+        kind: 'field_photo',
       },
     ],
     commonMistakesFa: [

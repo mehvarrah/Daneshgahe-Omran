@@ -521,7 +521,7 @@ function renderCompiledParts(parts: MathPart[], keyPrefix: string, disableIntera
           'aria-label': texToAccessibleLabel(p.tex),
         })}
         className={`katex-textbook ${disableInteractive ? '' : 'ifi-formula-host'} ${p.isDisplay
-          ? 'block my-2 text-center' : 'inline-block align-baseline mx-0.5 text-[0.95em]'}`}
+          ? 'block my-2 text-center' : 'inline-block align-baseline mx-0.5'}`}
         dangerouslySetInnerHTML={{ __html: p.html }}
       />
     )

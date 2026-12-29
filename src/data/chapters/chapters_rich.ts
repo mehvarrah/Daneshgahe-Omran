@@ -1053,8 +1053,8 @@ export const CHAPTERS_RICH: Record<string, ChapterRichMeta> = {
     topics: [
       { fa: 'تنش محیطی (حلقوی) و طولی در مخازن استوانه‌ای جدارنازک', en: 'Hoop (Circumferential) & Longitudinal Cylindrical Stress' },
       { fa: 'تنش یکنواخت غشایی در مخازن کروی و مقایسه با استوانه', en: 'Spherical Membrane Stress & Cylinder Comparison' },
-      { fa: 'تفاوت کلیدی τ_max,in = pr/(4t) با τ_max,abs = pr/(2t)', en: 'In-Plane Shear pr/(4t) vs. Absolute 3D Shear pr/(2t)' },
-      { fa: 'تنش عمودی و برشی روی درز جوش مارپیچی (Helical Weld)', en: 'Normal & Shear Stress on Helical Weld Seams' },
+      { fa: 'تفاوت کلیدی $\\tau_{\\max,\\text{in}} = pr/(4t)$ با $\\tau_{\\max,\\text{abs}} = pr/(2t)$', en: 'In-Plane Shear $pr/(4t)$ vs. Absolute 3D Shear $pr/(2t)$' },
+      { fa: 'تنش عمودی و برشی روی درز جوش مارپیچی (Helical\u00A0Weld)', en: 'Normal & Shear Stress on Helical Weld Seams' },
     ],
     solvingSteps: [
       {

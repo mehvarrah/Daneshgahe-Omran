@@ -245,6 +245,15 @@ function heroImage(file: string, altFa: string, altEn: string) {
 }
 
 export function lessonHeroImage(subtopicId: string): { src: string; fallbackSrc: string; altFa: string; altEn: string } | null {
+  // Dedicated local WebP truss artwork for both Statics ST-105 and Structural SA-211
+  if (subtopicId === 'f1_trusses' || subtopicId === 'f2_truss_analysis') {
+    return {
+      src: '/images/lessons/truss_bridge_hero.webp',
+      fallbackSrc: '/images/lessons/truss_gusset_joint.webp',
+      altFa: 'تصویر آموزشی تحلیل خرپا: پل خرپایی فولادی پرات با تکیه‌گاه مفصلی و غلتکی، اعضای قائم و قطری و ورق‌های اتصال (Gusset Plate)',
+      altEn: 'Truss analysis illustration: steel Pratt truss bridge showing pin and roller supports, vertical posts, diagonals and bolted gusset plates',
+    };
+  }
   // MSc graduate lesson groups (media repo lessons/; onError fallback hides the
   // image until each file is uploaded, so lessons never break pre-upload).
   if (subtopicId.startsWith('f11_msc_')) return heroImage('msc-marine-hero.webp', 'تصویر آموزشی مهندسی دریایی و سواحل: سکو و موج‌شکن و بندر', 'Marine and coastal engineering illustration: platform, breakwater and port');
@@ -286,6 +295,7 @@ export function LessonHeroImage({ subtopicId, fa }: { subtopicId: string; fa: bo
   const [stage, setStage] = useState<'primary' | 'fallback' | 'hidden'>('primary');
   if (!hero || stage === 'hidden') return null;
   const caption = fa ? hero.altFa : hero.altEn;
+  const isLocalTruss = subtopicId === 'f1_trusses' || subtopicId === 'f2_truss_analysis';
   return (
     <figure
       data-lesson-hero-figure={subtopicId}
@@ -296,11 +306,12 @@ export function LessonHeroImage({ subtopicId, fa }: { subtopicId: string; fa: bo
         src={stage === 'primary' ? hero.src : hero.fallbackSrc}
         alt={caption}
         width={1200}
-        height={571}
+        height={isLocalTruss ? 670 : 571}
         loading="eager"
         decoding="async"
+        referrerPolicy="no-referrer"
         onError={() => setStage((s) => (s === 'primary' ? 'fallback' : 'hidden'))}
-        className="w-full h-auto block dark:brightness-[0.84] dark:contrast-[1.06] dark:saturate-[0.9]"
+        className="w-full h-auto block dark:brightness-[0.88] dark:contrast-[1.05] dark:saturate-[0.92]"
       />
       <figcaption className="px-4 py-2 text-xs font-medium text-[#465E70] dark:text-[#A9C2D6] border-t border-[#647783]/15 dark:border-[#243B4E]">
         {caption}

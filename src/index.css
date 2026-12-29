@@ -358,7 +358,13 @@
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  padding-bottom: 2px;
+  padding-block: 0.25rem 0.4rem;
+  padding-inline: 0.2rem;
+  scrollbar-width: none;
+}
+
+.katex-textbook .katex-display::-webkit-scrollbar {
+  display: none;
 }
 
 .katex-textbook .katex {
@@ -368,8 +374,8 @@
 
 @media (max-width: 639px) {
   .katex-textbook .katex {
-    font-size: 0.94em;
-    line-height: 1.42;
+    font-size: 1.02em;
+    line-height: 1.45;
   }
 }
 

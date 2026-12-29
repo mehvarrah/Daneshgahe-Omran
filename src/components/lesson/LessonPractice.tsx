@@ -77,7 +77,7 @@ function PracticeSet({ items, fa, continuous }: { items: PracticeQuestion[]; fa:
   return (
     <div className="space-y-3">
       {!continuous && items.length > 1 && (
-        <div ref={top} tabIndex={-1} className="study-pane space-y-2 scroll-mt-20 rounded-lg">
+        <div ref={top} tabIndex={-1} className="space-y-2 scroll-mt-24 rounded-lg focus-visible:outline-2 focus-visible:outline-[#007aff]">
           <div className="flex flex-wrap justify-between gap-2 text-sm font-medium text-[#42627c] dark:text-[#bbd7eb]">
             <span aria-live="polite">{fa ? `سؤال ${number(index + 1)} از ${number(items.length)}` : `Question ${index + 1} of ${items.length}`}</span>
             <span>{fa ? `${number(solved)} درست` : `${solved} correct`}</span>

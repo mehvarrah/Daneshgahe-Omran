@@ -42,7 +42,7 @@ function EquationLine({ expr, fa, enlarged }: EquationProps) {
         aria-label={wide ? (fa ? 'فرمول با پیمایش افقی' : 'Horizontally scrollable equation') : undefined}
         className="formula-scroll-box rounded-md focus-visible:outline-2 focus-visible:outline-[#007aff]">
         <div ref={content} className="w-max">
-          <TextbookMath expr={expr} displayMode defer className={enlarged ? 'text-2xl!' : 'text-lg!'} />
+          <TextbookMath expr={expr} displayMode defer className={enlarged ? 'text-xl sm:text-2xl!' : 'text-sm sm:text-base!'} />
         </div>
       </div>
       {wide && (
