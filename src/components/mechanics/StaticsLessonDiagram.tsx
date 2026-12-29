@@ -1,5 +1,7 @@
+import { SketchLens } from './study/figures/SketchLens';
+import { animateVisible } from './studio/animateVisible';
 import {TrussStage} from './studio/TrussStage';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import type { LessonDiagramType } from '../../data/university_lessons_types';
 import { SvgSymText } from '../lesson/TextbookMath';
@@ -143,13 +145,13 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     return () => mq.removeEventListener?.('change', sync);
   }, []);
 
-  // Purposeful parameter sweep animation (paused by default & gated by reduced-motion)
+  const stage = useRef<HTMLDivElement>(null);
+  const cursor = useRef(0);
   useEffect(() => {
     if (!isInteractive || !isAnimating || reducedMotion) return;
-    let rafId = 0;
-    const start = performance.now();
-    const step = (now: number) => {
-      const elapsed = (now - start) / 1000;
+    return animateVisible(stage.current, (dt) => {
+      cursor.current += dt;
+      const elapsed = cursor.current;
       if (type === 'statics_fbd_intro') {
         setFbdPosLocal(Number(oscillateRange(elapsed, 0.22, 0.78, 4.4).toFixed(2)));
       } else if (type === 'vector_parallelogram') {
@@ -173,10 +175,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
       } else {
         setSlopeLocal(Math.round(oscillateRange(elapsed, 8, 46, 5.0)));
       }
-      rafId = window.requestAnimationFrame(step);
-    };
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
+    });
   }, [isInteractive, isAnimating, reducedMotion, type]);
 
   const stopAnimation = () => {
@@ -188,6 +187,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     setFbdWLocal(60);
     setFbdPosLocal(0.5);
     setF1Local(40);
+    cursor.current = 0;
     setT1Local(30);
     setMomXLocal(3);
     setMomYLocal(1.5);
@@ -211,7 +211,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const t2Len = Math.max(26, Math.min(70, (res.T2_kN / res.weight_kN) * 86));
 
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={
@@ -254,6 +255,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
               : 'Free-Body Diagram: Rigid Equilibrium ΣFy = T₁ + T₂ − W = 0'}
           </text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -333,7 +335,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const ry = y1 + (y2 - oy) + (f3 > 0 ? y3 - oy : 0);
 
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'متوازی‌الاضلاع برآیند بردارهای نیرو' : 'Force vector parallelogram resultant diagram'}
@@ -373,6 +376,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
           <text x={rx + 6} y={ry - 4} fontSize="12" fontWeight="700" className="fill-rose-600 dark:fill-rose-400">R = ΣF</text>
           <circle cx={ox} cy={oy} r="3.5" className="fill-slate-900 dark:fill-white" />
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -427,7 +431,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const py = 148 - Math.max(-45, Math.min(95, y * 42));
     const { M_O_kNm: MoDemo, leverArm_m } = computeVarignonMoment(x, y, 20, -35);
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'گشتاور نیرو و قضیه وارینیون حول مبدأ' : 'Force moment and Varignon theorem about origin O'}
@@ -462,6 +467,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
             d⊥ = {leverArm_m.toFixed(2)} m
           </text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -517,7 +523,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const ayLen = Math.max(24, Math.min(54, (Ay / 100) * 64));
     const byLen = Math.max(24, Math.min(54, (By / 100) * 64));
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'نمودار جسم آزاد و واکنش‌های تکیه‌گاهی تیر ساده' : 'Simply supported beam free-body diagram and reactions'}
@@ -553,6 +560,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
             By = {By.toFixed(1)} kN
           </text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -589,7 +597,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
   if (type === 'truss_joint_section') {
     const res = computeTrussForces(params?.P_kN ?? trussPLocal, 8, params?.h_m ?? trussHLocal);
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
         <TrussStage res={res} fa={lang === 'fa'} interactive={isInteractive} />
         {isInteractive && (
           <InteractiveControlBar
@@ -649,7 +657,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const loadX = 70 + (res.loadPos_m / res.span_m) * 250;
 
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'قاب سازه‌ای با عضو دونیروای فشاری BC و تیر چندنیروای AB' : 'Structural frame with two-force strut BC and multi-force beam AB'}
@@ -687,6 +696,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
           <text x="328" y="66" fontSize="11" fontWeight="700" className="fill-slate-900 dark:fill-slate-100">B</text>
           <text x="80" y="172" fontSize="11" fontWeight="700" className="fill-slate-900 dark:fill-slate-100">C</text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -747,7 +757,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const naY = 166 - (cen.yBar_mm / 120) * 128;
 
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'مرکز سطح مقطع T مرکب و برآیند بار مثلثی' : 'Composite T-section centroid and triangular load resultant'}
@@ -797,6 +808,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
           <text x="285" y="168" fontSize="10.5" fontWeight="700" className="fill-[#007AFF] dark:fill-[#5AC8FA]">x̄ = ⅔ L</text>
           <text x="376" y="168" fontSize="10.5" className="fill-slate-500 dark:fill-slate-400">⅓ L</text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -836,7 +848,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const boxY = 104 - boxSvgH / 2;
 
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'ممان دوم سطح مقطع قوطی و قضیه محورهای موازی' : 'Hollow box moment of inertia and parallel-axis theorem'}
@@ -877,6 +890,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
             rx = √(Ix / A) = {box.rx_mm.toFixed(1)} mm
           </text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -920,7 +934,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const midY = (topY + 174) / 2;
 
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'اصل کار مجازی و پایداری انرژی پتانسیل' : 'Principle of virtual work and potential energy stability'}
@@ -969,6 +984,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
           </text>
           <text x="256" y="194" fontSize="10.5" className="fill-slate-600 dark:fill-slate-300">dV/dθ = 0</text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -1007,7 +1023,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const wallSvgW = 36 + ((wall.B_m - 1.4) / 2.0) * 44;
 
     return (
-      <div>
+      <div ref={stage} className="ce-sweep">
+        <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
         <svg
           role="img"
           aria-label={lang === 'fa' ? 'مسیر انتقال بار ثقلی ساختمان و پایداری دیوار حائل' : 'Building gravity load path and retaining wall stability'}
@@ -1056,6 +1073,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
             FS_OT = {wall.fsOT.toFixed(2)} · FS_slide = {wall.fsSlide.toFixed(2)} ({wall.safe ? 'OK' : 'UNSAFE'})
           </text>
         </svg>
+        </SketchLens>
         {isInteractive && (
           <InteractiveControlBar
             lang={lang}
@@ -1095,7 +1113,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
   const fric = computeInclineFriction(params?.theta_slope_deg ?? slopeLocal, params?.mu_s ?? muLocal);
   const slipOffset = fric.willSlip ? Math.min(34, (fric.theta_deg - fric.phi_s_deg) * 1.4) : 0;
   return (
-    <div>
+    <div ref={stage} className="ce-sweep">
+      <SketchLens fa={lang === 'fa'} enabled={isInteractive}>
       <svg
         role="img"
         aria-label={lang === 'fa' ? 'اصطکاک کولمب روی سطح شیب‌دار و آستانه لغزش' : 'Coulomb friction on an inclined plane and slip threshold'}
@@ -1148,6 +1167,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
               : `Static Equilibrium (θ ≤ φ_s = ${fric.phi_s_deg.toFixed(1)}°)`}
         </text>
       </svg>
+      </SketchLens>
       {isInteractive && (
         <InteractiveControlBar
           lang={lang}

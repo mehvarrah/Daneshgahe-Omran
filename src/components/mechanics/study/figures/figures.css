@@ -1,0 +1,186 @@
+.ce-study .ce-plate {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  color: var(--ce-ink);
+  background: var(--ce-paper);
+  border: 1px solid var(--ce-line);
+  box-shadow: 0 6px 20px #173a6708;
+}
+.ce-plate-view,
+.me-viewport[data-three='false'],
+.ce-study .ce-thumb {
+  color: #e4f2ff;
+  background-color: #081e36;
+  background-image:
+    linear-gradient(#79b9f30e 1px, transparent 1px), linear-gradient(90deg, #79b9f30e 1px, transparent 1px),
+    radial-gradient(ellipse at 42% 32%, #184b78, transparent 76%);
+  background-size:
+    20px 20px,
+    20px 20px,
+    100% 100%;
+}
+.ce-plate-view {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 4px 0 12px;
+}
+.ce-plate-view .me-drawing {
+  width: 100%;
+  height: auto;
+  max-width: 440px;
+  direction: ltr;
+}
+.ce-plate-view .me-drawing text {
+  font: 650 16px var(--font-sans, sans-serif);
+  text-anchor: middle;
+  stroke: #0b2949;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.ce-plate-view output {
+  font: 600 clamp(0.91rem, 3.8vw, 1.05rem) / 1.6 var(--font-sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+  color: #f3faff;
+  text-align: center;
+}
+.ce-study .ce-plate figcaption {
+  padding: 12px 16px 8px;
+  line-height: 1.75;
+  text-align: start;
+  font-size: var(--ce-body);
+  align-self: center;
+  min-width: 0;
+}
+.ce-plate figcaption [lang='en'] {
+  color: var(--ce-quiet);
+  margin-top: 4px;
+}
+.ce-transport {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.ce-study .ce-transport button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+  color: white;
+  background: var(--ce-fill);
+  cursor: pointer;
+}
+.ce-transport input {
+  height: 44px;
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--ce-blue);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+@media (min-width: 768px) {
+  .ce-plate {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .ce-plate-view .me-drawing {
+    max-width: 375px;
+  }
+  .ce-study .ce-plate figcaption {
+    padding: clamp(16px, 3vw, 36px);
+    font-size: 1.1rem;
+  }
+  .ce-transport {
+    margin-top: 20px;
+  }
+}
+
+/* The older SVG scenes use Tailwind color tokens. Give their paper, leader lines,
+   members and vectors the same contrast in both campus themes. */
+.ce-study :is(.ce-thumb, .me-legacy) {
+  --color-slate-50: #0b2949;
+  --color-slate-100: #deedff;
+  --color-slate-200: #c1d9f3;
+  --color-slate-300: #a1bbd9;
+  --color-slate-400: #90b3d5;
+  --color-slate-500: #89accd;
+  --color-slate-600: #b4d2ec;
+  --color-slate-700: #bdd8f2;
+  --color-slate-800: #ddedff;
+  --color-slate-900: #f3f9ff;
+  --color-teal-100: #205e8d;
+  --color-teal-200: #42b5d3;
+  --color-teal-300: #83e8ff;
+  --color-teal-400: #63e1f3;
+  --color-teal-500: #56cee7;
+  --color-teal-600: #4ac3ed;
+  --color-teal-700: #63e1f3;
+  --color-teal-800: #9aeeff;
+  --color-amber-400: #ffbd60;
+  --color-amber-500: #ffbd60;
+  --color-amber-600: #ffbd60;
+  --color-amber-700: #ffd491;
+  --color-rose-400: #ff897b;
+  --color-rose-500: #ff897b;
+  --color-rose-600: #ff897b;
+  --color-rose-700: #ffa293;
+  --color-sky-600: #91caff;
+  --color-sky-700: #91caff;
+}
+.ce-study :is(.ce-thumb, .me-legacy) svg > .me-paper {
+  fill: transparent;
+}
+.ce-study .me-legacy {
+  background: transparent;
+}
+.ce-study :is(.ce-thumb, .me-legacy) svg text {
+  paint-order: stroke;
+  stroke: #0b2949;
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+.ce-study .ce-sweep button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.ce-study .ce-sweep input[type='range'] {
+  height: 44px;
+  accent-color: var(--ce-blue);
+}
+.ce-study .ce-lens {
+  container-type: inline-size;
+}
+.ce-lens-window {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: 12px;
+}
+.ce-study .ce-lens-window > svg {
+  border-color: var(--ce-line);
+  background-color: var(--ce-soft);
+}
+.ce-study .ce-lens-window[data-enlarged='true'] > svg {
+  width: 700px;
+  max-width: none;
+}
+.ce-lens > button {
+  display: none;
+}
+@container (max-width:640px) {
+  .ce-study .ce-lens > button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 0.91rem;
+    color: var(--ce-blue);
+    font-weight: 650;
+    cursor: pointer;
+  }
+}

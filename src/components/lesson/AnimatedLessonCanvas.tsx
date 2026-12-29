@@ -2280,7 +2280,7 @@ function renderDefs(
           <path d="M 0 1.5 L 10 5 L 0 8.5 z" className="fill-sky-600 dark:fill-sky-400" />
         </marker>
       </defs>
-      <rect width="460" height="250" className="fill-slate-50 dark:fill-[#0C161A]" />
+      <rect width="460" height="250" className="me-paper fill-slate-50 dark:fill-[#0C161A]" />
       <rect width="460" height="250" fill={`url(#${gridId})`} className="text-slate-700 dark:text-slate-300" />
     </>
   );

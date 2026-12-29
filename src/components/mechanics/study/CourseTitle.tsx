@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BookOpen } from 'lucide-react';
 import type { LangMode } from '../../../contracts/app';
 import './course.css';
+import './figures/figures.css';
 
 // Keep the source code available for notes and search, separate from the readable title.
 export function moduleHeading(text: string) {

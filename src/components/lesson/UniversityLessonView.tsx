@@ -1,3 +1,4 @@
+import { ConceptPlate } from '../mechanics/study/figures/ConceptPlate';
 import { CourseTitle } from '../mechanics/study/CourseTitle';
 import { Headphones } from 'lucide-react';
 import { PlantLauncher } from '../asphalt-lab/PlantLauncher';
@@ -269,6 +270,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const mechanics = lesson.facultyId === 'fac01';
+  const sharedStaticsHero = mechanics && lesson.subtopicId !== 'f1_trusses' && !!lesson.diagramType;
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [enlarged, setEnlarged] = useState(false);
@@ -652,6 +654,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   }
 
   const ext = lesson.academicExt;
+  const reviewDate = (date: string) => uiLang === 'fa'
+    ? /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? jalaliDateFa(`${date}T12:00:00Z`)
+      : date.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+    : date;
   const allBibliographies = [
     ...FAC01_BIBLIOGRAPHY,
     ...FAC02_BIBLIOGRAPHY,
@@ -864,11 +871,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <>
                 <span aria-hidden="true" className="opacity-50">·</span>
                 <bdi dir="ltr" className="font-mono-tabular">
-                  {uiLang === 'fa'
-                    ? /^\d{4}-\d{2}-\d{2}$/.test(ext.lastReviewedDate)
-                      ? jalaliDateFa(`${ext.lastReviewedDate}T12:00:00Z`)
-                      : ext.lastReviewedDate.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
-                    : ext.lastReviewedDate}
+                  {reviewDate(ext.lastReviewedDate)}
                 </bdi>
                 {ext.version && (
                   <>
@@ -971,6 +974,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <ChopraCh05TextbookStudio fa={isRtl} />
           </Suspense>
         )}
+        {mechanics && lesson.diagramType && (
+          <ConceptPlate key={lesson.subtopicId} topic={lesson.diagramType} lang={langMode} />
+        )}
         {mechanics && facultyPodcastForLesson(lesson.subtopicId) && (
           <details className="ce-podcast" key={`podcast-${lesson.subtopicId}`}>
             <summary><Headphones size={18} aria-hidden/>{isRtl ? 'پادکست این درس' : 'Lesson podcast'}</summary>
@@ -983,7 +989,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           label={isRtl ? 'پیش‌نیازها و اهداف درس' : 'Prerequisites and goals'}>
         <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-4">
           {mechanics && ext && <div className="ce-secondary">
-            {isRtl ? 'آخرین بازبینی' : 'Last review'} <bdi dir="ltr">{ext.lastReviewedDate}</bdi>
+            {isRtl ? 'آخرین بازبینی' : 'Last review'} <bdi dir="ltr">{reviewDate(ext.lastReviewedDate)}</bdi>
             {ext.version && <> · <bdi dir="ltr">{ext.version}</bdi></>}
           </div>}
           {ext && (
@@ -1018,9 +1024,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </div>
       </section>
 
+          {sharedStaticsHero && <LessonHeroImage subtopicId={lesson.subtopicId} fa={isRtl} />}
         </MobileStudyDetails>
 
-      <LessonHeroImage subtopicId={lesson.subtopicId} fa={uiLang === 'fa'} />
+      {!sharedStaticsHero && <LessonHeroImage subtopicId={lesson.subtopicId} fa={isRtl} />}
 
       {/* Mental map / advance organizer (Ausubel; Novak concept maps):
           where you came from, where you are, where this leads, and why. */}

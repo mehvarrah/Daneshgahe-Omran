@@ -725,7 +725,7 @@ async function main() {
     await cdp.send('Page.navigate', { url: `${BASE_URL}/ch03` });
     await waitForSelector(cdp, '[data-ce-tab="formulas"]');
     await cdp.evalExpr(`document.querySelector('[data-ce-tab="formulas"]').click()`);
-    const moduli = '[data-ifi-tex*="G = E/"]';
+    const moduli = '.ce-equations [data-ifi-tex*="G"][data-ifi-tex*="E"]';
     const found = await waitForSelector(cdp, moduli);
     assert('Mechanics chapter 3 shear modulus equation renders', found);
     if (found) {

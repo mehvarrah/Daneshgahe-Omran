@@ -1,3 +1,5 @@
+import { SketchLens } from '../mechanics/study/figures/SketchLens';
+import { ConceptPlate } from '../mechanics/study/figures/ConceptPlate';
 import React, { memo, useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -108,6 +110,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
       <div className="ce-guide-content">
         {activeTab === 'concepts' && (
           <div className="space-y-7">
+            <ConceptPlate key={chapterMeta.id} topic={chapterMeta.id} lang={langMode} />
             {/* PART 0: VISUAL LAB PHOTO & BESPOKE ENGINEERING DIAGRAM */}
             {visualPack && (
               <div className="space-y-3">
@@ -207,7 +210,9 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
                     </div>
 
                     <div className="rounded-xl bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 p-2 overflow-hidden">
-                      <MechanicsChapterDiagram chapterId={chapterMeta.id} langMode={langMode} />
+                      <SketchLens fa={uiLang === 'fa'}>
+                        <MechanicsChapterDiagram chapterId={chapterMeta.id} langMode={langMode} />
+                      </SketchLens>
                     </div>
 
                     <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">

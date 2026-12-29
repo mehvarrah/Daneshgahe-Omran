@@ -1210,7 +1210,7 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = memo(({
         </marker>
       </defs>
 
-      <rect width="380" height="220" className="fill-slate-50 dark:fill-[#0C161A]" />
+      <rect width="380" height="220" className="me-paper fill-slate-50 dark:fill-[#0C161A]" />
       <rect width="380" height="220" fill={`url(#${gridId})`} className="text-slate-700 dark:text-slate-300" />
 
       {renderContent()}

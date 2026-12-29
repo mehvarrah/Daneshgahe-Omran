@@ -6,7 +6,7 @@
   border-radius: 18px;
   background: var(--ce-paper);
 }
-.ce-chapter :is(.ce-prerequisites, .ce-switcher) button {
+.ce-chapter :is(.ce-prerequisites, .ce-switcher) > button {
   text-align: start;
   font-size: 0.94rem;
   display: flex;
@@ -19,7 +19,7 @@
   cursor: pointer;
 }
 .ce-switcher button:is(:hover, [aria-current]),
-.ce-prerequisites button:hover {
+.ce-prerequisites > button:hover {
   background: var(--ce-tint);
   color: var(--ce-blue);
 }

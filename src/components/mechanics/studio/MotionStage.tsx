@@ -1,3 +1,4 @@
+import { animateVisible } from './animateVisible';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
@@ -179,37 +180,19 @@ export function MotionStage({ spec, lang, slides, dark, p, set, step, select, ex
   };
   useEffect(() => {
     if (!play) return;
-    let id = 0,
-      prev = 0;
-    const tick = (now: number) => {
-      if (!prev) prev = now;
-      if (now - prev >= 1000 / 40) {
-        const next = advanceLesson(cursor.current, (now - prev) / 1000, speed, auto, last);
-        prev = now;
-        seek(next.time);
-        if (next.advance) {
-          select(step + 1);
-          show('text');
-          return;
-        }
-        if (!next.playing) {
-          run(false);
-          return;
-        }
+    return animateVisible(frame.current, (seconds) => {
+      const next = advanceLesson(cursor.current, seconds, speed, auto, last);
+      seek(next.time);
+      if (next.advance) {
+        select(step + 1);
+        show('text');
+        return false;
       }
-      id = requestAnimationFrame(tick);
-    };
-    const visibility = () => {
-      cancelAnimationFrame(id);
-      prev = 0;
-      if (!document.hidden) id = requestAnimationFrame(tick);
-    };
-    visibility();
-    document.addEventListener('visibilitychange', visibility);
-    return () => {
-      cancelAnimationFrame(id);
-      document.removeEventListener('visibilitychange', visibility);
-    };
+      if (!next.playing) {
+        run(false);
+        return false;
+      }
+    }, 40);
   }, [play, auto, speed, last, step, select]);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
