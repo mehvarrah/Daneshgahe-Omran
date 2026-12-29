@@ -586,6 +586,108 @@ export const FAC11_BRIDGES_PODCAST = makeEpisode({
   ariaEn: 'the bridge engineering podcast',
 });
 
+export const FAC03_GEOTECH_BEARING_PODCAST = makeEpisode({
+  id: 'fac03-geotech-bearing-capacity-ep04',
+  path: 'audio/fac03-geotech/fac03-geotech-bearing-capacity-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 14 * 60 + 51,
+  kickerFa: 'پادکست صوتی · ظرفیت باربری پی',
+  kickerEn: 'Audio Podcast · Bearing Capacity of Foundations',
+  titleFa: 'رازهای ظرفیت باربری خاک و تئوری ترزاقی',
+  titleEn: 'Secrets of Soil Bearing Capacity and Terzaghi Theory',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص درس ظرفیت باربری پی — از گسیختگی خاک زیر فونداسیون تا ظرفیت نهایی و مجاز ترزاقی',
+  subtitleFaCode: 'q_ult',
+  subtitleFaSuffix: 'و نقش نشست، ضریب اطمینان، آب زیرزمینی و خروج از مرکزیت بار.',
+  subtitleEn: 'Two-host educational podcast on bearing capacity: Terzaghi ultimate capacity, allowable pressure, settlement and groundwater effects.',
+  ariaFa: 'پادکست ظرفیت باربری پی',
+  ariaEn: 'the bearing capacity podcast',
+});
+
+export const FAC04_GEOMETRIC_DESIGN_PODCAST = makeEpisode({
+  id: 'fac04-geometric-design-ep03',
+  path: 'audio/fac04-highway-transport/fac04-geometric-design-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 29 * 60 + 1,
+  kickerFa: 'پادکست صوتی · طراحی هندسی راه',
+  kickerEn: 'Audio Podcast · Geometric Design of Highways',
+  titleFa: 'هنر پنهان طراحی هندسی راه',
+  titleEn: 'The Hidden Art of Highway Geometric Design',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص طراحی هندسی راه — از سرعت طرح و قوس افقی و بربلندی تا فاصلهٔ دید',
+  subtitleFaCode: 'SSD',
+  subtitleFaSuffix: 'و شیب طولی، قوس قائم و مقطع عرضی ایمن.',
+  subtitleEn: 'Two-host educational podcast on geometric design: design speed, horizontal curves, superelevation, sight distance and vertical alignment.',
+  ariaFa: 'پادکست طراحی هندسی راه',
+  ariaEn: 'the geometric design podcast',
+});
+
+export const FAC05_RC_SHEAR_TORSION_PODCAST = makeEpisode({
+  id: 'fac05-rc-shear-torsion-ep03',
+  path: 'audio/fac05-concrete/fac05-rc-shear-torsion-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 24 * 60 + 7,
+  kickerFa: 'پادکست صوتی · برش و پیچش تیر بتن‌آرمه',
+  kickerEn: 'Audio Podcast · Shear and Torsion in RC Beams',
+  titleFa: 'چرا تیرهای بتنی مورب می‌شکنند؟',
+  titleEn: 'Why Do Concrete Beams Crack Diagonally?',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص برش و پیچش بتن‌آرمه — از ترک قطری و سهم بتن و خاموت تا پیچش',
+  subtitleFaCode: 'V_u = φ(V_c + V_s)',
+  subtitleFaSuffix: 'و تفاوت پیچش تعادلی و سازگاری و شکست ترد برشی.',
+  subtitleEn: 'Two-host educational podcast on RC shear and torsion: diagonal cracking, stirrups, concrete contribution and brittle shear failure.',
+  ariaFa: 'پادکست برش و پیچش تیر بتن‌آرمه',
+  ariaEn: 'the RC shear and torsion podcast',
+});
+
+export const FAC10_CPM_PERT_PODCAST = makeEpisode({
+  id: 'fac10-cpm-pert-ep03',
+  path: 'audio/fac10-construction/fac10-cpm-pert-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 16 * 60 + 11,
+  kickerFa: 'پادکست صوتی · برنامه‌ریزی پروژه CPM و PERT',
+  kickerEn: 'Audio Podcast · CPM and PERT Project Scheduling',
+  titleFa: 'مدیریت پروژه با مسیر بحرانی و پرت',
+  titleEn: 'Project Management with Critical Path and PERT',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص CPM و PERT — از مسیر بحرانی و شناوری تا زودترین و دیرترین زمان',
+  subtitleFaCode: 'ES / EF / LS / LF',
+  subtitleFaSuffix: 'و عدم قطعیت مدت فعالیت‌ها در PERT و تأخیر پروژه.',
+  subtitleEn: 'Two-host educational podcast on CPM/PERT: critical path, float, early/late dates and duration uncertainty.',
+  ariaFa: 'پادکست CPM و PERT',
+  ariaEn: 'the CPM and PERT podcast',
+});
+
+export const FAC09_LEVELING_PODCAST = makeEpisode({
+  id: 'fac09-leveling-ep03',
+  path: 'audio/fac09-surveying/fac09-leveling-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 20 * 60 + 13,
+  kickerFa: 'پادکست صوتی · ترازیابی نقشه‌برداری',
+  kickerEn: 'Audio Podcast · Surveying Leveling',
+  titleFa: 'ترازیابی دقیق و عملکرد دوربین نقشه‌برداری',
+  titleEn: 'Precise Leveling and How the Level Instrument Works',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص ترازیابی — از قرائت شاخص و ارتفاع نقطه تا خطای بست',
+  subtitleFaCode: 'HI = Elev + BS',
+  subtitleFaSuffix: 'و ترازیابی پروفیل طولی و مقطع عرضی مسیر.',
+  subtitleEn: 'Two-host educational podcast on leveling: staff readings, height of instrument, misclosure and profile leveling.',
+  ariaFa: 'پادکست ترازیابی',
+  ariaEn: 'the leveling podcast',
+});
+
+export const FAC12_MATH_ODE_PODCAST = makeEpisode({
+  id: 'fac12-math-ode-first-order-ep04',
+  path: 'audio/fac12-math/fac12-math-ode-first-order-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 28 * 60,
+  kickerFa: 'پادکست صوتی · معادلات دیفرانسیل مرتبه اول',
+  kickerEn: 'Audio Podcast · First-Order Differential Equations',
+  titleFa: 'نجات آسمان‌خراش‌ها با معادلات دیفرانسیل',
+  titleEn: 'Saving Skyscrapers with Differential Equations',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص مدل‌سازی با ODE مرتبه اول — از نرخ تغییر و جدایی‌پذیر و خطی تا تخلیهٔ مخزن و تحکیم',
+  subtitleFaCode: "dy/dx + P(x)y = Q(x)",
+  subtitleFaSuffix: 'و سردشدن بتن و شرط اولیه در مسائل واقعی عمران.',
+  subtitleEn: 'Two-host educational podcast on first-order ODE modeling: separable and linear equations, tank drainage, consolidation and initial conditions.',
+  ariaFa: 'پادکست معادلات دیفرانسیل مرتبه اول',
+  ariaEn: 'the first-order ODE podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -633,6 +735,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f6_compression: FAC06_STEEL_BUCKLING_PODCAST,
   f8_fluids: FAC08_FLUID_BERNOULLI_PODCAST,
   f11_bridges: FAC11_BRIDGES_PODCAST,
+  f3_bearing: FAC03_GEOTECH_BEARING_PODCAST,
+  f4_geometric: FAC04_GEOMETRIC_DESIGN_PODCAST,
+  f5_shear_torsion: FAC05_RC_SHEAR_TORSION_PODCAST,
+  f10_cpm_pert: FAC10_CPM_PERT_PODCAST,
+  f9_leveling: FAC09_LEVELING_PODCAST,
+  f12_e1: FAC12_MATH_ODE_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

@@ -32,6 +32,12 @@ import {
   FAC06_STEEL_BUCKLING_PODCAST,
   FAC08_FLUID_BERNOULLI_PODCAST,
   FAC11_BRIDGES_PODCAST,
+  FAC03_GEOTECH_BEARING_PODCAST,
+  FAC04_GEOMETRIC_DESIGN_PODCAST,
+  FAC05_RC_SHEAR_TORSION_PODCAST,
+  FAC10_CPM_PERT_PODCAST,
+  FAC09_LEVELING_PODCAST,
+  FAC12_MATH_ODE_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -81,6 +87,12 @@ test('intro podcasts are removed from first lessons; topic episodes stay', () =>
   assert.equal(facultyPodcastForLesson('f6_compression'), FAC06_STEEL_BUCKLING_PODCAST);
   assert.equal(facultyPodcastForLesson('f8_fluids'), FAC08_FLUID_BERNOULLI_PODCAST);
   assert.equal(facultyPodcastForLesson('f11_bridges'), FAC11_BRIDGES_PODCAST);
+  assert.equal(facultyPodcastForLesson('f3_bearing'), FAC03_GEOTECH_BEARING_PODCAST);
+  assert.equal(facultyPodcastForLesson('f4_geometric'), FAC04_GEOMETRIC_DESIGN_PODCAST);
+  assert.equal(facultyPodcastForLesson('f5_shear_torsion'), FAC05_RC_SHEAR_TORSION_PODCAST);
+  assert.equal(facultyPodcastForLesson('f10_cpm_pert'), FAC10_CPM_PERT_PODCAST);
+  assert.equal(facultyPodcastForLesson('f9_leveling'), FAC09_LEVELING_PODCAST);
+  assert.equal(facultyPodcastForLesson('f12_e1'), FAC12_MATH_ODE_PODCAST);
 });
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
@@ -115,6 +127,12 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
     [FAC06_STEEL_BUCKLING_PODCAST, 'audio/fac06-steel/fac06-steel-buckling-ep03.m4a'],
     [FAC08_FLUID_BERNOULLI_PODCAST, 'audio/fac08-water-environment/fac08-fluid-mechanics-bernoulli-ep02.m4a'],
     [FAC11_BRIDGES_PODCAST, 'audio/fac11-special-structures/fac11-bridges-ep02.m4a'],
+    [FAC03_GEOTECH_BEARING_PODCAST, 'audio/fac03-geotech/fac03-geotech-bearing-capacity-ep04.m4a'],
+    [FAC04_GEOMETRIC_DESIGN_PODCAST, 'audio/fac04-highway-transport/fac04-geometric-design-ep03.m4a'],
+    [FAC05_RC_SHEAR_TORSION_PODCAST, 'audio/fac05-concrete/fac05-rc-shear-torsion-ep03.m4a'],
+    [FAC10_CPM_PERT_PODCAST, 'audio/fac10-construction/fac10-cpm-pert-ep03.m4a'],
+    [FAC09_LEVELING_PODCAST, 'audio/fac09-surveying/fac09-leveling-ep03.m4a'],
+    [FAC12_MATH_ODE_PODCAST, 'audio/fac12-math/fac12-math-ode-first-order-ep04.m4a'],
   ] as const) {
     assert.ok(episode.audioUrl.includes('cdn.jsdelivr.net'), episode.audioUrl);
     assert.ok(episode.audioUrl.endsWith(path), episode.audioUrl);

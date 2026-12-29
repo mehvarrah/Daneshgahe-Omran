@@ -38,6 +38,12 @@ import {
   FAC06_STEEL_BUCKLING_PODCAST,
   FAC08_FLUID_BERNOULLI_PODCAST,
   FAC11_BRIDGES_PODCAST,
+  FAC03_GEOTECH_BEARING_PODCAST,
+  FAC04_GEOMETRIC_DESIGN_PODCAST,
+  FAC05_RC_SHEAR_TORSION_PODCAST,
+  FAC10_CPM_PERT_PODCAST,
+  FAC09_LEVELING_PODCAST,
+  FAC12_MATH_ODE_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -336,6 +342,12 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC06_STEEL_BUCKLING_PODCAST, 'fac06', 'f6_compression', 'اعضای فشاری و کمانش کلی و موضعی', 'Compression Members & Buckling', 30),
   makeFacultyEntry(FAC08_FLUID_BERNOULLI_PODCAST, 'fac08', 'f8_fluids', 'مکانیک سیالات', 'Fluid Mechanics', 31),
   makeFacultyEntry(FAC11_BRIDGES_PODCAST, 'fac11', 'f11_bridges', 'پل‌سازی', 'Bridge Engineering Systems', 32),
+  makeFacultyEntry(FAC03_GEOTECH_BEARING_PODCAST, 'fac03', 'f3_bearing', 'ظرفیت باربری پی', 'Bearing Capacity of Foundations', 33),
+  makeFacultyEntry(FAC04_GEOMETRIC_DESIGN_PODCAST, 'fac04', 'f4_geometric', 'طراحی هندسی راه', 'Geometric Design of Highways', 34),
+  makeFacultyEntry(FAC05_RC_SHEAR_TORSION_PODCAST, 'fac05', 'f5_shear_torsion', 'برش و پیچش تیر بتن‌آرمه', 'Shear and Torsion in RC Beams', 35),
+  makeFacultyEntry(FAC10_CPM_PERT_PODCAST, 'fac10', 'f10_cpm_pert', 'برنامه‌ریزی CPM و PERT', 'CPM and PERT Scheduling', 36),
+  makeFacultyEntry(FAC09_LEVELING_PODCAST, 'fac09', 'f9_leveling', 'ترازیابی', 'Leveling', 37),
+  makeFacultyEntry(FAC12_MATH_ODE_PODCAST, 'fac12', 'f12_e1', 'E1 · مدل‌سازی با ODE و معادلات مرتبه اول', 'E1 · ODE Modeling & First-Order ODEs', 38),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;
