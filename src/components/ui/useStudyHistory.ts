@@ -3,6 +3,8 @@ import type { FacultyFilter } from '../../lib/faculty/faculty_directory';
 import { BoundedCache } from '../../platform/math/math_cache';
 
 interface StudyEntry {
+  chapterSearch: string;
+  chapterFilter: 'all' | 'example' | 'tryone' | 'checkpoint' | 'theory';
   directoryQuery: string;
   filter: FacultyFilter;
   cards: boolean;

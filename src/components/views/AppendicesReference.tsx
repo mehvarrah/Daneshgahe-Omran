@@ -26,11 +26,13 @@ export type AppendixTab =
 interface AppendicesReferenceProps {
   langMode: LangMode;
   initialTab?: AppendixTab;
+  embedded?: boolean;
 }
 
 export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
   langMode,
   initialTab = 'deflections',
+  embedded = false,
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [tab, setTab] = useState<AppendixTab>(initialTab);
@@ -149,10 +151,25 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
     { id: 'composite', fa: 'محاسبه‌گر مقطع مرکب', en: 'Composite Builder', icon: <Calculator className="w-3.5 h-3.5" /> },
   ];
 
+  const sections = (
+    <UniversityTabBar
+          tabs={tabItems.map((it) => ({
+            id: it.id,
+            icon: it.icon,
+            label: langMode === 'bi' ? `${it.fa} · ${it.en}` : langMode === 'fa' ? it.fa : it.en,
+          }))}
+          activeId={tab}
+          onChange={setTab}
+          ariaLabel={uiLang === 'fa' ? 'بخش‌های ضمائم مهندسی' : 'Engineering appendix sections'}
+          isRtl={langMode !== 'en'}
+          idPrefix="appendix-tab"
+        />
+  );
+
   return (
     <div className="space-y-6">
       {/* Unified Page Header + Single-Row Scrollable Tab Bar */}
-      <UniversityPageHeader
+      {embedded ? sections : <UniversityPageHeader
         kicker={
           <span className="inline-flex flex-wrap items-center gap-x-2">
             <span className="uni-kicker-code" dir="ltr">SI APPENDICES</span>
@@ -173,19 +190,8 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             : 'مجموعه جامع جداول مرجع کتاب‌درسی همراه با نمودار هندسی هر حالت، فرمول‌های استاندارد چاپی و محاسبه‌گر عددی زنده برای حل سریع مسائل.'
         }
       >
-        <UniversityTabBar
-          tabs={tabItems.map((it) => ({
-            id: it.id,
-            icon: it.icon,
-            label: langMode === 'bi' ? `${it.fa} · ${it.en}` : langMode === 'fa' ? it.fa : it.en,
-          }))}
-          activeId={tab}
-          onChange={setTab}
-          ariaLabel={uiLang === 'fa' ? 'بخش‌های ضمائم مهندسی' : 'Engineering appendix sections'}
-          isRtl={langMode !== 'en'}
-          idPrefix="appendix-tab"
-        />
-      </UniversityPageHeader>
+        {sections}
+      </UniversityPageHeader>}
 
       {/* =================================================================== */}
       {/* TAB 1: BEAM DEFLECTIONS & SLOPES TABLE + INTERACTIVE CALCULATOR     */}

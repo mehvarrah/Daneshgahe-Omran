@@ -1,3 +1,5 @@
+import { CourseTitle, moduleHeading } from '../mechanics/study/CourseTitle';
+import { CourseTabs } from '../mechanics/study/CourseTabs';
 import {SectionPlate} from '../mechanics/studio/Profiles';
 import React, {useState, useEffect, useMemo} from 'react';
 import {
@@ -5,11 +7,8 @@ import {
   Circle,
   ChevronLeft,
   ChevronRight,
-  Gamepad2,
-  HelpCircle,
   RefreshCw,
   Sigma,
-  SlidersHorizontal,
   Trophy,
   XCircle,
 } from 'lucide-react';
@@ -246,18 +245,25 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
     setShowTrySolution(false);
   };
 
+  const heading = moduleHeading(isRtl ? titleFa : titleEn);
+  const tabs = isRtl ? ['انیمیشن', 'مثال', 'تمرین', 'مبانی'] : ['Motion', 'Example', 'Practice', 'Theory'];
+  const num = (n: number) => n.toLocaleString(isRtl ? 'fa' : 'en');
+
   return (
-    <div dir={isRtl?'rtl':'ltr'} className="me-page min-h-screen flex flex-col bg-[#F6F7F8] dark:bg-[#0B1722] text-slate-800 dark:text-slate-100">
-      <Header player={props} mode={sceneIdx} change={index => {
-        if (index !== sceneIdx) window.scrollTo({top: 0, behavior:'instant'});
-        setSceneIdx(index);
-      }}/>
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="me-page ce-study ce-module min-h-screen flex flex-col">
+      <Header player={props} />
       <main className="me-main">
-        <section className="me-heading">
-          <h1>{isRtl ? titleFa : titleEn}</h1>
-          {langMode==='bi' && <p dir="ltr">{titleEn}</p>}
-          {sceneIdx!==0&&<p>{isRtl?commentFa:commentEn}</p>}
-        </section>
+        <CourseTitle lang={langMode} title={heading.title} code={heading.code}
+          secondary={moduleHeading(titleEn).title}
+          position={props.totalModulesInChapter && props.moduleIndex !== undefined ?
+            <bdi dir="ltr">{num(props.moduleIndex+1)} / {num(props.totalModulesInChapter)}</bdi> : undefined}/>
+        <CourseTabs label={isRtl ? 'بخش‌های درس' : 'Lesson sections'} className="me-tabs"
+          active={String(sceneIdx)} items={tabs.map((label, index) => ({label, id: String(index)}))}
+          onChange={id => {
+            if (Number(id) !== sceneIdx) window.scrollTo({top: 0, behavior:'instant'});
+            setSceneIdx(Number(id));
+          }}/>
+        {sceneIdx !== 0 && <p className="ce-lead">{isRtl ? commentFa : commentEn}</p>}
         {sceneIdx===0 && <>
           <MotionStage spec={spec} lang={langMode} slides={storyboard} dark={theme==='dark'} p={simParams}
             set={setSimParams} step={slideIdx} select={setSlideIdx} example={()=>setSceneIdx(1)}/>
@@ -267,7 +273,7 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
 
         {/* SCENE 1: WORKED EXAMPLE WALKTHROUGH */}
         {sceneIdx === 1 && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="ce-example grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
                 {spec.diagram === 'beam_flexure' || spec.diagram === 'transverse_shear' ? (
@@ -282,8 +288,8 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
                   {t('تغییر مقادیر مثال (اختیاری)', 'Adjust Example Numbers')}
                 </div>
                 {spec.params.map((pm) => (
-                  <div key={pm.key} className="flex items-center justify-between gap-3 text-xs">
-                    <span className="truncate">{langMode === 'en' ? pm.labelEn : pm.labelFa}</span>
+                  <label key={pm.key} className="ce-variable">
+                    <span>{langMode === 'en' ? pm.labelEn : pm.labelFa}</span>
                     <div className="flex items-center gap-2 shrink-0">
                       <input
                         type="range"
@@ -303,7 +309,7 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
                         {simParams[pm.key]} {pm.unit}
                       </span>
                     </div>
-                  </div>
+                  </label>
                 ))}
               </div>
             </div>
@@ -365,47 +371,14 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
 
         {/* SCENE 2: INTERACTIVE PRACTICE (TRY ONE + CONCEPT CHECKPOINTS + 7 GAMES) */}
         {sceneIdx === 2 && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800/80 w-fit">
-              {spec.gameType && (
-                <button
- type="button"
- onClick={() => setPracticeTab('game')}
- className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
- practiceTab === 'game'
- ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs'
- : 'text-slate-600 dark:text-slate-300'
- }`}
- >
-                  <Gamepad2 className="w-3.5 h-3.5" />
-                  <span>{t('بازی آموزشی تعاملی', 'Engineering Game')}</span>
-                </button>
-              )}
-              <button
- type="button"
- onClick={() => setPracticeTab('tryone')}
- className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
- practiceTab === 'tryone'
- ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
- : 'text-slate-600 dark:text-slate-300'
- }`}
- >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>{t('تمرین عددی ۳ مرحله‌ای', '3-Step Guided Practice')}</span>
-              </button>
-              <button
- type="button"
- onClick={() => setPracticeTab('checkpoint')}
- className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
- practiceTab === 'checkpoint'
- ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
- : 'text-slate-600 dark:text-slate-300'
- }`}
- >
-                <HelpCircle className="w-3.5 h-3.5" />
-                <span>{t('چک‌پوینت مفهومی', 'Concept Checkpoints')}</span>
-              </button>
-            </div>
+          <div className="ce-practice space-y-5">
+            <CourseTabs label={isRtl ? 'نوع تمرین' : 'Practice type'} active={practiceTab}
+              items={[
+                ...(spec.gameType ? [{id:'game',label:isRtl?'بازی':'Game'}] : []),
+                {id:'tryone', label:isRtl?'تمرین عددی':'Numerical'},
+                {id:'checkpoint',label:isRtl?'آزمون مفهومی':'Concepts'},
+              ]}
+              onChange={id => setPracticeTab(id as PracticeSubTab)}/>
 
             {practiceTab === 'tryone' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -691,14 +664,14 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
               };
 
               return (
-                <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                <section className="ce-theory bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                     <div className="flex items-center gap-2 text-sm font-bold text-teal-800 dark:text-teal-300">
                       <Sigma className="w-4 h-4 shrink-0" />
                       <span>
                         {uiLang === 'fa'
-                          ? '۰. معرفی و توضیح کامل پارامترهای این درس (ورودی‌ها و مجهولات)'
-                          : '0. Lesson Parameters & Target Quantities Explained First'}
+                          ? 'پارامترهای درس و مجهولات'
+                          : 'Parameters and unknowns'}
                       </span>
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -830,7 +803,7 @@ function ModuleWorkspace(props:NativeModulePlayerProps){
 
             {chapterMeta && (
               <>
-                <ChapterStudyGuide chapterMeta={chapterMeta} langMode={langMode} compactHeader />
+                <ChapterStudyGuide chapterMeta={chapterMeta} langMode={langMode} />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {chapterMeta.formulas.map((f, idx) => (

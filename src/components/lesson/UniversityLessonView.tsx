@@ -1,3 +1,5 @@
+import { CourseTitle } from '../mechanics/study/CourseTitle';
+import { Headphones } from 'lucide-react';
 import { PlantLauncher } from '../asphalt-lab/PlantLauncher';
 import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
 import {
@@ -266,6 +268,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
+  const mechanics = lesson.facultyId === 'fac01';
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [enlarged, setEnlarged] = useState(false);
@@ -673,7 +676,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
     : null;
 
   return (
-    <div data-school={lesson.facultyId} className="faculty-study space-y-3 lg:space-y-5">
+    <div data-school={lesson.facultyId} className={`faculty-study space-y-3 lg:space-y-5 ${mechanics ? "ce-study ce-statics" : ""}`}>
       <section id="lesson-top" tabIndex={-1} data-reader-chrome="hide"
         aria-label={isRtl ? 'ابزار و ناوبری درس' : 'Lesson tools and navigation'}
         className={`lg-card ${jumpTarget} rounded-[24px] p-3 max-[350px]:px-2 sm:p-4 space-y-3 text-[#102b42] dark:text-[#eff7ff]`}>
@@ -812,6 +815,29 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
 
       {/* 1. عنوان درس + 2. پیش‌نیازها + 3. اهداف یادگیری (آرام و بدون جعبه‌های تودرتو) */}
+      {mechanics ? (
+        <CourseTitle lang={langMode} subject={isRtl ? 'استاتیک' : 'Statics'} code={lesson.code}
+          position={curriculumPositionLabel}
+          title={<RichMathText text={isRtl ? lesson.titleFa : lesson.titleEn} />}
+          secondary={<RichMathText text={lesson.titleEn} />}>
+          <div className="ce-facts">
+            <span data-testid="lesson-session-estimate">{isRtl
+              ? estimateLessonSessionFromLesson(lesson).labelFa
+              : estimateLessonSessionFromLesson(lesson).labelEn}</span>
+            {relatedLab && <div data-reader-chrome="hide">{relatedLab}</div>}
+          </div>
+          {ext && ext.reviewStatus && ext.reviewStatus !== 'published' && (
+            <small>{ext.reviewStatus === 'in_review'
+              ? t('در حال بازبینی علمی', 'In scientific review')
+              : t('پیش‌نویس ساختاریافته', 'Structured draft')}</small>
+          )}
+          <div className="hidden lg:block">{standardSections && jumps.map(({id, icon: Icon, label}) => (
+            <button type="button" key={id} onClick={() => jumpTo(id)} className="ce-shortcut">
+              <Icon size={16} aria-hidden />{label}
+            </button>
+          ))}</div>
+        </CourseTitle>
+      ) : (
       <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-6">
         <div className="space-y-2.5 max-w-3xl">
           {studyChapter || timeStepping ? (
@@ -893,7 +919,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           )}
           {!studyChapter && shortcuts}
         </div>
-      </section>
+      </section>)}
 
       {hasCompactChopraPodcast && (
         <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
@@ -902,7 +928,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
 
 
-      {facultyPodcastForLesson(lesson.subtopicId) && (
+      {!mechanics && facultyPodcastForLesson(lesson.subtopicId) && (
         <Suspense fallback={<div className="h-72 rounded-3xl lg-card animate-pulse" />}>
           <FacultyLessonPodcastPlayer lessonId={lesson.subtopicId} isFa={isRtl} />
         </Suspense>
@@ -945,9 +971,21 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <ChopraCh05TextbookStudio fa={isRtl} />
           </Suspense>
         )}
-        <MobileStudyDetails key={lesson.subtopicId} id="lesson-preparation"
+        {mechanics && facultyPodcastForLesson(lesson.subtopicId) && (
+          <details className="ce-podcast" key={`podcast-${lesson.subtopicId}`}>
+            <summary><Headphones size={18} aria-hidden/>{isRtl ? 'پادکست این درس' : 'Lesson podcast'}</summary>
+            <Suspense fallback={<div role="status">{isRtl ? 'آماده‌سازی پادکست…' : 'Loading podcast…'}</div>}>
+              <FacultyLessonPodcastPlayer lessonId={lesson.subtopicId} isFa={isRtl} />
+            </Suspense>
+          </details>
+        )}
+        <MobileStudyDetails key={`preparation-${lesson.subtopicId}`} id="lesson-preparation"
           label={isRtl ? 'پیش‌نیازها و اهداف درس' : 'Prerequisites and goals'}>
         <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-4">
+          {mechanics && ext && <div className="ce-secondary">
+            {isRtl ? 'آخرین بازبینی' : 'Last review'} <bdi dir="ltr">{ext.lastReviewedDate}</bdi>
+            {ext.version && <> · <bdi dir="ltr">{ext.version}</bdi></>}
+          </div>}
           {ext && (
             <p className="uni-muted pt-1">
               <RichMathText text={langMode === 'en' ? ext.standardDisclaimerEn : ext.standardDisclaimerFa} />
@@ -1131,7 +1169,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       {standardSections && (
         <>
       {(!!ext?.beforeYouStartPrereqs?.length || ext?.beginnerOrientation) && (
-      <MobileStudyDetails key={lesson.subtopicId} id="lesson-beginner"
+      <MobileStudyDetails key={`beginner-${lesson.subtopicId}`} id="lesson-beginner"
         label={isRtl ? 'راهنمای شروع از صفر' : 'Beginner’s guide'}>
       {/* قبل از شروع این فصل چه چیزهایی باید بدانم؟ (تشخیص و آموزش جبرانی بدون سرزنش) */}
       {ext?.beforeYouStartPrereqs && ext.beforeYouStartPrereqs.length > 0 && (
@@ -1334,7 +1372,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           )}
         </div>
 
-        <MobileStudyDetails key={lesson.subtopicId} id="lesson-definitions"
+        <MobileStudyDetails key={`definitions-${lesson.subtopicId}`} id="lesson-definitions"
           label={isRtl ? 'تعاریف و اصطلاحات کلیدی' : 'Key definitions'}>
           <h2 data-study-inactive="true" className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">
             {t('۶. تعاریف و اصطلاحات کلیدی', '6. Key Definitions & Terminology')}

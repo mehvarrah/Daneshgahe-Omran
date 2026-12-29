@@ -11,18 +11,9 @@ import {
 } from 'lucide-react';
 import type { NativeModulePlayerProps } from './player_types';
 
-export function Header({
-  player: v,
-  mode,
-  change,
-}: {
-  player: NativeModulePlayerProps;
-  mode: number;
-  change: (n: number) => void;
-}) {
+export function Header({ player: v }: { player: NativeModulePlayerProps }) {
   const fa = v.langMode !== 'en',
     Back = fa ? ArrowRight : ArrowLeft;
-  const tabs = fa ? ['انیمیشن', 'مثال', 'تمرین', 'مبانی'] : ['Animate', 'Example', 'Practice', 'Theory'];
   return (
     <header className="me-bar">
       <div className="me-nav">
@@ -81,13 +72,6 @@ export function Header({
           {v.isCompleted ? <CheckCircle2 size={20} /> : <Circle size={19} />}
         </button>
       </div>
-      <nav className="me-tabs">
-        {tabs.map((tab, i) => (
-          <button key={i} aria-pressed={mode === i} onClick={() => change(i)}>
-            {tab}
-          </button>
-        ))}
-      </nav>
     </header>
   );
 }

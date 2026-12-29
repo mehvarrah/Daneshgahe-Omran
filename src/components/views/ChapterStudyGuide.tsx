@@ -27,7 +27,6 @@ import { getImageDeliveryAttrs } from '../../platform/media/image_asset_policy';
 interface ChapterStudyGuideProps {
   chapterMeta: ChapterRichMeta;
   langMode: LangMode;
-  compactHeader?: boolean;
 }
 
 type StudyTab = 'concepts' | 'method' | 'pitfalls' | 'conventions';
@@ -35,7 +34,6 @@ type StudyTab = 'concepts' | 'method' | 'pitfalls' | 'conventions';
 export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
   chapterMeta,
   langMode,
-  compactHeader = false,
 }) => {
   const [activeTab, setActiveTab] = useState<StudyTab>('concepts');
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -92,48 +90,22 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
   ];
 
   return (
-    <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-      {/* Header & Reference Attribution */}
-      <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0E181D] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-            <span>
-              {compactHeader
-                ? t('درسنامه مصور، جدول و تشریح پارامترهای فصل', 'Visual Guide, Tables & Parameters')
-                : t('درسنامه جامع و مصور فصل (تصویر واقعی، نمودار تحلیلی، جدول و مثال)', 'Complete Visual Chapter Guide (Lab Photo, Diagram, Tables & Theory)')}
-            </span>
-          </div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-tabular" dir="ltr">
-            {chapterMeta.code} · {chapterMeta.references}
-          </div>
-        </div>
-
-        {/* Segmented Tab Controls */}
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800/80">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
- key={tab.id}
- type="button"
- onClick={() => setActiveTab(tab.id)}
- className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
- isActive
- ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
- : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
- }`}
- >
-                {tab.icon}
-                <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
-              </button>
-            );
-          })}
-        </div>
+    <section className="ce-handbook">
+      <div className="ce-guide-controls">
+        <label>
+          {tabs.find(tab => tab.id === activeTab)?.icon}
+          <select aria-label={uiLang === 'fa' ? 'بخش درسنامه' : 'Study guide section'}
+            value={activeTab} onChange={event => setActiveTab(event.target.value as StudyTab)}>
+            {tabs.map(tab => <option value={tab.id} key={tab.id}>{uiLang === 'fa' ? tab.fa : tab.en}</option>)}
+          </select>
+        </label>
+        <details>
+          <summary>{uiLang === 'fa' ? 'منابع' : 'Sources'}</summary>
+          <div dir="ltr">{chapterMeta.code} · {chapterMeta.references}</div>
+        </details>
       </div>
-
       {/* Tab Content */}
-      <div className="p-5 sm:p-6">
+      <div className="ce-guide-content">
         {activeTab === 'concepts' && (
           <div className="space-y-7">
             {/* PART 0: VISUAL LAB PHOTO & BESPOKE ENGINEERING DIAGRAM */}
@@ -144,8 +116,8 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
                     <Layers className="w-4 h-4 shrink-0" />
                     <span>
                       {t(
-                        'بخش ۰ (بصری و شهودی): تصویر آزمایشگاهی واقعی و نمودار مفهومی فصل',
-                        'Visual Atlas: Laboratory View & Conceptual Master Diagram'
+                        'تصویر آزمایشگاه و نمودار مفهومی',
+                        'Lab photo and concept diagram'
                       )}
                     </span>
                   </div>

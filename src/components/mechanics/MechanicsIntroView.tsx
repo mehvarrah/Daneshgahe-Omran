@@ -1,8 +1,8 @@
+import { CourseTitle } from './study/CourseTitle';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Compass,
   ImageOff,
@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import type { LangMode } from '../views/ChapterSandbox';
 import { RichMathText, TextbookMath } from '../lesson/TextbookMath';
-import { UniversityGlassButton } from '../university-glass';
 const StructuralAnimationStudio = lazy(() =>
   import('../structural/StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }))
 );
@@ -157,60 +156,24 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
         };
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb */}
-      <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="uni-kicker flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer">
-            {isFa ? 'خانه' : 'Home'}
-          </button>
-          {onOpenFaculty1 && (
-            <>
-              <span aria-hidden="true">/</span>
-              <button type="button" onClick={onOpenFaculty1} className="hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer">
-                {isFa ? 'دانشکده ۱ (استاتیک و مصالح)' : 'Faculty 1 (Statics & Mechanics)'}
-              </button>
-            </>
-          )}
-          <span aria-hidden="true">/</span>
-          <span className="text-[#173B59] dark:text-[#E6EDF3] font-semibold">
-            {t('فصل ۰: اصلاً مقاومت مصالح چیست؟', 'Chapter 0: What Is Mechanics of Materials?')}
-          </span>
-        </div>
-
-        <UniversityGlassButton
- size="md"
- material="tinted"
- onClick={() => onOpenChapter('ch01')}
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
- >
-          <span>{t('ورود به فصل ۱ (تنش)', 'Start Chapter 1 (Stress)')}</span>
-          {isFa ? <ArrowLeft className="w-3.5 h-3.5 text-white" /> : <ArrowRight className="w-3.5 h-3.5 text-white" />}
-        </UniversityGlassButton>
+    <div className="ce-study ce-intro">
+      <div className="ce-toolbar" data-reader-chrome="hide">
+        <button type="button" className="ce-back" onClick={onOpenFaculty1 ?? onBackHome}>
+          {isFa ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
+          {onOpenFaculty1 ? t('دانشکده', 'Faculty') : t('خانه','Home')}
+        </button>
+        <button type="button" onClick={() => onOpenChapter('ch01')}>
+          {isFa ? 'فصل بعدی' : 'Next chapter'}
+          {isFa ? <ArrowLeft size={17}/> : <ArrowRight size={17}/>}
+        </button>
       </div>
-
-
-      {/* Hero: Clear Definition & Real-World Intuition + Laboratory Photo */}
+      <CourseTitle lang={langMode} code={isFa ? 'فصل ۰' : 'Ch. 0'}
+        title={isFa ? 'مقاومت مصالح دقیقاً چیست و چرا پایه تمام طراحی‌های مهندسی است؟'
+          : 'What Is Mechanics of Materials — And Why Do Engineers Need It?'}
+        secondary="What Is Mechanics of Materials? Understanding Internal Forces, Stress, Strain & Safe Design"/>
       <section className="uni-panel p-5 sm:p-8 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
-            <div className="uni-kicker inline-flex items-center gap-2 font-bold text-[#173B59] dark:text-[#64B5FF]">
-              <BookOpen className="w-4 h-4 text-[#007AFF]" />
-              <span>{t('فصل صفر · پیش‌نیاز و شهود مهندسی', 'Chapter 0 · Engineering Intuition & Foundations')}</span>
-            </div>
-
-            <h1 className="uni-h1 sm:text-3xl">
-              {langMode === 'en'
-                ? 'What Is Mechanics of Materials — And Why Do Engineers Need It?'
-                : 'مقاومت مصالح دقیقاً چیست و چرا پایه تمام طراحی‌های مهندسی است؟'}
-            </h1>
-
-            {langMode === 'bi' && (
-              <p className="text-sm font-semibold text-[#173B59] dark:text-[#64B5FF]" dir="ltr">
-                What Is Mechanics of Materials? Understanding Internal Forces, Stress, Strain & Safe Design
-              </p>
-            )}
-
             <p className="uni-body">
               {langMode === 'en'
                 ? 'In Statics, we pretend objects are perfectly rigid—they never stretch, bend, twist, or break. In the real world, every beam, cable, shaft, and bone deforms under load. Mechanics of Materials (Strength of Materials) bridges forces and geometry with real material behavior to tell us two vital things: (1) Will it break? and (2) How much will it deform?'

@@ -125,39 +125,6 @@
   color: var(--action);
   background: var(--wash);
 }
-.me-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background: var(--wash);
-  padding: 3px;
-  border-radius: 15px;
-}
-.me-tabs button {
-  font-size: 14px;
-  color: var(--faint);
-}
-.me-tabs button[aria-pressed='true'] {
-  background: var(--sheet);
-  box-shadow: 0 2px 6px #152f4c10;
-  color: var(--action);
-}
-.me-heading {
-  padding: 15px 3px 0;
-}
-.me-heading h1 {
-  font-size: clamp(18px, 2.2vw, 24px);
-  font-weight: 850;
-  line-height: 1.65;
-  text-align: start;
-  text-wrap: pretty;
-  letter-spacing: normal;
-}
-.me-heading p {
-  color: var(--faint);
-  font-size: 16px;
-  line-height: 1.9;
-  margin-top: 6px;
-}
 .me-lab {
   display: grid;
   gap: 12px;
@@ -428,10 +395,7 @@
   .me-nav .me-back {
     max-width: 230px;
   }
-  .me-tabs {
-    width: 420px;
-    flex-shrink: 0;
-  }
+
   .me-lab {
     grid-template-columns: minmax(0, 1.52fr) minmax(345px, 1fr);
     gap: 18px;
@@ -464,7 +428,6 @@
   .me-main {
     padding-inline: 7px;
   }
-  .me-tabs button,
   .me-lessontabs button {
     font-size: 13px;
   }

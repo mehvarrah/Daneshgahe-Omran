@@ -1478,6 +1478,7 @@ function AppShell() {
                     {activeView === 'chapter' &&
                       (fullCatalog && currentChapter && ownerFaculty ? (
                         <ChapterStudioView
+                          key={currentChapter.id}
                           chapters={fullCatalog.chapters}
                           currentChapter={currentChapter}
                           prevChapter={prevChapter}

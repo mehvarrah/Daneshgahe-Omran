@@ -1,0 +1,577 @@
+/* CE-100 shares one reading measure, hierarchy and set of controls across all three routes. */
+.ce-study {
+  --ce-ink: #122f4d;
+  --ce-quiet: #4a637d;
+  --ce-blue: #005fc9;
+  --ce-fill: #0766d2;
+  --ce-line: #dce5ef;
+  --ce-tint: #e7f1ff;
+  --ce-paper: #fff;
+  --ce-soft: #f2f6fb;
+  --ce-ok: #02795f;
+  --ce-title: clamp(1.34rem, 1.07rem + 1.14vw, 1.95rem);
+  --ce-heading: clamp(1.16rem, 1.03rem + 0.55vw, 1.44rem);
+  --ce-body: clamp(1rem, 0.94rem + 0.4vw, 1.09rem);
+  --ce-leading: 1.98;
+  color: var(--ce-ink);
+  min-width: 0;
+}
+.dark .ce-study {
+  --ce-ink: #edf5ff;
+  --ce-quiet: #afc4db;
+  --ce-blue: #91c8ff;
+  --ce-line: #2b425b;
+  --ce-tint: #183659;
+  --ce-paper: #102236;
+  --ce-soft: #152a42;
+  --ce-ok: #71e6c6;
+}
+.ce-study[dir='ltr'],
+[dir='ltr'] .ce-study {
+  --ce-leading: 1.75;
+}
+.ce-study :is(button, select, summary) {
+  touch-action: manipulation;
+}
+.ce-study :is(button, summary, select):focus-visible {
+  outline: 2px solid var(--ce-blue);
+  outline-offset: 2px;
+}
+.ce-study .ce-title {
+  color: var(--ce-ink);
+  text-align: start;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding-inline: 3px;
+}
+.ce-study .ce-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  color: var(--ce-blue);
+  line-height: 1.55;
+  font-size: 0.875rem;
+  font-weight: 740;
+}
+.ce-meta > bdi {
+  background: var(--ce-tint);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+}
+.ce-position {
+  margin-inline-start: auto;
+  color: var(--ce-quiet);
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+.ce-study .ce-title > h1,
+#main-content .ce-study .ce-title > h1 {
+  margin: 0;
+  font-size: var(--ce-title);
+  font-weight: 850;
+  line-height: 1.57;
+  letter-spacing: normal;
+  text-align: start;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--ce-ink);
+}
+.ce-study .ce-secondary,
+.ce-study .ce-subject {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ce-quiet);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.ce-title .ce-subject {
+  font-size: var(--ce-body);
+}
+.ce-title progress {
+  appearance: none;
+  height: 5px;
+  background: var(--ce-line);
+  width: 100%;
+  border: none;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.ce-title progress::-webkit-progress-bar {
+  background: var(--ce-line);
+}
+.ce-title progress::-webkit-progress-value {
+  background: var(--ce-fill);
+  border-radius: 5px;
+}
+.ce-title progress::-moz-progress-bar {
+  background: var(--ce-fill);
+}
+.ce-facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: var(--ce-quiet);
+  gap: 4px;
+}
+.ce-facts button,
+.ce-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--ce-tint);
+  color: var(--ce-blue);
+  border-radius: 13px;
+  padding: 6px 10px;
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ce-shortcut {
+  margin-inline-end: 6px;
+}
+.ce-study .ce-toolbar,
+.ce-study #lesson-top > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.ce-study .ce-toolbar button,
+.ce-study #lesson-top > div:first-child button,
+.ce-study .me-nav :is(button, label):not([aria-pressed='true']) {
+  border: 0;
+  box-shadow: none;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 14px;
+  background: var(--ce-paper);
+  font-size: 0.88rem;
+  font-weight: 690;
+  color: var(--ce-ink);
+  cursor: pointer;
+}
+.ce-study .ce-toolbar > button:not(.lg\:hidden) {
+  display: inline-flex;
+}
+.ce-study .ce-toolbar button {
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 9px;
+}
+.ce-study .ce-toolbar :is(.ce-back, button[aria-expanded='true']),
+.ce-study .me-nav button.me-back,
+.ce-study #lesson-top > div:first-child > button {
+  color: var(--ce-blue);
+  margin-inline-end: auto;
+  padding-inline: 3px;
+  background: none;
+}
+.ce-study .ce-toolbar .ce-back {
+  padding-inline-end: 0;
+}
+.ce-study:is(.ce-intro, .ce-chapter) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.ce-study .ce-tabs,
+.ce-study .mobile-study-tabs {
+  margin-inline: 0;
+  width: 100%;
+  background: var(--ce-paper);
+  gap: 0;
+  border-radius: 16px;
+  border: 1px solid var(--ce-line);
+  padding: 4px;
+  box-shadow: 0 3px 8px #15365a04;
+}
+.ce-study .ce-tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.ce-study .ce-tabs button,
+.ce-study .mobile-study-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 1px;
+  font-size: clamp(0.81rem, 3.55vw, 0.945rem);
+  font-weight: 700;
+  line-height: 1.55;
+  border-radius: 12px;
+  color: var(--ce-quiet);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.17s ease,
+    color 0.17s ease;
+}
+html:not([data-reader-mode='true']) .ce-study :is(.mobile-study-tabs, .ce-tabs) button[aria-pressed='true'] {
+  color: var(--ce-blue);
+  background: var(--ce-tint);
+  box-shadow: none;
+}
+.ce-study :is(.ce-podcast, .ce-prerequisites, .mobile-study-details) {
+  border-block-end: 1px solid var(--ce-line);
+}
+.ce-study summary::marker {
+  color: var(--ce-blue);
+}
+.ce-study .ce-podcast summary,
+.ce-study .ce-prerequisites summary,
+.ce-study .mobile-study-details > button {
+  color: var(--ce-ink);
+  font-size: 0.94rem;
+  font-weight: 700;
+  background: none;
+  min-height: 48px;
+  padding: 6px 3px;
+  cursor: pointer;
+  border: 0;
+  line-height: 1.7;
+  border-radius: 0;
+}
+.ce-study .ce-podcast summary,
+.ce-study .ce-prerequisites summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ce-study :is(.ce-podcast, .ce-prerequisites) summary::-webkit-details-marker {
+  display: none;
+}
+.ce-study :is(.ce-podcast, .ce-prerequisites) summary::after {
+  content: '';
+  margin-inline-start: auto;
+  margin-inline-end: 9px;
+  width: 9px;
+  height: 9px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.ce-study :is(.ce-podcast, .ce-prerequisites)[open] summary::after {
+  transform: rotate(225deg);
+}
+.ce-study .ce-podcast summary svg {
+  color: var(--ce-blue);
+}
+.ce-study .ce-podcast[open] {
+  padding-bottom: 12px;
+}
+.ce-study .mobile-study-details > button > span:last-child {
+  color: var(--ce-blue);
+  background: var(--ce-tint);
+  width: 26px;
+  height: 26px;
+}
+.ce-study.ce-module .me-bar {
+  background: transparent;
+  padding-bottom: 0;
+  position: static;
+  border: 0;
+  padding-top: calc(8px + env(safe-area-inset-top));
+}
+.ce-module .me-main {
+  padding: 14px clamp(12px, 3.7vw, 18px) calc(26px + env(safe-area-inset-bottom));
+}
+.ce-study.ce-module .me-tabs {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 14;
+}
+.ce-module .me-nav .me-back {
+  margin-inline-end: auto;
+}
+.ce-study.ce-module .me-lesson {
+  color: var(--ce-ink);
+}
+.ce-study.ce-module .me-lab,
+.ce-study .ce-pane {
+  min-width: 0;
+}
+.ce-study .ce-pane:focus-visible {
+  outline: 2px solid var(--ce-blue);
+}
+@media screen {
+  html:not([data-reader-mode='true']) .ce-study .ce-pane[data-ce-hidden='true'] {
+    display: none;
+  }
+  html:not([data-reader-mode='true'])
+    .ce-study
+    :is(h2, h3, h4):not(:where(dialog *, [role='dialog'] *, button *, .katex *, svg *)) {
+    text-wrap: balance;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: start;
+    line-height: 1.65;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+  html:not([data-reader-mode='true'])
+    :is(#main-content .ce-study, .ce-module)
+    :is(.lesson-prose, .ce-equations, .ce-guide, .me-lesson, .study-pane, .me-main)
+    h2:not(:where(dialog *, [role='dialog'] *)) {
+    font-size: var(--ce-heading);
+    color: var(--ce-ink);
+  }
+  html:not([data-reader-mode='true'])
+    :is(#main-content .ce-study, .ce-module)
+    :is(p, .uni-prose, .list-disc > li, .list-decimal > li):not(
+      :where(
+        button *,
+        nav *,
+        summary *,
+        table *,
+        label *,
+        figure *,
+        figcaption *,
+        svg *,
+        pre *,
+        code *,
+        .katex *,
+        dialog *,
+        [role='dialog'] *,
+        [role='status'],
+        .uni-muted,
+        .uni-kicker,
+        .text-center,
+        .flex,
+        .grid,
+        [data-reader-chrome='hide'] *
+      )
+    ) {
+    max-inline-size: 68ch;
+    font-size: var(--ce-body);
+    font-weight: 450;
+    line-height: var(--ce-leading);
+    text-wrap: pretty;
+    text-align: start;
+    text-align-last: start;
+    letter-spacing: normal;
+    word-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+  html:not([data-reader-mode='true'])
+    :is(#main-content .ce-study, .ce-module)
+    :is(p, .uni-prose):not(
+      :where(
+        button *,
+        nav *,
+        figure *,
+        table *,
+        .katex *,
+        dialog *,
+        [role='dialog'] *,
+        .uni-muted,
+        .text-center,
+        .flex,
+        .grid,
+        [data-reader-chrome='hide'] *
+      )
+    ):dir(rtl) {
+    text-align: justify;
+    text-justify: inter-word;
+  }
+}
+@media (width < 64rem) {
+  html:not([data-reader-mode='true']) .ce-study .mobile-study-details {
+    margin-block: 0;
+  }
+  html:not([data-reader-mode='true']) .ce-study .mobile-study-tabs {
+    position: sticky;
+    top: var(--study-offset, 4.35rem);
+    z-index: 13;
+    margin-block: 12px;
+  }
+  html:not([data-reader-mode='true']) .ce-study .study-pane {
+    scroll-margin-top: 8.5rem;
+  }
+  html:not([data-reader-mode='true'])
+    #main-content
+    .ce-study
+    :is(
+      .lesson-prose,
+      .study-pane > section:not(.ce-podcast),
+      .mobile-study-details > div > section,
+      .ce-intro > section
+    ) {
+    background: none;
+    padding-inline: 3px;
+    box-shadow: none;
+    border: 0;
+    padding-block: 14px;
+    border-radius: 0;
+  }
+  .ce-study .ce-toolbar > button.lg\:hidden {
+    display: inline-flex;
+  }
+  .ce-study .study-figure {
+    margin-inline: auto;
+  }
+  .ce-study .ce-lead {
+    margin: 0;
+  }
+  .ce-study.ce-module main > .grid > :is(section, div):not(.me-screen, .me-lesson, .me-viewport) {
+    min-width: 0;
+  }
+  .ce-study .me-main :is(input:not([type='range']), select) {
+    font-size: 1rem;
+  }
+  .ce-study .me-main :is(button, select):not(.me-lab *) {
+    min-height: 44px;
+  }
+}
+@media (width >= 64rem) {
+  .ce-study .ce-title {
+    padding-block: 5px;
+  }
+  .ce-study.ce-module .me-lab:not([data-focus='true']) .me-screen {
+    top: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-study :is(.mobile-study-tabs, .ce-tabs) button {
+    transition: none;
+  }
+}
+
+/* The same handbook appears in the chapter guide and in every module's Theory pane. */
+.ce-handbook {min-width:0;}
+.ce-guide-controls {
+  display:flex;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:16px;
+}
+.ce-guide-controls label {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:var(--ce-paper);
+  border:1px solid var(--ce-line);
+  border-radius:14px;
+  color:var(--ce-ink);
+  padding-inline:10px;
+  width: min(100%,36rem);
+  min-height:46px;
+}
+.ce-guide-controls svg {color:var(--ce-blue)}
+.ce-guide-controls select {
+  min-width:0;
+  width:100%;
+  min-height:44px;
+  background:var(--ce-paper);
+  font-size:1rem;
+  font-weight:650;
+  text-overflow:ellipsis;
+  cursor:pointer;
+}
+.ce-guide-controls details {
+  flex:1;
+  min-width:90px;
+  color:var(--ce-quiet);
+  font-size: .9rem;
+  line-height:1.75;
+}
+.ce-guide-controls summary {
+  cursor:pointer;
+  line-height:44px;
+  color:var(--ce-blue);
+  font-weight:700;
+}
+.ce-guide-content {min-width:0; overflow-wrap:anywhere}
+.ce-guide-content article {min-width:0}
+.ce-study .ce-variable {
+  display:grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:8px;
+  color:var(--ce-ink);
+  font-size:.94rem;
+  line-height:1.8;
+}
+.ce-variable > div {display:contents}
+.ce-variable input[type=range] {width:100%; min-height:44px;grid-row:2;grid-column:1/-1;accent-color:var(--ce-fill)}
+.ce-variable [dir=ltr] {width:auto; color:var(--ce-blue); font-variant-numeric:tabular-nums}
+.ce-module .ce-practice .ce-tabs {max-width:34rem}
+.ce-module .me-main > nav:last-child {color:var(--ce-ink); background:var(--ce-paper);border-color:var(--ce-line)}
+.ce-study .ce-title .ce-position {font-variant-numeric:tabular-nums}
+.ce-module .me-nav {gap:5px}
+.ce-study .me-nav .me-back span {min-width:0}
+.ce-module .me-main > .me-lab .me-play { padding-inline:8px }
+.ce-module .me-copy { font-size:var(--ce-body);line-height:var(--ce-leading); }
+.ce-module .me-lesson :is(.me-copy h2, .me-copy h3) {text-wrap:balance;}
+@media screen and (width < 64rem) {
+  .ce-study .ce-tabs:not(.me-tabs,.ce-practice *) {
+    position:sticky;
+    top:4.35rem;
+    z-index:13;
+  }
+  .ce-study .ce-guide-controls {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    margin-bottom:10px;
+  }
+  .ce-guide-controls details { min-width:0; }
+  .ce-guide-controls details[open] {grid-column:1/-1;grid-row:2}
+  .ce-guide-controls:has(details[open]) label {grid-column:1/-1}
+  .ce-study .ce-guide-content article {
+    padding:16px 3px 4px;
+    background:none;
+    border:0;
+    border-top:1px solid var(--ce-line);
+    border-radius:0;
+  }
+  .ce-study .ce-guide-content :is(h3,h4) {
+    font-size:1.12rem;
+    font-weight:800;
+    line-height:1.7;
+  }
+  .ce-study :is(.ce-guide-content,.ce-theory,.ce-practice,.ce-example,.ce-intro) :is(.text-xs,.text-sm,[class*="text-[11"],[class*="text-[12"]):not(:where(svg *, .katex *, code, .font-mono, .font-mono-tabular, .text-center, p,li)) {
+    font-size:.915rem;
+    line-height:1.75;
+  }
+  .ce-study :is(.ce-example,.ce-practice .grid):not(.me-lab) {gap:14px}
+  .ce-study :is(.ce-example,.ce-practice) > .grid, .ce-study .ce-example, .ce-theory { min-width:0; }
+  .ce-study :is(.ce-example,.ce-practice .grid) > [class*="col-span-"],.ce-module .ce-theory {
+    border-color:var(--ce-line);
+    border-radius:18px;
+    background:var(--ce-paper);
+    color:var(--ce-ink);
+    padding:14px;
+    min-width:0;
+  }
+  .ce-module .ce-theory {padding:2px;background:none;border:none}
+  .ce-module .ce-practice > nav {margin-inline:auto}
+  .ce-module .ce-practice :is(button,input[type=text],input[type=number]), .ce-module .ce-example button {min-height:44px;}
+  .ce-study .ce-guide-content :is(button:not([aria-label]), summary) {min-height:44px}
+  .ce-study .ce-guide-content :is(.bg-teal-50,.bg-slate-50) {border-color:var(--ce-line); background:var(--ce-paper)}
+  .ce-study .ce-guide-content :is(.text-teal-800, .text-teal-700) {color:var(--ce-blue);}
+  .ce-study .me-main :is(.ce-example,.ce-practice,.ce-theory) :is(.text-teal-700,.text-teal-800) {color:var(--ce-blue)}
+  .ce-study .me-main :is(.ce-practice,.ce-example) .bg-teal-700,.me-main > nav:last-child .bg-teal-700 {background:var(--ce-fill)}
+  .ce-study .ce-module-title {min-width:0}
+}
+@media (width < 370px) {
+  html:not([data-reader-mode=true]) :is(#main-content .ce-study,.ce-module) :is(p,.uni-prose):dir(rtl) {
+    text-align:start;
+  }
+  .ce-study .me-nav {gap:3px;}
+}
+@media (width < 64rem) {
+  html:not([data-reader-mode=true]) :is(#main-content .ce-study,.ce-module) p.ce-lead:dir(rtl) {
+    text-align:start;
+    color:var(--ce-quiet);
+  }
+  .ce-study.ce-intro > section {padding-inline:3px; border:none; background:none; box-shadow:none}
+}

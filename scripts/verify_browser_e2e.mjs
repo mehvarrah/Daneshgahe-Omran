@@ -461,8 +461,10 @@ async function main() {
     console.log('=== 3D. Testing Strength of Materials (ch01..ch16 + intro) Visual Photos, Diagrams & Tables ===');
     for (const chId of ['ch01', 'ch03', 'ch06', 'ch08', 'ch12', 'ch14', 'ch16']) {
       await cdp.send('Page.navigate', { url: `${BASE_URL}/#${chId}` });
+      await waitForSelector(cdp, '[data-ce-tab="guide"]');
+      await cdp.evalExpr(`document.querySelector('[data-ce-tab="guide"]').click()`);
       await waitForSelector(cdp, 'main img[src*="/images/mechanics/"]');
-      const guideReady = await waitForText(cdp, 'بخش ۰ (بصری و شهودی)', 8000) || (await waitForText(cdp, 'Visual Atlas', 1000));
+      const guideReady = await waitForText(cdp, 'تصویر آزمایشگاه و نمودار مفهومی', 8000) || (await waitForText(cdp, 'Lab photo and concept diagram', 1000));
       const visualAudit = await auditFigures();
       assert(
         `Mechanics ${chId} renders visual lab photo, SVG diagram, reference table & zero KaTeX errors`,
@@ -721,6 +723,8 @@ async function main() {
       width: 320, height: 568, deviceScaleFactor: 2, mobile: true,
     });
     await cdp.send('Page.navigate', { url: `${BASE_URL}/ch03` });
+    await waitForSelector(cdp, '[data-ce-tab="formulas"]');
+    await cdp.evalExpr(`document.querySelector('[data-ce-tab="formulas"]').click()`);
     const moduli = '[data-ifi-tex*="G = E/"]';
     const found = await waitForSelector(cdp, moduli);
     assert('Mechanics chapter 3 shear modulus equation renders', found);
