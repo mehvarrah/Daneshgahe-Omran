@@ -791,6 +791,108 @@ export const FAC08_HYDROLOGY_PODCAST = makeEpisode({
   ariaEn: 'the engineering hydrology podcast',
 });
 
+export const FAC05_RC_COLUMN_PM_PODCAST = makeEpisode({
+  id: 'fac05-rc-column-pm-ep04',
+  path: 'audio/fac05-concrete/fac05-rc-column-pm-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 17 * 60 + 45,
+  kickerFa: 'پادکست صوتی · ستون بتن‌آرمه و پوش P–M',
+  kickerEn: 'Audio Podcast · RC Columns & the P–M Envelope',
+  titleFa: 'افسانه نیروی فشاری خالص در ستون بتنی',
+  titleEn: 'The Myth of Pure Axial Load in Concrete Columns',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص ستون بتن‌آرمه — از منحنی اندرکنش و نقطهٔ بالانس تا لاغری و تشدید لنگر و خمش دومحورهٔ برسلر',
+  subtitleFaCode: 'P–M',
+  subtitleFaSuffix: 'و چرا هیچ ستونی واقعاً فقط فشاری نیست.',
+  subtitleEn: 'Two-host educational podcast on RC columns: P–M interaction, balanced point, slenderness, moment magnification and Bresler biaxial bending.',
+  ariaFa: 'پادکست ستون بتن‌آرمه و پوش P–M',
+  ariaEn: 'the RC column P–M podcast',
+});
+
+export const FAC07_RESPONSE_SPECTRUM_PODCAST = makeEpisode({
+  id: 'fac07-response-spectrum-ep02',
+  path: 'audio/fac07-earthquake/fac07-response-spectrum-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 26 * 60 + 3,
+  kickerFa: 'پادکست صوتی · طیف پاسخ',
+  kickerEn: 'Audio Podcast · Response Spectrum',
+  titleFa: 'طیف پاسخ و رفتار غیرالاستیک سازه',
+  titleEn: 'Response Spectrum and Inelastic Structural Behaviour',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص طیف پاسخ — از نوسانگر یک‌درجه‌آزادی و اثر پریود تا طیف طراحی و شکل‌پذیری',
+  subtitleFaCode: 'Sa(T)',
+  subtitleFaSuffix: 'و چرا یک زلزله روی ساختمان‌های مختلف اثر متفاوت دارد.',
+  subtitleEn: 'Two-host educational podcast on response spectra: SDOF oscillators, period effects, design spectra and ductility.',
+  ariaFa: 'پادکست طیف پاسخ',
+  ariaEn: 'the response spectrum podcast',
+});
+
+export const FAC09_TRAVERSING_PODCAST = makeEpisode({
+  id: 'fac09-traversing-ep04',
+  path: 'audio/fac09-surveying/fac09-traversing-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 23 * 60 + 28,
+  kickerFa: 'پادکست صوتی · پیمایش و تعدیل مختصات',
+  kickerEn: 'Audio Podcast · Traversing & Coordinate Adjustment',
+  titleFa: 'مهار خطای پیمایش و تعدیل مختصات',
+  titleEn: 'Controlling Traverse Error and Adjusting Coordinates',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص پیمایش — از پیمایش بسته و خطای بست زاویه‌ای و خطی تا تعدیل قطب‌نما',
+  subtitleFaCode: 'Bowditch',
+  subtitleFaSuffix: 'و مختصات قابل اعتماد نقاط در کارگاه و مسیر.',
+  subtitleEn: 'Two-host educational podcast on traversing: closed traverses, angular and linear misclosure, Bowditch adjustment and coordinates.',
+  ariaFa: 'پادکست پیمایش و تعدیل مختصات',
+  ariaEn: 'the traversing podcast',
+});
+
+export const FAC10_EVM_CONTROL_PODCAST = makeEpisode({
+  id: 'fac10-evm-control-ep04',
+  path: 'audio/fac10-construction/fac10-evm-control-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 21 * 60 + 58,
+  kickerFa: 'پادکست صوتی · ارزش کسب‌شده و کنترل پروژه',
+  kickerEn: 'Audio Podcast · Earned Value & Project Control',
+  titleFa: 'کنترل تأخیر و هزینهٔ پروژه با EVM',
+  titleEn: 'Controlling Project Delay and Cost with EVM',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص ارزش کسب‌شده — از PV و EV و AC تا شاخص‌های CPI و SPI و منحنی S',
+  subtitleFaCode: 'CPI / SPI',
+  subtitleFaSuffix: 'و پیش‌بینی هزینه و زمان اتمام و برنامهٔ جبرانی.',
+  subtitleEn: 'Two-host educational podcast on earned value: PV, EV, AC, CPI, SPI, the S-curve, forecasts and recovery plans.',
+  ariaFa: 'پادکست ارزش کسب‌شده و کنترل پروژه',
+  ariaEn: 'the earned value podcast',
+});
+
+export const FAC11_COASTAL_PODCAST = makeEpisode({
+  id: 'fac11-coastal-ep03',
+  path: 'audio/fac11-special-structures/fac11-coastal-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 16 * 60 + 11,
+  kickerFa: 'پادکست صوتی · مهندسی سواحل',
+  kickerEn: 'Audio Podcast · Coastal Engineering',
+  titleFa: 'راز فیزیک امواج و مهندسی سواحل',
+  titleEn: 'The Physics of Waves and Coastal Engineering',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص مهندسی سواحل — از شکست موج و جریان‌های ساحلی تا انتقال رسوب و موج‌شکن',
+  subtitleFaCode: 'H / L / T',
+  subtitleFaSuffix: 'و فرسایش و حفاظت ساحل در برابر طوفان.',
+  subtitleEn: 'Two-host educational podcast on coastal engineering: wave breaking, longshore currents, sediment transport and shore protection.',
+  ariaFa: 'پادکست مهندسی سواحل',
+  ariaEn: 'the coastal engineering podcast',
+});
+
+export const FAC14_PHYSICS_NEWTON_PODCAST = makeEpisode({
+  id: 'fac14-physics-newton-ep02',
+  path: 'audio/fac14-basic-sciences/fac14-physics-newton-ep02.m4a',
+  badge: 'EP. 2',
+  durationSec: 26 * 60 + 21,
+  kickerFa: 'پادکست صوتی · قوانین نیوتن، اصطکاک و تعادل',
+  kickerEn: 'Audio Podcast · Newton’s Laws, Friction & Equilibrium',
+  titleFa: 'راز تعادل سازه‌ها در قوانین نیوتون',
+  titleEn: 'The Secret of Structural Equilibrium in Newton’s Laws',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص قوانین نیوتن — از نمودار جسم آزاد و اصطکاک تا تعادل و عکس‌العمل‌های تکیه‌گاهی',
+  subtitleFaCode: 'ΣF = m·a',
+  subtitleFaSuffix: 'و پل فیزیک ۱ به استاتیک و سازه‌های واقعی.',
+  subtitleEn: 'Two-host educational podcast on Newton’s laws: free-body diagrams, friction, equilibrium and support reactions.',
+  ariaFa: 'پادکست قوانین نیوتن و تعادل',
+  ariaEn: 'the Newton’s laws podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -850,6 +952,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f4_traffic: FAC04_TRAFFIC_FLOW_PODCAST,
   f6_tension: FAC06_STEEL_TENSION_PODCAST,
   f8_hydrology: FAC08_HYDROLOGY_PODCAST,
+  f5_col_design: FAC05_RC_COLUMN_PM_PODCAST,
+  f7_spectrum: FAC07_RESPONSE_SPECTRUM_PODCAST,
+  f9_traversing: FAC09_TRAVERSING_PODCAST,
+  f10_control: FAC10_EVM_CONTROL_PODCAST,
+  f11_coastal: FAC11_COASTAL_PODCAST,
+  f12_physics1_newton: FAC14_PHYSICS_NEWTON_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

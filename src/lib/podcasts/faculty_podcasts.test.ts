@@ -44,6 +44,12 @@ import {
   FAC04_TRAFFIC_FLOW_PODCAST,
   FAC06_STEEL_TENSION_PODCAST,
   FAC08_HYDROLOGY_PODCAST,
+  FAC05_RC_COLUMN_PM_PODCAST,
+  FAC07_RESPONSE_SPECTRUM_PODCAST,
+  FAC09_TRAVERSING_PODCAST,
+  FAC10_EVM_CONTROL_PODCAST,
+  FAC11_COASTAL_PODCAST,
+  FAC14_PHYSICS_NEWTON_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -223,6 +229,24 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC06_STEEL_TENSION_PODCAST.defaultDurationSec, 23 * 60 + 3);
   assert.equal(FAC08_HYDROLOGY_PODCAST.titleFa, 'هیدرولوژی مهندسی و مهار سیلهای شهری');
   assert.equal(FAC08_HYDROLOGY_PODCAST.defaultDurationSec, 16 * 60 + 28);
+  assert.equal(FAC05_RC_COLUMN_PM_PODCAST.titleFa, 'افسانه نیروی فشاری خالص در ستون بتنی');
+  assert.equal(FAC05_RC_COLUMN_PM_PODCAST.defaultDurationSec, 17 * 60 + 45);
+  assert.equal(facultyPodcastForLesson('f5_col_design'), FAC05_RC_COLUMN_PM_PODCAST);
+  assert.equal(FAC07_RESPONSE_SPECTRUM_PODCAST.titleFa, 'طیف پاسخ و رفتار غیرالاستیک سازه');
+  assert.equal(FAC07_RESPONSE_SPECTRUM_PODCAST.defaultDurationSec, 26 * 60 + 3);
+  assert.equal(facultyPodcastForLesson('f7_spectrum'), FAC07_RESPONSE_SPECTRUM_PODCAST);
+  assert.equal(FAC09_TRAVERSING_PODCAST.titleFa, 'مهار خطای پیمایش و تعدیل مختصات');
+  assert.equal(FAC09_TRAVERSING_PODCAST.defaultDurationSec, 23 * 60 + 28);
+  assert.equal(facultyPodcastForLesson('f9_traversing'), FAC09_TRAVERSING_PODCAST);
+  assert.equal(FAC10_EVM_CONTROL_PODCAST.titleFa, 'کنترل تأخیر و هزینهٔ پروژه با EVM');
+  assert.equal(FAC10_EVM_CONTROL_PODCAST.defaultDurationSec, 21 * 60 + 58);
+  assert.equal(facultyPodcastForLesson('f10_control'), FAC10_EVM_CONTROL_PODCAST);
+  assert.equal(FAC11_COASTAL_PODCAST.titleFa, 'راز فیزیک امواج و مهندسی سواحل');
+  assert.equal(FAC11_COASTAL_PODCAST.defaultDurationSec, 16 * 60 + 11);
+  assert.equal(facultyPodcastForLesson('f11_coastal'), FAC11_COASTAL_PODCAST);
+  assert.equal(FAC14_PHYSICS_NEWTON_PODCAST.titleFa, 'راز تعادل سازه‌ها در قوانین نیوتون');
+  assert.equal(FAC14_PHYSICS_NEWTON_PODCAST.defaultDurationSec, 26 * 60 + 21);
+  assert.equal(facultyPodcastForLesson('f12_physics1_newton'), FAC14_PHYSICS_NEWTON_PODCAST);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

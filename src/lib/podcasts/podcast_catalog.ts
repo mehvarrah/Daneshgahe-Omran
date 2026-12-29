@@ -50,6 +50,12 @@ import {
   FAC04_TRAFFIC_FLOW_PODCAST,
   FAC06_STEEL_TENSION_PODCAST,
   FAC08_HYDROLOGY_PODCAST,
+  FAC05_RC_COLUMN_PM_PODCAST,
+  FAC07_RESPONSE_SPECTRUM_PODCAST,
+  FAC09_TRAVERSING_PODCAST,
+  FAC10_EVM_CONTROL_PODCAST,
+  FAC11_COASTAL_PODCAST,
+  FAC14_PHYSICS_NEWTON_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -360,6 +366,12 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC04_TRAFFIC_FLOW_PODCAST, 'fac04', 'f4_traffic', 'مهندسی ترافیک', 'Traffic Flow Theory', 42),
   makeFacultyEntry(FAC06_STEEL_TENSION_PODCAST, 'fac06', 'f6_tension', 'اعضای کششی', 'Tension Members & Net Area', 43),
   makeFacultyEntry(FAC08_HYDROLOGY_PODCAST, 'fac08', 'f8_hydrology', 'هیدرولوژی', 'Engineering Hydrology', 44),
+  makeFacultyEntry(FAC05_RC_COLUMN_PM_PODCAST, 'fac05', 'f5_col_design', 'طراحی ستون کوتاه/لاغر، پوش P–M و خمش دومحوره', 'Short/Slender RC Columns & P–M Envelope', 45),
+  makeFacultyEntry(FAC07_RESPONSE_SPECTRUM_PODCAST, 'fac07', 'f7_spectrum', 'طیف پاسخ', 'Elastic & Inelastic Response Spectra', 46),
+  makeFacultyEntry(FAC09_TRAVERSING_PODCAST, 'fac09', 'f9_traversing', 'پیمایش', 'Traversing & Coordinate Adjustment', 47),
+  makeFacultyEntry(FAC10_EVM_CONTROL_PODCAST, 'fac10', 'f10_control', 'ارزش کسب‌شده (EVM) و کنترل پروژه', 'EVM Control & Delay Analysis', 48),
+  makeFacultyEntry(FAC11_COASTAL_PODCAST, 'fac11', 'f11_coastal', 'مهندسی سواحل', 'Coastal Engineering', 49),
+  makeFacultyEntry(FAC14_PHYSICS_NEWTON_PODCAST, 'fac14', 'f12_physics1_newton', 'فیزیک ۱: قوانین نیوتن، اصطکاک و تعادل', 'Physics I: Newton’s Laws, Friction & Equilibrium', 50),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;
