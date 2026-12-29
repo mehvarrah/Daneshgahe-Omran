@@ -64,6 +64,54 @@ const LazyLiveEngineeringObservatory = lazyWithRetry(() =>
 );
 
 const FACULTY_SWEEP_PALETTE = ['#02458F', '#0066D6', '#007AFF', '#E5F2FF'] as const;
+const LAST_SUBTOPIC_TITLE_CACHE = new Map<string, { titleFa: string; titleEn: string }>();
+const LAST_SUBTOPIC_SESSION_KEY = 'omran_last_subtopic_title_v1';
+
+function readCachedSubtopicTitle(
+  last: { facultyId: string; lessonId: string; titleFa?: string; titleEn?: string } | null
+): { titleFa: string; titleEn: string } | null {
+  if (!last) return null;
+  const key = `${last.facultyId}::${last.lessonId}`;
+  if (last.titleFa && last.titleEn) {
+    const pair = { titleFa: last.titleFa, titleEn: last.titleEn };
+    LAST_SUBTOPIC_TITLE_CACHE.set(key, pair);
+    return pair;
+  }
+  const inMem = LAST_SUBTOPIC_TITLE_CACHE.get(key);
+  if (inMem) return inMem;
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(LAST_SUBTOPIC_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { key?: string; titleFa?: string; titleEn?: string };
+    if (parsed.key === key && parsed.titleFa && parsed.titleEn) {
+      const pair = { titleFa: parsed.titleFa, titleEn: parsed.titleEn };
+      LAST_SUBTOPIC_TITLE_CACHE.set(key, pair);
+      return pair;
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+  return null;
+}
+
+function writeCachedSubtopicTitle(
+  facultyId: string,
+  lessonId: string,
+  pair: { titleFa: string; titleEn: string }
+): void {
+  const key = `${facultyId}::${lessonId}`;
+  LAST_SUBTOPIC_TITLE_CACHE.set(key, pair);
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(
+      LAST_SUBTOPIC_SESSION_KEY,
+      JSON.stringify({ key, titleFa: pair.titleFa, titleEn: pair.titleEn })
+    );
+  } catch {
+    // Ignore storage restriction
+  }
+}
 
 // Level labels for the start-here cards so newcomers are not dropped into
 // upper-term topics unknowingly (authored card data stays unchanged).
@@ -168,10 +216,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   const [lastStudiedSubtopic, setLastStudiedSubtopic] = useState<{
     titleFa: string;
     titleEn: string;
-  } | null>(null);
+  } | null>(() => readCachedSubtopicTitle(lastStudied));
 
   useEffect(() => {
-    if (!lastStudied || !lastStudiedFaculty) return;
+    if (!lastStudied || !lastStudiedFaculty || lastStudiedSubtopic) return;
     let active = true;
     void import('../../data/university_faculties')
       .then(({ getFacultyById }) => {
@@ -181,7 +229,9 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           (s) => s.lessonId === lastStudied.lessonId || s.id === lastStudied.lessonId
         );
         if (sub) {
-          setLastStudiedSubtopic({ titleFa: sub.titleFa, titleEn: sub.titleEn });
+          const pair = { titleFa: sub.titleFa, titleEn: sub.titleEn };
+          writeCachedSubtopicTitle(lastStudied.facultyId, lastStudied.lessonId, pair);
+          setLastStudiedSubtopic(pair);
         }
       })
       .catch(() => {
@@ -190,7 +240,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
     return () => {
       active = false;
     };
-  }, [lastStudied, lastStudiedFaculty]);
+  }, [lastStudied, lastStudiedFaculty, lastStudiedSubtopic]);
 
   const fac12ActiveLessons = getHomeFacultyLiteById('fac12')?.activeLessons ?? 0;
 

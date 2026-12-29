@@ -211,25 +211,23 @@
 .glass-menu-list [data-menu-item=journey] .menu-item-title { font-size: 1.1rem; }
 .glass-menu-list [data-menu-item=journey] .menu-item-description { color: #ebf5ff; font-size: .83rem; }
 .glass-menu-list [data-menu-item=journey] > svg { display: none; }
-@media (width < 23rem), (height < 44rem) {
-  .glass-menu-list [data-menu-item] { gap: 6px; padding: 7px; }
-  .glass-menu-list [data-menu-item=journey] { min-height: 84px; padding-inline: 12px 40%; }
-  .glass-menu-list [data-menu-item=journey] .menu-item-title { font-size: 1rem; }
-  .glass-menu-list :is([data-menu-item=dashboard],[data-menu-item=saved]) > svg { top: 15px; }
+/* Keep the mobile resources sheet density stable across browser toolbar height changes. */
+.campus-sheet > div:first-child { padding-block: 10px; }
+.campus-sheet .campus-scroll { padding-block: 8px 6px; }
+.campus-sheet [data-menu-item]:not(:is([data-menu-item=dashboard],[data-menu-item=saved],[data-menu-item=journey])) {
+  min-height: 44px;
+  padding-block: 6px;
 }
-/* Short phones keep all links and the language picker within reach. */
-@media (height < 46rem) {
-  .campus-sheet > div:first-child { padding-block: 8px; }
-  .campus-sheet .campus-scroll { padding-block: 6px; }
-  .campus-sheet [data-menu-item]:not(:is([data-menu-item=dashboard],[data-menu-item=saved],[data-menu-item=journey])) {
-    min-height: 44px;
-    padding-block: 5px;
-  }
-  .campus-sheet .menu-item-icon { max-width: 32px; max-height: 32px; }
-  .campus-sheet .menu-item-description { display: none; }
-  .campus-sheet :is([data-menu-item=saved],[data-menu-item=journey],[data-menu-item=dashboard]) .menu-item-description {
-    display: block;
-  }
+.campus-sheet .menu-item-icon { max-width: 34px; max-height: 34px; }
+.campus-sheet .menu-item-description { display: none; }
+.campus-sheet :is([data-menu-item=saved],[data-menu-item=journey],[data-menu-item=dashboard]) .menu-item-description {
+  display: block;
+}
+@media (width < 23rem) {
+  .campus-sheet .glass-menu-list [data-menu-item] { gap: 6px; padding: 7px; }
+  .campus-sheet .glass-menu-list [data-menu-item=journey] { min-height: 84px; padding-inline: 12px 40%; }
+  .campus-sheet .glass-menu-list [data-menu-item=journey] .menu-item-title { font-size: 1rem; }
+  .campus-sheet .glass-menu-list :is([data-menu-item=dashboard],[data-menu-item=saved]) > svg { top: 15px; }
 }
 @media (height < 28rem) {
   .campus-sheet .campus-language { display: flex; padding-top: 0; }

@@ -315,7 +315,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
   useEffect(() => {
     if (!isSignedIn) {
-      writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId);
+      writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId, {
+        titleFa: lesson.titleFa,
+        titleEn: lesson.titleEn,
+      });
     }
     setIsBookmarked(
       isSignedIn

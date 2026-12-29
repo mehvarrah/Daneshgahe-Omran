@@ -387,14 +387,24 @@ export function readLessonNotesLite(): Record<string, string> {
   };
 }
 
-export function readLastStudiedLessonLite(): { facultyId: string; lessonId: string } | null {
+export function readLastStudiedLessonLite(): {
+  facultyId: string;
+  lessonId: string;
+  titleFa?: string;
+  titleEn?: string;
+} | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem('daneshkade_last_lesson_v1');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.facultyId === 'string' && typeof parsed.lessonId === 'string') {
-        return parsed;
+        return {
+          facultyId: parsed.facultyId,
+          lessonId: parsed.lessonId,
+          ...(typeof parsed.titleFa === 'string' && parsed.titleFa.trim() ? { titleFa: parsed.titleFa } : {}),
+          ...(typeof parsed.titleEn === 'string' && parsed.titleEn.trim() ? { titleEn: parsed.titleEn } : {}),
+        };
       }
     }
     const leg04 = window.localStorage.getItem('daneshkade_fac04_last_lesson');

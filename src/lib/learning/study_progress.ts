@@ -276,9 +276,19 @@ export function readLastStudiedLesson(): { facultyId: string; lessonId: string }
   return null;
 }
 
-export function writeLastStudiedLesson(facultyId: string, lessonId: string): boolean {
+export function writeLastStudiedLesson(
+  facultyId: string,
+  lessonId: string,
+  title?: { titleFa?: string; titleEn?: string }
+): boolean {
+  const payload: { facultyId: string; lessonId: string; titleFa?: string; titleEn?: string } = {
+    facultyId,
+    lessonId,
+  };
+  if (title?.titleFa?.trim()) payload.titleFa = title.titleFa.trim();
+  if (title?.titleEn?.trim()) payload.titleEn = title.titleEn.trim();
   const entries: [string, string][] = [
-    [STUDY_STORAGE_KEYS.lastLesson, JSON.stringify({ facultyId, lessonId })],
+    [STUDY_STORAGE_KEYS.lastLesson, JSON.stringify(payload)],
   ];
   if (facultyId === 'fac04') entries.push([STUDY_STORAGE_KEYS.legacyFac04Last, lessonId]);
   if (facultyId === 'fac03') entries.push([STUDY_STORAGE_KEYS.legacyFac03Last, lessonId]);

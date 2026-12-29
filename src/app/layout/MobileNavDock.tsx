@@ -58,10 +58,13 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
     { id: 'more', tone: 'rose', title: fa ? 'بیشتر' : 'More', Icon: isOpen ? X : LayoutGrid, current: items.some(item => item.current), open: onToggleOpen },
   ];
 
+  const sheetPanel = useRef<HTMLDivElement>(null);
+
   useLayoutEffect(() => {
     const sheet = dialog.current;
     if (!isOpen || !sheet) return;
     sheet.showModal();
+    sheetPanel.current?.focus({ preventScroll: true });
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -113,10 +116,14 @@ export const MobileNavDock: React.FC<MobileNavDockProps> = (props) => {
         aria-labelledby="resources-title"
         onCancel={onClose}
         onClick={e => { if (e.target === e.currentTarget) onClose(); }}
-        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent open:flex items-end justify-center backdrop:bg-[#0C2133]/50 backdrop:backdrop-blur-xs"
+        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden overscroll-none bg-transparent open:flex items-end justify-center backdrop:bg-[#0C2133]/50 backdrop:backdrop-blur-xs"
       >
         {isOpen && (
-          <div className="campus-sheet uni-drawer-sheet lg-surface-elevated flex flex-col w-full max-w-lg max-h-[92dvh] rounded-t-[28px] text-[#0F273B] dark:text-white pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div
+            ref={sheetPanel}
+            tabIndex={-1}
+            className="campus-sheet uni-drawer-sheet lg-surface-elevated flex flex-col w-full max-w-lg max-h-[min(88svh,calc(100%-3rem))] rounded-t-[28px] text-[#0F273B] dark:text-white pb-[max(1rem,env(safe-area-inset-bottom))] outline-none"
+          >
             <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#173B59]/10 dark:border-white/15">
               <div>
                 <h2 id="resources-title" className="font-bold text-lg">{fa ? 'منابع دانشگاه' : 'University resources'}</h2>
