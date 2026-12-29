@@ -615,6 +615,29 @@ async function main() {
       assert('Studio scrub, stage and readouts for ' + scene, valid);
     }
 
+    await cdp.evalExpr(`document.querySelector('#studio-tab-workshops').click()`);
+    const listed = await waitForSelector(cdp, '[data-workshop="dynamics"]');
+    assert('Workshop gallery lists the six labs without running a hidden 3D scene', listed && await cdp.evalExpr(`
+      !document.querySelector('.studio-page canvas') &&
+      ['plant','road','soil','mechanics','stability','dynamics'].every(id =>
+        document.querySelector('[data-workshop="' + id + '"][aria-haspopup="dialog"] img'))`));
+    for (const [lab, selector] of [
+      ['plant', 'select option[value="dryer"]'],
+      ['road', '[data-testid="road-machine"] option[value="paver"]'],
+      ['soil', '[data-testid="bench-oedometer"]'],
+      ['mechanics', '.workshop-room select option[value="truss"]'],
+      ['stability', '.workshop-room select option[value="ltb"]'],
+      ['dynamics', '.workshop-room select option[value="f7_ch08"]'],
+    ]) {
+      await cdp.evalExpr(`document.querySelector('[data-workshop="${lab}"]').click()`);
+      assert('Studio opens ' + lab, await waitForSelector(cdp, 'dialog[open] ' + selector, 15000));
+      await cdp.evalExpr('history.back()');
+      assert('Back closes ' + lab + ' and preserves the studio tab', await waitForSelector(cdp,
+        'body:not(:has(dialog[open])) #studio-tab-workshops[aria-selected="true"]'));
+    }
+    await cdp.evalExpr(`document.querySelector('#studio-tab-fem').click()`);
+    assert('FEM can reopen after workshops', await waitForSelector(cdp, '.fem-time input'));
+
     // Multi-viewport responsive horizontal overflow audit across 360..1280px
     const viewports = [
       { width: 360, height: 780, dpr: 2, mobile: true },

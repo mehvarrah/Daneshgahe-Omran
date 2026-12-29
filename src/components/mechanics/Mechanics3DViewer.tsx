@@ -45,6 +45,7 @@ import {
   disposeThreeTree,
   getAdaptivePixelRatio,
 } from '../../platform/webgl/webgl_lifecycle';
+import { portraitFov } from '../../platform/webgl/portrait_fov';
 import { mapDiagramTo3DMode, type Mode3D } from '../../lib/mechanics/mechanics_3d_mode';
 
 export { mapDiagramTo3DMode, type Mode3D };
@@ -62,7 +63,7 @@ interface Mechanics3DViewerProps {
   showModeSwitcher?: boolean;
 }
 
-const ASSEMBLY_TITLES: Record<Mode3D, { fa: string; en: string }> = {
+export const ASSEMBLY_TITLES: Record<Mode3D, { fa: string; en: string }> = {
   beam: { fa: 'تحلیل خمش و برش تیر سه‌بعدی', en: '3D Beam Flexure & Shear' },
   torsion: { fa: 'پیچش شفت و لوله جدارضخیم', en: '3D Shaft & Pipe Torsion' },
   axial: { fa: 'بارگذاری محوری، ترکیبی و حرارتی', en: '3D Axial, Coaxial & Thermal' },
@@ -3730,11 +3731,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       const w = Math.max(280, container.clientWidth);
       const h = Math.max(200, container.clientHeight);
       camera.aspect = w / h;
-      if (driven) {
-        const halfAngle = THREE.MathUtils.degToRad(21);
-        const widthFactor = Math.min(1, camera.aspect * 0.85);
-        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfAngle) / widthFactor));
-      }
+      camera.fov = portraitFov(42, camera.aspect, 1 / 0.85);
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
@@ -4006,7 +4003,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       </div>
 
       {/* Collapsible Bottom Control Dock */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[96%] flex flex-col items-center gap-1 z-10">
+      <div className="mechanics-dock absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[96%] flex flex-col items-center gap-1 z-10">
         <button
  type="button"
  onClick={() => setHudOpen((o) => !o)}

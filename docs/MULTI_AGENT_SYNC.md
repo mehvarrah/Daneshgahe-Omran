@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-29 — Codex · Course workshops in the 3D studio
+- Integrated four upstream commits through `9811a74`. The new Workshops tab in `/animations` reuses the course asphalt plant, road machinery and soil labs, plus the mechanics, advanced stability/fracture and Chopra viewers. Each scene loads on demand. The six WebP covers (106,398 bytes combined) are captures of these models. Portrait cameras preserve horizontal framing.
+- Verified Back, restored focus, all six WebGL entrances, examples of switching machines/stations/models, and the oedometer link to `fac03/f3_consolidation` and back in Chromium. Gallery checks passed at 320/360/390/430/1366 px, light/dark, fa/en/bi. No physical iOS testing or exhaustive per-model validation. No database changes.
+- Gallery checks passed with lint, production build and `npm run check` (858 unit, 52 backend, 990 calculation, 3313 content, 841 SSR, 4005 schema). Added browser regression coverage and guards for portrait framing and thumbnail sizes. Production browser diagnostics also identified a blocked inline preload handler in the shared shell, tracked separately.
+
 ### 2026-12-29 — Codex · Mobile engineering studio and FEM
 - Pushed the previous directory/player commit `a0fa2e3`. Rebuilt five featured experiments on `/animations` and the compact mechanics embed with a fitted 3D viewport, 2D fallback, accessible playback and synchronized readouts. Preserved the chapter library, cantilever demonstration, steel workstation and frame link.
 - The cantilever uses the university frame solver with cubic interpolation. Euler buckling, section stresses, schematic material curves and the RC load path use separate, labelled assumptions. No production data changes.

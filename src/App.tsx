@@ -2,6 +2,7 @@
  * @license
  * SPDX-License-Identifier: GPL-2.0-only
  */
+import type { StudioMode } from './app/views/AnimationsStudioView';
 
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -250,7 +251,7 @@ function AppShell() {
     () => initialRoute.activeAssignmentTab
   );
   const [animInitialScene, setAnimInitialScene] = useState<AnimationSceneId>('tension_comp');
-  const [studio3DMode, setStudio3DMode] = useState<'fem' | 'steel_connections'>('fem');
+  const [studio3DMode, setStudio3DMode] = useState<StudioMode>('fem');
   const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(
     () => initialRoute.selectedFacultyId
   );
@@ -901,6 +902,7 @@ function AppShell() {
 
   const openAnimations = useCallback(
     (scene: AnimationSceneId = 'tension_comp') => {
+      setStudio3DMode('fem');
       setAnimInitialScene(scene);
       setActiveView('animations');
       resetPlayerAndScroll(buildCleanPath({ view: 'animations' }));

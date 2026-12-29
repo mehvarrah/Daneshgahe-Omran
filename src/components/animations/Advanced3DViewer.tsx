@@ -14,6 +14,7 @@ import {
   disposeWebGLRenderer,
   getAdaptivePixelRatio,
 } from '../../platform/webgl/webgl_lifecycle';
+import { portraitFov } from '../../platform/webgl/portrait_fov';
 import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
 
 import { evaluateBucklingModeShape } from '../../lib/mechanics/advanced_mechanics_math';
@@ -502,6 +503,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
       (w, h) => {
         if (!renderer || disposed) return;
         camera.aspect = w / h;
+        camera.fov = portraitFov(40, camera.aspect, mode === 'buckling' ? 0.82 : 1.23);
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
         renderer.setSize(w, h);

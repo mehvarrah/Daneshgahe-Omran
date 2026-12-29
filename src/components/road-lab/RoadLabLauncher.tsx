@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Box, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -12,11 +12,12 @@ const RoadLab = lazyWithRetry(() => import('./RoadLab'));
 type Props = {
   lang: LangMode;
   machine?: MachineId;
+  renderTrigger?: (open: () => void) => ReactNode;
   onSelect?: (machine: MachineId) => void;
   onOpenChange?: (open: boolean) => void;
 };
 
-export function RoadLabLauncher({ lang, machine, onSelect, onOpenChange }: Props) {
+export function RoadLabLauncher({ lang, machine, onSelect, onOpenChange, renderTrigger }: Props) {
   const [open, setOpen] = useState(false);
   const [last, setLast] = useState<MachineId>('excavator');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -47,22 +48,25 @@ export function RoadLabLauncher({ lang, machine, onSelect, onOpenChange }: Props
     if (history.state?.roadLab) history.back();
   }
 
+  function launch() {
+    history.pushState({ ...history.state, roadLab: true }, '');
+    setOpen(true);
+    onOpenChange?.(true);
+  }
   return (
     <>
-      <button
-        className="road-launch lg:col-span-12"
-        type="button"
-        data-testid="road-lab-launch"
-        aria-haspopup="dialog"
-        onClick={() => {
-          history.pushState({ ...history.state, roadLab: true }, '');
-          setOpen(true);
-          onOpenChange?.(true);
-        }}
-      >
-        <Box size={20} aria-hidden />
-        {name}
-      </button>
+      {renderTrigger ? renderTrigger(launch) : (
+        <button
+          className="road-launch lg:col-span-12"
+          type="button"
+          data-testid="road-lab-launch"
+          aria-haspopup="dialog"
+          onClick={launch}
+        >
+          <Box size={20} aria-hidden />
+          {name}
+        </button>
+      )}
       {open &&
         createPortal(
           <dialog

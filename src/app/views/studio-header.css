@@ -44,6 +44,8 @@
 }
 .studio-workstations button {
   flex: 1;
+  min-width: 0;
+  white-space: nowrap;
   line-height: 1.55;
   border-radius: 14px;
   font-size: 14px;
@@ -70,6 +72,11 @@
   color: white;
   background: #1262b2;
 }
+@media (width < 410px) {
+  .studio-workstations button svg {
+    display: none;
+  }
+}
 @media (width < 360px) {
   .studio-heading .studio-emblem {
     display: none;
@@ -81,7 +88,7 @@
 }
 @media (width >= 860px) {
   .studio-heading {
-    grid-template-columns: 1fr minmax(380px, 43%);
+    grid-template-columns: 1fr minmax(405px, 46%);
     gap: 36px;
     margin-block: 8px 18px;
   }

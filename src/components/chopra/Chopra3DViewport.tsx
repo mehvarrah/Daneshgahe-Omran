@@ -25,6 +25,7 @@ import {
   disposeWebGLRenderer,
   getAdaptivePixelRatio,
 } from '../../platform/webgl/webgl_lifecycle';
+import { portraitFov } from '../../platform/webgl/portrait_fov';
 
 interface Chopra3DViewportProps {
   motion?: RecordMotion;
@@ -812,6 +813,7 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
         const w = Math.max(260, entry.contentRect.width);
         const h = Math.max(260, entry.contentRect.height);
         camera.aspect = w / h;
+        camera.fov = portraitFov(42, camera.aspect, scenarioId === 'base_isolation_3d' ? 1.4 : 1.12);
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
         renderer.setSize(w, h);
