@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-29 — Codex · Faculty directory and mobile podcast player
+- Synced and pushed the previous entrances commit `736ff92`. Reworked the directory header with an original 33,790-byte campus WebP, one beginner shortcut, search and view controls together, and accessible subject filters. The mechanics chapters remain inside CE-100. No data migration.
+- Below 40rem, the existing player keeps the artwork, waveform, speed, download and transport controls visible. Settings reveal the description, volume and chapter controls. The audio element and playback persistence are unchanged. At 390 px the first statics player measured 224 px high, previously 641 px.
+- Passed `npm run check` (851 unit, 52 backend, 990 calculator, 3,313 content, 841 SSR and 4,005 schema/link checks), lint and production build. Targeted Chromium tests covered 320/360/390/430 px and desktop, both themes, fa/en/bi, filters, switching views, search focus and the intro route. Play, pause, skip, seek, speed, mute and chapter controls used a local silent M4A fixture with HTTP range support. The mobile browser assertion in `scripts/verify_browser_e2e.mjs` also passed directly on fac14. Full E2E, live CDN streaming and physical iOS remain untested.
+
 ### 2026-12-29 — Codex · Illustrated faculty entrances
 - Based on `06c4bc3` after syncing both podcast updates. All 14 faculties use the same accessible overview, subject-specific WebP illustrations (632,956 bytes total), bilingual figure notes, existing lesson progress and start/resume logic. Directory thumbnails reuse the same files. CE-100 opens the truss and animation panel on demand. Soil and steel lab launchers remain available.
 - Kept the new CSS separate from the homepage after reproducing a clipped heading and study button. Added asset checks and a mobile geometry assertion in the existing browser suite.

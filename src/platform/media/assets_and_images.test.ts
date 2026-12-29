@@ -74,13 +74,14 @@ test('all active public/images and src/assets/images raster files are valid WebP
   ];
   assert.deepEqual(fs.readdirSync(path.join(publicImages, 'omran-c')).sort(), omranC);
   assert.deepEqual(fs.readdirSync(path.join(publicImages, 'avatars')).sort(), avatars);
+  assert.ok(fs.statSync(path.join(publicImages, 'faculties', 'campus.webp')).size < 48 * 1024);
   for (let i = 1; i <= 14; i++) {
     const file = path.join(publicImages, 'faculties', `fac${String(i).padStart(2, '0')}.webp`);
     assert.ok(fs.statSync(file).size < 96 * 1024, `Oversized faculty miniature: ${file}`);
   }
   assert.equal(
     pubWebpCount,
-    38 + omranC.length + avatars.length + 14,
+    38 + omranC.length + avatars.length + 15,
     'Expected first-day bridge, workshop, campus, faculty, lesson, Omran-C, and profile avatar WebP images'
   );
   assert.equal(srcWebpCount, 14, 'Expected 14 active optimized WebP files in src/assets/images (including ch02_building_sdof_concept.webp)');

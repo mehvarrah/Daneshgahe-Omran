@@ -672,6 +672,17 @@ async function main() {
         && start.left >= 0 && start.right <= innerWidth;
     })()`);
     assert('Mobile faculty cover displays the title and complete lesson action', entranceFits);
+    const podcastReady = await waitForSelector(cdp, '.podcast-body .podcast-more', 10000);
+    const compactPodcast = podcastReady && await cdp.evalExpr(`(() => {
+      const body = document.querySelector('.podcast-body');
+      const controls = body.querySelectorAll('.podcast-play, .podcast-skip, .podcast-speed, .podcast-more, [data-audio-download]');
+      const rect = body.getBoundingClientRect();
+      return controls.length === 6 && [...controls].every(button => {
+        const box = button.getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44 && box.left >= rect.left && box.right <= rect.right;
+      }) && !body.querySelector('.podcast-sound').getClientRects().length;
+    })()`);
+    assert('Mobile faculty podcast keeps six primary actions visible and folds volume controls', compactPodcast);
     const syllabusSearch = '#faculty-syllabus-section input[type=search]';
     const listReady = await waitForSelector(cdp, syllabusSearch, 12000);
     if (listReady) {

@@ -200,31 +200,6 @@
     backdrop-filter: none;
   }
 
-  .faculty-directory .directory-shortcuts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .faculty-directory .directory-shortcuts button {
-    justify-content: center;
-    border-radius: 14px;
-    box-shadow: none;
-    font-size: 13.5px;
-    padding-inline: 10px;
-  }
-
-  .faculty-directory [role=group] { gap: 4px; }
-  .faculty-directory [role=group] button {
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
-    border-bottom: 2px solid transparent;
-    min-width: 44px;
-    padding-inline: 6px;
-    font-size: 14.5px;
-  }
-  .faculty-directory [role=group] button[aria-pressed=true] {
-    border-color: currentColor;
-  }
   .faculty-directory [data-directory-list=true] {
     gap: 0;
     border-radius: 22px;
@@ -238,7 +213,8 @@
     border-radius: 0;
     box-shadow: none;
     backdrop-filter: none;
-    padding: 14px 16px;
+    padding: 12px;
+    gap: 4px;
   }
   [data-directory-list=true] .lg-faculty-card + .lg-faculty-card {
     border-top: 1px solid var(--lg-header-border);

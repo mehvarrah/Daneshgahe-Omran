@@ -1525,7 +1525,6 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
       completedLessonIds={completedLessonIds}
       lastStudied={lastStudied}
       onSelectFaculty={onSelectFaculty}
-      onOpenAllChapters={onOpenAllChapters}
       onOpenCivilIntro={onOpenCivilIntro}
     />
   );

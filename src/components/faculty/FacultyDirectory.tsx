@@ -1,9 +1,10 @@
 import './faculty-campus.css';
+import './directory.css';
 import { FacultyModel } from './FacultyScene';
 import React from 'react';
 import { useStudyHistory } from '../ui/useStudyHistory';
 import { useSearchField } from '../ui/useSearchField';
-import { ArrowLeft, ArrowRight, BookOpen, Compass, GraduationCap, LayoutGrid, List, Play, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Compass, GraduationCap, LayoutGrid, List, Play, Search, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { FACULTY_CURRICULUM_GRAPH } from '../../data/curriculum_graph';
 import { UNIVERSITY_FACULTIES } from '../../data/university_faculties';
@@ -16,17 +17,17 @@ interface DirectoryProps {
   completedLessonIds: string[];
   lastStudied: { facultyId: string; lessonId: string } | null;
   onSelectFaculty: (id: string, lessonId?: string) => void;
-  onOpenAllChapters: () => void;
   onOpenCivilIntro?: () => void;
 }
 
 export function FacultyDirectory({
-  langMode, completedLessonIds, lastStudied, onSelectFaculty, onOpenAllChapters, onOpenCivilIntro,
+  langMode, completedLessonIds, lastStudied, onSelectFaculty, onOpenCivilIntro,
 }: DirectoryProps) {
   const fa = langMode !== 'en';
   const lang = fa ? 'fa' : 'en';
   const format = new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format;
   const Arrow = fa ? ArrowLeft : ArrowRight;
+  const Chevron = fa ? ChevronLeft : ChevronRight;
   const [cards, setCards] = useStudyHistory('cards', false);
   const [query, setQuery] = useStudyHistory('directoryQuery', '');
   const [filter, setFilter] = useStudyHistory('filter', 'all');
@@ -45,28 +46,17 @@ export function FacultyDirectory({
 
   return (
     <div className="faculty-directory faculty-study space-y-3 sm:space-y-5 text-[#102b42] dark:text-[#eff7ff]">
-      <section className="lg-card rounded-[26px] p-3 sm:p-6 space-y-3 lg:space-y-4">
-        <div className="faculty-banner directory-banner">
-          <div>
-            <h1 className="uni-h1">{fa ? 'دانشکده‌های عمران' : 'Civil engineering faculties'}</h1>
-            <p className="hidden md:block mt-1 text-sm leading-6 text-[#476177] dark:text-[#b4ccdf]">
-              {fa ? 'یک موضوع انتخاب کن یا نام درس را بنویس.' : 'Pick a subject or search for a lesson.'}
-            </p>
-          </div>
-          <div className="directory-shortcuts flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            {onOpenCivilIntro && (
-              <button type="button" data-tone="amber" onClick={onOpenCivilIntro}
-                className="uni-tone-pill inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full cursor-pointer transition-colors">
-                <GraduationCap size={18} aria-hidden="true" />
-                {fa ? 'شروع از صفر' : 'Start from zero'}
-              </button>
-            )}
-            <button type="button" data-tone="violet" onClick={onOpenAllChapters}
-              className="uni-tone-pill inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full cursor-pointer transition-colors">
-              <BookOpen size={16} aria-hidden="true" />
-              {fa ? '۱۶ فصل مقاومت مصالح' : '16 mechanics chapters'}
+      <section className="directory-header">
+        <div className="directory-banner">
+          <h1 className="uni-h1">{fa ? <>دانشکده‌ها<span className="directory-long-title">ی عمران</span></> :
+              <><span className="directory-long-title">Civil engineering </span>Faculties</>}</h1>
+          {onOpenCivilIntro && (
+            <button type="button" className="directory-intro" onClick={onOpenCivilIntro}>
+              <GraduationCap size={19} aria-hidden="true" />
+              {fa ? 'شروع از صفر' : 'Start from zero'}
+              <Chevron size={15} aria-hidden="true" />
             </button>
-          </div>
+          )}
         </div>
 
         {lastFaculty && lastTopic && lastStudied && (
@@ -85,25 +75,33 @@ export function FacultyDirectory({
           </button>
         )}
 
-        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-          <div className="relative flex-1">
-            <Search size={18} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#546d82] dark:text-[#b4ccdf] pointer-events-none" aria-hidden="true" />
-            <input ref={input} type="text" value={query} onChange={e => setQuery(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Escape') clearSearch(); }}
-              aria-label={fa ? 'جست‌وجوی دانشکده یا درس' : 'Search faculties or lessons'}
-              placeholder={fa ? 'جست‌وجوی درس یا دانشکده' : 'Search lessons or faculties'}
-              className="uni-input !rounded-full !px-11 placeholder:text-[#556d80] dark:placeholder:text-[#adc3d6]" />
-            {query && (
-              <button type="button" aria-label={fa ? 'پاک کردن جست‌وجو' : 'Clear search'} onMouseDown={keepCaret} onClick={clearSearch}
-                className="absolute top-0 end-0 size-11 grid place-items-center cursor-pointer rounded-full hover:bg-[#007aff]/10">
-                <X size={17} />
+        <div className="directory-controls">
+          <div className="directory-tools">
+            <div className="relative flex-1 min-w-0">
+              <Search size={18} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#546d82] dark:text-[#b4ccdf] pointer-events-none" aria-hidden="true" />
+              <input ref={input} type="text" value={query} onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Escape') clearSearch(); }}
+                aria-label={fa ? 'جست‌وجوی دانشکده یا درس' : 'Search faculties or lessons'}
+                placeholder={fa ? 'جست‌وجو در دانشکده‌ها' : 'Search lessons'}
+                className="uni-input !rounded-2xl !px-11 placeholder:text-[#556d80] dark:placeholder:text-[#adc3d6]" />
+              {query && (
+                <button type="button" aria-label={fa ? 'پاک کردن جست‌وجو' : 'Clear search'} onMouseDown={keepCaret} onClick={clearSearch}
+                  className="absolute top-0 end-0 size-11 grid place-items-center cursor-pointer rounded-full hover:bg-[#007aff]/10">
+                  <X size={17} />
+                </button>
+              )}
+            </div>
+            {!searching && (
+              <button type="button" className="directory-switch lg:hidden" onClick={() => setCards(!cards)}
+                aria-label={cards ? (fa ? 'نمای فهرست' : 'List view') : (fa ? 'نمای کارت‌ها' : 'Card view')}>
+                {cards ? <List size={20} aria-hidden="true" /> : <LayoutGrid size={19} aria-hidden="true" />}
               </button>
             )}
           </div>
-          <div role="group" aria-label={fa ? 'انتخاب موضوع' : 'Filter by subject'} className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label={fa ? 'انتخاب موضوع' : 'Filter by subject'} className="directory-filters">
             {FACULTY_FILTERS.map(item => (
-              <button key={item.id} type="button" aria-pressed={filter === item.id} onMouseDown={keepCaret} onClick={() => setFilter(item.id)}
-                className="flex-auto min-h-11 rounded-full px-1.5 sm:px-4 text-xs sm:text-sm font-semibold bg-[#173b59]/5 dark:bg-white/6 text-[#40596e] dark:text-[#c2d6e7] hover:bg-[#007aff]/8 aria-pressed:bg-[#007aff]/12 dark:aria-pressed:bg-[#3291ff]/20 aria-pressed:text-[#004eab] dark:aria-pressed:text-[#91d1ff] aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-[#007aff]/40 cursor-pointer transition-colors">
+              <button key={item.id} type="button" aria-pressed={filter === item.id}
+                onMouseDown={keepCaret} onClick={() => setFilter(item.id)}>
                 {item[lang]}
               </button>
             ))}
@@ -111,21 +109,13 @@ export function FacultyDirectory({
         </div>
       </section>
 
-      <div className="flex items-center justify-between gap-2 px-1">
-        <h2 aria-live="polite" className="text-sm font-bold">
+      <div className={searching || filter !== 'all' ? 'directory-results' : 'sr-only'}>
+        <h2 aria-live="polite">
           {fa ? `${format(results.length)} دانشکده` : `${results.length} ${results.length === 1 ? 'faculty' : 'faculties'}`}
         </h2>
-        {!searching && (
-          <button type="button" className="lg:hidden flex items-center gap-2 text-sm font-bold text-[#0056b8] dark:text-[#94ceff] min-h-11 px-2 cursor-pointer"
-            onClick={() => setCards(!cards)}>
-            {cards ? <List size={18} aria-hidden="true" /> : <LayoutGrid size={18} aria-hidden="true" />}
-            {cards ? (fa ? 'فهرست کوتاه' : 'List view') : (fa ? 'نمای کارت‌ها' : 'Card view')}
-          </button>
-        )}
-        {(query || filter !== 'all') && (
-          <button type="button" onMouseDown={keepCaret} onClick={() => { setFilter('all'); clearSearch(); }}
-            className={`${searching ? 'inline-flex' : 'hidden lg:inline-flex'} min-h-11 gap-1 items-center px-2 py-2 -my-2 rounded-xl text-sm text-[#0056b8] dark:text-[#8dcaff] cursor-pointer hover:bg-[#007aff]/8`}>
-            <X size={14} aria-hidden="true" />
+        {(searching || filter !== 'all') && (
+          <button type="button" onMouseDown={keepCaret} onClick={() => { setFilter('all'); clearSearch(); }}>
+            <X size={15} aria-hidden="true" />
             {fa ? 'نمایش همه' : 'Show all'}
           </button>
         )}
@@ -143,7 +133,7 @@ export function FacultyDirectory({
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2.5 lg:gap-5" data-directory-list={compact}>
         {results.map(({ fac, prompt, match, matchedLesson, lessonId, completedCount, total }, idx) => {
           const term = FACULTY_CURRICULUM_GRAPH[fac.id];
-          const title = fa ? fac.titleFa : fac.titleEn;
+          const title = fa ? fac.titleFa.replace(/^دانشکده\s+/, '') : fac.titleEn.replace(/^Faculty of /, '');
           const action = matchedLesson ? (fa ? 'باز کردن درس' : 'Open lesson')
             : !completedCount ? (fa ? 'شروع درس اول' : 'Start lesson 1')
             : completedCount === total ? (fa ? 'مرور از ابتدا' : 'Review from start')
@@ -178,7 +168,7 @@ export function FacultyDirectory({
                 <button type="button" aria-label={fa ? `ورود به دانشکده · ${title}` : `Open faculty · ${title}`}
                   onClick={() => onSelectFaculty(fac.id)}
                   className="cursor-pointer min-h-11 min-w-11 inline-flex items-center justify-center rounded-full after:absolute after:inset-0 after:rounded-[26px]">
-                  {compact && <Arrow size={22} aria-hidden="true" className="lg:hidden text-[var(--school-ink)]" />}
+                  {compact && <Chevron size={20} aria-hidden="true" className="lg:hidden text-slate-400" />}
                   <span data-study-inactive={compact} className="inline-flex items-center justify-center min-h-11 gap-1.5 px-3.5 rounded-full bg-[var(--school-wash)] text-[var(--school-ink)] border border-[color-mix(in_srgb,var(--school-accent)_24%,transparent)] text-xs font-bold">
                     {fa ? 'ورود به دانشکده' : 'Open faculty'} <Arrow size={15} aria-hidden="true" />
                   </span>
