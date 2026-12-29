@@ -239,7 +239,12 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
   // React may have detached the ref by the time the effect is cleaned up.
   useEffect(() => {
     const el = audioRef.current;
-    return () => el?.pause();
+    return () => {
+      if (!el) return;
+      el.pause();
+      el.removeAttribute('src');
+      el.load();
+    };
   }, []);
 
   // Direct DOM equalizer bar animation while playing (zero React 60Hz re-renders)

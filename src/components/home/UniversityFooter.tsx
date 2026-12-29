@@ -30,6 +30,7 @@ import type { AnimationSceneId } from '../structural/StructuralAnimationStudio';
 import type { AssignmentTab } from '../views/NativeAssignmentsView';
 import { UniversityGlassTabs } from '../university-glass';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
+import { PODCAST_TOTAL_COUNT } from '../../lib/podcasts/podcast_catalog';
 
 const CORE_STRUCTURAL_FACULTIES: readonly FacultyId[] = [
   'fac01',
@@ -267,10 +268,10 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
                     className="group w-full min-h-[32px] flex items-center justify-start gap-2.5 py-1 text-[13px] leading-snug text-start text-[#0058BC] hover:text-[#004494] dark:text-[#7CC4FF] dark:hover:text-[#A8D8FF] transition-colors duration-150 cursor-pointer"
                   >
                     <span
-                      dir="ltr"
-                      className="w-[54px] shrink-0 text-left rtl:text-right font-mono-tabular text-[11px] font-bold tracking-tight"
+                      dir={isFa ? undefined : 'ltr'}
+                      className="w-[54px] shrink-0 text-left rtl:text-right font-mono-tabular text-xs font-bold tracking-tight"
                     >
-                      {`ALL ${HOME_STATS.totalFaculties}`}
+                      {isFa ? `همه ${number(HOME_STATS.totalFaculties)}` : `ALL ${HOME_STATS.totalFaculties}`}
                     </span>
                     <span className="inline-flex items-center gap-1.5 min-w-0 font-semibold">
                       <span>
@@ -357,7 +358,11 @@ export const UniversityFooter: React.FC<UniversityFooterProps> = memo(({
                 {onOpenPodcasts && (
                   <li>
                     <FooterActionLink
-                      label={isFa ? 'پادکست‌های دانشگاه (۴۳ اپیزود)' : 'University Podcasts (43)'}
+                      label={
+                        isFa
+                          ? `پادکست‌های دانشگاه (${number(PODCAST_TOTAL_COUNT)} اپیزود)`
+                          : `University Podcasts (${PODCAST_TOTAL_COUNT})`
+                      }
                       onClick={() => onOpenPodcasts(null)}
                       Chevron={NavChevron}
                     />

@@ -22,7 +22,7 @@ import {
 } from '../../lib/journey/profile_analytics';
 import type { Progress } from '../../lib/journey/progress_state';
 import type { MasteryNotebookStore } from '../../lib/journey/study_records';
-import { jalaliDate } from '../../lib/journey/today';
+import { jalaliDate, jalaliDateFa, toPersianDigits } from '../../lib/journey/today';
 import './profile.css';
 import { ActivityPortrait } from './ActivityPortrait';
 
@@ -84,12 +84,12 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
     const dt = new Date(`${iso}T12:00:00`);
     return new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(dt);
   };
-  const fmtDayLabel = (iso: string) => (isEn ? iso : jalaliDate(`${iso}T12:00:00Z`));
+  const fmtDayLabel = (iso: string) => (isEn ? iso : jalaliDateFa(`${iso}T12:00:00Z`));
   const fmtCalDay = (iso: string) => {
     if (isEn) return n(Number(iso.slice(-2)));
     const parts = jalaliDate(`${iso}T12:00:00Z`).split('/');
-    const dayStr = parts[2] ?? iso.slice(-2);
-    return dayStr.replace(/^۰/, '');
+    const dayStr = (parts[2] ?? iso.slice(-2)).replace(/^0/, '');
+    return toPersianDigits(dayStr);
   };
 
   const formatHours = (mins: number) => {

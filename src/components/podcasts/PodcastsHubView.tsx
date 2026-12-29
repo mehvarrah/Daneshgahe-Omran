@@ -269,7 +269,7 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
             <p className="uni-prose text-[#355470] dark:text-[#d3ebff]">
               {isFa
                 ? 'گفت‌وگوهای فارسی در کنار درسنامه‌ها: از مبانی ۱۴ دانشکده تخصصی تا پوشش کامل فصل‌های ۱ تا ۲۳ دینامیک سازه چوپرا.'
-                : 'Persian audio deep dives mapped directly to university lessons: 20 introductory faculty episodes plus all 23 chapters of Chopra Structural Dynamics.'}
+                : `Persian audio deep dives mapped directly to university lessons: ${PODCAST_FACULTIES_SERIES_COUNT} faculty episodes plus all ${PODCAST_CHOPRA_SERIES_COUNT} chapters of Chopra Structural Dynamics.`}
             </p>
           </div>
 
@@ -329,7 +329,7 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenFaculties(selectedEntry.facultyId)}
-                className="font-semibold hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors cursor-pointer truncate max-w-[220px] sm:max-w-none"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors cursor-pointer truncate max-w-[220px] sm:max-w-none"
               >
                 {isFa ? selectedEntry.facultyTitleFa : selectedEntry.facultyTitleEn}
               </button>

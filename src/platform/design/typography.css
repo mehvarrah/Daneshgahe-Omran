@@ -80,7 +80,7 @@
 #main-content :is(p, .uni-body, .uni-lead, .uni-prose, .list-disc > li, .list-decimal > li):not(:where(
   nav *, button *, summary *, label *, table *, figure *, figcaption *, svg *, pre *, .katex *,
   [role="button"] *, [role="status"], [role="alert"], [aria-live], [data-reader-chrome="hide"] *,
-  .uni-muted, .uni-kicker, .font-mono, .font-mono-tabular, .text-center, .text-end,
+  .uni-muted, .uni-kicker, .font-mono, .font-mono-tabular, .text-start, .text-center, .text-end,
   .truncate, [class*="line-clamp-"], .flex, .inline-flex, .grid, .jy-copy *, .campus-stats *,
   .text-xl, .text-2xl, .text-3xl, .text-4xl
 )) {

@@ -63,6 +63,7 @@ import {
   prefetchFullCatalog,
   type FullCatalogBundle,
 } from './app/full_catalog_loader';
+import { PODCAST_TOTAL_COUNT } from './lib/podcasts/podcast_catalog';
 import {
   buildCleanPath,
   canonicalizeRouteUrl,
@@ -604,8 +605,8 @@ function AppShell() {
     } else if (activeView === 'podcasts') {
       document.title =
         langMode === 'en'
-          ? 'Podcasts (43 Episodes) · Civil Engineering University'
-          : 'پادکست‌های دانشگاه عمران (۴۳ اپیزود)';
+          ? `Podcasts (${PODCAST_TOTAL_COUNT} Episodes) · Civil Engineering University`
+          : `پادکست‌های دانشگاه عمران (${PODCAST_TOTAL_COUNT.toLocaleString('fa-IR')} اپیزود)`;
     } else if (activeView === 'chapter') {
       if (fullCatalog && currentChapter) {
         document.title = `${fullCatalog.getChapterDisplay(currentChapter, langMode).primaryTitle} · دانشگاه عمران`;

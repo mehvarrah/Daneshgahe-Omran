@@ -468,12 +468,14 @@ export function attachViewportResizeObserver(
 export interface DisposableRendererLike {
   renderLists?: { dispose: () => void };
   dispose: () => void;
-  domElement?: { remove?: () => void };
+  forceContextLoss?: () => void;
+  domElement?: { remove?: () => void; width?: number; height?: number };
 }
 
 /**
  * Fully tear down a Three.js WebGLRenderer: release cached renderLists,
- * dispose GPU state, and detach the canvas element from the DOM.
+ * dispose GPU state, explicitly release the WebGL context, zero the canvas
+ * backing store, and detach the canvas element from the DOM.
  */
 export function disposeWebGLRenderer(
   renderer: DisposableRendererLike | null | undefined,
@@ -482,8 +484,18 @@ export function disposeWebGLRenderer(
   if (!renderer) return;
   renderer.renderLists?.dispose();
   renderer.dispose();
+  try {
+    renderer.forceContextLoss?.();
+  } catch {
+    // Ignore if context was already lost or unavailable in headless tests
+  }
   if (removeElement) {
-    renderer.domElement?.remove?.();
+    const canvas = renderer.domElement;
+    if (canvas) {
+      if (typeof canvas.width === 'number') canvas.width = 0;
+      if (typeof canvas.height === 'number') canvas.height = 0;
+      canvas.remove?.();
+    }
   }
 }
 

@@ -13,6 +13,7 @@ import type { UniversityGlassDropdownItem } from '../../components/university-gl
 import type { AnimationSceneId, AssignmentTab } from '../../contracts/calculator_modes';
 import type { ActiveView } from '../../lib/routing/hash_route';
 import { prefetchOnce } from '../../lib/routing/route_prefetch';
+import { PODCAST_TOTAL_COUNT } from '../../lib/podcasts/podcast_catalog';
 import {
   importAdvancedTopicsView,
   importAppendicesReference,
@@ -66,7 +67,9 @@ export function resourceItems(actions: ResourceActions, mobile = false): Univers
     {
       id: 'podcasts', icon: <Headphones/>, tone: 'sky',
       title: fa ? 'پادکست‌های دانشگاه' : 'Podcasts',
-      subtitle: fa ? '۴۳ اپیزود · ۱۴ دانشکده و چوپرا' : '43 episodes · 14 faculties & Chopra',
+      subtitle: fa
+        ? `${PODCAST_TOTAL_COUNT.toLocaleString('fa-IR')} اپیزود · ۱۴ دانشکده و چوپرا`
+        : `${PODCAST_TOTAL_COUNT} episodes · 14 faculties & Chopra`,
       onSelect: () => actions.onOpenPodcasts(null),
       onPrefetch: () => prefetchOnce('view:podcasts', importPodcastsHubView),
     },

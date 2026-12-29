@@ -154,7 +154,7 @@ export function FacultyDirectory({
                   {langMode === 'bi' && <p dir="ltr" className="text-xs text-right text-[#476177] dark:text-[#b4ccdf]">{fac.titleEn}</p>}
                 </div>
               </div>
-              <p data-study-inactive={compact} className="text-sm leading-6 flex-1 text-[#344e64] dark:text-[#c3d6e5]">
+              <p data-study-inactive={compact} className="text-start text-sm leading-6 flex-1 text-[#344e64] dark:text-[#c3d6e5]">
                 {match ? <><strong>{fa ? 'سرفصل مرتبط' : 'Matching topic'}</strong> · {fa ? match.titleFa : match.titleEn}</> : prompt[lang]}
               </p>
               <div data-study-inactive={compact} className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#476177] dark:text-[#b4ccdf]">

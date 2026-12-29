@@ -9,6 +9,7 @@ import { oedometerRig } from './oedometer';
 import { shearRig, triaxialRig } from './strengthRigs';
 import { atterbergRig, permeabilityRig } from './indexRigs';
 import { ovenRig } from './oven';
+import { disposeWebGLRenderer } from '../../platform/webgl/webgl_lifecycle';
 
 export type View = { station: Station | null; tool: number | null };
 type Shot = { eye: T.Vector3; target: T.Vector3; fov: number };
@@ -282,8 +283,6 @@ export class Laboratory {
     canvas.removeEventListener('pointercancel', this.clear);
     canvas.removeEventListener('webglcontextlost', this.lost);
     this.kit.dispose(this.scene);
-    this.renderer.renderLists.dispose();
-    this.renderer.dispose();
-    canvas.remove();
+    disposeWebGLRenderer(this.renderer);
   }
 }

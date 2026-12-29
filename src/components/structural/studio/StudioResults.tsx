@@ -160,7 +160,7 @@ export function Explanation({ input: s, fa }: Props) {
           : t('پیش از کمانش', 'Before buckling'),
         t(
           v.amplitude > 0
-            ? `با رسیدن به بار بحرانی، کوتاه‌شدن بیشتر عمدتاً به خمش جانبی تبدیل می‌شود. جابه‌جایی وسط ستون اکنون ${v.amplitude.toFixed(1)} میلی‌متر است.`
+            ? `با رسیدن به بار بحرانی، کوتاه‌شدن بیشتر عمدتاً به خمش جانبی تبدیل می‌شود. جابه‌جایی وسط ستون اکنون ${v.amplitude.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} میلی‌متر است.`
             : 'با حرکت گیره‌ها، میلهٔ آبی بلندتر و ستون نارنجی کوتاه‌تر می‌شود. نیروی محوری دو عضو تا کمانش هم‌اندازه است.',
           v.amplitude > 0
             ? `Beyond the Euler load, further shortening mainly increases lateral bowing. Midpoint offset is ${v.amplitude.toFixed(1)} mm.`

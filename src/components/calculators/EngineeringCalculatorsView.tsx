@@ -839,6 +839,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
   }, [activeId, inputs]);
 
   const fa = uiLang === 'fa';
+  const faNum = (v: number | string) =>
+    fa ? String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : String(v);
   const { active: pane, select: selectPane } = useStudySection(activeId + ':' + output.ok, 'lab-inputs');
   const primaryResult = output.results.find(r => r.highlight) ?? output.results[0];
   const Next = fa ? ChevronLeft : ChevronRight;
@@ -889,7 +891,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           ) : (
           <div className="space-y-1.5 min-w-0">
             <div className="uni-kicker flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="uni-kicker-code" dir="ltr">SI LABS · {CALCULATORS.length}</span>
+              <span className="uni-kicker-code" dir={fa ? undefined : 'ltr'}>
+                {fa ? `${faNum(CALCULATORS.length)} آزمایشگاه SI` : `SI LABS · ${CALCULATORS.length}`}
+              </span>
               <span aria-hidden="true" className="opacity-50">·</span>
               <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
                 {uiLang === 'fa' ? 'مرکز آزمایشگاه‌های محاسباتی دانشگاه عمران' : 'Civil Engineering Computational Labs'}
@@ -902,7 +906,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             </h1>
             <p className="uni-lead">
               {uiLang === 'fa'
-                ? `${CALCULATORS.length} ابزار محاسباتی استاندارد SI با رسم نمودار هم‌زمان و حل تشریحی گام‌به‌گام`
+                ? `${faNum(CALCULATORS.length)} ابزار محاسباتی استاندارد SI با رسم نمودار هم‌زمان و حل تشریحی گام‌به‌گام`
                 : `${CALCULATORS.length} validated SI engineering solvers with live schematics and step-by-step derivations`}
             </p>
           </div>
@@ -919,7 +923,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <optgroup key={cat.id} label={uiLang === 'fa' ? cat.fa : cat.en}>
                   {CALCULATORS.filter((c) => getLabCategory(c.id) === cat.id).map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.num}. {langMode === 'en' ? c.en : c.fa} ({c.chapterRef})
+                      {faNum(c.num)}. {langMode === 'en' ? c.en : c.fa} ({c.chapterRef})
                     </option>
                   ))}
                 </optgroup>
@@ -938,7 +942,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 {uiLang === 'fa'
                   ? showCalcRail
                     ? 'بستن فهرست'
-                    : `فهرست ${CALCULATORS.length} ابزار`
+                    : `فهرست ${faNum(CALCULATORS.length)} ابزار`
                   : showCalcRail
                   ? 'Hide List'
                   : `All ${CALCULATORS.length} Tools`}
@@ -961,7 +965,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               <span className="inline-flex items-center gap-1.5">
                 <span>{uiLang === 'fa' ? cat.fa : cat.en}</span>
                 <span className="font-mono-tabular text-[11px] opacity-75">
-                  ({categoryCounts[cat.id]})
+                  ({faNum(categoryCounts[cat.id])})
                 </span>
               </span>
             ),
@@ -1033,7 +1037,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <span className={`font-mono-tabular text-xs shrink-0 ${active ? 'text-[#7CC4FF]' : 'text-[#173B59] dark:text-[#64B5FF] font-bold'}`}>
-                          {c.num}.
+                          {faNum(c.num)}.
                         </span>
                         <span className="truncate">
                           {langMode === 'en' ? c.en : c.fa}
@@ -1090,7 +1094,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <div className="flex items-center gap-2">
                   <Calculator className="w-4 h-4 text-[#007AFF] shrink-0" />
                   <h2 className="uni-h2">
-                    <span className="font-mono-tabular text-[#007AFF] me-1.5" dir="ltr">{activeMeta.num}.</span>
+                    <span className="tabular-nums text-[#007AFF] me-1.5">{faNum(activeMeta.num)}.</span>{' '}
                     {langMode === 'bi' ? `${activeMeta.fa} · ${activeMeta.en}` : langMode === 'fa' ? activeMeta.fa : activeMeta.en}
                   </h2>
                 </div>
@@ -1108,7 +1112,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   {copiedReport ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#173B59] dark:text-[#173B59] dark:text-[#64B5FF]" />
+                    <Copy className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
                   )}
                   <span>{copyLabel}</span>
                 </UniversityGlassButton>

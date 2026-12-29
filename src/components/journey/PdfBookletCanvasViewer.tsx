@@ -129,8 +129,9 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
     };
   }, [pdfUrl, t]);
 
-  // Cleanup PDF document on unmount
+  // Cleanup PDF document and canvas backing store on unmount
   useEffect(() => {
+    const canvasEl = canvasRef.current;
     return () => {
       if (renderTaskRef.current) {
         try {
@@ -143,6 +144,10 @@ export const PdfBookletCanvasViewer: React.FC<PdfBookletCanvasViewerProps> = ({
       if (loadingTaskRef.current) {
         void loadingTaskRef.current.destroy().catch(() => undefined);
         loadingTaskRef.current = null;
+      }
+      if (canvasEl) {
+        canvasEl.width = 0;
+        canvasEl.height = 0;
       }
     };
   }, []);

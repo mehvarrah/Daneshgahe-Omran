@@ -244,3 +244,6 @@ html[data-reader-mode='true'] .directory-banner {
 html[data-reader-mode='true'] .directory-banner::before {
   display: none;
 }
+.faculty-directory article > p {
+  text-align: start;
+}

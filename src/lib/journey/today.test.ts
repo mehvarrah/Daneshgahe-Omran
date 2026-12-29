@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialProgress, validateJourney } from './progress';
 import { applyAttemptEvents, mergeJourneyProgress } from './sync_merge';
-import { daysToExam, jalaliDate, parseJalali, recentStudy } from './today';
+import { daysToExam, jalaliDate, jalaliDateFa, parseJalali, recentStudy, toPersianDigits } from './today';
 import { appendMasteryEvidence, emptyMasteryStore } from './mastery_engine';
 
 test('exam countdown uses the supplied Jalali calendar day, including leap Esfand', () => {
@@ -13,6 +13,8 @@ test('exam countdown uses the supplied Jalali calendar day, including leap Esfan
   assert.equal(parseJalali('1402/12/30'), null);
   assert.equal(parseJalali('1404/7/31'), null);
   assert.equal(jalaliDate('2025-03-21'), '1404/01/01');
+  assert.equal(jalaliDateFa('2025-03-21'), '۱۴۰۴/۰۱/۰۱');
+  assert.equal(toPersianDigits('1406/02/10'), '۱۴۰۶/۰۲/۱۰');
   assert.equal(daysToExam('2025-03-21', local), 1);
   assert.equal(daysToExam('2025-03-20', local), 0);
 });

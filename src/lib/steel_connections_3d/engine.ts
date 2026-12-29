@@ -3,6 +3,7 @@ import { AssemblyMotion } from './motion';
 import { applyDrift, createHomeFraming, placeBolts, placePart } from './pose';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { disposeWebGLRenderer } from '../../platform/webgl/webgl_lifecycle';
 import {
   buildConnectionIntoRoot,
   CAD_SHADED_DARK,
@@ -1189,10 +1190,6 @@ export class SteelConnections3DEngine {
     this.shadowFloor.geometry.dispose();
     (this.shadowFloor.material as THREE.Material).dispose();
 
-    this.renderer.renderLists.dispose();
-    this.renderer.dispose();
-    if (this.renderer.domElement.parentNode === this.container) {
-      this.container.removeChild(this.renderer.domElement);
-    }
+    disposeWebGLRenderer(this.renderer);
   }
 }

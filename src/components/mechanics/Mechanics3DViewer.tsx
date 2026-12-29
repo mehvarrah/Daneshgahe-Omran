@@ -43,6 +43,7 @@ import {
   createWebGLFrameScheduler,
   detectSoftwareWebGL,
   disposeThreeTree,
+  disposeWebGLRenderer,
   getAdaptivePixelRatio,
 } from '../../platform/webgl/webgl_lifecycle';
 import { portraitFov } from '../../platform/webgl/portrait_fov';
@@ -3904,9 +3905,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       activeAssembly?.disposeFns.forEach((fn) => fn());
       disposeObjectTree(scene, true);
       studioEnv.dispose();
-      renderer.renderLists.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeWebGLRenderer(renderer);
     };
   }, []);
 

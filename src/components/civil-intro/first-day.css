@@ -28,9 +28,9 @@
 }
 .first-day .lucide { flex: none; width: 19px; height: 19px; }
 .day-top { font-size: 14px; font-weight: 640; margin: 0 3px 18px; }
-.day-top button:first-child { color: var(--day-muted); min-height: 36px; }
+.day-top button:first-child { color: var(--day-muted); min-height: 44px; padding-inline: 4px; }
 .day-top button:first-child:hover { color: var(--day-blue); }
-.day-top button:last-child { margin-inline-start: auto; }
+.day-top button:last-child { margin-inline-start: auto; min-height: 44px; }
 .day-top .lucide { width: 16px; height: 16px; }
 .day-hero {
   isolation: isolate;

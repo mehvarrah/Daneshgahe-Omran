@@ -94,9 +94,10 @@ export function formatCalcLabelMath(raw: string): string {
     (_m, g: string) => `$${toLatexBase(g)}$`
   );
 
-  // 7) Single trailing Latin engineering variable at end of Persian label (e.g. "طول کل مسیر ترازیابی K", "ضریب دقت مجاز آیین‌نامه k")
+  // 7) Single Latin engineering variable at end of Persian label or before a parenthetical note
+  //    e.g. "طول کل مسیر ترازیابی K", "قطر سوراخ پین d (۰=بدون سوراخ)"
   out = out.replace(
-    /([\u0600-\u06FF»)\u200C])\s+([A-Za-z])$/u,
+    /([\u0600-\u06FF»)\u200C])\s+([A-Za-z])(?=$|\s*\()/gu,
     (_m, prefix: string, sym: string) => `${prefix} $${sym}$`
   );
 

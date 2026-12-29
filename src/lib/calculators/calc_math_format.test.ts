@@ -8,6 +8,7 @@ test('formatCalcLabelMath converts surveying summation and trailing symbols to i
   assert.equal(formatCalcLabelMath('مجموع ضرایب افت موضعی ∑K'), 'مجموع ضرایب افت موضعی $\\sum K$');
   assert.equal(formatCalcLabelMath('طول کل مسیر ترازیابی K'), 'طول کل مسیر ترازیابی $K$');
   assert.equal(formatCalcLabelMath('ضریب دقت مجاز آیین‌نامه k'), 'ضریب دقت مجاز آیین‌نامه $k$');
+  assert.equal(formatCalcLabelMath('قطر سوراخ پین d (۰=بدون سوراخ)'), 'قطر سوراخ پین $d$ (۰=بدون سوراخ)');
   // Subscript tokens like H_A remain cleanly intact for RichMathText auto-KaTeX
   assert.equal(formatCalcLabelMath('تراز بنچمارک مبدأ H_A'), 'تراز بنچمارک مبدأ H_A');
 });

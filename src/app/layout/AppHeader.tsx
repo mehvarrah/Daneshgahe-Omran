@@ -86,18 +86,18 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
           type="button"
           onClick={onOpenHome}
           aria-label={langMode === 'en' ? 'Civil Eng. University Home' : 'صفحه اصلی دانشگاه عمران'}
-          className="text-[15px] max-[350px]:text-[14px] max-[350px]:gap-1 lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap min-w-0 md:shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
+          className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap min-w-[44px] shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center justify-center lg:justify-start gap-2.5"
         >
           <img
             src="/images/university_crest.webp?v=2"
             alt=""
-            width={30}
-            height={30}
+            width={32}
+            height={32}
             decoding="async"
-            className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
+            className="w-8 h-8 md:w-7.5 md:h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
           />
-          <span className="truncate md:hidden lg:inline">
-            {langMode === 'en' ? <>Civil Eng.<span className="max-[390px]:hidden"> University</span></> : 'دانشگاه عمران'}
+          <span className="hidden lg:inline truncate">
+            {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
           </span>
         </button>
 
@@ -171,7 +171,7 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
         </nav>
 
         {/* Zone 3: Utility Controls */}
-        <div className="header-utilities flex items-center gap-0 xl:gap-1 shrink-0">
+        <div className="header-utilities flex items-center gap-2 max-[350px]:gap-1.5 md:gap-0.5 xl:gap-1 shrink-0">
           <div className="hidden xl:flex">
             <UniversityGlassTabs<LangMode>
               aria-label={uiLang === 'fa' ? 'انتخاب زبان نمایش' : 'Display language'}

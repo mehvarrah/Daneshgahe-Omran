@@ -171,6 +171,7 @@ import {
   writeLastStudiedLesson,
   type FacultyCurriculumNode,
 } from '../../lib/learning/study_progress';
+import { jalaliDateFa } from '../../lib/journey/today';
 
 function LessonSupplement({ label, children }: { label?: string; children: React.ReactNode }) {
   if (!label) return <>{children}</>;
@@ -835,7 +836,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 <span aria-hidden="true" className="opacity-50">·</span>
                 <bdi dir="ltr" className="font-mono-tabular">
                   {uiLang === 'fa'
-                    ? ext.lastReviewedDate.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+                    ? /^\d{4}-\d{2}-\d{2}$/.test(ext.lastReviewedDate)
+                      ? jalaliDateFa(`${ext.lastReviewedDate}T12:00:00Z`)
+                      : ext.lastReviewedDate.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
                     : ext.lastReviewedDate}
                 </bdi>
                 {ext.version && (
@@ -955,7 +958,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </div>
             <ul className="list-disc ps-5 space-y-1.5 text-[13.5px] sm:text-sm text-[#1A242D]/85 dark:text-slate-300 leading-[1.8]">
               {(langMode === 'en' ? lesson.prerequisitesEn : lesson.prerequisitesFa).map((p, i) => (
-                <li key={i}><RichMathText text={p} /></li>
+                <li key={i} className="text-start"><RichMathText text={p} /></li>
               ))}
             </ul>
           </div>
@@ -967,7 +970,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </div>
             <ul className="list-disc ps-5 space-y-1.5 text-[13.5px] sm:text-sm text-[#1A242D]/85 dark:text-slate-300 leading-[1.8]">
               {(langMode === 'en' ? lesson.learningObjectivesEn : lesson.learningObjectivesFa).map((o, i) => (
-                <li key={i}><RichMathText text={o} /></li>
+                <li key={i} className="text-start"><RichMathText text={o} /></li>
               ))}
             </ul>
           </div>

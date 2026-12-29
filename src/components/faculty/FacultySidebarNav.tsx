@@ -257,8 +257,8 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  className="lg-btn-clear w-full min-h-[48px] px-3.5 py-2 rounded-2xl text-start flex items-center justify-between gap-2 cursor-pointer"
  >
             <div className="min-w-0">
-              <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
-                {activeFaculty.code} · {uiLang === 'fa' ? `دانشکده ${activeFaculty.num}` : `Faculty ${activeFaculty.num}`}
+              <div className="text-[11.5px] font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
+                <bdi dir="ltr">{activeFaculty.code}</bdi> · {uiLang === 'fa' ? `دانشکده ${fmtNum(activeFaculty.num)}` : `Faculty ${activeFaculty.num}`}
               </div>
               <div className="text-xs font-bold text-[#1A242D] dark:text-white lg:truncate">
                 {langMode === 'en' ? activeFaculty.titleEn : activeFaculty.titleFa}
@@ -287,7 +287,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
  }`}
  >
                     <span className="lg:truncate">
-                      {fac.num}. {langMode === 'en' ? fac.titleEn : fac.titleFa}
+                      {fmtNum(fac.num)}. {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </span>
                     <span className={`font-mono-tabular text-[11px] shrink-0 ${isCurr ? 'text-white/90' : 'text-[#647783]'}`}>
                       {fac.code}
@@ -304,7 +304,9 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           <div className="flex items-center justify-between text-[11px] text-[#647783] dark:text-[#94A8B6]">
             <span>{uiLang === 'fa' ? 'پیشرفت این دانشکده' : 'Faculty Progress'}</span>
             <span className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#64B5FF]">
-              {doneCount}/{nodes.length} ({pct}%)
+              {uiLang === 'fa'
+                ? `${fmtNum(doneCount)}/${fmtNum(nodes.length)} (${fmtNum(pct)}٪)`
+                : `${doneCount}/${nodes.length} (${pct}%)`}
             </span>
           </div>
           <div className="w-full h-1.5 rounded-full bg-[#E8EEF2] dark:bg-[#1E3549] overflow-hidden">
@@ -382,16 +384,18 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
                         <div className="text-base leading-7 lg:text-[13px] lg:leading-snug lg:line-clamp-2">
                           <span
                             dir="ltr"
-                            className={`inline-block font-mono-tabular text-[10px] font-semibold me-2 opacity-80 ${isActive ? 'text-white/90' : 'text-[#647783]'}`}
+                            className={`inline-block font-mono-tabular text-[11px] font-semibold me-1.5 opacity-80 ${isActive ? 'text-white/90' : 'text-[#647783]'}`}
                           >
-                            {String(nIdx + 1).padStart(2, '0')}
+                            {uiLang === 'fa'
+                              ? String(nIdx + 1).padStart(2, '0').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+                              : String(nIdx + 1).padStart(2, '0')}
                           </span>
                           {' '}
                           <RichMathText text={langMode === 'en' ? node.titleEn : node.titleFa} />
                         </div>
                         {node.moduleCount !== undefined && (
-                          <div className={`text-[10px] font-mono-tabular ${isActive ? 'text-white/80' : 'text-[#647783]'}`}>
-                            {node.moduleCount} {uiLang === 'fa' ? 'ماژول تعاملی' : 'interactive modules'}
+                          <div className={`text-[11px] font-mono-tabular ${isActive ? 'text-white/80' : 'text-[#647783]'}`}>
+                            {fmtNum(node.moduleCount)} {uiLang === 'fa' ? 'ماژول تعاملی' : 'interactive modules'}
                           </div>
                         )}
                       </div>

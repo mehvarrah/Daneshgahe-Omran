@@ -19,6 +19,7 @@ import {
   createWebGLFrameScheduler,
   detectSoftwareWebGL,
   disposeThreeTree,
+  disposeWebGLRenderer,
   getAdaptivePixelRatio,
   markSharedMaterials,
 } from '../../platform/webgl/webgl_lifecycle';
@@ -1030,9 +1031,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       redMat.dispose();
       violetMat.dispose();
       studioEnv.dispose();
-      renderer.renderLists.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeWebGLRenderer(renderer);
     };
   }, []);
 

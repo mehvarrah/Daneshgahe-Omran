@@ -113,12 +113,24 @@ test('configureInteractiveWebGLCanvas and disposeWebGLRenderer enforce touch-act
   assert.equal(canvas.style.touchAction, 'none');
 
   const callOrder: string[] = [];
+  const domEl = {
+    width: 1280,
+    height: 720,
+    remove: () => callOrder.push('dom'),
+  };
+  let lostCount = 0;
   disposeWebGLRenderer({
     renderLists: { dispose: () => callOrder.push('renderLists') },
     dispose: () => callOrder.push('renderer'),
-    domElement: { remove: () => callOrder.push('dom') },
+    forceContextLoss: () => {
+      lostCount++;
+    },
+    domElement: domEl,
   });
   assert.deepEqual(callOrder, ['renderLists', 'renderer', 'dom']);
+  assert.equal(lostCount, 1);
+  assert.equal(domEl.width, 0);
+  assert.equal(domEl.height, 0);
 
   // Safely handles null/undefined
   disposeWebGLRenderer(null);

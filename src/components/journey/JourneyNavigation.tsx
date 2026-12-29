@@ -159,17 +159,17 @@ export function JourneyHeader({ chrome }: { chrome: JourneyChrome }) {
         type="button"
         onClick={onHome}
         aria-label={fa ? 'صفحه اصلی دانشگاه عمران' : 'Civil Eng. University Home'}
-        className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
+        className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap min-w-[44px] shrink-0 cursor-pointer hover:text-[#0066D6] dark:hover:text-[#7CC4FF] transition-colors min-h-[44px] inline-flex items-center justify-center md:justify-start gap-2.5"
       >
         <img
           src="/images/university_crest.webp?v=2"
           alt=""
-          width={30}
-          height={30}
+          width={32}
+          height={32}
           decoding="async"
-          className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
+          className="w-8 h-8 md:w-7.5 md:h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#7CC4FF]/45 shadow-xs shrink-0"
         />
-        <span className="max-[359px]:hidden sm:inline">
+        <span className="hidden md:inline">
           {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
         </span>
       </button>

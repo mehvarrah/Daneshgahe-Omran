@@ -451,22 +451,22 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
             role="status"
             data-testid="study-desk-sync-status"
             data-sync-state={syncState}
-            className={`text-xs sm:text-sm flex flex-wrap items-center gap-x-2 gap-y-1 ${mutedTextClass}`}
+            className={`text-xs sm:text-sm flex items-start sm:items-center gap-2 ${mutedTextClass}`}
           >
             {syncState === 'local_only' ? (
-              <HardDrive className="w-3.5 h-3.5 shrink-0 text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
+              <HardDrive className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
             ) : syncState === 'pending_sync' ? (
-              <CloudOff className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <CloudOff className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             ) : syncState === 'conflict' ? (
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <AlertTriangle className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             ) : syncState === 'syncing' ? (
-              <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
+              <RefreshCw className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 animate-spin text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
             ) : (
-              <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <Cloud className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             )}
 
             {isSignedIn ? (
-              <>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
                 <bdi dir="ltr">{user?.email}</bdi>
                 <span aria-hidden="true">·</span>
                 <span className="font-semibold text-current">
@@ -486,9 +486,9 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                           ? 'همگام شد'
                           : 'Synced'}
                 </span>
-              </>
+              </span>
             ) : (
-              <span>
+              <span className="min-w-0 leading-relaxed">
                 {isFa
                   ? 'روی این دستگاه · ذخیره فقط در مرورگر همین دستگاه'
                   : 'On this device · Stored locally in this browser'}

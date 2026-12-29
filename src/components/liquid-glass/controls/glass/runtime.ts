@@ -464,7 +464,8 @@ async function createRuntime() {
   // at rest it stops completely, and whatever can change a control wakes it.
   let raf = 0
   const wake = () => {
-    if (!raf) raf = requestAnimationFrame(tick)
+    if (views.size === 0 || raf) return
+    raf = requestAnimationFrame(tick)
   }
 
   // A lost context takes the program and every texture with it. When it comes back they are
@@ -871,8 +872,25 @@ async function createRuntime() {
         dispose: () => {
           views.delete(view)
           io.unobserve(canvas)
-          gl.deleteTexture(view.bgTex)
-          gl.deleteTexture(view.fgTex)
+          if (view.bgTex) {
+            gl.deleteTexture(view.bgTex)
+            view.bgTex = null
+          }
+          if (view.fgTex) {
+            gl.deleteTexture(view.fgTex)
+            view.fgTex = null
+          }
+          view.bgCanvas.width = 0
+          view.bgCanvas.height = 0
+          view.fgCanvas.width = 0
+          view.fgCanvas.height = 0
+          view.canvas.width = 0
+          view.canvas.height = 0
+          if (views.size === 0 && raf) {
+            cancelAnimationFrame(raf)
+            raf = 0
+            last = 0
+          }
         },
       }
     },

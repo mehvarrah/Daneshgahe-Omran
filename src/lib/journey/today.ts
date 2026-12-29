@@ -10,9 +10,19 @@ const persian = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
   timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit',
 });
 
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+
+export function toPersianDigits(value: string): string {
+  return value.replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+}
+
 export function jalaliDate(iso: string) {
   const values = Object.fromEntries(persian.formatToParts(new Date(iso)).map(p => [p.type, p.value]));
   return [values.year, values.month, values.day].join('/');
+}
+
+export function jalaliDateFa(iso: string): string {
+  return toPersianDigits(jalaliDate(iso));
 }
 
 // The device's Persian calendar determines leap years. Compare date-only UTC

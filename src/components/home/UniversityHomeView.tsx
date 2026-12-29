@@ -518,7 +518,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   onClick={() => onOpenFaculties(fac.id)}
                   onPointerEnter={() => onPrefetchFaculty?.(fac.id)}
                   onFocus={() => onPrefetchFaculty?.(fac.id)}
-                  aria-label={text(`ورود به دانشکده ${fac.titleFa} (${fac.code})`, `Open ${fac.titleEn} (${fac.code})`)}
+                  aria-label={text(
+                    `ورود به دانشکده ${fac.titleFa.replace(/^دانشکده\s+/, '')} (${fac.code})`,
+                    `Open ${fac.titleEn} (${fac.code})`
+                  )}
                 />
               </article>
             ))}
@@ -588,7 +591,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 </span>
                 <span className="font-mono-tabular">
                   {uiLang === 'fa'
-                    ? `${HOME_CALCULATORS_COUNT} ماشین‌حساب SI · قاب FEM · استودیو چوپرا`
+                    ? `${number(HOME_CALCULATORS_COUNT)} ماشین‌حساب SI · قاب FEM · استودیو چوپرا`
                     : `${HOME_CALCULATORS_COUNT} SI Solvers · 2D Frame FEM · Chopra Studio`}
                 </span>
               </div>

@@ -3,6 +3,7 @@ import { Eye, EyeOff, FileImage, Loader2, ZoomIn } from 'lucide-react';
 import { useDiagramZoom } from './DiagramZoom';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import { createBoundedLruCache } from '../../lib/journey/pdf_cache';
 
 interface ArshadPdfCropProps {
   pdfUrl: string;
@@ -19,10 +20,43 @@ interface ArshadPdfCropProps {
 
 type PdfJsLegacyModule = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 
+const MAX_CACHED_DOCS = 2;
+const MAX_CACHED_PAGES = 6;
+
 let pdfjsPromise: Promise<PdfJsLegacyModule> | null = null;
-const docCache = new Map<string, Promise<PDFDocumentProxy>>();
-const pageCanvasCache = new Map<string, Promise<HTMLCanvasElement>>();
-const MAX_CACHED_PAGES = 18;
+
+function releaseCanvasBackingStore(canvas: HTMLCanvasElement | null | undefined): void {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
+const docCache = createBoundedLruCache<Promise<PDFDocumentProxy>>(MAX_CACHED_DOCS, (docPromise) => {
+  void docPromise
+    .then((doc) => {
+      const disposable = doc as unknown as {
+        destroy?: () => Promise<void> | void;
+        cleanup?: () => Promise<void> | void;
+      };
+      if (typeof disposable.destroy === 'function') {
+        return disposable.destroy();
+      }
+      if (typeof disposable.cleanup === 'function') {
+        return disposable.cleanup();
+      }
+      return undefined;
+    })
+    .catch(() => undefined);
+});
+
+const pageCanvasCache = createBoundedLruCache<Promise<HTMLCanvasElement>>(
+  MAX_CACHED_PAGES,
+  (canvasPromise) => {
+    void canvasPromise
+      .then((canvas) => releaseCanvasBackingStore(canvas))
+      .catch(() => undefined);
+  }
+);
 
 async function loadPdfJs(): Promise<PdfJsLegacyModule> {
   if (!pdfjsPromise) {
@@ -79,10 +113,6 @@ function getRenderedPageCanvas(pdfUrl: string, pdfPage: number, scale: number): 
     throw err;
   });
 
-  if (pageCanvasCache.size >= MAX_CACHED_PAGES) {
-    const oldestKey = pageCanvasCache.keys().next().value;
-    if (oldestKey) pageCanvasCache.delete(oldestKey);
-  }
   pageCanvasCache.set(key, task);
   return task;
 }
@@ -109,6 +139,13 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
   const rightRatio = !fullPage && horizontalBand ? Math.max(leftRatio + 0.2, Math.min(1, horizontalBand[1])) : 0.96;
 
   useEffect(() => {
+    const canvasEl = canvasRef.current;
+    return () => {
+      releaseCanvasBackingStore(canvasEl);
+    };
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setFailed(false);
@@ -117,7 +154,7 @@ export const ArshadPdfCrop: React.FC<ArshadPdfCropProps> = ({
       try {
         const scale = fullPage ? 1.5 : variant === 'paper' ? 2.2 : 1.9;
         const offscreen = await getRenderedPageCanvas(pdfUrl, pdfPage, scale);
-        if (cancelled) return;
+        if (cancelled || offscreen.width === 0 || offscreen.height === 0) return;
 
         const sy = Math.floor(offscreen.height * topRatio);
         const sh = Math.max(40, Math.floor(offscreen.height * (bottomRatio - topRatio)));

@@ -34,7 +34,7 @@ import {
   type SubjectSelfLevel,
 } from '../../lib/journey/smart_planner';
 import type { MasteryNotebookStore } from '../../lib/journey/study_records';
-import { jalaliDate, parseJalali } from '../../lib/journey/today';
+import { jalaliDate, jalaliDateFa, parseJalali, toPersianDigits } from '../../lib/journey/today';
 import { useJourneyOwner } from './useJourneyOwner';
 import './planner.css';
 
@@ -107,14 +107,15 @@ function blockAccent(block: PlannerTodayBlock): string {
   return SUBJECT_ACCENT[block.subjectId] ?? SUBJECT_ACCENT.solids;
 }
 
-function formatAutoSlashDate(nextRaw: string, prevRaw: string): string {
+function formatAutoSlashDate(nextRaw: string, prevRaw: string, persianDigits: boolean): string {
+  let out = nextRaw;
   if (
-    nextRaw.length > prevRaw.length &&
-    /^[0-9۰-۹٠-٩]{4}(\/[0-9۰-۹٠-٩]{2})?$/.test(nextRaw)
+    out.length > prevRaw.length &&
+    /^[0-9۰-۹٠-٩]{4}(\/[0-9۰-۹٠-٩]{2})?$/.test(out)
   ) {
-    return `${nextRaw}/`;
+    out = `${out}/`;
   }
-  return nextRaw;
+  return persianDigits ? toPersianDigits(out) : out;
 }
 
 export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
@@ -141,16 +142,19 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
   );
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0);
-  const [dateInput, setDateInput] = useState<string>(() =>
-    p.examDate ? jalaliDate(`${p.examDate}T12:00:00Z`) : ''
-  );
+  const formatStoredJalali = (iso: string | null | undefined) => {
+    if (!iso) return '';
+    return isEn ? jalaliDate(`${iso}T12:00:00Z`) : jalaliDateFa(`${iso}T12:00:00Z`);
+  };
+
+  const [dateInput, setDateInput] = useState<string>(() => formatStoredJalali(p.examDate));
   const [dateError, setDateError] = useState<string>('');
   const settingsDateRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setDateInput(p.examDate ? jalaliDate(`${p.examDate}T12:00:00Z`) : '');
+    setDateInput(formatStoredJalali(p.examDate));
     setDateError('');
-  }, [p.examDate]);
+  }, [p.examDate, isEn]);
 
   const updateConfig = (next: PlannerConfig) => {
     setConfig(next);
@@ -173,7 +177,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
     if (!iso) {
       setDateError(
         t(
-          'تاریخ شمسی معتبر وارد کن (مثلاً 1406/02/10).',
+          'تاریخ شمسی معتبر وارد کن (مثلاً ۱۴۰۶/۰۲/۱۰).',
           'Enter a valid Persian date (e.g. 1406/02/10).'
         )
       );
@@ -215,7 +219,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
     });
   };
 
-  const fmtDate = (iso: string) => (isEn ? iso : jalaliDate(`${iso}T12:00:00Z`));
+  const fmtDate = (iso: string) => (isEn ? iso : jalaliDateFa(`${iso}T12:00:00Z`));
   const fmtMins = (mins: number) => {
     if (mins < 60) return `${n(mins)} ${t('دقیقه', 'min')}`;
     const h = Math.floor(mins / 60);
@@ -362,11 +366,11 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
                     dir="ltr"
                     inputMode="numeric"
                     maxLength={10}
-                    placeholder="1406/02/10"
+                    placeholder={t('۱۴۰۶/۰۲/۱۰', '1406/02/10')}
                     aria-label={t('تاریخ دقیق کنکور (شمسی)', 'Exact exam date (Persian)')}
                     value={dateInput}
                     onChange={(e) => {
-                      setDateInput(formatAutoSlashDate(e.target.value, dateInput));
+                      setDateInput(formatAutoSlashDate(e.target.value, dateInput, !isEn));
                       setDateError('');
                     }}
                   />
@@ -450,10 +454,10 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
                   dir="ltr"
                   inputMode="numeric"
                   maxLength={10}
-                  placeholder="1406/02/10"
+                  placeholder={t('۱۴۰۶/۰۲/۱۰', '1406/02/10')}
                   value={dateInput}
                   onChange={(e) => {
-                    setDateInput(formatAutoSlashDate(e.target.value, dateInput));
+                    setDateInput(formatAutoSlashDate(e.target.value, dateInput, !isEn));
                     setDateError('');
                   }}
                 />
