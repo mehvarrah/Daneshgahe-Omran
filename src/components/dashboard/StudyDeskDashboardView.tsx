@@ -50,6 +50,7 @@ import {
   writeGuestAvatarUrl,
 } from '../../platform/media/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
+import { shouldShowAuthUnavailableAlert } from '../account/auth_availability';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 import { AuthModal } from './AuthModal';
 import { MigrationWizardModal } from './MigrationWizardModal';
@@ -102,6 +103,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
   const {
     status,
     authEnabled,
+    authProbeFailed,
     user,
     profile,
     summary,
@@ -725,7 +727,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         </div>
       )}
 
-      {status !== 'loading' && !isSignedIn && !authEnabled && (
+      {shouldShowAuthUnavailableAlert({ status, isSignedIn, authProbeFailed }) && (
         <div
           role="alert"
           data-testid="auth-unavailable-banner"
@@ -733,8 +735,8 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         >
           <p className="text-xs sm:text-sm leading-relaxed">
             {isFa
-              ? 'ورود به حساب در حال حاضر در دسترس نیست؛ سرور پاسخ نمی‌دهد یا ورود غیرفعال است. پیشرفت شما به‌صورت مهمان روی همین مرورگر ذخیره می‌شود؛ اتصال را بررسی کنید و دوباره تلاش کنید.'
-              : 'Sign-in is currently unavailable — the server did not respond or sign-in is disabled. Your progress is saved as a guest in this browser; check your connection and try again.'}
+              ? 'ورود به حساب در حال حاضر در دسترس نیست؛ سرور پاسخ نمی‌دهد. پیشرفت شما به‌صورت مهمان روی همین مرورگر ذخیره می‌شود؛ اتصال را بررسی کنید و دوباره تلاش کنید.'
+              : 'Sign-in is currently unavailable — the server did not respond. Your progress is saved as a guest in this browser; check your connection and try again.'}
           </p>
           <button
             type="button"

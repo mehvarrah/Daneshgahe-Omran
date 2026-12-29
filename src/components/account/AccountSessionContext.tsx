@@ -79,6 +79,7 @@ import {
   purgeJourneyUserCache,
   purgeOtherJourneyUserCaches,
 } from '../../platform/storage/journey_sync_store';
+import { classifyAuthHealth } from './auth_availability';
 
 export type AccountSessionStatus = 'loading' | 'guest_only' | 'signed_out' | 'signed_in';
 
@@ -92,6 +93,11 @@ export interface SyncErrorNotice {
 export interface AccountSessionValue {
   status: AccountSessionStatus;
   authEnabled: boolean;
+  /**
+   * True only when the backend health probe could not reach the server.
+   * A reachable server that reports `authEnabled: false` is intentional guest-only mode, not a failure.
+   */
+  authProbeFailed: boolean;
   user: AccountUserDto | null;
   profile: AccountProfileDto | null;
   summary: DashboardSummaryDto | null;
@@ -247,6 +253,7 @@ function toSyncErrorNotice(failure: ApiFailure, actionFa: string, actionEn: stri
 export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [status, setStatus] = useState<AccountSessionStatus>('loading');
   const [authEnabled, setAuthEnabled] = useState<boolean>(false);
+  const [authProbeFailed, setAuthProbeFailed] = useState<boolean>(false);
   const [summary, setSummary] = useState<DashboardSummaryDto | null>(null);
   const [rawLibraryItems, setRawLibraryItems] = useState<LibraryItemDto[]>([]);
   const [todayReview, setTodayReview] = useState<TodayReviewResponseDto | null>(null);
@@ -519,7 +526,17 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     void (async () => {
       const health = await fetchBackendHealth();
       if (!active) return;
-      if (!health.ok || !health.data?.authEnabled) {
+      const healthOutcome = classifyAuthHealth(health);
+      if (healthOutcome === 'unreachable') {
+        // Server unreachable / probe failed: guest mode with a visible retry banner.
+        setAuthEnabled(false);
+        setAuthProbeFailed(true);
+        setStatus('guest_only');
+        return;
+      }
+      setAuthProbeFailed(false);
+      if (healthOutcome === 'guest_only') {
+        // Server is healthy and sign-in is deliberately disabled (guest-only deployment).
         setAuthEnabled(false);
         setStatus('guest_only');
         return;
@@ -1348,6 +1365,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     () => ({
       status,
       authEnabled,
+      authProbeFailed,
       user: summary?.user ?? null,
       profile: summary?.profile ?? null,
       summary,
@@ -1407,6 +1425,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     [
       status,
       authEnabled,
+      authProbeFailed,
       summary,
       serverCompletedSet,
       libraryItems,
