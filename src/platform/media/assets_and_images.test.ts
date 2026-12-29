@@ -85,10 +85,16 @@ test('all active public/images and src/assets/images raster files are valid WebP
   for (const id of workshops) {
     assert.ok(fs.statSync(path.join(covers, id + '.webp')).size < 40 * 1024, `Oversized workshop: ${id}`);
   }
+  const startHere = ['frame_truss', 'soil_lab', 'steel_connections'];
+  const startHereDir = path.join(publicImages, 'start-here');
+  assert.deepEqual(fs.readdirSync(startHereDir).sort(), startHere.map(id => id + '.webp'));
+  for (const id of startHere) {
+    assert.ok(fs.statSync(path.join(startHereDir, id + '.webp')).size < 64 * 1024, `Oversized start-here graphic: ${id}`);
+  }
   assert.equal(
     pubWebpCount,
-    40 + omranC.length + avatars.length + 15 + workshops.length,
-    'Expected first-day bridge, workshop, studio previews, campus, faculty, lesson, Omran-C, and profile avatar WebP images'
+    40 + omranC.length + avatars.length + 15 + workshops.length + startHere.length,
+    'Expected first-day bridge, start-here graphics, workshop, studio previews, campus, faculty, lesson, Omran-C, and profile avatar WebP images'
   );
   assert.equal(srcWebpCount, 14, 'Expected 14 active optimized WebP files in src/assets/images (including ch02_building_sdof_concept.webp)');
 
