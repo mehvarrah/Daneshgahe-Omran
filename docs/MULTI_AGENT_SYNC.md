@@ -76,6 +76,16 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-29 — Codex · CE-100 illustrated mechanics
+- Rebased on 092fef8. The 11 statics readings and 16 chapter guides now feature 27 bilingual, scrubbable SVG figures. Reference photos, the truss artwork and the detailed schematics remain available. Diagram zoom pans inside its viewport. Motion stops offscreen and in hidden tabs. Reduced motion starts at a still frame.
+- M1.3 and M14.1 each have six new steps. They use the actual module inputs and fields for direct shear and the free outer surface of a spherical shell. Cylinder formulas stay with the cylindrical models. This review covered these two modules, not every worked solution.
+- Final npm run check passed with 865 unit, 52 backend, 990 calculator, 3313 content, 841 SSR and 4005 schema/link checks. npm run build and git diff --check passed. All 27 plates were scrubbed at five positions in Chromium. Both special modules passed 12 step checks plus input changes.
+- Next work covers consistency between the animated player, worked examples and independent practice. Keep the existing calculation fields and progress keys.
+
+### 2026-12-29 — Codex · Shared CE-100 study layout
+- Shared course headers, tabs, responsive typography and controls across statics, the introduction, chapters and module player. Chapter filters survive returning from a module. Chapter 16 keeps its tables in an embedded reference section. The mobile podcast is collapsed initially. Retained the newer review date formatting.
+- Production Chromium smoke with isolated storage and blocked service workers passed at 320, 360, 390, 430 and 1280 px across FA, EN, bilingual, dark and light cases. Checked all 11 readings with five panes, all 16 chapter lists, guides and formulas and 164 player entries, plus Back with filters, formula sheet, zoom, pause/resume and reduced motion. Emulation only. No live account or production database operations.
+
 ### 2026-12-29 — Codex · Production stylesheet activation
 - The studio smoke run found that the production CSP rejected the inline stylesheet preload handler. The main module now activates the same preload after attaching load and error listeners, including on warm cache hits. The server CSP is unchanged. The browser test waits for the mounted timeline instead of matching the static faculty index.
 - After this change, `npm run lint`, `npm run build` and all 24 focused studio browser checks passed on the isolated production server in Chromium, including CSS activation, the five FEM experiments, six workshops, Back, and console checks. The full check suite is reported in the gallery entry. No remote push for these studio changes.
