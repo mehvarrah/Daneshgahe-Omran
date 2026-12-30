@@ -22,6 +22,7 @@ export function ExamCourse({ course, lang, start, openYear, review, openMistakes
   const run = (step: Step) => {
     start({
       mode: step.repair || step.done ? 'review' : 'lesson',
+      examCourseSubject: course.subject,
       items: step.batch,
       originNodeId: step.batch[0].id,
       ...(step.kind === 'practice' && { fromTopicPractice: true }),
@@ -83,7 +84,8 @@ export function ExamCourse({ course, lang, start, openYear, review, openMistakes
                     <Icon size={19} aria-hidden="true"/>
                     <span>
                       <small>{t('گام ', 'Step ')}{n(step.number)} · {step.done && !step.due ? t('انجام شد', 'Done') : action(step)}
-                        {' · '}{n(step.items.length)} {t('سؤال', 'Q')}</small>
+                        {' · '}{n(step.items.length)} {t('سؤال', 'Q')}
+                        {step.years && <> · <bdi>{step.years.map(n).join(fa ? '، ' : ', ')}</bdi></>}</small>
                       {t(...step.title)}
                       <BilingualSubtitle langMode={lang} fa={step.title[0]} en={step.title[1]} as="span" className="er-subtitle"/>
                     </span>

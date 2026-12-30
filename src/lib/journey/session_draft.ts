@@ -22,6 +22,7 @@ const session = z.object({
     mode: z.enum(['lesson', 'review', 'sprint', 'placement']),
     items: z.array(item).min(1).max(200),
     bankPosition: bankPosition.optional(),
+    examCourseSubject: subjectIdSchema.optional(),
     fromTopicPractice: z.literal(true).optional(),
     originNodeId: z.string().refine(id => missionIds.includes(id)).optional(),
     originStageIndex: z.number().int().nonnegative().optional(),

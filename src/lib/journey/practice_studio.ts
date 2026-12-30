@@ -11,6 +11,7 @@ import {
   ARSHAD_1264_QUESTIONS,
   type ArshadExtractedQuestion,
 } from '../../data/arshad/arshad_1264_questions';
+import { examMissionSubject } from './mission_catalog';
 import type { Goal } from '../../data/journey';
 import { drills, vocabulary } from '../../data/journey/journey_drills';
 import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
@@ -206,7 +207,7 @@ function buildPracticeDeck(): readonly PracticeCard[] {
 
   // 1. University foundational numerical drills (for ALL civil students)
   for (const [id, drill] of Object.entries(drills)) {
-    const subjectId = DRILL_SUBJECT_MAP[id] ?? 'solids';
+    const subjectId = DRILL_SUBJECT_MAP[id] ?? examMissionSubject(id) ?? 'solids';
     const lessonUrl = buildLessonUrlForDrill(drill.lesson);
     for (let slot = 0; slot < 2; slot += 1) {
       cards.push({

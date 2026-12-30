@@ -245,9 +245,8 @@
 .trip .er-subj-name {
   font-size: 0.875rem;
   font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
 }
 
 .trip .er-subj-mistake {

@@ -7,6 +7,7 @@ import {
 } from './practice_radar';
 import {
   PRACTICE_CARD_MAP,
+  PRACTICE_DECK,
   initialPracticeState,
   markCardMastered,
   recordPracticeResult,
@@ -31,7 +32,7 @@ test('Pattern Radar splits English cleanly into Vocabulary, Cloze Test, and Read
   }
 });
 
-test('Pattern Radar computes real Pareto coverage and year counts across all 1,589 cards', () => {
+test('Pattern Radar computes real Pareto coverage and year counts across the entire practice deck', () => {
   const state = initialPracticeState('all');
   const result = computePatternRadar(state, {
     source: 'all',
@@ -40,12 +41,12 @@ test('Pattern Radar computes real Pareto coverage and year counts across all 1,5
     now: BASE_TIME,
   });
 
-  assert.equal(result.summary.totalCards, 1589);
+  assert.equal(result.summary.totalCards, PRACTICE_DECK.length);
   assert.ok(result.summary.highPriorityCount > 0);
   assert.ok(result.summary.highPriorityShare > 50);
   assert.equal(
     result.rows.reduce((sum, r) => sum + r.total, 0),
-    1589,
+    PRACTICE_DECK.length,
     'Every card must belong to exactly one radar topic bucket'
   );
 

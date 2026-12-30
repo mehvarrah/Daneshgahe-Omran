@@ -1,3 +1,4 @@
+import { examCourseProgress } from '../../lib/journey/exam_course';
 import { SessionAchievement } from './SessionAchievement';
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { useEffect, useRef, useState } from 'react';
@@ -317,8 +318,12 @@ export function Session({
       <button className="trip-primary" onClick={() => retryLoad(retry + 1)}><RotateCcw size={18}/>{t('تلاش دوباره', 'Try again')}</button></div>;
     if (data.length !== items.length) return <p role="status">{t('در حال آماده‌سازی تمرین…', 'Preparing your practice…')}</p>;
     if (finished) {
-      const after = plan(p, new Date());
-      const before = plan(initial, new Date());
+      const now = new Date();
+      const after = plan(p, now);
+      const nextTitle = run.examCourseSubject
+        ? examCourseProgress(run.examCourseSubject, p, now).next?.title[i]
+        : after.next && missionTitle(after.next)[i];
+      const before = plan(initial, now);
       const built = after.chapter !== before.chapter || (!after.next && !!before.next);
       const celebrate = seconds !== 0 && items.length > 0 && (built || correct === items.length);
       return <div className="trip-result">
@@ -330,7 +335,7 @@ export function Session({
         {mode === 'placement' && <p>{t('برای هر پاسخ درست از همان مأموریت پایه عبور کردی.', 'You placed out of each foundation mission you answered correctly.')}</p>}
         {resultEntries.some(r => !r.correct) && <p>{t('سؤال‌هایی که اشتباه جواب دادی در بخش رفع اشتباه‌ها منتظر تو هستند.',
           'You can try missed questions again under Fix mistakes.')}</p>}
-        {after.next && <p>{t('قدم بعدی', 'Up next')} · <strong>{missionTitle(after.next)[i]}</strong></p>}
+        {nextTitle && <p>{t('قدم بعدی', 'Up next')} · <strong>{nextTitle}</strong></p>}
         <button className="trip-primary" onClick={close}>{t('برگشت به مسیر', 'Back to path')}<Forward size={18}/></button>
         {timed && items.map(({id, slot}, j) => {
           const question = data[j].questions[slot];

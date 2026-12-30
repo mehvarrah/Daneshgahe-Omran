@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PRACTICE_DECK,
+  PRACTICE_CARD_MAP,
   REVIEW_INTERVAL_DAYS,
   buildPracticeQueue,
   checkNumericPracticeAnswer,
@@ -14,6 +15,24 @@ import {
   tagMistakeReason,
   validatePracticeState,
 } from './practice_studio';
+
+import { examDrills } from '../../data/journey/exam_drills';
+import { examFoundationStages } from '../../data/journey';
+import { mapMissionToSkillId } from './mastery_engine';
+
+test('New foundation drills appear in their own subject and unrelated work cannot grant statics mastery', () => {
+  for (const [subject, stages] of Object.entries(examFoundationStages)) {
+    for (const id of stages.flatMap(s => s.ids).filter(id => id in examDrills)) {
+      for (const slot of [0, 1]) {
+        assert.equal(PRACTICE_CARD_MAP['uni_drill_' + id + '_' + slot].subjectId, subject, id);
+      }
+    }
+  }
+  for (const id of ['calc_fraction', 'eng_g_pre_a1_01', 'fluid_pressure', 'k1404_math']) {
+    assert.notEqual(mapMissionToSkillId(id), 'skill_statics_equilibrium', id);
+  }
+  assert.equal(mapMissionToSkillId('f1_equilibrium'), 'skill_statics_equilibrium');
+});
 
 const BASE_TIME = new Date('2026-12-24T10:00:00.000Z');
 const addHours = (d: Date, h: number) => new Date(d.getTime() + h * 3_600_000);

@@ -1,6 +1,6 @@
 // Lightweight catalog shared with Node. The full question bank stays in the client.
-import { ARSHAD_1264_EXAMS } from '../../data/arshad/arshad_1264_exams.ts';
-import { specialties, stagesFor, paths, type Goal, type Specialty } from '../../data/journey.ts';
+import { ARSHAD_1264_EXAMS, type ArshadSubjectId } from '../../data/arshad/arshad_1264_exams.ts';
+import { examFoundationStages, specialties, stagesFor, paths, type Goal, type Specialty } from '../../data/journey.ts';
 import { examEnglish } from '../../data/journey/exam_english.ts';
 import { PLACEMENT_SKILL_DOMAINS } from '../../data/journey/journey_mastery_catalog.ts';
 
@@ -10,9 +10,18 @@ export const missionIds = [...new Set([
   ...(Object.keys(specialties) as Specialty[]).flatMap(branch => trackIds('graduate', branch)),
 ])];
 
-const slots = new Map<string, { year: number; from: number; count: number }>(ARSHAD_1264_EXAMS.flatMap(exam => exam.subjects.map(
-  subject => [`k${exam.year}_${subject.subjectId}`, { year: exam.year, from: subject.from, count: subject.to - subject.from + 1 }] as const
+const foundationSubjects = new Map(
+  (Object.keys(examFoundationStages) as ArshadSubjectId[]).flatMap(subject =>
+    examFoundationStages[subject].flatMap(stage => stage.ids.map(id => [id, subject] as const))),
+);
+
+const slots = new Map<string, { year: number; from: number; count: number; subject: ArshadSubjectId }>(ARSHAD_1264_EXAMS.flatMap(exam => exam.subjects.map(
+  subject => [`k${exam.year}_${subject.subjectId}`, { year: exam.year, subject: subject.subjectId, from: subject.from, count: subject.to - subject.from + 1 }] as const
 )));
+
+export function examMissionSubject(id: string): ArshadSubjectId | undefined {
+  return slots.get(id)?.subject ?? foundationSubjects.get(id);
+}
 
 export function missionSlotCount(id: string): number {
   return slots.get(id)?.count ?? examEnglish[id]?.quizIds.length ?? 2;

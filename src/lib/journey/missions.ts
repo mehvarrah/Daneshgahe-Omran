@@ -225,6 +225,24 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
   const definitions = lesson.definitions.slice(0, 4).map(d => ({
     term: fa ? d.termFa : d.termEn, definition: fa ? d.defFa : d.defEn,
   }));
+  // These two PDE chapters each introduce just one glossary entry. A one-choice
+  // recall prompt gives away the answer, so use an application in its first slot.
+  const application: Question | undefined = id === 'f12_f4' ? {
+    prompt: fa ? 'دمای یک مرز در تمام زمان‌ها روی ۲۰ درجه ثابت است. نوع شرط چیست؟'
+      : 'A boundary is held at 20 degrees at all times. What condition is prescribed?',
+    options: fa ? ['نویمان', 'دیریکله', 'شرط اولیه'] : ['Neumann', 'Dirichlet', 'Initial condition'],
+    answer: 1, facultyId,
+    solution: fa ? 'دمای معلوم یعنی مقدار خود تابع روی مرز تعیین شده است. این شرط دیریکله است.'
+      : 'The temperature itself is prescribed on the boundary, a Dirichlet condition.',
+  } : id === 'f12_f6' ? {
+    prompt: fa ? 'برای بررسی صحت حل عددی با یک جواب تحلیلی، کدام مقایسه معتبر است؟'
+      : 'Which comparison verifies a numerical solution against an analytical benchmark?',
+    options: fa ? ['هندسه و بار و شرایط مرزی یکسان', 'بار یکسان با تکیه‌گاه متفاوت', 'فقط تعداد گره‌های یکسان']
+      : ['Same geometry, load and boundary conditions', 'Same load but different supports', 'Same node count only'],
+    answer: 0, facultyId,
+    solution: fa ? 'ابتدا باید همان مسئلهٔ فیزیکی را حل کرد. سپس با ریزکردن شبکه می‌توان روند خطا را سنجید.'
+      : 'Solve the same physical problem first. Then measure how the error changes under mesh refinement.',
+  } : undefined;
   const recall = (index: number): Question => ({
     prompt: (fa ? 'این تعریف مربوط به کدام اصطلاح است؟ ' : 'Which term does this describe? ') + definitions[index].definition,
     options: definitions.map(d => d.term), answer: index,
@@ -239,7 +257,7 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
       fa ? lesson.introductionFa : lesson.introductionEn,
       ...definitions.slice(0, challenge ? 1 : 2).map(d => d.term + ' — ' + d.definition),
     ],
-    questions: [recall(0), challenge ? {
+    questions: [application ?? recall(0), challenge ? {
       prompt: challenge.question, options: challenge.choices!.options,
       answer: challenge.choices!.correct, solution: challenge.solution, facultyId,
     } : recall(1)],

@@ -1,6 +1,6 @@
 ---
 name: omran-journey
-description: Use for Daneshgahe Omran /journey work on lessons, assessments, civil engineering tools, study UI, persistence, accounts and sync. Coordinate changes between Codex, Gemini, Claude and Copilot.
+description: Use for Daneshgahe Omran /journey work on مسیر یادگیری, کنکور ارشد عمران (1264), lessons, assessments, civil engineering tools, study UI, persistence, accounts and sync. Coordinate changes between Codex, Gemini, Claude and Copilot.
 ---
 
 # Omran Journey
@@ -22,6 +22,22 @@ description: Use for Daneshgahe Omran /journey work on lessons, assessments, civ
 - Trace the route, component, domain function, storage and server path before editing. Reuse shared catalogs, IDs, solver engines, FSRS, formula rendering, platform adapters and account APIs. Keep components small and logic independently testable. Follow the import boundaries and WebGL lifecycle in AGENTS.md.
 - Check SI units, diagrams, loads, assumptions, sign conventions, validity ranges and dimensions. Verify small batches against cited editions, official booklets and independent calculations. Distinguish final keys, preliminary keys and inferred answers from scientific verification. Record discrepancies by year, booklet and question. Never invent dates, progress, coefficients or certification.
 - Use stable mission, slot, question and attempt identities. Test wrong, blank and correct responses, negative marking, retries, deadlines, suspend and refresh. Keep timed assessments separate from practice and focus. Errors should allow continued learning.
+
+## Guided MSc exam path (1264)
+
+1. Trace TodayPlan → JourneyView → ExamRoadmap → ExamCourse → Session. The guided order comes from `examFoundationStages` in `src/data/journey.ts`. Preserve the legacy SI introduction at `paths.exam[0]` used for placement. A beginner entering guided math should meet fractions before mechanics. Keep the chapter map and year archive accessible.
+2. Build each chapter from a prerequisite, a worked example with units, independent questions and past questions on the same topic. Check the first problem without assumed university knowledge. Prefer existing faculty materials. For gaps use `exam_drills.ts` or pin real English quiz IDs in `exam_english.ts`. Resolve bilingual questions in `missions.ts`. Keep the lightweight Node contract in `mission_catalog.ts` aligned with each saved slot. Never reuse an old ID or slot for a different question.
+3. Map aliases in `src/lib/journey/exam_course.ts`. Verify every eligible question appears once in its subject in sets of at most five. Check passage and figure context. Reserve the latest two years for timed benchmarks in the guided path. Respect disputed exclusions, key status, blanks and negative marking. Show the latest eligible subject grade, keeping a missing attempt distinct from zero. Do not equate step completion with a future score.
+4. Test first visit, partial answers, repair, scheduled review, placement credit, refresh and return. Use the same next step for the result and roadmap. Persist stable identities, derive counters, and avoid storing generated step numbers. Check full, subject-only and custom exam history separately.
+
+### Fast checks from the repository root
+
+```sh
+node --import tsx .agents/skills/omran-journey/scripts/audit-exam.mjs math
+node --import tsx --test src/lib/journey/exam_course.test.ts src/lib/journey/exam_roadmap.test.ts
+```
+
+Omit `math` to audit every subject. The script loads both languages and reports chapter, lesson, slot, set and question counts without printing the bank. Spot-check numerical reasoning separately. Use the full checks below before handoff.
 
 ## Student data
 

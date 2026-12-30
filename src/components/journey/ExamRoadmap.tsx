@@ -135,7 +135,10 @@ export function ExamRoadmap({
   const { subject, phase, year, view, batchSize } = selection;
   const subjectMeta =
     ARSHAD_1264_SUBJECTS.find((entry) => entry.id === subject) ?? ARSHAD_1264_SUBJECTS[0];
-  const course = useMemo(() => examCourseProgress(subject, p, now), [subject, p, now]);
+  const courses = useMemo(() => ARSHAD_1264_SUBJECTS.map(s => examCourseProgress(s.id, p, now)), [p, now]);
+  const course = courses.find(c => c.subject === subject)!;
+  const totalSteps = courses.reduce((sum, c) => sum + c.total, 0);
+  const completedSteps = courses.reduce((sum, c) => sum + c.done, 0);
   const overview = useMemo(() => examRoadmapOverview(p, now), [p, now]);
   const subjectStats = overview.subjects[subject];
   const reviewTotal = subjectStats.mistakesCount + subjectStats.dueCount;
@@ -188,9 +191,6 @@ export function ExamRoadmap({
         ? topic.items
         : [];
 
-  const subjectCoveragePercent =
-    all.length > 0 ? Math.round((summary.answered / all.length) * 100) : 0;
-
   return (
     <div className="er-shell">
       <nav className="er-switch" aria-label={t('نمای مسیر', 'Roadmap view')}>
@@ -241,12 +241,10 @@ export function ExamRoadmap({
                 role="group"
                 aria-label={t('انتخاب درس کنکور', 'Select exam subject')}
               >
-                {ARSHAD_1264_SUBJECTS.map((s) => {
+                {ARSHAD_1264_SUBJECTS.map((s, index) => {
                   const st = overview.subjects[s.id];
-                  const fillPct =
-                    st.totalQuestions > 0
-                      ? Math.round((st.answered / st.totalQuestions) * 100)
-                      : 0;
+                  const { done, total } = courses[index];
+                  const fillPct = Math.round(done / total * 100);
                   const active = s.id === subject;
                   return (
                     <button
@@ -268,8 +266,8 @@ export function ExamRoadmap({
                       </span>
                       <span className="er-subj-meta">
                         <span dir="ltr">
-                          {n(st.answered)}/{n(st.totalQuestions)}
-                        </span>
+                          {n(done)}/{n(total)}
+                        </span>{' '}{t('گام', 'steps')}
                       </span>
                       <span className="er-subj-bar" aria-hidden="true">
                         <span style={{ width: `${fillPct}%` }} />
@@ -325,17 +323,17 @@ export function ExamRoadmap({
             <div className="er-progress-block">
               <div className="er-progress-meta">
                 <small>
-                  {t('پاسخ‌داده در مسیر', 'Answered in the path')} ·{' '}
+                  {t('کل گام‌های شش درس', 'Steps across all six subjects')} ·{' '}
                   <span dir="ltr">
-                    {n(summary.answered)} / {n(all.length)}
+                    {n(completedSteps)} / {n(totalSteps)}
                   </span>
                 </small>
-                <small dir="ltr">{pct(subjectCoveragePercent)}</small>
+                <small dir="ltr">{pct(Math.floor(completedSteps / totalSteps * 100))}</small>
               </div>
               <progress
-                value={summary.answered}
-                max={Math.max(1, all.length)}
-                aria-label={t('پوشش بانک سؤال درس', 'Subject question coverage')}
+                value={completedSteps}
+                max={totalSteps}
+                aria-label={t('گام‌های کامل‌شده', 'Completed steps')}
               />
             </div>
 

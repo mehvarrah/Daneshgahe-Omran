@@ -11,6 +11,7 @@ import {
   type PlacementSkillDomain,
 } from '../../data/journey/journey_mastery_catalog';
 import { getSafe, setSafe } from '../../platform/storage/safe_storage';
+import { examMissionSubject } from './mission_catalog';
 import type { Progress } from './progress';
 
 export const MASTERY_STORAGE_KEY = 'omran_journey_mastery_v1';
@@ -59,11 +60,14 @@ export function isSuspectedGuess(elapsedMs: number, expectedMinMs = 2400): boole
 export function mapMissionToSkillId(missionId: string): string {
   const direct = PLACEMENT_SKILL_DOMAINS.find((d) => d.missionId === missionId);
   if (direct) return direct.skillId;
+  // Match timed-exam evidence. Unrelated practice must not grant placement mastery.
+  const subject = examMissionSubject(missionId);
+  if (subject && subject !== 'solids' && missionId !== 'moment') return subject;
   if (/^f1_|moment|volume/.test(missionId)) return 'skill_statics_equilibrium';
   if (/stress|strain|f6_/.test(missionId)) return 'skill_stress_units';
   if (/bending|f2_|f5_|f7_/.test(missionId)) return 'skill_bending_deflection';
   if (/pressure|f3_|f8_|materials|f10_/.test(missionId)) return 'skill_geotech_effective_stress';
-  return 'skill_statics_equilibrium';
+  return subject ?? 'skill_statics_equilibrium';
 }
 
 export function classifyMistakeCategory(context: {

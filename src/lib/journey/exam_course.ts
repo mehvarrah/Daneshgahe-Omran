@@ -16,6 +16,7 @@ type CourseStep = {
   kind: 'lesson' | 'practice';
   title: Pair;
   items: Item[];
+  years?: number[];
 };
 type CourseBlock = { stage: Stage; steps: CourseStep[] };
 const catalog = new Map<ArshadSubjectId, CourseBlock[]>();
@@ -64,10 +65,12 @@ export function examCourse(subject: ArshadSubjectId): CourseBlock[] {
       return !heldYears.has(ARSHAD_1264_QUESTION_MAP[q].year) && !ARSHAD_DISPUTED_QUESTION_IDS.has(q);
     }).sort((a, b) => a.id.localeCompare(b.id) || a.slot - b.slot);
     for (let i = 0; i < practice.length; i += 5) {
+      const batch = practice.slice(i, i + 5);
       block.steps.push({
         kind: 'practice',
         title: [example.lessonTitleFa, example.lessonTitleEn],
-        items: practice.slice(i, i + 5),
+        items: batch,
+        years: [...new Set(batch.map(item => ARSHAD_1264_QUESTION_MAP[bankQuestionId(item.id, item.slot)!].year))],
       });
     }
   }
@@ -97,7 +100,7 @@ export function examCourseProgress(subject: ArshadSubjectId, p: Progress, now: D
     }),
   }));
   const steps = blocks.flatMap(block => block.steps);
-  const next = steps.find(s => s.repair) ?? steps.find(s => !s.done) ?? steps.find(s => s.due);
+  const next = steps.find(s => s.repair) ?? steps.find(s => s.done && s.due) ?? steps.find(s => !s.done);
   const papers = benchmarkPapers.map(exam => {
     const slice = exam.subjects.find(s => s.subjectId === subject)!;
     const disputed = [...ARSHAD_DISPUTED_QUESTION_IDS].map(id => ARSHAD_1264_QUESTION_MAP[id])
@@ -112,5 +115,5 @@ export function examCourseProgress(subject: ArshadSubjectId, p: Progress, now: D
       (latest?.scopeSubjectId === subject ? latest.overallPercent : null);
     return { year: exam.year, score, keyStatus: exam.keyStatus };
   });
-  return { blocks, next, papers, total: steps.length, done: steps.filter(step => step.done).length };
+  return { subject, blocks, next, papers, total: steps.length, done: steps.filter(step => step.done).length };
 }
