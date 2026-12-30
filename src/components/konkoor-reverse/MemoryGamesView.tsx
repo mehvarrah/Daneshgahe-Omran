@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -56,7 +56,7 @@ import {
   buildConceptMemoryCards,
   buildEnglishMemoryCards,
   buildFormulaMemoryCards,
-  buildMatchMadnessWave,
+  buildMatchMadnessRound,
   buildMathMemoryCards,
   buildMentalCalcMemoryCards,
   buildShortcutMemoryCards,
@@ -74,12 +74,13 @@ import {
   toggleCardMasteredManual,
   type BlitzQuestion,
   type ClozeQuestion,
-  type MatchWave,
+  type MatchTile,
   type MemoryGameCard,
   type SpellChallenge,
   type SpellToken,
   type TrueOrTrapQuestion,
 } from '../../lib/konkoor_reverse/memory_games_engine';
+import {normalizeSearchText} from '../../lib/konkoor_reverse/shortcuts_filter';
 import { toPersianDigits } from '../../lib/konkoor_reverse/scoring';
 import { CouchAutoFeedStage } from './CouchAutoFeedStage';
 import { playGameSfx, speakEnglishTerm } from './game_audio';
@@ -829,9 +830,40 @@ function RunSummaryCard({
   );
 }
 
-/* ============================================================================
- * Game 1: Match Madness (Duolingo-style 5x2 Pair Matching across 3 Waves)
- * ============================================================================ */
+const pairColors = ['#008bc9', '#0aab80', '#9455ed', '#e18a16', '#e85285'];
+type MatchSide = 'prompt' | 'answer';
+
+// Size the curves to the actual rows, including wrapped translations and KaTeX.
+function PairLines({pairs, prompts, answers}: {
+  pairs: string[]; prompts: MatchTile[]; answers: MatchTile[];
+}) {
+  const svg = useRef<SVGSVGElement>(null);
+  const [centers, setCenters] = useState<number[]>([]);
+  useLayoutEffect(() => {
+    const board = svg.current!.parentElement!;
+    const tiles = Array.from(board.querySelectorAll<HTMLButtonElement>('.mg-tile'));
+    const measure = () => setCenters(tiles.map(tile => tile.offsetTop + tile.offsetHeight / 2));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(board);
+    tiles.forEach(tile => observer.observe(tile));
+    return () => observer.disconnect();
+  }, [prompts, answers]);
+
+  return <svg ref={svg} className="mg-pair-lines" aria-hidden="true">
+    {pairs.map((id, i) => {
+      const start = centers[prompts.findIndex(t => t.pairId === id)];
+      const end = centers[prompts.length + answers.findIndex(t => t.pairId === id)];
+      if (start == null || end == null) return null;
+      return <svg key={id} width="100%" y={Math.min(start,end)} height={Math.max(1,Math.abs(end-start))}
+        viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible">
+        <path d={start === end ? 'M100 0H0' : start < end ? 'M100 0C28 0 72 100 0 100' : 'M100 100C28 100 72 0 0 0'}
+          stroke={pairColors[i]} strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" pathLength={1}/>
+      </svg>;
+    })}
+  </svg>;
+}
+
 function MatchMadnessGame({
   deck,
   muted,
@@ -847,216 +879,157 @@ function MatchMadnessGame({
   onComplete: (summary: RunSummary) => void;
   onBack: () => void;
 }) {
-  const totalWaves = 3;
-  const waveSize = Math.min(5, deck.length);
+  const [waves] = useState(() => buildMatchMadnessRound(deck));
   const [waveIndex, setWaveIndex] = useState(0);
-  const [wave, setWave] = useState<MatchWave>(() => buildMatchMadnessWave(deck, waveSize));
-  const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
-  const [selectedRight, setSelectedRight] = useState<string | null>(null);
+  const wave = waves[waveIndex];
+  const [selection, select] = useState<{side: MatchSide; id: string} | null>(null);
   const [matchedIds, setMatchedIds] = useState<string[]>([]);
-  const [wrongPair, setWrongPair] = useState<[string, string] | null>(null);
+  const [wrongId, setWrongId] = useState<string | null>(null);
+  const [bonus, setBonus] = useState(0);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
   const [attempts, setAttempts] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
   const [earnedXp, setEarnedXp] = useState(0);
   const [missedMap, setMissedMap] = useState<Record<string, MemoryGameCard>>({});
   const [elapsedSec, setElapsedSec] = useState(0);
 
+  const [startedAt] = useState(() => performance.now());
+  const pairTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
-    const id = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+    const id = window.setInterval(() => setElapsedSec(Math.floor((performance.now() - startedAt) / 1000)), 1000);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(pairTimer.current);
+    };
+  }, [startedAt]);
+
+  const totalPairs = waves.reduce((sum, w) => sum + w.leftTiles.length, 0);
+  const donePairs = waves.slice(0, waveIndex).reduce((sum, w) => sum + w.leftTiles.length, matchedIds.length);
+  const complete = matchedIds.length === wave.leftTiles.length;
+  const pct = Math.round(donePairs / Math.max(1, totalPairs) * 100);
+
+  function pick(side: MatchSide, tile: MatchTile) {
+    const id = tile.pairId;
+    if (complete || matchedIds.includes(id) || (selection?.side !== side && wrongId === id)) return;
+    if (tile.speechText) speakEnglishTerm(tile.speechText, muted);
+    window.clearTimeout(pairTimer.current);
+    setWrongId(null);
+    setBonus(0);
+    if (!selection || side === selection.side) {
+      select(selection?.id === id ? null : {side, id});
+      return;
+    }
+
+    const card = wave.cardsById[side === 'prompt' ? id : selection.id];
+    setAttempts(attempts + 1);
+    if (selection.id !== id) {
+      playGameSfx('wrong', muted);
+      setCombo(0);
+      setWrongId(id);
+      setEarnedXp(earnedXp + onRecordAnswer(card, false, 0));
+      setMissedMap({...missedMap, [card.id]: card});
+      // Keep the first tile selected and let the next guess interrupt the feedback.
+      pairTimer.current = window.setTimeout(() => setWrongId(null), 650);
+      return;
+    }
+
+    const nextCombo = combo + 1;
+    const points = 40 + Math.min(60, nextCombo * 12);
+    const nextXp = earnedXp + onRecordAnswer(card, true, nextCombo);
+    playGameSfx(nextCombo >= 4 ? 'combo' : 'match', muted);
+    select(null);
+    setMatchedIds([...matchedIds, id]);
+    setCombo(nextCombo);
+    setMaxCombo(Math.max(maxCombo, nextCombo));
+    setScore(score + points);
+    setEarnedXp(nextXp);
+    setBonus(points);
+
+    if (matchedIds.length + 1 < wave.leftTiles.length) return;
+    const speedBonus = Math.max(0, 120 - Math.floor((performance.now() - startedAt) / 1000));
+    pairTimer.current = window.setTimeout(() => {
+      if (waveIndex + 1 < waves.length) {
+        setWaveIndex(waveIndex + 1);
+        setMatchedIds([]);
+        setBonus(0);
+      } else {
+        onComplete({
+          game: 'match_madness', score: score + points + speedBonus,
+          correct: totalPairs, total: attempts + 1, maxCombo: Math.max(maxCombo, nextCombo),
+          earnedXp: nextXp, missedCards: Object.values(missedMap),
+        });
+      }
+    }, 550);
+  }
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (ignoreGameKey(e)) return;
-      if (e.key === 'Escape') onBack();
+    const onKey = (event: KeyboardEvent) => {
+      if (ignoreGameKey(event)) return;
+      if (event.key === 'Escape') {
+        if (selection) {
+          select(null);
+          setWrongId(null);
+        } else onBack();
+        return;
+      }
+      const index = Number(normalizeSearchText(event.key)) - 1;
+      const side = selection?.side === 'prompt' ? 'answer' : 'prompt';
+      const tile = (side === 'prompt' ? wave.leftTiles : wave.rightTiles)[index];
+      if (tile) {
+        event.preventDefault();
+        pick(side, tile);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onBack]);
+  });
 
-  const pairTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(pairTimer.current), []);
-
-  const evaluatePair = useCallback(
-    (leftPairId: string, rightPairId: string) => {
-      setAttempts((a) => a + 1);
-      const card = wave.cardsById[leftPairId];
-      if (leftPairId === rightPairId) {
-        const nextCombo = combo + 1;
-        const nextMaxCombo = Math.max(maxCombo, nextCombo);
-        const points = 40 + Math.min(60, nextCombo * 12);
-        const nextScore = score + points;
-        const nextCorrect = correctCount + 1;
-        const xpGain = card ? onRecordAnswer(card, true, nextCombo) : 10;
-        const nextXp = earnedXp + xpGain;
-        const nextMatched = [...matchedIds, leftPairId];
-
-        playGameSfx(nextCombo >= 4 ? 'combo' : 'match', muted);
-        setCombo(nextCombo);
-        setMaxCombo(nextMaxCombo);
-        setScore(nextScore);
-        setCorrectCount(nextCorrect);
-        setEarnedXp(nextXp);
-        setMatchedIds(nextMatched);
-        setSelectedLeft(null);
-        setSelectedRight(null);
-
-        if (nextMatched.length >= wave.leftTiles.length) {
-          if (waveIndex + 1 < totalWaves) {
-            pairTimer.current = window.setTimeout(() => {
-              setWaveIndex((w) => w + 1);
-              setWave(buildMatchMadnessWave(deck, waveSize));
-              setMatchedIds([]);
-            }, 340);
-          } else {
-            const speedBonus = Math.max(0, 120 - elapsedSec);
-            pairTimer.current = window.setTimeout(() => {
-              onComplete({
-                game: 'match_madness',
-                score: nextScore + speedBonus,
-                correct: nextCorrect,
-                total: attempts + 1,
-                maxCombo: nextMaxCombo,
-                earnedXp: nextXp,
-                missedCards: Object.values(missedMap),
-              });
-            }, 340);
-          }
-        }
-      } else {
-        playGameSfx('wrong', muted);
-        setCombo(0);
-        setWrongPair([leftPairId, rightPairId]);
-        if (card) {
-          const xpGain = onRecordAnswer(card, false, 0);
-          setEarnedXp((x) => x + xpGain);
-          setMissedMap((m) => ({ ...m, [card.id]: card }));
-        }
-        pairTimer.current = window.setTimeout(() => {
-          setWrongPair(null);
-          setSelectedLeft(null);
-          setSelectedRight(null);
-        }, 420);
-      }
-    },
-    [
-      attempts,
-      combo,
-      correctCount,
-      deck,
-      earnedXp,
-      elapsedSec,
-      matchedIds,
-      maxCombo,
-      missedMap,
-      muted,
-      onComplete,
-      onRecordAnswer,
-      score,
-      wave,
-      waveIndex,
-      waveSize,
-    ]
-  );
-
-  const handleClickLeft = (pairId: string, speechText?: string) => {
-    if (matchedIds.includes(pairId) || wrongPair) return;
-    if (speechText) speakEnglishTerm(speechText, muted);
-    if (selectedRight) {
-      evaluatePair(pairId, selectedRight);
-    } else {
-      setSelectedLeft((prev) => (prev === pairId ? null : pairId));
-    }
-  };
-
-  const handleClickRight = (pairId: string) => {
-    if (matchedIds.includes(pairId) || wrongPair) return;
-    if (selectedLeft) {
-      evaluatePair(selectedLeft, pairId);
-    } else {
-      setSelectedRight((prev) => (prev === pairId ? null : pairId));
-    }
-  };
-
-  const totalPairs = totalWaves * waveSize;
-  const donePairs = waveIndex * waveSize + matchedIds.length;
-  const pct = Math.round((donePairs / Math.max(1, totalPairs)) * 100);
+  function column(side: MatchSide, tiles: MatchTile[], name: string) {
+    return <div className="mg-match-col" role="group" aria-label={name} data-side={side}>
+      <div className="mg-match-col-title">{name}</div>
+      {tiles.map((tile, index) => {
+        const pair = matchedIds.indexOf(tile.pairId);
+        const selected = selection?.side === side && selection.id === tile.pairId;
+        const wrong = selection?.side !== side && wrongId === tile.pairId;
+        const state = pair >= 0 ? 'matched' : wrong ? 'wrong' : selected ? 'selected' : 'idle';
+        return <button type="button" className="mg-tile" key={tile.tileId} data-state={state}
+          aria-pressed={selected || pair >= 0} disabled={pair >= 0}
+          style={{'--pair-color': pairColors[pair]} as React.CSSProperties}
+          onClick={() => pick(side, tile)}>
+          <span className="mg-tile-text" dir={tile.isLatex ? 'ltr' : undefined}>
+            {renderTileContent(tile.text, tile.isLatex, tile.ltr)}
+          </span>
+          <span className="mg-pin" aria-hidden="true">
+            {pair >= 0 ? <Check size={13} strokeWidth={3}/> : wrong ? <X size={13}/> : toPersianDigits(index+1)}
+          </span>
+        </button>;
+      })}
+    </div>;
+  }
 
   return (
-    <div className="mg-stage" data-testid="memory-stage-match_madness">
+    <div className="mg-stage mg-match" data-testid="memory-stage-match_madness">
       <RoundHeader kind="match_madness" progress={pct} score={score} combo={combo}
-        label={`موج ${toPersianDigits(waveIndex + 1)} از ${toPersianDigits(totalWaves)}`}
+        label={`مرحلهٔ ${toPersianDigits(waveIndex+1)} از ${toPersianDigits(waves.length)}`}
         muted={muted} onToggleMute={onToggleMute} onBack={onBack}>
         <span><Clock size={16}/>{toPersianDigits(elapsedSec)} ثانیه</span>
       </RoundHeader>
-      <div className="mg-match-caption">جفت‌های مرتبط را انتخاب کن.
-        <strong aria-live="polite">{toPersianDigits(donePairs)} از {toPersianDigits(totalPairs)} جفت</strong>
+      <div className="mg-match-caption" role="status">
+        <span data-feedback={wrongId ? 'wrong' : bonus ? 'hit' : 'ready'}>
+          {wrongId ? 'دوباره امتحان کن' : bonus ? `${toPersianDigits(bonus)} امتیاز گرفتی!`
+            : selection ? selection.side === 'prompt' ? 'پاسخش را پیدا کن' : 'سؤالش را پیدا کن'
+            : 'از هر ستون یک کارت بزن'}
+        </span>
+        <strong>{toPersianDigits(donePairs)} از {toPersianDigits(totalPairs)} جفت</strong>
       </div>
-      <div className="mg-match-board">
-        <div className="mg-match-col">
-          <div className="mg-match-col-title">واژه یا فرمول</div>
-          {wave.leftTiles.map((tile) => {
-            const isMatched = matchedIds.includes(tile.pairId);
-            const isWrong = wrongPair?.[0] === tile.pairId;
-            const isSelected = selectedLeft === tile.pairId;
-            const state = isMatched
-              ? 'matched'
-              : isWrong
-                ? 'wrong'
-                : isSelected
-                  ? 'selected'
-                  : 'idle';
-            return (
-              <button
-                key={tile.tileId}
-                type="button"
-                className="mg-tile"
-                data-state={state}
-                aria-pressed={isSelected || isMatched}
-                disabled={isMatched}
-                onClick={() => handleClickLeft(tile.pairId, tile.speechText)}
-              >
-                {isMatched && <Check size={16} aria-hidden="true"/>}
-                {renderTileContent(tile.text, tile.isLatex, tile.ltr)}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mg-match-col">
-          <div className="mg-match-col-title">معنا یا پاسخ</div>
-          {wave.rightTiles.map((tile) => {
-            const isMatched = matchedIds.includes(tile.pairId);
-            const isWrong = wrongPair?.[1] === tile.pairId;
-            const isSelected = selectedRight === tile.pairId;
-            const state = isMatched
-              ? 'matched'
-              : isWrong
-                ? 'wrong'
-                : isSelected
-                  ? 'selected'
-                  : 'idle';
-            return (
-              <button
-                key={tile.tileId}
-                type="button"
-                className="mg-tile"
-                data-state={state}
-                aria-pressed={isSelected || isMatched}
-                disabled={isMatched}
-                onClick={() => handleClickRight(tile.pairId)}
-              >
-                {isMatched && <Check size={16} aria-hidden="true"/>}
-                {renderTileContent(tile.text, tile.isLatex, tile.ltr)}
-              </button>
-            );
-          })}
-        </div>
+      <div className="mg-match-board" key={waveIndex}
+        style={{gridTemplateRows: `auto repeat(${wave.leftTiles.length}, auto)`}}>
+        {column('prompt', wave.leftTiles, 'واژه یا فرمول')}
+        {column('answer', wave.rightTiles, 'معنا یا پاسخ')}
+        <PairLines pairs={matchedIds} prompts={wave.leftTiles} answers={wave.rightTiles}/>
       </div>
+      <small className="mg-match-help">با کلیدهای ۱ تا {toPersianDigits(wave.leftTiles.length)} ابتدا کارت راست و بعد کارت چپ را انتخاب کن.</small>
     </div>
   );
 }

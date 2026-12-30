@@ -117,8 +117,8 @@ export const MEMORY_GAME_CATALOG: readonly MemoryGameMeta[] = [
     id: 'match_madness',
     titleFa: 'جفت‌سازی برق‌آسا',
     subtitleEn: 'Match Madness',
-    taglineFa: 'پنج جفت نکته یا فرمول را زیر فشار کمبو به هم وصل کن',
-    howToFa: 'یک کاشی از ستون راست و همتای آن را از ستون چپ لمس کن تا موج پاک شود.',
+    taglineFa: 'در سه مرحله، هر سؤال را به پاسخ درستش وصل کن.',
+    howToFa: 'از هر ستون یک کارت انتخاب کن. پاسخ‌های درست پیاپی امتیاز بیشتری دارند.',
     idealForFa: 'تثبیت سریع معنا، عدد و معادله',
     estimatedSec: 45,
     accentHex: '#0EA5E9',
@@ -950,27 +950,44 @@ export function buildMatchMadnessWave(
   waveSize = 5,
   rng: () => number = Math.random
 ): MatchWave {
-  // Guarantee unique right-side labels inside a single wave so there is never an ambiguous pair.
-  const shuffled = shuffleItems(deck, rng);
+  return makeMatchWave(shuffleItems(deck, rng), waveSize, rng);
+}
+
+/** Exhaust fresh cards before reusing earlier pairs in short or filtered decks. */
+export function buildMatchMadnessRound(
+  deck: readonly MemoryGameCard[],
+  rng: () => number = Math.random
+): MatchWave[] {
+  const lastSeen = new Map<string, number>();
+  return Array.from({length: 3}, (_, index) => {
+    const pool = shuffleItems(deck, rng).sort((a, b) =>
+      (lastSeen.get(a.id) ?? -1) - (lastSeen.get(b.id) ?? -1)
+    );
+    const wave = makeMatchWave(pool, 5, rng);
+    for (const tile of wave.leftTiles) lastSeen.set(tile.pairId, index);
+    return wave;
+  });
+}
+
+function makeMatchWave(pool: MemoryGameCard[], waveSize: number, rng: () => number): MatchWave {
   const chosen: MemoryGameCard[] = [];
   const usedRight = new Set<string>();
   const usedLeft = new Set<string>();
-  for (const card of shuffled) {
+  for (const card of pool) {
     if (chosen.length >= waveSize) break;
-    const rk = card.matchRightText.trim().toLowerCase();
-    const lk = card.matchLeftText.trim().toLowerCase();
+    const rk = normalizeSearchText(card.matchRightText);
+    const lk = normalizeSearchText(card.matchLeftText);
     if (usedRight.has(rk) || usedLeft.has(lk)) continue;
     usedRight.add(rk);
     usedLeft.add(lk);
     chosen.push(card);
   }
-  const finalChosen = chosen.length > 0 ? chosen : shuffled.slice(0, Math.min(waveSize, shuffled.length));
 
   const cardsById: Record<string, MemoryGameCard> = {};
   const leftTiles: MatchTile[] = [];
   const rightTiles: MatchTile[] = [];
 
-  for (const card of finalChosen) {
+  for (const card of chosen) {
     cardsById[card.id] = card;
     leftTiles.push({
       tileId: `L:${card.id}`,
@@ -989,11 +1006,12 @@ export function buildMatchMadnessWave(
     });
   }
 
-  return {
-    leftTiles: shuffleItems(leftTiles, rng),
-    rightTiles: shuffleItems(rightTiles, rng),
-    cardsById,
-  };
+  const prompts = shuffleItems(leftTiles, rng);
+  const answers = shuffleItems(rightTiles, rng);
+  if (answers.length > 1 && answers.every((tile, i) => tile.pairId === prompts[i].pairId)) {
+    answers.push(answers.shift()!);
+  }
+  return {leftTiles: prompts, rightTiles: answers, cardsById};
 }
 
 export function buildBlitzQuestions(

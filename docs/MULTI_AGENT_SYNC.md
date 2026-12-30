@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Lightning matching game (baseline 1273307)
+- Updated MemoryGamesView and memory_games.css with connected pairs, immediate retries, numeric keys and responsive math. Updated memory_games_engine and its tests for three waves with fresh cards, distinct labels and accurate totals. Storage, bank IDs and XP contracts are unchanged.
+- npm run check passed (907 unit, 52 backend, 841 UI views). Final lint and production build passed. Chromium covered all six domains and a three-wave run with one deliberate miss, Persian keys and reversed selection order at 320–1280 px.
+- Target branch is main. Next check scrolling on very long equations on a physical phone. Mobile checks used simulated viewport sizes.
+
 ### 2026-12-30 — Codex · Reverse engineering and memory games (baseline 7c98ff6)
 - Updated all eight Journey reverse tabs, six playable rounds, results, hands-free review and toolbox interactions in `src/components/konkoor-reverse/`. Fixed Persian search and consistent XP in `src/lib/konkoor_reverse/` with tests. No changes to stored formats, bank IDs or server APIs.
 - `npm run check` passed (905 unit, 52 backend, 841 UI views). Final lint and production build passed. Chromium covered 320–1366 px, light/dark, fa/bi/en navigation, Back, quiz restore, game controls, timeout and a complete offline round after loading.

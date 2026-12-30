@@ -18,6 +18,7 @@ import {
   buildEnglishMemoryCards,
   buildFormulaMemoryCards,
   buildMatchMadnessWave,
+  buildMatchMadnessRound,
   buildMathMemoryCards,
   buildMentalCalcMemoryCards,
   buildShortcutMemoryCards,
@@ -396,4 +397,28 @@ test('vault search handles Persian digits, Arabic letters and half spaces', () =
   const cards = [{...sample, frontTitle: 'تکنیک محاسبهٔ ۱۴۰۵'}];
   assert.equal(filterMemoryCards(cards, 'all', {}, {}, 'تكنيك محاسبهٔ 1405').length, 1);
   assert.equal(filterMemoryCards(cards, 'all', {}, {}, 'تکنیک‌محاسبهٔ ١٤٠٥').length, 1);
+});
+
+test('three matching waves rotate fresh cards before repeats, even in a small deck', () => {
+  const deck = buildEnglishMemoryCards(KONKOOR_ENGLISH_VAULT);
+  for (const size of [4, 7, 10, 15, 30]) {
+    const waves = buildMatchMadnessRound(deck.slice(0, size), makeSeededRng());
+    assert.equal(waves.length, 3);
+    const ids = waves.flatMap(w => w.leftTiles.map(t => t.pairId));
+    assert.equal(new Set(ids.slice(0, 10)).size, Math.min(size, 10));
+    assert.equal(new Set(ids).size, Math.min(size, 15));
+    for (const w of waves) {
+      assert.equal(w.leftTiles.length, Math.min(5, size));
+      assert.ok(w.leftTiles.some((t, i) => t.pairId !== w.rightTiles[i].pairId));
+    }
+  }
+});
+
+test('matching never offers indistinguishable labels in a filtered wave', () => {
+  const deck = buildEnglishMemoryCards(KONKOOR_ENGLISH_VAULT).slice(0, 4);
+  const pairs = deck.map((card, i) => ({...card, matchRightText: ['یک', 'يك', '۲', '2'][i]}));
+  for (const wave of buildMatchMadnessRound(pairs, makeSeededRng())) {
+    assert.equal(wave.rightTiles.length, 2);
+    assert.deepEqual(new Set(wave.leftTiles.map(t => t.pairId)), new Set(wave.rightTiles.map(t => t.pairId)));
+  }
 });
