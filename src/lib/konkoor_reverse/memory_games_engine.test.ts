@@ -4,6 +4,7 @@ import { KONKOOR_CIVIL_FACTS } from '../../data/konkoor_reverse/civil_facts_vaul
 import { KONKOOR_ENGLISH_VAULT } from '../../data/konkoor_reverse/english_vault';
 import { KONKOOR_FORMULAS } from '../../data/konkoor_reverse/formulas';
 import { KONKOOR_MATH_VAULT } from '../../data/konkoor_reverse/math_vault';
+import { KONKOOR_MENTAL_CALC_VAULT } from '../../data/konkoor_reverse/mental_calc_vault';
 import { REPEATED_QUESTIONS } from '../../data/konkoor_reverse/repeated_questions';
 import {
   KONKOOR_SHORTCUTS,
@@ -18,6 +19,7 @@ import {
   buildFormulaMemoryCards,
   buildMatchMadnessWave,
   buildMathMemoryCards,
+  buildMentalCalcMemoryCards,
   buildShortcutMemoryCards,
   buildSpellChallenge,
   buildTrueOrTrapQuestions,
@@ -103,6 +105,36 @@ test('KONKOOR_MATH_VAULT covers Laplace, ODE, Linear/Vectors, and Fourier/Comple
   assert.ok((bySubDeck.math_calculus ?? 0) >= 10);
 });
 
+test('KONKOOR_MENTAL_CALC_VAULT covers all 4 mental-calculation sub-decks with valid answers, distractors, and tricks', () => {
+  assert.equal(KONKOOR_MENTAL_CALC_VAULT.length, 40);
+
+  const ids = new Set<string>();
+  const bySubDeck: Record<string, number> = {};
+
+  for (const item of KONKOOR_MENTAL_CALC_VAULT) {
+    assert.ok(!ids.has(item.id), `duplicate mental calc id: ${item.id}`);
+    ids.add(item.id);
+    bySubDeck[item.subDeck] = (bySubDeck[item.subDeck] ?? 0) + 1;
+
+    assert.ok(item.promptFa.trim().length > 8);
+    assert.ok(item.answerFa.trim().length > 0);
+    assert.ok(item.threeSecondTrickFa.trim().length > 10);
+    assert.ok(item.trueStatementFa.trim().length > 10);
+    assert.ok(item.falseTrapStatementFa.trim().length > 10);
+    assert.notEqual(item.trueStatementFa.trim(), item.falseTrapStatementFa.trim());
+    assert.ok(item.clozePromptFa.includes('_____'), `${item.id} missing _____ blank`);
+    assert.equal(item.distractorsFa.length, 3);
+    for (const d of item.distractorsFa) {
+      assert.notEqual(d.trim(), item.answerFa.trim(), `${item.id} distractor equals answer`);
+    }
+  }
+
+  assert.equal(bySubDeck.mental_math, 10);
+  assert.equal(bySubDeck.mental_solids, 10);
+  assert.equal(bySubDeck.mental_geotech_fluids, 10);
+  assert.equal(bySubDeck.mental_approx, 10);
+});
+
 test('KONKOOR_CIVIL_FACTS covers all 4 engineering concept sub-decks with valid true/trap and cloze blanks', () => {
   assert.ok(KONKOOR_CIVIL_FACTS.length >= 40, `expected >= 40 civil facts, got ${KONKOOR_CIVIL_FACTS.length}`);
 
@@ -148,9 +180,10 @@ test('buildUnifiedMemoryCards merges all English items and all 71 formulas with 
   }
 });
 
-test('all 6 memorization game generators work across all 5 strictly separated tracks', () => {
+test('all 6 memorization game generators work across all 6 strictly separated tracks', () => {
   const englishCards = buildEnglishMemoryCards(KONKOOR_ENGLISH_VAULT);
   const mathCards = buildMathMemoryCards(KONKOOR_MATH_VAULT);
+  const mentalCards = buildMentalCalcMemoryCards(KONKOOR_MENTAL_CALC_VAULT);
   const formulaCards = buildFormulaMemoryCards(KONKOOR_FORMULAS);
   const shortcutCards = buildShortcutMemoryCards(
     KONKOOR_SHORTCUTS,
@@ -161,19 +194,28 @@ test('all 6 memorization game generators work across all 5 strictly separated tr
   const rng = makeSeededRng(1264);
 
   assert.equal(mathCards.length, KONKOOR_MATH_VAULT.length);
+  assert.equal(mentalCards.length, KONKOOR_MENTAL_CALC_VAULT.length);
   assert.equal(
     shortcutCards.length,
     KONKOOR_SHORTCUTS.length + QUICK_APPROXIMATIONS.length + QUICK_UNIT_CONVERSIONS.length
   );
   assert.equal(conceptCards.length, KONKOOR_CIVIL_FACTS.length + REPEATED_QUESTIONS.length);
 
-  // Verify globally unique IDs across all 5 tracks
-  const allCombined = [...englishCards, ...mathCards, ...formulaCards, ...shortcutCards, ...conceptCards];
+  // Verify globally unique IDs across all 6 tracks (440 cards!)
+  const allCombined = [
+    ...englishCards,
+    ...mathCards,
+    ...mentalCards,
+    ...formulaCards,
+    ...shortcutCards,
+    ...conceptCards,
+  ];
   assert.equal(new Set(allCombined.map((c) => c.id)).size, allCombined.length);
 
   const domainDecks = [
     { name: 'english', deck: englishCards, domainCards: englishCards },
     { name: 'math', deck: mathCards, domainCards: mathCards },
+    { name: 'mental', deck: mentalCards, domainCards: mentalCards },
     { name: 'formulas', deck: formulaCards, domainCards: formulaCards },
     { name: 'shortcuts', deck: shortcutCards, domainCards: shortcutCards },
     { name: 'concepts', deck: conceptCards, domainCards: conceptCards },
@@ -282,9 +324,10 @@ test('mastery progression, XP combo bonuses, run completion, and storage sanitiz
   assert.equal(sanitized.memoryArcade?.itemMastery['broken'], undefined);
 });
 
-test('all 5 memory tracks stay strictly separated with domain-specific sub-decks', () => {
+test('all 6 memory tracks stay strictly separated with domain-specific sub-decks', () => {
   const englishCards = buildEnglishMemoryCards(KONKOOR_ENGLISH_VAULT);
   const mathCards = buildMathMemoryCards(KONKOOR_MATH_VAULT);
+  const mentalCards = buildMentalCalcMemoryCards(KONKOOR_MENTAL_CALC_VAULT);
   const formulaCards = buildFormulaMemoryCards(KONKOOR_FORMULAS);
   const shortcutCards = buildShortcutMemoryCards(
     KONKOOR_SHORTCUTS,
@@ -295,32 +338,41 @@ test('all 5 memory tracks stay strictly separated with domain-specific sub-decks
 
   assert.ok(englishCards.every((c) => c.kind === 'english'));
   assert.ok(mathCards.every((c) => c.kind === 'math'));
+  assert.ok(mentalCards.every((c) => c.kind === 'mental'));
   assert.ok(formulaCards.every((c) => c.kind === 'formula'));
   assert.ok(shortcutCards.every((c) => c.kind === 'shortcut'));
   assert.ok(conceptCards.every((c) => c.kind === 'concept'));
 
   const englishSummaries = computeVaultSummaries(englishCards, {}, undefined, 'english');
   const mathSummaries = computeVaultSummaries(mathCards, {}, undefined, 'math');
+  const mentalSummaries = computeVaultSummaries(mentalCards, {}, undefined, 'mental');
   const formulaSummaries = computeVaultSummaries(formulaCards, {}, undefined, 'formulas');
   const shortcutSummaries = computeVaultSummaries(shortcutCards, {}, undefined, 'shortcuts');
   const conceptSummaries = computeVaultSummaries(conceptCards, {}, undefined, 'concepts');
 
   assert.equal(englishSummaries[0].total, englishCards.length);
   assert.equal(mathSummaries[0].total, mathCards.length);
+  assert.equal(mentalSummaries[0].total, mentalCards.length);
   assert.equal(formulaSummaries[0].total, formulaCards.length);
   assert.equal(shortcutSummaries[0].total, shortcutCards.length);
   assert.equal(conceptSummaries[0].total, conceptCards.length);
 
   assert.equal(mathSummaries.some((s) => s.filter === 'math_laplace' && s.total >= 10), true);
+  assert.equal(mentalSummaries.some((s) => s.filter === 'mental_solids' && s.total === 10), true);
   assert.equal(shortcutSummaries.some((s) => s.filter === 'sc_conversion' && s.total >= 20), true);
   assert.equal(conceptSummaries.some((s) => s.filter === 'concept_repeats' && s.total === REPEATED_QUESTIONS.length), true);
   assert.equal(conceptSummaries.some((s) => s.filter === 'concept_geotech' && s.total >= 10), true);
   assert.equal(formulaSummaries.some((s) => s.filter === 'vocab_hard'), false);
   assert.equal(mathSummaries.some((s) => s.filter === 'vocab_hard'), false);
+  assert.equal(mentalSummaries.some((s) => s.filter === 'vocab_hard'), false);
 
   const laplaceCards = filterMemoryCards(mathCards, 'math_laplace', {});
   assert.ok(laplaceCards.length >= 10);
   assert.ok(laplaceCards.every((c) => c.kind === 'math' && c.mathSubDeck === 'math_laplace'));
+
+  const mentalApprox = filterMemoryCards(mentalCards, 'mental_approx', {});
+  assert.equal(mentalApprox.length, 10);
+  assert.ok(mentalApprox.every((c) => c.kind === 'mental' && c.mentalSubDeck === 'mental_approx'));
 
   const mathFormulas = filterMemoryCards(formulaCards, 'formula_math', {});
   assert.ok(mathFormulas.length > 0);

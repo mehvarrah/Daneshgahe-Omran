@@ -39,6 +39,7 @@ import { SaveQuestion } from './QuestionBookmarks';
 
 import { sessionKey, type SessionDraft } from '../../lib/journey/session_draft';
 import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
+import { ZeroPaperToolbox } from '../konkoor-reverse/ZeroPaperToolbox';
 
 export type Run = SessionDraft['run'];
 type SessionProps = {
@@ -678,6 +679,7 @@ export function Session({
         </div>
       </form>
     </dialog>
+    {!intro && !finished && <ZeroPaperToolbox />}
   </section>;
 }
 

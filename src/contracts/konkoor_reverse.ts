@@ -262,13 +262,19 @@ export type EnglishVaultCategory =
   | 'idiom'
   | 'grammar';
 
-export type MemoryDomain = 'english' | 'math' | 'formulas' | 'shortcuts' | 'concepts';
+export type MemoryDomain = 'english' | 'math' | 'mental' | 'formulas' | 'shortcuts' | 'concepts';
 
 export type MathSubDeck =
   | 'math_laplace'
   | 'math_ode'
   | 'math_linear'
   | 'math_calculus';
+
+export type MentalSubDeck =
+  | 'mental_math'
+  | 'mental_solids'
+  | 'mental_geotech_fluids'
+  | 'mental_approx';
 
 export type FormulaSubjectDeck =
   | 'formula_math'
@@ -294,6 +300,7 @@ export type MemoryDeckFilter =
   | 'all'
   | EnglishVaultCategory
   | MathSubDeck
+  | MentalSubDeck
   | FormulaSubjectDeck
   | ShortcutSubDeck
   | ConceptSubDeck
@@ -307,6 +314,32 @@ export type MemoryGameKind =
   | 'cloze_builder'
   | 'swipe_flash'
   | 'spell_forge';
+
+export interface MentalCalcItem {
+  id: string;
+  subDeck: MentalSubDeck;
+  topicLabelFa: string;
+  difficulty: 'medium' | 'hard';
+  /** Short problem prompt solvable in head (may include inline $...$ KaTeX). */
+  promptFa: string;
+  /** Optional display KaTeX expression for the quick calculation. */
+  latex?: string;
+  /** Exact concise answer (may include inline $...$ KaTeX). */
+  answerFa: string;
+  /** 3 realistic mental-calculation distractors. */
+  distractorsFa: [string, string, string];
+  /** 3-second zero-pen-and-paper mental trick. */
+  threeSecondTrickFa: string;
+  /** Classic Sanjesh calculation/unit trap. */
+  trapFa: string;
+  /** Accurate statement for True-or-Trap game. */
+  trueStatementFa: string;
+  /** Plausible wrong numerical/scaling statement for True-or-Trap game. */
+  falseTrapStatementFa: string;
+  /** Fill-in-the-blank prompt containing `_____`. */
+  clozePromptFa: string;
+  seenYears: number[];
+}
 
 export interface MathVaultItem {
   id: string;

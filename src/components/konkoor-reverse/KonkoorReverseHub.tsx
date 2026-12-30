@@ -29,6 +29,7 @@ import { QuizView, type QuizPreset } from './QuizView';
 import { RepeatedQuestionsView } from './RepeatedQuestionsView';
 import { ShortcutsView } from './ShortcutsView';
 import { WeaknessView } from './WeaknessView';
+import { ZeroPaperToolbox } from './ZeroPaperToolbox';
 import './reverse_glass.css';
 import './reverse_dashboard.css';
 
@@ -330,6 +331,7 @@ function StudentHub({
           />
         )}
       </div>
+      <ZeroPaperToolbox />
     </section>
   );
 }

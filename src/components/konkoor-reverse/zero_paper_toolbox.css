@@ -1,0 +1,646 @@
+/* ============================================================================
+ * Zero-Paper Toolbox (Floating Finger Scratchpad, One-Thumb Calc & Cheat Sheet)
+ * Non-blocking drawer designed so lazy phone students never need pen & paper.
+ * ============================================================================ */
+
+.zpt-fab {
+  position: fixed;
+  bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  left: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #102b42 0%, #0066d6 100%);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(16, 43, 66, 0.28);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.zpt-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0, 102, 214, 0.35);
+}
+
+.zpt-fab:active {
+  transform: scale(0.96);
+}
+
+@media (min-width: 1024px) {
+  .zpt-fab {
+    bottom: 1.5rem;
+    left: 1.5rem;
+  }
+}
+
+.dark .zpt-fab,
+[data-theme='dark'] .zpt-fab {
+  background: linear-gradient(135deg, #1e3a5f 0%, #0062cc 100%);
+  border-color: rgba(148, 197, 255, 0.35);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Non-blocking floating drawer */
+.zpt-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  height: min(60vh, 495px);
+  border-radius: 1.35rem 1.35rem 0 0;
+  border-top: 1.5px solid #cbd9e6;
+  background: #ffffff;
+  color: #102b42;
+  box-shadow: 0 -16px 42px rgba(15, 23, 42, 0.22);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .zpt-drawer {
+    left: 1.25rem;
+    right: auto;
+    bottom: 1.25rem;
+    width: 420px;
+    height: min(560px, 74vh);
+    border-radius: 1.35rem;
+    border: 1.5px solid #cbd9e6;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, 0.24);
+  }
+}
+
+.dark .zpt-drawer,
+[data-theme='dark'] .zpt-drawer {
+  background: #0c1e30;
+  border-color: rgba(148, 184, 214, 0.25);
+  color: #edf4fb;
+  box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.6);
+}
+
+.zpt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid #e2ecf4;
+  background: #f5f9fc;
+  flex-shrink: 0;
+}
+
+.dark .zpt-header,
+[data-theme='dark'] .zpt-header {
+  background: #0f273f;
+  border-bottom-color: rgba(148, 184, 214, 0.16);
+}
+
+.zpt-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.zpt-tab {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 0.45rem;
+  border-radius: 0.7rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #516b7e;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.zpt-tab[aria-selected='true'] {
+  background: #ffffff;
+  color: #0066d6;
+  border-color: rgba(0, 102, 214, 0.28);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.dark .zpt-tab,
+[data-theme='dark'] .zpt-tab {
+  color: #9ac0dc;
+}
+
+.dark .zpt-tab[aria-selected='true'],
+[data-theme='dark'] .zpt-tab[aria-selected='true'] {
+  background: #173b59;
+  color: #7cc4ff;
+  border-color: rgba(124, 196, 255, 0.34);
+}
+
+.zpt-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 0.7rem;
+  border: 1px solid #d5e3ee;
+  background: #ffffff;
+  color: #365066;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.dark .zpt-close,
+[data-theme='dark'] .zpt-close {
+  background: #13314b;
+  border-color: rgba(148, 184, 214, 0.24);
+  color: #cfe1ee;
+}
+
+.zpt-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.65rem 0.75rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+/* ============================================================================
+ * Tab 1: Finger Scratchpad Canvas
+ * ============================================================================ */
+.zpt-pad-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.zpt-tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.zpt-ink-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  padding: 3px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.zpt-ink-btn[aria-pressed='true'] {
+  border-color: #0066d6;
+  transform: scale(1.08);
+}
+
+.zpt-ink-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: block;
+}
+
+.zpt-mini-btn {
+  min-height: 32px;
+  padding: 0 0.55rem;
+  border-radius: 0.6rem;
+  border: 1px solid #d5e3ee;
+  background: #ffffff;
+  color: #365066;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.zpt-mini-btn[aria-pressed='true'] {
+  background: #e5f2ff;
+  border-color: #0066d6;
+  color: #0066d6;
+}
+
+.dark .zpt-mini-btn,
+[data-theme='dark'] .zpt-mini-btn {
+  background: #13314b;
+  border-color: rgba(148, 184, 214, 0.24);
+  color: #cfe1ee;
+}
+
+.dark .zpt-mini-btn[aria-pressed='true'],
+[data-theme='dark'] .zpt-mini-btn[aria-pressed='true'] {
+  background: #1c4c73;
+  border-color: #64b5ff;
+  color: #ffffff;
+}
+
+.zpt-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 210px;
+  border-radius: 0.9rem;
+  border: 1.5px solid #d5e3ee;
+  background: #fcfdff;
+  overflow: hidden;
+}
+
+.dark .zpt-canvas-wrap,
+[data-theme='dark'] .zpt-canvas-wrap {
+  background: #091826;
+  border-color: rgba(148, 184, 214, 0.22);
+}
+
+.zpt-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.zpt-canvas-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #8ba3b8;
+  text-align: center;
+  padding: 0 1rem;
+}
+
+/* ============================================================================
+ * Tab 2: One-Thumb Scientific Calc + Constants + Fraction Hint
+ * ============================================================================ */
+.zpt-calc-screen {
+  flex-shrink: 0;
+  border-radius: 0.95rem;
+  border: 1.5px solid #d5e3ee;
+  background: #f5f9fc;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.dark .zpt-calc-screen,
+[data-theme='dark'] .zpt-calc-screen {
+  background: #091826;
+  border-color: rgba(148, 184, 214, 0.24);
+}
+
+.zpt-calc-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #102b42;
+  text-align: left;
+  direction: ltr;
+}
+
+.dark .zpt-calc-input,
+[data-theme='dark'] .zpt-calc-input {
+  color: #edf4fb;
+}
+
+.zpt-calc-out-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+}
+
+.zpt-calc-result {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #0066d6;
+  direction: ltr;
+}
+
+.dark .zpt-calc-result,
+[data-theme='dark'] .zpt-calc-result {
+  color: #64b5ff;
+}
+
+.zpt-calc-frac {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.12rem 0.45rem;
+  border-radius: 0.45rem;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  direction: ltr;
+}
+
+.dark .zpt-calc-frac,
+[data-theme='dark'] .zpt-calc-frac {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+.zpt-calc-err {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #be123c;
+}
+
+.dark .zpt-calc-err,
+[data-theme='dark'] .zpt-calc-err {
+  color: #fda4af;
+}
+
+.zpt-const-strip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.1rem 0;
+  scrollbar-width: none;
+}
+
+.zpt-const-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.zpt-const-chip {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 0.55rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(0, 102, 214, 0.24);
+  background: rgba(0, 102, 214, 0.08);
+  color: #0054b3;
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.zpt-const-chip[data-mem='filled'] {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
+}
+
+.dark .zpt-const-chip,
+[data-theme='dark'] .zpt-const-chip {
+  background: rgba(100, 181, 255, 0.14);
+  border-color: rgba(100, 181, 255, 0.28);
+  color: #8ccaff;
+}
+
+.dark .zpt-const-chip[data-mem='filled'],
+[data-theme='dark'] .zpt-const-chip[data-mem='filled'] {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+}
+
+.zpt-keypad {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.32rem;
+  direction: ltr;
+}
+
+.zpt-key {
+  min-height: 38px;
+  border-radius: 0.68rem;
+  border: 1px solid #d5e3ee;
+  background: #ffffff;
+  color: #102b42;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+@media (min-width: 768px) {
+  .zpt-key {
+    min-height: 42px;
+  }
+}
+
+.zpt-key:active {
+  transform: scale(0.95);
+}
+
+.zpt-key[data-kind='op'] {
+  background: #edf5fc;
+  color: #0054b3;
+  border-color: #c3dbf0;
+}
+
+.zpt-key[data-kind='eq'] {
+  background: #0066d6;
+  color: #ffffff;
+  border-color: #0066d6;
+}
+
+.zpt-key[data-kind='clear'] {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+
+.dark .zpt-key,
+[data-theme='dark'] .zpt-key {
+  background: #13314b;
+  border-color: rgba(148, 184, 214, 0.22);
+  color: #edf4fb;
+}
+
+.dark .zpt-key[data-kind='op'],
+[data-theme='dark'] .zpt-key[data-kind='op'] {
+  background: #1b4264;
+  color: #8ccaff;
+}
+
+.dark .zpt-key[data-kind='eq'],
+[data-theme='dark'] .zpt-key[data-kind='eq'] {
+  background: #0062cc;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+
+.dark .zpt-key[data-kind='clear'],
+[data-theme='dark'] .zpt-key[data-kind='clear'] {
+  background: rgba(190, 18, 60, 0.24);
+  color: #fda4af;
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+/* ============================================================================
+ * Tab 3: Unit Converter & Golden Cheat Sheet
+ * ============================================================================ */
+.zpt-unit-families {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.zpt-unit-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem;
+}
+
+.zpt-unit-input,
+.zpt-unit-select {
+  min-height: 40px;
+  border-radius: 0.7rem;
+  border: 1.5px solid #c5d6e0;
+  background: #ffffff;
+  color: #102b42;
+  padding: 0 0.65rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.dark .zpt-unit-input,
+.dark .zpt-unit-select,
+[data-theme='dark'] .zpt-unit-input,
+[data-theme='dark'] .zpt-unit-select {
+  background: #102b42;
+  border-color: rgba(148, 184, 214, 0.28);
+  color: #edf4fb;
+}
+
+.zpt-unit-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.zpt-unit-card {
+  border-radius: 0.75rem;
+  border: 1px solid #d5e3ee;
+  background: #f8fbfe;
+  padding: 0.45rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.dark .zpt-unit-card,
+[data-theme='dark'] .zpt-unit-card {
+  background: #102b42;
+  border-color: rgba(148, 184, 214, 0.2);
+}
+
+.zpt-unit-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #0066d6;
+  direction: ltr;
+  text-align: left;
+}
+
+.dark .zpt-unit-val,
+[data-theme='dark'] .zpt-unit-val {
+  color: #64b5ff;
+}
+
+.zpt-unit-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #516b7e;
+  direction: ltr;
+  text-align: left;
+}
+
+.dark .zpt-unit-lbl,
+[data-theme='dark'] .zpt-unit-lbl {
+  color: #9ac0dc;
+}
+
+.zpt-tip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.6;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.7rem;
+  background: rgba(16, 185, 129, 0.1);
+  color: #065f46;
+}
+
+.dark .zpt-tip,
+[data-theme='dark'] .zpt-tip {
+  background: rgba(16, 185, 129, 0.16);
+  color: #a7f3d0;
+}
+
+.zpt-cheat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.zpt-cheat-item {
+  border-radius: 0.75rem;
+  border: 1px solid #e1ebf3;
+  background: #ffffff;
+  padding: 0.45rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dark .zpt-cheat-item,
+[data-theme='dark'] .zpt-cheat-item {
+  background: #102b42;
+  border-color: rgba(148, 184, 214, 0.18);
+}
+
+.zpt-cheat-lbl {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #516b7e;
+}
+
+.dark .zpt-cheat-lbl,
+[data-theme='dark'] .zpt-cheat-lbl {
+  color: #9ac0dc;
+}

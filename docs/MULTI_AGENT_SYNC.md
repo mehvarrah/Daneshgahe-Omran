@@ -76,6 +76,15 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Konkoor Reverse & Journey · Zero-Paper Toolbox, 6th Track («محاسبهٔ ذهنی») & Hands-Free Couch Mode
+- Built floating non-blocking **«چرکنویس بی‌قلم» (`ZeroPaperToolbox.tsx` + `zero_paper_toolbox.css`)** mounted in both `KonkoorReverseHub.tsx` and active `Session.tsx` practice/Arshad 1264 sessions:
+  - Tab 1 (**تختهٔ انگشتی**): DPR-scaled `ResizeObserver` HTML5 `<canvas>` (`touch-action: none`) with Blank/Grid/XY-axes backgrounds, 3 dark-adapted ink colors, Undo, Clear.
+  - Tab 2 (**حساب‌گر**): Zero-`eval` recursive-descent scientific expression engine (`src/lib/konkoor_reverse/mental_math_engine.ts` + `mental_math_engine.test.ts`) with Persian digit support, degree trig, Konkoor constant chips (`π²≈10`, `π`, `√2`, `√3`, `g`, `ln2`), automatic Konkoor fraction hint (`= 3/8`), and `M1`/`M2` memory slots.
+  - Tab 3 (**واحد و تقلب**): Live Stress/Moment/Inertia/Angle unit converter + KaTeX quick-peek cheat cards.
+- Added strictly independent **6th track «محاسبهٔ ذهنی» (`mental`, 40 drills)** in `src/data/konkoor_reverse/mental_calc_vault.ts` (4 sub-decks: `ریاضی ذهنی`, `سازه و مقاومت`, `خاک و سیالات`, `تقریب کنکور`), turning `بازی و حفظ` into a balanced 3×2 desktop / 2×3 mobile 6-track arcade (440 unique cards total).
+- Added **Hands-Free «حالت لم‌دادن (اتوپلی)» (`CouchAutoFeedStage.tsx`)** across all 6 tracks with auto-reveal timer, 3 speed presets, Pause/Resume, and 1-thumb mastery rating.
+- Verified `npm run test:unit` (903/903 passing), `tsc --noEmit` (0 errors), production Vite build, and 2 rounds of live Chromium desktop (`1440×900` Light) + mobile (`390×844` Light/Dark) verification with 0 console errors and 0 horizontal overflow (fixed mobile calculator flex-shrinking & opaque drawer background + Couch HUD label gap).
+
 ### 2026-12-30 — Konkoor Reverse Engineering · 5 Strictly Separated Zero-Pen-and-Paper Game Tracks (incl. Math) + «درست یا تله؟»
 - Expanded `بازی و حفظ` from 2 tracks to **5 strictly separated, zero-mix tracks (400 total cards)** designed for effortless one-thumb phone study with zero pen & paper:
   1. `english` (**زبان و گرامر**, 122 cards — `english_vault.ts`)

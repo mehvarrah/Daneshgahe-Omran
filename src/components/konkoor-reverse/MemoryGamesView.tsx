@@ -4,6 +4,7 @@ import {
   Award,
   BookMarked,
   BookOpen,
+  Brain,
   Calculator,
   Check,
   CheckCircle2,
@@ -15,6 +16,7 @@ import {
   Languages,
   Layers,
   Play,
+  PlayCircle,
   Puzzle,
   RotateCcw,
   ShieldAlert,
@@ -41,6 +43,7 @@ import { KONKOOR_CIVIL_FACTS } from '../../data/konkoor_reverse/civil_facts_vaul
 import { KONKOOR_ENGLISH_VAULT } from '../../data/konkoor_reverse/english_vault';
 import { KONKOOR_FORMULAS } from '../../data/konkoor_reverse/formulas';
 import { KONKOOR_MATH_VAULT } from '../../data/konkoor_reverse/math_vault';
+import { KONKOOR_MENTAL_CALC_VAULT } from '../../data/konkoor_reverse/mental_calc_vault';
 import { REPEATED_QUESTIONS } from '../../data/konkoor_reverse/repeated_questions';
 import {
   KONKOOR_SHORTCUTS,
@@ -55,6 +58,7 @@ import {
   buildFormulaMemoryCards,
   buildMatchMadnessWave,
   buildMathMemoryCards,
+  buildMentalCalcMemoryCards,
   buildShortcutMemoryCards,
   buildSpellChallenge,
   buildTrueOrTrapQuestions,
@@ -76,6 +80,7 @@ import {
   type TrueOrTrapQuestion,
 } from '../../lib/konkoor_reverse/memory_games_engine';
 import { toPersianDigits } from '../../lib/konkoor_reverse/scoring';
+import { CouchAutoFeedStage } from './CouchAutoFeedStage';
 import { playGameSfx, speakEnglishTerm } from './game_audio';
 import { MemoryVaultBrowser } from './MemoryVaultBrowser';
 import { MathExpr, RichText } from './RichText';
@@ -146,6 +151,18 @@ const DOMAIN_META_LIST: readonly DomainMeta[] = [
     icon: Calculator,
   },
   {
+    id: 'mental',
+    tabTitleFa: 'محاسبهٔ ذهنی',
+    tabShortDescFa: 'عددگذاری، مقیاس، تقریب',
+    eyebrowFa: 'باشگاه تمرین محاسبات عددی و مقیاسی کنکور — کاملاً در ذهن و بدون کاغذ!',
+    heroTitlePrefixFa: 'تمرین محاسبهٔ ذهنی',
+    heroDescFa:
+      'تبدیل تست‌های عددی و نسبتی ریاضی، سازه، کمانش، خاک، سیالات و تقریب‌های بدون ماشین‌حساب به جواب ۳ثانیه‌ای در ذهن.',
+    vaultBtnFa: 'گنجینهٔ ذهنی',
+    masteredLabelFa: 'محاسبات ذهنی تثبیت‌شده',
+    icon: Brain,
+  },
+  {
     id: 'formulas',
     tabTitleFa: 'فرمول‌های مهندسی',
     tabShortDescFa: 'ریاضی تا طراحی (لایتنر)',
@@ -206,6 +223,7 @@ export function MemoryGamesView({
   const [deckFilter, setDeckFilter] = useState<MemoryDeckFilter>('all');
   const [muted, setMuted] = useState(false);
   const [activeGame, setActiveGame] = useState<MemoryGameKind | null>(null);
+  const [couchMode, setCouchMode] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const [summary, setSummary] = useState<RunSummary | null>(null);
 
@@ -215,6 +233,7 @@ export function MemoryGamesView({
       setDeckFilter('all');
       setSurfaceMode('games');
       setActiveGame(null);
+      setCouchMode(false);
       setSummary(null);
     }
   }, [initialDomain]);
@@ -223,6 +242,7 @@ export function MemoryGamesView({
     () => ({
       english: buildEnglishMemoryCards(KONKOOR_ENGLISH_VAULT),
       math: buildMathMemoryCards(KONKOOR_MATH_VAULT),
+      mental: buildMentalCalcMemoryCards(KONKOOR_MENTAL_CALC_VAULT),
       formulas: buildFormulaMemoryCards(KONKOOR_FORMULAS),
       shortcuts: buildShortcutMemoryCards(
         KONKOOR_SHORTCUTS,
@@ -254,6 +274,7 @@ export function MemoryGamesView({
     return {
       english: countMastered(cardsByDomain.english),
       math: countMastered(cardsByDomain.math),
+      mental: countMastered(cardsByDomain.mental),
       formulas: countMastered(cardsByDomain.formulas),
       shortcuts: countMastered(cardsByDomain.shortcuts),
       concepts: countMastered(cardsByDomain.concepts),
@@ -266,6 +287,7 @@ export function MemoryGamesView({
     setDomain(nextDomain);
     setDeckFilter('all');
     setActiveGame(null);
+    setCouchMode(false);
     setSummary(null);
   }, []);
 
@@ -319,8 +341,8 @@ export function MemoryGamesView({
 
   return (
     <section className="mg-root" data-domain={domain} data-testid="memory-games-view">
-      {/* Top 5-Track Switcher: 100% Separate Tracks (Zero Pen & Paper!) */}
-      {!activeGame && (
+      {/* Top 6-Track Switcher: 100% Separate Tracks (Zero Pen & Paper!) */}
+      {!activeGame && !couchMode && (
         <div
           className="mg-domain-bar"
           role="tablist"
@@ -357,8 +379,8 @@ export function MemoryGamesView({
         </div>
       )}
 
-      {/* Top Studio Header (shown in lobby & vault; hidden during active focus gameplay) */}
-      {!activeGame && (
+      {/* Top Studio Header (shown in lobby & vault; hidden during active focus gameplay or couch auto-play) */}
+      {!activeGame && !couchMode && (
         <header className="mg-hero" data-tone={domain}>
           <div className="mg-hero-top">
             <div className="mg-hero-title-group">
@@ -373,6 +395,20 @@ export function MemoryGamesView({
             </div>
 
             <div className="mg-hero-controls">
+              <button
+                type="button"
+                className="mg-couch-launch-btn"
+                onClick={() => {
+                  setActiveGame(null);
+                  setSummary(null);
+                  setCouchMode(true);
+                }}
+                data-testid="memory-couch-mode-btn"
+              >
+                <PlayCircle size={17} />
+                حالت لم‌دادن (اتوپلی)
+              </button>
+
               <div className="mg-mode-switch" role="group" aria-label="حالت نمایش">
                 <button
                   type="button"
@@ -455,7 +491,7 @@ export function MemoryGamesView({
       )}
 
       {/* Lobby: Deck Selector + 6 Playable One-Thumb Game Cards */}
-      {!activeGame && surfaceMode === 'games' && (
+      {!activeGame && !couchMode && surfaceMode === 'games' && (
         <>
           <div className="mg-deck-section">
             <div className="mg-section-heading">
@@ -552,7 +588,7 @@ export function MemoryGamesView({
       )}
 
       {/* Extracted Reference Vault Browser */}
-      {!activeGame && surfaceMode === 'vault' && (
+      {!activeGame && !couchMode && surfaceMode === 'vault' && (
         <MemoryVaultBrowser
           domain={domain}
           cards={domainCards}
@@ -567,6 +603,21 @@ export function MemoryGamesView({
             setDeckFilter(filter);
             setSurfaceMode('games');
           }}
+        />
+      )}
+
+      {/* Hands-Free Couch Auto-Feed Mode */}
+      {couchMode && !activeGame && (
+        <CouchAutoFeedStage
+          key={`couch-${domain}-${deckFilter}`}
+          deck={activeDeck}
+          domainLabelFa={activeDomainMeta.tabTitleFa}
+          itemMastery={arcade.itemMastery}
+          formulaProgress={formulaProgress}
+          muted={muted}
+          onToggleMute={() => setMuted((m) => !m)}
+          onRecordAnswer={recordAnswer}
+          onBack={() => setCouchMode(false)}
         />
       )}
 

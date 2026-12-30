@@ -13,6 +13,8 @@ import type {
   MemoryDomain,
   MemoryGameKind,
   MemoryItemMastery,
+  MentalCalcItem,
+  MentalSubDeck,
   RepeatedQuestionGroup,
   ShortcutItem,
   ShortcutKind,
@@ -22,14 +24,21 @@ import type {
 import { ENGLISH_VAULT_CATEGORY_META } from '../../data/konkoor_reverse/english_vault';
 import { SUBJECT_MAP } from '../../data/konkoor_reverse/exam_meta';
 
-export type MemoryCardKind = 'english' | 'math' | 'formula' | 'shortcut' | 'concept';
+export type MemoryCardKind = 'english' | 'math' | 'mental' | 'formula' | 'shortcut' | 'concept';
 
 export interface MemoryGameCard {
   id: string;
   kind: MemoryCardKind;
-  deckCategory: EnglishVaultCategory | MathSubDeck | 'formulas' | ShortcutSubDeck | ConceptSubDeck;
+  deckCategory:
+    | EnglishVaultCategory
+    | MathSubDeck
+    | MentalSubDeck
+    | 'formulas'
+    | ShortcutSubDeck
+    | ConceptSubDeck;
   formulaSubject?: Exclude<SubjectId, 'english'>;
   mathSubDeck?: MathSubDeck;
+  mentalSubDeck?: MentalSubDeck;
   shortcutSubDeck?: ShortcutSubDeck;
   conceptSubDeck?: ConceptSubDeck;
   badgeLabelFa: string;
@@ -485,6 +494,47 @@ export function buildMathMemoryCards(
       spellTarget: tokens.join(' | '),
       spellMode: 'formula_tokens',
       spellHintFa: `کلیدواژه‌های نکتهٔ «${compactText(stripEmphasis(item.titleFa), 42)}» را بچین.`,
+      seenYears: item.seenYears,
+    };
+  });
+}
+
+/** Convert zero-pen-and-paper Konkoor mental calculation & scaling drills into playable cards. */
+export function buildMentalCalcMemoryCards(
+  mentalItems: readonly MentalCalcItem[]
+): MemoryGameCard[] {
+  return mentalItems.map((item) => {
+    const tokens = persianPhraseTokens(item.answerFa, item.topicLabelFa);
+    return {
+      id: item.id,
+      kind: 'mental',
+      deckCategory: item.subDeck,
+      mentalSubDeck: item.subDeck,
+      badgeLabelFa: item.topicLabelFa,
+      difficulty: item.difficulty,
+      frontTitle: item.promptFa,
+      latex: item.latex,
+      subLabel: `${item.topicLabelFa} · محاسبهٔ ذهنی`,
+      matchLeftText: item.latex ?? compactText(item.promptFa, 56),
+      matchLeftIsLatex: Boolean(item.latex),
+      matchLeftLtr: Boolean(item.latex),
+      matchRightText: item.answerFa,
+      meaningFa: `${item.answerFa} — ${item.threeSecondTrickFa}`,
+      memoryHookFa: item.threeSecondTrickFa,
+      trapFa: item.trapFa,
+      exampleText: item.trueStatementFa,
+      exampleLtr: false,
+      trueStatementFa: item.trueStatementFa,
+      falseTrapStatementFa: item.falseTrapStatementFa,
+      clozePrompt: item.clozePromptFa,
+      clozePromptLtr: false,
+      clozeAnswer: item.answerFa,
+      clozeAnswerIsLatex: false,
+      clozeAnswerLtr: false,
+      clozeDistractors: item.distractorsFa,
+      spellTarget: tokens.join(' | '),
+      spellMode: 'formula_tokens',
+      spellHintFa: `کلیدواژهٔ جواب ذهنی «${compactText(stripEmphasis(item.topicLabelFa), 40)}» را بچین.`,
       seenYears: item.seenYears,
     };
   });
@@ -960,6 +1010,30 @@ export function buildBlitzQuestions(
     const promptMode: BlitzQuestion['promptMode'] =
       card.kind === 'formula' && idx % 2 === 1 ? 'meaning_to_formula' : 'term_to_meaning';
 
+    if (card.kind === 'mental') {
+      const rawOptions: BlitzOption[] = [
+        {
+          cardId: card.id,
+          label: card.matchRightText,
+          isLatex: false,
+          ltr: false,
+          isCorrect: true,
+        },
+        ...card.clozeDistractors.map((dist, dIdx) => ({
+          cardId: `${card.id}:dist:${dIdx}`,
+          label: dist,
+          isLatex: false,
+          ltr: false,
+          isCorrect: false,
+        })),
+      ];
+      return {
+        card,
+        promptMode: 'term_to_meaning',
+        options: shuffleItems(rawOptions, rng),
+      };
+    }
+
     const sameCategoryPool = allCards.filter(
       (c) => c.id !== card.id && c.deckCategory === card.deckCategory
     );
@@ -1296,7 +1370,16 @@ export function computeVaultSummaries(
             { filter: 'math_calculus', labelFa: 'فوریه، سری، گاما و مختلط', shortLabelFa: 'فوریه و مختلط' },
             { filter: 'weak', labelFa: 'نیازمند مرور ریاضی', shortLabelFa: 'مرور فوری' },
           ]
-        : domain === 'formulas'
+        : domain === 'mental'
+          ? [
+              { filter: 'all', labelFa: 'همهٔ محاسبات ذهنی بی‌قلم', shortLabelFa: 'همهٔ محاسبات' },
+              { filter: 'mental_math', labelFa: 'محاسبهٔ ذهنی ریاضیات', shortLabelFa: 'ریاضی ذهنی' },
+              { filter: 'mental_solids', labelFa: 'محاسبهٔ ذهنی سازه و مقاومت', shortLabelFa: 'سازه و مقاومت' },
+              { filter: 'mental_geotech_fluids', labelFa: 'خاک، سیالات و بتن ذهنی', shortLabelFa: 'خاک و سیالات' },
+              { filter: 'mental_approx', labelFa: 'تقریب بدون ماشین‌حساب', shortLabelFa: 'تقریب کنکور' },
+              { filter: 'weak', labelFa: 'نیازمند مرور محاسبات', shortLabelFa: 'مرور فوری' },
+            ]
+          : domain === 'formulas'
           ? [
               { filter: 'all', labelFa: 'همهٔ فرمول‌های کنکور', shortLabelFa: 'همهٔ فرمول‌ها' },
               { filter: 'formula_math', labelFa: 'فرمول‌های ریاضیات', shortLabelFa: 'ریاضیات' },
