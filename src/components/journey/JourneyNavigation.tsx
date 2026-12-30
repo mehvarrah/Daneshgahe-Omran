@@ -87,7 +87,19 @@ function readHistoryPage(): JourneyPage | null {
     : null;
 }
 
-export type NavigateJourney = (page: JourneyPage, view?: 'bridge' | 'exam') => void;
+export interface JourneyNavContext {
+  view?: 'bridge' | 'exam';
+  examSubject?: string;
+  examPhase?: 'learn' | 'practice' | 'review' | 'exam';
+  reverseTab?: string;
+  reverseSubject?: string;
+  reverseGameDomain?: string;
+}
+
+export type NavigateJourney = (
+  page: JourneyPage,
+  context?: 'bridge' | 'exam' | JourneyNavContext
+) => void;
 
 export function useJourneyPage(initial: JourneyPage): [JourneyPage, NavigateJourney] {
   const [page, setPage] = useState<JourneyPage>(() => readHistoryPage() ?? initial);
@@ -121,10 +133,26 @@ export function useJourneyPage(initial: JourneyPage): [JourneyPage, NavigateJour
   }, [page]);
 
   // History writes must run only once, outside React's replayable state updater.
-  const go = useCallback<NavigateJourney>((next, view) => {
+  const go = useCallback<NavigateJourney>((next, context) => {
+    const ctx: JourneyNavContext | undefined =
+      typeof context === 'string' ? { view: context } : context;
+    const nextState: Record<string, unknown> = { journeyPage: next };
+    if (ctx?.view || ctx?.examSubject || ctx?.examPhase) {
+      nextState.examRoadmap = {
+        ...(ctx.view ? { view: ctx.view } : { view: 'exam' }),
+        ...(ctx.examSubject ? { subject: ctx.examSubject } : {}),
+        ...(ctx.examPhase ? { phase: ctx.examPhase } : {}),
+      };
+    }
+    if (ctx?.reverseTab) nextState.reverseTab = ctx.reverseTab;
+    if (ctx?.reverseSubject) nextState.reverseSubject = ctx.reverseSubject;
+    if (ctx?.reverseGameDomain) nextState.reverseGameDomain = ctx.reverseGameDomain;
+
     if (readHistoryPage() !== next) {
-      window.history.pushState({ journeyPage: next, ...(view && { examRoadmap: { view } }) }, '');
+      window.history.pushState(nextState, '');
       destination.current = next;
+    } else if (ctx) {
+      window.history.replaceState({ ...(window.history.state ?? {}), ...nextState }, '');
     }
     setPage(next);
   }, []);

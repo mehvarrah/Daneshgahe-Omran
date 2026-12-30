@@ -41,6 +41,22 @@ import {
   type DisciplineBranchId,
   type NodeMetadata,
 } from '../../lib/journey/journey_plan';
+import {
+  buildJourneyCrossPulse,
+  type JourneyCrossPulse,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
+import type { ExamRoadmapPhase } from '../../lib/journey/exam_roadmap';
+import {
+  computePracticeOverview,
+  defaultSourceForGoal,
+  readPracticeState,
+} from '../../lib/journey/practice_studio';
+import {
+  buildSmartKonkoorPlan,
+  readPlannerConfig,
+} from '../../lib/journey/smart_planner';
+import { loadProgress as loadReverseProgress } from '../../lib/konkoor_reverse/storage';
 import { repairItems } from '../../lib/journey/mistake_repair';
 import { addExamMistakes } from '../../lib/journey/exam_mistakes';
 import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
@@ -434,12 +450,21 @@ function Roadmap({
   selectedInteractiveId,
   onOpenInteractiveLab,
   onClearInteractiveLab,
-  selectedArshadYear, bankPosition, profileSync,
+  selectedArshadYear,
+  selectedArshadSubject,
+  bankPosition,
+  profileSync,
   openArshadYear,
   selectedCustomSubject,
   onDrillCustomSubject,
   onClearCustomSubject,
   onCustomExamComplete,
+  selectedPracticeSubject,
+  onOpenQuickPractice,
+  onClearPracticeSubject,
+  onOpenExamSubject,
+  onOpenReverseTarget,
+  owner,
   activeStageIndex,
   onSelectStage,
   focusedNodeId,
@@ -475,11 +500,18 @@ function Roadmap({
   bankPosition?: BankPosition;
   profileSync?: React.ReactNode;
   selectedArshadYear: ArshadExamYear['year'];
-  openArshadYear: (year: ArshadExamYear['year']) => void;
+  selectedArshadSubject: ArshadSubjectId | 'all';
+  openArshadYear: (year: ArshadExamYear['year'], subject?: ArshadSubjectId | 'all') => void;
   selectedCustomSubject: ArshadSubjectId | null;
   onDrillCustomSubject: (subjectId: ArshadSubjectId) => void;
   onClearCustomSubject: () => void;
   onCustomExamComplete: (payload: CustomExamCompletionPayload) => void;
+  selectedPracticeSubject: ArshadSubjectId | 'all' | null;
+  onOpenQuickPractice: (subjectId?: ArshadSubjectId | 'all') => void;
+  onClearPracticeSubject: () => void;
+  onOpenExamSubject: (subjectId: ArshadSubjectId, phase?: ExamRoadmapPhase) => void;
+  onOpenReverseTarget: (target: ReverseDeepLink) => void;
+  owner: string | null | undefined;
   activeStageIndex: number;
   onSelectStage: (stageIndex: number) => void;
   focusedNodeId: string | null;
@@ -611,6 +643,43 @@ function Roadmap({
 
   const isExamGoal = p.goal === 'exam';
   const streak = computeStreakWithRestDays(p, motivationStore, now).effectiveStreak;
+
+  // Live cross-module pulse: refreshes when switching tabs or updating progress
+  const crossPulse: JourneyCrossPulse = useMemo(() => {
+    const reverseProgress = loadReverseProgress(owner);
+    const practiceState = readPracticeState(defaultSourceForGoal(p.goal), owner);
+    const practiceOverview = computePracticeOverview(
+      practiceState,
+      practiceState.lastSourceFilter,
+      now
+    );
+    const plannerCfg = readPlannerConfig(owner, p.specialty);
+    const smartPlan = buildSmartKonkoorPlan(plannerCfg, p, masteryStore, now, due.length);
+    const topBlock = smartPlan.todayBlocks.find(
+      (b) => b.kind === 'study' && b.subjectId !== 'review'
+    );
+    const topPlannedSubject = topBlock
+      ? {
+          subjectId: topBlock.subjectId as ArshadSubjectId,
+          titleFa: topBlock.titleFa,
+          titleEn: topBlock.titleEn,
+          minutes: topBlock.minutes,
+        }
+      : null;
+
+    return buildJourneyCrossPulse({
+      masteryStore,
+      reverseProgress,
+      practice: {
+        dueCount: practiceOverview.due,
+        mistakesCount: practiceOverview.mistakes + practiceOverview.slow,
+        masteredCount: practiceOverview.mastered,
+        totalCards: practiceOverview.total,
+      },
+      topPlannedSubject,
+    });
+  }, [owner, examTab, p, masteryStore, due.length, now]);
+
   return (
     <>
       <div className="jy-navigation">
@@ -632,11 +701,20 @@ function Roadmap({
               if (summary.next) onFocusNode(summary.next);
               setExamTab('roadmap', 'bridge');
             }}
-            onPractice={() => setExamTab('custom_exam')} onExam={() => setExamTab('arshad_archive')}
-            onPlanner={() => setExamTab('smart_planner')}/>
+            onPractice={() => setExamTab('custom_exam')}
+            onExam={() => openArshadYear(selectedArshadYear, 'all')}
+            onPlanner={() => setExamTab('smart_planner')}
+            crossPulse={crossPulse}
+            onReverse={onOpenReverseTarget}
+            onQuickPractice={() => onOpenQuickPractice('all')}
+            onOpenSubjectRoadmap={onOpenExamSubject}/>
         ) : examTab === 'focus' ? (
           <FocusRoom lang={langMode} timer={focus} records={p.study?.focus}
-            study={resumeLesson?.launch ?? handlePrimaryRecommendation} practice={() => setExamTab('quick_practice')}>
+            study={resumeLesson?.launch ?? handlePrimaryRecommendation}
+            practice={() => onOpenQuickPractice('all')}
+            plannedHint={crossPulse.topPlannedSubject}
+            onOpenReverseGames={() => onOpenReverseTarget(crossPulse.recommendedReverseLink)}
+            onOpenPlanner={() => setExamTab('smart_planner')}>
             <FocusChoices lang={langMode} launch={handleLaunchSessionMode}/>
           </FocusRoom>
         ) : examTab === 'profile' ? (
@@ -647,7 +725,13 @@ function Roadmap({
               masteryStore={masteryStore}
               streak={streak}
               now={now}
+              crossPulse={crossPulse}
               onOpenMastery={() => setExamTab('mastery_mistakes')}
+              onOpenSubjectRoadmap={(subId) => onOpenExamSubject(subId, 'learn')}
+              onDrillSubject={onDrillCustomSubject}
+              onOpenReverse={onOpenReverseTarget}
+              onOpenPlanner={() => setExamTab('smart_planner')}
+              onOpenQuickPractice={() => onOpenQuickPractice('all')}
               onAction={(action) => {
                 if (action === 'review') startReview(due, due[0]?.id, activeStageIndex);
                 else if (action === 'mistakes') mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes');
@@ -687,6 +771,9 @@ function Roadmap({
               else if (entry.remedialExerciseId) onOpenInteractiveLab(entry.remedialExerciseId);
             }}
             onLaunchInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
+            onOpenReverse={onOpenReverseTarget}
+            onOpenSubjectRoadmap={(subId) => onOpenExamSubject(subId, 'learn')}
+            onDrillSubject={onDrillCustomSubject}
             initialOpenPlacement={openPlacementOnMount}
             onClearInitialPlacement={onClearOpenPlacement}
           />
@@ -701,6 +788,9 @@ function Roadmap({
             onOpenFocus={() => setExamTab('focus')}
             onOpenExam={() => setExamTab('arshad_archive')}
             onDrillSubject={onDrillCustomSubject}
+            onOpenSubjectRoadmap={(subId) => onOpenExamSubject(subId, 'learn')}
+            onOpenReverse={onOpenReverseTarget}
+            onOpenProfile={() => setExamTab('profile')}
             onOpenMistakes={() =>
               mistakes.length
                 ? startReview(mistakes, mistakes[0].id, activeStageIndex)
@@ -714,6 +804,9 @@ function Roadmap({
             initialSubject={selectedCustomSubject}
             onClearInitialSubject={onClearCustomSubject}
             onOpenArchive={() => setExamTab('arshad_archive')}
+            onOpenMistakes={() => setExamTab('mastery_mistakes')}
+            onOpenSubjectRoadmap={(subId) => onOpenExamSubject(subId, 'learn')}
+            onOpenReverse={onOpenReverseTarget}
             onComplete={onCustomExamComplete}
           />
         ) : examTab === 'omran_motivation' ? (
@@ -723,6 +816,7 @@ function Roadmap({
             masteryStore={masteryStore}
             motivationStore={motivationStore}
             onUpdateMotivationStore={onUpdateMotivationStore}
+            onNavigate={(page) => setExamTab(page)}
           />
         ) : examTab === 'capstone_city' ? (
           <CapstoneAndCityHub
@@ -734,6 +828,7 @@ function Roadmap({
             onOpenInteractiveLab={(exerciseId) => onOpenInteractiveLab(exerciseId)}
             onStartMission={launchRemedialMission}
             onOpenInFrame2D={onOpenInFrame2D}
+            onNavigate={(page) => setExamTab(page)}
           />
         ) : examTab === 'interactive_labs' ? (
           <InteractiveExerciseHub
@@ -742,9 +837,19 @@ function Roadmap({
             langMode={langMode}
             initialExerciseId={selectedInteractiveId}
             onClearInitialExercise={onClearInteractiveLab}
+            onNavigate={(page) => setExamTab(page)}
           />
         ) : examTab === 'quick_practice' ? (
-          <QuickPracticeStudio langMode={langMode} goal={p.goal} />
+          <QuickPracticeStudio
+            langMode={langMode}
+            goal={p.goal}
+            initialSubject={selectedPracticeSubject}
+            onClearInitialSubject={onClearPracticeSubject}
+            onOpenSubjectRoadmap={(subId) => onOpenExamSubject(subId, 'learn')}
+            onOpenCustomExam={(subId) => subId ? onDrillCustomSubject(subId) : setExamTab('custom_exam')}
+            onOpenReverse={onOpenReverseTarget}
+            onOpenMistakes={() => setExamTab('mastery_mistakes')}
+          />
         ) : examTab === 'reverse_engineering' ? (
           <ErrorBoundary>
             <Suspense
@@ -772,7 +877,15 @@ function Roadmap({
             } }}
             controller={timedExam}
             initialYear={selectedArshadYear}
-            onBackToRoadmap={() => setExamTab('roadmap')}
+            initialSubject={selectedArshadSubject}
+            onBackToRoadmap={() => setExamTab('roadmap', {
+              view: 'exam',
+              ...(selectedArshadSubject !== 'all' ? { examSubject: selectedArshadSubject } : {}),
+            })}
+            onOpenSubjectRoadmap={(subId) => onOpenExamSubject(subId, 'learn')}
+            onOpenReverse={onOpenReverseTarget}
+            onOpenMistakes={() => setExamTab('mastery_mistakes')}
+            onOpenCustomExam={(subId) => subId ? onDrillCustomSubject(subId) : setExamTab('custom_exam')}
             onStartMission={(missionId) => {
               const stIdx = Math.max(0, stages.findIndex((s) => s.ids.includes(missionId)));
               startMission(missionId, stIdx);
@@ -790,6 +903,8 @@ function Roadmap({
             placement={placement}
             mistakesHub={() => setExamTab('mastery_mistakes')}
             reverseEngineering={() => setExamTab('reverse_engineering')}
+            openReverse={onOpenReverseTarget}
+            openQuickPractice={(subId) => onOpenQuickPractice(subId)}
             resume={resumeLesson?.launch}
           >
             <BridgeChapterMap
@@ -887,7 +1002,9 @@ function StudentJourney(chrome: JourneyChrome) {
   const [selectedInteractiveId, setSelectedInteractiveId] = useState<string | null>(null);
   const [bankPosition, setBankPosition] = useState<BankPosition | undefined>(resume?.run.bankPosition);
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);
+  const [selectedArshadSubject, setSelectedArshadSubject] = useState<ArshadSubjectId | 'all'>('all');
   const [selectedCustomSubject, setSelectedCustomSubject] = useState<ArshadSubjectId | null>(null);
+  const [selectedPracticeSubject, setSelectedPracticeSubject] = useState<ArshadSubjectId | 'all' | null>(null);
 
   const initialChapter = useMemo(() => (p ? plan(p, new Date()).chapter : 0), [p]);
   const [activeStageIndex, setActiveStageIndex] = useState<number>(initialChapter);
@@ -896,9 +1013,13 @@ function StudentJourney(chrome: JourneyChrome) {
 
   const fa = langMode !== 'en';
 
-  const openArshadYear = (year: ArshadExamYear['year']) => {
+  const openArshadYear = (
+    year: ArshadExamYear['year'],
+    subject: ArshadSubjectId | 'all' = 'all'
+  ) => {
     setBankPosition(undefined);
     setSelectedArshadYear(year);
+    setSelectedArshadSubject(subject);
     setExamTab('arshad_archive');
   };
 
@@ -910,6 +1031,23 @@ function StudentJourney(chrome: JourneyChrome) {
   const handleDrillCustomSubject = (subjectId: ArshadSubjectId) => {
     setSelectedCustomSubject(subjectId);
     setExamTab('custom_exam');
+  };
+
+  const openExamSubject = (subjectId: ArshadSubjectId, phase: ExamRoadmapPhase = 'learn') => {
+    setExamTab('roadmap', { view: 'exam', examSubject: subjectId, examPhase: phase });
+  };
+
+  const openReverseTarget = (target: ReverseDeepLink) => {
+    setExamTab('reverse_engineering', {
+      reverseTab: target.tab,
+      reverseSubject: target.subject,
+      reverseGameDomain: target.gameDomain,
+    });
+  };
+
+  const openQuickPracticeSubject = (subjectId: ArshadSubjectId | 'all' = 'all') => {
+    setSelectedPracticeSubject(subjectId);
+    setExamTab('quick_practice');
   };
 
   const handleCustomExamComplete = ({
@@ -1146,6 +1284,18 @@ function StudentJourney(chrome: JourneyChrome) {
           onMasteryStoreChange={setMasteryStore}
           motivationStore={motivationStore}
           onMotivationStoreChange={setMotivationStore}
+          onOpenMistakes={() => {
+            removeSafe(sessionKey(owner));
+            setResume(null);
+            setRun(null);
+            setExamTab('mastery_mistakes');
+          }}
+          onOpenReverse={(target) => {
+            removeSafe(sessionKey(owner));
+            setResume(null);
+            setRun(null);
+            openReverseTarget(target);
+          }}
         />
       ) : (
         <Roadmap
@@ -1190,11 +1340,18 @@ function StudentJourney(chrome: JourneyChrome) {
           bankPosition={bankPosition}
           profileSync={urgentSync ? null : syncBar}
           selectedArshadYear={selectedArshadYear}
+          selectedArshadSubject={selectedArshadSubject}
           openArshadYear={openArshadYear}
           selectedCustomSubject={selectedCustomSubject}
           onDrillCustomSubject={handleDrillCustomSubject}
           onClearCustomSubject={() => setSelectedCustomSubject(null)}
           onCustomExamComplete={handleCustomExamComplete}
+          selectedPracticeSubject={selectedPracticeSubject}
+          onOpenQuickPractice={openQuickPracticeSubject}
+          onClearPracticeSubject={() => setSelectedPracticeSubject(null)}
+          onOpenExamSubject={openExamSubject}
+          onOpenReverseTarget={openReverseTarget}
+          owner={owner}
           activeStageIndex={activeStageIndex}
           onSelectStage={handleSelectStage}
           focusedNodeId={focusedNodeId}

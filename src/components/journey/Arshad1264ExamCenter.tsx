@@ -23,16 +23,21 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
+  FlaskConical,
+  Gamepad2,
   GraduationCap,
   History,
   Lightbulb,
+  Map as MapIcon,
   Pause,
   Play,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Target,
+  Wrench,
   XCircle,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -80,6 +85,10 @@ import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { ArshadScientificAuditHub } from './ArshadScientificAuditHub';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
+import {
+  mapArshadSubjectToReverse,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
 import { optionDiagram } from './bookletDiagrams';
 
 type ExamCenterMode = 'bank' | 'timed' | 'audit';
@@ -90,7 +99,12 @@ interface Arshad1264ExamCenterProps {
   history: ArshadAttemptRecord[];
   controller: ExamController;
   initialYear?: ArshadExamYear['year'];
+  initialSubject?: ArshadSubjectId | 'all';
   onBackToRoadmap?: () => void;
+  onOpenSubjectRoadmap?: (subject: ArshadSubjectId) => void;
+  onOpenReverse?: (target: ReverseDeepLink) => void;
+  onOpenMistakes?: () => void;
+  onOpenCustomExam?: (subject?: ArshadSubjectId) => void;
   onStartMission?: (missionId: string) => void;
 }
 
@@ -100,7 +114,12 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   langMode,
   history, controller, practice,
   initialYear = 1405,
+  initialSubject = 'all',
   onBackToRoadmap,
+  onOpenSubjectRoadmap,
+  onOpenReverse,
+  onOpenMistakes,
+  onOpenCustomExam,
   onStartMission,
 }) => {
   const owner = useJourneyOwner();
@@ -117,8 +136,14 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   const [returnTo] = useState(inProgress ? undefined : practice?.returnTo);
   const [selectedYear, setSelectedYear] = useState<ArshadExamYear['year']>(inProgress ? draft.year : returnTo?.year ?? initialYear);
   const [mode, setMode] = useState<ExamCenterMode>(inProgress ? 'timed' : 'bank');
-  const [subjectFilter, setSubjectFilter] = useState<ArshadSubjectId | 'all'>(inProgress ? draft.scope : returnTo?.subject ?? 'all');
+  const [subjectFilter, setSubjectFilter] = useState<ArshadSubjectId | 'all'>(inProgress ? draft.scope : returnTo?.subject ?? initialSubject);
   const [page, setPage] = useState<number>(inProgress ? draft.page : returnTo?.page ?? 1);
+
+  useEffect(() => {
+    if (inProgress || returnTo) return;
+    setSelectedYear(initialYear);
+    setSubjectFilter(initialSubject);
+  }, [initialYear, initialSubject, inProgress, returnTo]);
   const subjects = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const row = subjects.current;
@@ -793,52 +818,118 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
 
           {/* Subject Filter Chips (only for Bank and Timed modes) */}
           {mode !== 'audit' && (
-            <div className="jy-subjects" ref={subjects}>
-              <button
-                type="button"
-                aria-pressed={subjectFilter === 'all'}
-                onClick={() => setSubjectFilter('all')}
-                disabled={inProgress}
-                data-testid="arshad-scope-all"
-                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
-                  subjectFilter === 'all'
-                    ? 'border-[#0066D6] bg-[#E5F2FF] text-[#0066D6] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#64B5FF]'
-                    : 'border-[#D5E3EE] bg-white text-[#516b7e] hover:border-[#0066D6] hover:text-[#102B42] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
-                }`}
-              >
-                {t(
-                  `همه دروس (${num(isPdfOnly ? exam.totalQuestions : yearQuestions.length)})`,
-                  `All Subjects (${isPdfOnly ? exam.totalQuestions : yearQuestions.length})`
-                )}
-              </button>
-              {ARSHAD_1264_SUBJECTS.map((subj) => {
-                const active = subjectFilter === subj.id;
-                const slice = exam.subjects.find((s) => s.subjectId === subj.id);
-                const count = isPdfOnly
-                  ? slice
-                    ? slice.to - slice.from + 1
-                    : 0
-                  : yearQuestions.filter((q) => q.subjectId === subj.id).length;
+            <>
+              <div className="jy-subjects" ref={subjects}>
+                <button
+                  type="button"
+                  aria-pressed={subjectFilter === 'all'}
+                  onClick={() => setSubjectFilter('all')}
+                  disabled={inProgress}
+                  data-testid="arshad-scope-all"
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                    subjectFilter === 'all'
+                      ? 'border-[#0066D6] bg-[#E5F2FF] text-[#0066D6] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#64B5FF]'
+                      : 'border-[#D5E3EE] bg-white text-[#516b7e] hover:border-[#0066D6] hover:text-[#102B42] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
+                  }`}
+                >
+                  {t(
+                    `همه دروس (${num(isPdfOnly ? exam.totalQuestions : yearQuestions.length)})`,
+                    `All Subjects (${isPdfOnly ? exam.totalQuestions : yearQuestions.length})`
+                  )}
+                </button>
+                {ARSHAD_1264_SUBJECTS.map((subj) => {
+                  const active = subjectFilter === subj.id;
+                  const slice = exam.subjects.find((s) => s.subjectId === subj.id);
+                  const count = isPdfOnly
+                    ? slice
+                      ? slice.to - slice.from + 1
+                      : 0
+                    : yearQuestions.filter((q) => q.subjectId === subj.id).length;
+                  return (
+                    <button
+                      key={subj.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSubjectFilter(subj.id)}
+                      disabled={inProgress}
+                      data-testid={`arshad-scope-${subj.id}`}
+                      className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                        active
+                          ? 'border-[#0066D6] bg-[#E5F2FF] text-[#0066D6] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#64B5FF]'
+                          : 'border-[#D5E3EE] bg-white text-[#516b7e] hover:border-[#0066D6] hover:text-[#102B42] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
+                      }`}
+                    >
+                      {fa ? subj.shortFa : subj.shortEn}{' '}
+                      <span className="opacity-70 tabular-nums">({num(count)})</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!inProgress && (onOpenSubjectRoadmap || onOpenReverse || onOpenCustomExam || onOpenMistakes) && (() => {
+                const activeMeta = subjectFilter !== 'all' ? ARSHAD_1264_SUBJECT_MAP[subjectFilter] : null;
+                const rev = subjectFilter !== 'all' ? mapArshadSubjectToReverse(subjectFilter) : null;
                 return (
-                  <button
-                    key={subj.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSubjectFilter(subj.id)}
-                    disabled={inProgress}
-                    data-testid={`arshad-scope-${subj.id}`}
-                    className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                      active
-                        ? 'border-[#0066D6] bg-[#E5F2FF] text-[#0066D6] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#64B5FF]'
-                        : 'border-[#D5E3EE] bg-white text-[#516b7e] hover:border-[#0066D6] hover:text-[#102B42] dark:border-[#244766] dark:bg-[#102B42] dark:text-[#9AC0DC]'
-                    }`}
+                  <div
+                    className="flex flex-wrap items-center gap-2 border-t border-[#E5EFF6] pt-3 dark:border-[#1E3B56]"
+                    data-testid="arshad-companion-links"
                   >
-                    {fa ? subj.shortFa : subj.shortEn}{' '}
-                    <span className="opacity-70 tabular-nums">({num(count)})</span>
-                  </button>
+                    {activeMeta && onOpenSubjectRoadmap && (
+                      <button
+                        type="button"
+                        data-testid="arshad-open-subject-roadmap"
+                        onClick={() => onOpenSubjectRoadmap(activeMeta.id)}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+                      >
+                        <MapIcon className="h-3.5 w-3.5 text-[#0066D6] dark:text-[#64B5FF]" />
+                        <span>{t(`گام‌های ${activeMeta.shortFa} در مسیر کنکور`, `${activeMeta.shortEn} roadmap steps`)}</span>
+                      </button>
+                    )}
+                    {onOpenReverse && (
+                      <button
+                        type="button"
+                        data-testid="arshad-open-reverse"
+                        onClick={() => onOpenReverse(rev ? rev.gamesLink : { tab: 'patterns' })}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+                      >
+                        {rev ? <Gamepad2 className="h-3.5 w-3.5 text-[#059669] dark:text-[#34D399]" /> : <FlaskConical className="h-3.5 w-3.5 text-[#059669] dark:text-[#34D399]" />}
+                        <span>
+                          {rev
+                            ? t(rev.gamesLabelFa, rev.gamesLabelEn)
+                            : t('مهندسی معکوس و الگوها', 'Reverse hub & patterns')}
+                        </span>
+                      </button>
+                    )}
+                    {onOpenCustomExam && (
+                      <button
+                        type="button"
+                        data-testid="arshad-open-custom-exam"
+                        onClick={() => onOpenCustomExam(subjectFilter === 'all' ? undefined : subjectFilter)}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+                      >
+                        <SlidersHorizontal className="h-3.5 w-3.5 text-[#516B7E] dark:text-[#9AC0DC]" />
+                        <span>
+                          {activeMeta
+                            ? t(`آزمون‌ساز ۱۲ سالهٔ ${activeMeta.shortFa}`, `12-yr ${activeMeta.shortEn} custom test`)
+                            : t('آزمون‌ساز شخصی', 'Custom exam builder')}
+                        </span>
+                      </button>
+                    )}
+                    {onOpenMistakes && (
+                      <button
+                        type="button"
+                        data-testid="arshad-open-mistakes"
+                        onClick={onOpenMistakes}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+                      >
+                        <Wrench className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                        <span>{t('دفترچهٔ اشتباهات', 'Mistake notebook')}</span>
+                      </button>
+                    )}
+                  </div>
                 );
-              })}
-            </div>
+              })()}
+            </>
           )}
         </div>
       </div>
@@ -1632,6 +1723,28 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                                 >
                                   <Play className="h-3 w-3" />
                                   <span>{t('تمرین در مسیر یادگیری', 'Remedial Journey Mission')}</span>
+                                </button>
+                              )}
+                              {onOpenSubjectRoadmap && (
+                                <button
+                                  type="button"
+                                  data-testid={`report-roadmap-btn-${sub.subjectId}`}
+                                  onClick={() => onOpenSubjectRoadmap(sub.subjectId)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#D5E3EE] bg-[#F2F6FA] px-2 py-1 text-[11px] font-extrabold text-[#102B42] transition-colors hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]"
+                                >
+                                  <MapIcon className="h-3 w-3" />
+                                  <span>{t('مسیر این درس', 'Subject steps')}</span>
+                                </button>
+                              )}
+                              {onOpenReverse && (
+                                <button
+                                  type="button"
+                                  data-testid={`report-reverse-btn-${sub.subjectId}`}
+                                  onClick={() => onOpenReverse(mapArshadSubjectToReverse(sub.subjectId).gamesLink)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2 py-1 text-[11px] font-extrabold text-emerald-800 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                                >
+                                  <Gamepad2 className="h-3 w-3" />
+                                  <span>{t('بازی بی‌قلم', 'Memory game')}</span>
                                 </button>
                               )}
                             </div>

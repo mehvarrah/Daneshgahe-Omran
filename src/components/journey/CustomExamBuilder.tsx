@@ -6,10 +6,13 @@ import {
   Clock,
   FileText,
   Filter,
+  Gamepad2,
+  Map as MapIcon,
   Play,
   RotateCcw,
   Search,
   Sparkles,
+  Wrench,
   X,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -50,6 +53,10 @@ import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { useJourneyOwner } from './useJourneyOwner';
 import { canonicalLessonId } from '../../lib/journey/missions';
 import { getArshadSolutionPresentation } from '../../lib/journey/arshad_1264_engine';
+import {
+  mapArshadSubjectToReverse,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
 import './custom_exam.css';
 
 export interface CustomExamCompletionPayload {
@@ -64,6 +71,9 @@ interface CustomExamBuilderProps {
   initialSubject?: ArshadSubjectId | null;
   onClearInitialSubject?: () => void;
   onOpenArchive?: () => void;
+  onOpenMistakes?: () => void;
+  onOpenSubjectRoadmap?: (subjectId: ArshadSubjectId) => void;
+  onOpenReverse?: (target: ReverseDeepLink) => void;
   onComplete?: (payload: CustomExamCompletionPayload) => void;
 }
 
@@ -75,6 +85,9 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
   initialSubject,
   onClearInitialSubject,
   onOpenArchive,
+  onOpenMistakes,
+  onOpenSubjectRoadmap,
+  onOpenReverse,
   onComplete,
 }) => {
   const owner = useJourneyOwner();
@@ -776,6 +789,54 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               {t('نزده‌ها', 'Blank')} ({n(report.blank)})
             </button>
           </div>
+
+          {(onOpenMistakes || onOpenSubjectRoadmap || onOpenReverse) && (() => {
+            const subjectsInReport = [...new Set(examQuestions.map((q) => q.subjectId))];
+            const primarySub = subjectsInReport.length === 1 ? subjectsInReport[0] : null;
+            const rev = primarySub ? mapArshadSubjectToReverse(primarySub) : null;
+            return (
+              <div className="jy-ce-actions jy-ce-section" data-testid="custom-exam-report-links">
+                {report.wrong > 0 && onOpenMistakes && (
+                  <button
+                    type="button"
+                    className="jy-ce-btn"
+                    data-testid="custom-exam-open-mistakes"
+                    onClick={onOpenMistakes}
+                  >
+                    <Wrench size={15} aria-hidden="true" />
+                    {t('رفع اشتباه‌ها در دفترچه', 'Repair mistakes in notebook')}
+                  </button>
+                )}
+                {primarySub && onOpenSubjectRoadmap && (
+                  <button
+                    type="button"
+                    className="jy-ce-btn"
+                    data-testid="custom-exam-open-roadmap"
+                    onClick={() => onOpenSubjectRoadmap(primarySub)}
+                  >
+                    <MapIcon size={15} aria-hidden="true" />
+                    {t(
+                      `گام‌های ${ARSHAD_1264_SUBJECT_MAP[primarySub].shortFa}`,
+                      `${ARSHAD_1264_SUBJECT_MAP[primarySub].shortEn} roadmap`
+                    )}
+                  </button>
+                )}
+                {onOpenReverse && (
+                  <button
+                    type="button"
+                    className="jy-ce-btn"
+                    data-testid="custom-exam-open-reverse"
+                    onClick={() => onOpenReverse(rev ? rev.gamesLink : { tab: 'weakness' })}
+                  >
+                    <Gamepad2 size={15} aria-hidden="true" />
+                    {rev
+                      ? t(rev.gamesLabelFa, rev.gamesLabelEn)
+                      : t('مهندسی معکوس و بازی بی‌قلم', 'Reverse hub & games')}
+                  </button>
+                )}
+              </div>
+            );
+          })()}
         </section>
 
         {similarTarget && similarList.length > 0 && (
@@ -902,6 +963,20 @@ export const CustomExamBuilder: React.FC<CustomExamBuilderProps> = ({
               <button type="button" className="jy-ce-btn" onClick={onOpenArchive}>
                 <FileText size={16} aria-hidden="true" />
                 {t('دفترچه‌های ۱۲ سال', '12-year archive')}
+              </button>
+            )}
+            {selectedSubjects.length === 1 && onOpenSubjectRoadmap && (
+              <button
+                type="button"
+                className="jy-ce-btn"
+                data-testid="custom-exam-browse-roadmap"
+                onClick={() => onOpenSubjectRoadmap(selectedSubjects[0])}
+              >
+                <MapIcon size={16} aria-hidden="true" />
+                {t(
+                  `مسیر ${ARSHAD_1264_SUBJECT_MAP[selectedSubjects[0]].shortFa}`,
+                  `${ARSHAD_1264_SUBJECT_MAP[selectedSubjects[0]].shortEn} steps`
+                )}
               </button>
             )}
           </div>

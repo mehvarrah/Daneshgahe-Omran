@@ -8,11 +8,14 @@ import {
   Compass,
   FileText,
   Flag,
+  FlaskConical,
+  Gamepad2,
   Layers,
   Map,
   Play,
   RotateCcw,
   Target,
+  Zap,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { examCourseProgress } from '../../lib/journey/exam_course';
@@ -25,6 +28,10 @@ import {
   type ArshadSubjectId,
 } from '../../data/arshad/arshad_1264_exams';
 import { buildArshadQuestionLessonUrl, type Item } from '../../lib/journey/missions';
+import {
+  mapArshadSubjectToReverse,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
 import type { Progress } from '../../lib/journey/progress';
 import {
   examPracticeState,
@@ -53,12 +60,14 @@ interface Props {
   now: Date;
   lang: LangMode;
   start: (run: Run) => void;
-  openYear: (year: Selection['year']) => void;
+  openYear: (year: Selection['year'], subject?: ArshadSubjectId | 'all') => void;
   drill: (subject: ArshadSubjectId) => void;
   planner: () => void;
   placement: () => void;
   mistakesHub?: () => void;
   reverseEngineering?: () => void;
+  openReverse?: (target: ReverseDeepLink) => void;
+  openQuickPractice?: (subject: ArshadSubjectId) => void;
   resume?: () => void;
   children: ReactNode;
 }
@@ -89,6 +98,8 @@ export function ExamRoadmap({
   planner,
   mistakesHub,
   reverseEngineering,
+  openReverse,
+  openQuickPractice,
   resume,
   children,
 }: Props) {
@@ -135,6 +146,7 @@ export function ExamRoadmap({
   const { subject, phase, year, view, batchSize } = selection;
   const subjectMeta =
     ARSHAD_1264_SUBJECTS.find((entry) => entry.id === subject) ?? ARSHAD_1264_SUBJECTS[0];
+  const reverseLinks = useMemo(() => mapArshadSubjectToReverse(subject), [subject]);
   const courses = useMemo(() => ARSHAD_1264_SUBJECTS.map(s => examCourseProgress(s.id, p, now)), [p, now]);
   const course = courses.find(c => c.subject === subject)!;
   const totalSteps = courses.reduce((sum, c) => sum + c.total, 0);
@@ -616,6 +628,22 @@ export function ExamRoadmap({
                     <span>{t('باز کردن دفترچهٔ کامل اشتباهات', 'Open full mistake notebook')}</span>
                   </button>
                 )}
+                {openReverse && (
+                  <button
+                    type="button"
+                    className="er-link"
+                    data-testid="er-review-reverse-formulas"
+                    onClick={() => openReverse(reverseLinks.formulasLink)}
+                  >
+                    <FlaskConical />
+                    <span>
+                      {t(
+                        `مرور فرمول‌ها و میان‌بُرهای ${subjectMeta.shortFa} در مهندسی معکوس`,
+                        `Review ${subjectMeta.shortEn} formulas & shortcuts in Reverse Hub`
+                      )}
+                    </span>
+                  </button>
+                )}
               </>
             )}
 
@@ -725,11 +753,16 @@ export function ExamRoadmap({
                 <button
                   type="button"
                   className="er-link"
-                  onClick={() => openYear(year)}
+                  data-testid="er-open-exam-year"
+                  onClick={() => openYear(year, subject)}
                 >
                   <Flag />
                   <span>
-                    {t('ورود به مرکز آزمون و دفترچه', 'Open exam centre & booklet')} · {n(year)}
+                    {t(
+                      `ورود به مرکز آزمون (${subjectMeta.shortFa})`,
+                      `Open exam centre (${subjectMeta.shortEn})`
+                    )}{' '}
+                    · {n(year)}
                   </span>
                 </button>
               </>
@@ -751,10 +784,46 @@ export function ExamRoadmap({
                 <span>{t('دفترچهٔ اشتباهات', 'Mistake notebook')}</span>
               </button>
             )}
-            {reverseEngineering && (
-              <button type="button" onClick={reverseEngineering}>
-                <Target />
-                <span>{t('مهندسی معکوس', 'Reverse engineering')}</span>
+            {(openReverse || reverseEngineering) && (
+              <button
+                type="button"
+                data-testid="er-open-reverse-patterns"
+                onClick={() =>
+                  openReverse ? openReverse(reverseLinks.patternsLink) : reverseEngineering?.()
+                }
+              >
+                <FlaskConical />
+                <span>
+                  {t(
+                    `مهندسی معکوس · ${subjectMeta.shortFa}`,
+                    `Reverse · ${subjectMeta.shortEn}`
+                  )}
+                </span>
+              </button>
+            )}
+            {openReverse && (
+              <button
+                type="button"
+                data-testid="er-open-reverse-games"
+                onClick={() => openReverse(reverseLinks.gamesLink)}
+              >
+                <Gamepad2 />
+                <span>{t(reverseLinks.gamesLabelFa, reverseLinks.gamesLabelEn)}</span>
+              </button>
+            )}
+            {openQuickPractice && (
+              <button
+                type="button"
+                data-testid="er-open-quick-practice"
+                onClick={() => openQuickPractice(subject)}
+              >
+                <Zap />
+                <span>
+                  {t(
+                    `تمرین سریع · ${subjectMeta.shortFa}`,
+                    `Quick drill · ${subjectMeta.shortEn}`
+                  )}
+                </span>
               </button>
             )}
           </footer>

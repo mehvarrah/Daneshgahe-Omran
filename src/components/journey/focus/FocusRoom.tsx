@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, Coffee, DraftingCompass, Footprints, Pause, Wind, Pencil, Play, Sparkles, Square, Timer, Zap } from 'lucide-react';
+import { BookOpen, Calendar, Check, ChevronDown, Coffee, DraftingCompass, Footprints, Gamepad2, Pause, Wind, Pencil, Play, Sparkles, Square, Timer, Zap } from 'lucide-react';
 import type { LangMode } from '../../../contracts/app';
 import {
   type FocusRecord, type FocusSetup, focusPresets, initialFocus, lengthMinutes, maxFocusMinutes,
   nextFocus, parseFocusMinutes, spanTime,
 } from '../../../lib/journey/focus';
+import type { PlannedFocusHint } from '../../../lib/journey/journey_links';
 import { clockText, FocusClock } from './FocusClock';
 import { FocusTrail } from './FocusTrail';
 import { FocusLandscape } from './FocusLandscape';
@@ -18,9 +19,22 @@ const sceneTime = () => {
 type Props = {
   lang: LangMode; timer: FocusController; study: () => void; practice: () => void;
   records?: FocusRecord[]; children: React.ReactNode;
+  plannedHint?: PlannedFocusHint | null;
+  onOpenReverseGames?: () => void;
+  onOpenPlanner?: () => void;
 };
 
-export function FocusRoom({ lang, timer, study, practice, records, children }: Props) {
+export function FocusRoom({
+  lang,
+  timer,
+  study,
+  practice,
+  records,
+  children,
+  plannedHint,
+  onOpenReverseGames,
+  onOpenPlanner,
+}: Props) {
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const num = (n: number) => n.toLocaleString(fa ? 'fa-IR' : 'en');
@@ -123,11 +137,37 @@ export function FocusRoom({ lang, timer, study, practice, records, children }: P
           </div>
         </>}
         <div className="fc-shortcuts">
-          <button onClick={practice} data-testid="journey-link-quick_practice"><Zap/>{t('تمرین سریع', 'Quick practice')}</button>
-          <button data-testid="focus-study" onClick={study}><BookOpen/>
+          <button type="button" onClick={practice} data-testid="journey-link-quick_practice"><Zap/>{t('تمرین سریع', 'Quick practice')}</button>
+          <button type="button" data-testid="focus-study" onClick={study}><BookOpen/>
             {draft && !rest && !done ? t('مطالعه با تایمر', 'Study with timer') : t('درس امروز', 'Today’s lesson')}
           </button>
+          {onOpenReverseGames && (
+            <button type="button" data-testid="focus-open-reverse" onClick={onOpenReverseGames}>
+              <Gamepad2/>{t('بازی بی‌قلم', 'Games')}
+            </button>
+          )}
         </div>
+        {plannedHint && onOpenPlanner && (
+          <button
+            type="button"
+            data-testid="focus-planned-hint"
+            onClick={onOpenPlanner}
+            className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl border border-[#D5E3EE] bg-white/85 px-3.5 py-2 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438]/90 dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+          >
+            <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+              <Calendar size={14} className="shrink-0 text-[#0066D6] dark:text-[#64B5FF]" aria-hidden="true" />
+              <span className="truncate">
+                {t(
+                  `اولویت امروز: ${plannedHint.titleFa} (${num(plannedHint.minutes)} دقیقه)`,
+                  `Today’s priority: ${plannedHint.titleEn} (${plannedHint.minutes} min)`
+                )}
+              </span>
+            </span>
+            <span className="shrink-0 text-[#0066D6] dark:text-[#64B5FF]">
+              {t('برنامه ←', 'Plan →')}
+            </span>
+          </button>
+        )}
       </div>
     </section>
     <details className="fc-details">

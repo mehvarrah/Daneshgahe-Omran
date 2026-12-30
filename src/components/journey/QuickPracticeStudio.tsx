@@ -9,12 +9,16 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Compass,
   FastForward,
+  Gamepad2,
   Lightbulb,
+  NotebookPen,
   Play,
   RotateCcw,
   SkipForward,
   SlidersHorizontal,
+  Target,
   X,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -49,15 +53,34 @@ import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
 import { AudioFlashPanel } from './AudioFlashPanel';
 import { PatternRadarPanel } from './PatternRadarPanel';
 import { SpeedRoundPanel } from './SpeedRoundPanel';
+import {
+  mapArshadSubjectToReverse,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
 
 interface QuickPracticeStudioProps {
   langMode: LangMode;
   goal: Goal;
+  initialSubject?: ArshadSubjectId | 'all' | null;
+  onClearInitialSubject?: () => void;
+  onOpenSubjectRoadmap?: (subjectId: ArshadSubjectId) => void;
+  onOpenCustomExam?: (subjectId?: ArshadSubjectId) => void;
+  onOpenReverse?: (target: ReverseDeepLink) => void;
+  onOpenMistakes?: () => void;
 }
 
 const ROUND_SIZES = [5, 10, 15] as const;
 
-export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMode, goal }) => {
+export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
+  langMode,
+  goal,
+  initialSubject,
+  onClearInitialSubject,
+  onOpenSubjectRoadmap,
+  onOpenCustomExam,
+  onOpenReverse,
+  onOpenMistakes,
+}) => {
   const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const t = useCallback((a: string, b: string) => (fa ? a : b), [fa]);
@@ -119,6 +142,13 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
       numericRef.current?.focus();
     }
   }, [activeCard, answered]);
+
+  useEffect(() => {
+    if (initialSubject) {
+      setSubject(initialSubject);
+      onClearInitialSubject?.();
+    }
+  }, [initialSubject, onClearInitialSubject]);
 
   const changeSource = (nextSource: PracticeSourceFilter) => {
     setSource(nextSource);
@@ -321,6 +351,87 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
     return row ? row.total : 0;
   }, [overview, subject]);
 
+  const activeSubjectMeta =
+    subject !== 'all' ? ARSHAD_1264_SUBJECTS.find((s) => s.id === subject) ?? null : null;
+  const activeSubjectReverse = subject !== 'all' ? mapArshadSubjectToReverse(subject) : null;
+  const hasCompanionLinks = Boolean(
+    onOpenSubjectRoadmap || onOpenReverse || onOpenCustomExam || onOpenMistakes
+  );
+
+  const renderCompanionLinks = (compact?: boolean) =>
+    hasCompanionLinks ? (
+      <div
+        className={
+          compact
+            ? 'mt-5 flex flex-wrap items-center justify-center gap-2 border-t border-[#E5EFF6] pt-4 dark:border-[#244766]'
+            : 'mt-4 flex flex-wrap items-center gap-2 border-t border-[#E5EFF6] pt-4 dark:border-[#244766]'
+        }
+        data-testid="qp-companion-links"
+      >
+        {subject !== 'all' && activeSubjectMeta && onOpenSubjectRoadmap && (
+          <button
+            type="button"
+            data-testid="qp-open-subject-roadmap"
+            onClick={() => onOpenSubjectRoadmap(subject)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF] dark:hover:text-[#64B5FF] whitespace-nowrap shrink-0"
+          >
+            <Compass size={14} aria-hidden="true" />
+            <span>
+              {t(
+                `گام‌های ${activeSubjectMeta.shortFa}`,
+                `${activeSubjectMeta.shortEn} roadmap`
+              )}
+            </span>
+          </button>
+        )}
+        {onOpenReverse && (
+          <button
+            type="button"
+            data-testid="qp-open-reverse"
+            onClick={() =>
+              onOpenReverse(
+                activeSubjectReverse
+                  ? activeSubjectReverse.gamesLink
+                  : { tab: 'games', gameDomain: 'english' }
+              )
+            }
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF] dark:hover:text-[#64B5FF] whitespace-nowrap shrink-0"
+          >
+            <Gamepad2 size={14} aria-hidden="true" />
+            <span>
+              {activeSubjectReverse
+                ? fa
+                  ? activeSubjectReverse.gamesLabelFa
+                  : activeSubjectReverse.gamesLabelEn
+                : t('بازی بی‌قلم و مهندسی معکوس', 'Zero-paper & Reverse Hub')}
+            </span>
+          </button>
+        )}
+        {onOpenCustomExam && (
+          <button
+            type="button"
+            data-testid="qp-open-custom-exam"
+            onClick={() => onOpenCustomExam(subject === 'all' ? undefined : subject)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF] dark:hover:text-[#64B5FF] whitespace-nowrap shrink-0"
+          >
+            <Target size={14} aria-hidden="true" />
+            <span>{t('آزمون‌ساز ۱۲ ساله', 'Custom 12-yr test')}</span>
+          </button>
+        )}
+        {onOpenMistakes && (
+          <button
+            type="button"
+            data-testid="qp-open-mistakes"
+            onClick={onOpenMistakes}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF] dark:hover:text-[#64B5FF] whitespace-nowrap shrink-0"
+          >
+            <NotebookPen size={14} aria-hidden="true" />
+            <span>{t('دفترچهٔ اشتباهات', 'Mistake notebook')}</span>
+          </button>
+        )}
+      </div>
+    ) : null;
+
   // View 1: Round Completed Summary
   if (queue && roundDone) {
     const totalAnswered = roundStats.correct + roundStats.wrong;
@@ -399,6 +510,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
             </span>
           </button>
         </div>
+        {renderCompanionLinks(true)}
       </section>
     );
   }
@@ -1078,6 +1190,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({ langMo
               );
             })}
           </div>
+          {renderCompanionLinks(false)}
         </div>
       </section>
     </div>

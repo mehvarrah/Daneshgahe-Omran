@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   CalendarClock,
   CalendarRange,
   CheckCircle2,
@@ -10,6 +11,8 @@ import {
   Clock,
   Compass,
   Flag,
+  Gamepad2,
+  Map,
   Play,
   RotateCcw,
   SlidersHorizontal,
@@ -33,6 +36,10 @@ import {
   type SubdisciplineId,
   type SubjectSelfLevel,
 } from '../../lib/journey/smart_planner';
+import {
+  mapArshadSubjectToReverse,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
 import type { MasteryNotebookStore } from '../../lib/journey/study_records';
 import { jalaliDate, jalaliDateFa, parseJalali, toPersianDigits } from '../../lib/journey/today';
 import { useJourneyOwner } from './useJourneyOwner';
@@ -48,6 +55,9 @@ interface SmartPlannerPanelProps {
   onOpenFocus: () => void;
   onOpenExam: () => void;
   onDrillSubject?: (subjectId: ArshadSubjectId) => void;
+  onOpenSubjectRoadmap?: (subjectId: ArshadSubjectId) => void;
+  onOpenReverse?: (target: ReverseDeepLink) => void;
+  onOpenProfile?: () => void;
   onOpenMistakes: () => void;
   onOpenReview: () => void;
 }
@@ -128,6 +138,9 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
   onOpenFocus,
   onOpenExam,
   onDrillSubject,
+  onOpenSubjectRoadmap,
+  onOpenReverse,
+  onOpenProfile,
   onOpenMistakes,
   onOpenReview,
 }) => {
@@ -305,6 +318,17 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
                 <span>{showSettings ? t('بستن تنظیمات', 'Hide setup') : t('تنظیمات برنامه', 'Customize plan')}</span>
                 {showSettings ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
               </button>
+              {onOpenProfile && (
+                <button
+                  type="button"
+                  className="jy-pl-cta-ghost"
+                  data-testid="planner-open-profile"
+                  onClick={onOpenProfile}
+                >
+                  <BarChart3 size={16} aria-hidden="true" />
+                  <span>{t('کارنامه و تحلیل', 'Analytics')}</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -783,20 +807,33 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
                         )}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className="jy-pl-block-action"
-                      onClick={() => launchBlockAction(b)}
-                    >
-                      <span>
-                        {b.kind === 'mistakes'
-                          ? t('رفع اشتباه', 'Fix')
-                          : b.kind === 'review'
-                          ? t('شروع مرور', 'Review')
-                          : t('شروع تست', 'Drill')}
-                      </span>
-                      <ArrowIcon size={15} aria-hidden="true" />
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      {b.kind === 'study' && b.subjectId !== 'review' && onOpenSubjectRoadmap && (
+                        <button
+                          type="button"
+                          className="jy-pl-btn"
+                          data-testid={`planner-block-roadmap-${b.subjectId}`}
+                          onClick={() => onOpenSubjectRoadmap(b.subjectId as ArshadSubjectId)}
+                        >
+                          <Map size={14} aria-hidden="true" />
+                          <span>{t('گام‌ها', 'Steps')}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="jy-pl-block-action"
+                        onClick={() => launchBlockAction(b)}
+                      >
+                        <span>
+                          {b.kind === 'mistakes'
+                            ? t('رفع اشتباه', 'Fix')
+                            : b.kind === 'review'
+                            ? t('شروع مرور', 'Review')
+                            : t('شروع تست', 'Drill')}
+                        </span>
+                        <ArrowIcon size={15} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -1007,6 +1044,32 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
                       }}
                     />
                   </div>
+                  {!pr.excluded && (onOpenSubjectRoadmap || onOpenReverse) && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {onOpenSubjectRoadmap && (
+                        <button
+                          type="button"
+                          data-testid={`planner-prio-roadmap-${pr.id}`}
+                          onClick={() => onOpenSubjectRoadmap(pr.id)}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#D5E3EE] bg-white px-2.5 py-1 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3]"
+                        >
+                          <Map size={13} aria-hidden="true" />
+                          <span>{t('مسیر درس', 'Steps')}</span>
+                        </button>
+                      )}
+                      {onOpenReverse && (
+                        <button
+                          type="button"
+                          data-testid={`planner-prio-reverse-${pr.id}`}
+                          onClick={() => onOpenReverse(mapArshadSubjectToReverse(pr.id).gamesLink)}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#D5E3EE] bg-white px-2.5 py-1 text-xs font-bold text-[#102B42] transition-colors hover:border-[#059669] hover:text-[#059669] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#E6EDF3]"
+                        >
+                          <Gamepad2 size={13} aria-hidden="true" />
+                          <span>{t('بازی بی‌قلم', 'Memory game')}</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

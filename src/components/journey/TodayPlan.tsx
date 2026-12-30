@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpenCheck, ChartNoAxesColumn, ChevronDown, ChevronLeft, ChevronRight, Clock3,
-  FileQuestion, Flame, GraduationCap, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Sun, Target, Timer, Zap } from 'lucide-react';
+  FileQuestion, Flame, FlaskConical, GraduationCap, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Sun, Target, Timer, Zap } from 'lucide-react';
 import type { Run } from './Session';
 import type { LangMode } from '../../contracts/app';
+import type { ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 import { TodayTrail } from './TodayTrail';
 import type { DailyRecommendation, NodeMetadata, StageMetadata } from '../../lib/journey/journey_plan';
+import type { JourneyCrossPulse, ReverseDeepLink } from '../../lib/journey/journey_links';
 import type { Progress, plan } from '../../lib/journey/progress';
 import { recentStudy } from '../../lib/journey/today';
 import { missionTitle } from '../../lib/journey/missions';
@@ -22,6 +24,10 @@ type TodayProps = {
   onMistakes: () => void; onPlacement: () => void; onPath: () => void; onCourse: () => void;
   onPractice?: () => void; onExam?: () => void;
   onPlanner?: () => void;
+  crossPulse?: JourneyCrossPulse;
+  onReverse?: (target: ReverseDeepLink) => void;
+  onQuickPractice?: () => void;
+  onOpenSubjectRoadmap?: (subjectId: ArshadSubjectId) => void;
   resume?: { run: Run; index: number }; save: (p: Progress) => void;
 };
 
@@ -62,7 +68,8 @@ export function StudyWeek({ week, fa }: { week: ReturnType<typeof recentStudy>; 
 }
 
 export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinue, configure,
-  onReview, onMistakes, onPlacement, onPath, onCourse, onPlanner, onPractice, onExam, resume, save, chapter, onLaunchNode }: TodayProps) {
+  onReview, onMistakes, onPlacement, onPath, onCourse, onPlanner, onPractice, onExam,
+  crossPulse, onReverse, onQuickPractice, onOpenSubjectRoadmap, resume, save, chapter, onLaunchNode }: TodayProps) {
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
@@ -146,6 +153,44 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
           <span><strong>{newLearner ? t('تعیین سطح', 'Placement') : t('نقشهٔ یادگیری', 'Learning map')}</strong>
             {newLearner ? t('نقطهٔ شروع خودت را پیدا کن', 'Find your starting point') : t(n(summary.finished.length) + ' مرحله کامل شده', n(summary.finished.length) + ' steps complete')}</span><Go/>
         </button>
+        {onReverse && crossPulse && (
+          <button
+            className="jy-row"
+            data-testid="today-open-reverse"
+            onClick={() => onReverse(crossPulse.recommendedReverseLink)}
+          >
+            <span className="jy-symbol mint"><FlaskConical/></span>
+            <span>
+              <strong>{t('بازی بی‌قلم و مهندسی معکوس', 'Zero-paper games & reverse hub')}</strong>
+              {crossPulse.dueFormulasCount > 0
+                ? t(`${n(crossPulse.dueFormulasCount)} فرمول موعددار برای مرور`, `${n(crossPulse.dueFormulasCount)} formulas due for review`)
+                : crossPulse.reverseMissedCount > 0
+                  ? t(`${n(crossPulse.reverseMissedCount)} سؤال غلط‌زده آمادهٔ جبران`, `${n(crossPulse.reverseMissedCount)} missed questions to repair`)
+                  : crossPulse.memoryMasteredCards > 0
+                    ? t(`${n(crossPulse.memoryMasteredCards)} کارت مسلط · ${n(crossPulse.memoryArcadeXp)} امتیاز بازی`, `${n(crossPulse.memoryMasteredCards)} mastered · ${n(crossPulse.memoryArcadeXp)} arcade XP`)
+                    : t('حفظ واژگان، فرمول و محاسبهٔ ذهنی بدون کاغذ', 'Memorise vocab, formulas & mental math paper-free')}
+            </span>
+            <Go/>
+          </button>
+        )}
+        {onQuickPractice && crossPulse && (
+          <button
+            className="jy-row"
+            data-testid="today-open-quick-practice"
+            onClick={onQuickPractice}
+          >
+            <span className="jy-symbol"><Zap/></span>
+            <span>
+              <strong>{t('تمرین سریع و رادار مباحث', 'Quick practice & pattern radar')}</strong>
+              {crossPulse.quickPracticeDue + crossPulse.quickPracticeMistakes > 0
+                ? t(`${n(crossPulse.quickPracticeDue + crossPulse.quickPracticeMistakes)} کارت آماده در جعبهٔ مرور`, `${n(crossPulse.quickPracticeDue + crossPulse.quickPracticeMistakes)} cards waiting in review box`)
+                : crossPulse.quickPracticeMastered > 0
+                  ? t(`${n(crossPulse.quickPracticeMastered)} کارت مسلط‌شده`, `${n(crossPulse.quickPracticeMastered)} cards mastered`)
+                  : t('راندهای کوتاه ۵ تا ۱۵ کارتی با مرور فاصله‌دار', 'Short 5–15 card rounds with spaced repetition')}
+            </span>
+            <Go/>
+          </button>
+        )}
 
       </section>
       {onPlanner && onPractice && onExam && (
@@ -153,14 +198,47 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
           <summary><GraduationCap aria-hidden="true"/>{t('مسیر آمادگی کنکور ارشد', 'Master’s exam preparation')}<ChevronDown size={20} aria-hidden="true"/></summary>
           <ol>
             {([
-              [t('برنامهٔ مطالعه', 'Study plan'), p.examDate ? t('برنامهٔ این هفته را ببین', 'See this week’s schedule') : t('تاریخ آزمون و گرایش را انتخاب کن', 'Choose your date and specialty'), onPlanner],
-              [t('مسیر گام‌به‌گام از صفر', 'Step-by-step from zero'), t('آموزش و تست هر شش درس', 'Lessons and practice for all six subjects'), onCourse],
-              [t('تعیین سطح', 'Placement'), t('نقطهٔ شروع درس‌ها را پیدا کن', 'Find your starting level'), onPlacement],
-              [t('آزمون مبحثی', 'Subject test'), t('درس و تعداد سؤال را انتخاب کن', 'Choose a subject and question count'), onPractice],
-              [t('آزمون سال‌های گذشته', 'Past papers'), t('یک دفترچه را زمان‌دار حل کن', 'Sit a timed paper'), onExam],
-              [t('تحلیل و جبران', 'Review and repair'), t('به دفترچهٔ اشتباهات برگرد', 'Revisit your mistake notebook'), onMistakes],
-            ] as const).map(([name, hint, action], index) => (
-              <li key={index}><button className="jy-row" data-testid={index === 0 ? 'today-open-planner' : index === 1 ? 'today-open-course' : undefined} onClick={action}>
+              [
+                t('برنامهٔ مطالعه', 'Study plan'),
+                crossPulse?.topPlannedSubject
+                  ? t(
+                      `اولویت امروز: ${crossPulse.topPlannedSubject.titleFa} (${n(crossPulse.topPlannedSubject.minutes)} دقیقه)`,
+                      `Today’s top block: ${crossPulse.topPlannedSubject.titleEn} (${n(crossPulse.topPlannedSubject.minutes)} min)`
+                    )
+                  : p.examDate
+                    ? t('برنامهٔ این هفته را ببین', 'See this week’s schedule')
+                    : t('تاریخ آزمون و گرایش را انتخاب کن', 'Choose your date and specialty'),
+                onPlanner,
+                'today-open-planner',
+              ],
+              [
+                t('مسیر گام‌به‌گام از صفر', 'Step-by-step from zero'),
+                crossPulse?.topPlannedSubject
+                  ? t(
+                      `شروع از ${crossPulse.topPlannedSubject.titleFa} یا انتخاب هر شش درس`,
+                      `Jump into ${crossPulse.topPlannedSubject.titleEn} or browse all six`
+                    )
+                  : t('آموزش و تست هر شش درس', 'Lessons and practice for all six subjects'),
+                () =>
+                  crossPulse?.topPlannedSubject && onOpenSubjectRoadmap
+                    ? onOpenSubjectRoadmap(crossPulse.topPlannedSubject.subjectId)
+                    : onCourse(),
+                'today-open-course',
+              ],
+              [t('تعیین سطح', 'Placement'), t('نقطهٔ شروع درس‌ها را پیدا کن', 'Find your starting level'), onPlacement, undefined],
+              [t('آزمون مبحثی', 'Subject test'), t('درس و تعداد سؤال را انتخاب کن', 'Choose a subject and question count'), onPractice, undefined],
+              [t('آزمون سال‌های گذشته', 'Past papers'), t('یک دفترچه را زمان‌دار حل کن', 'Sit a timed paper'), onExam, undefined],
+              [t('تحلیل و جبران', 'Review and repair'), t('به دفترچهٔ اشتباهات برگرد', 'Revisit your mistake notebook'), onMistakes, undefined],
+              ...(onReverse && crossPulse
+                ? [[
+                    t('مهندسی معکوس و بازی بی‌قلم', 'Reverse hub & memory games'),
+                    t('الگوهای پرتکرار، فرمول‌های لایتنر و بازی‌های حفظ', 'High-yield patterns, Leitner formulas & memory games'),
+                    () => onReverse(crossPulse.recommendedReverseLink),
+                    'today-open-reverse-step',
+                  ] as const]
+                : []),
+            ] as const).map(([name, hint, action, testId], index) => (
+              <li key={index}><button className="jy-row" data-testid={testId} onClick={action}>
                 <b aria-hidden="true">{n(index + 1)}</b><span><strong>{name}</strong>{hint}</span><Go/>
               </button></li>
             ))}

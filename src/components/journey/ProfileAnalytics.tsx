@@ -4,17 +4,22 @@ import {
   Award,
   BarChart3,
   Calendar,
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
   Clock,
   Flame,
+  FlaskConical,
   Layers,
   Sparkles,
   TrendingUp,
   TriangleAlert,
+  Zap,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
+import type { ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import { MASTERY_LEVEL_MAP } from '../../data/journey/journey_mastery_catalog';
+import type { JourneyCrossPulse, ReverseDeepLink } from '../../lib/journey/journey_links';
 import {
   buildProfileAnalytics,
   type AnalyticsRange,
@@ -32,8 +37,14 @@ interface ProfileAnalyticsProps {
   masteryStore: MasteryNotebookStore;
   streak: number;
   now: Date;
+  crossPulse?: JourneyCrossPulse;
   onAction: (action: ProfileSuggestion['action']) => void;
   onOpenMastery: () => void;
+  onOpenSubjectRoadmap?: (subjectId: ArshadSubjectId) => void;
+  onDrillSubject?: (subjectId: ArshadSubjectId) => void;
+  onOpenReverse?: (target: ReverseDeepLink) => void;
+  onOpenPlanner?: () => void;
+  onOpenQuickPractice?: () => void;
 }
 
 const RING_RADII = [72, 56, 40] as const;
@@ -44,8 +55,13 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
   masteryStore,
   streak,
   now,
+  crossPulse,
   onAction,
   onOpenMastery,
+  onOpenSubjectRoadmap,
+  onOpenReverse,
+  onOpenPlanner,
+  onOpenQuickPractice,
 }) => {
   const isEn = langMode === 'en';
   const t = (fa: string, en: string) => (isEn ? en : fa);
@@ -378,6 +394,11 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
             <BarChart3 size={20} aria-hidden="true" />
             {t('عملکرد و تمرکز هر درس', 'Performance by subject')}
           </h2>
+          {onOpenSubjectRoadmap && (
+            <span className="jy-an-sub">
+              {t('برای ورود به گام‌های هر درس کلیک کن', 'Tap any subject to open its path')}
+            </span>
+          )}
         </div>
         <div className="jy-subj-list">
           {report.subjects.map((sub) => {
@@ -396,6 +417,28 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
                   .filter(Boolean)
                   .join(' · ')
               : t('بدون دادهٔ ثبت‌شده', 'No activity yet');
+            if (onOpenSubjectRoadmap) {
+              return (
+                <button
+                  type="button"
+                  className="jy-subj-row w-full rounded-xl p-2 text-start transition-colors hover:bg-[#F2F6FA] dark:hover:bg-[#173B59]/50"
+                  key={sub.id}
+                  data-testid={`profile-subject-${sub.id}`}
+                  onClick={() => onOpenSubjectRoadmap(sub.id)}
+                >
+                  <div className="jy-subj-top">
+                    <strong>{isEn ? sub.shortEn : sub.shortFa}</strong>
+                    <span className="inline-flex items-center gap-1">
+                      <span>{summaryText}</span>
+                      <Forward size={15} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="jy-subj-track">
+                    <div className="jy-subj-fill" style={{ width: `${fillPct}%`, backgroundColor: sub.color }} />
+                  </div>
+                </button>
+              );
+            }
             return (
               <div className="jy-subj-row" key={sub.id}>
                 <div className="jy-subj-top">
@@ -444,12 +487,26 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
               </h3>
               {report.weaknesses.length > 0 ? (
                 <div className="jy-sw-tags">
-                  {report.weaknesses.map((s) => (
-                    <span className="jy-sw-tag" key={s.id}>
-                      {isEn ? s.shortEn : s.shortFa}
-                      <bdi dir="ltr">{s.avgPercent ?? s.accuracy}%</bdi>
-                    </span>
-                  ))}
+                  {report.weaknesses.map((s) =>
+                    onOpenSubjectRoadmap ? (
+                      <button
+                        type="button"
+                        className="jy-sw-tag cursor-pointer transition-colors hover:border-[#0066D6]"
+                        key={s.id}
+                        data-testid={`profile-weakness-${s.id}`}
+                        onClick={() => onOpenSubjectRoadmap(s.id)}
+                      >
+                        {isEn ? s.shortEn : s.shortFa}
+                        <bdi dir="ltr">{s.avgPercent ?? s.accuracy}%</bdi>
+                        <Forward size={13} aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <span className="jy-sw-tag" key={s.id}>
+                        {isEn ? s.shortEn : s.shortFa}
+                        <bdi dir="ltr">{s.avgPercent ?? s.accuracy}%</bdi>
+                      </span>
+                    )
+                  )}
                 </div>
               ) : (
                 <p className="jy-an-sub">{t('نقطه ضعف مشخصی با شواهد فعلی ثبت نشده.', 'No weak area flagged yet.')}</p>
@@ -489,7 +546,79 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
         </section>
       </div>
 
-      {/* 6. Actionable Suggestions */}
+      {/* 6. Live Cross-Module Pulse */}
+      {crossPulse && (onOpenReverse || onOpenQuickPractice || onOpenPlanner) && (
+        <section className="jy-panel" aria-labelledby="jy-an-pulse-title" data-testid="profile-cross-pulse">
+          <h2 id="jy-an-pulse-title" className="jy-an-section-title">
+            <Activity size={20} className="jy-an-icon-mint" aria-hidden="true" />
+            {t('وضعیت زندهٔ سایر ابزارهای مسیر', 'Live pulse across your tools')}
+          </h2>
+          {onOpenReverse && (
+            <button
+              type="button"
+              className="jy-sugg-btn"
+              data-testid="profile-open-reverse"
+              onClick={() => onOpenReverse(crossPulse.recommendedReverseLink)}
+            >
+              <span className="jy-symbol mint"><FlaskConical size={18} aria-hidden="true" /></span>
+              <div>
+                <strong>{t('مهندسی معکوس و بازی بی‌قلم', 'Reverse hub & memory games')}</strong>
+                <span>
+                  {t(
+                    `${n(crossPulse.masteredFormulasCount)} از ${n(crossPulse.totalFormulasCount)} فرمول مسلط · ${n(crossPulse.dueFormulasCount)} موعددار · ${n(crossPulse.memoryArcadeXp)} امتیاز بازی`,
+                    `${n(crossPulse.masteredFormulasCount)}/${n(crossPulse.totalFormulasCount)} formulas mastered · ${n(crossPulse.dueFormulasCount)} due · ${n(crossPulse.memoryArcadeXp)} arcade XP`
+                  )}
+                </span>
+              </div>
+              <Forward size={19} aria-hidden="true" />
+            </button>
+          )}
+          {onOpenQuickPractice && (
+            <button
+              type="button"
+              className="jy-sugg-btn"
+              data-testid="profile-open-quick-practice"
+              onClick={onOpenQuickPractice}
+            >
+              <span className="jy-symbol"><Zap size={18} aria-hidden="true" /></span>
+              <div>
+                <strong>{t('تمرین سریع و رادار مباحث', 'Quick practice & pattern radar')}</strong>
+                <span>
+                  {t(
+                    `${n(crossPulse.quickPracticeMastered)} کارت مسلط · ${n(crossPulse.quickPracticeDue + crossPulse.quickPracticeMistakes)} کارت در جعبهٔ مرور`,
+                    `${n(crossPulse.quickPracticeMastered)} cards mastered · ${n(crossPulse.quickPracticeDue + crossPulse.quickPracticeMistakes)} waiting in review box`
+                  )}
+                </span>
+              </div>
+              <Forward size={19} aria-hidden="true" />
+            </button>
+          )}
+          {onOpenPlanner && (
+            <button
+              type="button"
+              className="jy-sugg-btn"
+              data-testid="profile-open-planner"
+              onClick={onOpenPlanner}
+            >
+              <span className="jy-symbol pink"><CalendarClock size={18} aria-hidden="true" /></span>
+              <div>
+                <strong>{t('برنامه‌ریز هوشمند کنکور', 'Smart Konkoor planner')}</strong>
+                <span>
+                  {crossPulse.topPlannedSubject
+                    ? t(
+                        `اولویت بعدی امروز: ${crossPulse.topPlannedSubject.titleFa} (${n(crossPulse.topPlannedSubject.minutes)} دقیقه)`,
+                        `Next planned block: ${crossPulse.topPlannedSubject.titleEn} (${n(crossPulse.topPlannedSubject.minutes)} min)`
+                      )
+                    : t('برنامهٔ روزانه و هفتگی خود را تنظیم کن', 'Review your daily and weekly schedule')}
+                </span>
+              </div>
+              <Forward size={19} aria-hidden="true" />
+            </button>
+          )}
+        </section>
+      )}
+
+      {/* 7. Actionable Suggestions */}
       <section className="jy-panel" aria-labelledby="jy-an-sugg-title">
         <h2 id="jy-an-sugg-title" className="jy-an-section-title">
           <Sparkles size={20} className="jy-an-icon-violet" aria-hidden="true" />

@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Journey Cross-Module Interconnections (Zero Visual Changes to `konkoor-reverse`)
+- Added pure cross-module link & live pulse engine (`src/lib/journey/journey_links.ts` + `journey_links.test.ts`) aggregating live Mastery/Mistake counts, Reverse Engineering formula/arcade stats, Quick Practice due/mistake counts, and Smart Planner's top daily study block.
+- Extended `JourneyNavigation.tsx` history state with `examSubject`, `examPhase`, `reverseTab`, `reverseSubject`, and `reverseGameDomain` (read in `KonkoorReverseHub.tsx` with zero UI/CSS modifications to preserve Astra's Reverse Engineering redesign).
+- Connected all `/journey` modules (`JourneyView`, `TodayPlan`, `ExamRoadmap`, `ExamCourse`, `Arshad1264ExamCenter`, `Session`, `SmartPlannerPanel`, `ProfileAnalytics`, `MasteryAndMistakesHub`, `CustomExamBuilder`, `QuickPracticeStudio`, `FocusRoom`, `InteractiveExerciseHub`, `CapstoneAndCityHub`, `OmranCMotivationHub`) with subject-preserving deep links, mistake root-cause Reverse cures, and post-session/post-exam continuity. Fixed Lucide `Map` shadowing `new Map()` in `Arshad1264ExamCenter` and `CustomExamBuilder` and matched `PlannerTodayBlock.kind === 'study'`.
+- Verified `npm run test:unit` (914/914), `audit-exam.mjs` (535 guided steps), `tsc --noEmit`, production build, and live Chromium flows across desktop `1440×900` and mobile `390×844` Light/Dark (0 console/page errors, 0px horizontal overflow).
+
 ### 2026-12-30 — Codex · Five memory games (baseline 1ea3b9e)
 - Updated GameHeader, MemoryGamesView and memory_games.css with per-card results, a countdown dial, cloze corrections, verdict comparisons, flashcard swipes and editable spelling tiles. Updated memory_games_engine and its tests for option removal, single-card traps, repeated letters and hints. No storage, scoring or API changes.
 - Verified the production build, type checking and the check suites separately after correcting the repeated-letter hint. Chromium covered timer expiry, Persian keys, the six decks in cloze, verdict and spelling, and a ten-card flash round.

@@ -8,7 +8,10 @@ import {
   Clock,
   Compass,
   FlaskConical,
+  Gamepad2,
+  Home,
   Keyboard,
+  NotebookPen,
   Play,
   Ruler,
   Sparkles,
@@ -33,6 +36,7 @@ import { createJourneyAttemptId, type JourneyAttemptEvent } from '../../lib/jour
 import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 import { InteractiveArchetypeRunner } from './InteractiveArchetypeRunners';
 import { StaticsBeamLab } from './StaticsBeamLab';
+import type { JourneyPage } from './JourneyNavigation';
 
 export interface InteractiveExerciseHubProps {
   p: Progress;
@@ -40,6 +44,7 @@ export interface InteractiveExerciseHubProps {
   langMode: LangMode;
   initialExerciseId?: string | null;
   onClearInitialExercise?: () => void;
+  onNavigate?: (page: JourneyPage) => void;
 }
 
 const FLAGSHIP_ID = 'ex_statics_beam_6m';
@@ -54,6 +59,7 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
   langMode,
   initialExerciseId,
   onClearInitialExercise,
+  onNavigate,
 }) => {
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
@@ -437,6 +443,52 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
           })}
         </div>
       </div>
+
+      {onNavigate && (
+        <nav
+          className="trip-panel flex flex-wrap items-center justify-between gap-2 p-4"
+          data-testid="interactive-journey-links"
+          aria-label={t('ادامه در سایر بخش‌های مسیر یادگیری', 'Continue in Journey')}
+        >
+          <span className="text-xs font-bold text-[#516B7E] dark:text-[#9AC0DC]">
+            {t('ادامهٔ مسیر یادگیری:', 'Continue your journey:')}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('today')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <Home size={14} aria-hidden="true" />
+              <span>{t('برنامهٔ امروز', 'Today')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('roadmap')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <Compass size={14} aria-hidden="true" />
+              <span>{t('مسیر یادگیری', 'Roadmap')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('mastery_mistakes')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <NotebookPen size={14} aria-hidden="true" />
+              <span>{t('تسلط و اشتباهات', 'Mastery & Mistakes')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('reverse_engineering')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <Gamepad2 size={14} aria-hidden="true" />
+              <span>{t('مهندسی معکوس', 'Reverse Hub')}</span>
+            </button>
+          </div>
+        </nav>
+      )}
     </section>
   );
 };

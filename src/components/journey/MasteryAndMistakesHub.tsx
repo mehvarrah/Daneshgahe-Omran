@@ -9,8 +9,10 @@ import {
   Compass,
   Filter,
   FlaskConical,
+  Gamepad2,
   HelpCircle,
   Layers,
+  Map,
   Play,
   RotateCcw,
   ShieldCheck,
@@ -20,6 +22,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
+import type { ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import {
   MASTERY_LEVELS,
   MASTERY_LEVEL_MAP,
@@ -31,6 +34,11 @@ import {
   type MistakeCategoryOrUnknown,
   type StudySessionModeId,
 } from '../../data/journey/journey_mastery_catalog';
+import {
+  mapMistakeCategoryToReverse,
+  mapSkillIdToArshadSubject,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
 import {
   computeSkillMastery,
   type MistakeNotebookEntry,
@@ -52,6 +60,9 @@ export interface MasteryAndMistakesHubProps {
   onLaunchRemedialMission: (missionId: string) => void;
   onRepairMistake: (entry: MistakeNotebookEntry) => void;
   onLaunchInteractiveLab: (exerciseId: string) => void;
+  onOpenReverse?: (target: ReverseDeepLink) => void;
+  onOpenSubjectRoadmap?: (subjectId: ArshadSubjectId) => void;
+  onDrillSubject?: (subjectId: ArshadSubjectId) => void;
   initialOpenPlacement?: boolean;
   onClearInitialPlacement?: () => void;
 }
@@ -68,6 +79,8 @@ export const MasteryAndMistakesHub: React.FC<MasteryAndMistakesHubProps> = ({
   onLaunchRemedialMission,
   onRepairMistake,
   onLaunchInteractiveLab,
+  onOpenReverse,
+  onOpenSubjectRoadmap,
   initialOpenPlacement,
   onClearInitialPlacement,
 }) => {
@@ -357,6 +370,17 @@ export const MasteryAndMistakesHub: React.FC<MasteryAndMistakesHubProps> = ({
                     <Play size={14} aria-hidden="true" />
                     <span>{t('تمرین این مهارت', 'Practice Skill')}</span>
                   </button>
+                  {onOpenSubjectRoadmap && (
+                    <button
+                      type="button"
+                      className="trip-m4-btn"
+                      data-testid={`mastery-roadmap-${domain.skillId}`}
+                      onClick={() => onOpenSubjectRoadmap(mapSkillIdToArshadSubject(domain.skillId))}
+                    >
+                      <Map size={14} aria-hidden="true" />
+                      <span>{t('مسیر کنکور', 'Exam Path')}</span>
+                    </button>
+                  )}
                   {domain.interactiveExerciseId && (
                     <button
                       type="button"
@@ -580,7 +604,7 @@ export const MasteryAndMistakesHub: React.FC<MasteryAndMistakesHubProps> = ({
                     </div>
                   )}
 
-                  {/* Remedial Practice + University Lesson Link beside every mistake */}
+                  {/* Remedial Practice + Root-Cause Reverse Remedy + University Lesson Link */}
                   <div className="trip-m4-card-actions">
                     <button
                       type="button"
@@ -591,6 +615,21 @@ export const MasteryAndMistakesHub: React.FC<MasteryAndMistakesHubProps> = ({
                       <Wrench size={15} aria-hidden="true" />
                       <span>{t('تمرین جبرانی', 'Remedial Practice')}</span>
                     </button>
+
+                    {onOpenReverse && (() => {
+                      const remedy = mapMistakeCategoryToReverse(entry.category);
+                      return (
+                        <button
+                          type="button"
+                          className="trip-m4-btn"
+                          data-testid={`mistake-reverse-remedy-${entry.id}`}
+                          onClick={() => onOpenReverse(remedy.target)}
+                        >
+                          <Gamepad2 size={14} aria-hidden="true" />
+                          <span>{t(remedy.labelFa, remedy.labelEn)}</span>
+                        </button>
+                      );
+                    })()}
 
                     {entry.remedialExerciseId && (
                       <button

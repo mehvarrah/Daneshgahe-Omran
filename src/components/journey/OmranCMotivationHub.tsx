@@ -7,11 +7,14 @@ import {
   Check,
   Compass,
   Flame,
+  Gamepad2,
   Gift,
   HardHat,
   HeartHandshake,
+  Home,
   Infinity as InfinityIcon,
   Lock,
+  NotebookPen,
   Ruler,
   ShieldCheck,
   Sparkles,
@@ -49,6 +52,7 @@ import {
 } from '../../lib/journey/motivation_engine';
 import type { Progress } from '../../lib/journey/progress';
 import { today } from '../../lib/journey/scheduler';
+import type { JourneyPage } from './JourneyNavigation';
 
 export interface OmranCMotivationHubProps {
   p: Progress;
@@ -56,6 +60,7 @@ export interface OmranCMotivationHubProps {
   masteryStore: MasteryNotebookStore;
   motivationStore: MotivationStore;
   onUpdateMotivationStore: (store: MotivationStore) => void;
+  onNavigate?: (page: JourneyPage) => void;
 }
 
 function BadgeIcon({ kind }: { kind: SpecialistBadgeSpec['iconKey'] }) {
@@ -87,6 +92,7 @@ export function OmranCMotivationHub({
   masteryStore,
   motivationStore,
   onUpdateMotivationStore,
+  onNavigate,
 }: OmranCMotivationHubProps) {
   const owner = useJourneyOwner();
   const fa = langMode !== 'en';
@@ -820,6 +826,52 @@ export function OmranCMotivationHub({
           </div>
         )}
       </section>
+
+      {onNavigate && (
+        <nav
+          className="trip-panel flex flex-wrap items-center justify-between gap-2 p-4"
+          data-testid="motivation-journey-links"
+          aria-label={t('ادامه در سایر بخش‌های مسیر یادگیری', 'Continue in Journey')}
+        >
+          <span className="text-xs font-bold text-[#516B7E] dark:text-[#9AC0DC]">
+            {t('برای گرفتن امتیاز نقشه، ادامه بده:', 'Earn Blueprint pts across Journey:')}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('today')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <Home size={14} aria-hidden="true" />
+              <span>{t('برنامهٔ امروز', 'Today')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('roadmap')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <Compass size={14} aria-hidden="true" />
+              <span>{t('مسیر یادگیری', 'Roadmap')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('mastery_mistakes')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <NotebookPen size={14} aria-hidden="true" />
+              <span>{t('تسلط و اشتباهات', 'Mastery & Mistakes')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('reverse_engineering')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
+            >
+              <Gamepad2 size={14} aria-hidden="true" />
+              <span>{t('مهندسی معکوس', 'Reverse Hub')}</span>
+            </button>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

@@ -11,7 +11,7 @@ export function ExamCourse({ course, lang, start, openYear, review, openMistakes
   course: Course;
   lang: LangMode;
   start: (run: Run) => void;
-  openYear: (year: Course['papers'][number]['year']) => void;
+  openYear: (year: Course['papers'][number]['year'], subject?: Course['subject']) => void;
   review: number;
   openMistakes: () => void;
 }) {
@@ -46,7 +46,7 @@ export function ExamCourse({ course, lang, start, openYear, review, openMistakes
             : t('دو کارنامهٔ کامل در این درس', 'Two perfect scores in this subject')}</h2>
           {next && <BilingualSubtitle langMode={lang} fa={next.title[0]} en={next.title[1]} as="div" className="er-subtitle" />}
           <button type="button" className="er-primary" data-testid="exam-course-next"
-            onClick={() => next ? run(next) : reviewFirst ? openMistakes() : openYear((target ?? papers[0]).year)}>
+            onClick={() => next ? run(next) : reviewFirst ? openMistakes() : openYear((target ?? papers[0]).year, course.subject)}>
             <Play size={17} fill="currentColor" aria-hidden="true" />
             {next ? t(`${action(next)} · گام ${n(next.number)} · ${n(next.batch.length)} سؤال`,
               `${action(next)} · Step ${n(next.number)} · ${n(next.batch.length)} Q`)
@@ -102,7 +102,7 @@ export function ExamCourse({ course, lang, start, openYear, review, openMistakes
           'The guided sets leave the two latest papers for timed exams. Choose this subject or the full paper. Aim for 100% on both. Only the latest subject score per year counts. Custom tests are separate.')}</p>
         <div>
           {papers.map(paper => (
-            <button type="button" key={paper.year} onClick={() => openYear(paper.year)}>
+            <button type="button" key={paper.year} onClick={() => openYear(paper.year, course.subject)}>
               <strong>{t('آزمون ', 'Paper ')}{n(paper.year)}</strong>
               <span>{paper.score === null ? t('شروع آزمون', 'Start exam') : n(paper.score) + t('٪', '%')}</span>
             </button>

@@ -52,6 +52,23 @@ export function KonkoorReverseHub(props: KonkoorReverseHubProps) {
   return <StudentHub key={owner ? 'user:' + owner : 'guest'} {...props} owner={owner}/>;
 }
 
+const VALID_GAME_DOMAINS = new Set<MemoryDomain>([
+  'english',
+  'math',
+  'mental',
+  'formulas',
+  'shortcuts',
+  'concepts',
+]);
+
+function readHistoryGameDomain(): MemoryDomain {
+  if (typeof window === 'undefined') return 'english';
+  const candidate = window.history.state?.reverseGameDomain;
+  return typeof candidate === 'string' && VALID_GAME_DOMAINS.has(candidate as MemoryDomain)
+    ? (candidate as MemoryDomain)
+    : 'english';
+}
+
 function StudentHub({
   langMode, examDate, onUpdateExamDate, onOpenArchive, onPractice, owner,
 }: KonkoorReverseHubProps & { owner: string | null }) {
@@ -59,8 +76,19 @@ function StudentHub({
   const {tab: activeTab, subject, go: setActiveTab} = useReverseSection();
   const [progress, setProgress] = useState<PersistedProgress>(() => loadProgress(owner));
   const [quizPreset, setQuizPreset] = useState<QuizPreset | null>(null);
-  const [gameDomain, setGameDomain] = useState<MemoryDomain>('english');
+  const [gameDomain, setGameDomain] = useState<MemoryDomain>(readHistoryGameDomain);
   const [saveFailed, setSaveFailed] = useState(false);
+
+  useEffect(() => {
+    const syncDomain = () => {
+      if (window.history.state?.journeyPage === 'reverse_engineering') {
+        const nextDomain = readHistoryGameDomain();
+        setGameDomain(nextDomain);
+      }
+    };
+    window.addEventListener('popstate', syncDomain);
+    return () => window.removeEventListener('popstate', syncDomain);
+  }, []);
 
   useEffect(() => {
     setSaveFailed(!saveProgress(progress, owner));

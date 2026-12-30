@@ -38,6 +38,10 @@ import { QuestionCoach, Solution } from './QuestionCoach';
 import { SaveQuestion } from './QuestionBookmarks';
 
 import { sessionKey, type SessionDraft } from '../../lib/journey/session_draft';
+import {
+  mapArshadSubjectToReverse,
+  type ReverseDeepLink,
+} from '../../lib/journey/journey_links';
 import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 import { ZeroPaperToolbox } from '../konkoor-reverse/ZeroPaperToolbox';
 
@@ -52,6 +56,8 @@ type SessionProps = {
   onMasteryStoreChange?: (store: MasteryNotebookStore) => void;
   motivationStore?: MotivationStore;
   onMotivationStoreChange?: (store: MotivationStore) => void;
+  onOpenMistakes?: () => void;
+  onOpenReverse?: (target: ReverseDeepLink) => void;
 };
 type Response = {
   value: number;
@@ -71,6 +77,8 @@ export function Session({
   onMasteryStoreChange,
   motivationStore,
   onMotivationStoreChange,
+  onOpenMistakes,
+  onOpenReverse,
 }: SessionProps) {
   const { mode } = run;
   const [items, setItems] = useState(run.items);
@@ -338,6 +346,33 @@ export function Session({
           'You can try missed questions again under Fix mistakes.')}</p>}
         {nextTitle && <p>{t('قدم بعدی', 'Up next')} · <strong>{nextTitle}</strong></p>}
         <button className="trip-primary" onClick={close}>{t('برگشت به مسیر', 'Back to path')}<Forward size={18}/></button>
+        {(onOpenMistakes || (run.examCourseSubject && onOpenReverse)) && (
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            {resultEntries.some(r => !r.correct) && onOpenMistakes && (
+              <button
+                type="button"
+                className="trip-text"
+                data-testid="session-result-mistakes"
+                onClick={onOpenMistakes}
+              >
+                {t('رفع اشتباه در دفترچه', 'Repair in mistake notebook')}
+              </button>
+            )}
+            {run.examCourseSubject && onOpenReverse && (() => {
+              const rev = mapArshadSubjectToReverse(run.examCourseSubject);
+              return (
+                <button
+                  type="button"
+                  className="trip-text"
+                  data-testid="session-result-reverse"
+                  onClick={() => onOpenReverse(rev.gamesLink)}
+                >
+                  {t(rev.gamesLabelFa, rev.gamesLabelEn)}
+                </button>
+              );
+            })()}
+          </div>
+        )}
         {timed && items.map(({id, slot}, j) => {
           const question = data[j].questions[slot];
           const response = results[j];
