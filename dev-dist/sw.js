@@ -82,14 +82,16 @@ define(['./workbox-9b522e38'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "/index.html",
-    "revision": "0.spjsmhj1pq8"
+    "revision": "0.7g2jiu1e37g"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
     allowlist: [/^\/$/],
     denylist: [/^\/api\//, /^\/healthz$/, /^\/readyz$/, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/llms\.txt$/, /^\/openapi\.json$/, /^\/\.well-known\//]
   }));
-  workbox.registerRoute(/^\/api\/.*/i, new workbox.NetworkOnly(), 'GET');
+  workbox.registerRoute(({
+    url
+  }) => url.pathname.startsWith("/api/"), new workbox.NetworkOnly(), 'GET');
   workbox.registerRoute(/\/assets\/.*\.(?:js|css)$/i, new workbox.StaleWhileRevalidate({
     "cacheName": "omran-app-chunks",
     plugins: [new workbox.ExpirationPlugin({

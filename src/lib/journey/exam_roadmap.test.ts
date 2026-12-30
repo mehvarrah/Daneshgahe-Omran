@@ -13,7 +13,14 @@ import {
 import { examFoundationStages, paths } from '../../data/journey';
 import { initialProgress, recordAnswer } from './progress_state';
 import { bankQuestionId } from './mission_catalog';
-import { examTopics, examPracticeState } from './exam_roadmap';
+import {
+  examTopics,
+  examPracticeState,
+  examRoadmapOverview,
+  examYearSubjectSummary,
+  subjectCoefficientForSpecialty,
+  nextRecommendedPhase,
+} from './exam_roadmap';
 
 test('Each question has exactly one roadmap topic, resolves to its original mission slot and lesson', () => {
   const seen = new Set<string>();
@@ -76,4 +83,82 @@ test('A graded exam mistake opens only in its subject, clears on repair and can 
   assert.equal(addExamMistakes(notebook, graded.record, [q.id]), notebook);
   notebook = addExamMistakes(notebook, { ...graded.record, id: 'later-custom-exam' }, [q.id]);
   assert.deepEqual(state('english').mistakes, [item]);
+});
+
+test('examRoadmapOverview aggregates all 6 subjects, accuracy, timed exam history and next step cleanly', () => {
+  const now = new Date('2026-03-05T12:00:00Z');
+  const mathItems = examTopics('math').flatMap((t) => t.items);
+  let p = initialProgress('exam', 4);
+  p = recordAnswer(p, mathItems[0], true, 'lesson', now);
+  p = recordAnswer(p, mathItems[1], false, 'lesson', now);
+  p = {
+    ...p,
+    study: {
+      ...p.study,
+      history: [
+        {
+          id: 'att_latest',
+          year: 1405,
+          scopeSubjectId: 'math',
+          completedAt: '2026-03-05T11:00:00Z',
+          elapsedSeconds: 900,
+          total: 15,
+          correct: 9,
+          wrong: 3,
+          blank: 3,
+          overallPercent: 53.3,
+          subjectPercents: { math: 53.3 },
+        },
+        {
+          id: 'att_older',
+          year: 1405,
+          scopeSubjectId: 'all',
+          completedAt: '2026-03-01T11:00:00Z',
+          elapsedSeconds: 6000,
+          total: 110,
+          correct: 60,
+          wrong: 12,
+          blank: 38,
+          overallPercent: 50.9,
+          subjectPercents: { math: 66.7, solids: 40 },
+        },
+      ],
+    },
+  };
+
+  const overview = examRoadmapOverview(p, now);
+  assert.equal(overview.totalQuestions, ARSHAD_1264_QUESTIONS.length);
+  assert.equal(overview.totalAnswered, 2);
+  assert.equal(overview.subjects.math.answered, 2);
+  assert.equal(overview.subjects.math.correct, 1);
+  assert.equal(overview.subjects.math.accuracyPercent, 50);
+  assert.equal(overview.subjects.math.mistakesCount, 1);
+  assert.equal(overview.subjects.math.examAttemptsCount, 2);
+  assert.equal(overview.subjects.math.latestExamPercent, 53.3);
+  assert.equal(overview.subjects.math.bestExamPercent, 66.7);
+  assert.equal(overview.subjects.english.accuracyPercent, null);
+  assert.equal(nextRecommendedPhase(overview.subjects.math), 'review');
+  assert.equal(nextRecommendedPhase(overview.subjects.english), 'learn');
+
+  const yearSummary = examYearSubjectSummary(1405, 'math', p.study?.history);
+  assert.ok(yearSummary);
+  assert.equal(yearSummary.bookletCode, '132A');
+  assert.equal(yearSummary.sliceFrom, 26);
+  assert.equal(yearSummary.sliceTo, 40);
+  assert.equal(yearSummary.sliceCount, 15);
+  assert.equal(yearSummary.attemptsCount, 2);
+  assert.equal(yearSummary.bestPercent, 53.3);
+});
+
+test('subjectCoefficientForSpecialty maps official Code 1264 weights and returns null for unmapped specialties', () => {
+  const structuresDesign = subjectCoefficientForSpecialty('structures', 'design');
+  assert.ok(structuresDesign);
+  assert.equal(structuresDesign.weight, 4);
+
+  const soilGeotech = subjectCoefficientForSpecialty('soil', 'geotech');
+  assert.ok(soilGeotech);
+  assert.equal(soilGeotech.weight, 4);
+
+  assert.equal(subjectCoefficientForSpecialty('marine', 'math'), null);
+  assert.equal(subjectCoefficientForSpecialty(undefined, 'math'), null);
 });

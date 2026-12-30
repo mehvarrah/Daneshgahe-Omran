@@ -13,8 +13,8 @@ interface Drill {
 // Short worked examples precede two independent transfer problems. SI units throughout.
 export const drills: Record<string, Drill> = {
   volume: {
-    title: ['بتنِ یک پی', 'Concrete for a footing'], lesson: 'f12_a4',
-    guide: ['برای سفارش بتن، طول، عرض و ضخامت پی مستطیلی را به متر تبدیل کن و در هم ضرب کن. هر ۱۰۰ سانتی‌متر یک متر است. فعلاً پرت بتن را صفر بگیر.',
+    title: ['حجم بتن و تبدیل واحدهای SI', 'Concrete volume & SI units'], lesson: 'f12_a4',
+    guide: ['برای محاسبهٔ دقیق حجم بتن پی (و جلوگیری از خطای رایج تبدیل واحد در مسائل کنکور و اجرا)، طول، عرض و ضخامت پی مستطیلی را به متر تبدیل کن و در هم ضرب کن. هر ۱۰۰ سانتی‌متر یک متر است. فعلاً پرت بتن را صفر بگیر.',
       'Convert the length, width and thickness of a rectangular footing to metres and multiply. There are 100 cm in 1 m. Ignore waste.'],
     example: '$V = 3\\,\\text{m} \\times 2\\,\\text{m} \\times 0.5\\,\\text{m} = 3\\,\\text{m}^3$',
     prompts: [
@@ -23,9 +23,9 @@ export const drills: Record<string, Drill> = {
     ], answers: [6, 8], workings: ['4 × 3 × 0.5 = 6 m³', '40 cm = 0.4 m → 2 × 5 × 2 × 0.4 = 8 m³'],
   },
   moment: {
-    title: ['چرخش یک اهرم', 'Turning a lever'], lesson: 'f1_moments',
-    guide: ['در را از کنار دستگیره راحت‌تر باز می‌کنی. دلیلش بازوی بلندتر است. اندازهٔ گشتاور برابر است با نیرو ضرب در فاصلهٔ عمودی خط اثر نیرو تا محور.',
-      'A door opens more easily at its handle. The moment magnitude equals force times the perpendicular distance from its line of action to the pivot.'],
+    title: ['گشتاور و بازوی نیرو (مبانی استاتیک)', 'Moment & lever arm (Statics)'], lesson: 'f1_moments',
+    guide: ['اندازهٔ گشتاور برابر است با نیرو ضرب در فاصلهٔ عمودی خط اثر نیرو تا محور دوران (بازوی نیرو). این رابطه پایهٔ تمام مسائل تعادل استاتیکی و تحلیل سازه در کنکور است.',
+      'The moment magnitude equals force times the perpendicular distance from its line of action to the pivot.'],
     example: '$M = F \\cdot d = 10\\,\\text{N} \\times 0.5\\,\\text{m} = 5\\,\\text{N·m}$',
     prompts: [
       ['نیروی ۳۰ نیوتنی عمود بر انتهای آچاری به طول ۲ متر وارد می‌شود. اندازهٔ گشتاور چند نیوتن‌متر است؟', 'A 30 N force acts perpendicular to the end of a 2 m wrench. Find the moment in N·m.'],
@@ -33,7 +33,7 @@ export const drills: Record<string, Drill> = {
     ], answers: [60, 80], workings: ['30 × 2 = 60 N·m', 'F = M / d = 40 / 0.5 = 80 N'],
   },
   stress: {
-    title: ['تنش در یک میله', 'Stress in a rod'], lesson: 'f6_tension',
+    title: ['تنش محوری و واحد مگاپاسکال (MPa)', 'Axial stress & MPa units'], lesson: 'f6_tension',
     guide: ['تنش میانگین محوری یعنی نیروی محوری تقسیم بر مساحت مقطع. هر نیوتن بر میلی‌متر مربع برابر یک مگاپاسکال است. هر کیلونیوتن هزار نیوتن است.',
       'Average axial stress is axial force divided by cross-sectional area. One N/mm² equals one MPa. One kN equals 1,000 N.'],
     example: '$\\sigma = \\dfrac{F}{A} = \\dfrac{600\\,\\text{N}}{30\\,\\text{mm}^2} = 20\\,\\text{MPa}$',

@@ -21,7 +21,7 @@ export const goals: Record<Goal, { title: Pair; description: Pair }> = {
 };
 
 const stage = (fa: string, en: string, ...ids: string[]): Stage => ({ title: [fa, en], ids });
-const start = stage('اولین روز کارگاه', 'First day on site', 'volume', 'moment', 'stress');
+const start = stage('مبانی محاسبات و تبدیل واحدها', 'SI units & core mechanics warmup', 'volume', 'moment', 'stress');
 const math = stage('زبان ریاضی', 'Math foundations', 'f12_a1', 'f12_a2', 'f12_a3', 'f12_a4');
 const calculus = stage('حسابان و معادلات', 'Calculus & equations', 'f12_b1', 'f12_b2', 'f12_b5', 'f12_c2', 'f12_e1', 'f12_e2');
 const statics = stage('ردیابی نیروها', 'Following the forces', 'f1_statics_basics', 'f1_vectors', 'f1_moments', 'f1_equilibrium', 'f1_trusses', 'f1_inertia');

@@ -12,6 +12,7 @@ import {
   isCompressiblePath,
   selectContentEncoding,
 } from './src/platform/storage/http_cache_policy.ts';
+import { resolveServerBackendEnv } from './backend/config/server_env.ts';
 import { mountBackendOnExpress } from './backend/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -403,25 +404,11 @@ app.get('/api/chapters', (req: Request, res: Response) => {
 // When running standalone without PostgreSQL DATABASE_URL or an explicit AUTH_ENABLED flag, enable self-contained
 // local_file persistence so users can register/sign in immediately with zero Google/Firebase lock-in; setting
 // DATABASE_URL on any VPS/Docker host switches seamlessly to PostgreSQL 16.
-const backendEnv: Record<string, string | undefined> = { ...process.env };
-if (backendEnv.AUTH_ENABLED === undefined && !backendEnv.DATABASE_URL) {
-  if (isProdEnv) {
-    // Never silently enable unverified local_file accounts (or trust
-    // forwarded headers) in production: run guest-only and say so loudly.
-    backendEnv.AUTH_ENABLED = 'false';
-    console.error(
-      '[server] WARNING: production start without DATABASE_URL and without explicit AUTH_ENABLED. ' +
-        'Student accounts are DISABLED (guest-only mode). Set DATABASE_URL for PostgreSQL accounts, ' +
-        'or explicitly set AUTH_ENABLED=true STORAGE_MODE=local_file with SMTP + REQUIRE_EMAIL_VERIFICATION=true.'
-    );
-  } else {
-    // Development convenience only: zero-config local accounts.
-    // TRUST_PROXY is deliberately NOT defaulted: trusting X-Forwarded-For
-    // without a real proxy lets clients spoof IPs past rate limits.
-    backendEnv.AUTH_ENABLED = 'true';
-    backendEnv.STORAGE_MODE = backendEnv.STORAGE_MODE || 'local_file';
-    backendEnv.REQUIRE_EMAIL_VERIFICATION = backendEnv.REQUIRE_EMAIL_VERIFICATION || 'false';
-  }
+const { env: backendEnv, notices: backendEnvNotices } = resolveServerBackendEnv(process.env, {
+  isProdEnv,
+});
+for (const notice of backendEnvNotices) {
+  console.warn(notice);
 }
 const backendRuntime = mountBackendOnExpress(app, backendEnv);
 

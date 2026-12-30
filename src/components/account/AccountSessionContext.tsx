@@ -485,6 +485,8 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       setIsOnline(true);
       if (status === 'signed_in') {
         void flushPendingSync();
+      } else if (status === 'guest_only') {
+        setAuthProbeNonce((n) => n + 1);
       }
     };
     const handleOffline = () => {

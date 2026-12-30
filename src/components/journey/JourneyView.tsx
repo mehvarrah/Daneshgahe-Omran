@@ -758,9 +758,19 @@ function Roadmap({
             }}
           />
         ) : (
-          <ExamRoadmap p={p} now={now} lang={langMode} start={start} openYear={openArshadYear}
-            drill={onDrillCustomSubject} planner={() => setExamTab('smart_planner')}
-            placement={placement} resume={resumeLesson?.launch}>
+          <ExamRoadmap
+            p={p}
+            now={now}
+            lang={langMode}
+            start={start}
+            openYear={openArshadYear}
+            drill={onDrillCustomSubject}
+            planner={() => setExamTab('smart_planner')}
+            placement={placement}
+            mistakesHub={() => setExamTab('mastery_mistakes')}
+            reverseEngineering={() => setExamTab('reverse_engineering')}
+            resume={resumeLesson?.launch}
+          >
             <BridgeChapterMap
               p={p}
               now={now}
