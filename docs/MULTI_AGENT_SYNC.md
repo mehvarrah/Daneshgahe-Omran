@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Konkoor planner (baseline 308cf1e)
+- Updated SmartPlannerPanel and planner.css and added the inline PlannerBridge illustration. The seven-day selector drives one study agenda. Weekly subject targets, Jalali date entry and exam phases use existing planner data. No changes to scoring, schedule generation or stored records.
+- Lint, production build, 917 unit tests and 52 backend tests passed. Chromium covered fa/bi/en, light/dark, 320–1360 px, keyboard and offline day selection, date validation, catch-up, reload, custom practice, subject roadmap and the focus room.
+- Publishing to main. Next check date entry with the Persian keyboard on a physical phone.
+
 ### 2026-12-30 — Codex · Custom exam builder (baseline 4100de2)
 - Updated CustomExamBuilder and custom_exam.css with live duration and available count, all topic filters, responsive controls and separate RTL/LTR prompts. Reused the NativeEnglishExamCard marker renderer. Kept grading, draft and report formats intact.
 - npm run check passed during development. Final lint, build and 17 targeted tests passed. Chromium covered 320–1360 px, fa/bi/en, light/dark, keyboard, offline start, short pools, empty results, reload, submit and report. English stems remain conditional on source availability.
