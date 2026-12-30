@@ -84,12 +84,12 @@ const labs = [
 export function PracticeLabs({ fa }: { fa: boolean }) {
   const [selected, setSelected] = useState('');
   const Lab = labs.find(([id]) => id === selected)?.[4];
-  return <section className="trip-panel qp-labs">
+  return <section className="qp-labs workshop-free">
     <h2>{fa ? 'تمرین آزاد' : 'Practice lab'}</h2>
-    <div className="qp-tools">{labs.map(([id, titleFa, titleEn, Icon]) =>
+    <div className="workshop-tools">{labs.map(([id, titleFa, titleEn, Icon]) =>
       <button key={id} type="button" aria-expanded={id === selected} data-testid={'lab-' + id}
-        className="qp-tool" onClick={() => setSelected(selected === id ? '' : id)}>
-        <Icon size={18}/>{fa ? titleFa : titleEn}
+        onClick={() => setSelected(selected === id ? '' : id)}>
+        <span className="workshop-icon"><Icon size={22}/></span>{fa ? titleFa : titleEn}
       </button>)}</div>
     {Lab && <Lab fa={fa}/>}
   </section>;

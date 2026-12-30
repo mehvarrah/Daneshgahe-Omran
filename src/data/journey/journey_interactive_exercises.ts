@@ -207,8 +207,8 @@ export const INTERACTIVE_EXERCISES: readonly InteractiveExerciseSpec[] = [
       '6 m Simply Supported Beam: Supports, Reactions & BMD',
     ],
     objective: [
-      'تکیه‌گاه‌های مفصل و غلتک را روی تیر ۶ متری قرار دهی، جهت واکنش‌ها را پیش‌بینی کنی، واکنش‌های بار ۱۲ کیلونیوتنی و بیشینهٔ لنگر ۱۸ کیلونیوتن‌متر را با واحد دقیق حساب کنی و با تغییر جای بار انتقال یادگیری را بسنجی.',
-      'Place pin and roller supports on a 6 m beam, predict reaction directions, calculate reactions for a 12 kN load and 18 kN·m peak moment with SI units, then verify transfer when the load shifts.',
+      'مفصل و غلتک را انتخاب کن، جهت واکنش‌ها را مشخص کن و برای بار ۱۲ کیلونیوتنی، واکنش‌ها و بیشینهٔ لنگر را به دست بیاور. سپس محاسبات را با جابه‌جایی بار تکرار کن.',
+      'Place pin and roller supports on a 6 m beam, predict reaction directions, find both reactions and peak moment for a 12 kN load, then repeat after moving the load.',
     ],
     estimatedMinutes: 6,
     signConvention: [
@@ -266,8 +266,8 @@ export const INTERACTIVE_EXERCISES: readonly InteractiveExerciseSpec[] = [
     ],
     estimatedMinutes: 3,
     signConvention: [
-      'واحدهای پایه SI: نیوتن (N)، میلی‌متر (mm)، متر (m)، ثانیه (s). هر ۱ MPa = 1 N/mm².',
-      'Base SI units: Newton (N), millimetre (mm), metre (m), second (s). 1 MPa = 1 N/mm².',
+      'متر و ثانیه از واحدهای پایهٔ SI هستند. نیوتن یکای مشتق‌شدهٔ نیرو است. برای تنش از رابطهٔ 1 MPa = 1 N/mm² استفاده کن.',
+      'The metre and second are SI base units. The newton is a derived unit of force. For stress use 1 MPa = 1 N/mm².',
     ],
     expectedUnitLabel: ['MPa · kN·m · mm⁴ · m/s', 'MPa · kN·m · mm⁴ · m/s'],
     evaluationMethod: [
@@ -525,8 +525,8 @@ export const INTERACTIVE_EXERCISES: readonly InteractiveExerciseSpec[] = [
     ],
     estimatedMinutes: 3,
     signConvention: [
-      'انتقال لنگر خمشی (M) مستلزم پیوستگی و اتصال صلب بال‌های بالا و پایین تیر به ستون است.',
-      'Transferring bending moment (M) requires continuity and full flange attachment at top and bottom flanges.',
+      'در مدل ایده‌آل این تمرین، اتصال ساده دوران انتهای تیر را آزاد می‌گذارد و اتصال صلب دوران نسبی تیر و ستون را مهار می‌کند.',
+      'In this idealization a simple connection allows beam-end rotation. A rigid connection restrains relative rotation between beam and column.',
     ],
     expectedUnitLabel: ['رفتار سازه‌ای: V (برش) و M (لنگر)', 'Structural actions: V (shear) & M (moment)'],
     evaluationMethod: [
@@ -651,8 +651,8 @@ export const INTERACTIVE_EXERCISES: readonly InteractiveExerciseSpec[] = [
       ],
     },
     solutionSummary: [
-      'در USCS، الک شماره ۴ (۴٫۷۵ mm) شن را از ماسه و الک شماره ۲۰۰ (۰٫۰۷۵ mm) خاک درشت‌دانه را از ریزدانه (لای و رس) جدا می‌کند.',
-      'In USCS, No. 4 (4.75 mm) splits gravel from sand and No. 200 (0.075 mm) splits coarse-grained from fine-grained soils.',
+      'اگر دست‌کم ۵۰٪ وزن خشک خاک از الک ۲۰۰ (۰٫۰۷۵ میلی‌متر) بگذرد، خاک ریزدانه است. در خاک درشت‌دانه، اگر بیش از نیمی از بخش درشت روی الک ۴ (۴٫۷۵ میلی‌متر) بماند، خاک شنی است و در غیر این صورت ماسه‌ای است.',
+      'In USCS, soil is fine-grained if at least 50% by dry mass passes No. 200 (0.075 mm). For coarse soil, over half of the coarse fraction retained on No. 4 (4.75 mm) means gravel. Otherwise it is sand.',
     ],
   },
   {
@@ -771,10 +771,10 @@ export const INTERACTIVE_EXERCISES: readonly InteractiveExerciseSpec[] = [
     ],
     estimatedMinutes: 3,
     signConvention: [
-      'تکیه‌گاه گیردار در چپ (x=0): تغییرمکان v(0)=0 و شیب θ(0)=0. انحنای رو به پایین (hogging) کشش در تار بالا ایجاد می‌کند.',
-      'Fixed support at left (x=0): v(0)=0 and slope θ(0)=0. Hogging curvature puts the top fiber in tension.',
+      'محور افقی از انتهای گیردار به سمت راست و جابه‌جایی قائم رو به بالا مثبت است. تغییرشکل‌ها کوچک فرض می‌شوند.',
+      'Measure x to the right from the fixed end and take upward displacement as positive. Assume small deflections.',
     ],
-    expectedUnitLabel: ['کیفی: شیب صفر در گیردار + تار کششی بالا', 'Qualitative: zero slope at fixity + top tension'],
+    expectedUnitLabel: ['پاسخ کیفی شامل شکل منحنی و محل تار کششی', 'Qualitative response with curve shape and tension fiber'],
     evaluationMethod: [
       'ارزیابی هم‌زمان شرایط مرزی منحنی ارتجاعی و تشخیص تار کششی.',
       'Combined check of elastic curve boundary conditions and tension-fiber placement.',
@@ -803,7 +803,7 @@ export const INTERACTIVE_EXERCISES: readonly InteractiveExerciseSpec[] = [
       {
         id: 'cant_down_zero_slope',
         curveKind: 'cantilever_down_convex',
-        label: ['خروج افقی از تکیه‌گاه گیردار و خمش رو به پایین (تحدب رو به بالا)', 'Leaves fixed wall horizontally and curves downward (hogging)'],
+        label: ['مماس افقی در گیردار و خیز رو به پایین با افزایش قدر مطلق شیب', 'Leaves fixed wall horizontally and curves downward (hogging)'],
         tensionFiber: 'top',
       },
       {

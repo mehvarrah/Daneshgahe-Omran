@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Interactive workshop and MSc 1264 (baseline cd5cc21)
+- Updated InteractiveExerciseHub, JourneyView, PracticeLabs, workshop components and CSS. Added five live engineering models, a technical English exercise, guided question sets and all 1394–1405 paper links. Revised SI, beam, connection and soil explanations in journey_interactive_exercises.ts. Workshop uses existing course, exam and session contracts with no saved ID changes.
+- Passed npm run check (917 unit, 52 backend), lint and build. Workshop tests cover all 1,560 questions, 1,340 eligible topic questions and model targets. Chromium covered fa/bi/en, both themes, 320–1360 px, keyboard, offline slider, all subjects, twelve years, Back, three free labs and ten guided labs. All twelve PDF URLs returned HTTP 200.
+- Publishing to main. Physical phones and independent regrading of the archive remain unverified. Next check touch controls on iOS Safari.
+
 ### 2026-12-30 — Codex · Quick Practice redesign (baseline f744d30)
 - Updated QuickPracticeStudio.tsx and quick-practice.css with an Omran-C header, round controls, compact progress and a responsive subject picker. Kept queue, storage and cross-module links intact.
 - Passed npm run check and npm run build. Captured Chromium at 320, 360, 390, 430 and 1360 px across fa, bi and en with both themes represented. Verified delayed load, offline answers, reload, keyboard start, all modes, review and Back. Rechecked tablet widths after adjusting the illustration.

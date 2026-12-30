@@ -1,3 +1,5 @@
+import { ExamWorkshop } from './ExamWorkshop';
+import { beamExercise } from '../../lib/journey/workshop';
 import { PracticeLabs } from './PracticeLabs';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -7,14 +9,22 @@ import {
   CheckCircle2,
   Clock,
   Compass,
-  FlaskConical,
+  AudioLines,
+  Braces,
+  ChevronLeft,
+  ChevronRight,
+  Construction,
+  DraftingCompass,
+  Eye,
+  Layers3,
+  ListChecks,
+  ScanSearch,
+  Spline,
   Gamepad2,
   Home,
   Keyboard,
   NotebookPen,
-  Play,
   Ruler,
-  Sparkles,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import {
@@ -38,7 +48,7 @@ import { InteractiveArchetypeRunner } from './InteractiveArchetypeRunners';
 import { StaticsBeamLab } from './StaticsBeamLab';
 import type { JourneyPage } from './JourneyNavigation';
 
-export interface InteractiveExerciseHubProps {
+export interface InteractiveExerciseHubProps extends Pick<React.ComponentProps<typeof ExamWorkshop>, 'start' | 'openYear'> {
   p: Progress;
   commit: (progress: Progress, attempt?: JourneyAttemptEvent) => void;
   langMode: LangMode;
@@ -47,7 +57,13 @@ export interface InteractiveExerciseHubProps {
   onNavigate?: (page: JourneyPage) => void;
 }
 
-const FLAGSHIP_ID = 'ex_statics_beam_6m';
+const FLAGSHIP_ID = beamExercise.id;
+const exerciseIcons = {
+  statics_beam_session: DraftingCompass, symbol_unit_match: Ruler,
+  formula_builder: Braces, solution_completion: ListChecks,
+  connection_visual_id: Eye, sieve_selection: Layers3, error_spotting: ScanSearch,
+  deflection_prediction: Spline, audio_with_transcript: AudioLines, execution_decision: Construction,
+} satisfies Record<InteractiveArchetype, typeof Ruler>;
 
 function itemRecordKey(item: { id: string; slot: number }): string {
   return `${item.id}.${item.slot}`;
@@ -60,6 +76,8 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
   initialExerciseId,
   onClearInitialExercise,
   onNavigate,
+  start,
+  openYear,
 }) => {
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
@@ -190,10 +208,7 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
     setAttemptRecorded(true);
   };
 
-  const flagship = INTERACTIVE_EXERCISE_MAP[FLAGSHIP_ID];
-  const flagshipDone = flagship
-    ? Boolean(p.records[itemRecordKey(flagship.linkedItem)]?.passed)
-    : false;
+  const flagshipDone = Boolean(p.records[itemRecordKey(beamExercise.linkedItem)]?.passed);
 
   if (activeExercise) {
     const alreadyPassed = Boolean(p.records[itemRecordKey(activeExercise.linkedItem)]?.passed);
@@ -208,7 +223,7 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
             onClick={closeExercise}
           >
             <BackArrow size={17} aria-hidden="true" />
-            <span>{t('بازگشت به فهرست آزمایشگاه‌های تعاملی', 'Back to Interactive Labs')}</span>
+            <span>{t('بازگشت به کارگاه', 'Back to workshop')}</span>
           </button>
 
           <div className="trip-ilab-topbar-meta">
@@ -292,157 +307,50 @@ export const InteractiveExerciseHub: React.FC<InteractiveExerciseHubProps> = ({
     );
   }
 
-  const archetypeOrder: Record<InteractiveArchetype, string> = {
-    statics_beam_session: '01',
-    symbol_unit_match: '02',
-    formula_builder: '03',
-    solution_completion: '04',
-    connection_visual_id: '05',
-    sieve_selection: '06',
-    error_spotting: '07',
-    deflection_prediction: '08',
-    audio_with_transcript: '09',
-    execution_decision: '10',
-  };
-
+  const Next = fa ? ChevronLeft : ChevronRight;
   return (
     <section className="trip-ilab-hub" data-testid="interactive-exercise-hub">
+      <ExamWorkshop p={p} fa={fa} start={start} openYear={openYear} beamDone={flagshipDone}
+        launchBeam={() => openExercise(FLAGSHIP_ID)}/>
       <PracticeLabs fa={fa}/>
-      {/* Flagship Statics 6 m Beam Hero */}
-      {flagship && (
-        <div className="trip-sky trip-ilab-hero" data-testid="interactive-flagship-hero">
-          <div className="trip-ilab-hero-copy">
-            <span className="trip-kicker">
-              <FlaskConical size={16} aria-hidden="true" />
-              <span>{t('آزمایشگاه تعاملی ویژه · استاتیک و تحلیل سازه', 'Featured Interactive Lab · Statics & Structural Analysis')}</span>
-            </span>
-            <h1>{flagship.title[i]}</h1>
-            <p>{flagship.objective[i]}</p>
-
-            <div className="trip-ilab-hero-actions">
-              <button
-                type="button"
-                className="trip-gold"
-                data-testid="launch-flagship-statics"
-                onClick={() => openExercise(flagship.id)}
-              >
-                <Play size={16} fill="currentColor" />
-                <span>
-                  {flagshipDone
-                    ? t('اجرای دوبارهٔ آزمایشگاه تیر ۶ متری', 'Replay 6 m Beam Statics Lab')
-                    : t('شروع آزمایشگاه استاتیک تیر ۶ متری', 'Launch 6 m Beam Statics Lab')}
-                </span>
-              </button>
-              <span className="trip-ilab-hero-pill tabular-nums">
-                {t(
-                  `${n(completedCount)} از ${n(INTERACTIVE_EXERCISES.length)} آزمایشگاه کامل‌شده`,
-                  `${completedCount} of ${INTERACTIVE_EXERCISES.length} labs completed`
-                )}
-              </span>
-            </div>
-          </div>
-
-          <div className="trip-ilab-hero-specs" dir="ltr">
-            <div>
-              <span>L</span>
-              <strong>6 m</strong>
-            </div>
-            <div>
-              <span>P</span>
-              <strong>12 kN</strong>
-            </div>
-            <div>
-              <span>R_A = R_B</span>
-              <strong>6 kN</strong>
-            </div>
-            <div>
-              <span>M_max</span>
-              <strong>18 kN·m</strong>
-            </div>
-          </div>
+      <section className="workshop-catalog">
+        <div className="workshop-heading">
+          <h2>{t('آزمایش‌های مرحله‌ای', 'Guided labs')}</h2>
+          <span><CheckCircle2 size={17}/>{t(`${n(completedCount)} از ${n(INTERACTIVE_EXERCISES.length)} تکمیل شده`, `${completedCount} of ${INTERACTIVE_EXERCISES.length} complete`)}</span>
         </div>
-      )}
-
-      {/* Filter Bar & 10-Archetype Catalog */}
-      <div className="trip-panel trip-ilab-catalog">
-        <div className="trip-ilab-catalog-head">
-          <div>
-            <h2>{t('کاتالوگ ۱۰ الگوی تعاملی مهندسی عمران', 'Catalog of 10 Civil Engineering Interactive Archetypes')}</h2>
-            <p className="trip-map-sub">
-              {t(
-                'تمامی تمرین‌ها بدون نیاز به کشیدن و رها کردن (لمس، کلیک و صفحه‌کلید)، با قرارداد علامت شفاف، تفکیک خطای عدد از واحد SI و ثبت دقیق یک تلاش کار می‌کنند.',
-                'All exercises are 100% drag-free (touch, click & keyboard), with explicit sign conventions, SI unit diagnostics, and exact single-attempt recording.'
-              )}
-            </p>
-          </div>
-
-          <div className="trip-branch-bar" role="group" aria-label={t('فیلتر آزمایشگاه‌ها', 'Filter labs')}>
-            {([
-              ['all', t('همه (۱۰ الگو)', 'All (10)')],
-              ['flagship', t('جلسهٔ کامل استاتیک', 'Flagship Statics')],
-              ['drills', t('۹ الگوی تخصصی', '9 Core Archetypes')],
-            ] as const).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={filterKind === key}
-                className={filterKind === key ? 'active' : ''}
-                onClick={() => setFilterKind(key)}
-              >
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
+        <div className="workshop-filter" role="group" aria-label={t('فیلتر آزمایشگاه‌ها', 'Filter labs')}>
+          {([
+            ['all', t('همه', 'All')],
+            ['flagship', t('استاتیک', 'Statics')],
+            ['drills', t('تمرین‌های تخصصی', 'Specialist drills')],
+          ] as const).map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={filterKind === key} onClick={() => setFilterKind(key)}>
+              {label}
+            </button>
+          ))}
         </div>
-
-        <div className="trip-ilab-grid" data-testid="interactive-catalog-grid">
-          {visibleExercises.map((ex) => {
+        <div className="workshop-grid" data-testid="interactive-catalog-grid">
+          {visibleExercises.map(ex => {
             const passed = Boolean(p.records[itemRecordKey(ex.linkedItem)]?.passed);
-            const isFlagship = ex.id === FLAGSHIP_ID;
+            const Icon = exerciseIcons[ex.archetype];
             return (
-              <button
-                key={ex.id}
-                type="button"
-                data-testid={`interactive-card-${ex.id}`}
-                className={`trip-ilab-card${isFlagship ? ' flagship' : ''}${passed ? ' done' : ''}`}
-                onClick={() => openExercise(ex.id)}
-              >
-                <div className="trip-ilab-card-top">
-                  <span className="trip-ilab-card-num tabular-nums">
-                    {isFlagship ? (
-                      <Sparkles size={14} aria-hidden="true" />
-                    ) : (
-                      archetypeOrder[ex.archetype]
-                    )}
-                    <span>{ex.archetypeLabel[i]}</span>
+              <button key={ex.id} type="button" data-testid={`interactive-card-${ex.id}`}
+                onClick={() => openExercise(ex.id)} title={ex.objective[i]}>
+                <span className="workshop-icon"><Icon size={23}/></span>
+                <span>
+                  <span className="workshop-meta">
+                    {ex.archetypeLabel[i]}
+                    {passed ? <span className="trip-ilab-done-pill"><CheckCircle2 size={14}/>{t('تکمیل', 'Done')}</span>
+                      : <span className="trip-ilab-time"><Clock size={13}/>{n(ex.estimatedMinutes)} {t('دقیقه', 'min')}</span>}
                   </span>
-                  {passed ? (
-                    <span className="trip-ilab-done-pill">
-                      <CheckCircle2 size={14} aria-hidden="true" />
-                      <span>{t('تکمیل', 'Done')}</span>
-                    </span>
-                  ) : (
-                    <span className="trip-ilab-time tabular-nums">
-                      <Clock size={13} aria-hidden="true" />
-                      {t(`${n(ex.estimatedMinutes)} دق`, `${ex.estimatedMinutes}m`)}
-                    </span>
-                  )}
-                </div>
-
-                <h3>{ex.title[i]}</h3>
-                <p>{ex.objective[i]}</p>
-
-                <div className="trip-ilab-card-foot">
-                  <span>{ex.expectedUnitLabel[i]}</span>
-                  <strong className="trip-ilab-card-go">
-                    {passed ? t('تمرین مجدد ←', 'Replay →') : t('شروع تمرین ←', 'Start →')}
-                  </strong>
-                </div>
+                  <strong>{ex.title[i]}</strong>
+                </span>
+                <Next size={20} aria-hidden="true"/>
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
       {onNavigate && (
         <nav

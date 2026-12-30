@@ -832,6 +832,8 @@ function Roadmap({
           />
         ) : examTab === 'interactive_labs' ? (
           <InteractiveExerciseHub
+            start={start}
+            openYear={openArshadYear}
             p={p}
             commit={commit}
             langMode={langMode}
