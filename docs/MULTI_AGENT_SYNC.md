@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Journey Today redesign (baseline 65a0918)
+- In `src/components/journey/`, TodayPlan and BridgeSkyline now pair Omran-C with `public/images/journey-bridge.webp`. TodayTrail, its CSS and valley SVG show the current chapter using existing node metadata. JourneyView shares the lesson/review launcher with BridgeChapterMap. JourneyNavigation, today.css and harmony.css compact the tools. The full-map action uses existing history fields. No progress, content, API or storage changes.
+- Updated the WebP count guard and Journey cases in `scripts/verify_browser_e2e.mjs`. Wait for the new document after reload and skip haptics before browser activation in answerFeedback.
+- Verified `npm run check`, production build and focused mobile browser run (40/40 including server probes). Chromium covered fa/bi/en, light/dark, nine widths from 320 to 1440, keyboard, Back, slow artwork, long chapters, resume and completing a loaded lesson offline.
+- Local only. Live signed-in sync and physical-device haptics remain untested. Next check the Today → chapter map round trip on a signed-in phone before release.
+
 ### 2026-12-30 — Journey · Redesign Chapter Map (`BridgeChapterMap`) & refine Unit 1 titles
 - Upgraded `/journey` → `نقشهٔ فصل‌ها` (`BridgeChapterMap.tsx`, `chapter-map.css`, `src/lib/journey/chapter_map.ts`, `src/lib/journey/chapter_map.test.ts`): introduced a Duolingo-inspired engineering trail with discipline-colored unit banners, winding 3D tactile stepping-stone medallions with radial SVG mastery rings, RTL/LTR-mirrored cubic-Bézier structural cable threading through medallion centers, floating `شروع کن!`/`مرور کن!` callouts, Hero Bridge HUD + live study pulse strip (`پرش به گام فعلی`), numbered chapter minimap rail, branch/status/search filters, Omran-C trail companion, unit capstone trophy, and collapsible chapter directory while preserving all existing E2E hooks and desktop inspector/practice cards.
 - Renamed Unit 1 (`start`) and its three SI-warmup drills (`volume`, `moment`, `stress` — IDs preserved for saved progress & E2E parity) in `src/data/journey.ts` and `src/data/journey/journey_drills.ts` to academic Persian civil engineering titles (`مبانی محاسبات و تبدیل واحدها`: `حجم بتن و تبدیل واحدهای SI`، `گشتاور و بازوی نیرو (مبانی استاتیک)`، `تنش محوری و واحد مگاپاسکال (MPa)`) and added an exam-mode warmup notice letting Master's exam candidates jump directly to Unit 2.

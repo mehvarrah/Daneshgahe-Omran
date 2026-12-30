@@ -37,15 +37,68 @@ const road = stage('راه و روسازی', 'Roads & pavement', 'f4_geometric',
 const dynamics = stage('سازه در زلزله', 'Seismic response', 'f7_seismology', 'f7_dynamics', 'f7_mdof', 'f7_spectrum', 'f7_modal_spec');
 const advanced = stage('تحلیل پیشرفته', 'Advanced analysis', 'f2_matrix', 'f2_stiffness', 'f2_stability_buckling', 'f2_fem_basics', 'f2_nonlinear_analysis');
 
-const analysisMethods = stage('روش‌های تحلیل', 'Analysis methods', 'f2_det_indet', 'f2_force_method', 'f2_disp_method', 'f2_moment_dist', 'f2_influence_lines');
 
+// Canonical lessons only. A faculty alias points to reading material, not a second credit.
 export const examFoundationStages = {
-  english: [english],
-  math: [math, calculus],
-  solids: [statics, mechanics, structures, analysisMethods],
-  geotech: [soil, foundation],
-  fluids: [water],
-  design: [concrete, steel, road],
+  math: [
+    stage('حساب از صفر', 'Arithmetic from zero', 'calc_fraction', 'calc_ratio', 'calc_percent', 'calc_power'),
+    start,
+    stage('از مجهول تا بردار', 'Unknowns to vectors', 'calc_linear', 'calc_triangle', 'f12_a1', 'f12_a2', 'f12_a3', 'f12_a4'),
+    stage('تابع، حد و مشتق', 'Functions, limits and slopes', 'f12_b1', 'calc_slope', 'f12_b2', 'f12_b3'),
+    stage('انتگرال و مساحت', 'Integrals and area', 'calc_area', 'f12_b4', 'f12_b5'),
+    stage('حساب چندمتغیره', 'Multivariable calculus', 'f12_c1', 'f12_c2', 'f12_c3', 'f12_c4', 'f12_c5'),
+    stage('دستگاه معادلات و ماتریس', 'Linear systems and matrices', 'f12_d1', 'f12_d2', 'f12_d3', 'f12_d4', 'f12_d5', 'f12_d6'),
+    stage('معادلات دیفرانسیل و لاپلاس', 'Differential equations and Laplace transforms', 'f12_e1', 'f12_e2', 'f12_e3', 'f12_e4', 'f12_e5', 'f12_e6'),
+    stage('اعداد مختلط، سری و تبدیل', 'Complex numbers, series and transforms', 'f12_f1', 'f12_f2', 'f12_f3'),
+    stage('معادلات میدان و احتمال', 'Field equations and probability', 'f12_f4', 'f12_f5', 'f12_f6', 'f12_h1'),
+  ],
+  english: [
+    stage('زبان از اولین جمله تا مقایسه', 'First sentences and comparisons', 'eng_g_pre_a1_01', 'eng_g_a1_01', 'eng_g_a2_01'),
+    stage('جملهٔ علمی و درک متن', 'Scientific grammar and reading', 'eng_g_b1_01', 'eng_g_b2_01'),
+    stage('واژگان کارگاه و سازه', 'Construction and structure vocabulary', 'loads', 'materials', 'site', 'eng_esp_mth_01', 'eng_esp_str_01'),
+    stage('خواندن متن تخصصی عمران', 'Civil engineering passages', 'eng_esp_geo_01', 'eng_esp_hyd_01', 'eng_esp_trn_01', 'eng_esp_cem_01', 'eng_esp_env_01'),
+    stage('استنباط و تحلیل متن پیشرفته', 'Inference and critical reading', 'eng_g_c1_01', 'eng_g_c2_01'),
+  ],
+  solids: [
+    stage('نیرو و رسم جسم آزاد', 'Forces and free bodies', 'f1_statics_basics', 'f1_vectors', 'f1_moments', 'f1_equilibrium', 'reaction'),
+    stage('خرپا، قاب و مسیر بار', 'Trusses, frames and load paths', 'f1_trusses', 'f1_frames_machines', 'f1_friction', 'f1_load_path'),
+    stage('هندسهٔ مقطع و رفتار ماده', 'Section geometry and material response', 'f1_centroid', 'f1_inertia', 'strain', 'mech_stress_strain', 'mech_hooke'),
+    stage('بار محوری و پیچش', 'Axial force and torsion', 'axial', 'torsion'),
+    stage('خمش، برش و خیز تیر', 'Beam bending, shear and deflection', 'beam_udl', 'bending', 'mech_vm', 'mech_deflection'),
+    stage('تنش مرکب، شکست و کمانش', 'Combined stress, failure and buckling', 'mech_mohr', 'mech_failure', 'mech_buckling'),
+    stage('تحلیل سازه‌های معین', 'Determinate analysis', 'f2_intro_foundations', 'f2_prereq_review', 'f2_det_indet', 'f2_det_beams_nvm', 'f2_truss_analysis', 'f2_frame_analysis'),
+    stage('کار مجازی، انرژی و خط تأثیر', 'Virtual work, energy and influence lines', 'f1_virtual_work', 'f2_energy_methods', 'f2_influence_lines'),
+    stage('سازه‌های نامعین', 'Indeterminate structures', 'f2_force_method', 'f2_disp_method', 'f2_slope_deflection', 'f2_moment_dist'),
+    stage('تحلیل ماتریسی و پایداری', 'Matrix analysis and stability', 'f2_matrix', 'f2_stiffness', 'f2_3d_structures', 'f2_stability_buckling'),
+  ],
+  geotech: [
+    stage('شناخت خاک و روابط سه‌فازی', 'Soil phases and classification', 'f3_phase', 'soil_void', 'soil_water', 'f3_classification', 'f3_compaction'),
+    stage('جریان در خاک و تنش مؤثر', 'Seepage and effective stress', 'f3_permeability', 'soil_darcy', 'f3_effective_stress', 'pressure'),
+    stage('نشست و مقاومت برشی', 'Settlement and shear strength', 'f3_consolidation', 'soil_time', 'f3_shear_strength', 'soil_shear'),
+    stage('گود و سازهٔ نگهبان', 'Excavation and earth pressure', 'f3_site_investigation', 'f3_lateral_pressure', 'soil_wall', 'f3_excavation'),
+    stage('پی سطحی، شمع و شیب', 'Shallow footings, piles and slopes', 'f3_bearing', 'soil_footing', 'f3_deep_fdn', 'f3_slope_stability'),
+  ],
+  fluids: [
+    stage('خواص سیال و فشار', 'Fluid properties and pressure', 'f8_water_zero', 'fluid_density', 'fluid_viscosity', 'fluid_pressure'),
+    stage('هیدرواستاتیک و شناوری', 'Hydrostatics and buoyancy', 'fluid_gate', 'fluid_float', 'f8_fluids'),
+    stage('پیوستگی، انرژی و تکانه', 'Continuity, energy and momentum', 'flow', 'fluid_mass', 'fluid_continuity', 'fluid_head', 'fluid_jet'),
+    stage('جریان در لوله و افت انرژی', 'Pipe flow and head loss', 'fluid_reynolds', 'fluid_darcy', 'fluid_local', 'fluid_pump', 'f8_hydraulics'),
+    stage('کانال باز و جریان بحرانی', 'Open channels and critical flow', 'channel_radius', 'channel_froude', 'channel_energy', 'channel_critical', 'f8_open_channel'),
+    stage('پرش، جریان یکنواخت و سازهٔ آبی', 'Jumps, uniform flow and hydraulic structures', 'channel_jump', 'channel_manning', 'f8_structures', 'f8_sediment_river'),
+  ],
+  design: [
+    stage('مصالح و کنترل کیفیت بتن', 'Concrete materials and quality control', 'f5_cement_agg', 'f5_mix_design', 'f5_fresh_concrete', 'f5_hardened_mech', 'f5_qc_statistics'),
+    stage('تیر بتن‌آرمه و مهار میلگرد', 'RC beams and anchorage', 'f5_rc_behavior', 'rc_ratio', 'f5_beam_design', 'f5_shear_torsion', 'f5_anchorage', 'f5_serviceability'),
+    stage('ستون، دال، دیوار و پی', 'Columns, slabs, walls and footings', 'f5_col_design', 'f5_slab_design', 'f5_shear_wall', 'f5_footing'),
+    stage('رفتار لرزه‌ای و پیش‌تنیدگی', 'Seismic behaviour and prestressing', 'f5_seismic_smf', 'f5_prestressed'),
+    stage('مقاطع فولادی و مبانی طراحی', 'Steel sections and design basis', 'f6_intro_fundamentals', 'f6_properties', 'f6_sections_geometry', 'f6_design_philosophy'),
+    stage('کشش، فشار و پایداری', 'Steel tension, compression and stability', 'f6_tension', 'steel_slender', 'f6_compression', 'f6_columns', 'f6_stability'),
+    stage('اعضای خمشی و قاب', 'Flexural members and frames', 'f6_beams', 'f6_plate_girder', 'f6_composite_col', 'f6_frames'),
+    stage('اتصالات و جزئیات فولادی', 'Steel connections and detailing', 'f6_bolted', 'f6_welded', 'f6_detailing'),
+    stage('مسیر، قوس و دید', 'Alignment, curves and sight distance', 'f4_intro', 'f4_geometric', 'road_grade', 'f4_curves', 'f4_sight'),
+    stage('عملیات خاکی، زهکشی و ترافیک', 'Earthworks, drainage and traffic', 'f4_earthwork', 'road_cut', 'f4_machinery', 'f4_drainage', 'f4_traffic'),
+    stage('مصالح و طرح روسازی', 'Pavement materials and design', 'f4_materials', 'f4_flex_pave', 'f4_rigid_pave', 'f4_pave_eval'),
+  ],
 };
 
 const konkoorStages: Stage[] = [
@@ -119,11 +172,8 @@ export function stagesFor(goal: Goal, specialty: Specialty = 'structures'): Stag
 }
 
 export const paths: Record<Goal, Stage[]> = {
-  exam: [start, math, calculus, english, statics, mechanics, structures,
-    analysisMethods,
-    soil, foundation, water, concrete, steel, road,
-    stage('جمع‌بندی محاسبات', 'Mixed calculations', 'reaction', 'pressure', 'flow'),
-    ...konkoorStages],
+  // Retain the original three warm-up credits and guest landing chapter.
+  exam: [start, ...Object.values(examFoundationStages).flat().filter(s => s !== start), ...konkoorStages],
   engineer: [start, math, calculus,
     stage('علوم پایه و نقشه', 'Basic science & drawing', 'f12_physics1', 'f12_physics1_newton', 'f12_physics1_energy', 'f12_physics1_momentum_rotation', 'f12_physics1_oscillation', 'f12_physics2', 'f12_physics2_thermo', 'f12_physics2_electrostatics', 'f12_physics2_circuits', 'f12_physics2_magnetism_optics', 'f12_chemistry', 'f12_chemistry_stoichiometry', 'f12_chemistry_acid_base', 'f12_chemistry_redox_corrosion', 'f12_chemistry_cement_materials', 'f10_technical_drawing', 'f10_drawing_standards', 'f10_drawing_projection', 'f10_drawing_architectural', 'f10_drawing_structural', 'f10_drawing_practice_cad', 'f10_general_courses', 'f10_general_curriculum_plan', 'f10_general_ethics', 'f10_general_law_contracts', 'f10_general_professional_skills', 'f10_general_technical_english'),
     statics,

@@ -93,8 +93,8 @@ test('all active public/images and src/assets/images raster files are valid WebP
   }
   assert.equal(
     pubWebpCount,
-    40 + omranC.length + avatars.length + 15 + workshops.length + startHere.length,
-    'Expected first-day bridge, start-here graphics, workshop, studio previews, campus, faculty, lesson, Omran-C, and profile avatar WebP images'
+    41 + omranC.length + avatars.length + 15 + workshops.length + startHere.length,
+    'Expected journey bridge, first-day bridge, start-here graphics, workshop, studio previews, campus, faculty, lesson, Omran-C, and profile avatar WebP images'
   );
   assert.equal(srcWebpCount, 14, 'Expected 14 active optimized WebP files in src/assets/images (including ch02_building_sdof_concept.webp)');
 

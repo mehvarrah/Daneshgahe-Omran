@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="210" viewBox="0 0 760 210" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="lawn" x2="0" y2="1">
+      <stop stop-color="#ecfbe7"/><stop offset="1" stop-color="#b9eaa8"/>
+    </linearGradient>
+    <linearGradient id="river" x2=".95" y2=".3">
+      <stop stop-color="#68d5e8"/><stop offset="1" stop-color="#a7edfa"/>
+    </linearGradient>
+    <g id="fir">
+      <ellipse cx="5" cy="0" rx="18" ry="5" fill="#418a62" opacity=".23"/>
+      <path d="M-3 -21H3V0H-3Z" fill="#996048"/>
+      <path d="M0 -54Q-7 -50 -16 -25L-11 -26Q-22 -8 -18 -7Q0 0 18 -7Q21 -9 11 -26L16 -25Q8 -49 0 -54" fill="#38b77c"/>
+      <path d="M0 -54Q-7 -50 -16 -25L-11 -26Q-22 -8 -18 -7Q-9 -4 0 -4Z" fill="#6bd785"/>
+      <path d="M-12 -26Q0 -20 12 -26L16 -25Q4 -55 0 -54Q-4 -54 -16 -25Z" fill="#4fc87c"/>
+      <path d="M0 -54Q-4 -54 -16 -25Q-8 -22 0 -22Z" fill="#95e787"/>
+      <path d="M-11 -25Q1 -20 12 -26L14 -22Q0 -16 -11 -25" fill="#22976c"/>
+    </g>
+    <g id="bush">
+      <ellipse rx="25" ry="5" fill="#48ad63" opacity=".22"/>
+      <path d="M-22 0Q-26 -13 -14 -12Q-10 -29 3 -23Q11 -20 10 -12Q24 -15 21 0Z" fill="#67cb66"/>
+      <path d="M-22 0Q-26 -13 -14 -12Q-10 -29 3 -23Q7 -22 8 -19Q-3 -20 -6 -10Q-18 -9 -17 0Z" fill="#acf16e"/>
+    </g>
+    <g id="grass" fill="#79c972"><path d="M0 0L-3 -7Q1 -6 3 -2Q4 -9 9 -9L6 0Z"/></g>
+    <g id="flower">
+      <use href="#grass"/><circle cx="1" cy="-7" r="4" fill="white"/><circle cx="1" cy="-7" r="2" fill="#ffc149"/>
+    </g>
+    <path id="water" d="M319 -5C289 61 410 52 387 102S323 168 371 216"/>
+  </defs>
+  <path d="M0 29Q56 -7 166 32Q290 76 442 24Q551 -15 760 20V210H0" fill="#ddf5ef"/>
+  <path d="M0 45Q126 3 227 24T471 37Q688 57 760 0V210H0" fill="url(#lawn)"/>
+  <path d="M0 138Q103 203 226 179T445 189Q594 222 760 144V210H0" fill="#a5de8a" opacity=".65"/>
+  <g fill="none">
+    <use href="#water" stroke="#fff9cd" stroke-width="85"/>
+    <use href="#water" stroke="#61ceda" stroke-width="68"/>
+    <use href="#water" stroke="url(#river)" stroke-width="60"/>
+    <path d="M313 32h10m-3 5h10m35 93h10m-17 42h10m-16 -7h8m-8 26h6" stroke="#e0fbff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <use href="#fir" transform="translate(24 101) scale(1.16)"/><use href="#fir" transform="translate(47 110) scale(.8)"/>
+  <use href="#bush" transform="translate(14 115) scale(.84)"/>
+  <use href="#fir" transform="translate(709 71) scale(.75)"/><use href="#fir" transform="translate(739 64)"/>
+  <use href="#bush" transform="translate(748 76) scale(.87)"/>
+  <use href="#fir" transform="translate(218 204) scale(1.12)"/><use href="#fir" transform="translate(193 211) scale(.78)"/>
+  <use href="#bush" transform="translate(238 213)"/>
+  <use href="#fir" transform="translate(492 53) scale(.72)"/><use href="#fir" transform="translate(511 56) scale(.5)"/>
+  <use href="#bush" transform="translate(482 57) scale(.56)"/>
+  <use href="#bush" transform="translate(734 201)"/><use href="#bush" transform="translate(706 204) scale(.64)"/>
+  <use href="#bush" transform="translate(39 216)"/><use href="#bush" transform="translate(552 216) scale(.84)"/>
+  <use href="#grass" x="125" y="46"/><use href="#grass" x="238" y="43"/><use href="#grass" x="425" y="156"/>
+  <use href="#grass" x="582" y="50"/><use href="#grass" x="643" y="206"/><use href="#grass" x="196" y="98"/>
+  <use href="#grass" x="35" y="149"/><use href="#grass" x="570" y="109"/><use href="#grass" x="709" y="106"/>
+  <use href="#flower" x="64" y="192"/><use href="#flower" x="271" y="184"/><use href="#flower" x="609" y="168"/>
+  <use href="#flower" x="182" y="58"/><use href="#flower" x="455" y="59"/><use href="#flower" x="679" y="198"/>
+</svg>
