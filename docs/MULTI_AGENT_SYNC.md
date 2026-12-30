@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Subject paths for the civil engineering entrance exam
+- The Path destination now opens the exam roadmap for an exam goal. All six subjects connect foundation missions, topic practice, review and timed exams. The chapter map remains accessible from the same screen.
+- The topic index covers all 1,560 questions from 1394–1405 using the existing question IDs and mission slots. Coverage counts answered questions in Journey practice. Topic practice opens the question directly, and Back restores the selected topic. A reload on the path preserves access to the unfinished session.
+- The catalog and scheduling regressions cover question identity, cross-year coverage, errors and due reviews. Chromium checks exercised all six subjects in four phases at 320, 360, 390, 430 and 1280 px. The 390 px check also submitted an answer, returned, reloaded and resumed the session, and opened both exam destinations. Guest-mode tests use local data. Full project checks and production build passed.
+
 ### 2026-12-29 — Codex · Master's exam preparation on Today
 - Baseline 7671a4b already contains the exact supplied IRANSansX files and registers regular and bold.
 - Today now links planning, placement, subject tests, past papers and mistake review in study order. Exam goals expand the sequence by default. Local UI change with no persistence migration.

@@ -37,6 +37,17 @@ const road = stage('راه و روسازی', 'Roads & pavement', 'f4_geometric',
 const dynamics = stage('سازه در زلزله', 'Seismic response', 'f7_seismology', 'f7_dynamics', 'f7_mdof', 'f7_spectrum', 'f7_modal_spec');
 const advanced = stage('تحلیل پیشرفته', 'Advanced analysis', 'f2_matrix', 'f2_stiffness', 'f2_stability_buckling', 'f2_fem_basics', 'f2_nonlinear_analysis');
 
+const analysisMethods = stage('روش‌های تحلیل', 'Analysis methods', 'f2_det_indet', 'f2_force_method', 'f2_disp_method', 'f2_moment_dist', 'f2_influence_lines');
+
+export const examFoundationStages = {
+  english: [english],
+  math: [math, calculus],
+  solids: [statics, mechanics, structures, analysisMethods],
+  geotech: [soil, foundation],
+  fluids: [water],
+  design: [concrete, steel, road],
+};
+
 const konkoorStages: Stage[] = [
   stage('آزمون کنکور ۱۴۰۵ (کد 132A)', 'Konkoor 1405 (132A)', 'k1405_english', 'k1405_math', 'k1405_solids', 'k1405_geotech', 'k1405_fluids', 'k1405_design'),
   stage('آزمون کنکور ۱۴۰۴ (کد 332C)', 'Konkoor 1404 (332C)', 'k1404_english', 'k1404_math', 'k1404_solids', 'k1404_geotech', 'k1404_fluids', 'k1404_design'),
@@ -109,7 +120,7 @@ export function stagesFor(goal: Goal, specialty: Specialty = 'structures'): Stag
 
 export const paths: Record<Goal, Stage[]> = {
   exam: [start, math, calculus, english, statics, mechanics, structures,
-    stage('روش‌های تحلیل', 'Analysis methods', 'f2_det_indet', 'f2_force_method', 'f2_disp_method', 'f2_moment_dist', 'f2_influence_lines'),
+    analysisMethods,
     soil, foundation, water, concrete, steel, road,
     stage('جمع‌بندی محاسبات', 'Mixed calculations', 'reaction', 'pressure', 'flow'),
     ...konkoorStages],

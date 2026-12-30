@@ -524,7 +524,7 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
           {isExamGoal && (
             <button type="button" onClick={() => onOpenArshadYear(1405)}>
               <FileText size={19} />
-              <span>{t('آزمون‌های رسمی ۱۴۰۰–۱۴۰۵', 'Official 1400–1405 exams')}</span>
+              <span>{t('آزمون‌های رسمی ۱۳۹۴–۱۴۰۵', 'Official 1394–1405 exams')}</span>
               <b className="tabular-nums">{n(ARSHAD_1264_EXAMS.length)}</b>
             </button>
           )}

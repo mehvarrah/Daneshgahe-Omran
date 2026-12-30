@@ -1,0 +1,198 @@
+.er-shell {
+  min-width: 0;
+}
+.er-switch,
+.er-phases,
+.er-tools {
+  display: flex;
+  gap: 0.3rem;
+  align-items: stretch;
+}
+.er-switch,
+.er-path {
+  margin: 0 auto 12px;
+  max-width: 780px;
+}
+.er-switch {
+  background: var(--jy-face);
+  border: 1px solid var(--jy-line);
+  padding: 4px;
+  border-radius: 18px;
+}
+.er-shell :is(.er-switch, .er-phases, .er-tools) button,
+.er-path :is(.er-primary, .er-link, .er-lesson, .er-resume) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 0;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.55;
+  border-radius: 12px;
+}
+.er-switch button,
+.er-phases button,
+.er-tools button {
+  flex: 1;
+}
+.er-switch svg,
+.er-path svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.er-switch button[aria-pressed='true'],
+.er-phases button[aria-pressed='true'] {
+  background: #0b61c9;
+  color: white;
+  font-weight: 700;
+}
+.er-path {
+  background: var(--jy-face);
+  border: 1px solid var(--jy-line);
+  border-radius: 22px;
+  overflow: hidden;
+  font-size: 1rem;
+}
+.er-head {
+  padding: clamp(18px, 4vw, 32px);
+  background: #10395c;
+  color: #f5fbff;
+  display: grid;
+  gap: 0.65rem;
+}
+.er-head h1,
+.er-content h2 {
+  font-size: clamp(1.15rem, 4vw, 1.55rem);
+  text-align: start;
+  font-weight: 750;
+  line-height: 1.6;
+  margin: 0;
+}
+.er-path label {
+  display: grid;
+  gap: 4px;
+  font-weight: 650;
+  min-width: 0;
+}
+.er-path select {
+  max-width: 100%;
+  width: 100%;
+  min-height: 46px;
+  font: inherit;
+  cursor: pointer;
+  padding-inline: 0.6rem;
+  color: inherit;
+  background: var(--jy-face);
+  border: 1px solid var(--jy-line);
+  border-radius: 10px;
+}
+.er-head select {
+  background: #164769;
+  border-color: #6292b5;
+  color: white;
+}
+.er-path p {
+  margin: 0;
+  line-height: 1.85;
+  text-align: start;
+}
+.er-head progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #58dbc4;
+}
+.er-head small {
+  color: #dcf4ff;
+}
+.er-resume {
+  border: 1px solid #78a7c7;
+}
+.er-phases {
+  padding: 6px;
+  border-bottom: 1px solid var(--jy-line);
+}
+.er-phases button {
+  flex-direction: column;
+  gap: 2px !important;
+  padding: 0.35rem 0;
+}
+.er-content {
+  padding: clamp(15px, 3vw, 26px);
+  display: grid;
+  gap: 12px;
+}
+.er-content details {
+  border-block-end: 1px solid var(--jy-line);
+}
+.er-content summary {
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.er-content summary::-webkit-details-marker {
+  display: none;
+}
+.er-content summary small {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  direction: ltr;
+}
+.er-content details[open] summary svg {
+  transform: rotate(180deg);
+}
+.er-path .er-lesson {
+  justify-content: start;
+  padding: 0.55rem 0.6rem;
+  text-align: start;
+  width: 100%;
+}
+.er-lesson svg,
+.er-link,
+.er-tools {
+  color: var(--jy-accent);
+}
+.er-lesson:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.er-path .er-primary {
+  background: #095fc9;
+  color: white;
+  font-weight: 700;
+  padding: 0.65rem 1rem;
+}
+.er-link,
+.er-tools button {
+  font-weight: 650;
+  padding: 0.4rem 0.8rem;
+}
+.er-tools {
+  border-top: 1px solid var(--jy-line);
+  padding: 5px;
+}
+.er-switch button:focus-visible,
+.er-path :is(button, a, select, summary):focus-visible {
+  outline: 3px solid #2e9bf5;
+  outline-offset: -3px;
+}
+@media (min-width: 660px) {
+  .er-head {
+    grid-template-columns: 1fr minmax(180px, 32%);
+  }
+  .er-head h1 {
+    align-self: center;
+  }
+  .er-head :is(small, p, progress, .er-resume) {
+    grid-column: 1/-1;
+  }
+  .er-phases button {
+    flex-direction: row;
+    gap: 0.5rem !important;
+  }
+}

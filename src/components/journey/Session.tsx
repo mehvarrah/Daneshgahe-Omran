@@ -79,7 +79,7 @@ export function Session({
   const [error, fail] = useState(false);
   const [retry, retryLoad] = useState(0);
   const [index, setIndex] = useState(resume?.index ?? 0);
-  const [intro, showIntro] = useState(resume?.intro ?? mode !== 'review');
+  const [intro, showIntro] = useState(resume?.intro ?? (mode !== 'review' && !run.fromTopicPractice));
   const [results, setResults] = useState<Record<number, Response>>(resume?.results ?? {});
   const [deadline, setDeadline] = useState(resume?.deadline ?? 0);
   const [seconds, setSeconds] = useState(() => deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 300);

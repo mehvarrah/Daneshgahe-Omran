@@ -803,6 +803,9 @@ async function main() {
         await cdp.evalExpr(`document.querySelector(${JSON.stringify(selector)}).click()`);
       };
       await journeyClick('journey-tab-roadmap');
+      await waitForSelector(cdp, '.er-switch');
+      await cdp.evalExpr("document.querySelector('.er-switch button:last-child').click()");
+
       assert('Bridge progress marker is visible even before the first mission', await waitForSelector(cdp, '.jy-span-deck img') &&
         await cdp.evalExpr("document.querySelector('.jy-span-deck img').offsetWidth >= 32"));
       await cdp.evalExpr("window.scrollTo({ top: 300, behavior: 'instant' })");
@@ -880,6 +883,8 @@ async function main() {
       await cdp.send('Page.reload');
       await waitForSelector(cdp, '[data-testid=journey-tab-roadmap]');
       await cdp.evalExpr("document.querySelector('[data-testid=journey-tab-roadmap]').click()");
+      await waitForSelector(cdp, '.er-switch');
+      await cdp.evalExpr("document.querySelector('.er-switch button:last-child').click()");
       const resumed = await waitForSelector(cdp, '[data-node-id="volume"].done');
       assert('Reload restores earned progress and unlocks the lever mission', resumed &&
         await waitForSelector(cdp, '[data-node-id="moment"].current'));

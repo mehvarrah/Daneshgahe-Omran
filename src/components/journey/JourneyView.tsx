@@ -1,3 +1,4 @@
+import { ExamRoadmap } from './ExamRoadmap';
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
@@ -757,7 +758,9 @@ function Roadmap({
             }}
           />
         ) : (
-          <>
+          <ExamRoadmap p={p} now={now} lang={langMode} start={start} openYear={openArshadYear}
+            drill={onDrillCustomSubject} planner={() => setExamTab('smart_planner')}
+            placement={placement} resume={resumeLesson?.launch}>
             <BridgeChapterMap
               p={p}
               now={now}
@@ -785,7 +788,7 @@ function Roadmap({
               onOpenInteractiveLab={onOpenInteractiveLab}
               onStartMission={startMission}
             />
-          </>
+          </ExamRoadmap>
         )}
         </div>
       </Suspense>
@@ -829,10 +832,9 @@ function StudentJourney(chrome: JourneyChrome) {
   const owner = useJourneyOwner();
   const [resume, setResume] = useState(() => readSession(owner));
   const [run, setRun] = useState<Run | null>(() => {
-    // A bank question left via Back remains resumable from Today. It must not
-    // displace the reverse-engineering quiz or report on a page reload.
+    // Back leaves a resumable draft. Reload should preserve the screen the student returned to.
     const state = typeof window !== 'undefined' ? window.history.state : null;
-    if (state?.journeyPage === 'reverse_engineering' && !state.lesson) return null;
+    if (!state?.lesson && (state?.journeyPage === 'reverse_engineering' || state?.journeyPage === 'roadmap')) return null;
     return resume?.run ?? null;
   });
   const [resumePlacement] = useState(() => !!readPlacement(owner));
