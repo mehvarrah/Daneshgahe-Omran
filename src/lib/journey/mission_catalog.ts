@@ -1,6 +1,7 @@
 // Lightweight catalog shared with Node. The full question bank stays in the client.
 import { ARSHAD_1264_EXAMS } from '../../data/arshad/arshad_1264_exams.ts';
 import { specialties, stagesFor, paths, type Goal, type Specialty } from '../../data/journey.ts';
+import { examEnglish } from '../../data/journey/exam_english.ts';
 import { PLACEMENT_SKILL_DOMAINS } from '../../data/journey/journey_mastery_catalog.ts';
 
 export const trackIds = (goal: Goal, specialty?: Specialty) => stagesFor(goal, specialty).flatMap(stage => stage.ids);
@@ -14,7 +15,7 @@ const slots = new Map<string, { year: number; from: number; count: number }>(ARS
 )));
 
 export function missionSlotCount(id: string): number {
-  return slots.get(id)?.count ?? 2;
+  return slots.get(id)?.count ?? examEnglish[id]?.quizIds.length ?? 2;
 }
 
 export function bankQuestionId(id: string, slot: number): string | undefined {

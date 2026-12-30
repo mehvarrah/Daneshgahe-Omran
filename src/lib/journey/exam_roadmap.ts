@@ -210,11 +210,7 @@ export function examYearSubjectSummary(
       (attempt.scopeSubjectId === 'all' || attempt.scopeSubjectId === subjectId)
   );
   const percents = yearAttempts
-    .map((attempt) =>
-      attempt.scopeSubjectId === 'all'
-        ? attempt.overallPercent
-        : subjectPercentFromAttempt(attempt, subjectId)
-    )
+    .map(attempt => subjectPercentFromAttempt(attempt, subjectId))
     .filter((v): v is number => v !== null);
 
   return {
@@ -262,7 +258,7 @@ export function subjectCoefficientForSpecialty(
 
 export function nextRecommendedPhase(overview: ExamSubjectOverview): ExamRoadmapPhase {
   if (overview.mistakesCount > 0 || overview.dueCount >= 3) return 'review';
-  if (overview.lessonsDone < overview.lessonsTotal && overview.answered === 0) return 'learn';
+  if (overview.lessonsDone < overview.lessonsTotal) return 'learn';
   if (overview.answered < overview.totalQuestions) return 'practice';
   return 'exam';
 }

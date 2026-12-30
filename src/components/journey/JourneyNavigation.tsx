@@ -87,7 +87,7 @@ function readHistoryPage(): JourneyPage | null {
     : null;
 }
 
-export type NavigateJourney = (page: JourneyPage, view?: 'bridge') => void;
+export type NavigateJourney = (page: JourneyPage, view?: 'bridge' | 'exam') => void;
 
 export function useJourneyPage(initial: JourneyPage): [JourneyPage, NavigateJourney] {
   const [page, setPage] = useState<JourneyPage>(() => readHistoryPage() ?? initial);

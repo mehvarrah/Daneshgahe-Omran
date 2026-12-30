@@ -19,7 +19,7 @@ type TodayProps = {
   chapter: StageMetadata; onLaunchNode: (node: NodeMetadata) => void;
   summary: ReturnType<typeof plan>; streak: number; greet: boolean;
   onContinue: () => void; configure: () => void; onReview: () => void;
-  onMistakes: () => void; onPlacement: () => void; onPath: () => void;
+  onMistakes: () => void; onPlacement: () => void; onPath: () => void; onCourse: () => void;
   onPractice?: () => void; onExam?: () => void;
   onPlanner?: () => void;
   resume?: { run: Run; index: number }; save: (p: Progress) => void;
@@ -62,7 +62,7 @@ export function StudyWeek({ week, fa }: { week: ReturnType<typeof recentStudy>; 
 }
 
 export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinue, configure,
-  onReview, onMistakes, onPlacement, onPath, onPlanner, onPractice, onExam, resume, save, chapter, onLaunchNode }: TodayProps) {
+  onReview, onMistakes, onPlacement, onPath, onCourse, onPlanner, onPractice, onExam, resume, save, chapter, onLaunchNode }: TodayProps) {
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
@@ -154,12 +154,13 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
           <ol>
             {([
               [t('برنامهٔ مطالعه', 'Study plan'), p.examDate ? t('برنامهٔ این هفته را ببین', 'See this week’s schedule') : t('تاریخ آزمون و گرایش را انتخاب کن', 'Choose your date and specialty'), onPlanner],
+              [t('مسیر گام‌به‌گام از صفر', 'Step-by-step from zero'), t('آموزش و تست هر شش درس', 'Lessons and practice for all six subjects'), onCourse],
               [t('تعیین سطح', 'Placement'), t('نقطهٔ شروع درس‌ها را پیدا کن', 'Find your starting level'), onPlacement],
               [t('آزمون مبحثی', 'Subject test'), t('درس و تعداد سؤال را انتخاب کن', 'Choose a subject and question count'), onPractice],
               [t('آزمون سال‌های گذشته', 'Past papers'), t('یک دفترچه را زمان‌دار حل کن', 'Sit a timed paper'), onExam],
               [t('تحلیل و جبران', 'Review and repair'), t('به دفترچهٔ اشتباهات برگرد', 'Revisit your mistake notebook'), onMistakes],
             ] as const).map(([name, hint, action], index) => (
-              <li key={index}><button className="jy-row" data-testid={index === 0 ? 'today-open-planner' : undefined} onClick={action}>
+              <li key={index}><button className="jy-row" data-testid={index === 0 ? 'today-open-planner' : index === 1 ? 'today-open-course' : undefined} onClick={action}>
                 <b aria-hidden="true">{n(index + 1)}</b><span><strong>{name}</strong>{hint}</span><Go/>
               </button></li>
             ))}

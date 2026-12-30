@@ -953,3 +953,68 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* The course uses real chapter lessons and short sets from the past papers. */
+.trip .er-course {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 17%, 128px);
+  align-items: center;
+  gap: 12px;
+  padding: clamp(14px, 3vw, 24px);
+  border-radius: 22px;
+  background: linear-gradient(120deg, var(--foam), var(--jy-face));
+  border: 1px solid var(--jy-line);
+}
+.trip .er-course img { width: 100%; height: auto; filter: drop-shadow(0 5px 5px #143d651a); }
+.trip .er-course:dir(rtl) img { transform: scaleX(-1); }
+.trip .er-steps-count, .trip .er-finish h2 {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--jy-accent);
+  font-weight: 820;
+}
+.trip .er-steps-count span { color: var(--sub); font-size: .9rem; }
+.trip .er-course h2 { margin: 10px 0 4px; font-size: clamp(1.13rem, 3vw, 1.48rem); }
+.trip .er-course .er-primary { margin-top: 15px; }
+.trip .er-course-note, .trip .er-finish p { color: var(--sub); line-height: 1.95; font-size: 1rem; }
+.trip .er-subtitle, .trip .er-stage-list small { display: block; font-size: .875rem; color: var(--sub); }
+.trip .er-stage .er-index {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  background: var(--foam);
+  color: var(--jy-accent);
+}
+.trip .er-stage:has([aria-current="step"]) .er-index { background: #095fc9; color: white; }
+.trip .er-stage button.er-lesson { line-height: 1.75; gap: 12px; }
+.trip .er-stage button.er-lesson[data-kind=practice] svg { color: #8854df; }
+.dark .trip .er-stage button.er-lesson[data-kind=practice] svg { color: #cbabfb; }
+.trip .er-stage svg, .trip .er-course svg { flex: none; }
+.trip .er-finish { display: grid; gap: 12px; padding-block: 14px; }
+.trip .er-finish > div { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.trip .er-finish button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px;
+  background: var(--foam);
+  border-radius: 14px;
+}
+.trip .er-finish button span { color: var(--jy-accent); font-weight: 750; }
+.trip .er-finish small { color: var(--sub); font-size: .875rem; }
+@media (max-width: 480px) {
+  .trip .er-content:has(.er-course) { padding: 12px; }
+  .trip .er-course { position: relative; display: block; }
+  .trip .er-course img { position: absolute; inset-inline-end: 10px; top: 10px; width: 50px; }
+  .trip .er-course .er-steps-count { padding-inline-end: 52px; gap: 4px; font-size: .9375rem; min-height: 62px; }
+  .trip .er-course .er-primary { width: 100%; padding-inline: 8px; }
+  .trip .er-stage summary { padding-inline: 8px; }
+}

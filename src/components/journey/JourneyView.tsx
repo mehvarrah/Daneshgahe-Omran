@@ -110,12 +110,14 @@ export type StartMode = 'zero' | 'placement' | 'free';
 function Setup({
   langMode,
   previous,
+  currentGoal,
   isSignedIn,
   onSave,
   cancel,
 }: {
   langMode: LangMode;
   previous: Progress | null;
+  currentGoal: Goal;
   isSignedIn: boolean;
   onSave: (
     goal: Goal,
@@ -127,7 +129,7 @@ function Setup({
   ) => void;
   cancel: () => void;
 }) {
-  const [goal, choose] = useState<Goal>(previous?.goal ?? 'engineer');
+  const [goal, choose] = useState<Goal>(previous?.goal ?? currentGoal);
   const [specialty, setSpecialty] = useState<Specialty>(previous?.specialty ?? 'structures');
   const [target, setTarget] = useState<GoalTarget>(previous?.target ?? 4);
   const [freeOpen, setFreeOpen] = useState(false);
@@ -624,6 +626,7 @@ function Roadmap({
             onReview={() => startReview(due, due[0]?.id, activeStageIndex)}
             onMistakes={() => mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes')}
             onPlacement={placement} chapter={stagesMeta[summary.chapter]} onLaunchNode={launchNode}
+            onCourse={() => setExamTab('roadmap', 'exam')}
             onPath={() => {
               onSelectStage(summary.chapter);
               if (summary.next) onFocusNode(summary.next);
@@ -1017,9 +1020,11 @@ function StudentJourney(chrome: JourneyChrome) {
   }, [config, run, examTab]);
 
   const handleCloseSession = () => {
-    if (run?.originStageIndex !== undefined) {
-      setActiveStageIndex(run.originStageIndex);
-    }
+    // Resumed drafts can predate an expansion of the track. Prefer the stable mission ID.
+    const origin = run?.originNodeId;
+    const originStage = origin ? stagesFor(p.goal, p.specialty).findIndex(stage => stage.ids.includes(origin)) : -1;
+    if (originStage >= 0) setActiveStageIndex(originStage);
+    else if (run?.originStageIndex !== undefined) setActiveStageIndex(run.originStageIndex);
     if (run?.originNodeId) {
       setFocusedNodeId(run.originNodeId);
       setReturnHighlightNodeId(run.originNodeId);
@@ -1090,6 +1095,7 @@ function StudentJourney(chrome: JourneyChrome) {
         <Setup
           langMode={langMode}
           previous={chooseStart ? null : p}
+          currentGoal={p.goal}
           isSignedIn={isSignedIn}
           cancel={closeSetup}
           onSave={(goal, target, specialty, startMode, chosenStartAt, chosenStageIndex) => {
@@ -1119,7 +1125,8 @@ function StudentJourney(chrome: JourneyChrome) {
             } else {
               setActiveStageIndex(plan(nextProgress, new Date()).chapter);
             }
-            if (startMode === 'free' || (chooseStart && startMode === 'zero')) setExamTab('roadmap');
+            if (startMode === 'free') setExamTab('roadmap', 'bridge');
+            if (chooseStart && startMode === 'zero') setExamTab('roadmap', goal === 'exam' ? 'exam' : 'bridge');
             if (startMode === 'placement') {
               setExamTab('mastery_mistakes');
               setOpenPlacementOnMount(true);

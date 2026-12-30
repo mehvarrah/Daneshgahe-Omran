@@ -3,7 +3,6 @@ import {
   AlertCircle,
   BookOpen,
   Calendar,
-  Check,
   CheckCircle2,
   ChevronDown,
   Compass,
@@ -16,7 +15,8 @@ import {
   Target,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
-import { examFoundationStages } from '../../data/journey';
+import { examCourseProgress } from '../../lib/journey/exam_course';
+import { ExamCourse } from './ExamCourse';
 import {
   ARSHAD_1264_EXAMS,
   ARSHAD_1264_SUBJECTS,
@@ -24,14 +24,13 @@ import {
   type ArshadKeyStatus,
   type ArshadSubjectId,
 } from '../../data/arshad/arshad_1264_exams';
-import { buildArshadQuestionLessonUrl, missionTitle, type Item } from '../../lib/journey/missions';
-import { completed, missionItems, type Progress } from '../../lib/journey/progress';
+import { buildArshadQuestionLessonUrl, type Item } from '../../lib/journey/missions';
+import type { Progress } from '../../lib/journey/progress';
 import {
   examPracticeState,
   examRoadmapOverview,
   examTopics,
   examYearSubjectSummary,
-  nextRecommendedPhase,
   subjectCoefficientForSpecialty,
   type ExamRoadmapPhase,
 } from '../../lib/journey/exam_roadmap';
@@ -65,7 +64,7 @@ interface Props {
 }
 
 const PHASES = [
-  ['learn', 'درسنامه', 'Learn', BookOpen],
+  ['learn', 'گام‌ها', 'Steps', BookOpen],
   ['practice', 'حل تست', 'Practice', Layers],
   ['review', 'مرور', 'Review', RotateCcw],
   ['exam', 'آزمون', 'Exam', Flag],
@@ -136,13 +135,11 @@ export function ExamRoadmap({
   const { subject, phase, year, view, batchSize } = selection;
   const subjectMeta =
     ARSHAD_1264_SUBJECTS.find((entry) => entry.id === subject) ?? ARSHAD_1264_SUBJECTS[0];
-  const stages = examFoundationStages[subject];
-  const lessons = useMemo(() => stages.flatMap((stage) => stage.ids), [stages]);
-  const nextLesson = lessons.find((id) => !completed(p, id));
-
+  const course = useMemo(() => examCourseProgress(subject, p, now), [subject, p, now]);
   const overview = useMemo(() => examRoadmapOverview(p, now), [p, now]);
   const subjectStats = overview.subjects[subject];
-  const recommended = nextRecommendedPhase(subjectStats);
+  const reviewTotal = subjectStats.mistakesCount + subjectStats.dueCount;
+  const recommended = course.next ? 'learn' : reviewTotal ? 'review' : 'exam';
   const specialtyWeight = subjectCoefficientForSpecialty(p.specialty, subject);
 
   const topics = useMemo(() => examTopics(subject), [subject]);
@@ -179,12 +176,6 @@ export function ExamRoadmap({
     start({ mode, items: picked, originNodeId: picked[0].id });
   };
 
-  const study = (id: string) => {
-    const items = missionItems(id);
-    if (!items.length) return;
-    start({ mode: 'lesson', items, originNodeId: id });
-  };
-
   const topicName = (group: (typeof topics)[number]) =>
     title(group.example.lessonTitleFa, group.example.lessonTitleEn) +
     (group.example.chapterId ? ` · ${group.example.chapterId.toUpperCase()}` : '');
@@ -197,7 +188,6 @@ export function ExamRoadmap({
         ? topic.items
         : [];
 
-  const reviewTotal = subjectStats.mistakesCount + subjectStats.dueCount;
   const subjectCoveragePercent =
     all.length > 0 ? Math.round((summary.answered / all.length) * 100) : 0;
 
@@ -386,104 +376,8 @@ export function ExamRoadmap({
 
           <section className="er-content" key={subject + phase}>
             {phase === 'learn' && (
-              <>
-                <div className="er-section-head">
-                  <h2>{t('از مبانی تا حل مسئله', 'From foundations to problem solving')}</h2>
-                  <span className="er-section-stat" dir="ltr">
-                    {n(subjectStats.lessonsDone)} / {n(subjectStats.lessonsTotal)}
-                  </span>
-                </div>
-
-                {nextLesson ? (
-                  <button
-                    type="button"
-                    className="er-primary"
-                    onClick={() => study(nextLesson)}
-                  >
-                    <Play />
-                    <span>
-                      {t('گام بعدی', 'Next lesson')} · {missionTitle(nextLesson)[fa ? 0 : 1]}
-                    </span>
-                  </button>
-                ) : (
-                  <div className="er-done-banner">
-                    <CheckCircle2 />
-                    <div>
-                      <strong>
-                        {t(
-                          'همهٔ درسنامه‌های پایهٔ این درس کامل شد',
-                          'All foundation lessons for this subject are complete'
-                        )}
-                      </strong>
-                      <p>
-                        {t(
-                          'حالا وقت تثبیت با تست‌های کنکور سنوات گذشته و آزمون زمان‌دار است.',
-                          'Move on to past entrance exam questions and timed drills.'
-                        )}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="er-primary"
-                      onClick={() => choose({ phase: 'practice' })}
-                    >
-                      <Layers />
-                      <span>{t('شروع حل تست', 'Start practice')}</span>
-                    </button>
-                  </div>
-                )}
-
-                {stages.map((stage, stageIndex) => {
-                  const doneInStage = stage.ids.filter((id) => completed(p, id)).length;
-                  const stageComplete = doneInStage === stage.ids.length && stage.ids.length > 0;
-                  const shouldOpen =
-                    stage.ids.includes(nextLesson ?? '') || (!nextLesson && stageIndex === 0);
-                  return (
-                    <details
-                      key={`${subject}:${stage.ids[0]}`}
-                      className="er-stage"
-                      open={shouldOpen}
-                    >
-                      <summary>
-                        <span className="er-stage-title">{stage.title[fa ? 0 : 1]}</span>
-                        <small className={stageComplete ? 'er-stage-done' : undefined}>
-                          {n(doneInStage)} / {n(stage.ids.length)}
-                        </small>
-                        <ChevronDown />
-                      </summary>
-                      <div className="er-stage-list">
-                        {stage.ids.map((id) => {
-                          const isDone = completed(p, id);
-                          return (
-                            <button
-                              type="button"
-                              className={isDone ? 'er-lesson er-lesson-done' : 'er-lesson'}
-                              key={id}
-                              onClick={() => study(id)}
-                            >
-                              {isDone ? (
-                                <Check aria-label={t('تکمیل شده', 'Completed')} />
-                              ) : (
-                                <BookOpen />
-                              )}
-                              <span>{missionTitle(id)[fa ? 0 : 1]}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </details>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  className="er-link"
-                  onClick={() => choose({ phase: 'practice' })}
-                >
-                  <Layers />
-                  <span>{t('ورود به تست‌های همین درس', 'Open this subject’s questions')}</span>
-                </button>
-              </>
+              <ExamCourse course={course} lang={lang} start={start} openYear={openYear}
+                review={reviewTotal} openMistakes={() => choose({ phase: 'review' })} />
             )}
 
             {phase === 'practice' && topic && (

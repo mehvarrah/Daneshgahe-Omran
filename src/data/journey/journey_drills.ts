@@ -1,17 +1,10 @@
 import type { Pair } from '../journey';
 
-interface Drill {
-  title: Pair;
-  lesson: string;
-  guide: Pair;
-  example: string;
-  prompts: [Pair, Pair];
-  answers: [number, number];
-  workings: [string, string];
-}
+import { examDrills, type Drill } from './exam_drills';
 
 // Short worked examples precede two independent transfer problems. SI units throughout.
 export const drills: Record<string, Drill> = {
+  ...examDrills,
   volume: {
     title: ['حجم بتن و تبدیل واحدهای SI', 'Concrete volume & SI units'], lesson: 'f12_a4',
     guide: ['برای محاسبهٔ دقیق حجم بتن پی (و جلوگیری از خطای رایج تبدیل واحد در مسائل کنکور و اجرا)، طول، عرض و ضخامت پی مستطیلی را به متر تبدیل کن و در هم ضرب کن. هر ۱۰۰ سانتی‌متر یک متر است. فعلاً پرت بتن را صفر بگیر.',

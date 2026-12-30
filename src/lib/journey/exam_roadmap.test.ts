@@ -147,7 +147,7 @@ test('examRoadmapOverview aggregates all 6 subjects, accuracy, timed exam histor
   assert.equal(yearSummary.sliceTo, 40);
   assert.equal(yearSummary.sliceCount, 15);
   assert.equal(yearSummary.attemptsCount, 2);
-  assert.equal(yearSummary.bestPercent, 53.3);
+  assert.equal(yearSummary.bestPercent, 66.7); // Use the math score from the full paper, not the overall score.
 });
 
 test('subjectCoefficientForSpecialty maps official Code 1264 weights and returns null for unmapped specialties', () => {

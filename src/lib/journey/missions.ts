@@ -7,6 +7,7 @@ import {
   type ArshadPassageCrop,
 } from '../../data/arshad/arshad_1264_questions';
 import { type Pair } from '../../data/journey';
+import { examEnglish } from '../../data/journey/exam_english';
 import { drills, vocabulary } from '../../data/journey/journey_drills';
 import { UNIVERSITY_FACULTIES, type FacultyId } from '../../data/university_faculties';
 import { loadFacultyLessonChunk } from '../faculty/faculty_lessons_loader';
@@ -23,7 +24,7 @@ export function canonicalLessonId(id: string): string {
 export function getMissionFacultyId(id: string): FacultyId | undefined {
   const konkoor = ARSHAD_1264_MISSION_MAP[id];
   if (konkoor) return konkoor.facultyId as FacultyId;
-  if (vocabulary[id]) return 'fac13';
+  if (vocabulary[id] || examEnglish[id]) return 'fac13';
   const drill = drills[id];
   const lessonId = drill?.lesson ?? id;
   if (lessonId.startsWith('ch')) return 'fac01';
@@ -33,7 +34,7 @@ export function getMissionFacultyId(id: string): FacultyId | undefined {
 export function getMissionLessonUrl(id: string): string {
   const konkoor = ARSHAD_1264_MISSION_MAP[id];
   if (konkoor) return buildArshadQuestionLessonUrl(konkoor);
-  if (vocabulary[id]) return buildCleanPath({ view: 'faculties', facultyId: 'fac13' });
+  if (vocabulary[id] || examEnglish[id]) return buildCleanPath({ view: 'faculties', facultyId: 'fac13' });
   const drill = drills[id];
   const lessonId = drill?.lesson ?? id;
   if (lessonId.startsWith('ch')) {
@@ -48,7 +49,7 @@ export function missionTitle(id: string): Pair {
   const konkoor = ARSHAD_1264_MISSION_MAP[id];
   if (konkoor) return [konkoor.title[0], konkoor.title[1]];
   const sub = lessons.get(id);
-  return drills[id]?.title ?? vocabulary[id]?.title ?? [sub!.titleFa, sub!.titleEn];
+  return examEnglish[id]?.title ?? drills[id]?.title ?? vocabulary[id]?.title ?? [sub!.titleFa, sub!.titleEn];
 }
 
 export function buildArshadQuestionLessonUrl(
@@ -170,6 +171,28 @@ export async function loadMission(id: string, fa: boolean): Promise<Mission> {
           : `Study lesson in ${firstQ.facultyNameEn}`
         : undefined,
       questions: allQs.map(toQuestion),
+    };
+  }
+
+  const english = examEnglish[id];
+  if (english) {
+    const lesson = id.startsWith('eng_g_')
+      ? (await import('../../data/faculties/fac13/fac13_general_lessons')).getGeneralLessonById(id)
+      : (await import('../../data/faculties/fac13/fac13_esp_lessons')).getEspLessonById(id);
+    if (!lesson) throw new Error('Missing English lesson ' + id);
+    return {
+      title, facultyId: 'fac13', lessonUrl: getMissionLessonUrl(id),
+      notes: lesson.steps.map(step => fa ? step.bodyFa : step.bodyEn),
+      hint: fa ? lesson.objectivesFa[0] : lesson.objectivesEn[0],
+      questions: english.quizIds.map(quizId => {
+        const q = lesson.endQuiz.find(item => item.id === quizId);
+        if (!q) throw new Error('Missing English quiz ' + quizId);
+        return {
+          english: true, facultyId: 'fac13', options: q.options, answer: q.correctIndex,
+          prompt: [q.passageEn, q.promptEn].filter(Boolean).join('\n'),
+          solution: fa ? q.explanationFa : q.explanationEn,
+        };
+      }),
     };
   }
 
