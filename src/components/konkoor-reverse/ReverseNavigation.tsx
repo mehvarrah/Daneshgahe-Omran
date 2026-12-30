@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, Archive, ChevronDown, Compass, LayoutDashboard, Repeat2, Sigma, Target, Zap } from 'lucide-react';
+import { Activity, Archive, ChevronDown, Compass, Gamepad2, LayoutDashboard, Repeat2, Sigma, Target, Zap } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import type { SubjectId, ViewTab } from '../../contracts/konkoor_reverse';
 import { SUBJECTS } from '../../data/konkoor_reverse/exam_meta';
@@ -11,6 +11,7 @@ const tabs = [
   { id: 'repeats', fa: 'تکراری‌ها', en: 'Repeats', icon: Repeat2 },
   { id: 'patterns', fa: 'الگوها', en: 'Patterns', icon: Compass },
   { id: 'formulas', fa: 'فرمول‌ها', en: 'Formulas', icon: Sigma },
+  { id: 'games', fa: 'بازی و حفظ', en: 'Memory Games', icon: Gamepad2 },
   { id: 'shortcuts', fa: 'میان‌برها', en: 'Shortcuts', icon: Zap },
   { id: 'quiz', fa: 'آزمون', en: 'Quiz', icon: Target },
   { id: 'weakness', fa: 'تحلیل عملکرد', en: 'Report', icon: Activity },

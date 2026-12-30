@@ -8,6 +8,8 @@ import type { LangMode } from '../../contracts/app';
 import type {
   AttemptRecord,
   FormulaRating,
+  MemoryArcadeProgress,
+  MemoryDomain,
   PersistedProgress,
   QuizMode,
   SubjectId,
@@ -18,8 +20,9 @@ import { getMissedQuestionIds } from '../../lib/konkoor_reverse/adaptive_engine'
 import { computeFormulaStats, reviewFormula } from '../../lib/konkoor_reverse/formula_engine';
 import { loadQuizDraft } from '../../lib/konkoor_reverse/quiz_session';
 import { summarizeAttempts } from '../../lib/konkoor_reverse/scoring';
-import { withoutAttemptHistory, loadProgress, saveProgress } from '../../lib/konkoor_reverse/storage';
+import { createEmptyMemoryArcade, withoutAttemptHistory, loadProgress, saveProgress } from '../../lib/konkoor_reverse/storage';
 import { FormulasView } from './FormulasView';
+import { MemoryGamesView } from './MemoryGamesView';
 import { OverviewView } from './OverviewView';
 import { PatternsView } from './PatternsView';
 import { QuizView, type QuizPreset } from './QuizView';
@@ -50,6 +53,7 @@ function StudentHub({
   const {tab: activeTab, subject, go: setActiveTab} = useReverseSection();
   const [progress, setProgress] = useState<PersistedProgress>(() => loadProgress(owner));
   const [quizPreset, setQuizPreset] = useState<QuizPreset | null>(null);
+  const [gamesInitialDomain, setGamesInitialDomain] = useState<MemoryDomain | undefined>(undefined);
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
@@ -172,6 +176,39 @@ function StudentHub({
     }));
   }, []);
 
+  const handleUpdateMemoryArcade = useCallback(
+    (updater: (prev: MemoryArcadeProgress) => MemoryArcadeProgress) => {
+      setProgress((prev) => ({
+        ...prev,
+        memoryArcade: updater(prev.memoryArcade ?? createEmptyMemoryArcade()),
+      }));
+    },
+    []
+  );
+
+  const handleOpenMemoryDomain = useCallback(
+    (domain: MemoryDomain) => {
+      setGamesInitialDomain(domain);
+      setActiveTab('games');
+    },
+    [setActiveTab]
+  );
+
+  const handleOpenFormulaGames = useCallback(
+    () => handleOpenMemoryDomain('formulas'),
+    [handleOpenMemoryDomain]
+  );
+
+  const handleOpenShortcutGames = useCallback(
+    () => handleOpenMemoryDomain('shortcuts'),
+    [handleOpenMemoryDomain]
+  );
+
+  const handleOpenConceptGames = useCallback(
+    () => handleOpenMemoryDomain('concepts'),
+    [handleOpenMemoryDomain]
+  );
+
   const handleUpdateTargetDate = useCallback(
     (date: string) => {
       onUpdateExamDate?.(date);
@@ -213,7 +250,12 @@ function StudentHub({
           />
         )}
 
-        {activeTab === 'repeats' && <RepeatedQuestionsView practice={practice}/>}
+        {activeTab === 'repeats' && (
+          <RepeatedQuestionsView
+            practice={practice}
+            onOpenConceptGames={handleOpenConceptGames}
+          />
+        )}
 
         {activeTab === 'patterns' && (
           <PatternsView initialSubject={subject}
@@ -229,6 +271,17 @@ function StudentHub({
             onReviewFormula={handleReviewFormula}
             onResetFormulaProgress={handleResetFormulaProgress}
             onStartQuiz={(subject, subtopicId) => handleSubtopicQuiz(subject, subtopicId)}
+            onOpenFormulaGames={handleOpenFormulaGames}
+          />
+        )}
+
+        {activeTab === 'games' && (
+          <MemoryGamesView
+            arcade={progress.memoryArcade ?? createEmptyMemoryArcade()}
+            formulaProgress={progress.formulaProgress}
+            initialDomain={gamesInitialDomain}
+            onUpdateArcade={handleUpdateMemoryArcade}
+            onReviewFormula={handleReviewFormula}
           />
         )}
 
@@ -239,6 +292,7 @@ function StudentHub({
             onStartSubtopicQuiz={(subject, subtopicId) =>
               handleSubtopicQuiz(subject, subtopicId)
             }
+            onOpenShortcutGames={handleOpenShortcutGames}
           />
         )}
 

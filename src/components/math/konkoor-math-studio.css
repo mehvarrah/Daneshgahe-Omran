@@ -1,0 +1,810 @@
+/* ==========================================================================
+   Konkoor Arshad Interactive Math Visual Studio (Manim-inspired Cinema)
+   Scoped cleanly under .kmv-studio & .kmv-stage-shell.
+   Zero transition-all; full Light/Dark contrast & 320px+ responsive safety.
+   ========================================================================== */
+
+.kmv-studio {
+  display: grid;
+  gap: 18px;
+}
+
+.kmv-studio-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kmv-studio-header-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.kmv-studio-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0b5ed7;
+}
+
+.dark .kmv-studio-kicker {
+  color: #64b5ff;
+}
+
+.kmv-studio-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+  font-weight: 850;
+  color: #173b59;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.dark .kmv-studio-title {
+  color: #f1f5f9;
+}
+
+.kmv-studio .kmv-studio-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: #4a6170;
+  max-width: 78ch;
+  text-align: start !important;
+}
+
+.dark .kmv-studio-sub {
+  color: #b2c3d0;
+}
+
+/* 4-Pillar Filter Tabs */
+.kmv-pillar-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.kmv-pillar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 59, 89, 0.16);
+  background: #f4f7fa;
+  color: #173b59;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.dark .kmv-pillar-btn {
+  background: #0d1d2d;
+  border-color: #243b4e;
+  color: #cbd5e1;
+}
+
+.kmv-pillar-btn:hover {
+  border-color: #007aff;
+}
+
+.kmv-pillar-btn.is-active {
+  background: #0b4f9c;
+  border-color: #0b4f9c;
+  color: #ffffff;
+}
+
+.dark .kmv-pillar-btn.is-active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.kmv-pillar-count {
+  font-size: 0.72rem;
+  opacity: 0.82;
+}
+
+/* Two-Zone Workspace Split */
+.kmv-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .kmv-workspace-grid {
+    grid-template-columns: minmax(0, 1.85fr) minmax(280px, 0.95fr);
+    gap: 18px;
+  }
+}
+
+.kmv-stage-column {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Core Interactive Visual Stage (Used in Studio AND Inside Math Lessons!)
+   ========================================================================== */
+
+.kmv-stage-shell {
+  border-radius: 18px;
+  border: 1px solid rgba(23, 59, 89, 0.18);
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(10, 25, 47, 0.08);
+}
+
+.dark .kmv-stage-shell {
+  background: #0d1b2a;
+  border-color: #233b52;
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+}
+
+/* Deep Obsidian Manim Blackboard Cinema */
+.kmv-cinema {
+  background: radial-gradient(ellipse at 50% 28%, #112642 0%, #091526 56%, #050c17 100%);
+  color: #f8fafc;
+  padding: clamp(14px, 2.5vw, 22px);
+  display: grid;
+  gap: 12px;
+}
+
+.kmv-stage-shell.is-compact .kmv-cinema {
+  padding: 14px 16px;
+  gap: 10px;
+}
+
+.kmv-cinema-top {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  justify-items: center;
+}
+
+.kmv-cinema-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
+.kmv-cinema-index {
+  color: #38bdf8;
+  font-weight: 800;
+}
+
+.kmv-cinema-title {
+  margin: 0;
+  font-size: clamp(1.02rem, 2.1vw, 1.28rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.kmv-formula-center {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(15, 31, 54, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+}
+
+.kmv-formula-center .katex,
+.kmv-formula-center .katex * {
+  color: #f8fafc !important;
+}
+
+.kmv-canvas-frame {
+  width: 100%;
+  border-radius: 12px;
+  background: rgba(4, 10, 20, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.kmv-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  user-select: none;
+}
+
+/* Live 4-Cell Numeric Equation Readout */
+.kmv-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .kmv-metrics-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.kmv-metric-cell {
+  min-width: 0;
+  background: rgba(15, 29, 48, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+  padding: 7px 6px;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+
+.kmv-metric-label {
+  font-size: 0.67rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kmv-metric-val {
+  font-size: clamp(0.74rem, 1.25vw, 0.84rem);
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kmv-state-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e0f2fe;
+  text-align: center;
+  padding-top: 2px;
+}
+
+/* Controls & Sliders Bar */
+.kmv-controls-bar {
+  padding: 14px 16px;
+  border-top: 1px solid rgba(23, 59, 89, 0.12);
+  border-bottom: 1px solid rgba(23, 59, 89, 0.12);
+  background: #f8fafc;
+  display: grid;
+  gap: 14px;
+}
+
+.dark .kmv-controls-bar {
+  background: #0a1624;
+  border-color: #1e3449;
+}
+
+.kmv-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kmv-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #0b4f9c;
+  background: #0b4f9c;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.kmv-play-btn:hover {
+  background: #094180;
+}
+
+.dark .kmv-play-btn {
+  background: #0284c7;
+  border-color: #0284c7;
+}
+
+.dark .kmv-play-btn:hover {
+  background: #0369a1;
+}
+
+.kmv-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 59, 89, 0.2);
+  background: #ffffff;
+  color: #173b59;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dark .kmv-icon-btn {
+  background: #122334;
+  border-color: #274057;
+  color: #e2e8f0;
+}
+
+.kmv-icon-btn:hover {
+  border-color: #007aff;
+  color: #007aff;
+}
+
+.kmv-speed-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #e9eff5;
+}
+
+.dark .kmv-speed-group {
+  background: #122334;
+}
+
+.kmv-speed-btn {
+  min-height: 34px;
+  min-width: 42px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dark .kmv-speed-btn {
+  color: #94a3b8;
+}
+
+.kmv-speed-btn.is-active {
+  background: #ffffff;
+  color: #0b4f9c;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.dark .kmv-speed-btn.is-active {
+  background: #1d354d;
+  color: #38bdf8;
+}
+
+.kmv-sliders {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .kmv-sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kmv-slider-field {
+  display: grid;
+  gap: 5px;
+}
+
+.kmv-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #334155;
+}
+
+.dark .kmv-slider-head {
+  color: #cbd5e1;
+}
+
+.kmv-slider-head strong {
+  color: #0b4f9c;
+  font-size: 0.82rem;
+}
+
+.dark .kmv-slider-head strong {
+  color: #38bdf8;
+}
+
+.kmv-range {
+  width: 100%;
+  accent-color: #007aff;
+  cursor: pointer;
+  height: 24px;
+}
+
+/* Golden Visual Memory Anchor & Konkoor Shortcut */
+.kmv-takeaways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+@media (min-width: 768px) {
+  .kmv-takeaways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kmv-takeaway-item {
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.kmv-takeaway-item.is-memory {
+  background: #eff7ff;
+  border: 1px solid rgba(11, 79, 156, 0.16);
+}
+
+.dark .kmv-takeaway-item.is-memory {
+  background: #102438;
+  border-color: #21405e;
+}
+
+.kmv-takeaway-item.is-exam {
+  background: #fffbeb;
+  border: 1px solid rgba(217, 119, 6, 0.24);
+}
+
+.dark .kmv-takeaway-item.is-exam {
+  background: rgba(120, 53, 15, 0.22);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.kmv-takeaway-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0b4f9c;
+}
+
+.dark .kmv-takeaway-head {
+  color: #7dd3fc;
+}
+
+.kmv-takeaway-item.is-exam .kmv-takeaway-head {
+  color: #b45309;
+}
+
+.dark .kmv-takeaway-item.is-exam .kmv-takeaway-head {
+  color: #fbbf24;
+}
+
+.kmv-stage-shell .kmv-takeaway-item p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: #1e293b;
+  text-align: start !important;
+}
+
+.dark .kmv-takeaway-item p {
+  color: #e2e8f0;
+}
+
+/* Compact embedded mode (inside narrow xl:col-span-5 lesson diagram column) */
+.kmv-stage-shell.is-compact .kmv-metrics-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kmv-stage-shell.is-compact .kmv-sliders {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kmv-stage-shell.is-compact .kmv-takeaways {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kmv-lesson-cta {
+  margin-top: 4px;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #173b59;
+  background: #173b59;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.kmv-lesson-cta:hover {
+  background: #1f4e75;
+}
+
+.dark .kmv-lesson-cta {
+  background: #0284c7;
+  border-color: #0284c7;
+}
+
+/* Prev / Next Scene Stepper */
+.kmv-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kmv-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 59, 89, 0.2);
+  background: #ffffff;
+  color: #173b59;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dark .kmv-step-btn {
+  background: #0f2030;
+  border-color: #243b4e;
+  color: #e2e8f0;
+}
+
+.kmv-step-btn:hover {
+  border-color: #007aff;
+}
+
+.kmv-step-counter {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4a6170;
+}
+
+.dark .kmv-step-counter {
+  color: #94a8b6;
+}
+
+/* Playlist Sidebar */
+.kmv-playlist {
+  border-radius: 16px;
+  border: 1px solid rgba(23, 59, 89, 0.16);
+  background: #f8fafc;
+  overflow: hidden;
+  display: grid;
+}
+
+.dark .kmv-playlist {
+  background: #0b1722;
+  border-color: #243b4e;
+}
+
+.kmv-playlist-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(23, 59, 89, 0.12);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #173b59;
+}
+
+.dark .kmv-playlist-head {
+  color: #f1f5f9;
+  border-color: #1f3447;
+}
+
+.kmv-playlist-count {
+  margin-inline-start: auto;
+  font-size: 0.76rem;
+  color: #647783;
+}
+
+.kmv-playlist-list {
+  display: grid;
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.kmv-playlist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: none;
+  border-bottom: 1px solid rgba(23, 59, 89, 0.08);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.dark .kmv-playlist-item {
+  border-color: rgba(148, 163, 184, 0.09);
+}
+
+.kmv-playlist-item:last-child {
+  border-bottom: none;
+}
+
+.kmv-playlist-item:hover {
+  background: rgba(0, 122, 255, 0.06);
+}
+
+.kmv-playlist-item.is-selected {
+  background: #e8f3ff;
+}
+
+.dark .kmv-playlist-item.is-selected {
+  background: #132a40;
+}
+
+.kmv-item-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(23, 59, 89, 0.22);
+  display: grid;
+  place-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.dark .kmv-item-num {
+  border-color: #2b445c;
+  color: #94a3b8;
+}
+
+.kmv-item-body {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.kmv-item-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #173b59;
+  line-height: 1.4;
+}
+
+.dark .kmv-item-title {
+  color: #f1f5f9;
+}
+
+.kmv-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: #647783;
+}
+
+.dark .kmv-item-meta {
+  color: #94a8b6;
+}
+
+.kmv-item-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  color: #0b4f9c;
+}
+
+.dark .kmv-item-code {
+  color: #64b5ff;
+}
+
+.kmv-item-play {
+  color: #94a3b8;
+}
+
+.kmv-item-play.is-selected {
+  color: #007aff;
+}
+
+/* Embedded Lesson Toggle Header inside MathLessonDiagram */
+.kmv-lesson-embed-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kmv-embed-mode-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #edf2f7;
+  border: 1px solid rgba(23, 59, 89, 0.14);
+}
+
+.dark .kmv-embed-mode-group {
+  background: #0d1d2d;
+  border-color: #243b4e;
+}
+
+.kmv-embed-mode-btn {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dark .kmv-embed-mode-btn {
+  color: #94a3b8;
+}
+
+.kmv-embed-mode-btn.is-active {
+  background: #0b4f9c;
+  color: #ffffff;
+}
+
+.dark .kmv-embed-mode-btn.is-active {
+  background: #0284c7;
+  color: #ffffff;
+}

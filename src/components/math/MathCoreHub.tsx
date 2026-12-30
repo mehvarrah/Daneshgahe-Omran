@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Clapperboard,
   Compass,
   ExternalLink,
   FlaskConical,
@@ -12,6 +13,7 @@ import {
   Layers,
   Library,
   Link2,
+  Play,
   RotateCcw,
   Search,
   Sigma,
@@ -37,6 +39,13 @@ import { MathNumericalLab, type MathNumericalLabTab } from './MathNumericalLab';
 import { MathStatsLab, type MathStatsLabTab } from './MathStatsLab';
 import { MathOptimizationLab, type MathOptimizationLabTab } from './MathOptimizationLab';
 import { MathCivilModelingLab, type MathCivilModelingLabTab } from './MathCivilModelingLab';
+import { KonkoorMathStudio } from './KonkoorMathStudio';
+import {
+  KONKOOR_ARSHAD_MATH_IDS,
+  KONKOOR_ARSHAD_MATH_SET,
+  LESSON_ID_TO_KONKOOR_SCENE,
+  type KonkoorVisualSceneId,
+} from '../../lib/math/konkoor_visual_engine';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
 import {
   FAC12_BIBLIOGRAPHY,
@@ -71,7 +80,7 @@ interface MathCoreHubProps {
   onOpenCrossFacultyLesson?: (facultyId: string, lessonId: string) => void;
 }
 
-type HubTab = 'roadmap' | 'placement' | 'reference' | 'labs' | 'bibliography';
+type HubTab = 'konkoor_visuals' | 'roadmap' | 'placement' | 'reference' | 'labs' | 'bibliography';
 
 export const MathCoreHub: React.FC<MathCoreHubProps> = ({
   langMode,
@@ -82,8 +91,9 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
 
-  const [activeTab, setActiveTab] = useState<HubTab>('roadmap');
-  const [selectedTrack, setSelectedTrack] = useState<'ALL' | MathTrackId>('ALL');
+  const [activeTab, setActiveTab] = useState<HubTab>('konkoor_visuals');
+  const [selectedVisualScene, setSelectedVisualScene] = useState<KonkoorVisualSceneId>('vec_dot_projection');
+  const [selectedTrack, setSelectedTrack] = useState<'ALL' | 'KONKOOR' | MathTrackId>('KONKOOR');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [completedIds, setCompletedIds] = useState<string[]>(() => readCompletedLessonIds());
   const [mastery, setMastery] = useState<MathMasteryState>(() => readMathMasteryState());
@@ -151,8 +161,19 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
   const visibleCourses = useMemo(() => {
     const base = searchResult.courses;
     if (selectedTrack === 'ALL') return base;
+    if (selectedTrack === 'KONKOOR') {
+      return base.filter((c) => KONKOOR_ARSHAD_MATH_SET.has(c.id));
+    }
     return base.filter((c) => c.trackId === selectedTrack);
   }, [searchResult.courses, selectedTrack]);
+
+  const handleOpenVisualForLesson = (lessonId: string) => {
+    const mapped = LESSON_ID_TO_KONKOOR_SCENE[lessonId];
+    if (mapped) {
+      setSelectedVisualScene(mapped);
+    }
+    setActiveTab('konkoor_visuals');
+  };
 
   const placementEvaluation = useMemo(
     () => evaluateMathPlacement(placementAnswers),
@@ -337,17 +358,34 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
           activeId={activeTab}
           onChange={setActiveTab}
           tabs={[
-            { id: 'roadmap', label: uiLang === 'fa' ? 'نقشه راه (۱۱ مسیر)' : '11 Tracks', icon: <Layers className="w-4 h-4 shrink-0" /> },
+            {
+              id: 'konkoor_visuals',
+              label: uiLang === 'fa' ? 'انیمیشن‌های کنکور' : 'Exam Visuals',
+              icon: <Clapperboard className="w-4 h-4 shrink-0" />,
+            },
+            { id: 'roadmap', label: uiLang === 'fa' ? 'نقشه راه' : '11 Tracks', icon: <Layers className="w-4 h-4 shrink-0" /> },
             { id: 'placement', label: uiLang === 'fa' ? 'آزمون ورودی' : 'Placement', icon: <GraduationCap className="w-4 h-4 shrink-0" /> },
-            { id: 'reference', label: uiLang === 'fa' ? 'نمادها و فرمول‌نامه' : 'Symbols & Formulas', icon: <Sigma className="w-4 h-4 shrink-0" /> },
-            { id: 'labs', label: uiLang === 'fa' ? '۱۵ آزمایشگاه مجازی' : '15 Virtual Labs', icon: <FlaskConical className="w-4 h-4 shrink-0" /> },
-            { id: 'bibliography', label: uiLang === 'fa' ? 'منابع مرجع' : 'Bibliography', icon: <Library className="w-4 h-4 shrink-0" /> },
+            { id: 'reference', label: uiLang === 'fa' ? 'فرمول‌نامه' : 'Formulas', icon: <Sigma className="w-4 h-4 shrink-0" /> },
+            { id: 'labs', label: uiLang === 'fa' ? '۱۵ آزمایشگاه' : '15 Labs', icon: <FlaskConical className="w-4 h-4 shrink-0" /> },
+            { id: 'bibliography', label: uiLang === 'fa' ? 'منابع' : 'Sources', icon: <Library className="w-4 h-4 shrink-0" /> },
           ]}
         />
       </div>
 
       {/* ================================================================= */}
-      {/* TAB 1: 11-TRACK CURRICULUM ROADMAP (A–K)                          */}
+      {/* TAB 0: KONKOOR ARSHAD INTERACTIVE VISUAL MATH CINEMA (16 SCENES)  */}
+      {/* ================================================================= */}
+      {activeTab === 'konkoor_visuals' && (
+        <KonkoorMathStudio
+          langMode={langMode}
+          initialSceneId={selectedVisualScene}
+          searchQuery={searchQuery}
+          onOpenLesson={onOpenLesson}
+        />
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 1: 11-TRACK CURRICULUM ROADMAP (A–K) + KONKOOR FILTER         */}
       {/* ================================================================= */}
       {activeTab === 'roadmap' && (
         <div className="space-y-5">
@@ -356,6 +394,13 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             activeId={selectedTrack}
             onChange={(id) => setSelectedTrack(id as typeof selectedTrack)}
             options={[
+              {
+                id: 'KONKOOR',
+                label: t(
+                  `دروس کنکور ارشد (${KONKOOR_ARSHAD_MATH_IDS.length} درس)`,
+                  `Master's Exam Math (${KONKOOR_ARSHAD_MATH_IDS.length})`
+                ),
+              },
               { id: 'ALL', label: t(`همه مسیرها (${FAC12_COURSES.length} درس)`, `All Tracks (${FAC12_COURSES.length})`) },
               ...FAC12_TRACKS.map((tr) => ({
                 id: tr.id,
@@ -364,8 +409,35 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             ]}
           />
 
+          {selectedTrack === 'KONKOOR' && (
+            <div className="rounded-xl bg-[#0B192C] text-white border border-[#1E3A5F] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-xs font-bold text-[#38BDF8]">
+                  {t(
+                    'سرفصل رسمی ریاضیات کنکور کارشناسی ارشد عمران (کد ۱۲۶۴ · ۳۰ تست)',
+                    'Official Civil Master’s Entrance Exam Math Syllabus (Code 1264)'
+                  )}
+                </div>
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  {t(
+                    'این ۲۳ درس دقیقاً چهار ستون ریاضی کنکور ارشد (بردارها و ریاضی ۱، ریاضی ۲، معادلات دیفرانسیل و ریاضیات مهندسی) را پوشش می‌دهند و درون هر درس نمودار انیمیشنی تعاملی فعال شده است.',
+                    'These 23 lessons cover all 4 Master’s Exam math pillars (Vectors & Calc I, Calc II, ODEs, and Engineering Math), each upgraded with live interactive visual proofs inside the lesson.'
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('konkoor_visuals')}
+                className="shrink-0 min-h-[40px] px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Clapperboard className="w-4 h-4" />
+                <span>{t('ورود به استودیو انیمیشن‌ها', 'Open Visual Cinema')}</span>
+              </button>
+            </div>
+          )}
+
           {/* Active Track Summary Banner */}
-          {selectedTrack !== 'ALL' && (
+          {selectedTrack !== 'ALL' && selectedTrack !== 'KONKOOR' && (
             <div className="uni-inset p-4 space-y-1.5">
               {(() => {
                 const tr = FAC12_TRACKS.find((x) => x.id === selectedTrack);
@@ -410,19 +482,29 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               {visibleCourses.map((course, idx) => {
                 const badge = getCourseBadge(course);
                 const isPublished = availableLessonIds.has(course.id);
+                const isKonkoorCourse = KONKOOR_ARSHAD_MATH_SET.has(course.id);
+                const hasVisualScene = Boolean(LESSON_ID_TO_KONKOOR_SCENE[course.id]);
                 return (
                   <article
                     key={course.id}
                     className={`rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722]/90 p-4 flex flex-col justify-between gap-3.5 ${getBalancedTwoColSpan(idx, visibleCourses.length)}`}
                   >
                     <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-tabular text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
-                          {course.code}
-                        </span>
-                        <span
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badge.cls}`}
-                        >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
+                            {course.code}
+                          </span>
+                          {isKonkoorCourse && (
+                            <>
+                              <span aria-hidden="true" className="text-slate-400">·</span>
+                              <span className="text-[11px] font-bold text-[#0284C7] dark:text-[#38BDF8]">
+                                {t('مبحث کنکور ارشد', 'Master’s Exam')}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                           {uiLang === 'fa' ? badge.labelFa : badge.labelEn}
                         </span>
                       </div>
@@ -504,7 +586,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] text-slate-500 dark:text-slate-400">
                           {course.prerequisites.length > 0
                             ? t(
@@ -514,20 +596,33 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                             : t('شروع بدون پیش‌نیاز', 'Zero prerequisites')}
                         </span>
 
-                        {isPublished ? (
-                          <button
- type="button"
- onClick={() => onOpenLesson(course.id)}
- className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white inline-flex items-center gap-1 cursor-pointer"
- >
-                            <BookOpen className="w-3.5 h-3.5" />
-                            <span>{t('ورود به درس', 'Open Lesson')}</span>
-                          </button>
-                        ) : (
-                          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                            {t(`برنامه‌ریزی‌شده برای فاز ${course.targetPhase}`, `Scheduled Phase ${course.targetPhase}`)}
-                          </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {hasVisualScene && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenVisualForLesson(course.id)}
+                              className="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold border border-[#0284C7]/40 bg-[#EFF7FF] dark:bg-[#0F2438] text-[#0B4F9C] dark:text-[#38BDF8] hover:border-[#0284C7] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                            >
+                              <Play className="w-3.5 h-3.5" />
+                              <span>{t('انیمیشن شهودی', 'Visual Proof')}</span>
+                            </button>
+                          )}
+
+                          {isPublished ? (
+                            <button
+                              type="button"
+                              onClick={() => onOpenLesson(course.id)}
+                              className="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
+                            >
+                              <BookOpen className="w-3.5 h-3.5" />
+                              <span>{t('ورود به درس', 'Open Lesson')}</span>
+                            </button>
+                          ) : (
+                            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                              {t(`برنامه‌ریزی‌شده برای فاز ${course.targetPhase}`, `Scheduled Phase ${course.targetPhase}`)}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </article>

@@ -2,6 +2,9 @@ import { journeyKey } from '../../platform/storage/journey_sync_store';
 import type {
   AttemptRecord,
   FormulaMemoryState,
+  MemoryArcadeProgress,
+  MemoryGameKind,
+  MemoryItemMastery,
   PersistedProgress,
   QuizMode,
   SubjectId,
@@ -9,6 +12,26 @@ import type {
 import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 const STORAGE_KEY = 'omran_konkoor_reverse_v1';
+
+const MEMORY_GAME_KINDS: readonly MemoryGameKind[] = [
+  'true_or_trap',
+  'match_madness',
+  'lightning_blitz',
+  'cloze_builder',
+  'swipe_flash',
+  'spell_forge',
+];
+
+export function createEmptyMemoryArcade(): MemoryArcadeProgress {
+  return {
+    xp: 0,
+    streak: 0,
+    bestCombo: 0,
+    gamesCompleted: 0,
+    bestScores: {},
+    itemMastery: {},
+  };
+}
 
 export function createEmptyProgress(): PersistedProgress {
   return {
@@ -18,6 +41,7 @@ export function createEmptyProgress(): PersistedProgress {
     dailyStudyMinutes: 30,
     masteredShortcutIds: [],
     formulaProgress: {},
+    memoryArcade: createEmptyMemoryArcade(),
   };
 }
 
@@ -96,6 +120,56 @@ function sanitizeFormulaProgress(raw: unknown): Record<string, FormulaMemoryStat
   return out;
 }
 
+function sanitizeMemoryArcade(raw: unknown): MemoryArcadeProgress {
+  if (!isRecord(raw)) return createEmptyMemoryArcade();
+  const xp = finiteNumber(raw.xp);
+  const streak = finiteNumber(raw.streak);
+  const bestCombo = finiteNumber(raw.bestCombo);
+  const gamesCompleted = finiteNumber(raw.gamesCompleted);
+
+  const bestScores: Partial<Record<MemoryGameKind, number>> = {};
+  if (isRecord(raw.bestScores)) {
+    for (const kind of MEMORY_GAME_KINDS) {
+      const val = finiteNumber(raw.bestScores[kind]);
+      if (val !== null && val >= 0) {
+        bestScores[kind] = Math.floor(val);
+      }
+    }
+  }
+
+  const itemMastery: Record<string, MemoryItemMastery> = {};
+  if (isRecord(raw.itemMastery)) {
+    for (const [key, value] of Object.entries(raw.itemMastery)) {
+      if (!isRecord(value)) continue;
+      const level = finiteNumber(value.level);
+      const correctCount = finiteNumber(value.correctCount);
+      const wrongCount = finiteNumber(value.wrongCount);
+      const lastPlayedAt = finiteNumber(value.lastPlayedAt);
+      if (
+        level === null || !Number.isInteger(level) || level < 0 || level > 3 ||
+        correctCount === null || wrongCount === null || lastPlayedAt === null
+      ) {
+        continue;
+      }
+      itemMastery[key] = {
+        level: level as MemoryItemMastery['level'],
+        correctCount: Math.max(0, Math.floor(correctCount)),
+        wrongCount: Math.max(0, Math.floor(wrongCount)),
+        lastPlayedAt: Math.max(0, lastPlayedAt),
+      };
+    }
+  }
+
+  return {
+    xp: xp !== null && xp >= 0 ? Math.floor(xp) : 0,
+    streak: streak !== null && streak >= 0 ? Math.floor(streak) : 0,
+    bestCombo: bestCombo !== null && bestCombo >= 0 ? Math.floor(bestCombo) : 0,
+    gamesCompleted: gamesCompleted !== null && gamesCompleted >= 0 ? Math.floor(gamesCompleted) : 0,
+    bestScores,
+    itemMastery,
+  };
+}
+
 /**
  * Validate persisted progress element-by-element. Corrupt or hand-edited
  * storage yields a clean partial state instead of crashing the hub.
@@ -122,6 +196,7 @@ export function sanitizeProgress(raw: unknown): PersistedProgress {
       ? parsed.masteredShortcutIds.filter((id): id is string => typeof id === 'string')
       : [],
     formulaProgress: sanitizeFormulaProgress(parsed.formulaProgress),
+    memoryArcade: sanitizeMemoryArcade(parsed.memoryArcade),
   };
 }
 

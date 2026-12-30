@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
+  Gamepad2,
   HelpCircle,
   Layers,
   Play,
@@ -43,6 +44,7 @@ interface FormulasViewProps {
   onReviewFormula: (formulaId: string, rating: FormulaRating) => void;
   onResetFormulaProgress: () => void;
   onStartQuiz: (subject: SubjectId, subtopicId?: string) => void;
+  onOpenFormulaGames?: () => void;
 }
 
 const FORMULA_SUBJECTS: Array<Exclude<SubjectId, 'english'>> = [
@@ -107,6 +109,7 @@ export function FormulasView({
   onReviewFormula,
   onResetFormulaProgress,
   onStartQuiz,
+  onOpenFormulaGames,
 }: FormulasViewProps) {
   const [mode, setMode] = useState<'library' | 'flashcards'>('library');
 
@@ -267,6 +270,17 @@ export function FormulasView({
               </span>
             )}
           </button>
+          {onOpenFormulaGames && (
+            <button
+              type="button"
+              onClick={onOpenFormulaGames}
+              className="inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-[44px] text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+              data-testid="formulas-open-games"
+            >
+              <Gamepad2 className="w-4 h-4 shrink-0" />
+              حفظ با بازی
+            </button>
+          )}
         </div>
       </div>
 

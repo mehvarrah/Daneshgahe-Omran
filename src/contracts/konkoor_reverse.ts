@@ -6,7 +6,7 @@ export type SubjectId =
   | 'fluids'
   | 'design';
 
-export type ViewTab = 'overview' | 'patterns' | 'formulas' | 'shortcuts' | 'repeats' | 'quiz' | 'weakness' | 'archive';
+export type ViewTab = 'overview' | 'patterns' | 'formulas' | 'games' | 'shortcuts' | 'repeats' | 'quiz' | 'weakness' | 'archive';
 
 export type QuizMode = 'adaptive' | 'sprint' | 'simulator' | 'custom';
 
@@ -149,6 +149,7 @@ export interface PersistedProgress {
   dailyStudyMinutes?: 15 | 30 | 60;
   masteredShortcutIds?: string[];
   formulaProgress?: Record<string, FormulaMemoryState>;
+  memoryArcade?: MemoryArcadeProgress;
 }
 
 export type ShortcutCategory = SubjectId | 'general';
@@ -253,5 +254,135 @@ export interface FormulaMemoryState {
   reviewCount: number;
   lapseCount: number;
 }
+
+export type EnglishVaultCategory =
+  | 'vocab_hard'
+  | 'vocab_medium'
+  | 'phrasal_verb'
+  | 'idiom'
+  | 'grammar';
+
+export type MemoryDomain = 'english' | 'math' | 'formulas' | 'shortcuts' | 'concepts';
+
+export type MathSubDeck =
+  | 'math_laplace'
+  | 'math_ode'
+  | 'math_linear'
+  | 'math_calculus';
+
+export type FormulaSubjectDeck =
+  | 'formula_math'
+  | 'formula_solids'
+  | 'formula_geotech'
+  | 'formula_fluids'
+  | 'formula_design';
+
+export type ShortcutSubDeck =
+  | 'sc_trick'
+  | 'sc_trap'
+  | 'sc_conversion'
+  | 'sc_formula';
+
+export type ConceptSubDeck =
+  | 'concept_geotech'
+  | 'concept_design'
+  | 'concept_solids'
+  | 'concept_fluids'
+  | 'concept_repeats';
+
+export type MemoryDeckFilter =
+  | 'all'
+  | EnglishVaultCategory
+  | MathSubDeck
+  | FormulaSubjectDeck
+  | ShortcutSubDeck
+  | ConceptSubDeck
+  | 'formulas'
+  | 'weak';
+
+export type MemoryGameKind =
+  | 'true_or_trap'
+  | 'match_madness'
+  | 'lightning_blitz'
+  | 'cloze_builder'
+  | 'swipe_flash'
+  | 'spell_forge';
+
+export interface MathVaultItem {
+  id: string;
+  subDeck: MathSubDeck;
+  topicLabelFa: string;
+  difficulty: 'medium' | 'hard';
+  titleFa: string;
+  latex: string;
+  /** Compact match/blitz right-side Persian label. */
+  answerFa: string;
+  /** Clear zero-pen-and-paper intuition in Persian. */
+  detailFa: string;
+  memoryHookFa: string;
+  trapFa: string;
+  trueStatementFa: string;
+  falseTrapStatementFa: string;
+  clozePromptFa: string;
+  clozeAnswer: string;
+  clozeAnswerIsLatex: boolean;
+  clozeDistractors: [string, string, string];
+  seenYears: number[];
+}
+
+export interface CivilFactItem {
+  id: string;
+  subDeck: Exclude<ConceptSubDeck, 'concept_repeats'>;
+  subjectLabelFa: string;
+  difficulty: 'medium' | 'hard';
+  titleFa: string; // Compact prompt or code rule name
+  answerFa: string; // Concise exact answer (fits Match/Blitz tile)
+  detailFa: string; // Clear explanation without pen & paper
+  memoryHookFa: string; // Couch-friendly sticky mnemonic
+  trapFa: string; // What Sanjesh swaps to trick students
+  trueStatementFa: string; // 100% accurate exam statement for True-or-Trap
+  falseTrapStatementFa: string; // Plausible Sanjesh trap statement (FALSE!)
+  clozePromptFa: string; // Fill-in-the-blank containing `_____`
+  clozeAnswerFa: string;
+  clozeDistractorsFa: [string, string, string];
+  latex?: string;
+  seenYears: number[];
+}
+
+export interface EnglishVaultItem {
+  id: string;
+  category: EnglishVaultCategory;
+  difficulty: 'medium' | 'hard';
+  term: string; // English word, phrasal verb, idiom, or grammar structure title
+  pronunciation?: string; // Compact phonetic hint (IPA / stress)
+  pos: string; // e.g., 'v.', 'adj.', 'n.', 'phrasal v.', 'idiom', 'grammar'
+  meaningFa: string; // Clear, exam-exact Persian meaning
+  memoryHookFa: string; // Sticky mnemonic, etymology, or visual hook
+  trapFa: string; // Classic Sanjesh distractor / look-alike / grammar trap
+  exampleEn: string; // Authentic Konkoor-style sentence with full answer
+  clozeSentenceEn: string; // Sentence with `_____` blank for Cloze Builder game
+  clozeAnswer: string; // Exact fill-in string that fits `_____`
+  clozeDistractors: [string, string, string]; // 3 realistic Konkoor distractors
+  seenYears: number[]; // Actual Code 1264 years (1394-1405)
+  synonyms?: string[];
+  antonyms?: string[];
+}
+
+export interface MemoryItemMastery {
+  level: 0 | 1 | 2 | 3; // 0=new, 1=seen, 2=learning, 3=mastered
+  correctCount: number;
+  wrongCount: number;
+  lastPlayedAt: number;
+}
+
+export interface MemoryArcadeProgress {
+  xp: number;
+  streak: number;
+  bestCombo: number;
+  gamesCompleted: number;
+  bestScores: Partial<Record<MemoryGameKind, number>>;
+  itemMastery: Record<string, MemoryItemMastery>;
+}
+
 
 

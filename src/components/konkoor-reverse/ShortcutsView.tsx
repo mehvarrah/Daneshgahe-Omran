@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Gamepad2,
   RefreshCw,
   Search,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ interface ShortcutsViewProps {
   masteredIds: string[];
   onToggleMastered: (shortcutId: string) => void;
   onStartSubtopicQuiz: (subject: SubjectId, subtopicId: string) => void;
+  onOpenShortcutGames?: () => void;
 }
 
 const KIND_META: Record<
@@ -73,6 +75,7 @@ export function ShortcutsView({
   masteredIds,
   onToggleMastered,
   onStartSubtopicQuiz,
+  onOpenShortcutGames,
 }: ShortcutsViewProps) {
   const [activeCategory, setActiveCategory] = useState<ShortcutCategory | 'all'>('all');
   const [activeKind, setActiveKind] = useState<ShortcutKind | 'all'>('all');
@@ -118,7 +121,20 @@ export function ShortcutsView({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <h2>میان‌برها و دام‌های محاسباتی</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2>میان‌برها و دام‌های محاسباتی</h2>
+        {onOpenShortcutGames && (
+          <button
+            type="button"
+            onClick={onOpenShortcutGames}
+            data-testid="shortcuts-open-games"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white px-4 min-h-[44px] text-sm sm:text-xs font-bold transition-colors shadow-sm"
+          >
+            <Gamepad2 className="w-4 h-4 shrink-0" />
+            <span>حفظ میان‌برها با بازی</span>
+          </button>
+        )}
+      </div>
       {/* Hairline 3-Cell Summary Strip */}
       <section className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-3 gap-px">
         <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">

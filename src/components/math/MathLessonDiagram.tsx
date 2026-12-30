@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SvgSymText } from '../lesson/TextbookMath';
+import { DIAGRAM_TYPE_TO_KONKOOR_SCENE } from '../../lib/math/konkoor_visual_engine';
+import { KonkoorMathVisualStage } from './KonkoorMathVisualStage';
+import './konkoor-math-studio.css';
 
 export type MathDiagramType =
   | 'math_a_algebra_log'
@@ -41,8 +44,65 @@ interface MathLessonDiagramProps {
 
 export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang }) => {
   const isFa = lang === 'fa';
+  const mappedSceneId = DIAGRAM_TYPE_TO_KONKOOR_SCENE[type];
+  const [viewMode, setViewMode] = useState<'interactive' | 'classic'>('interactive');
+
+  if (mappedSceneId && viewMode === 'interactive') {
+    return (
+      <div className="w-full" dir={isFa ? 'rtl' : 'ltr'}>
+        <div className="kmv-lesson-embed-bar">
+          <div className="kmv-embed-mode-group" role="tablist" aria-label={isFa ? 'نحوهٔ نمایش نمودار درس' : 'Diagram display mode'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              className="kmv-embed-mode-btn is-active"
+              onClick={() => setViewMode('interactive')}
+            >
+              {isFa ? 'انیمیشن شهودی کنکور (تعاملی)' : 'Interactive Visual Proof'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              className="kmv-embed-mode-btn"
+              onClick={() => setViewMode('classic')}
+            >
+              {isFa ? 'شماتیک کلاسیک عمران' : 'Classic Schematic'}
+            </button>
+          </div>
+        </div>
+        <KonkoorMathVisualStage sceneId={mappedSceneId} langMode={lang} compact />
+      </div>
+    );
+  }
 
   return (
+    <div className="w-full" dir={isFa ? 'rtl' : 'ltr'}>
+      {mappedSceneId && (
+        <div className="kmv-lesson-embed-bar">
+          <div className="kmv-embed-mode-group" role="tablist" aria-label={isFa ? 'نحوهٔ نمایش نمودار درس' : 'Diagram display mode'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              className="kmv-embed-mode-btn"
+              onClick={() => setViewMode('interactive')}
+            >
+              {isFa ? 'انیمیشن شهودی کنکور (تعاملی)' : 'Interactive Visual Proof'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              className="kmv-embed-mode-btn is-active"
+              onClick={() => setViewMode('classic')}
+            >
+              {isFa ? 'شماتیک کلاسیک عمران' : 'Classic Schematic'}
+            </button>
+          </div>
+        </div>
+      )}
     <div className="w-full rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-3 sm:p-4 overflow-x-auto">
       <svg
         viewBox="0 0 640 270"
@@ -1397,6 +1457,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
           </>
         )}
       </svg>
+    </div>
     </div>
   );
 };

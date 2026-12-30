@@ -1,7 +1,7 @@
 import {ARSHAD_1264_EXAMS} from '../../data/arshad/arshad_1264_exams';
 import {ResultsPage} from './ResultsPage';
 import {useMemo, useState} from 'react';
-import {ExternalLink, Search} from 'lucide-react';
+import {ExternalLink, Gamepad2, Search} from 'lucide-react';
 import {ARCHIVE_BOOKLETS, SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {REPEATED_QUESTIONS} from '../../data/konkoor_reverse/repeated_questions';
 import {computeRepeatedStats, filterRepeatedGroups} from '../../lib/konkoor_reverse/repeated_filter';
@@ -34,7 +34,13 @@ const MATCH_TYPE_META: Record<
   },
 };
 
-export function RepeatedQuestionsView({practice}: {practice: (id: string) => void}) {
+export function RepeatedQuestionsView({
+  practice,
+  onOpenConceptGames,
+}: {
+  practice: (id: string) => void;
+  onOpenConceptGames?: () => void;
+}) {
   const [resume] = useState(() => history.state?.reverseRepeat);
 
   const [selectedMatch, setSelectedMatch] = useState<RepeatMatchType | 'all'>(resume?.match ?? 'all');
@@ -61,9 +67,22 @@ export function RepeatedQuestionsView({practice}: {practice: (id: string) => voi
   const initialPage = Math.max(0, Math.floor(filtered.findIndex(g => g.id === resume?.group) / 2));
   return (
     <div className="space-y-4">
-      <header>
-        <h2>مقایسهٔ سؤال‌های تکراری</h2>
-        <p>در {toPersianDigits(stats.sameQuestionNumberCount)} گروه، حتی شمارهٔ سؤال هم تکرار شده است.</p>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2>مقایسهٔ سؤال‌های تکراری</h2>
+          <p>در {toPersianDigits(stats.sameQuestionNumberCount)} گروه، حتی شمارهٔ سؤال هم تکرار شده است.</p>
+        </div>
+        {onOpenConceptGames && (
+          <button
+            type="button"
+            onClick={onOpenConceptGames}
+            data-testid="repeats-open-games"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-4 min-h-[44px] text-sm sm:text-xs font-bold transition-colors shadow-sm shrink-0"
+          >
+            <Gamepad2 className="w-4 h-4 shrink-0" />
+            <span>حفظ تکراری‌ها با بازی</span>
+          </button>
+        )}
       </header>
 
       {/* Filter Bar (Underline Tabs + Search) */}
