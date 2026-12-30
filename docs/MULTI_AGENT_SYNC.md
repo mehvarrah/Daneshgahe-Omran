@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Quick Practice redesign (baseline f744d30)
+- Updated QuickPracticeStudio.tsx and quick-practice.css with an Omran-C header, round controls, compact progress and a responsive subject picker. Kept queue, storage and cross-module links intact.
+- Passed npm run check and npm run build. Captured Chromium at 320, 360, 390, 430 and 1360 px across fa, bi and en with both themes represented. Verified delayed load, offline answers, reload, keyboard start, all modes, review and Back. Rechecked tablet widths after adjusting the illustration.
+- Publishing to main. Next verify touch targets and dark mode on a physical phone.
+
 ### 2026-12-30 — Journey Cross-Module Interconnections (Zero Visual Changes to `konkoor-reverse`)
 - Added pure cross-module link & live pulse engine (`src/lib/journey/journey_links.ts` + `journey_links.test.ts`) aggregating live Mastery/Mistake counts, Reverse Engineering formula/arcade stats, Quick Practice due/mistake counts, and Smart Planner's top daily study block.
 - Extended `JourneyNavigation.tsx` history state with `examSubject`, `examPhase`, `reverseTab`, `reverseSubject`, and `reverseGameDomain` (read in `KonkoorReverseHub.tsx` with zero UI/CSS modifications to preserve Astra's Reverse Engineering redesign).

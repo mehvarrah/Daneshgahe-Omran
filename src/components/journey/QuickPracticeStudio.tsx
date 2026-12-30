@@ -17,10 +17,23 @@ import {
   Play,
   RotateCcw,
   SkipForward,
-  SlidersHorizontal,
+  AudioLines,
+  Award,
+  Boxes,
+  CircleCheck,
+  Construction,
+  Languages,
+  Layers3,
+  Mountain,
+  Radar,
+  Sigma,
+  Timer,
+  Waves,
+  Zap,
   Target,
   X,
 } from 'lucide-react';
+import './quick-practice.css';
 import type { LangMode } from '../../contracts/app';
 import { ARSHAD_1264_SUBJECTS, type ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import type { Goal } from '../../data/journey';
@@ -69,6 +82,18 @@ interface QuickPracticeStudioProps {
   onOpenMistakes?: () => void;
 }
 
+const PRACTICE_MODES = [
+  { id: 'hub', fa: 'تمرین', en: 'Practice', icon: Layers3 },
+  { id: 'radar', fa: 'رادار مباحث', en: 'Radar', icon: Radar },
+  { id: 'speed', fa: 'سرعتی', en: 'Speed', icon: Timer },
+  { id: 'audio', fa: 'مرور صوتی', en: 'Audio', icon: AudioLines },
+] as const;
+
+const SUBJECT_ICONS = {
+  english: Languages, math: Sigma, solids: Boxes,
+  geotech: Mountain, fluids: Waves, design: Construction,
+};
+
 const ROUND_SIZES = [5, 10, 15] as const;
 
 export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
@@ -89,7 +114,7 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
   const [state, setState] = useState<PracticeState>(() =>
     readPracticeState(defaultSourceForGoal(goal), owner)
   );
-  const [hubMode, setHubMode] = useState<'hub' | 'radar' | 'speed' | 'audio'>('hub');
+  const [hubMode, setHubMode] = useState<(typeof PRACTICE_MODES)[number]['id']>('hub');
   const [source, setSource] = useState<PracticeSourceFilter>(() => state.lastSourceFilter);
   const [subject, setSubject] = useState<ArshadSubjectId | 'all'>('all');
   const [roundSize, setRoundSize] = useState<(typeof ROUND_SIZES)[number]>(10);
@@ -332,24 +357,6 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
   const NextIcon = fa ? ArrowLeft : ArrowRight;
   const reasons = getMistakeReasonLabels(fa);
   const currentRecord = activeCard ? state.records[activeCard.id] : undefined;
-
-  const subjectReviewCount = useMemo(() => {
-    if (subject === 'all') return overview.mistakes + overview.slow;
-    const row = overview.subjects.find((s) => s.subjectId === subject);
-    return row ? row.mistakes + row.slow : 0;
-  }, [overview, subject]);
-
-  const subjectDueCount = useMemo(() => {
-    if (subject === 'all') return overview.due;
-    const row = overview.subjects.find((s) => s.subjectId === subject);
-    return row ? row.due : 0;
-  }, [overview, subject]);
-
-  const subjectTotalCount = useMemo(() => {
-    if (subject === 'all') return overview.total;
-    const row = overview.subjects.find((s) => s.subjectId === subject);
-    return row ? row.total : 0;
-  }, [overview, subject]);
 
   const activeSubjectMeta =
     subject !== 'all' ? ARSHAD_1264_SUBJECTS.find((s) => s.id === subject) ?? null : null;
@@ -834,69 +841,24 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
     );
   }
 
-  // View 3: Clean Queue Hub Overview
   const modeSwitcher = (
     <div
-      className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F2F6FA] p-1 dark:bg-[#0E2438]"
-      role="tablist"
+      className="quick-modes"
+      role="group"
       aria-label={t('بخش‌های تمرین سریع', 'Quick Practice views')}
     >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={hubMode === 'hub'}
-        data-testid="qp-mode-hub"
-        onClick={() => setHubMode('hub')}
-        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
-          hubMode === 'hub'
-            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
-            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
-        }`}
-      >
-        {t('نمای تمرین', 'Practice feed')}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={hubMode === 'radar'}
-        data-testid="qp-mode-radar"
-        onClick={() => setHubMode('radar')}
-        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
-          hubMode === 'radar'
-            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
-            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
-        }`}
-      >
-        {t('رادار مباحث پرتکرار', 'Pattern Radar')}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={hubMode === 'speed'}
-        data-testid="qp-mode-speed"
-        onClick={() => setHubMode('speed')}
-        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
-          hubMode === 'speed'
-            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
-            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
-        }`}
-      >
-        {t('راند سرعتی', 'Speed Round')}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={hubMode === 'audio'}
-        data-testid="qp-mode-audio"
-        onClick={() => setHubMode('audio')}
-        className={`min-h-[40px] rounded-lg px-4 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 ${
-          hubMode === 'audio'
-            ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
-            : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
-        }`}
-      >
-        {t('مرور صوتی', 'Audio Flash')}
-      </button>
+      {PRACTICE_MODES.map(({ id, fa: labelFa, en, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={hubMode === id}
+          data-testid={`qp-mode-${id}`}
+          onClick={() => setHubMode(id)}
+        >
+          <Icon size={19} aria-hidden="true" />
+          {t(labelFa, en)}
+        </button>
+      ))}
     </div>
   );
 
@@ -961,6 +923,31 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
     );
   }
 
+  const selection = subject === 'all' ? overview : overview.subjects.find(row => row.subjectId === subject);
+  const reviewCount = selection ? selection.mistakes + selection.slow : 0;
+  const reviewSize = reviewCount || selection?.due || 0;
+  const allSubjects = t('همهٔ درس‌ها', 'All subjects');
+  const metrics = [
+    {
+      icon: CircleCheck, label: t('حل‌شده امروز', 'Solved today'), value: overview.todaySolved,
+      detail: overview.todaySolved
+        ? t(`دقت ${num(overview.accuracyPercent)}٪`, `${overview.accuracyPercent}% accuracy`)
+        : t('آمادهٔ شروع', 'Ready to start'),
+    },
+    {
+      icon: Award, label: t('تسلط کامل', 'Mastered'), value: overview.mastered,
+      detail: t(`از ${num(overview.total)} کارت`, `of ${overview.total} cards`),
+    },
+    {
+      icon: RotateCcw, label: t('نیاز به تمرین', 'Needs practice'), value: overview.mistakes + overview.slow,
+      detail: t(`${num(overview.mistakes)} غلط · ${num(overview.slow)} کند`, `${overview.mistakes} missed · ${overview.slow} slow`),
+    },
+    {
+      icon: Layers3, label: t('کارت تازه', 'New cards'), value: overview.fresh,
+      detail: t(`${num(overview.due)} کارت موعددار`, `${overview.due} cards due`),
+    },
+  ];
+
   return (
     <div className="space-y-4" data-testid="quick-practice-hub">
       {modeSwitcher}
@@ -970,228 +957,107 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
         </p>
       )}
 
-      {/* Primary Hero Card — Single dominant focal action */}
-      <section className="rounded-3xl border border-[#D5E3EE] bg-white p-6 shadow-sm dark:border-[#244766] dark:bg-[#102B42] sm:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF]">
-              {t('بدون متن طولانی · مرور هوشمند فاصله‌دار', 'Short cards · Smart spaced review')}
+      <section className="quick-panel">
+        <div className="quick-hero">
+          <div className="quick-art" aria-hidden="true">
+            <svg viewBox="0 0 400 140" fill="none" stroke="currentColor">
+              <path d="M0 105H400M0 111H400M8 105 72 37H328L392 105M72 105V37l64 68V37l64 68 64-68v68l64-68v68M200 37v68" strokeWidth="2" />
+              <path d="M7 128H393M8 116v19M392 116v19M72 13v20M328 13v20M68 20h264M68 24l8-8m248 8 8-8M4 132l8-8m376 8 8-8" />
+            </svg>
+            <img src="/images/omran-c/review.webp" alt="" width="320" height="240" />
+          </div>
+          <div className="quick-intro">
+            <h1><Zap size={28} fill="currentColor" aria-hidden="true" />{t('تمرین سریع', 'Quick Practice')}</h1>
+            <p aria-live="polite">
+              {activeSubjectMeta ? t(activeSubjectMeta.shortFa, activeSubjectMeta.shortEn) : allSubjects}
+              {' · '}<span className="whitespace-nowrap">{num(selection?.total ?? 0)} {t('کارت', 'cards')}</span>
             </p>
-            <h1 className="mt-1.5 text-2xl font-extrabold text-[#102B42] dark:text-[#F1F6FB] sm:text-3xl">
-              {t('تمرین سریع', 'Quick Practice')}
-            </h1>
-            <p className="mt-2 text-sm leading-7 text-[#47647A] dark:text-[#A4C6E0] sm:text-[15px]">
-              {t(
-                'برای همه دانشجویان عمران و داوطلبان آزمون: کارت‌های کوتاه و تصویری، یک خط ترفند، و جعبه مرور خودکار برای سؤال‌های غلط یا کند.',
-                'Built for every civil engineering student and exam candidate: bite-sized visual cards, 1-line tips, and automatic review for missed or slow items.'
-              )}
-            </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              disabled={subjectTotalCount === 0}
-              onClick={() => launchQueue('smart')}
-              data-testid="quick-practice-start"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#0066D6] px-6 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-[#0055B3] disabled:opacity-45 whitespace-nowrap shrink-0"
-            >
-              <Play size={16} fill="currentColor" />
-              <span>
-                {t(`شروع راند ${num(Math.min(roundSize, subjectTotalCount))}تایی`, `Start ${Math.min(roundSize, subjectTotalCount)}-card round`)}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              disabled={subjectReviewCount === 0 && subjectDueCount === 0}
-              onClick={() => launchQueue(subjectReviewCount > 0 ? 'mistakes' : 'due')}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-4 py-2.5 text-sm font-bold text-[#102B42] transition-colors hover:border-[#0066D6] disabled:opacity-45 dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3] whitespace-nowrap shrink-0"
-            >
-              <RotateCcw size={15} />
-              <span>
-                {subjectReviewCount > 0
-                  ? t(`جعبه مرور (${num(subjectReviewCount)})`, `Review box (${subjectReviewCount})`)
-                  : t('جعبه مرور', 'Review box')}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Clean 4-column summary strip (no pill boxes, hairline divider) */}
-        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#E5EFF6] pt-5 sm:grid-cols-4 dark:border-[#244766]">
-          <div>
-            <span className="block text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
-              {t('امروز حل‌شده', 'Solved today')}
-            </span>
-            <strong className="mt-1 block text-2xl font-extrabold tabular-nums text-[#102B42] dark:text-[#F1F6FB]">
-              {num(overview.todaySolved)}
-            </strong>
-            <span className="text-xs text-[#516B7E] tabular-nums dark:text-[#9AC0DC]">
-              {overview.todaySolved > 0
-                ? t(`دقت ${num(overview.accuracyPercent)}٪`, `${overview.accuracyPercent}% accuracy`)
-                : t('آماده شروع', 'Ready to start')}
-            </span>
-          </div>
-
-          <div>
-            <span className="block text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
-              {t('تسلط یافته', 'Mastered')}
-            </span>
-            <strong className="mt-1 block text-2xl font-extrabold tabular-nums text-[#059669] dark:text-[#34D399]">
-              {num(overview.mastered)}
-            </strong>
-            <span className="text-xs text-[#516B7E] tabular-nums dark:text-[#9AC0DC]">
-              {t(`از ${num(overview.total)} کارت`, `of ${overview.total} cards`)}
-            </span>
-          </div>
-
-          <div>
-            <span className="block text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
-              {t('جعبه اشتباه و کند', 'Mistake & slow box')}
-            </span>
-            <strong className="mt-1 block text-2xl font-extrabold tabular-nums text-[#B45309] dark:text-[#FCD34D]">
-              {num(overview.mistakes + overview.slow)}
-            </strong>
-            <span className="text-xs text-[#516B7E] tabular-nums dark:text-[#9AC0DC]">
-              {t(`${num(overview.mistakes)} غلط · ${num(overview.slow)} کند`, `${overview.mistakes} missed · ${overview.slow} slow`)}
-            </span>
-          </div>
-
-          <div>
-            <span className="block text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
-              {t('کارت‌های دیده نشده', 'Unseen cards')}
-            </span>
-            <strong className="mt-1 block text-2xl font-extrabold tabular-nums text-[#0066D6] dark:text-[#64B5FF]">
-              {num(overview.fresh)}
-            </strong>
-            <span className="text-xs text-[#516B7E] tabular-nums dark:text-[#9AC0DC]">
-              {t(`${num(overview.due)} موعددار`, `${overview.due} due`)}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Filter Toolbar (Source + Subject + Round Size) */}
-      <section className="rounded-3xl border border-[#D5E3EE] bg-white p-5 dark:border-[#244766] dark:bg-[#102B42]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5EFF6] pb-4 dark:border-[#244766]">
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F2F6FA] p-1 dark:bg-[#0E2438]" role="group" aria-label={t('منبع کارت‌ها', 'Card source')}>
-            {([
-              ['all', t('همه کارت‌ها', 'All cards')],
-              ['university', t('مهارت‌های دانشگاهی', 'University drills')],
-              ['archive', t('آرشیو ۱۴۰۰–۱۴۰۵', '1400–1405 Archive')],
-            ] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={source === id}
-                onClick={() => changeSource(id)}
-                className={`min-h-[38px] rounded-lg px-3.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
-                  source === id
-                    ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
-                    : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0] dark:hover:text-white'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal size={15} className="text-[#516B7E] dark:text-[#9AC0DC]" aria-hidden="true" />
-            <span className="text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]">
-              {t('تعداد در راند:', 'Round size:')}
-            </span>
-            <div className="inline-flex items-center gap-1 rounded-xl bg-[#F2F6FA] p-1 dark:bg-[#0E2438]">
-              {ROUND_SIZES.map((sz) => (
-                <button
-                  key={sz}
-                  type="button"
-                  aria-pressed={roundSize === sz}
-                  onClick={() => setRoundSize(sz)}
-                  className={`min-h-[34px] min-w-[38px] rounded-lg px-2.5 text-xs font-extrabold tabular-nums transition-colors ${
-                    roundSize === sz
-                      ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#173B59] dark:text-[#9ACFFF]'
-                      : 'text-[#47647A] hover:text-[#102B42] dark:text-[#A4C6E0]'
-                  }`}
-                >
-                  {num(sz)}
+          <div className="quick-size" role="group" aria-label={t('تعداد کارت در هر راند', 'Cards per round')}>
+            <span>{t('تعداد کارت در هر راند', 'Cards per round')}</span>
+            <div>
+              {ROUND_SIZES.map(size => (
+                <button key={size} type="button" aria-pressed={roundSize === size} onClick={() => setRoundSize(size)}>
+                  {num(size)}
                 </button>
               ))}
             </div>
           </div>
+          <div className="quick-actions">
+            <button type="button" disabled={!selection?.total} onClick={() => launchQueue('smart')} data-testid="quick-practice-start">
+              <Play size={17} fill="currentColor" aria-hidden="true" />
+              {t('شروع تمرین', 'Start practice')}
+            </button>
+            <button type="button" disabled={!reviewSize} onClick={() => launchQueue(reviewCount ? 'mistakes' : 'due')}>
+              <RotateCcw size={17} aria-hidden="true" />
+              {t('جعبه مرور', 'Review box')}
+              {reviewSize > 0 && <span>{num(reviewSize)}</span>}
+            </button>
+          </div>
         </div>
 
-        {/* 6-Subject Interactive Mastery Grid */}
-        <div className="mt-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-[#102B42] dark:text-[#F1F6FB]">
-              {t('انتخاب درس یا شروع آزاد از همه دروس', 'Choose a subject or practice across all')}
-            </h2>
-            {subject !== 'all' && (
-              <button
-                type="button"
-                onClick={() => setSubject('all')}
-                className="text-xs font-bold text-[#0066D6] hover:underline dark:text-[#64B5FF]"
-              >
-                {t('نمایش همه دروس', 'Show all subjects')}
+        <dl className="quick-stats">
+          {metrics.map(({ icon: Icon, label, value, detail }) => (
+            <div key={label}>
+              <dt><Icon size={17} aria-hidden="true" />{label}</dt>
+              <dd><strong>{num(value)}</strong> {detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="quick-panel quick-library">
+        <div className="quick-filters">
+          <h2>{t('انتخاب درس', 'Subjects')}</h2>
+          <button type="button" aria-pressed={subject === 'all'} onClick={() => setSubject('all')}>
+            {subject === 'all' ? <Check size={16} aria-hidden="true" /> : <Layers3 size={16} aria-hidden="true" />}
+            {allSubjects}
+          </button>
+          <div role="group" aria-label={t('منبع کارت‌ها', 'Card source')}>
+            {([
+              ['all', t('همهٔ کارت‌ها', 'All cards')],
+              ['university', t('دانشگاهی', 'University')],
+              ['archive', t('آرشیو ۱۴۰۰–۱۴۰۵', '1400–1405 Archive')],
+            ] as const).map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={source === id} onClick={() => changeSource(id)}>
+                {label}
               </button>
-            )}
+            ))}
           </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {overview.subjects.map((row) => {
-              const meta = ARSHAD_1264_SUBJECTS.find((s) => s.id === row.subjectId)!;
-              const isSelected = subject === row.subjectId;
-              const pct = row.total > 0 ? Math.round((row.mastered / row.total) * 100) : 0;
-              const alertCount = row.mistakes + row.slow;
-
-              return (
-                <button
-                  key={row.subjectId}
-                  type="button"
-                  disabled={row.total === 0}
-                  aria-pressed={isSelected}
-                  onClick={() => setSubject(isSelected ? 'all' : row.subjectId)}
-                  className={`flex flex-col justify-between gap-3 rounded-2xl border-[1.5px] p-4 text-start transition-colors disabled:opacity-45 ${
-                    isSelected
-                      ? 'border-[#0066D6] bg-[#F0F7FF] dark:border-[#64B5FF] dark:bg-[#173B59]'
-                      : 'border-[#E5EFF6] bg-[#FAFCFE] hover:border-[#0066D6]/60 dark:border-[#244766] dark:bg-[#0E2438] dark:hover:border-[#64B5FF]/60'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <strong className="text-[15px] font-extrabold text-[#102B42] dark:text-[#F1F6FB]">
-                      {fa ? meta.shortFa : meta.shortEn}
-                    </strong>
-                    <span className="text-xs font-bold text-[#516B7E] tabular-nums dark:text-[#9AC0DC]">
-                      {num(row.total)} {t('کارت', 'cards')}
-                    </span>
-                  </div>
-
-                  <div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5EFF6] dark:bg-[#1C3A56]">
-                      <div
-                        className="h-full rounded-full bg-[#0066D6] dark:bg-[#64B5FF]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs font-semibold text-[#516B7E] tabular-nums dark:text-[#9AC0DC]">
-                      <span>
-                        {t(`${num(row.mastered)} تسلط (${num(pct)}٪)`, `${row.mastered} mastered (${pct}%)`)}
-                      </span>
-                      {alertCount > 0 && (
-                        <span className="font-bold text-[#B45309] dark:text-[#FCD34D]">
-                          {t(`${num(alertCount)} نیازمند مرور`, `${alertCount} to review`)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          {renderCompanionLinks(false)}
         </div>
+
+        <div className="quick-subjects">
+          {overview.subjects.map(row => {
+            const meta = ARSHAD_1264_SUBJECTS.find(s => s.id === row.subjectId)!;
+            const Icon = SUBJECT_ICONS[row.subjectId];
+            const selected = subject === row.subjectId;
+            const pct = row.total ? Math.round((row.mastered / row.total) * 100) : 0;
+            const alerts = row.mistakes + row.slow;
+            return (
+              <button
+                key={row.subjectId}
+                type="button"
+                data-subject={row.subjectId}
+                disabled={!row.total}
+                aria-pressed={selected}
+                onClick={() => setSubject(selected ? 'all' : row.subjectId)}
+              >
+                <span className="quick-symbol"><Icon size={22} aria-hidden="true" /></span>
+                <strong>{t(meta.shortFa, meta.shortEn)}</strong>
+                <span>{num(row.total)} {t('کارت', 'cards')}</span>
+                {selected && <CircleCheck className="quick-check" size={19} aria-hidden="true" />}
+                <span className="quick-track" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+                <span className="quick-mastery">
+                  <span>{t(`تسلط ${num(pct)}٪`, `${pct}% mastery`)}
+                    {row.mastered > 0 && ` · ${num(row.mastered)} ${t('کارت', 'cards')}`}
+                  </span>
+                  {alerts > 0 && <span>{t(`${num(alerts)} برای مرور`, `${alerts} to review`)}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {renderCompanionLinks(false)}
       </section>
     </div>
   );
