@@ -735,7 +735,6 @@
 .mg-hud-bar { height:8px; border-radius:10px; background:#ffffff3d; overflow:hidden; }
 .mg-hud-bar div { height:100%; border-radius:inherit; background:linear-gradient(90deg,#78ffdb,#70d9ff); }
 .mg-tools,.mg-match-caption { justify-content:space-between; color:var(--mg-sub); font-weight:650; }
-.mg-tools .mg-icon-btn { flex:1; font-size:15px; justify-content:center; }
 .mg-match-caption strong { color:var(--jy-accent); }
 .mg-stage > :not(.mg-hud), .mg-stage :is(.mg-choice-btn,.mg-tile,.mg-choice-content,.mg-match-col,.mg-flash-face,.mg-prompt-meta,.mg-cloze-sentence) { min-width:0; max-width:100%; }
 .mg-stage :is(.mg-prompt-card,.mg-tot-card,.mg-flash-face,.mg-couch-card) {
@@ -758,7 +757,39 @@
 .mg-stage .mg-choice-key { border-radius:11px; background:var(--wash); color:var(--mg-ink); }
 .mg-stage .mg-choice-btn[data-state=correct] .mg-choice-key { background:#00775b; color:white; }
 .mg-stage .mg-choice-btn[data-state=wrong] .mg-choice-key { background:#b62149; color:white; }
-.mg-stage .mg-timer-track { margin-top:-9px; }
+.mg-steps {
+  display:flex;
+  gap:5px;
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.mg-steps li {
+  flex:1;
+  height:16px;
+  display:grid;
+  place-items:center;
+  border-radius:6px;
+  background:#ffffff25;
+}
+.mg-steps [data-step=current] { box-shadow:inset 0 0 0 2px #fff; }
+.mg-steps [data-step=hit] { color:#045149; background:#76f6d5; }
+.mg-steps [data-step=miss] { color:#83173c; background:#ffbacd; }
+.mg-steps svg { stroke-width:3; }
+.mg-solution {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  background:var(--mg-surface-raised);
+  padding:12px;
+  border-radius:12px;
+  font-weight:700;
+}
+.mg-solution strong { color:#00775b; }
+.dark .mg-solution strong { color:#72efd1; }
+.mg-solution > div, .mg-choice-content { max-width:100%; overflow-wrap:anywhere; overflow-x:auto; }
+.mg-choice-content[dir=ltr] { text-align:start; }
 .mg-clue { width:100%; color:var(--mg-sub); font-size:16px; }
 .mg-clue summary { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--wash); border-radius:12px; font-weight:700; color:var(--jy-accent); }
 .mg-clue summary::before { content:"+"; font-size:20px; }
@@ -958,23 +989,36 @@
 }
 
 /* ---------- Game 2 & 3: Prompt Card + 2x2 Tactile Choices ---------- */
-.mg-timer-track {
-  width: 100%;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--mg-surface-soft);
-  overflow: hidden;
+.mg-tools .mg-icon-btn {
+  flex:1;
+  justify-content:center;
+  font-size:15px;
+  gap:7px;
+  min-height:52px;
+  border-radius:16px;
+  font-variant-numeric:tabular-nums;
+  padding:5px;
 }
-
-.mg-timer-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--mg-amber);
-  transition: width 0.1s linear, background-color 0.2s ease;
+.mg-countdown { --dial:#ea9306; }
+.mg-countdown[data-urgent=true] {
+  --dial:var(--mg-rose);
+  border-color:var(--dial);
+  box-shadow:0 0 0 3px #f43f5e1c;
 }
-
-.mg-timer-fill[data-urgent='true'] {
-  background: var(--mg-rose);
+.mg-dial {
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:conic-gradient(var(--dial) var(--time),var(--mg-border) 0);
+}
+.mg-dial svg {
+  background:var(--mg-surface-raised);
+  width:26px;
+  height:26px;
+  padding:4px;
+  border-radius:50%;
 }
 
 .mg-prompt-card {
@@ -1082,15 +1126,29 @@
   color: #6ee7b7;
 }
 
-.mg-cloze-slot[data-state='wrong'] {
-  border-style: solid;
-  border-color: var(--mg-rose);
-  background: rgba(244, 63, 94, 0.18);
-  color: #be123c;
+.mg-cloze-help {
+  width:100%;
+  display:flex;
+  align-items:start;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
 }
-.dark .mg-cloze-slot[data-state='wrong'] {
-  color: #fda4af;
+.mg-cloze-help > * { flex:1 1 124px; }
+.mg-cloze-help .mg-icon-btn { font-size:15px; padding-inline:4px; background:var(--wash); }
+.mg-cloze-help details[open] { flex-basis:100%; }
+.mg-cloze-slot {
+  max-width:calc(100% - 0.6rem);
+  overflow-wrap:anywhere;
+  overflow-x:auto;
+  justify-content:safe center;
 }
+.mg-cloze-slot[data-state=idle] > span { letter-spacing:5px; }
+.mg-compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); }
+.mg-compare > div { min-width:0; }
+.mg-compare strong { display:block; font-size:14px; margin-bottom:4px; }
+.mg-compare > div:first-child strong { color:#b62149; }
+.dark .mg-compare > div:first-child strong { color:#ffb7ca; }
 
 .mg-choices-grid {
   display: grid;
@@ -1226,6 +1284,18 @@
 }
 
 /* ---------- Game 4: Smart 3D Flip Flashcard ---------- */
+.mg-flash-counts, .mg-flip-hint, .mg-flash-counts span {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  color:var(--mg-sub);
+  font-size:14px;
+  text-align:center;
+}
+.mg-flash-counts { justify-content:space-between; font-weight:700; }
+.mg-flash-counts svg { color:var(--mg-emerald); }
+.mg-flash-counts span:last-child svg { color:var(--mg-rose); }
 .mg-flash-scene {
   perspective: 1200px;
   width: 100%;
@@ -1244,6 +1314,22 @@
 
 .mg-flash-card[data-flipped='true'] {
   transform: rotateY(180deg);
+  user-select:none;
+  cursor:grab;
+}
+/* The scrollable back is the gesture boundary on touch screens. */
+.mg-flash-back, .mg-flash-back * { touch-action:pan-y pinch-zoom; }
+.mg-flash-scene[data-drag=know] { --swipe:var(--mg-emerald); }
+.mg-flash-scene[data-drag=hard] { --swipe:var(--mg-rose); }
+.mg-flash-scene[data-drag] .mg-flash-back {
+  box-shadow:inset 0 0 0 3px var(--swipe);
+  background-color:color-mix(in srgb,var(--swipe) 12%,var(--mg-surface-raised));
+}
+.mg-flash-actions[data-ready=know] [data-kind=hard],
+.mg-flash-actions[data-ready=hard] [data-kind=know] { opacity:.45; }
+@media (prefers-reduced-motion:no-preference) {
+  .mg-flash-scene { translate:var(--shift) 0; transition:translate .18s ease-out; }
+  .mg-flash-scene[data-drag] { transition:none; }
 }
 
 .mg-flash-face {
@@ -1300,6 +1386,9 @@
   transition: transform 0.12s ease, filter 0.15s ease;
 }
 
+@media (max-width:440px) {
+  .mg-stage .mg-flash-actions kbd { display:none; }
+}
 .mg-rate-btn:active {
   transform: translateY(2px);
 }
@@ -1314,13 +1403,47 @@
 }
 
 .mg-rate-btn[data-kind='know'] {
-  background: var(--mg-emerald);
+  background: #00775b;
   border-color: var(--mg-emerald-deep);
   color: #ffffff;
   box-shadow: 0 3px 0 var(--mg-emerald-deep);
 }
 
 /* ---------- Game 5: Spell Forge ---------- */
+.mg-spell-progress, .mg-spell-progress span, .mg-spell-tools {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.mg-spell-progress {
+  justify-content:space-between;
+  color:var(--mg-sub);
+  font-size:14px;
+  font-weight:700;
+}
+.mg-spell-progress svg { color:var(--mg-amber); }
+.mg-spell-empty {
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  border:1px dashed color-mix(in srgb,var(--game-color) 45%,var(--mg-border));
+  background:var(--wash);
+  color:var(--mg-sub);
+  font-size:14px;
+}
+.mg-spell-tools { width:100%; }
+.mg-spell-tools .mg-icon-btn { flex:1; padding-inline:3px; font-size:14px; gap:4px; }
+.mg-spell-tools .mg-icon-btn:not(:disabled) { background:var(--wash); }
+.mg-spell-tools .mg-icon-btn:disabled, .mg-cloze-help button:disabled { opacity:.6; }
+.mg-stage .mg-spell-chip { max-width:100%; overflow-wrap:anywhere; padding-inline:9px; }
+.mg-stage .mg-spell-chip[data-placed=true] {
+  border-color:var(--game-color);
+  box-shadow:0 2px 0 var(--game-color);
+  background:var(--wash);
+}
+.mg-spell-chip[data-mismatch=true] { text-decoration:line-through 2px var(--mg-rose); }
 .mg-spell-tray {
   min-height: 68px;
   padding: 0.75rem;
@@ -1378,12 +1501,6 @@
   transform: translateY(2px);
 }
 
-.mg-spell-chip[data-placed='true'] {
-  border-color: #0284c7;
-  background: rgba(14, 165, 233, 0.14);
-  box-shadow: 0 2px 0 #0284c7;
-}
-
 .mg-spell-input-row {
   display: flex;
   flex-wrap: wrap;
@@ -1399,12 +1516,35 @@
   border: 1.5px solid var(--mg-border);
   background: var(--mg-surface);
   color: var(--mg-ink);
-  font-size: 0.94rem;
+  font-size: 16px;
   font-weight: 700;
-  width: min(100%, 24rem);
+  width: 100%;
 }
 
 /* ---------- Game 0: True or Trap (One-Thumb Couch Verdict) ---------- */
+.mg-verdict {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--mg-sub);
+  font-size:15px;
+  font-weight:800;
+}
+.mg-verdict[data-truth=true] { color:#00775b; }
+.mg-verdict[data-truth=false] { color:#b62149; }
+.dark .mg-verdict[data-truth=true] { color:#72efd1; }
+.dark .mg-verdict[data-truth=false] { color:#ffb7ca; }
+.mg-stage kbd {
+  display:grid;
+  place-items:center;
+  border-radius:7px;
+  font:inherit;
+  font-size:14px;
+  border:1px solid currentColor;
+  width:24px;
+  height:24px;
+}
+.mg-stage .mg-tot-btn { padding-inline:6px; }
 .mg-tot-card {
   border-radius: 1.25rem;
   border: 2px solid var(--mg-border);
@@ -1445,8 +1585,8 @@
   max-width: 36rem;
   padding: 0.9rem 1.05rem;
   border-radius: 0.95rem;
-  border: 1.5px dashed var(--mg-border);
-  background: var(--mg-surface-raised);
+  border: 1.5px solid var(--mg-border);
+  background: var(--wash);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;

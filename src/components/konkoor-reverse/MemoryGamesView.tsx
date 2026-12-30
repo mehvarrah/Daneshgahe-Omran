@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   BookMarked,
@@ -52,6 +53,7 @@ import {
 } from '../../data/konkoor_reverse/shortcuts';
 import {
   buildBlitzQuestions,
+  eliminateWrongOptions,
   buildClozeQuestions,
   buildConceptMemoryCards,
   buildEnglishMemoryCards,
@@ -63,6 +65,8 @@ import {
   buildSpellChallenge,
   buildTrueOrTrapQuestions,
   checkSpellAnswer,
+  spellInputTiles,
+  suggestSpellTile,
   computeVaultSummaries,
   filterMemoryCards,
   finalizeGameRun,
@@ -122,6 +126,18 @@ function revealFeedback(panel: HTMLDivElement | null) {
   if (!panel) return;
   panel.querySelector('button')?.focus({preventScroll: true});
   panel.scrollIntoView({block: 'nearest'});
+}
+
+function roundSteps(
+  items: readonly (MemoryGameCard | {card: MemoryGameCard})[],
+  completed: number,
+  missed: MemoryGameCard[]
+) {
+  return items.map((item, index) => {
+    if (index >= completed) return index === completed ? 'current' : 'pending';
+    const card = 'card' in item ? item.card : item;
+    return missed.some(m => m.id === card.id) ? 'miss' : 'hit';
+  });
 }
 
 function RoundHeader({kind, ...props}: Omit<React.ComponentProps<typeof GameHeader>, 'title' | 'icon'> & {kind: MemoryGameKind}) {
@@ -1037,6 +1053,32 @@ function MatchMadnessGame({
 /* ============================================================================
  * Game 2: Lightning Blitz (Memrise Speed Review with 3 Hearts + 50/50 + Timer)
  * ============================================================================ */
+const BLITZ_MS = 14_000;
+
+function AnswerChoices({options, selected, eliminated = [], choose}: {
+  options: BlitzQuestion['options'] | ClozeQuestion['options'];
+  selected: number | null;
+  eliminated?: number[];
+  choose: (index: number) => void;
+}) {
+  return <div className="mg-choices-grid">
+    {options.map((opt, i) => {
+      const state = selected === null ? 'idle' : opt.isCorrect ? 'correct' : selected === i ? 'wrong' : 'idle';
+      return <button key={i} type="button" className="mg-choice-btn"
+        data-state={state} data-eliminated={eliminated.includes(i)}
+        disabled={selected !== null || eliminated.includes(i)} onClick={() => choose(i)}>
+        <span className="mg-choice-key">
+          {state === 'correct' ? <Check size={18} aria-label="درست"/> : state === 'wrong'
+            ? <X size={18} aria-label="اشتباه"/> : toPersianDigits(i + 1)}
+        </span>
+        <span className="mg-choice-content" dir={opt.ltr || opt.isLatex ? 'ltr' : 'rtl'}>
+          {renderTileContent(opt.label, opt.isLatex, opt.ltr)}
+        </span>
+      </button>;
+    })}
+  </div>;
+}
+
 function LightningBlitzGame({
   deck,
   allCards,
@@ -1064,8 +1106,10 @@ function LightningBlitzGame({
   const [index, setIndex] = useState(0);
   const [hearts, setHearts] = useState(3);
   const [timedMode, setTimedMode] = useState(true);
-  const [timeLeftMs, setTimeLeftMs] = useState(14000);
-  const timeoutRecorded = useRef(-1);
+  const [timeLeftMs, setTimeLeftMs] = useState(BLITZ_MS);
+  const deadline = useRef(0);
+  const remaining = useRef(BLITZ_MS);
+  const recorded = useRef(-1);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [eliminated, setEliminated] = useState<number[]>([]);
   const [usedFifty, setUsedFifty] = useState(false);
@@ -1081,14 +1125,19 @@ function LightningBlitzGame({
 
   const chooseOption = useCallback(
     (optIndex: number) => {
-      if (!current || answered) return;
+      if (!current || answered || recorded.current === index) return;
+      if (optIndex !== -1 && (!current.options[optIndex] || eliminated.includes(optIndex))) return;
+      const left = timedMode ? Math.max(0, deadline.current - performance.now()) : remaining.current;
+      if (timedMode && left <= 0) optIndex = -1;
+      recorded.current = index;
+      setTimeLeftMs(left);
       setSelectedIdx(optIndex);
       const chosen = optIndex >= 0 ? current.options[optIndex] : null;
       const isCorrect = Boolean(chosen?.isCorrect);
 
       if (isCorrect) {
         const nextCombo = combo + 1;
-        const speedBonus = timedMode ? Math.round((timeLeftMs / 14000) * 40) : 15;
+        const speedBonus = timedMode ? Math.round((left / BLITZ_MS) * 40) : 15;
         const xpGain = onRecordAnswer(current.card, true, nextCombo);
         playGameSfx(nextCombo >= 3 ? 'combo' : 'correct', muted);
         setCombo(nextCombo);
@@ -1107,21 +1156,23 @@ function LightningBlitzGame({
         );
       }
     },
-    [answered, combo, current, muted, onRecordAnswer, timeLeftMs, timedMode]
+    [answered, combo, current, eliminated, index, muted, onRecordAnswer, timedMode]
   );
 
-  useEffect(() => {
+  // A delayed browser tick must not buy extra time. Switching modes preserves the balance.
+  useLayoutEffect(() => {
     if (!timedMode || answered || !current) return;
-    const id = window.setInterval(() => setTimeLeftMs(prev => Math.max(0, prev - 100)), 100);
-    return () => window.clearInterval(id);
-  }, [timedMode, answered, current]);
-
-  useEffect(() => {
-    if (timedMode && !answered && timeLeftMs === 0 && timeoutRecorded.current !== index) {
-      timeoutRecorded.current = index;
-      chooseOption(-1);
-    }
-  }, [timedMode, answered, timeLeftMs, chooseOption, index]);
+    deadline.current = performance.now() + remaining.current;
+    const id = window.setInterval(() => {
+      const left = Math.max(0, deadline.current - performance.now());
+      if (left === 0) chooseOption(-1);
+      else setTimeLeftMs(left);
+    }, 100);
+    return () => {
+      remaining.current = Math.max(0, deadline.current - performance.now());
+      window.clearInterval(id);
+    };
+  }, [timedMode, answered, current, chooseOption]);
 
   const goNext = useCallback(() => {
     const outOfHearts = hearts <= 0;
@@ -1140,7 +1191,8 @@ function LightningBlitzGame({
     setIndex((i) => i + 1);
     setSelectedIdx(null);
     setEliminated([]);
-    setTimeLeftMs(14000);
+    remaining.current = BLITZ_MS;
+    setTimeLeftMs(BLITZ_MS);
   }, [correctCount, earnedXp, hearts, index, maxCombo, missed, onComplete, questions.length, score]);
 
   // Keyboard shortcuts 1-4, Enter/Space, Escape
@@ -1151,9 +1203,9 @@ function LightningBlitzGame({
         onBack();
         return;
       }
-      if (!answered && ['1', '2', '3', '4'].includes(e.key)) {
-        const idx = Number(e.key) - 1;
-        if (!eliminated.includes(idx)) chooseOption(idx);
+      if (!answered) {
+        const idx = Number(normalizeSearchText(e.key)) - 1;
+        if (idx >= 0 && !eliminated.includes(idx)) chooseOption(idx);
       } else if (answered && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         goNext();
@@ -1165,20 +1217,19 @@ function LightningBlitzGame({
 
   const applyFiftyFifty = () => {
     if (usedFifty || answered || !current) return;
-    const wrongIndices = current.options
-      .map((o, idx) => (!o.isCorrect ? idx : -1))
-      .filter((idx) => idx >= 0);
-    setEliminated(wrongIndices.slice(0, 2));
+    setEliminated(eliminateWrongOptions(current.options, 2));
     setUsedFifty(true);
   };
 
   if (!current) return null;
-  const pct = Math.round(((index + (answered ? 1 : 0)) / questions.length) * 100);
-  const timerPct = Math.max(0, Math.round((timeLeftMs / 14000) * 100));
+  const timerPct = Math.round((timeLeftMs / BLITZ_MS) * 100);
+  const correct = current.options.find(o => o.isCorrect)!;
+  const isHit = selectedIdx !== null && current.options[selectedIdx]?.isCorrect;
+  const points = 60 + (timedMode ? Math.round(timeLeftMs / BLITZ_MS * 40) : 15) + combo * 10;
 
   return (
     <div className="mg-stage" data-testid="memory-stage-lightning_blitz">
-      <RoundHeader kind="lightning_blitz" progress={pct} score={score} combo={combo}
+      <RoundHeader kind="lightning_blitz" progress={roundSteps(questions, index + Number(answered), missed)} score={score} combo={combo}
         label={`سؤال ${toPersianDigits(index + 1)} از ${toPersianDigits(questions.length)}`}
         muted={muted} onToggleMute={onToggleMute} onBack={onBack}>
         <span className="mg-hearts" aria-label={`${hearts} جان باقی‌مانده`}>
@@ -1186,23 +1237,20 @@ function LightningBlitzGame({
         </span>
       </RoundHeader>
       <div className="mg-tools">
-        <button type="button" className="mg-icon-btn" onClick={() => setTimedMode(t => !t)}
-          disabled={answered} aria-pressed={timedMode} aria-label="زمان‌سنج">
-          <Clock size={17}/>{timedMode ? `${toPersianDigits(Math.ceil(timeLeftMs / 1000))} ثانیه` : 'بدون زمان'}
+        <button type="button" className="mg-icon-btn mg-countdown" onClick={() => setTimedMode(t => !t)}
+          disabled={answered} aria-pressed={timedMode} data-urgent={timedMode && timerPct < 30}
+          title={timedMode ? 'خاموش کردن زمان‌سنج' : 'ادامهٔ زمان‌سنج'}>
+          <span className="mg-dial" style={{'--time': (timedMode ? timerPct : 0) + '%'} as React.CSSProperties}>
+            <Clock size={17}/>
+          </span>
+          {timedMode ? `${toPersianDigits(Math.ceil(timeLeftMs / 1000))} ثانیه` : 'بدون زمان'}
         </button>
-        <button type="button" className="mg-icon-btn" disabled={usedFifty || answered} onClick={applyFiftyFifty}>
-          {usedFifty ? 'دو گزینه حذف شد' : 'حذف دو گزینه'}
+        <button type="button" className="mg-icon-btn" disabled={usedFifty || answered || current.options.length <= 2}
+          onClick={applyFiftyFifty} title="حذف گزینه‌های نادرست، یک بار در هر بازی">
+          {usedFifty ? <Check size={17}/> : <Zap size={17}/>}
+          {usedFifty ? 'استفاده شد' : 'کمک ۵۰/۵۰'}
         </button>
       </div>
-      {timedMode && (
-        <div className="mg-timer-track" aria-hidden="true">
-          <div
-            className="mg-timer-fill"
-            data-urgent={timerPct < 30}
-            style={{ width: `${timerPct}%` }}
-          />
-        </div>
-      )}
 
       <div className="mg-prompt-card">
         <CardSource card={current.card}/>
@@ -1240,53 +1288,30 @@ function LightningBlitzGame({
         )}
       </div>
 
-      <div className="mg-choices-grid">
-        {current.options.map((opt, idx) => {
-          let state: 'idle' | 'correct' | 'wrong' = 'idle';
-          if (answered) {
-            if (opt.isCorrect) state = 'correct';
-            else if (selectedIdx === idx) state = 'wrong';
-          }
-          return (
-            <button
-              key={`${current.card.id}-opt-${idx}`}
-              type="button"
-              className="mg-choice-btn"
-              data-state={state}
-              data-eliminated={eliminated.includes(idx)}
-              disabled={answered || eliminated.includes(idx)}
-              onClick={() => chooseOption(idx)}
-            >
-              <span className="mg-choice-key">{toPersianDigits(idx + 1)}</span>
-              <span className="mg-choice-content">
-                {renderTileContent(opt.label, opt.isLatex, opt.ltr)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <AnswerChoices key={index} options={current.options} selected={selectedIdx}
+        eliminated={eliminated} choose={chooseOption}/>
 
       {answered && (
         <div
           className="mg-feedback-panel" ref={revealFeedback}
-          data-correct={Boolean(selectedIdx >= 0 && current.options[selectedIdx]?.isCorrect)}
+          data-correct={Boolean(isHit)}
         >
           <div className="mg-feedback-top">
             <span className="mg-feedback-title" role="status">
-              {selectedIdx >= 0 && current.options[selectedIdx]?.isCorrect ? (
+              {isHit ? (
                 <>
                   <CheckCircle2 size={19} color="#10b981" />
-                  درست زدی!
+                  {toPersianDigits(points)} امتیاز گرفتی!
                 </>
               ) : selectedIdx === -1 ? (
                 <>
                   <Clock size={19} color="#f43f5e" />
-                  زمان این راند تمام شد!
+                  وقت تموم شد
                 </>
               ) : (
                 <>
                   <XCircle size={19} color="#f43f5e" />
-                  دقت کن — این نکته تلهٔ کنکوری دارد
+                  یک جان از دست دادی
                 </>
               )}
             </span>
@@ -1296,9 +1321,15 @@ function LightningBlitzGame({
               style={{ padding: '0 1.25rem', '--card-accent': '#0ea5e9' } as React.CSSProperties}
               onClick={goNext}
             >
-              {hearts <= 0 || index + 1 >= questions.length ? 'مشاهدهٔ نتیجه' : 'راند بعدی'}
+              {hearts <= 0 || index + 1 >= questions.length ? 'مشاهدهٔ نتیجه' : 'سؤال بعدی'}
             </button>
           </div>
+          {!isHit && <div className="mg-solution">
+            <strong>پاسخ درست</strong>
+            <div dir={correct.ltr || correct.isLatex ? 'ltr' : 'rtl'}>
+              {renderTileContent(correct.label, correct.isLatex, correct.ltr)}
+            </div>
+          </div>}
           <div className="mg-feedback-grid">
             <div className="mg-feedback-note">
               <strong>رمز حفظ</strong>
@@ -1337,6 +1368,7 @@ function ClozeBuilderGame({
   onComplete: (summary: RunSummary) => void;
   onBack: () => void;
 }) {
+  const [hidden, setHidden] = useState<number[]>([]);
   const [questions] = useState<ClozeQuestion[]>(() =>
     buildClozeQuestions(deck, 8, itemMastery, formulaProgress)
   );
@@ -1354,7 +1386,7 @@ function ClozeBuilderGame({
 
   const chooseOption = useCallback(
     (optIndex: number) => {
-      if (!current || answered) return;
+      if (!current || answered || !current.options[optIndex] || hidden.includes(optIndex)) return;
       setSelectedIdx(optIndex);
       const chosen = current.options[optIndex];
       const isCorrect = Boolean(chosen?.isCorrect);
@@ -1378,7 +1410,7 @@ function ClozeBuilderGame({
         );
       }
     },
-    [answered, combo, current, muted, onRecordAnswer]
+    [answered, combo, current, hidden, muted, onRecordAnswer]
   );
 
   const goNext = useCallback(() => {
@@ -1396,13 +1428,14 @@ function ClozeBuilderGame({
     }
     setIndex((i) => i + 1);
     setSelectedIdx(null);
+    setHidden([]);
   }, [correctCount, earnedXp, index, maxCombo, missed, onComplete, questions.length, score]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') onBack();
-      else if (!answered && ['1', '2', '3', '4'].includes(e.key)) chooseOption(Number(e.key) - 1);
+      else if (!answered) chooseOption(Number(normalizeSearchText(e.key)) - 1);
       else if (answered && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         goNext();
@@ -1414,12 +1447,11 @@ function ClozeBuilderGame({
 
   if (!current) return null;
   const chosenOption = selectedIdx !== null ? current.options[selectedIdx] : null;
-  const slotState = !answered ? 'idle' : chosenOption?.isCorrect ? 'correct' : 'wrong';
-  const pct = Math.round(((index + (answered ? 1 : 0)) / questions.length) * 100);
+  const answer = current.card.clozeAnswer;
 
   return (
     <div className="mg-stage" data-testid="memory-stage-cloze_builder">
-      <RoundHeader kind="cloze_builder" progress={pct} score={score} combo={combo}
+      <RoundHeader kind="cloze_builder" progress={roundSteps(questions, index + Number(answered), missed)} score={score} combo={combo}
         label={`جمله ${toPersianDigits(index + 1)} از ${toPersianDigits(questions.length)}`}
         muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
       <div className="mg-prompt-card">
@@ -1430,44 +1462,27 @@ function ClozeBuilderGame({
           dir={current.card.clozePromptLtr ? 'ltr' : 'rtl'}
         >
           {current.card.clozePromptLtr ? current.beforeBlank : <RichText text={current.beforeBlank} />}
-          <span className="mg-cloze-slot" data-state={slotState}>
-            {chosenOption
-              ? renderTileContent(chosenOption.label, chosenOption.isLatex, chosenOption.ltr)
-              : '؟'}
+          <span className="mg-cloze-slot" data-state={answered ? 'correct' : 'idle'}
+            dir={current.card.clozeAnswerLtr ? 'ltr' : 'rtl'}>
+            {answered ? renderTileContent(answer, current.card.clozeAnswerIsLatex, current.card.clozeAnswerLtr)
+              : <span aria-label="جای خالی">•••</span>}
           </span>
           {current.card.clozePromptLtr ? current.afterBlank : <RichText text={current.afterBlank} />}
         </p>
 
-        <details key={current.card.id} className="mg-clue">
-          <summary>نمایش راهنما</summary>
-          <RichText text={current.card.meaningFa} />
-        </details>
+        {!answered && <div className="mg-cloze-help">
+          {current.card.clozePromptLtr && <details key={index} className="mg-clue">
+            <summary>معنی فارسی</summary>
+            <RichText text={current.card.meaningFa} />
+          </details>}
+          <button type="button" className="mg-icon-btn" disabled={hidden.length > 0}
+            onClick={() => setHidden(eliminateWrongOptions(current.options, 1))}>
+            <HelpCircle size={16}/>{hidden.length ? 'یک گزینه حذف شد' : 'حذف یک گزینه'}
+          </button>
+        </div>}
       </div>
 
-      <div className="mg-choices-grid">
-        {current.options.map((opt, idx) => {
-          let state: 'idle' | 'correct' | 'wrong' = 'idle';
-          if (answered) {
-            if (opt.isCorrect) state = 'correct';
-            else if (selectedIdx === idx) state = 'wrong';
-          }
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              className="mg-choice-btn"
-              data-state={state}
-              disabled={answered}
-              onClick={() => chooseOption(idx)}
-            >
-              <span className="mg-choice-key">{toPersianDigits(idx + 1)}</span>
-              <span className="mg-choice-content">
-                {renderTileContent(opt.label, opt.isLatex, opt.ltr)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <AnswerChoices key={index} options={current.options} selected={selectedIdx} eliminated={hidden} choose={chooseOption}/>
 
       {answered && (
         <div className="mg-feedback-panel" ref={revealFeedback} data-correct={Boolean(chosenOption?.isCorrect)}>
@@ -1476,17 +1491,12 @@ function ClozeBuilderGame({
               {chosenOption?.isCorrect ? (
                 <>
                   <CheckCircle2 size={19} color="#10b981" />
-                  دقیقاً در جای خودش نشست!
+                  درست بود! {toPersianDigits(80 + combo * 15)} امتیاز گرفتی
                 </>
               ) : (
                 <>
                   <XCircle size={19} color="#f43f5e" />
-                  پاسخ درست:{' '}
-                  {renderTileContent(
-                    current.card.clozeAnswer,
-                    current.card.clozeAnswerIsLatex,
-                    current.card.clozeAnswerLtr
-                  )}
+                  جواب درست رو با انتخابت مقایسه کن
                 </>
               )}
             </span>
@@ -1499,6 +1509,16 @@ function ClozeBuilderGame({
               {index + 1 >= questions.length ? 'پایان و نتیجه' : 'جملهٔ بعدی'}
             </button>
           </div>
+          {chosenOption && !chosenOption.isCorrect && <div className="mg-solution mg-compare">
+            <div>
+              <strong>انتخاب تو</strong>
+              {renderTileContent(chosenOption.label, chosenOption.isLatex, chosenOption.ltr)}
+            </div>
+            <div>
+              <strong>پاسخ درست</strong>
+              {renderTileContent(answer, current.card.clozeAnswerIsLatex, current.card.clozeAnswerLtr)}
+            </div>
+          </div>}
           <div className="mg-feedback-grid">
             <div className="mg-feedback-note">
               <strong>رمز حفظ</strong>
@@ -1550,6 +1570,9 @@ function SwipeFlashGame({
   const [missed, setMissed] = useState<MemoryGameCard[]>([]);
 
   const current = cards[index];
+  const [offset, setOffset] = useState(0);
+  const drag = useRef<{id: number; x: number; y: number} | null>(null);
+  const moved = useRef(false);
 
   const handleFlip = useCallback(() => {
     playGameSfx('flip', muted);
@@ -1558,7 +1581,9 @@ function SwipeFlashGame({
 
   const rateCard = useCallback(
     (knewIt: boolean) => {
-      if (!current) return;
+      if (!current || !flipped) return;
+      drag.current = null;
+      setOffset(0);
       const nextCombo = knewIt ? combo + 1 : 0;
       const nextMaxCombo = Math.max(maxCombo, nextCombo);
       const xpGain = onRecordAnswer(current, knewIt, nextCombo);
@@ -1596,6 +1621,7 @@ function SwipeFlashGame({
     },
     [
       cards.length,
+      flipped,
       combo,
       correctCount,
       current,
@@ -1617,10 +1643,15 @@ function SwipeFlashGame({
       else if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         handleFlip();
-      } else if (flipped && e.key === '1') {
-        rateCard(false);
-      } else if (flipped && e.key === '2') {
-        rateCard(true);
+      } else if (flipped) {
+        const digit = normalizeSearchText(e.key);
+        if (digit === '1' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          rateCard(false);
+        } else if (digit === '2' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          rateCard(true);
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1628,21 +1659,51 @@ function SwipeFlashGame({
   }, [flipped, handleFlip, onBack, rateCard]);
 
   if (!current) return null;
-  const pct = Math.round((index / cards.length) * 100);
 
   return (
     <div className="mg-stage" data-testid="memory-stage-swipe_flash">
-      <RoundHeader kind="swipe_flash" progress={pct} score={score} combo={combo}
+      <RoundHeader kind="swipe_flash" progress={roundSteps(cards, index, missed)} score={score} combo={combo}
         label={`کارت ${toPersianDigits(index + 1)} از ${toPersianDigits(cards.length)}`}
         muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
-      <div className="mg-flash-scene">
+      <div className="mg-flash-counts">
+        <span><CheckCircle2 size={16}/>بلدم {toPersianDigits(correctCount)}</span>
+        <span><RotateCcw size={16}/>مرور {toPersianDigits(missed.length)}</span>
+      </div>
+      <div className="mg-flash-scene" key={index} data-drag={offset > 0 ? 'know' : offset < 0 ? 'hard' : undefined}
+        style={{'--shift': Math.max(-14, Math.min(14, offset / 4)) + 'px'} as React.CSSProperties}>
         <div
           className="mg-flash-card"
           data-flipped={flipped}
           role="button"
           tabIndex={0}
           aria-label={flipped ? 'پشت فلش‌کارت — برای برگشت کلیک کن' : 'روی فلش‌کارت — برای دیدن پاسخ کلیک کن'}
-          onClick={handleFlip}
+          onPointerDown={e => {
+            moved.current = false;
+            if (!flipped || !e.isPrimary || e.button !== 0) return;
+            drag.current = {id:e.pointerId, x:e.clientX, y:e.clientY};
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={e => {
+            const start = drag.current;
+            if (!start || start.id !== e.pointerId) return;
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dx) + Math.abs(dy) > 8) moved.current = true;
+            setOffset(Math.abs(dx) > Math.abs(dy) * 1.4 ? dx : 0);
+          }}
+          onPointerUp={e => {
+            const start = drag.current;
+            if (!start || start.id !== e.pointerId) return;
+            drag.current = null;
+            setOffset(0);
+            const dx = e.clientX - start.x;
+            if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(e.clientY - start.y) * 1.4) {
+              moved.current = true;
+              rateCard(dx > 0);
+            }
+          }}
+          onPointerCancel={() => { drag.current = null; setOffset(0); }}
+          onClick={e => { if (!e.detail || !moved.current) handleFlip(); }}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget) return;
             if (e.key === 'Enter' || e.key === ' ') {
@@ -1688,8 +1749,8 @@ function SwipeFlashGame({
               )}
             </div>
 
-            <div className="mg-vault-meta" style={{ textAlign: 'center' }}>
-              برای دیدن پاسخ، کارت را برگردان.
+            <div className="mg-flip-hint">
+              <RotateCcw size={17}/> اول جواب رو حدس بزن، بعد روی کارت بزن
             </div>
           </div>
 
@@ -1735,26 +1796,17 @@ function SwipeFlashGame({
           </button>
         </div>
       ) : (
-        <div className="mg-flash-actions">
-          <button
-            type="button"
-            className="mg-rate-btn"
-            data-kind="hard"
-            onClick={() => rateCard(false)}
-          >
-            <XCircle size={18} />
-            مرور دوباره
-          </button>
-          <button
-            type="button"
-            className="mg-rate-btn"
-            data-kind="know"
-            onClick={() => rateCard(true)}
-          >
-            <CheckCircle2 size={18} />
-            بلدم
-          </button>
-        </div>
+        <>
+          <div className="mg-flash-actions" data-ready={Math.abs(offset) >= 55 ? (offset > 0 ? 'know' : 'hard') : undefined}>
+            <button type="button" className="mg-rate-btn" data-kind="know" onClick={() => rateCard(true)}>
+              <ArrowRight size={19}/> بلدم <kbd>۲</kbd>
+            </button>
+            <button type="button" className="mg-rate-btn" data-kind="hard" onClick={() => rateCard(false)}>
+              <kbd>۱</kbd> مرور دوباره <ArrowLeft size={19}/>
+            </button>
+          </div>
+          <small className="mg-flip-hint">برای ثبت نتیجه کارت رو به راست یا چپ بکش</small>
+        </>
       )}
     </div>
   );
@@ -1796,16 +1848,17 @@ function SpellForgeGame({
   const [correctCount, setCorrectCount] = useState(0);
   const [earnedXp, setEarnedXp] = useState(0);
   const [missed, setMissed] = useState<MemoryGameCard[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const updateTiles = useCallback((next: SpellToken[]) => {
+    setPlaced(next);
+    setTypedText(next.map(t => t.value).join(challenges[index].joiner));
+  }, [challenges, index]);
 
   const current = challenges[index];
   const placedIds = useMemo(() => new Set(placed.map((t) => t.id)), [placed]);
 
   const submitAnswer = useCallback(() => {
-    if (!current || result !== 'idle') return;
-    const candidate =
-      typedText.trim().length > 0 ? typedText : placed.map((t) => t.value);
-    const ok = checkSpellAnswer(current, candidate);
+    if (!current || result !== 'idle' || !placed.length) return;
+    const ok = checkSpellAnswer(current, placed.map(t => t.value));
     setResult(ok ? 'correct' : 'wrong');
 
     if (ok) {
@@ -1826,7 +1879,7 @@ function SpellForgeGame({
         prev.some((c) => c.id === current.card.id) ? prev : [...prev, current.card]
       );
     }
-  }, [combo, current, hintsUsed, muted, onRecordAnswer, placed, result, typedText]);
+  }, [combo, current, hintsUsed, muted, onRecordAnswer, placed, result]);
 
   const goNext = useCallback(() => {
     if (index + 1 >= challenges.length) {
@@ -1852,41 +1905,25 @@ function SpellForgeGame({
     const onKey = (e: KeyboardEvent) => {
       if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') onBack();
-      else if (result !== 'idle' && e.key === 'Enter') {
+      else if (result === 'idle' && e.key === 'Backspace' && placed.length) {
         e.preventDefault();
-        goNext();
+        updateTiles(placed.slice(0, -1));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (result === 'idle') submitAnswer();
+        else goNext();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goNext, onBack, result]);
-
-  const useHint = () => {
-    if (!current || result !== 'idle') return;
-    // Find first mismatching position and snap the right tile into place
-    const nextPos = placed.findIndex((t, i) => t.value !== current.targetTokens[i]);
-    const targetIdx = nextPos === -1 ? placed.length : nextPos;
-    if (targetIdx >= current.targetTokens.length) return;
-    const prefix = placed.slice(0, targetIdx);
-    const usedIds = new Set(prefix.map((t) => t.id));
-    const neededValue = current.targetTokens[targetIdx];
-    const matchTile = current.scrambledTiles.find(
-      (t) => t.value === neededValue && !usedIds.has(t.id)
-    );
-    if (matchTile) {
-      setPlaced([...prefix, matchTile]);
-      setTypedText('');
-      setHintsUsed((h) => h + 1);
-    }
-  };
+  }, [goNext, onBack, placed, result, submitAnswer, updateTiles]);
 
   if (!current) return null;
-  const pct = Math.round(((index + (result !== 'idle' ? 1 : 0)) / challenges.length) * 100);
   const isEnglishSpell = current.card.spellMode !== 'formula_tokens';
 
   return (
     <div className="mg-stage" data-testid="memory-stage-spell_forge">
-      <RoundHeader kind="spell_forge" progress={pct} score={score} combo={combo}
+      <RoundHeader kind="spell_forge" progress={roundSteps(challenges, index + Number(result !== 'idle'), missed)} score={score} combo={combo}
         label={`چالش ${toPersianDigits(index + 1)} از ${toPersianDigits(challenges.length)}`}
         muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
       <div className="mg-prompt-card">
@@ -1894,7 +1931,7 @@ function SpellForgeGame({
           <span>{current.card.badgeLabelFa}</span>
           <span>·</span>
           <span>
-            {isEnglishSpell ? 'واژه یا ساختار انگلیسی را بساز' : 'پارامترهای کلیدی فرمول را بچین'}
+            {isEnglishSpell ? 'واژه یا عبارت انگلیسی رو بساز' : 'کلیدواژه‌ها رو به ترتیب بچین'}
           </span>
         </div>
 
@@ -1924,30 +1961,21 @@ function SpellForgeGame({
         )}
       </div>
 
-      {/* Answer Tray */}
-      <div
-        className="mg-spell-tray"
-        data-state={result}
-        dir={isEnglishSpell ? 'ltr' : 'rtl'}
-      >
-        {typedText.trim() ? <strong dir="ltr">{typedText}</strong> : placed.length === 0 ? (
-          <span className="mg-vault-meta">
-            کاشی‌ها را به ترتیب انتخاب کن
-          </span>
-        ) : (
-          placed.map((token) => (
-            <button
-              key={`placed-${token.id}`}
-              type="button"
-              className="mg-spell-chip"
-              data-placed="true"
-              disabled={result !== 'idle'}
-              onClick={() => setPlaced((prev) => prev.filter((p) => p.id !== token.id))}
-            >
-              {token.value}
-            </button>
-          ))
-        )}
+      <div className="mg-spell-progress" role="status">
+        <span>{toPersianDigits(placed.length)} از {toPersianDigits(current.targetTokens.length)} کاشی</span>
+        <span><Star size={15}/>{toPersianDigits(Math.max(40, 100 - hintsUsed * 15))} امتیاز پایه</span>
+      </div>
+      <div className="mg-spell-tray" data-state={result} dir={isEnglishSpell ? 'ltr' : 'rtl'}>
+        {placed.map((token, i) => (
+          <button key={token.id} type="button" className="mg-spell-chip"
+            data-placed="true" disabled={result !== 'idle'}
+            data-mismatch={result === 'wrong' && token.value !== current.targetTokens[i]}
+            aria-label={`حذف ${token.value}`} onClick={() => updateTiles(placed.filter(p => p.id !== token.id))}>
+            <RichText text={token.value}/>
+          </button>
+        ))}
+        {current.targetTokens.slice(placed.length).map((_, i) =>
+          <span key={i} className="mg-spell-empty" aria-hidden="true">{toPersianDigits(placed.length + i + 1)}</span>)}
       </div>
 
       {/* Scrambled Tile Bank */}
@@ -1961,12 +1989,9 @@ function SpellForgeGame({
               className="mg-spell-chip"
               disabled={used || result !== 'idle'}
               style={{ opacity: used ? 0.25 : 1 }}
-              onClick={() => {
-                setPlaced((prev) => [...prev, token]);
-                setTypedText('');
-              }}
+              onClick={() => updateTiles([...placed, token])}
             >
-              {token.value}
+              <RichText text={token.value}/>
             </button>
           );
         })}
@@ -1977,12 +2002,16 @@ function SpellForgeGame({
         <div className="mg-spell-input-row">
           {isEnglishSpell && (
             <input
-              ref={inputRef}
+              autoComplete="off" autoCapitalize="none" spellCheck={false}
+              maxLength={Math.max(30, current.card.spellTarget.length * 2)}
               type="text"
               dir="ltr"
               className="mg-spell-input"
               value={typedText}
-              onChange={(e) => setTypedText(e.target.value)}
+              onChange={e => {
+                setTypedText(e.target.value);
+                setPlaced(spellInputTiles(current, e.target.value));
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -1994,27 +2023,26 @@ function SpellForgeGame({
             />
           )}
 
-          <button type="button" className="mg-icon-btn" onClick={useHint}>
-            <HelpCircle size={16} />
-            راهنما
-          </button>
-
-          <button
-            type="button"
-            className="mg-icon-btn"
-            onClick={() => {
-              setPlaced([]);
-              setTypedText('');
-            }}
-          >
-            پاک کردن
-          </button>
+          <div className="mg-spell-tools">
+            <button type="button" className="mg-icon-btn" disabled={checkSpellAnswer(current, placed.map(t => t.value))}
+              onClick={() => {
+                updateTiles(suggestSpellTile(current, placed));
+                setHintsUsed(h => h + 1);
+              }}>
+              <HelpCircle size={16}/> راهنما
+            </button>
+            <button type="button" className="mg-icon-btn" disabled={!placed.length}
+              onClick={() => updateTiles(placed.slice(0, -1))}>
+              <RotateCcw size={16}/> برگشت
+            </button>
+            <button type="button" className="mg-icon-btn" disabled={!placed.length}
+              onClick={() => updateTiles([])}>پاک کردن</button>
+          </div>
 
           <button
             type="button"
             className="mg-play-btn"
-            style={{ width: 'auto', padding: '0 1.4rem', '--card-accent': '#ec4899' } as React.CSSProperties}
-            disabled={placed.length === 0 && typedText.trim().length === 0}
+            disabled={!placed.length}
             onClick={submitAnswer}
           >
             بررسی پاسخ
@@ -2153,10 +2181,11 @@ function TrueOrTrapGame({
         return;
       }
       if (!answered) {
-        if (e.key === '1' || e.key === 'ArrowLeft') {
+        const digit = normalizeSearchText(e.key);
+        if (digit === '1' || e.key === 'ArrowLeft') {
           e.preventDefault();
           chooseVerdict(false);
-        } else if (e.key === '2' || e.key === 'ArrowRight') {
+        } else if (digit === '2' || e.key === 'ArrowRight') {
           e.preventDefault();
           chooseVerdict(true);
         }
@@ -2170,11 +2199,10 @@ function TrueOrTrapGame({
   }, [answered, chooseVerdict, goNext, onBack]);
 
   if (!current) return null;
-  const pct = Math.round(((index + (answered ? 1 : 0)) / questions.length) * 100);
 
   return (
     <div className="mg-stage" data-testid="memory-stage-true_or_trap">
-      <RoundHeader kind="true_or_trap" progress={pct} score={score} combo={combo}
+      <RoundHeader kind="true_or_trap" progress={roundSteps(questions, index + Number(answered), missed)} score={score} combo={combo}
         label={`کارت ${toPersianDigits(index + 1)} از ${toPersianDigits(questions.length)}`}
         muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
       <div
@@ -2182,6 +2210,11 @@ function TrueOrTrapGame({
         data-verdict={!answered ? 'idle' : wasCorrect ? 'correct' : 'wrong'}
       >
         <CardSource card={current.card}/>
+        <div className="mg-verdict" data-truth={answered ? String(current.isTrue) : 'pending'}>
+          {answered
+            ? current.isTrue ? <><CheckCircle2 size={17}/>ادعای درست</> : <><ShieldAlert size={17}/>تله</>
+            : <><HelpCircle size={17}/>این ادعا درسته؟</>}
+        </div>
 
         {current.mode === 'statement' ? (
           <div className="mg-tot-statement">
@@ -2207,7 +2240,7 @@ function TrueOrTrapGame({
               </button>
             )}
             <div className="mg-tot-claim-box">
-              <span className="mg-tot-claim-label">آیا این معنا / پاسخ درست است یا تله؟</span>
+              <span className="mg-tot-claim-label">پاسخ پیشنهادی</span>
               <div className="mg-tot-claim-text">
                 <RichText text={current.claimedText ?? ''} />
               </div>
@@ -2221,26 +2254,30 @@ function TrueOrTrapGame({
           type="button"
           className="mg-tot-btn"
           data-choice="true"
-          data-dim={answered && picked !== true}
+          data-dim={answered && current.isTrue !== true}
+          aria-pressed={picked === true}
           disabled={answered}
           onClick={() => chooseVerdict(true)}
           data-testid="tot-btn-true"
         >
           <Check size={22} strokeWidth={3} />
           درست
+          <kbd>۲</kbd>
         </button>
 
         <button
           type="button"
           className="mg-tot-btn"
           data-choice="trap"
-          data-dim={answered && picked !== false}
+          data-dim={answered && current.isTrue !== false}
+          aria-pressed={picked === false}
           disabled={answered}
           onClick={() => chooseVerdict(false)}
           data-testid="tot-btn-trap"
         >
           <X size={22} strokeWidth={3} />
           تله
+          <kbd>۱</kbd>
         </button>
       </div>
 
@@ -2248,21 +2285,9 @@ function TrueOrTrapGame({
         <div className="mg-feedback-panel" ref={revealFeedback} data-correct={wasCorrect}>
           <div className="mg-feedback-top">
             <span className="mg-feedback-title" role="status">
-              {wasCorrect ? (
-                <>
-                  <CheckCircle2 size={19} color="#10b981" />
-                  {current.isTrue
-                    ? 'درست تشخیص دادی.'
-                    : 'آفرین، تله را پیدا کردی.'}
-                </>
-              ) : (
-                <>
-                  <XCircle size={19} color="#f43f5e" />
-                  {current.isTrue
-                    ? 'این جمله کاملاً درست بود!'
-                    : 'این عبارت تله بود.'}
-                </>
-              )}
+              {wasCorrect ? <CheckCircle2 size={19} color="#10b981"/> : <XCircle size={19} color="#f43f5e"/>}
+              {wasCorrect ? `تشخیص درست! ${toPersianDigits(75 + combo * 12)} امتیاز گرفتی`
+                : current.isTrue ? 'تله رو انتخاب کردی، ولی ادعا درست بود' : 'ادعا رو تأیید کردی، ولی تله بود'}
             </span>
             <button
               type="button"
@@ -2275,15 +2300,19 @@ function TrueOrTrapGame({
             </button>
           </div>
 
-          <div className="mg-feedback-grid">
-            <div className="mg-feedback-note">
-              <strong>حقیقت کنکوری</strong>
-              <RichText text={current.correctTruthFa} />
+          <div className={current.isTrue ? 'mg-solution' : 'mg-solution mg-compare'}>
+            {!current.isTrue && <div>
+              <strong>تله</strong>
+              <RichText text={current.statementText ?? current.claimedText ?? ''}/>
+            </div>}
+            <div>
+              <strong>{current.isTrue ? 'پاسخ درست' : 'صورت درست'}</strong>
+              <RichText text={current.correctTruthFa}/>
             </div>
-            <div className="mg-feedback-note">
-              <strong>{current.isTrue ? 'رمز حفظ فوری' : 'تلهٔ طراح سنجش'}</strong>
-              <RichText text={current.explanationFa} />
-            </div>
+          </div>
+          <div className="mg-feedback-note">
+            <strong>{current.isTrue ? 'رمز حفظ' : 'چطور تله رو تشخیص بدی؟'}</strong>
+            <RichText text={current.explanationFa}/>
           </div>
         </div>
       )}

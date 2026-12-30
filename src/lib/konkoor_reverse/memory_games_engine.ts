@@ -107,8 +107,8 @@ export const MEMORY_GAME_CATALOG: readonly MemoryGameMeta[] = [
     id: 'true_or_trap',
     titleFa: 'درست یا تله؟',
     subtitleEn: 'True or Trap',
-    taglineFa: 'با یک شست و بدون کاغذ بگو این نکتهٔ کنکوری درسته یا تلهٔ سنجشه!',
-    howToFa: 'کارت را بخوان و در ۳ ثانیه بزن «درسته! ✓» یا «تله است! ✗» — صفر تایپ، صفر قلم.',
+    taglineFa: 'ادعا را بسنج و تله را از پاسخ درست تشخیص بده.',
+    howToFa: 'اگر ادعا درست است کلید ۲ یا جهت راست، و برای تله کلید ۱ یا جهت چپ را بزن.',
     idealForFa: 'یادگیری راحت با گوشی + ضدتله شدن',
     estimatedSec: 35,
     accentHex: '#F43F5E',
@@ -127,8 +127,8 @@ export const MEMORY_GAME_CATALOG: readonly MemoryGameMeta[] = [
     id: 'lightning_blitz',
     titleFa: 'رگبار ۴گزینه‌ای',
     subtitleEn: 'Speed Review',
-    taglineFa: '۱۰ راند تند با ۳ جان، کمبو و کمک ۵۰/۵۰ بدون رحم',
-    howToFa: 'پاسخ دقیق را قبل از پایان نوار زمان انتخاب کن (کلید ۱ تا ۴ یا لمس یک‌دستی).',
+    taglineFa: 'با ۳ جان و یک کمک ۵۰/۵۰، تا ۱۰ سؤال را جواب بده.',
+    howToFa: 'برای هر سؤال ۱۴ ثانیه وقت داری. برای تمرین بدون محدودیت روی ساعت بزن.',
     idealForFa: 'سرعت واکنش سر جلسه کنکور',
     estimatedSec: 60,
     accentHex: '#F59E0B',
@@ -148,7 +148,7 @@ export const MEMORY_GAME_CATALOG: readonly MemoryGameMeta[] = [
     titleFa: 'فلش‌کارت هوشمند',
     subtitleEn: 'Smart Flip',
     taglineFa: 'مرور لم‌داده با تلفظ صوتی، تلهٔ طراح و ترفند حفظ فوری',
-    howToFa: 'کارت را برگردان (Space)، پاسخ را بسنج و بزن «بلدم» یا «سخت بود».',
+    howToFa: 'برای دیدن جواب روی کارت بزن. برای «بلدم» به راست و برای «مرور دوباره» به چپ بکش.',
     idealForFa: 'مرور قبل خواب + یادگیری تله‌ها',
     estimatedSec: 50,
     accentHex: '#10B981',
@@ -158,7 +158,7 @@ export const MEMORY_GAME_CATALOG: readonly MemoryGameMeta[] = [
     titleFa: 'واژه‌چین و رمزساز',
     subtitleEn: 'Word & Token Forge',
     taglineFa: 'حروف یا کلیدواژه‌های به هم ریخته را بچین تا در حافظه قفل شود',
-    howToFa: 'کاشی‌ها را به ترتیب درست لمس کن؛ در صورت نیاز یک گام راهنما بگیر.',
+    howToFa: 'کاشی‌ها را بچین یا پاسخ انگلیسی را بنویس. راهنما هر بار یک جایگاه را اصلاح می‌کند.',
     idealForFa: 'تسلط ۱۰۰٪ روی املا و کلیدواژه‌ها',
     estimatedSec: 75,
     accentHex: '#EC4899',
@@ -1014,6 +1014,14 @@ function makeMatchWave(pool: MemoryGameCard[], waveSize: number, rng: () => numb
   return {leftTiles: prompts, rightTiles: answers, cardsById};
 }
 
+/** Leave the answer and at least one distractor, even for short option lists. */
+export function eliminateWrongOptions(
+  options: readonly {isCorrect: boolean}[], count: number, rng: () => number = Math.random
+): number[] {
+  const wrong = options.flatMap((opt, index) => opt.isCorrect ? [] : [index]);
+  return shuffleItems(wrong, rng).slice(0, Math.max(0, Math.min(count, wrong.length - 1)));
+}
+
 export function buildBlitzQuestions(
   deck: readonly MemoryGameCard[],
   allCards: readonly MemoryGameCard[],
@@ -1156,9 +1164,10 @@ export function buildTrueOrTrapQuestions(
   const chosen = selectPrioritizedDeck(deck, itemMastery, formulaProgress, count, rng);
   if (chosen.length === 0) return [];
 
-  // Balanced 50/50 truth assignments shuffled with rng
+  // An odd deck (including a single review card) should not always favor true.
+  const trueFirst = chosen.length % 2 === 0 || rng() < 0.5;
   const flags = shuffleItems(
-    chosen.map((_, idx) => idx % 2 === 0),
+    chosen.map((_, idx) => (idx % 2 === 0) === trueFirst),
     rng
   );
 
@@ -1179,18 +1188,12 @@ export function buildTrueOrTrapQuestions(
     // Pair-claim mode for English, Formulas, or general Shortcuts
     let claimedText = card.matchRightText;
     if (!isTrue) {
-      const sameCategory = allDomainCards.filter(
-        (c) =>
-          c.id !== card.id &&
-          c.deckCategory === card.deckCategory &&
-          c.matchRightText.trim().toLowerCase() !== card.matchRightText.trim().toLowerCase()
+      const truth = normalizeSearchText(card.matchRightText);
+      const sameKind = allDomainCards.filter(c =>
+        c.id !== card.id && c.kind === card.kind && c.matchLeftText !== card.matchLeftText &&
+        normalizeSearchText(c.matchRightText) !== truth
       );
-      const sameKind = allDomainCards.filter(
-        (c) =>
-          c.id !== card.id &&
-          c.kind === card.kind &&
-          c.matchRightText.trim().toLowerCase() !== card.matchRightText.trim().toLowerCase()
-      );
+      const sameCategory = sameKind.filter(c => c.deckCategory === card.deckCategory);
       const decoyPool = sameCategory.length > 0 ? sameCategory : sameKind;
       if (decoyPool.length > 0) {
         const decoy = decoyPool[Math.floor(rng() * decoyPool.length)];
@@ -1265,6 +1268,36 @@ export function buildSpellChallenge(
     expectedNormalized: normalizeSpellText(targetTokens.join(joiner)),
     joiner,
   };
+}
+
+/** Match repeated letters to separate tiles. Keep typos editable until submission. */
+export function spellInputTiles(challenge: SpellChallenge, input: string): SpellToken[] {
+  const values = challenge.joiner ? input.trim().split(/\s+/).filter(Boolean) : Array.from(input.trim());
+  const bank = challenge.scrambledTiles.slice();
+  return values.map((value, i) => {
+    const index = bank.findIndex(tile => normalizeSpellText(tile.value) === normalizeSpellText(value));
+    if (index < 0) return {id: 'typed-' + i, value};
+    return bank.splice(index, 1)[0];
+  });
+}
+
+/** Repair one position, swapping a misplaced tile instead of erasing the rest. */
+export function suggestSpellTile(challenge: SpellChallenge, placed: readonly SpellToken[]): SpellToken[] {
+  const next = placed.slice();
+  const index = challenge.targetTokens.findIndex((value, i) =>
+    !placed[i] || normalizeSpellText(value) !== normalizeSpellText(placed[i].value));
+  if (index < 0) return next.slice(0, challenge.targetTokens.length);
+  const target = challenge.targetTokens[index];
+  // Never borrow a repeated letter from a slot that is already correct.
+  const available = challenge.scrambledTiles.find(t => t.value === target && !placed.some(p => p.id === t.id));
+  if (available) {
+    next[index] = available;
+  } else {
+    const later = placed.findIndex((tile, i) =>
+      i > index && tile.value === target && tile.value !== challenge.targetTokens[i]);
+    if (later >= 0) [next[index], next[later]] = [next[later], next[index]];
+  }
+  return next;
 }
 
 export function checkSpellAnswer(

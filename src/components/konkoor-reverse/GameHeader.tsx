@@ -1,4 +1,4 @@
-import { ArrowRight, Flame, PlayCircle, Trophy, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Check, X, Flame, PlayCircle, Trophy, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { toPersianDigits as digits } from '../../lib/konkoor_reverse/scoring';
 import type { MemoryGameCard } from '../../lib/konkoor_reverse/memory_games_engine';
@@ -7,7 +7,7 @@ interface HeaderProps {
   title: string;
   icon?: LucideIcon;
   label: string;
-  progress: number;
+  progress: number | ('hit' | 'miss' | 'current' | 'pending')[];
   score?: number;
   combo?: number;
   muted: boolean;
@@ -41,9 +41,19 @@ export function GameHeader({title, icon: Icon = PlayCircle, label, progress, sco
       {combo != null && <span title="پاسخ‌های درست پیاپی"><Flame size={17}/><bdi dir="ltr">×{digits(combo)}</bdi></span>}
       {score != null && <span title="امتیاز"><Trophy size={17}/>{digits(score)}</span>}
     </div>
-    <div className="mg-hud-bar" role="progressbar" aria-label="پیشرفت" aria-valuenow={progress}>
-      <div style={{width: progress + '%'}}/>
-    </div>
+    {Array.isArray(progress) ? (
+      <ol className="mg-steps" aria-label="نتیجهٔ پرسش‌ها">
+        {progress.map((step, i) => <li key={i} data-step={step}
+          aria-current={step === 'current' ? 'step' : undefined}
+          aria-label={digits(i + 1) + '، ' + ({hit: 'درست', miss: 'نیاز به مرور', current: 'فعلی', pending: 'باقی‌مانده'})[step]}>
+          {step === 'hit' ? <Check size={14}/> : step === 'miss' ? <X size={14}/> : null}
+        </li>)}
+      </ol>
+    ) : (
+      <div className="mg-hud-bar" role="progressbar" aria-label="پیشرفت" aria-valuenow={progress}>
+        <div style={{width: progress + '%'}}/>
+      </div>
+    )}
   </header>;
 }
 

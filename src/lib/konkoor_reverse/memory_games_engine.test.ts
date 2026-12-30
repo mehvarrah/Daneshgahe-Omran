@@ -13,6 +13,7 @@ import {
 } from '../../data/konkoor_reverse/shortcuts';
 import {
   buildBlitzQuestions,
+  eliminateWrongOptions,
   buildClozeQuestions,
   buildConceptMemoryCards,
   buildEnglishMemoryCards,
@@ -26,6 +27,8 @@ import {
   buildTrueOrTrapQuestions,
   buildUnifiedMemoryCards,
   checkSpellAnswer,
+  spellInputTiles,
+  suggestSpellTile,
   computeVaultSummaries,
   createEmptyMemoryArcadeProgress,
   filterMemoryCards,
@@ -421,4 +424,41 @@ test('matching never offers indistinguishable labels in a filtered wave', () => 
     assert.equal(wave.rightTiles.length, 2);
     assert.deepEqual(new Set(wave.leftTiles.map(t => t.pairId)), new Set(wave.rightTiles.map(t => t.pairId)));
   }
+});
+
+test('choice hints hide only distractors and leave at least two playable options', () => {
+  for (const size of [2, 3, 4]) {
+    const options = Array.from({length: size}, (_, i) => ({isCorrect: i === 1}));
+    for (const count of [1, 2]) {
+      const hidden = eliminateWrongOptions(options, count, makeSeededRng());
+      assert.equal(new Set(hidden).size, Math.min(count, size - 2));
+      assert.ok(hidden.every(i => !options[i].isCorrect));
+    }
+  }
+});
+
+test('single verdict reviews can be traps, but identical answers cannot serve as traps', () => {
+  const [first, second] = buildEnglishMemoryCards(KONKOOR_ENGLISH_VAULT);
+  const review = {...first, matchRightText: 'یکی ۳'};
+  const similar = {...second, matchRightText: 'يكي 3'};
+  const pick = (other: typeof second) =>
+    buildTrueOrTrapQuestions([review], [review, other], 1, {}, undefined, () => 0.9)[0];
+  assert.equal(pick(similar).isTrue, true);
+  assert.equal(pick({...second, matchLeftText: first.matchLeftText}).isTrue, true);
+  assert.equal(pick(second).isTrue, false);
+  assert.equal(pick(second).claimedText, second.matchRightText);
+});
+
+test('typing, hints and letter tiles share one spelling, including repeated letters', () => {
+  const [base] = buildEnglishMemoryCards(KONKOOR_ENGLISH_VAULT);
+  const challenge = buildSpellChallenge({...base, spellMode: 'letters', spellTarget: 'steel'});
+  const tiles = spellInputTiles(challenge, 'STELE');
+  assert.equal(new Set(tiles.map(tile => tile.id)).size, 5);
+  const suggested = suggestSpellTile(challenge, tiles);
+  assert.equal(checkSpellAnswer(challenge, suggested.map(tile => tile.value)), true);
+  assert.equal(new Set(suggested.map(tile => tile.id)).size, 5);
+  const typo = spellInputTiles(challenge, 'stxel');
+  assert.equal(suggestSpellTile(challenge, typo).map(t => t.value).join(''), 'steel');
+  const phrase = buildSpellChallenge({...base, spellMode: 'words', spellTarget: 'how it works'});
+  assert.deepEqual(spellInputTiles(phrase, 'how   it ').map(t => t.value), ['how', 'it']);
 });
