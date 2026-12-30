@@ -81,5 +81,6 @@ export function gradeFinishedExam(draft: TimedExam) {
     overallPercent: report.overallPercent,
     subjectPercents: Object.fromEntries(report.subjects.filter(s => s.keyedTotal !== 0).map(s => [s.subjectId, s.percent])),
   };
-  return { record, report };
+  const wrongBankIds = 'items' in report ? report.items.filter(q => q.status === 'wrong').map(q => q.id) : [];
+  return { record, report, wrongBankIds };
 }

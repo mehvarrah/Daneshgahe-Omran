@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Repair graded exam questions from Path
+- Baseline 47e15a4. New archive and custom exam submissions share the notebook writer. Path review joins unresolved notebook questions with practice errors by the original mission and slot, scoped to the selected subject. Retrying a corrected question in a later exam can create a fresh mistake.
+- Existing notebook and account formats remain compatible. Older archived scores without saved per-question mistakes cannot supply retrospective entries. No migration.
+- Three roadmap regressions passed, production build passed, and local Chromium at 390 px took a timed English Q5 error through repair and reload. Full project checks were started before publication.
+
 ### 2026-12-30 — Codex · Subject paths for the civil engineering entrance exam
 - The Path destination now opens the exam roadmap for an exam goal. All six subjects connect foundation missions, topic practice, review and timed exams. The chapter map remains accessible from the same screen.
 - The topic index covers all 1,560 questions from 1394–1405 using the existing question IDs and mission slots. Coverage counts answered questions in Journey practice. Topic practice opens the question directly, and Back restores the selected topic. A reload on the path preserves access to the unfinished session.

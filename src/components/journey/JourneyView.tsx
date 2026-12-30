@@ -41,12 +41,12 @@ import {
   type DisciplineBranchId,
 } from '../../lib/journey/journey_plan';
 import { repairItems } from '../../lib/journey/mistake_repair';
-import { resolveArshadMissionSlot } from '../../lib/journey/session_bookmarks';
+import { addExamMistakes } from '../../lib/journey/exam_mistakes';
 import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
 import { readSession, sessionKey, readPlacement, type BankPosition } from '../../lib/journey/session_draft';
 import { removeSafe } from '../../platform/storage/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
-import { canonicalLessonId, type Item } from '../../lib/journey/missions';
+import type { Item } from '../../lib/journey/missions';
 import {
   type Progress,
   type Target as GoalTarget,
@@ -921,33 +921,7 @@ function StudentJourney(chrome: JourneyChrome) {
       subjectPercents,
     } as const;
 
-    const wrongSet = new Set(customReport.wrongQuestionIds);
-    const existingIds = new Set(masteryStore.mistakes.map((m) => m.id));
-    const newMistakes = questions
-      .filter((q) => wrongSet.has(q.id))
-      .map((q) => {
-        const missionId = q.missionId || `k${q.year}_${q.subjectId}`;
-        return {
-          id: `ce_${q.id}`,
-          skillId: q.subjectId,
-          missionId,
-          slot: resolveArshadMissionSlot(missionId, q.id),
-          questionId: q.id,
-          prompt: (q.english ? q.promptEn || q.promptFa : q.promptFa).slice(0, 180),
-          category: 'unknown' as const,
-          studentClassified: false,
-          remedialMissionId: missionId,
-          lessonUrl: `/faculty/${q.facultyId}?lesson=${canonicalLessonId(q.lessonId)}`,
-          resolved: false,
-          createdAt: completedAt,
-        };
-      })
-      .filter((entry) => !existingIds.has(entry.id));
-
-    const nextNotebook: MasteryNotebookStore = {
-      ...masteryStore,
-      mistakes: [...newMistakes, ...masteryStore.mistakes].slice(0, 300),
-    };
+    const nextNotebook = addExamMistakes(masteryStore, attemptRecord, customReport.wrongQuestionIds);
     const nextHistory = [attemptRecord, ...(p.study?.history ?? [])].slice(0, 60);
     commit({
       ...p,

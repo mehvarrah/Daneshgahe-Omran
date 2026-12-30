@@ -3,6 +3,7 @@ import type { ArshadSubjectId } from '../../data/arshad/arshad_1264_exams';
 import { ARSHAD_1264_MISSIONS, ARSHAD_1264_QUESTION_MAP } from '../../data/arshad/arshad_1264_questions';
 import type { Progress } from './progress_state';
 import type { Item } from './missions';
+import { repairItems } from './mistake_repair';
 import { dueToday } from './scheduler';
 
 interface ExamTopic {
@@ -41,17 +42,22 @@ export function examPracticeState(items: Item[], progress: Progress, now: Date) 
   const pending: Item[] = [];
   const mistakes: Item[] = [];
   const cards = [];
+  const entries = progress.study?.notebook?.mistakes ?? [];
+  const notebookKeys = new Set(repairItems(entries, entries.length).map(item => item.id + '.' + item.slot));
   let answered = 0;
   let correct = 0;
   for (const item of items) {
-    const record = progress.records[item.id + '.' + item.slot];
+    const key = item.id + '.' + item.slot;
+    const record = progress.records[key];
+    const missed = record?.missed || notebookKeys.has(key);
+    if (missed) mistakes.push(item);
     if (!record) {
       pending.push(item);
       continue;
     }
     answered++;
-    if (record.missed) mistakes.push(item);
-    else if (record.passed) {
+    if (missed) continue;
+    if (record.passed) {
       correct++;
       cards.push({ item, card: record.card });
     } else pending.push(item);

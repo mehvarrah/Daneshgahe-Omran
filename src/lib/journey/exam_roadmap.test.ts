@@ -1,3 +1,7 @@
+import { addExamMistakes } from './exam_mistakes';
+import { emptyMasteryStore, resolveMistakesForMission } from './mastery_engine';
+import { startExam, gradeFinishedExam } from './timed_exam';
+import { getArshadExamByYear } from '../../data/arshad/arshad_1264_exams';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARSHAD_1264_SUBJECTS } from '../../data/arshad/arshad_1264_exams';
@@ -47,4 +51,29 @@ test('Unseen practice, latest mistakes and scheduled review use stored answers a
   state = examPracticeState(items, p, new Date('2030-01-01'));
   assert.deepEqual(state.mistakes, [items[0]]);
   assert.deepEqual(state.due, [items[1]]);
+});
+
+test('A graded exam mistake opens only in its subject, clears on repair and can recur on a later exam', () => {
+  const q = ARSHAD_1264_QUESTION_MAP['q_1405_5'];
+  const date = new Date('2026-03-05T12:00:00Z');
+  const draft = startExam(getArshadExamByYear(q.year)!, q.subjectId, +date);
+  const graded = gradeFinishedExam({
+    ...draft, finishedAt: +date + 1000, answers: { [q.id]: q.correctChoice === 1 ? 2 : 1 },
+  })!;
+  assert.deepEqual(graded.wrongBankIds, [q.id]);
+  let notebook = addExamMistakes(emptyMasteryStore(), graded.record, graded.wrongBankIds);
+  assert.equal(addExamMistakes(notebook, graded.record, [q.id, q.id]), notebook);
+  const item = { id: q.missionId, slot: 4 };
+  const state = (subject: 'math' | 'english') => examPracticeState(
+    examTopics(subject).flatMap(topic => topic.items),
+    { ...initialProgress('exam', 4), study: { notebook } }, date,
+  );
+  assert.equal(state('english').answered, 0);
+  assert.deepEqual(state('english').mistakes, [item]);
+  assert.deepEqual(state('math').mistakes, []);
+  notebook = resolveMistakesForMission(notebook, item.id, item.slot, date.toISOString(), q.id);
+  assert.deepEqual(state('english').mistakes, []);
+  assert.equal(addExamMistakes(notebook, graded.record, [q.id]), notebook);
+  notebook = addExamMistakes(notebook, { ...graded.record, id: 'later-custom-exam' }, [q.id]);
+  assert.deepEqual(state('english').mistakes, [item]);
 });

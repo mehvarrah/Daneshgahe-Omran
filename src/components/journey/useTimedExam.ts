@@ -9,6 +9,9 @@ import { journeyKey, readJourneyDraft } from '../../platform/storage/journey_syn
 import { removeSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 
+import { emptyMasteryStore } from '../../lib/journey/mastery_engine';
+import { addExamMistakes } from '../../lib/journey/exam_mistakes';
+
 type Submission = {
   attemptId: string;
   examId: string;
@@ -119,7 +122,7 @@ export function useTimedExam(p: Progress | null, commit: (progress: Progress) =>
 
   useEffect(() => {
     if (!graded || !p || !graded.report.total) return;
-    const { record, report } = graded;
+    const { record, report, wrongBankIds } = graded;
     const history = p.study?.history ?? [];
     if (recorded.current === record.id || history.some(h => h.id === record.id)) return;
     recorded.current = record.id;
@@ -133,7 +136,10 @@ export function useTimedExam(p: Progress | null, commit: (progress: Progress) =>
       };
       if (!saveValidatedJson(outbox, [...queue(), submission])) setSaveError(true);
     }
-    commit({ ...p, study: { ...p.study, history: [record, ...history].slice(0, 60) } });
+    const notebook = wrongBankIds.length
+      ? addExamMistakes(p.study?.notebook ?? emptyMasteryStore(), record, wrongBankIds)
+      : p.study?.notebook;
+    commit({ ...p, study: { ...p.study, notebook, history: [record, ...history].slice(0, 60) } });
     void send();
   }, [graded, p, owner, queue, outbox, commit, send]);
 
