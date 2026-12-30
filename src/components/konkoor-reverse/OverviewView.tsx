@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { ReverseDashboard } from './ReverseDashboard';
 import { ARSHAD_1264_EXAMS } from '../../data/arshad/arshad_1264_exams';
 import {useMemo, useState} from 'react';
-import {ArrowLeft, ChartNoAxesCombined, ChevronDown, Layers, Lightbulb, ListChecks} from 'lucide-react';
+import {ArrowLeft, ChartNoAxesCombined, ChevronDown, X, Layers, Lightbulb, ListChecks} from 'lucide-react';
 import {OFFICIAL_KEYS} from '../../data/konkoor_reverse/official_keys';
 import {EXAM_REGIMES, SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {DESIGNER_MUTATIONS} from '../../data/konkoor_reverse/patterns';
@@ -44,8 +44,9 @@ export function OverviewView({
   const oldRegime = EXAM_REGIMES[0];
   const en = dashboard.lang === 'en';
   const [expanded, setExpanded] = useState<number | null>(null);
+  const format = (n: number) => n.toLocaleString(en ? 'en' : 'fa-IR');
   const items = [
-    [ChartNoAxesCombined, 'آمار واقعی ۱۲ دوره (۱٬۵۶۰ سؤال) و زمان مباحث', '12-year bank stats (1,560 Q) & timing'],
+    [ChartNoAxesCombined, 'فراوانی مباحث و زمان پاسخ', 'Topic frequency and timing'],
     [Layers, 'تغییرات دفترچه و بودجهٔ زمان', 'Exam format and timing'],
     [ListChecks, 'توزیع گزینه‌ها در کلیدها', 'Answer key distribution'],
     [Lightbulb, 'تغییر تیپ سؤال‌ها', 'Recurring question types'],
@@ -443,18 +444,34 @@ export function OverviewView({
   ];
   return <div className="kr-overview">
     <ReverseDashboard {...dashboard}/>
-    <div className="kr-insights" dir={en ? 'ltr' : 'rtl'}>
-      {items.map(([Icon, fa, english], i) => <section key={english}>
-        <button type="button" className="kr-line" aria-expanded={expanded === i}
-          onClick={e => {
-            const trigger = e.currentTarget;
-            setExpanded(expanded === i ? null : i);
-            requestAnimationFrame(() => trigger.scrollIntoView({block: expanded === i ? 'nearest' : 'start'}));
-          }}>
-          <Icon size={20}/>{en ? english : fa}<ChevronDown size={18}/>
-        </button>
-        {expanded === i && <div dir="rtl" className="kr-analysis">{panels[i]}</div>}
-      </section>)}
-    </div>
+    <section className="kr-insights">
+      <div className="kr-pair">
+        <h2>{en ? 'Exam analysis' : 'تحلیل دفترچه‌ها'}</h2>
+        <span>{format(bankStats.yearCount)} {en ? 'years' : 'دوره'} · {format(bankStats.totalQuestions)} {en ? 'questions' : 'سؤال'}</span>
+      </div>
+      {items.map(([Icon, fa, english], i) => <button key={english} id={'kr-insight-' + i}
+        type="button" className="kr-line" aria-expanded={expanded === i} aria-controls={expanded === i ? 'kr-analysis' : undefined}
+        onClick={() => {
+          setExpanded(expanded === i ? null : i);
+          if (expanded !== i) requestAnimationFrame(() => {
+            const panel = document.getElementById('kr-analysis');
+            panel?.focus({preventScroll: true});
+            panel?.scrollIntoView({block: 'start'});
+          });
+        }}>
+        <Icon size={20}/>{en ? english : fa}<ChevronDown size={18}/>
+      </button>)}
+    </section>
+    {expanded !== null && <section tabIndex={-1} id="kr-analysis" className="kr-analysis"
+      aria-labelledby={'kr-insight-' + expanded}>
+      <div className="kr-pair">
+        <h2>{items[expanded][en ? 2 : 1]}</h2>
+        <button type="button" aria-label={en ? 'Close analysis' : 'بستن تحلیل'} onClick={() => {
+          document.getElementById('kr-insight-' + expanded)?.focus();
+          setExpanded(null);
+        }}><X size={20}/></button>
+      </div>
+      <div dir="rtl">{panels[expanded]}</div>
+    </section>}
   </div>;
 }

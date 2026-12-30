@@ -1,3 +1,4 @@
+import {normalizeSearchText} from './shortcuts_filter';
 import type {RepeatMatchType, RepeatedQuestionGroup, SubjectId} from '../../contracts/konkoor_reverse';
 
 export interface RepeatedFilterOptions {
@@ -44,7 +45,7 @@ export function filterRepeatedGroups(
   groups: RepeatedQuestionGroup[],
   options: RepeatedFilterOptions,
 ): RepeatedQuestionGroup[] {
-  const q = options.query.trim().toLowerCase();
+  const q = normalizeSearchText(options.query);
 
   return groups.filter((group) => {
     if (options.subject !== 'all' && group.subject !== options.subject) {
@@ -57,15 +58,13 @@ export function filterRepeatedGroups(
       return true;
     }
 
-    const haystack = [
+    const haystack = normalizeSearchText([
       group.title,
       group.shortComparison,
       group.takeaway,
       group.formula ?? '',
       ...group.occurrences.map((o) => `${o.year} ${o.questionNumber} ${o.excerpt} ${o.note ?? ''} ${o.verifiedAnswer ?? ''}`),
-    ]
-      .join(' ')
-      .toLowerCase();
+    ].join(' '));
 
     return haystack.includes(q);
   });

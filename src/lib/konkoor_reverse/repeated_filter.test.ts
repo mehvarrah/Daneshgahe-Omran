@@ -78,3 +78,13 @@ test('filterRepeatedGroups filters by subject, matchType, and query', () => {
   assert.equal(byText.length, 1);
   assert.equal(byText[0].id, 'rep-near-english-proximity');
 });
+
+test('Persian and Arabic exam years match the same repeated questions as Latin digits', () => {
+  const search = (query: string) => filterRepeatedGroups(REPEATED_QUESTIONS, {
+    query, matchType: 'all', subject: 'all',
+  }).map(group => group.id);
+  const hits = search('1397');
+  assert.ok(hits.length > 0);
+  assert.deepEqual(search('۱۳۹۷'), hits);
+  assert.deepEqual(search('١٣٩٧'), hits);
+});

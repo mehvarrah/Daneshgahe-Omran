@@ -1,3 +1,4 @@
+import { GameLink, StudyHeading, StudySearch, StudyFilter } from './StudyControls';
 import {ResultsPage} from './ResultsPage';
 import {useMemo, useState} from 'react';
 import {
@@ -8,9 +9,8 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Gamepad2,
+  Zap,
   RefreshCw,
-  Search,
 } from 'lucide-react';
 import {
   KONKOOR_SHORTCUTS,
@@ -121,22 +121,11 @@ export function ShortcutsView({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2>میان‌برها و دام‌های محاسباتی</h2>
-        {onOpenShortcutGames && (
-          <button
-            type="button"
-            onClick={onOpenShortcutGames}
-            data-testid="shortcuts-open-games"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white px-4 min-h-[44px] text-sm sm:text-xs font-bold transition-colors shadow-sm"
-          >
-            <Gamepad2 className="w-4 h-4 shrink-0" />
-            <span>حفظ میان‌برها با بازی</span>
-          </button>
-        )}
-      </div>
+      <StudyHeading icon={Zap} title="میان‌برها و دام‌های محاسباتی">
+        <GameLink testId="shortcuts-open-games" open={onOpenShortcutGames}/>
+      </StudyHeading>
       {/* Hairline 3-Cell Summary Strip */}
-      <section className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-3 gap-px">
+      <section className="kr-glass kr-metrics rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-3 gap-px">
         <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">
           <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">کل میانبرها</div>
           <div className="text-xl font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-1">
@@ -155,7 +144,7 @@ export function ShortcutsView({
           </div>
         </div>
         <div className="bg-white/95 dark:bg-[#102B42]/95 px-3 py-3.5 sm:p-4">
-          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">برآورد صرفه‌جویی</div>
+          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">صرفه‌جویی بالقوه</div>
           <div className="text-xl font-bold text-[#98500E] dark:text-[#FFD78B] tabular-nums mt-1">
             {toPersianDigits(approxMinutesSaved)}
             <span className="text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] mr-1">دقیقه</span>
@@ -239,130 +228,21 @@ export function ShortcutsView({
       </section>
 
       {/* Search & Underline Filter Controls */}
-      <section className="kr-glass rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col md:flex-row gap-3 md:items-end justify-between">
-          <div className="flex-1 max-w-md space-y-1.5">
-            <label
-              htmlFor="shortcuts-search"
-              className="block text-sm sm:text-xs font-semibold text-[#516B7E] dark:text-[#9AC0DC]"
-            >
-              جستجو در میانبرها
-            </label>
-            <div className="relative">
-              <Search className="w-4 h-4 text-[#516B7E] dark:text-[#9AC0DC] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="shortcuts-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="مارشال، مختلط، کمانش، تحکیم، درصد..."
-                className="w-full rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] pr-9 pl-3 min-h-[44px] text-base sm:text-sm text-[#102B42] dark:text-[#E6EDF3] placeholder:text-[#6E889D] dark:placeholder:text-[#7DA4C4] focus:border-[#0066D6] dark:focus:border-[#64B5FF] transition-colors"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <label className="inline-flex items-center gap-2 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] cursor-pointer hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] transition-colors">
-              <input
-                type="checkbox"
-                checked={onlyUnmastered}
-                onChange={(e) => setOnlyUnmastered(e.target.checked)}
-                className="accent-[#0066D6] w-4 h-4"
-              />
-              فقط حفظ‌نشده‌ها ({toPersianDigits(stats.remaining)})
-            </label>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3.5 min-h-[44px] text-sm sm:text-xs font-medium text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3] transition-colors"
-              >
-                <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                پاک‌کردن فیلتر
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Category Underline Tabs (single-row scrollable on mobile) */}
-        <div
-          className="kr-tab-rail items-center gap-1 border-b border-[#D5E3EE] dark:border-[#244766]"
-          role="tablist"
-          aria-label="فیلتر دسته‌بندی میانبرها"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCategory === 'all'}
-            onClick={() => setActiveCategory('all')}
-            className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
-              activeCategory === 'all'
-                ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#0066D6] dark:text-[#64B5FF]'
-                : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-            }`}
-          >
-            همه
-          </button>
-          {SHORTCUT_CATEGORIES.map((cat) => {
-            const isActive = activeCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
-                  isActive
-                    ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#0066D6] dark:text-[#64B5FF]'
-                    : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Kind Filter Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-xs">
-          <div className="kr-tab-rail sm:flex-wrap items-center gap-1.5">
-            <span className="text-[#516B7E] dark:text-[#9AC0DC] ml-1 self-center">نوع نکته:</span>
-            <button
-              type="button"
-              onClick={() => setActiveKind('all')}
-              className={`px-3 py-1.5 min-h-[44px] rounded-xl font-medium transition-colors whitespace-nowrap ${
-                activeKind === 'all'
-                  ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF]'
-                  : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-              }`}
-            >
-              همه
-            </button>
-            {SHORTCUT_KINDS.map((k) => {
-              const isActive = activeKind === k.id;
-              return (
-                <button
-                  key={k.id}
-                  type="button"
-                  onClick={() => setActiveKind(k.id)}
-                  className={`px-3 py-1.5 min-h-[44px] rounded-xl font-medium transition-colors whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF]'
-                      : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F2F6FA] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-                  }`}
-                >
-                  {k.label}
-                </button>
-              );
-            })}
-          </div>
-          <span className="text-[#516B7E] dark:text-[#9AC0DC] tabular-nums">
-            {toPersianDigits(filtered.length)} مورد
-          </span>
-        </div>
+      <section className="kr-glass kr-filters">
+        <StudySearch value={query} change={setQuery} label="جست‌وجو در میان‌برها"/>
+        <StudyFilter label="دسته‌بندی" value={activeCategory} change={setActiveCategory}
+          options={[{id: 'all', label: 'همهٔ دسته‌ها'}, ...SHORTCUT_CATEGORIES]}/>
+        <StudyFilter label="نوع نکته" value={activeKind} change={setActiveKind}
+          options={[{id: 'all', label: 'همهٔ نکته‌ها'}, ...SHORTCUT_KINDS]}/>
+        <label className="kr-simple">
+          <input type="checkbox" checked={onlyUnmastered} onChange={e => setOnlyUnmastered(e.target.checked)}/>
+          فقط حفظ‌نشده‌ها ({toPersianDigits(stats.remaining)})
+        </label>
+        <span role="status">{toPersianDigits(filtered.length)} مورد</span>
+        {hasActiveFilters && <button type="button" className="kr-clear" onClick={handleResetFilters}>
+          <RefreshCw size={15}/>پاک کردن فیلترها
+        </button>}
       </section>
-
       {/* Shortcuts Grid */}
       {filtered.length === 0 ? (
         <div className="kr-glass rounded-2xl p-10 text-center space-y-3">

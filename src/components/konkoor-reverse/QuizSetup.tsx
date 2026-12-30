@@ -1,3 +1,4 @@
+import { StudyHeading } from './StudyControls';
 import { Play, Target, Timer, Zap, SlidersHorizontal } from 'lucide-react';
 import type { QuizMode, SubjectId } from '../../contracts/konkoor_reverse';
 import { SUBJECTS } from '../../data/konkoor_reverse/exam_meta';
@@ -27,16 +28,19 @@ interface Props {
 }
 export function QuizSetup({mode,change,subject,changeSubject,year,changeYear,count,start,savedCount,saved,toggleSaved}: Props) {
   return <section className="kr-setup">
-    <h2>آزمون هوشمند</h2>
+    <StudyHeading icon={Target} title="آزمون هوشمند"
+      note="شیوهٔ تمرین، درس و سال را انتخاب کن.">
+      <strong>{digits(count)} سؤال</strong>
+    </StudyHeading>
     <div className="kr-modes">
       {(Object.keys(modes) as QuizMode[]).map(id => {
         const {icon: Icon, name} = modes[id];
         return <button key={id} type="button" aria-pressed={mode === id} data-testid={'reverse-mode-'+id} onClick={() => change(id)}>
-          <Icon size={20}/>{name}
+          <Icon size={23}/>{name}
         </button>;
       })}
     </div>
-    <p aria-live="polite">{modes[mode].note}</p>
+    <p className="kr-mode-note" aria-live="polite">{modes[mode].note}</p>
     <div className="kr-selects">
       <label>درس
         <select id="quiz-subject-select" value={subject} onChange={e => changeSubject(e.target.value as SubjectId | 'all')}>

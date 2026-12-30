@@ -1,3 +1,4 @@
+import {normalizeSearchText} from './shortcuts_filter';
 import type {
   CivilFactItem,
   ConceptSubDeck,
@@ -892,7 +893,7 @@ export function filterMemoryCards(
   formulaProgress?: Record<string, FormulaMemoryState>,
   searchQuery = ''
 ): MemoryGameCard[] {
-  const q = searchQuery.trim().toLowerCase();
+  const q = normalizeSearchText(searchQuery);
   const targetFormulaSubject =
     filter in FORMULA_DECK_TO_SUBJECT
       ? FORMULA_DECK_TO_SUBJECT[filter as FormulaSubjectDeck]
@@ -908,7 +909,7 @@ export function filterMemoryCards(
     }
 
     if (!q) return true;
-    const hay = [
+    const hay = normalizeSearchText([
       card.frontTitle,
       card.meaningFa,
       card.matchRightText,
@@ -918,9 +919,7 @@ export function filterMemoryCards(
       card.trapFa,
       card.clozeAnswer,
       ...(card.synonyms ?? []),
-    ]
-      .join(' ')
-      .toLowerCase();
+    ].join(' '));
     return hay.includes(q);
   });
 }
@@ -1260,6 +1259,10 @@ export function checkSpellAnswer(
   return normalizeSpellText(assembled) === challenge.expectedNormalized;
 }
 
+export function memoryAnswerXp(isCorrect: boolean, combo: number): number {
+  return isCorrect ? 10 + Math.min(20, Math.max(0, combo - 1) * 3) : 2;
+}
+
 export function recordMemoryAnswer(
   progress: MemoryArcadeProgress,
   cardId: string,
@@ -1281,8 +1284,7 @@ export function recordMemoryAnswer(
     nextLevel = Math.max(1, prevEntry.level - 1) as 0 | 1 | 2 | 3;
   }
 
-  const comboBonus = isCorrect ? Math.min(20, Math.max(0, comboAfterAnswer - 1) * 3) : 0;
-  const xpDelta = isCorrect ? 10 + comboBonus : 2;
+  const xpDelta = memoryAnswerXp(isCorrect, comboAfterAnswer);
 
   const next: MemoryArcadeProgress = {
     ...progress,

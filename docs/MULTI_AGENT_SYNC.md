@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Reverse engineering and memory games (baseline 7c98ff6)
+- Updated all eight Journey reverse tabs, six playable rounds, results, hands-free review and toolbox interactions in `src/components/konkoor-reverse/`. Fixed Persian search and consistent XP in `src/lib/konkoor_reverse/` with tests. No changes to stored formats, bank IDs or server APIs.
+- `npm run check` passed (905 unit, 52 backend, 841 UI views). Final lint and production build passed. Chromium covered 320–1366 px, light/dark, fa/bi/en navigation, Back, quiz restore, game controls, timeout and a complete offline round after loading.
+- Local on `work`, unpublished. The games bundle now loads on first use. A first visit offline and physical phone testing remain unverified. Next check the game controls on a touch device with a cold cache.
+
 ### 2026-12-30 — Konkoor Reverse & Journey · Zero-Paper Toolbox, 6th Track («محاسبهٔ ذهنی») & Hands-Free Couch Mode
 - Built floating non-blocking **«چرکنویس بی‌قلم» (`ZeroPaperToolbox.tsx` + `zero_paper_toolbox.css`)** mounted in both `KonkoorReverseHub.tsx` and active `Session.tsx` practice/Arshad 1264 sessions:
   - Tab 1 (**تختهٔ انگشتی**): DPR-scaled `ResizeObserver` HTML5 `<canvas>` (`touch-action: none`) with Blank/Grid/XY-axes backgrounds, 3 dark-adapted ink colors, Undo, Clear.

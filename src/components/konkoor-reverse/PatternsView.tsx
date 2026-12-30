@@ -1,6 +1,7 @@
-import {useMemo, useState, useRef, useEffect} from 'react';
-import {AlertTriangle, ArrowLeft, BookOpen, ChevronDown, ChevronUp, Lightbulb, Play, Zap} from 'lucide-react';
-import {SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
+import { StudyHeading, StudyFilter, subjectOptions } from './StudyControls';
+import {useMemo, useState} from 'react';
+import {AlertTriangle, ArrowLeft, BookOpen, ChevronDown, ChevronUp, Compass, Lightbulb, Play, Zap} from 'lucide-react';
+import {SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {TOPIC_PATTERNS} from '../../data/konkoor_reverse/patterns';
 import {rankPatternsByROI} from '../../lib/konkoor_reverse/analytics';
 import {toPersianDigits} from '../../lib/konkoor_reverse/scoring';
@@ -19,15 +20,6 @@ export function PatternsView({initialSubject, onStartSubtopicQuiz}: PatternsView
   const [activeSubject, setActiveSubject] = useState<SubjectId | 'all'>(initialSubject ?? 'all');
   const [simpleMode, setSimpleMode] = useState(true);
   const [expandedId, setExpandedId] = useState<string>('');
-
-  const subjects = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const row = subjects.current;
-    const active = row?.querySelector<HTMLElement>('[aria-selected=true]');
-    if (row && active) {
-      row.scrollBy({left: active.getBoundingClientRect().left - row.getBoundingClientRect().left + (active.offsetWidth - row.clientWidth) / 2});
-    }
-  }, [activeSubject]);
 
   const ranked = useMemo(() => {
     const filtered =
@@ -49,7 +41,7 @@ export function PatternsView({initialSubject, onStartSubtopicQuiz}: PatternsView
     return (
       <article
         key={p.id} id={'kr-topic-' + p.id}
-        className="kr-glass rounded-2xl overflow-hidden transition-colors hover:border-[#0066D6]/35 dark:hover:border-[#64B5FF]/35"
+        className="kr-glass kr-topic rounded-2xl overflow-hidden transition-colors hover:border-[#0066D6]/35 dark:hover:border-[#64B5FF]/35"
       >
         <button
           type="button"
@@ -63,7 +55,8 @@ export function PatternsView({initialSubject, onStartSubtopicQuiz}: PatternsView
                 {subj.shortName}
               </span>
               <span className="text-[#516B7E] dark:text-[#9AC0DC]">{p.subtopic}</span>
-              <span className="tabular-nums text-[#516B7E] dark:text-[#9AC0DC]">
+              <span className="kr-frequency">
+                <span aria-hidden="true">{HEATMAP_YEARS.map(y => <i key={y} data-level={p.yearlyPresence[y] ?? 0}/>)}</span>
                 تکرار {toPersianDigits(p.frequency8Y)} از ۸ سال
               </span>
               <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-300">
@@ -183,65 +176,17 @@ export function PatternsView({initialSubject, onStartSubtopicQuiz}: PatternsView
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
-            یادگیری ساده پرتکرارترین‌ها
-          </h2>
-          <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-            فراوانی‌ها بر اساس سابقهٔ تاریخی بانک ۱۲ دوره (۱۳۹۴–۱۴۰۵، ۱٬۵۶۰ سؤال) برآورد شده‌اند؛ امتیاز اولویت آموزشی است و تضمین قطعی طرح سؤال یا ضریب رسمی سنجش نیست.
-          </p>
-        </div>
-
-        <label className="inline-flex items-center gap-2.5 cursor-pointer select-none rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white/85 dark:bg-[#102B42] px-4 min-h-[44px] text-sm sm:text-xs font-medium text-[#102B42] dark:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] transition-colors shrink-0">
-          <input
-            type="checkbox"
-            checked={simpleMode}
-            onChange={(e) => setSimpleMode(e.target.checked)}
-            className="accent-[#0066D6] w-4 h-4"
-          />
-          <Lightbulb className="w-4 h-4 text-[#98500E] dark:text-[#FFD78B] shrink-0" />
-          نمایش داستان روزمره و معنی حروف
+      <StudyHeading icon={Compass} title="الگوهای پرتکرار"
+        note="امتیاز هر مبحث برای اولویت‌بندی مطالعه است و احتمال طرح سؤال را نشان نمی‌دهد.">
+        <label className="kr-simple">
+          <input type="checkbox" checked={simpleMode} onChange={e => setSimpleMode(e.target.checked)}/>
+          <Lightbulb size={18}/>مثال روزمره و معنی نمادها
         </label>
-      </div>
-
-      {/* Subject Underline Tabs (single-row scrollable on mobile) */}
-      <div
-        className="kr-tab-rail items-center gap-1 border-b border-[#D5E3EE] dark:border-[#244766]"
-        ref={subjects} role="tablist"
-        aria-label="فیلتر درس‌ها"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeSubject === 'all'}
-          onClick={() => setActiveSubject('all')}
-          className={`px-3.5 py-2.5 min-h-[44px] text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
-            activeSubject === 'all'
-              ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#0066D6] dark:text-[#64B5FF]'
-              : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-          }`}
-        >
-          همه درس‌ها
-        </button>
-        {SUBJECTS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            role="tab"
-            aria-selected={activeSubject === s.id}
-            onClick={() => setActiveSubject(s.id)}
-            className={`px-3.5 py-2.5 min-h-[44px] text-sm sm:text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
-              activeSubject === s.id
-                ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#0066D6] dark:text-[#64B5FF]'
-                : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-            }`}
-          >
-            {s.shortName}
-          </button>
-        ))}
-      </div>
-
+      </StudyHeading>
+      <section className="kr-glass kr-filters">
+        <StudyFilter label="درس" value={activeSubject} change={setActiveSubject} options={subjectOptions}/>
+        <span>{toPersianDigits(ranked.length)} الگو</span>
+      </section>
       <details className="kr-matrix">
         <summary>جدول تکرار مباحث در ۸ کنکور اخیر</summary>
       <section className="kr-glass rounded-2xl p-4 sm:p-5 overflow-x-auto">
@@ -281,7 +226,11 @@ export function PatternsView({initialSubject, onStartSubtopicQuiz}: PatternsView
                       setExpandedId(p.id);
                       const table = e.currentTarget.closest('details');
                       if (table) table.open = false;
-                      requestAnimationFrame(() => document.getElementById('kr-topic-' + p.id)?.scrollIntoView({block: 'start'}));
+                      requestAnimationFrame(() => {
+                        const topic = document.getElementById('kr-topic-' + p.id);
+                        topic?.querySelector('button')?.focus({preventScroll: true});
+                        topic?.scrollIntoView({block: 'start'});
+                      });
                     }}
                     className="inline-flex items-center min-h-[44px] text-right font-medium text-[#102B42] dark:text-[#E6EDF3] hover:text-[#0066D6] dark:hover:text-[#64B5FF] transition-colors"
                   >

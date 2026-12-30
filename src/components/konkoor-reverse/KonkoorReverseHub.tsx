@@ -1,6 +1,6 @@
 import { daysToExam } from '../../lib/journey/today';
 import { useJourneyOwner } from '../journey/useJourneyOwner';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ReverseNavigation, useReverseSection } from './ReverseNavigation';
 import type { Item } from '../../lib/journey/missions';
 import { bankItem } from '../../lib/journey/question_practice';
@@ -15,6 +15,7 @@ import type {
   SubjectId,
   ViewTab,
 } from '../../contracts/konkoor_reverse';
+import { QUESTION_BANK } from '../../data/konkoor_reverse/question_bank';
 import { KONKOOR_FORMULAS } from '../../data/konkoor_reverse/formulas';
 import { getMissedQuestionIds } from '../../lib/konkoor_reverse/adaptive_engine';
 import { computeFormulaStats, reviewFormula } from '../../lib/konkoor_reverse/formula_engine';
@@ -22,7 +23,7 @@ import { loadQuizDraft } from '../../lib/konkoor_reverse/quiz_session';
 import { summarizeAttempts } from '../../lib/konkoor_reverse/scoring';
 import { createEmptyMemoryArcade, withoutAttemptHistory, loadProgress, saveProgress } from '../../lib/konkoor_reverse/storage';
 import { FormulasView } from './FormulasView';
-import { MemoryGamesView } from './MemoryGamesView';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
 import { OverviewView } from './OverviewView';
 import { PatternsView } from './PatternsView';
 import { QuizView, type QuizPreset } from './QuizView';
@@ -33,6 +34,10 @@ import { ZeroPaperToolbox } from './ZeroPaperToolbox';
 import './reverse_glass.css';
 import './reverse_dashboard.css';
 
+
+const MemoryGamesView = lazyWithRetry(() =>
+  import('./MemoryGamesView').then(module => ({default: module.MemoryGamesView}))
+);
 
 interface KonkoorReverseHubProps {
   langMode: LangMode;
@@ -54,7 +59,7 @@ function StudentHub({
   const {tab: activeTab, subject, go: setActiveTab} = useReverseSection();
   const [progress, setProgress] = useState<PersistedProgress>(() => loadProgress(owner));
   const [quizPreset, setQuizPreset] = useState<QuizPreset | null>(null);
-  const [gamesInitialDomain, setGamesInitialDomain] = useState<MemoryDomain | undefined>(undefined);
+  const [gameDomain, setGameDomain] = useState<MemoryDomain>('english');
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
@@ -75,7 +80,10 @@ function StudentHub({
 
   const summary = useMemo(() => summarizeAttempts(progress.attempts), [progress.attempts]);
   const missedCount = useMemo(
-    () => getMissedQuestionIds(progress.attempts).length,
+    () => {
+      const missed = new Set(getMissedQuestionIds(progress.attempts));
+      return QUESTION_BANK.filter(q => missed.has(q.id)).length;
+    },
     [progress.attempts]
   );
   const formulaStats = useMemo(
@@ -189,7 +197,7 @@ function StudentHub({
 
   const handleOpenMemoryDomain = useCallback(
     (domain: MemoryDomain) => {
-      setGamesInitialDomain(domain);
+      setGameDomain(domain);
       setActiveTab('games');
     },
     [setActiveTab]
@@ -236,7 +244,7 @@ function StudentHub({
         archive={onOpenArchive} due={formulaStats.dueCount} missed={missedCount}/>
       {saveFailed && <p role="alert">{isEn ? 'Unable to save on this device.' : 'پیشرفت در این دستگاه ذخیره نشد.'}</p>}
       <div key={activeTab} role="tabpanel" id="kr-pane" aria-labelledby={'kr-' + activeTab}
-        className="kr-pane" dir="rtl" data-section={activeTab}>
+        className="kr-pane" dir={isEn && activeTab === 'overview' ? 'ltr' : 'rtl'} data-section={activeTab}>
         {activeTab === 'overview' && (
           <OverviewView
             lang={langMode}
@@ -277,13 +285,16 @@ function StudentHub({
         )}
 
         {activeTab === 'games' && (
-          <MemoryGamesView
-            arcade={progress.memoryArcade ?? createEmptyMemoryArcade()}
-            formulaProgress={progress.formulaProgress}
-            initialDomain={gamesInitialDomain}
-            onUpdateArcade={handleUpdateMemoryArcade}
-            onReviewFormula={handleReviewFormula}
-          />
+          <Suspense fallback={<p role="status">{isEn ? 'Loading games…' : 'در حال بارگذاری بازی‌ها…'}</p>}>
+            <MemoryGamesView
+              arcade={progress.memoryArcade ?? createEmptyMemoryArcade()}
+              formulaProgress={progress.formulaProgress}
+              domain={gameDomain}
+              onChangeDomain={setGameDomain}
+              onUpdateArcade={handleUpdateMemoryArcade}
+              onReviewFormula={handleReviewFormula}
+            />
+          </Suspense>
         )}
 
         {activeTab === 'shortcuts' && (

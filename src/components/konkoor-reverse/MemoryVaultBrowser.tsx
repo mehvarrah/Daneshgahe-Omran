@@ -26,7 +26,7 @@ interface MemoryVaultBrowserProps {
   formulaProgress?: Record<string, FormulaMemoryState>;
   muted: boolean;
   onToggleMastered: (cardId: string) => void;
-  onPlayFilteredDeck: (filter: MemoryDeckFilter) => void;
+  onPlayFilteredDeck: (cards: MemoryGameCard[]) => void;
 }
 
 type MasterySubFilter = 'all' | 'unmastered' | 'mastered';
@@ -162,7 +162,7 @@ export function MemoryVaultBrowser({
         <button
           type="button"
           className="mg-icon-btn"
-          onClick={() => onPlayFilteredDeck(deckFilter)}
+          onClick={() => onPlayFilteredDeck(filtered)}
           disabled={filtered.length < 4}
           data-testid="vault-play-this-deck"
         >

@@ -1,3 +1,5 @@
+import { GameHeader, CardSource } from './GameHeader';
+import { ignoreGameKey } from './game_keys';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -9,8 +11,6 @@ import {
   Play,
   RotateCcw,
   Sparkles,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import type { FormulaMemoryState, MemoryArcadeProgress } from '../../contracts/konkoor_reverse';
 import {
@@ -95,27 +95,19 @@ export function CouchAutoFeedStage({
   useEffect(() => {
     if (!playing || !current) return;
     const tickMs = 80;
-    const id = window.setInterval(() => {
-      setElapsedMs((prev) => {
-        const next = prev + tickMs;
-        if (next >= phaseDuration) {
-          if (phase === 'ask') {
-            setPhase('reveal');
-            playGameSfx('flip', muted);
-          } else {
-            setIndex((i) => (i + 1) % cards.length);
-            setPhase('ask');
-          }
-          return 0;
-        }
-        return next;
-      });
-    }, tickMs);
+    const id = window.setInterval(() => setElapsedMs(prev => prev + tickMs), tickMs);
     return () => window.clearInterval(id);
-  }, [playing, current, phase, phaseDuration, cards.length, muted]);
+  }, [playing, current, phase]);
+
+  useEffect(() => {
+    if (!playing || !current || elapsedMs < phaseDuration) return;
+    if (phase === 'ask') revealNow();
+    else advanceNext();
+  }, [playing, current, elapsedMs, phaseDuration, phase, revealNow, advanceNext]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') {
         onBack();
       } else if (e.key === ' ') {
@@ -148,72 +140,30 @@ export function CouchAutoFeedStage({
 
   return (
     <div className="mg-stage mg-couch-stage" data-testid="memory-stage-couch">
-      <div className="mg-hud">
-        <div className="mg-hud-left">
-          <button type="button" className="mg-icon-btn" onClick={onBack} data-testid="couch-exit">
-            <ArrowRight size={17} />
-            خروج
-          </button>
-          <div className="mg-hud-progress-wrap">
-            <div className="mg-hud-progress-label">
-              <span>
-                حالت لم‌دادن · {domainLabelFa} ({toPersianDigits(index + 1)} از{' '}
-                {toPersianDigits(cards.length)})
-              </span>
-              <span>{phase === 'ask' ? 'فکر کن...' : 'پاسخ و ترفند'}</span>
-            </div>
-            <div className="mg-hud-bar">
-              <div
-                className="mg-hud-bar-fill"
-                data-phase={phase}
-                style={{ width: `${phasePct}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mg-hud-right">
-          <div className="mg-couch-speed" role="group" aria-label="سرعت پخش خودکار">
-            {(['fast', 'normal', 'calm'] as const).map((sp) => (
-              <button
-                key={sp}
-                type="button"
-                className="mg-couch-speed-btn"
-                aria-pressed={speed === sp}
-                onClick={() => {
-                  setSpeed(sp);
-                  setElapsedMs(0);
-                }}
-              >
-                {SPEED_CONFIG[sp].labelFa}
-              </button>
-            ))}
-          </div>
+      <GameHeader title="پخش خودکار" label={`${domainLabelFa} · ${toPersianDigits(index + 1)} از ${toPersianDigits(cards.length)}`}
+        progress={phasePct} muted={muted} onToggleMute={onToggleMute} onBack={onBack}>
+        <span>{phase === 'ask' ? 'زمان فکر' : 'پاسخ'}</span>
+      </GameHeader>
+      <div className="mg-couch-speed" role="group" aria-label="سرعت پخش خودکار">
+        {(['fast', 'normal', 'calm'] as const).map((sp) => (
           <button
+            key={sp}
             type="button"
-            className="mg-icon-btn"
-            onClick={onToggleMute}
-            aria-label={muted ? 'روشن کردن صدا' : 'بی‌صدا کردن'}
+            className="mg-couch-speed-btn"
+            aria-pressed={speed === sp}
+            onClick={() => {
+              setSpeed(sp);
+              setElapsedMs(0);
+            }}
           >
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            {SPEED_CONFIG[sp].labelFa}
           </button>
-        </div>
+        ))}
       </div>
 
       {/* Main Hands-Free Card */}
       <article className="mg-couch-card" data-phase={phase}>
-        <div className="mg-prompt-meta">
-          {!current.subLabel.startsWith(current.badgeLabelFa) && (
-            <>
-              <span>{current.badgeLabelFa}</span>
-              <span>·</span>
-            </>
-          )}
-          <span>{current.subLabel}</span>
-          <span>·</span>
-          <span>کنکور {current.seenYears.map((y) => toPersianDigits(y)).join('، ')}</span>
-        </div>
-
+        <CardSource card={current}/>
         <div
           className="mg-couch-front"
           dir={current.kind === 'english' ? 'ltr' : 'rtl'}
@@ -279,7 +229,7 @@ export function CouchAutoFeedStage({
           data-testid="couch-toggle-play"
         >
           {playing ? <Pause size={19} /> : <Play size={19} />}
-          {playing ? 'توقف اتوپلی' : 'ادامهٔ اتوپلی'}
+          {playing ? 'توقف' : 'ادامه'}
         </button>
 
         {phase === 'ask' ? (
@@ -316,7 +266,7 @@ export function CouchAutoFeedStage({
           data-testid="couch-mark-known"
         >
           <Check size={17} />
-          رفت تو مخم! (تثبیت + بعدی)
+          بلدم
         </button>
         <button
           type="button"
@@ -327,7 +277,7 @@ export function CouchAutoFeedStage({
           data-testid="couch-mark-again"
         >
           <RotateCcw size={16} />
-          بیشتر بیار تو چرخه
+          مرور دوباره
         </button>
       </div>
     </div>

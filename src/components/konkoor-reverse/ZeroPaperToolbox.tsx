@@ -43,6 +43,9 @@ function resolveInkColor(ink: InkChoice, isDark: boolean): string {
 
 export function ZeroPaperToolbox() {
   const [open, setOpen] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLElement>(null);
+  const wasOpen = useRef(false);
   const [tab, setTab] = useState<ToolboxTab>('pad');
 
   /* --- Tab 1: Finger Scratchpad State --- */
@@ -76,8 +79,10 @@ export function ZeroPaperToolbox() {
   );
 
   const convertedRows = useMemo(() => {
+    if (!unitInput.trim()) return [];
     const cleaned = unitInput
       .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
       .replace(/[٫،]/g, '.');
     const num = Number(cleaned);
     if (!Number.isFinite(num)) return [];
@@ -183,7 +188,13 @@ export function ZeroPaperToolbox() {
   }, [open, tab, redrawCanvas]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (wasOpen.current) launcher.current?.focus({preventScroll: true});
+      wasOpen.current = false;
+      return;
+    }
+    wasOpen.current = true;
+    drawer.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus({preventScroll: true});
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
@@ -263,6 +274,7 @@ export function ZeroPaperToolbox() {
     return (
       <button
         type="button"
+        ref={launcher}
         className="zpt-fab"
         onClick={() => setOpen(true)}
         data-testid="zero-paper-fab"
@@ -276,6 +288,7 @@ export function ZeroPaperToolbox() {
 
   return (
     <aside
+      ref={drawer}
       className="zpt-drawer"
       dir="rtl"
       role="region"

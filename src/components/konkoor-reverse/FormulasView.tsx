@@ -1,3 +1,4 @@
+import { GameLink, StudyHeading, StudySearch, StudyFilter } from './StudyControls';
 import {ResultsPage} from './ResultsPage';
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
@@ -7,12 +8,11 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
-  Gamepad2,
+  Sigma,
   HelpCircle,
   Layers,
   Play,
   RotateCcw,
-  Search,
   Sparkles,
 } from 'lucide-react';
 import {SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
@@ -34,7 +34,6 @@ import {MathExpr, RichText} from './RichText';
 import {
   FORMULA_IMPORTANCE_TEXT_CLASS,
   FORMULA_STATUS_TEXT_CLASS,
-  SUBJECT_DOT_CLASS,
   SUBJECT_TEXT_CLASS,
 } from './theme_tokens';
 import type {FormulaMemoryState, FormulaRating, SubjectId} from '../../contracts/konkoor_reverse';
@@ -123,7 +122,7 @@ export function FormulasView({
   }));
 
   // Flashcard state
-  const [deckScope, setDeckScope] = useState<FormulaDeckScope>('due');
+  const [deckScope, setDeckScope] = useState<FormulaDeckScope | 'filtered'>('due');
   const [deckSubject, setDeckSubject] = useState<FormulaSubjectFilter>('math');
   const [deckIds, setDeckIds] = useState<string[]>([]);
   const [deckIndex, setDeckIndex] = useState(0);
@@ -154,29 +153,27 @@ export function FormulasView({
     [selectedSubject, selectedImportance, selectedStatus, query, formulaProgress, now],
   );
 
-  const startDeck = useCallback(
-    (scope: FormulaDeckScope, subject: FormulaSubjectFilter = deckSubject) => {
-      const built = buildMemorizationDeck(KONKOOR_FORMULAS, formulaProgress, scope, subject, Date.now());
-      setDeckScope(scope);
-      setDeckSubject(subject);
-      setDeckIds(built.map((item) => item.id));
-      setDeckIndex(0);
-      setRevealed(false);
-      setShowHint(false);
-      setSessionReviewed(0);
-    },
-    [deckSubject, formulaProgress],
-  );
-
-  const handleEnterFlashcards = useCallback(() => {
-    setMode('flashcards');
-    const built = buildMemorizationDeck(KONKOOR_FORMULAS, formulaProgress, deckScope, deckSubject, Date.now());
-    setDeckIds(built.map((item) => item.id));
+  const resetDeck = (ids: string[]) => {
+    setDeckIds(ids);
     setDeckIndex(0);
     setRevealed(false);
     setShowHint(false);
     setSessionReviewed(0);
-  }, [deckScope, deckSubject, formulaProgress]);
+    setConfirmReset(false);
+  };
+
+  const startDeck = (scope: FormulaDeckScope, subject: FormulaSubjectFilter = deckSubject) => {
+    const built = buildMemorizationDeck(KONKOOR_FORMULAS, formulaProgress, scope, subject);
+    setDeckScope(scope);
+    setDeckSubject(subject);
+    resetDeck(built.map(item => item.id));
+  };
+
+  const handleEnterFlashcards = () => {
+    if (mode === 'flashcards') return;
+    if (!deckIds.length && deckScope !== 'filtered') startDeck(deckScope);
+    setMode('flashcards');
+  };
 
   const activeCard = useMemo(() => {
     if (deckIndex >= deckIds.length) return null;
@@ -200,7 +197,7 @@ export function FormulasView({
     if (mode !== 'flashcards' || !activeCard) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || target?.closest('input,textarea,select,dialog,[contenteditable]')) return;
+      if (document.querySelector('.zpt-drawer') || e.repeat || e.metaKey || e.ctrlKey || e.altKey || target?.closest('input,textarea,select,dialog,[contenteditable]')) return;
       if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button,a,summary')) return;
       if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
@@ -231,62 +228,20 @@ export function FormulasView({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
-        <h2>فرمول‌نامه و جعبهٔ لایتنر</h2>
-
-        {/* Mode Switcher */}
-        <div className="kr-glass grid grid-cols-2 sm:inline-flex rounded-xl p-1 shrink-0 gap-1">
-          <button
-            type="button"
-            onClick={() => setMode('library')}
-            className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-[44px] text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
-              mode === 'library'
-                ? 'bg-[#0066D6] dark:bg-[#1D67A0] text-white'
-                : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-            }`}
-          >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            آموزش و کتابخانه
+      <StudyHeading icon={Sigma} title="فرمول‌نامه و جعبهٔ لایتنر">
+        <div className="kr-switch" role="group" aria-label="روش مطالعه">
+          <button type="button" aria-pressed={mode === 'library'} onClick={() => setMode('library')}>
+            <BookOpen size={17}/>کتابخانه
           </button>
-          <button
-            type="button"
-            onClick={handleEnterFlashcards}
-            className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-[44px] text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap ${
-              mode === 'flashcards'
-                ? 'bg-[#0066D6] dark:bg-[#1D67A0] text-white'
-                : 'text-[#516B7E] dark:text-[#9AC0DC] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-            }`}
-          >
-            <Layers className="w-4 h-4 shrink-0" />
-            حفظ (لایتنر)
-            {stats.dueCount > 0 && (
-              <span
-                className={`tabular-nums text-[11px] font-bold ${
-                  mode === 'flashcards' ? 'text-[#CCFBF1]' : 'text-rose-700 dark:text-rose-300'
-                }`}
-              >
-                {toPersianDigits(stats.dueCount)}
-              </span>
-            )}
+          <button type="button" aria-pressed={mode === 'flashcards'} onClick={handleEnterFlashcards}>
+            <Layers size={17}/>لایتنر {stats.dueCount > 0 && toPersianDigits(stats.dueCount)}
           </button>
-          {onOpenFormulaGames && (
-            <button
-              type="button"
-              onClick={onOpenFormulaGames}
-              className="inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-[44px] text-sm sm:text-xs font-semibold transition-colors whitespace-nowrap text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
-              data-testid="formulas-open-games"
-            >
-              <Gamepad2 className="w-4 h-4 shrink-0" />
-              حفظ با بازی
-            </button>
-          )}
         </div>
-      </div>
-
+        <GameLink testId="formulas-open-games" open={onOpenFormulaGames}/>
+      </StudyHeading>
       {/* Uniform 1px Hairline KPI Strip */}
       {mode === 'library' && (
-        <section className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px">
+        <section className="kr-glass kr-metrics rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px">
           <div className="bg-white dark:bg-[#102B42] px-3.5 py-2.5 sm:p-4">
             <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC]">کل فرمول‌ها</div>
             <div className="text-lg font-bold text-[#102B42] dark:text-[#E6EDF3] tabular-nums mt-0.5">
@@ -326,109 +281,30 @@ export function FormulasView({
       {/* ===================== MODE 1: LIBRARY & LEARN ===================== */}
       {mode === 'library' && (
         <div className="space-y-4">
-          {/* Filter Bar */}
-          <section className="kr-glass rounded-2xl p-3.5 sm:p-4 space-y-3">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-              {/* Importance Tabs */}
-              <div
-                role="tablist"
-                aria-label="فیلتر اهمیت فرمول"
-                className="kr-tab-rail items-center gap-x-1 border-b border-[#D5E3EE] dark:border-[#244766] md:border-b-0"
-              >
-                {(
-                  [
-                    {id: 'all', label: `همه (${toPersianDigits(stats.total)})`},
-                    {id: 'critical', label: `طلایی (${toPersianDigits(stats.criticalCount)})`},
-                    {id: 'high', label: `مهم (${toPersianDigits(stats.highCount)})`},
-                    {id: 'medium', label: `مکمل (${toPersianDigits(stats.mediumCount)})`},
-                  ] as Array<{id: FormulaImportanceFilter; label: string}>
-                ).map((tab) => {
-                  const active = selectedImportance === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setSelectedImportance(tab.id)}
-                      className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium text-center sm:text-right whitespace-nowrap border-b-2 transition-colors ${
-                        active
-                          ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#102B42] dark:text-[#E6EDF3] font-bold'
-                          : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Search */}
-              <div className="relative w-full md:w-72 shrink-0">
-                <Search className="w-4 h-4 text-[#516B7E] dark:text-[#9AC0DC] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="جستجو در نام، پارامتر یا مبحث..."
-                  aria-label="جستجو در فرمول‌ها"
-                  className="w-full rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] pr-9 pl-3 min-h-[44px] text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3] placeholder:text-[#6E889D] dark:placeholder:text-[#7DA4C4] focus:outline-none focus:border-[#0066D6] dark:focus:border-[#64B5FF]"
-                />
-              </div>
-            </div>
-
-            {/* Subject Pills + Status Filter */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-[#EEF4F7] dark:border-[#1E3952]">
-              <div className="kr-tab-rail sm:flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubject('all')}
-                  className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium rounded-xl transition-colors whitespace-nowrap ${
-                    selectedSubject === 'all'
-                      ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF] font-semibold'
-                      : 'text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59]'
-                  }`}
-                >
-                  همه دروس
-                </button>
-                {FORMULA_SUBJECTS.map((subId) => {
-                  const meta = SUBJECT_MAP[subId];
-                  const active = selectedSubject === subId;
-                  return (
-                    <button
-                      key={subId}
-                      type="button"
-                      onClick={() => setSelectedSubject(subId)}
-                      className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium rounded-xl transition-colors whitespace-nowrap ${
-                        active
-                          ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF] font-semibold'
-                          : 'text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59]'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block w-2 h-2 rounded-full ml-1.5 align-middle ${SUBJECT_DOT_CLASS[subId]}`}
-                      />
-                      {meta.shortName}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <select
-                aria-label="فیلتر وضعیت یادگیری"
-                value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value as FormulaStatusFilter)}
-                className="rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] px-3 min-h-[44px] text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3] shrink-0 focus:outline-none focus:border-[#0066D6] dark:focus:border-[#64B5FF]"
-              >
-                <option value="all">همه وضعیت‌ها</option>
-                <option value="due">نیاز به مرور امروز ({toPersianDigits(stats.dueCount)})</option>
-                <option value="new">جدید ({toPersianDigits(stats.newCount)})</option>
-                <option value="learning">در حال تثبیت ({toPersianDigits(stats.learningCount)})</option>
-                <option value="mastered">حفظ‌شده ({toPersianDigits(stats.masteredCount)})</option>
-              </select>
-            </div>
+          <section className="kr-glass kr-filters">
+            <StudySearch value={query} change={setQuery} label="جست‌وجوی نام، پارامتر یا مبحث"/>
+            <StudyFilter label="اهمیت فرمول" value={selectedImportance} change={setSelectedImportance} options={[
+              {id: 'all', label: `همه (${toPersianDigits(stats.total)})`},
+              {id: 'critical', label: `طلایی (${toPersianDigits(stats.criticalCount)})`},
+              {id: 'high', label: `مهم (${toPersianDigits(stats.highCount)})`},
+              {id: 'medium', label: `مکمل (${toPersianDigits(stats.mediumCount)})`},
+            ]}/>
+            <StudyFilter label="درس" value={selectedSubject} change={setSelectedSubject} options={[
+              {id: 'all', label: 'همهٔ درس‌ها'},
+              ...FORMULA_SUBJECTS.map(id => ({id, label: SUBJECT_MAP[id].shortName})),
+            ]}/>
+            <select
+              aria-label="فیلتر وضعیت یادگیری"
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value as FormulaStatusFilter)}
+            >
+              <option value="all">همه وضعیت‌ها</option>
+              <option value="due">نیاز به مرور امروز ({toPersianDigits(stats.dueCount)})</option>
+              <option value="new">جدید ({toPersianDigits(stats.newCount)})</option>
+              <option value="learning">در حال تثبیت ({toPersianDigits(stats.learningCount)})</option>
+              <option value="mastered">حفظ‌شده ({toPersianDigits(stats.masteredCount)})</option>
+            </select>
           </section>
-
           {/* Count + Quick CTA */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">
             <span className="tabular-nums">
@@ -449,11 +325,15 @@ export function FormulasView({
               )}
               <button
                 type="button"
-                onClick={handleEnterFlashcards}
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-[#0066D6] dark:text-[#64B5FF] font-semibold hover:underline"
+                disabled={filtered.length === 0}
+                onClick={() => {
+                  resetDeck(filtered.map(f => f.id));
+                  setDeckScope('filtered');
+                  setMode('flashcards');
+                }}
+                className="kr-clear disabled:opacity-50"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                شروع فلش‌کارت
+                <Sparkles size={16}/>فلش‌کارت این فهرست
               </button>
             </div>
           </div>
@@ -686,19 +566,8 @@ export function FormulasView({
                     type="button"
                     onClick={() => {
                       onResetFormulaProgress();
-                      setConfirmReset(false);
-                      const rebuilt = buildMemorizationDeck(
-                        KONKOOR_FORMULAS,
-                        {},
-                        deckScope,
-                        deckSubject,
-                        Date.now(),
-                      );
-                      setDeckIds(rebuilt.map((item) => item.id));
-                      setDeckIndex(0);
-                      setRevealed(false);
-                      setShowHint(false);
-                      setSessionReviewed(0);
+                      resetDeck(deckScope === 'filtered' ? deckIds :
+                        buildMemorizationDeck(KONKOOR_FORMULAS, {}, deckScope, deckSubject).map(item => item.id));
                     }}
                     className="rounded-xl bg-[#B91C1C] text-white px-3 min-h-[44px] font-semibold"
                   >
@@ -747,31 +616,17 @@ export function FormulasView({
 
             {/* Deck Scope Picker */}
             <div className="pt-2 border-t border-[#EEF4F7] dark:border-[#1E3952] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="kr-tab-rail sm:flex-wrap gap-1.5">
-                {(
-                  [
-                    {id: 'due', label: 'اولویت‌دار'},
-                    {id: 'critical', label: 'فقط طلایی‌ها'},
-                    {id: 'new', label: 'فرمول‌های جدید'},
-                    {id: 'subject', label: 'یک درس خاص'},
-                    {id: 'all', label: 'همه'},
-                  ] as Array<{id: FormulaDeckScope; label: string}>
-                ).map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => startDeck(s.id, deckSubject)}
-                    className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      deckScope === s.id
-                        ? 'bg-[#0066D6] dark:bg-[#1D67A0] text-white font-semibold'
-                        : 'bg-[#F2F6FA] dark:bg-[#173B59] text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-
+              {deckScope === 'filtered' && <strong>فهرست انتخابی · {toPersianDigits(deckIds.length)} کارت</strong>}
+              <StudyFilter label="دستهٔ فلش‌کارت" value={deckScope}
+                change={(scope) => {if (scope !== 'filtered') startDeck(scope);}}
+                options={[
+                  ...(deckScope === 'filtered' ? [{id:'filtered' as const, label:'فهرست انتخابی'}] : []),
+                  {id: 'due', label: 'اولویت‌دار'},
+                  {id: 'critical', label: 'طلایی‌ها'},
+                  {id: 'new', label: 'جدید'},
+                  {id: 'subject', label: 'یک درس'},
+                  {id: 'all', label: 'همه'},
+                ]}/>
               {deckScope === 'subject' && (
                 <select
                   aria-label="انتخاب درس برای فلش‌کارت"

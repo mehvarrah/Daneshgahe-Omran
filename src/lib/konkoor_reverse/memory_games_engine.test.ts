@@ -30,6 +30,7 @@ import {
   filterMemoryCards,
   finalizeGameRun,
   recordMemoryAnswer,
+  memoryAnswerXp,
   toggleCardMasteredManual,
 } from './memory_games_engine';
 import { sanitizeProgress } from './storage';
@@ -284,7 +285,10 @@ test('mastery progression, XP combo bonuses, run completion, and storage sanitiz
 
   const r2 = recordMemoryAnswer(arcade, sampleId, true, 4, 2000);
   arcade = r2.next;
-  assert.ok(r2.xpDelta > 10, 'combo bonus should increase XP');
+  assert.equal(r2.xpDelta, 19);
+  assert.equal(memoryAnswerXp(true, 4), r2.xpDelta);
+  assert.equal(memoryAnswerXp(true, 100), 30);
+  assert.equal(memoryAnswerXp(false, 0), 2);
   assert.equal(arcade.itemMastery[sampleId].level, 2);
   assert.equal(arcade.bestCombo, 4);
 
@@ -385,4 +389,11 @@ test('all 6 memory tracks stay strictly separated with domain-specific sub-decks
   const repeatConcepts = filterMemoryCards(conceptCards, 'concept_repeats', {});
   assert.equal(repeatConcepts.length, REPEATED_QUESTIONS.length);
   assert.ok(repeatConcepts.every((c) => c.kind === 'concept' && c.conceptSubDeck === 'concept_repeats'));
+});
+
+test('vault search handles Persian digits, Arabic letters and half spaces', () => {
+  const [sample] = buildMentalCalcMemoryCards(KONKOOR_MENTAL_CALC_VAULT);
+  const cards = [{...sample, frontTitle: 'تکنیک محاسبهٔ ۱۴۰۵'}];
+  assert.equal(filterMemoryCards(cards, 'all', {}, {}, 'تكنيك محاسبهٔ 1405').length, 1);
+  assert.equal(filterMemoryCards(cards, 'all', {}, {}, 'تکنیک‌محاسبهٔ ١٤٠٥').length, 1);
 });

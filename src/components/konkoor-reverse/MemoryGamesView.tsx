@@ -69,6 +69,7 @@ import {
   getCardMasteryLevel,
   MEMORY_GAME_CATALOG,
   recordMemoryAnswer,
+  memoryAnswerXp,
   selectPrioritizedDeck,
   toggleCardMasteredManual,
   type BlitzQuestion,
@@ -82,6 +83,8 @@ import {
 import { toPersianDigits } from '../../lib/konkoor_reverse/scoring';
 import { CouchAutoFeedStage } from './CouchAutoFeedStage';
 import { playGameSfx, speakEnglishTerm } from './game_audio';
+import { GameHeader, CardSource } from './GameHeader';
+import { ignoreGameKey } from './game_keys';
 import { MemoryVaultBrowser } from './MemoryVaultBrowser';
 import { MathExpr, RichText } from './RichText';
 import './memory_games.css';
@@ -89,7 +92,8 @@ import './memory_games.css';
 interface MemoryGamesViewProps {
   arcade: MemoryArcadeProgress;
   formulaProgress?: Record<string, FormulaMemoryState>;
-  initialDomain?: MemoryDomain;
+  domain: MemoryDomain;
+  onChangeDomain: (domain: MemoryDomain) => void;
   onUpdateArcade: (updater: (prev: MemoryArcadeProgress) => MemoryArcadeProgress) => void;
   onReviewFormula?: (formulaId: string, rating: FormulaRating) => void;
 }
@@ -113,15 +117,22 @@ const GAME_ICONS: Record<MemoryGameKind, typeof Zap> = {
   spell_forge: SpellCheck,
 };
 
+function revealFeedback(panel: HTMLDivElement | null) {
+  if (!panel) return;
+  panel.querySelector('button')?.focus({preventScroll: true});
+  panel.scrollIntoView({block: 'nearest'});
+}
+
+function RoundHeader({kind, ...props}: Omit<React.ComponentProps<typeof GameHeader>, 'title' | 'icon'> & {kind: MemoryGameKind}) {
+  const game = MEMORY_GAME_CATALOG.find(g => g.id === kind)!;
+  return <GameHeader {...props} title={game.titleFa} icon={GAME_ICONS[kind]}/>;
+}
+
 interface DomainMeta {
   id: MemoryDomain;
   tabTitleFa: string;
   tabShortDescFa: string;
-  eyebrowFa: string;
-  heroTitlePrefixFa: string;
-  heroDescFa: string;
   vaultBtnFa: string;
-  masteredLabelFa: string;
   icon: typeof Languages;
 }
 
@@ -130,72 +141,42 @@ const DOMAIN_META_LIST: readonly DomainMeta[] = [
     id: 'english',
     tabTitleFa: 'زبان و گرامر',
     tabShortDescFa: 'واژه، فریزال‌ورب، گرامر',
-    eyebrowFa: 'باشگاه حفظ زبان تخصصی و گرامر کنکور ارشد (کد ۱۲۶۴)',
-    heroTitlePrefixFa: 'نکتهٔ زبان و گرامر',
-    heroDescFa:
-      'واژگان سخت GRE، واژگان فنی عمران، فریزال‌ورب، اصطلاحات و قواعد کلوز دفترچه‌های ۱۳۹۴ تا ۱۴۰۵ با تلفظ صوتی و تلهٔ طراح.',
     vaultBtnFa: 'گنجینهٔ زبان',
-    masteredLabelFa: 'نکات زبان تثبیت‌شده',
     icon: Languages,
   },
   {
     id: 'math',
     tabTitleFa: 'ریاضیات بی‌قلم',
     tabShortDescFa: 'لاپلاس، ODE، ماتریس، فوریه',
-    eyebrowFa: 'باشگاه بازی ریاضیات کنکور ارشد بدون کاغذ و قلم (کد ۱۲۶۴)',
-    heroTitlePrefixFa: 'نکتهٔ ریاضی بی‌قلم',
-    heroDescFa:
-      'تبدیل لاپلاس، تشخیص سریع معادلات دیفرانسیل، مقادیر ویژه، بردارهای سه‌بعدی، فوریه، سری‌ها و مختلط — فقط با یک شست روی گوشی!',
     vaultBtnFa: 'گنجینهٔ ریاضی',
-    masteredLabelFa: 'نکات ریاضی تثبیت‌شده',
     icon: Calculator,
   },
   {
     id: 'mental',
     tabTitleFa: 'محاسبهٔ ذهنی',
     tabShortDescFa: 'عددگذاری، مقیاس، تقریب',
-    eyebrowFa: 'باشگاه تمرین محاسبات عددی و مقیاسی کنکور — کاملاً در ذهن و بدون کاغذ!',
-    heroTitlePrefixFa: 'تمرین محاسبهٔ ذهنی',
-    heroDescFa:
-      'تبدیل تست‌های عددی و نسبتی ریاضی، سازه، کمانش، خاک، سیالات و تقریب‌های بدون ماشین‌حساب به جواب ۳ثانیه‌ای در ذهن.',
     vaultBtnFa: 'گنجینهٔ ذهنی',
-    masteredLabelFa: 'محاسبات ذهنی تثبیت‌شده',
     icon: Brain,
   },
   {
     id: 'formulas',
     tabTitleFa: 'فرمول‌های مهندسی',
     tabShortDescFa: 'ریاضی تا طراحی (لایتنر)',
-    eyebrowFa: 'باشگاه حفظ فرمول‌های کلیدی کنکور ارشد عمران (کد ۱۲۶۴)',
-    heroTitlePrefixFa: 'فرمول کلیدی کنکور',
-    heroDescFa:
-      'فرمول‌های ریاضیات، مقاومت، تحلیل، مکانیک خاک، سیالات و طراحی به تفکیک درس — کاملاً مجزا و همگام با جعبهٔ لایتنر.',
     vaultBtnFa: 'گنجینهٔ فرمول‌ها',
-    masteredLabelFa: 'فرمول‌های تثبیت‌شده',
     icon: Sigma,
   },
   {
     id: 'shortcuts',
     tabTitleFa: 'میان‌بُر و واحدها',
     tabShortDescFa: 'ترفند سریع، تقریب، واحد',
-    eyebrowFa: 'باشگاه میان‌بُرها، تقریب‌های ذهنی و تبدیل واحد بدون ماشین‌حساب',
-    heroTitlePrefixFa: 'میان‌بُر و تبدیل واحد',
-    heroDescFa:
-      'راه‌حل‌های ۲ثانیه‌ای، تقریب‌های ذهنی (π²=۱۰، √۲=۱٫۴۱)، تبدیل واحدهای پرتکرار و تله‌های معروف سنجش بدون نیاز به قلم.',
     vaultBtnFa: 'گنجینهٔ میان‌بُرها',
-    masteredLabelFa: 'میان‌بُرهای تثبیت‌شده',
     icon: Zap,
   },
   {
     id: 'concepts',
     tabTitleFa: 'آیین‌نامه و تکراری‌ها',
     tabShortDescFa: 'خاک، بتن، سازه، تکراری',
-    eyebrowFa: 'باشگاه حفظیات آیین‌نامه‌ای، آزمایش‌های خاک و سؤالات عیناً تکراری',
-    heroTitlePrefixFa: 'قانون، مفهوم و تکراری',
-    heroDescFa:
-      'تمام ضرایب آیین‌نامه بتن/فولاد/راه، آزمایش‌های خاک و پی، مفاهیم سازه و سیالات + ۳۴ سؤال عیناً تکراری کنکور — کاملاً بی‌قلم!',
     vaultBtnFa: 'گنجینهٔ مفاهیم',
-    masteredLabelFa: 'مفاهیم تثبیت‌شده',
     icon: BookMarked,
   },
 ] as const;
@@ -214,29 +195,30 @@ function renderTileContent(text: string, isLatex: boolean, ltr: boolean) {
 export function MemoryGamesView({
   arcade,
   formulaProgress,
-  initialDomain,
+  domain,
+  onChangeDomain,
   onUpdateArcade,
   onReviewFormula,
 }: MemoryGamesViewProps) {
-  const [domain, setDomain] = useState<MemoryDomain>(initialDomain ?? 'english');
   const [surfaceMode, setSurfaceMode] = useState<'games' | 'vault'>('games');
   const [deckFilter, setDeckFilter] = useState<MemoryDeckFilter>('all');
+  const [selection, setSelection] = useState<MemoryGameCard[] | null>(null);
   const [muted, setMuted] = useState(false);
+  const root = useRef<HTMLElement>(null);
   const [activeGame, setActiveGame] = useState<MemoryGameKind | null>(null);
   const [couchMode, setCouchMode] = useState(false);
+  const [runDeck, setRunDeck] = useState<MemoryGameCard[]>([]);
   const [runKey, setRunKey] = useState(0);
   const [summary, setSummary] = useState<RunSummary | null>(null);
 
   useEffect(() => {
-    if (initialDomain) {
-      setDomain(initialDomain);
-      setDeckFilter('all');
-      setSurfaceMode('games');
-      setActiveGame(null);
-      setCouchMode(false);
-      setSummary(null);
-    }
-  }, [initialDomain]);
+    if (!activeGame && !couchMode) return;
+    const stage = root.current?.querySelector<HTMLElement>('.mg-stage, .mg-summary');
+    if (!stage) return;
+    stage.tabIndex = -1;
+    stage.focus({preventScroll:true});
+    stage.scrollIntoView({block:'start'});
+  }, [activeGame, couchMode, summary, runKey]);
 
   const cardsByDomain = useMemo<Record<MemoryDomain, MemoryGameCard[]>>(
     () => ({
@@ -264,9 +246,8 @@ export function MemoryGamesView({
   );
 
   const activeDeck = useMemo(() => {
-    const filtered = filterMemoryCards(domainCards, deckFilter, arcade.itemMastery, formulaProgress);
-    return filtered.length >= 4 ? filtered : domainCards;
-  }, [domainCards, deckFilter, arcade.itemMastery, formulaProgress]);
+    return selection ?? filterMemoryCards(domainCards, deckFilter, arcade.itemMastery, formulaProgress);
+  }, [selection, domainCards, deckFilter, arcade.itemMastery, formulaProgress]);
 
   const masteredByDomain = useMemo<Record<MemoryDomain, number>>(() => {
     const countMastered = (cards: readonly MemoryGameCard[]) =>
@@ -284,25 +265,22 @@ export function MemoryGamesView({
   const domainMastered = masteredByDomain[domain];
 
   const switchDomain = useCallback((nextDomain: MemoryDomain) => {
-    setDomain(nextDomain);
+    if (nextDomain === domain) return;
+    onChangeDomain(nextDomain);
+    setSelection(null);
     setDeckFilter('all');
     setActiveGame(null);
     setCouchMode(false);
     setSummary(null);
-  }, []);
+  }, [domain, onChangeDomain]);
 
   const recordAnswer = useCallback(
     (card: MemoryGameCard, isCorrect: boolean, comboAfter: number): number => {
-      let delta = isCorrect ? 10 : 2;
-      onUpdateArcade((prev) => {
-        const res = recordMemoryAnswer(prev, card.id, isCorrect, comboAfter);
-        delta = res.xpDelta;
-        return res.next;
-      });
+      onUpdateArcade(prev => recordMemoryAnswer(prev, card.id, isCorrect, comboAfter).next);
       if (card.sourceFormulaId && onReviewFormula) {
         onReviewFormula(card.sourceFormulaId, isCorrect ? 'good' : 'again');
       }
-      return delta;
+      return memoryAnswerXp(isCorrect, comboAfter);
     },
     [onUpdateArcade, onReviewFormula]
   );
@@ -318,16 +296,25 @@ export function MemoryGamesView({
     [muted, onUpdateArcade]
   );
 
-  const startGame = useCallback((kind: MemoryGameKind) => {
+  const startGame = (kind: MemoryGameKind) => {
+    // A correct answer can remove a card from the weak deck during play.
+    if (!summary) setRunDeck(activeDeck);
     setSummary(null);
     setActiveGame(kind);
     setRunKey((k) => k + 1);
-  }, []);
+  };
 
   const exitToLobby = useCallback(() => {
+    const target = activeGame ? 'memory-play-' + activeGame : 'memory-couch-mode-btn';
     setActiveGame(null);
+    setCouchMode(false);
     setSummary(null);
-  }, []);
+    requestAnimationFrame(() => {
+      const button = root.current?.querySelector<HTMLButtonElement>(`[data-testid="${target}"]`);
+      button?.focus({preventScroll: true});
+      button?.scrollIntoView({block: 'center'});
+    });
+  }, [activeGame]);
 
   const handleToggleMastered = useCallback(
     (cardId: string) => {
@@ -338,14 +325,16 @@ export function MemoryGamesView({
 
   const activeDeckSummary = summaries.find((s) => s.filter === deckFilter) ?? summaries[0];
   const ActiveDomainIcon = activeDomainMeta.icon;
+  const accent = MEMORY_GAME_CATALOG.find(g => g.id === activeGame)?.accentHex ?? '#32b5ff';
 
   return (
-    <section className="mg-root" data-domain={domain} data-testid="memory-games-view">
+    <section ref={root} className="mg-root" data-domain={domain}
+      style={{'--game-color': accent} as React.CSSProperties} data-testid="memory-games-view">
       {/* Top 6-Track Switcher: 100% Separate Tracks (Zero Pen & Paper!) */}
       {!activeGame && !couchMode && (
         <div
           className="mg-domain-bar"
-          role="tablist"
+          role="group"
           aria-label="انتخاب بخش مستقل بازی حافظه"
         >
           {DOMAIN_META_LIST.map((item) => {
@@ -356,10 +345,9 @@ export function MemoryGamesView({
               <button
                 key={item.id}
                 type="button"
-                role="tab"
                 className="mg-domain-tab"
                 data-tone={item.id}
-                aria-selected={domain === item.id}
+                aria-pressed={domain === item.id}
                 onClick={() => switchDomain(item.id)}
                 data-testid={`memory-domain-${item.id}`}
               >
@@ -370,7 +358,7 @@ export function MemoryGamesView({
                   <strong>{item.tabTitleFa}</strong>
                   <span>
                     {toPersianDigits(total)} کارت
-                    {mastered > 0 ? ` · ${toPersianDigits(mastered)} حفظ` : ` · ${item.tabShortDescFa}`}
+                    {mastered > 0 ? ` · ${toPersianDigits(mastered)} حفظ` : ''}
                   </span>
                 </span>
               </button>
@@ -384,20 +372,14 @@ export function MemoryGamesView({
         <header className="mg-hero" data-tone={domain}>
           <div className="mg-hero-top">
             <div className="mg-hero-title-group">
-              <span className="mg-eyebrow">
-                <ActiveDomainIcon size={16} />
-                {activeDomainMeta.eyebrowFa}
-              </span>
-              <h2 className="mg-hero-title">
-                {toPersianDigits(domainCards.length)} {activeDomainMeta.heroTitlePrefixFa} در ۶ بازی بی‌قلم
-              </h2>
-              <p className="mg-hero-desc">{activeDomainMeta.heroDescFa}</p>
+              <h2 className="mg-hero-title"><ActiveDomainIcon size={22}/>{activeDomainMeta.tabTitleFa}</h2>
+              <p className="mg-hero-desc">{activeDomainMeta.tabShortDescFa}</p>
             </div>
 
             <div className="mg-hero-controls">
               <button
                 type="button"
-                className="mg-couch-launch-btn"
+                className="mg-couch-launch-btn" disabled={!activeDeck.length}
                 onClick={() => {
                   setActiveGame(null);
                   setSummary(null);
@@ -406,7 +388,7 @@ export function MemoryGamesView({
                 data-testid="memory-couch-mode-btn"
               >
                 <PlayCircle size={17} />
-                حالت لم‌دادن (اتوپلی)
+                پخش خودکار
               </button>
 
               <div className="mg-mode-switch" role="group" aria-label="حالت نمایش">
@@ -418,13 +400,13 @@ export function MemoryGamesView({
                   data-testid="memory-mode-games"
                 >
                   <Gamepad2 size={16} />
-                  ۶ بازی حافظه
+                  بازی‌ها
                 </button>
                 <button
                   type="button"
                   className="mg-mode-btn"
                   aria-pressed={surfaceMode === 'vault'}
-                  onClick={() => setSurfaceMode('vault')}
+                  onClick={() => {setSelection(null); setSurfaceMode('vault');}}
                   data-testid="memory-mode-vault"
                 >
                   <BookOpen size={16} />
@@ -451,7 +433,7 @@ export function MemoryGamesView({
               </div>
               <div>
                 <div className="mg-stat-val">{toPersianDigits(arcade.xp)} XP</div>
-                <div className="mg-stat-label">امتیاز تجربهٔ حافظه</div>
+                <div className="mg-stat-label">امتیاز کل</div>
               </div>
             </div>
 
@@ -463,7 +445,7 @@ export function MemoryGamesView({
                 <div className="mg-stat-val">
                   {toPersianDigits(domainMastered)} از {toPersianDigits(domainCards.length)}
                 </div>
-                <div className="mg-stat-label">{activeDomainMeta.masteredLabelFa}</div>
+                <div className="mg-stat-label">حفظ‌شده</div>
               </div>
             </div>
 
@@ -473,7 +455,7 @@ export function MemoryGamesView({
               </div>
               <div>
                 <div className="mg-stat-val">×{toPersianDigits(arcade.bestCombo)}</div>
-                <div className="mg-stat-label">بهترین کمبوی پیاپی</div>
+                <div className="mg-stat-label">رکورد پیاپی</div>
               </div>
             </div>
 
@@ -483,7 +465,7 @@ export function MemoryGamesView({
               </div>
               <div>
                 <div className="mg-stat-val">{toPersianDigits(arcade.gamesCompleted)}</div>
-                <div className="mg-stat-label">دور بازی تکمیل‌شده</div>
+                <div className="mg-stat-label">دور کامل</div>
               </div>
             </div>
           </div>
@@ -495,9 +477,9 @@ export function MemoryGamesView({
         <>
           <div className="mg-deck-section">
             <div className="mg-section-heading">
-              <h3>۱. دستهٔ تمرینی را انتخاب کن</h3>
+              <h3>دستهٔ تمرین</h3>
               <span>
-                دستهٔ فعال: <strong>{activeDeckSummary.labelFa}</strong> (
+                <strong>{selection ? 'انتخاب از گنجینه' : activeDeckSummary.labelFa}</strong> (
                 {toPersianDigits(activeDeck.length)} کارت آمادهٔ بازی)
               </span>
             </div>
@@ -510,8 +492,8 @@ export function MemoryGamesView({
                     key={item.filter}
                     type="button"
                     className="mg-deck-btn"
-                    aria-pressed={deckFilter === item.filter}
-                    onClick={() => setDeckFilter(item.filter)}
+                    aria-pressed={!selection && deckFilter === item.filter}
+                    onClick={() => {setSelection(null); setDeckFilter(item.filter);}}
                     data-testid={`memory-deck-${item.filter}`}
                   >
                     <div className="mg-deck-row">
@@ -529,8 +511,10 @@ export function MemoryGamesView({
 
           <div className="mg-deck-section">
             <div className="mg-section-heading">
-              <h3>۲. یکی از ۶ بازی بی‌قلم را با یک شست شروع کن</h3>
-              <span>بدون کاغذ و قلم — مخصوص یادگیری سریع با گوشی</span>
+              <h3>انتخاب بازی</h3>
+              <span role="status">{activeDeck.length < 4
+                ? 'برای بازی، دسته‌ای با حداقل ۴ کارت انتخاب کن.'
+                : '۶ بازی برای تمرین و مرور'}</span>
             </div>
 
             <div className="mg-games-grid">
@@ -571,7 +555,8 @@ export function MemoryGamesView({
 
                       <button
                         type="button"
-                        className="mg-play-btn"
+                        className="mg-play-btn" disabled={activeDeck.length < 4}
+                        aria-label={`شروع بازی ${game.titleFa}`}
                         onClick={() => startGame(game.id)}
                         data-testid={`memory-play-${game.id}`}
                       >
@@ -590,6 +575,7 @@ export function MemoryGamesView({
       {/* Extracted Reference Vault Browser */}
       {!activeGame && !couchMode && surfaceMode === 'vault' && (
         <MemoryVaultBrowser
+          key={domain}
           domain={domain}
           cards={domainCards}
           summaries={summaries}
@@ -599,8 +585,9 @@ export function MemoryGamesView({
           formulaProgress={formulaProgress}
           muted={muted}
           onToggleMastered={handleToggleMastered}
-          onPlayFilteredDeck={(filter) => {
-            setDeckFilter(filter);
+          onPlayFilteredDeck={(cards) => {
+            setSelection(cards);
+            requestAnimationFrame(() => root.current?.querySelector('.mg-games-grid')?.scrollIntoView({block:'start'}));
             setSurfaceMode('games');
           }}
         />
@@ -617,7 +604,7 @@ export function MemoryGamesView({
           muted={muted}
           onToggleMute={() => setMuted((m) => !m)}
           onRecordAnswer={recordAnswer}
-          onBack={() => setCouchMode(false)}
+          onBack={exitToLobby}
         />
       )}
 
@@ -635,7 +622,7 @@ export function MemoryGamesView({
       {activeGame === 'true_or_trap' && !summary && (
         <TrueOrTrapGame
           key={`tot-${domain}-${runKey}`}
-          deck={activeDeck}
+          deck={runDeck}
           allDomainCards={domainCards}
           itemMastery={arcade.itemMastery}
           formulaProgress={formulaProgress}
@@ -650,7 +637,7 @@ export function MemoryGamesView({
       {activeGame === 'match_madness' && !summary && (
         <MatchMadnessGame
           key={`match-${domain}-${runKey}`}
-          deck={activeDeck}
+          deck={runDeck}
           muted={muted}
           onToggleMute={() => setMuted((m) => !m)}
           onRecordAnswer={recordAnswer}
@@ -662,7 +649,7 @@ export function MemoryGamesView({
       {activeGame === 'lightning_blitz' && !summary && (
         <LightningBlitzGame
           key={`blitz-${domain}-${runKey}`}
-          deck={activeDeck}
+          deck={runDeck}
           allCards={domainCards}
           itemMastery={arcade.itemMastery}
           formulaProgress={formulaProgress}
@@ -677,7 +664,7 @@ export function MemoryGamesView({
       {activeGame === 'cloze_builder' && !summary && (
         <ClozeBuilderGame
           key={`cloze-${domain}-${runKey}`}
-          deck={activeDeck}
+          deck={runDeck}
           itemMastery={arcade.itemMastery}
           formulaProgress={formulaProgress}
           muted={muted}
@@ -691,7 +678,7 @@ export function MemoryGamesView({
       {activeGame === 'swipe_flash' && !summary && (
         <SwipeFlashGame
           key={`flash-${domain}-${runKey}`}
-          deck={activeDeck}
+          deck={runDeck}
           itemMastery={arcade.itemMastery}
           formulaProgress={formulaProgress}
           muted={muted}
@@ -705,7 +692,7 @@ export function MemoryGamesView({
       {activeGame === 'spell_forge' && !summary && (
         <SpellForgeGame
           key={`spell-${domain}-${runKey}`}
-          deck={activeDeck}
+          deck={runDeck}
           itemMastery={arcade.itemMastery}
           formulaProgress={formulaProgress}
           muted={muted}
@@ -752,14 +739,10 @@ function RunSummaryCard({
 
       <div>
         <h3 className="mg-hero-title">
-          {accuracy >= 85
-            ? 'عالی! حافظه‌ات مثل ساعت کار کرد'
-            : accuracy >= 55
-              ? 'خوب بود! یک دور دیگر کاملاً قفل می‌شود'
-              : 'شروع عالی برای شکستن نقطه‌ضعف‌ها'}
+          {toPersianDigits(summary.correct)} پاسخ درست از {toPersianDigits(summary.total)}
         </h3>
         <p className="mg-hero-desc">
-          پایان دور «{gameMeta?.titleFa ?? 'بازی حافظه'}» — پاداش تکمیل دور اضافه شد.
+          «{gameMeta?.titleFa ?? 'بازی حافظه'}» · ۲۵ امتیاز تجربه برای پایان دور
         </p>
       </div>
 
@@ -778,21 +761,37 @@ function RunSummaryCard({
         </div>
         <div className="mg-stat-box">
           <div>
-            <div className="mg-stat-val">×{toPersianDigits(summary.maxCombo)}</div>
-            <div className="mg-stat-label">بیشترین کمبو</div>
+            <div className="mg-stat-val" dir="ltr">×{toPersianDigits(summary.maxCombo)}</div>
+            <div className="mg-stat-label">رکورد پیاپی</div>
           </div>
         </div>
         <div className="mg-stat-box">
           <div>
-            <div className="mg-stat-val">+{toPersianDigits(summary.earnedXp)} XP</div>
+            <div className="mg-stat-val" dir="ltr">+{toPersianDigits(summary.earnedXp)} XP</div>
             <div className="mg-stat-label">تجربهٔ کسب‌شده</div>
           </div>
         </div>
       </div>
 
+      <div className="mg-summary-actions">
+        <button
+          type="button"
+          className="mg-play-btn"
+          style={{ width: 'auto', padding: '0 1.4rem', '--card-accent': '#10b981' } as React.CSSProperties}
+          onClick={onReplay}
+        >
+          <RotateCcw size={17} />
+          دوباره بازی کن
+        </button>
+        <button type="button" className="mg-icon-btn" onClick={onBack}>
+          <ArrowRight size={17} />
+          فهرست بازی‌ها
+        </button>
+      </div>
+
       {summary.missedCards.length > 0 && (
         <div className="mg-summary-missed">
-          <strong>مرور سریع مواردی که در این دور خطا خوردند:</strong>
+          <strong>مرور اشتباه‌های این دور</strong>
           {summary.missedCards.map((card) => (
             <div key={card.id} className="mg-summary-missed-item">
               <div className="mg-vault-top">
@@ -809,6 +808,7 @@ function RunSummaryCard({
                   <button
                     type="button"
                     className="mg-speak-btn"
+                    aria-label="تلفظ"
                     onClick={() => speakEnglishTerm(card.speechText, muted)}
                   >
                     <Volume2 size={15} />
@@ -825,22 +825,6 @@ function RunSummaryCard({
           ))}
         </div>
       )}
-
-      <div className="mg-summary-actions">
-        <button
-          type="button"
-          className="mg-play-btn"
-          style={{ width: 'auto', padding: '0 1.4rem', '--card-accent': '#10b981' } as React.CSSProperties}
-          onClick={onReplay}
-        >
-          <RotateCcw size={17} />
-          دوباره بازی کن
-        </button>
-        <button type="button" className="mg-icon-btn" onClick={onBack}>
-          <ArrowRight size={17} />
-          بازگشت به سالن بازی
-        </button>
-      </div>
     </div>
   );
 }
@@ -887,11 +871,15 @@ function MatchMadnessGame({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') onBack();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onBack]);
+
+  const pairTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(pairTimer.current), []);
 
   const evaluatePair = useCallback(
     (leftPairId: string, rightPairId: string) => {
@@ -919,14 +907,14 @@ function MatchMadnessGame({
 
         if (nextMatched.length >= wave.leftTiles.length) {
           if (waveIndex + 1 < totalWaves) {
-            window.setTimeout(() => {
+            pairTimer.current = window.setTimeout(() => {
               setWaveIndex((w) => w + 1);
               setWave(buildMatchMadnessWave(deck, waveSize));
               setMatchedIds([]);
             }, 340);
           } else {
             const speedBonus = Math.max(0, 120 - elapsedSec);
-            window.setTimeout(() => {
+            pairTimer.current = window.setTimeout(() => {
               onComplete({
                 game: 'match_madness',
                 score: nextScore + speedBonus,
@@ -948,7 +936,7 @@ function MatchMadnessGame({
           setEarnedXp((x) => x + xpGain);
           setMissedMap((m) => ({ ...m, [card.id]: card }));
         }
-        window.setTimeout(() => {
+        pairTimer.current = window.setTimeout(() => {
           setWrongPair(null);
           setSelectedLeft(null);
           setSelectedRight(null);
@@ -1000,45 +988,17 @@ function MatchMadnessGame({
 
   return (
     <div className="mg-stage" data-testid="memory-stage-match_madness">
-      <div className="mg-hud">
-        <div className="mg-hud-left">
-          <button type="button" className="mg-icon-btn" onClick={onBack}>
-            <ArrowRight size={17} />
-            خروج
-          </button>
-          <div className="mg-hud-progress-wrap">
-            <div className="mg-hud-progress-label">
-              <span>موج {toPersianDigits(waveIndex + 1)} از {toPersianDigits(totalWaves)}</span>
-              <span>{toPersianDigits(donePairs)} / {toPersianDigits(totalPairs)} جفت</span>
-            </div>
-            <div className="mg-hud-bar">
-              <div className="mg-hud-bar-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="mg-hud-right">
-          <span className="mg-hud-metric">
-            <Clock size={15} />
-            {toPersianDigits(elapsedSec)} ثانیه
-          </span>
-          <span className="mg-hud-metric" data-hot={combo >= 3}>
-            <Flame size={15} />
-            کمبو ×{toPersianDigits(combo)}
-          </span>
-          <span className="mg-hud-metric">
-            <Trophy size={15} />
-            {toPersianDigits(score)}
-          </span>
-          <button type="button" className="mg-icon-btn" onClick={onToggleMute} aria-label="تغییر صدا">
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        </div>
+      <RoundHeader kind="match_madness" progress={pct} score={score} combo={combo}
+        label={`موج ${toPersianDigits(waveIndex + 1)} از ${toPersianDigits(totalWaves)}`}
+        muted={muted} onToggleMute={onToggleMute} onBack={onBack}>
+        <span><Clock size={16}/>{toPersianDigits(elapsedSec)} ثانیه</span>
+      </RoundHeader>
+      <div className="mg-match-caption">جفت‌های مرتبط را انتخاب کن.
+        <strong aria-live="polite">{toPersianDigits(donePairs)} از {toPersianDigits(totalPairs)} جفت</strong>
       </div>
-
       <div className="mg-match-board">
         <div className="mg-match-col">
-          <div className="mg-match-col-title">ستون واژه / فرمول</div>
+          <div className="mg-match-col-title">واژه یا فرمول</div>
           {wave.leftTiles.map((tile) => {
             const isMatched = matchedIds.includes(tile.pairId);
             const isWrong = wrongPair?.[0] === tile.pairId;
@@ -1056,9 +1016,11 @@ function MatchMadnessGame({
                 type="button"
                 className="mg-tile"
                 data-state={state}
+                aria-pressed={isSelected || isMatched}
                 disabled={isMatched}
                 onClick={() => handleClickLeft(tile.pairId, tile.speechText)}
               >
+                {isMatched && <Check size={16} aria-hidden="true"/>}
                 {renderTileContent(tile.text, tile.isLatex, tile.ltr)}
               </button>
             );
@@ -1066,7 +1028,7 @@ function MatchMadnessGame({
         </div>
 
         <div className="mg-match-col">
-          <div className="mg-match-col-title">ستون معنا / مفهوم</div>
+          <div className="mg-match-col-title">معنا یا پاسخ</div>
           {wave.rightTiles.map((tile) => {
             const isMatched = matchedIds.includes(tile.pairId);
             const isWrong = wrongPair?.[1] === tile.pairId;
@@ -1084,9 +1046,11 @@ function MatchMadnessGame({
                 type="button"
                 className="mg-tile"
                 data-state={state}
+                aria-pressed={isSelected || isMatched}
                 disabled={isMatched}
                 onClick={() => handleClickRight(tile.pairId)}
               >
+                {isMatched && <Check size={16} aria-hidden="true"/>}
                 {renderTileContent(tile.text, tile.isLatex, tile.ltr)}
               </button>
             );
@@ -1128,6 +1092,7 @@ function LightningBlitzGame({
   const [hearts, setHearts] = useState(3);
   const [timedMode, setTimedMode] = useState(true);
   const [timeLeftMs, setTimeLeftMs] = useState(14000);
+  const timeoutRecorded = useRef(-1);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [eliminated, setEliminated] = useState<number[]>([]);
   const [usedFifty, setUsedFifty] = useState(false);
@@ -1172,20 +1137,18 @@ function LightningBlitzGame({
     [answered, combo, current, muted, onRecordAnswer, timeLeftMs, timedMode]
   );
 
-  // Countdown tick when timedMode is active and waiting for answer
   useEffect(() => {
     if (!timedMode || answered || !current) return;
-    const id = window.setInterval(() => {
-      setTimeLeftMs((prev) => {
-        if (prev <= 100) {
-          chooseOption(-1);
-          return 0;
-        }
-        return prev - 100;
-      });
-    }, 100);
+    const id = window.setInterval(() => setTimeLeftMs(prev => Math.max(0, prev - 100)), 100);
     return () => window.clearInterval(id);
-  }, [timedMode, answered, current, chooseOption]);
+  }, [timedMode, answered, current]);
+
+  useEffect(() => {
+    if (timedMode && !answered && timeLeftMs === 0 && timeoutRecorded.current !== index) {
+      timeoutRecorded.current = index;
+      chooseOption(-1);
+    }
+  }, [timedMode, answered, timeLeftMs, chooseOption, index]);
 
   const goNext = useCallback(() => {
     const outOfHearts = hearts <= 0;
@@ -1210,6 +1173,7 @@ function LightningBlitzGame({
   // Keyboard shortcuts 1-4, Enter/Space, Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') {
         onBack();
         return;
@@ -1241,66 +1205,22 @@ function LightningBlitzGame({
 
   return (
     <div className="mg-stage" data-testid="memory-stage-lightning_blitz">
-      <div className="mg-hud">
-        <div className="mg-hud-left">
-          <button type="button" className="mg-icon-btn" onClick={onBack}>
-            <ArrowRight size={17} />
-            خروج
-          </button>
-          <div className="mg-hud-progress-wrap">
-            <div className="mg-hud-progress-label">
-              <span>راند {toPersianDigits(index + 1)} از {toPersianDigits(questions.length)}</span>
-              <span>{toPersianDigits(pct)}٪</span>
-            </div>
-            <div className="mg-hud-bar">
-              <div className="mg-hud-bar-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="mg-hud-right">
-          <span className="mg-hud-metric" aria-label={`${hearts} جان باقی‌مانده`}>
-            <span className="mg-hearts">
-              {[1, 2, 3].map((h) => (
-                <Heart
-                  key={h}
-                  size={16}
-                  color={h <= hearts ? '#f43f5e' : '#94a3b8'}
-                  fill={h <= hearts ? '#f43f5e' : 'none'}
-                />
-              ))}
-            </span>
-          </span>
-          <span className="mg-hud-metric" data-hot={combo >= 3}>
-            <Flame size={15} />
-            ×{toPersianDigits(combo)}
-          </span>
-          <span className="mg-hud-metric">
-            <Trophy size={15} />
-            {toPersianDigits(score)}
-          </span>
-          <button
-            type="button"
-            className="mg-icon-btn"
-            onClick={() => setTimedMode((t) => !t)}
-          >
-            <Clock size={15} />
-            {timedMode ? 'تایمر روشن' : 'حالت آرام'}
-          </button>
-          <button
-            type="button"
-            className="mg-icon-btn"
-            disabled={usedFifty || answered}
-            onClick={applyFiftyFifty}
-          >
-            ۵۰/۵۰
-          </button>
-          <button type="button" className="mg-icon-btn" onClick={onToggleMute} aria-label="تغییر صدا">
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        </div>
+      <RoundHeader kind="lightning_blitz" progress={pct} score={score} combo={combo}
+        label={`سؤال ${toPersianDigits(index + 1)} از ${toPersianDigits(questions.length)}`}
+        muted={muted} onToggleMute={onToggleMute} onBack={onBack}>
+        <span className="mg-hearts" aria-label={`${hearts} جان باقی‌مانده`}>
+          {[1,2,3].map(h => <Heart key={h} size={16} fill={h <= hearts ? '#ff789a' : 'none'}/>)}
+        </span>
+      </RoundHeader>
+      <div className="mg-tools">
+        <button type="button" className="mg-icon-btn" onClick={() => setTimedMode(t => !t)}
+          disabled={answered} aria-pressed={timedMode} aria-label="زمان‌سنج">
+          <Clock size={17}/>{timedMode ? `${toPersianDigits(Math.ceil(timeLeftMs / 1000))} ثانیه` : 'بدون زمان'}
+        </button>
+        <button type="button" className="mg-icon-btn" disabled={usedFifty || answered} onClick={applyFiftyFifty}>
+          {usedFifty ? 'دو گزینه حذف شد' : 'حذف دو گزینه'}
+        </button>
       </div>
-
       {timedMode && (
         <div className="mg-timer-track" aria-hidden="true">
           <div
@@ -1312,15 +1232,7 @@ function LightningBlitzGame({
       )}
 
       <div className="mg-prompt-card">
-        <div className="mg-prompt-meta">
-          <span>{current.card.badgeLabelFa}</span>
-          <span>·</span>
-          <span>{current.card.subLabel}</span>
-          <span>·</span>
-          <span>
-            کنکور {current.card.seenYears.map((y) => toPersianDigits(y)).join('، ')}
-          </span>
-        </div>
+        <CardSource card={current.card}/>
 
         <div className="mg-prompt-main">
           {current.promptMode === 'meaning_to_formula' ? (
@@ -1383,11 +1295,11 @@ function LightningBlitzGame({
 
       {answered && (
         <div
-          className="mg-feedback-panel"
+          className="mg-feedback-panel" ref={revealFeedback}
           data-correct={Boolean(selectedIdx >= 0 && current.options[selectedIdx]?.isCorrect)}
         >
           <div className="mg-feedback-top">
-            <span className="mg-feedback-title">
+            <span className="mg-feedback-title" role="status">
               {selectedIdx >= 0 && current.options[selectedIdx]?.isCorrect ? (
                 <>
                   <CheckCircle2 size={19} color="#10b981" />
@@ -1408,10 +1320,10 @@ function LightningBlitzGame({
             <button
               type="button"
               className="mg-play-btn"
-              style={{ width: 'auto', padding: '0 1.25rem', '--card-accent': '#0ea5e9' } as React.CSSProperties}
+              style={{ padding: '0 1.25rem', '--card-accent': '#0ea5e9' } as React.CSSProperties}
               onClick={goNext}
             >
-              {hearts <= 0 || index + 1 >= questions.length ? 'مشاهدهٔ نتیجه' : 'راند بعدی (Enter)'}
+              {hearts <= 0 || index + 1 >= questions.length ? 'مشاهدهٔ نتیجه' : 'راند بعدی'}
             </button>
           </div>
           <div className="mg-feedback-grid">
@@ -1515,6 +1427,7 @@ function ClozeBuilderGame({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') onBack();
       else if (!answered && ['1', '2', '3', '4'].includes(e.key)) chooseOption(Number(e.key) - 1);
       else if (answered && (e.key === 'Enter' || e.key === ' ')) {
@@ -1533,46 +1446,11 @@ function ClozeBuilderGame({
 
   return (
     <div className="mg-stage" data-testid="memory-stage-cloze_builder">
-      <div className="mg-hud">
-        <div className="mg-hud-left">
-          <button type="button" className="mg-icon-btn" onClick={onBack}>
-            <ArrowRight size={17} />
-            خروج
-          </button>
-          <div className="mg-hud-progress-wrap">
-            <div className="mg-hud-progress-label">
-              <span>جملهٔ {toPersianDigits(index + 1)} از {toPersianDigits(questions.length)}</span>
-              <span>{toPersianDigits(pct)}٪</span>
-            </div>
-            <div className="mg-hud-bar">
-              <div className="mg-hud-bar-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="mg-hud-right">
-          <span className="mg-hud-metric" data-hot={combo >= 3}>
-            <Flame size={15} />
-            ×{toPersianDigits(combo)}
-          </span>
-          <span className="mg-hud-metric">
-            <Trophy size={15} />
-            {toPersianDigits(score)}
-          </span>
-          <button type="button" className="mg-icon-btn" onClick={onToggleMute} aria-label="تغییر صدا">
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        </div>
-      </div>
-
+      <RoundHeader kind="cloze_builder" progress={pct} score={score} combo={combo}
+        label={`جمله ${toPersianDigits(index + 1)} از ${toPersianDigits(questions.length)}`}
+        muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
       <div className="mg-prompt-card">
-        <div className="mg-prompt-meta">
-          <span>{current.card.badgeLabelFa}</span>
-          <span>·</span>
-          <span>
-            کنکور {current.card.seenYears.map((y) => toPersianDigits(y)).join('، ')}
-          </span>
-        </div>
+        <CardSource card={current.card}/>
 
         <p
           className="mg-cloze-sentence"
@@ -1587,9 +1465,10 @@ function ClozeBuilderGame({
           {current.card.clozePromptLtr ? current.afterBlank : <RichText text={current.afterBlank} />}
         </p>
 
-        <div className="mg-vault-meta">
-          معنا / راهنما: <RichText text={current.card.meaningFa} />
-        </div>
+        <details key={current.card.id} className="mg-clue">
+          <summary>نمایش راهنما</summary>
+          <RichText text={current.card.meaningFa} />
+        </details>
       </div>
 
       <div className="mg-choices-grid">
@@ -1618,9 +1497,9 @@ function ClozeBuilderGame({
       </div>
 
       {answered && (
-        <div className="mg-feedback-panel" data-correct={Boolean(chosenOption?.isCorrect)}>
+        <div className="mg-feedback-panel" ref={revealFeedback} data-correct={Boolean(chosenOption?.isCorrect)}>
           <div className="mg-feedback-top">
-            <span className="mg-feedback-title">
+            <span className="mg-feedback-title" role="status">
               {chosenOption?.isCorrect ? (
                 <>
                   <CheckCircle2 size={19} color="#10b981" />
@@ -1641,10 +1520,10 @@ function ClozeBuilderGame({
             <button
               type="button"
               className="mg-play-btn"
-              style={{ width: 'auto', padding: '0 1.25rem', '--card-accent': '#8b5cf6' } as React.CSSProperties}
+              style={{ padding: '0 1.25rem', '--card-accent': '#8b5cf6' } as React.CSSProperties}
               onClick={goNext}
             >
-              {index + 1 >= questions.length ? 'پایان و نتیجه' : 'جملهٔ بعدی (Enter)'}
+              {index + 1 >= questions.length ? 'پایان و نتیجه' : 'جملهٔ بعدی'}
             </button>
           </div>
           <div className="mg-feedback-grid">
@@ -1760,6 +1639,7 @@ function SwipeFlashGame({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') onBack();
       else if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
@@ -1779,38 +1659,9 @@ function SwipeFlashGame({
 
   return (
     <div className="mg-stage" data-testid="memory-stage-swipe_flash">
-      <div className="mg-hud">
-        <div className="mg-hud-left">
-          <button type="button" className="mg-icon-btn" onClick={onBack}>
-            <ArrowRight size={17} />
-            خروج
-          </button>
-          <div className="mg-hud-progress-wrap">
-            <div className="mg-hud-progress-label">
-              <span>کارت {toPersianDigits(index + 1)} از {toPersianDigits(cards.length)}</span>
-              <span>{toPersianDigits(pct)}٪</span>
-            </div>
-            <div className="mg-hud-bar">
-              <div className="mg-hud-bar-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="mg-hud-right">
-          <span className="mg-hud-metric" data-hot={combo >= 3}>
-            <Flame size={15} />
-            ×{toPersianDigits(combo)}
-          </span>
-          <span className="mg-hud-metric">
-            <Trophy size={15} />
-            {toPersianDigits(score)}
-          </span>
-          <button type="button" className="mg-icon-btn" onClick={onToggleMute} aria-label="تغییر صدا">
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        </div>
-      </div>
-
+      <RoundHeader kind="swipe_flash" progress={pct} score={score} combo={combo}
+        label={`کارت ${toPersianDigits(index + 1)} از ${toPersianDigits(cards.length)}`}
+        muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
       <div className="mg-flash-scene">
         <div
           className="mg-flash-card"
@@ -1820,6 +1671,7 @@ function SwipeFlashGame({
           aria-label={flipped ? 'پشت فلش‌کارت — برای برگشت کلیک کن' : 'روی فلش‌کارت — برای دیدن پاسخ کلیک کن'}
           onClick={handleFlip}
           onKeyDown={(e) => {
+            if (e.target !== e.currentTarget) return;
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               handleFlip();
@@ -1827,14 +1679,8 @@ function SwipeFlashGame({
           }}
         >
           {/* Front */}
-          <div className="mg-flash-face">
-            <div className="mg-prompt-meta">
-              <span>{current.badgeLabelFa}</span>
-              <span>·</span>
-              <span>{current.subLabel}</span>
-              <span>·</span>
-              <span>کنکور {current.seenYears.map((y) => toPersianDigits(y)).join('، ')}</span>
-            </div>
+          <div className="mg-flash-face" inert={flipped}>
+            <CardSource card={current}/>
 
             <div className="mg-flash-front-center">
               <div className="mg-prompt-main">
@@ -1870,12 +1716,12 @@ function SwipeFlashGame({
             </div>
 
             <div className="mg-vault-meta" style={{ textAlign: 'center' }}>
-              ابتدا معنا را در ذهن بگو، سپس کارت را لمس کن یا Space بزن
+              برای دیدن پاسخ، کارت را برگردان.
             </div>
           </div>
 
           {/* Back */}
-          <div className="mg-flash-face mg-flash-back">
+          <div className="mg-flash-face mg-flash-back" inert={!flipped}>
             <div className="mg-vault-top">
               <strong dir={current.kind === 'english' ? 'ltr' : 'rtl'}>
                 {current.kind === 'english' ? current.frontTitle : <RichText text={current.frontTitle} />}
@@ -1912,7 +1758,7 @@ function SwipeFlashGame({
             style={{ width: 'auto', padding: '0 1.6rem', '--card-accent': '#10b981' } as React.CSSProperties}
             onClick={handleFlip}
           >
-            نمایش پاسخ و رمز حفظ (Space)
+            نمایش پاسخ و رمز حفظ
           </button>
         </div>
       ) : (
@@ -1924,7 +1770,7 @@ function SwipeFlashGame({
             onClick={() => rateCard(false)}
           >
             <XCircle size={18} />
-            سخت بود — مرور دوباره (۱)
+            مرور دوباره
           </button>
           <button
             type="button"
@@ -1933,7 +1779,7 @@ function SwipeFlashGame({
             onClick={() => rateCard(true)}
           >
             <CheckCircle2 size={18} />
-            بلدم! +XP (۲)
+            بلدم
           </button>
         </div>
       )}
@@ -2031,6 +1877,7 @@ function SpellForgeGame({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') onBack();
       else if (result !== 'idle' && e.key === 'Enter') {
         e.preventDefault();
@@ -2066,38 +1913,9 @@ function SpellForgeGame({
 
   return (
     <div className="mg-stage" data-testid="memory-stage-spell_forge">
-      <div className="mg-hud">
-        <div className="mg-hud-left">
-          <button type="button" className="mg-icon-btn" onClick={onBack}>
-            <ArrowRight size={17} />
-            خروج
-          </button>
-          <div className="mg-hud-progress-wrap">
-            <div className="mg-hud-progress-label">
-              <span>چالش {toPersianDigits(index + 1)} از {toPersianDigits(challenges.length)}</span>
-              <span>{toPersianDigits(pct)}٪</span>
-            </div>
-            <div className="mg-hud-bar">
-              <div className="mg-hud-bar-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="mg-hud-right">
-          <span className="mg-hud-metric" data-hot={combo >= 3}>
-            <Flame size={15} />
-            ×{toPersianDigits(combo)}
-          </span>
-          <span className="mg-hud-metric">
-            <Trophy size={15} />
-            {toPersianDigits(score)}
-          </span>
-          <button type="button" className="mg-icon-btn" onClick={onToggleMute} aria-label="تغییر صدا">
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        </div>
-      </div>
-
+      <RoundHeader kind="spell_forge" progress={pct} score={score} combo={combo}
+        label={`چالش ${toPersianDigits(index + 1)} از ${toPersianDigits(challenges.length)}`}
+        muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
       <div className="mg-prompt-card">
         <div className="mg-prompt-meta">
           <span>{current.card.badgeLabelFa}</span>
@@ -2116,9 +1934,10 @@ function SpellForgeGame({
         <div className="mg-vault-meaning">
           <RichText text={current.card.meaningFa} />
         </div>
-        <div className="mg-vault-meta">
-          رمز حفظ: <RichText text={current.card.memoryHookFa} />
-        </div>
+        <details key={current.card.id} className="mg-clue">
+          <summary>رمز حفظ</summary>
+          <RichText text={current.card.memoryHookFa} />
+        </details>
 
         {current.card.speechText && (
           <button
@@ -2138,9 +1957,9 @@ function SpellForgeGame({
         data-state={result}
         dir={isEnglishSpell ? 'ltr' : 'rtl'}
       >
-        {placed.length === 0 ? (
+        {typedText.trim() ? <strong dir="ltr">{typedText}</strong> : placed.length === 0 ? (
           <span className="mg-vault-meta">
-            روی کاشی‌های زیر بزن تا این کادر کامل شود...
+            کاشی‌ها را به ترتیب انتخاب کن
           </span>
         ) : (
           placed.map((token) => (
@@ -2197,7 +2016,7 @@ function SpellForgeGame({
                   submitAnswer();
                 }
               }}
-              placeholder="یا مستقیم اینجا تایپ کن (Enter)..."
+              placeholder="یا مستقیم اینجا تایپ کن..."
               aria-label="تایپ مستقیم پاسخ انگلیسی"
             />
           )}
@@ -2231,9 +2050,9 @@ function SpellForgeGame({
       )}
 
       {result !== 'idle' && (
-        <div className="mg-feedback-panel" data-correct={result === 'correct'}>
+        <div className="mg-feedback-panel" ref={revealFeedback} data-correct={result === 'correct'}>
           <div className="mg-feedback-top">
-            <span className="mg-feedback-title">
+            <span className="mg-feedback-title" role="status">
               {result === 'correct' ? (
                 <>
                   <CheckCircle2 size={19} color="#10b981" />
@@ -2252,10 +2071,10 @@ function SpellForgeGame({
             <button
               type="button"
               className="mg-play-btn"
-              style={{ width: 'auto', padding: '0 1.25rem', '--card-accent': '#ec4899' } as React.CSSProperties}
+              style={{ padding: '0 1.25rem', '--card-accent': '#ec4899' } as React.CSSProperties}
               onClick={goNext}
             >
-              {index + 1 >= challenges.length ? 'پایان و نتیجه' : 'چالش بعدی (Enter)'}
+              {index + 1 >= challenges.length ? 'پایان و نتیجه' : 'چالش بعدی'}
             </button>
           </div>
           <div className="mg-feedback-note">
@@ -2355,6 +2174,7 @@ function TrueOrTrapGame({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreGameKey(e)) return;
       if (e.key === 'Escape') {
         onBack();
         return;
@@ -2381,53 +2201,14 @@ function TrueOrTrapGame({
 
   return (
     <div className="mg-stage" data-testid="memory-stage-true_or_trap">
-      <div className="mg-hud">
-        <div className="mg-hud-left">
-          <button type="button" className="mg-icon-btn" onClick={onBack}>
-            <ArrowRight size={17} />
-            خروج
-          </button>
-          <div className="mg-hud-progress-wrap">
-            <div className="mg-hud-progress-label">
-              <span>کارت {toPersianDigits(index + 1)} از {toPersianDigits(questions.length)}</span>
-              <span>{toPersianDigits(pct)}٪</span>
-            </div>
-            <div className="mg-hud-bar">
-              <div className="mg-hud-bar-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="mg-hud-right">
-          <span className="mg-hud-metric" data-hot={combo >= 3}>
-            <Flame size={15} />
-            ×{toPersianDigits(combo)}
-          </span>
-          <span className="mg-hud-metric">
-            <Trophy size={15} />
-            {toPersianDigits(score)}
-          </span>
-          <button type="button" className="mg-icon-btn" onClick={onToggleMute} aria-label="تغییر صدا">
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        </div>
-      </div>
-
+      <RoundHeader kind="true_or_trap" progress={pct} score={score} combo={combo}
+        label={`کارت ${toPersianDigits(index + 1)} از ${toPersianDigits(questions.length)}`}
+        muted={muted} onToggleMute={onToggleMute} onBack={onBack}/>
       <div
         className="mg-tot-card"
         data-verdict={!answered ? 'idle' : wasCorrect ? 'correct' : 'wrong'}
       >
-        <div className="mg-prompt-meta">
-          {!current.card.subLabel.startsWith(current.card.badgeLabelFa) && (
-            <>
-              <span>{current.card.badgeLabelFa}</span>
-              <span>·</span>
-            </>
-          )}
-          <span>{current.card.subLabel}</span>
-          <span>·</span>
-          <span>کنکور {current.card.seenYears.map((y) => toPersianDigits(y)).join('، ')}</span>
-        </div>
+        <CardSource card={current.card}/>
 
         {current.mode === 'statement' ? (
           <div className="mg-tot-statement">
@@ -2473,7 +2254,7 @@ function TrueOrTrapGame({
           data-testid="tot-btn-true"
         >
           <Check size={22} strokeWidth={3} />
-          درسته!
+          درست
         </button>
 
         <button
@@ -2486,38 +2267,38 @@ function TrueOrTrapGame({
           data-testid="tot-btn-trap"
         >
           <X size={22} strokeWidth={3} />
-          تله است!
+          تله
         </button>
       </div>
 
       {answered && (
-        <div className="mg-feedback-panel" data-correct={wasCorrect}>
+        <div className="mg-feedback-panel" ref={revealFeedback} data-correct={wasCorrect}>
           <div className="mg-feedback-top">
-            <span className="mg-feedback-title">
+            <span className="mg-feedback-title" role="status">
               {wasCorrect ? (
                 <>
                   <CheckCircle2 size={19} color="#10b981" />
                   {current.isTrue
-                    ? 'ایول! دقیقاً درست تشخیص دادی'
-                    : 'مچ طراح سنجش رو گرفتی! این تله بود'}
+                    ? 'درست تشخیص دادی.'
+                    : 'آفرین، تله را پیدا کردی.'}
                 </>
               ) : (
                 <>
                   <XCircle size={19} color="#f43f5e" />
                   {current.isTrue
                     ? 'این جمله کاملاً درست بود!'
-                    : 'افتادی توی تلهٔ طراح!'}
+                    : 'این عبارت تله بود.'}
                 </>
               )}
             </span>
             <button
               type="button"
               className="mg-play-btn"
-              style={{ width: 'auto', padding: '0 1.25rem', '--card-accent': '#f43f5e' } as React.CSSProperties}
+              style={{ padding: '0 1.25rem', '--card-accent': '#f43f5e' } as React.CSSProperties}
               onClick={goNext}
               data-testid="tot-btn-next"
             >
-              {index + 1 >= questions.length ? 'مشاهدهٔ نتیجه' : 'کارت بعدی (Enter)'}
+              {index + 1 >= questions.length ? 'مشاهدهٔ نتیجه' : 'کارت بعدی'}
             </button>
           </div>
 

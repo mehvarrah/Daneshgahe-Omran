@@ -1,6 +1,7 @@
+import { StudyHeading } from './StudyControls';
 import { ExamCountdown } from '../journey/ExamCountdown';
 import {useMemo, useState} from 'react';
-import {AlertCircle, BookOpen, CalendarCheck, Clock, Play, RotateCcw, Trash2} from 'lucide-react';
+import {Activity, AlertCircle, BookOpen, CalendarCheck, Clock, Play, RotateCcw, Trash2} from 'lucide-react';
 import {SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {TOPIC_PATTERNS} from '../../data/konkoor_reverse/patterns';
 import {QUESTION_BANK} from '../../data/konkoor_reverse/question_bank';
@@ -91,24 +92,13 @@ export function WeaknessView({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3] leading-8 sm:leading-9">
-            تحلیل نقاط ضعف و برنامه مطالعه
-          </h2>
-          <p className="text-base sm:text-sm leading-7 text-[#516B7E] dark:text-[#9AC0DC]">
-            این گزارش بر اساس آزمون‌های هوشمند همین دستگاه است. حل دفترچه‌ها در مسیر یادگیری ثبت می‌شود.
-          </p>
-        </div>
-
-        <div className="space-y-1 shrink-0">
-          <ExamCountdown date={examDate} fa now={new Date()} save={date => onUpdateTargetDate(date ?? '')}/>
-          {jalaliExamLabel && <p className="text-center text-sm">{jalaliExamLabel}</p>}
-        </div>
-      </div>
-
+      <StudyHeading icon={Activity} title="تحلیل عملکرد و برنامهٔ مطالعه"
+        note="این گزارش از تمرین‌های همین بخش ساخته می‌شود. نتیجهٔ دفترچه‌ها در مسیر یادگیری ثبت می‌شود.">
+        <ExamCountdown date={examDate} fa now={new Date()} save={date => onUpdateTargetDate(date ?? '')}/>
+        {jalaliExamLabel && <p>{jalaliExamLabel}</p>}
+      </StudyHeading>
       {/* Hairline-Divided 4-Column KPI Row */}
-      <section className="kr-glass rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-2 md:grid-cols-4 gap-px">
+      <section className="kr-glass kr-metrics rounded-2xl bg-[#D5E3EE]/70 dark:bg-[#244766]/70 overflow-hidden grid grid-cols-2 md:grid-cols-4 gap-px">
         <div className="bg-white dark:bg-[#102B42] p-4 sm:p-5">
           <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">درصد کنکوری کل</div>
           <div
@@ -127,7 +117,7 @@ export function WeaknessView({
           <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-0.5">با احتساب نمره منفی</div>
         </div>
         <div className="bg-white dark:bg-[#102B42] p-4 sm:p-5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">دقت پاسخ‌های زده</div>
+          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">دقت پاسخ‌ها</div>
           <div
             className={`tabular-nums mt-1 ${
               summary.total === 0
@@ -135,14 +125,14 @@ export function WeaknessView({
                 : 'text-2xl font-bold text-[#102B42] dark:text-[#E6EDF3]'
             }`}
           >
-            {summary.total === 0 ? 'ثبت نشده' : `${toPersianDigits(summary.accuracyPercent)}٪`}
+            {summary.correct + summary.wrong === 0 ? 'بدون پاسخ' : `${toPersianDigits(summary.accuracyPercent)}٪`}
           </div>
           <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-0.5 tabular-nums">
             {toPersianDigits(summary.correct)} درست / {toPersianDigits(summary.wrong)} غلط
           </div>
         </div>
         <div className="bg-white dark:bg-[#102B42] p-4 sm:p-5">
-          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">میانگین سرعت تست</div>
+          <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">زمان هر سؤال</div>
           <div
             className={`tabular-nums mt-1 ${
               summary.total === 0
@@ -152,7 +142,7 @@ export function WeaknessView({
           >
             {summary.total === 0 ? 'ثبت نشده' : `${toPersianDigits(summary.avgSeconds)} ثانیه`}
           </div>
-          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-0.5">سقف واقعی: ۱۲۰ ثانیه</div>
+          <div className="text-xs text-[#516B7E] dark:text-[#9AC0DC] mt-0.5">میانگین زمان تمرین</div>
         </div>
         <div className="bg-white dark:bg-[#102B42] p-4 sm:p-5">
           <div className="text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">روز باقی‌مانده</div>
@@ -165,7 +155,13 @@ export function WeaknessView({
         </div>
       </section>
 
-      {/* Emergency Top-3 Priority */}
+      {summary.total > 0 && <section className="kr-score kr-glass">
+        <h3>نتیجهٔ {toPersianDigits(summary.total)} سؤال تمرینی</h3>
+        <div aria-hidden="true">{[summary.correct,summary.wrong,summary.skipped].map((total,i) =>
+          <span key={i} style={{flex:total}}/>)}</div>
+        <p><span>درست {toPersianDigits(summary.correct)}</span><span>غلط {toPersianDigits(summary.wrong)}</span><span>سفید {toPersianDigits(summary.skipped)}</span></p>
+      </section>}
+
       <section className="kr-glass rounded-2xl overflow-hidden">
         <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D5E3EE] dark:border-[#244766]">
           <div>

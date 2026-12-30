@@ -383,7 +383,7 @@ export function QuizView({
   useEffect(() => {
     if (!sessionQuestions || finished) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open], .zpt-drawer')) return;
       const t = e.target as HTMLElement | null;
       if (
         t &&

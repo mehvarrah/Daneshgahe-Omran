@@ -1,8 +1,9 @@
+import { GameLink, StudyHeading, StudySearch, StudyFilter, subjectOptions } from './StudyControls';
 import {ARSHAD_1264_EXAMS} from '../../data/arshad/arshad_1264_exams';
 import {ResultsPage} from './ResultsPage';
 import {useMemo, useState} from 'react';
-import {ExternalLink, Gamepad2, Search} from 'lucide-react';
-import {ARCHIVE_BOOKLETS, SUBJECTS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
+import {ExternalLink, Repeat2} from 'lucide-react';
+import {ARCHIVE_BOOKLETS, SUBJECT_MAP} from '../../data/konkoor_reverse/exam_meta';
 import {REPEATED_QUESTIONS} from '../../data/konkoor_reverse/repeated_questions';
 import {computeRepeatedStats, filterRepeatedGroups} from '../../lib/konkoor_reverse/repeated_filter';
 import {toPersianDigits} from '../../lib/konkoor_reverse/scoring';
@@ -45,7 +46,7 @@ export function RepeatedQuestionsView({
 
   const [selectedMatch, setSelectedMatch] = useState<RepeatMatchType | 'all'>(resume?.match ?? 'all');
   const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>(resume?.subject ?? 'all');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState<string>(resume?.query ?? '');
 
   const bookletByYear = useMemo(
     () => new Map(ARCHIVE_BOOKLETS.map((b) => [b.year, b])),
@@ -64,111 +65,24 @@ export function RepeatedQuestionsView({
     [selectedSubject, selectedMatch, query],
   );
 
-  const initialPage = Math.max(0, Math.floor(filtered.findIndex(g => g.id === resume?.group) / 2));
+  const restoring = selectedMatch === resume?.match && selectedSubject === resume?.subject && query === (resume?.query ?? '');
+  const initialPage = !restoring ? 0 : Math.max(0, Math.floor(filtered.findIndex(g => g.id === resume?.group) / 2));
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2>مقایسهٔ سؤال‌های تکراری</h2>
-          <p>در {toPersianDigits(stats.sameQuestionNumberCount)} گروه، حتی شمارهٔ سؤال هم تکرار شده است.</p>
-        </div>
-        {onOpenConceptGames && (
-          <button
-            type="button"
-            onClick={onOpenConceptGames}
-            data-testid="repeats-open-games"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-4 min-h-[44px] text-sm sm:text-xs font-bold transition-colors shadow-sm shrink-0"
-          >
-            <Gamepad2 className="w-4 h-4 shrink-0" />
-            <span>حفظ تکراری‌ها با بازی</span>
-          </button>
-        )}
-      </header>
-
-      {/* Filter Bar (Underline Tabs + Search) */}
-      <section className="kr-glass rounded-2xl p-4 space-y-3.5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Match Type Tabs */}
-          <div
-            role="tablist"
-            aria-label="فیلتر نوع تکرار"
-            className="kr-tab-rail items-center gap-x-1 border-b border-[#D5E3EE] dark:border-[#244766] md:border-b-0"
-          >
-            {(
-              [
-                {id: 'all', label: `همه (${toPersianDigits(stats.totalGroups)})`},
-                {id: 'exact', label: `عیناً (${toPersianDigits(stats.exactCount)})`},
-                {id: 'near-exact', label: `تغییر جزئی (${toPersianDigits(stats.nearExactCount)})`},
-                {id: 'template', label: `قالب تکراری (${toPersianDigits(stats.templateCount)})`},
-              ] as Array<{id: RepeatMatchType | 'all'; label: string}>
-            ).map((tab) => {
-              const active = selectedMatch === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedMatch(tab.id)}
-                  className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium text-center sm:text-right whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-                    active
-                      ? 'border-[#0066D6] dark:border-[#64B5FF] text-[#102B42] dark:text-[#E6EDF3] font-bold'
-                      : 'border-transparent text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search Input */}
-          <div className="relative w-full md:w-72 shrink-0">
-            <Search className="w-4 h-4 text-[#516B7E] dark:text-[#9AC0DC] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="جستجو در سال، فرمول یا مبحث..."
-              aria-label="جستجو در سؤالات تکراری"
-              className="w-full rounded-xl border border-[#C5D6E0] dark:border-[#395570] bg-white dark:bg-[#102B42] pr-9 pl-3 min-h-[44px] text-base sm:text-xs text-[#102B42] dark:text-[#E6EDF3] placeholder:text-[#6E889D] dark:placeholder:text-[#7DA4C4] focus:outline-none focus:border-[#0066D6] dark:focus:border-[#64B5FF]"
-            />
-          </div>
-        </div>
-
-        {/* Subject Filter Tabs */}
-        <div className="kr-tab-rail sm:flex-wrap items-center gap-1.5 pt-2.5 border-t border-[#EEF4F7] dark:border-[#1E3952]">
-          <button
-            type="button"
-            onClick={() => setSelectedSubject('all')}
-            className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium whitespace-nowrap shrink-0 rounded-xl transition-colors ${
-              selectedSubject === 'all'
-                ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF] font-semibold'
-                : 'text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59]'
-            }`}
-          >
-            همه درس‌ها
-          </button>
-          {SUBJECTS.map((subj) => {
-            const active = selectedSubject === subj.id;
-            return (
-              <button
-                key={subj.id}
-                type="button"
-                onClick={() => setSelectedSubject(subj.id)}
-                className={`px-3 py-2 min-h-[44px] text-sm sm:text-xs font-medium whitespace-nowrap shrink-0 rounded-xl transition-colors ${
-                  active
-                    ? 'bg-[#E5F2FF] dark:bg-[#173B59] text-[#0066D6] dark:text-[#64B5FF] font-semibold'
-                    : 'text-[#516B7E] dark:text-[#9AC0DC] hover:text-[#102B42] dark:hover:text-[#E6EDF3] hover:bg-[#F8FAFC] dark:hover:bg-[#173B59]'
-                }`}
-              >
-                {subj.shortName}
-              </button>
-            );
-          })}
-        </div>
+      <StudyHeading icon={Repeat2} title="مقایسهٔ سؤال‌های تکراری"
+        note={`در ${toPersianDigits(stats.sameQuestionNumberCount)} گروه، حتی شمارهٔ سؤال هم تکرار شده است.`}>
+        <GameLink testId="repeats-open-games" open={onOpenConceptGames}/>
+      </StudyHeading>
+      <section className="kr-glass kr-filters">
+        <StudySearch value={query} change={setQuery} label="جست‌وجوی سال، فرمول یا مبحث"/>
+        <StudyFilter label="نوع تکرار" value={selectedMatch} change={setSelectedMatch} options={[
+          {id: 'all', label: `همه (${toPersianDigits(stats.totalGroups)})`},
+          {id: 'exact', label: `عیناً (${toPersianDigits(stats.exactCount)})`},
+          {id: 'near-exact', label: `تغییر جزئی (${toPersianDigits(stats.nearExactCount)})`},
+          {id: 'template', label: `قالب تکراری (${toPersianDigits(stats.templateCount)})`},
+        ]}/>
+        <StudyFilter label="درس" value={selectedSubject} change={setSelectedSubject} options={subjectOptions}/>
       </section>
-
       {/* Results Count */}
       <div className="flex items-center justify-between text-sm sm:text-xs text-[#516B7E] dark:text-[#9AC0DC]">
         <span className="tabular-nums">
@@ -305,7 +219,7 @@ export function RepeatedQuestionsView({
                           <button type="button" data-testid={'reverse-solve-' + occ.year + '-' + occ.questionNumber}
                             onClick={() => {
                               history.replaceState({...history.state, reverseRepeat: {
-                                group: group.id, subject: selectedSubject, match: selectedMatch,
+                                group: group.id, subject: selectedSubject, match: selectedMatch, query,
                               }}, '');
                               practice(`q_${occ.year}_${occ.questionNumber}`);
                             }}>حل همین سؤال</button>

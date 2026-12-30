@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, Archive, ChevronDown, Compass, Gamepad2, LayoutDashboard, Repeat2, Sigma, Target, Zap } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Activity, Archive, Compass, Gamepad2, LayoutDashboard, Repeat2, Sigma, Target, Zap } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import type { SubjectId, ViewTab } from '../../contracts/konkoor_reverse';
 import { SUBJECTS } from '../../data/konkoor_reverse/exam_meta';
@@ -11,10 +11,10 @@ const tabs = [
   { id: 'repeats', fa: 'تکراری‌ها', en: 'Repeats', icon: Repeat2 },
   { id: 'patterns', fa: 'الگوها', en: 'Patterns', icon: Compass },
   { id: 'formulas', fa: 'فرمول‌ها', en: 'Formulas', icon: Sigma },
-  { id: 'games', fa: 'بازی و حفظ', en: 'Memory Games', icon: Gamepad2 },
+  { id: 'games', fa: 'بازی و حفظ', en: 'Games', icon: Gamepad2 },
   { id: 'shortcuts', fa: 'میان‌برها', en: 'Shortcuts', icon: Zap },
   { id: 'quiz', fa: 'آزمون', en: 'Quiz', icon: Target },
-  { id: 'weakness', fa: 'تحلیل عملکرد', en: 'Report', icon: Activity },
+  { id: 'weakness', fa: 'عملکرد', en: 'Report', icon: Activity },
 ] as const;
 
 function readSection() {
@@ -35,7 +35,8 @@ export function useReverseSection() {
   }, []);
   const go = useCallback((tab: HubTab, subject?: SubjectId) => {
     if (history.state?.journeyPage === 'reverse_engineering' && readSection().tab !== tab) {
-      history.pushState({journeyPage: 'reverse_engineering', reverseTab: tab, reverseSubject: subject}, '');
+      const {journeyPage, reverseYear, reverseFocus} = history.state;
+      history.pushState({journeyPage, reverseYear, reverseFocus, reverseTab: tab, reverseSubject: subject}, '');
     }
     setSection({tab, subject});
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -54,18 +55,6 @@ type Props = {
 
 export function ReverseNavigation({lang, active, go, archive, due, missed}: Props) {
   const fa = lang !== 'en';
-  const [expanded, setExpanded] = useState(false);
-  const rail = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = rail.current;
-    const button = root?.querySelector<HTMLElement>('[aria-selected=true]');
-    if (!root || !button || expanded) return;
-    const delta = button.getBoundingClientRect().left - root.getBoundingClientRect().left
-      + (button.offsetWidth - root.clientWidth) / 2;
-    root.scrollBy({left: delta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  }, [active, expanded, fa]);
-
   return <>
     <header className="kr-pair kr-title">
       <h1>{fa ? 'مهندسی معکوس' : 'Exam insights'}
@@ -75,18 +64,20 @@ export function ReverseNavigation({lang, active, go, archive, due, missed}: Prop
         <Archive size={17}/>{fa ? 'بانک سؤال' : 'Archive'}
       </button>}
     </header>
-    <div className="kr-sections" data-expanded={expanded}>
-      <nav ref={rail} role="tablist" className="kr-tab-rail" id="kr-tabs"
+    <div className="kr-sections">
+      <nav role="tablist" className="kr-tab-rail" id="kr-tabs"
         aria-label={fa ? 'بخش‌های مهندسی معکوس' : 'Exam analysis tools'}>
         {tabs.map(({id, icon: Icon, ...label}, i) => {
           const badge = id === 'formulas' ? due : id === 'weakness' ? missed : 0;
           return <button key={id} type="button" role="tab" id={'kr-' + id}
             data-testid={'reverse-tab-' + id} tabIndex={active === id ? 0 : -1}
             aria-selected={active === id} aria-controls="kr-pane"
-            onClick={() => { setExpanded(false); go(id); }}
+            onClick={() => { if (id !== active) go(id); }}
             onKeyDown={e => {
+              const twoRows = window.matchMedia('(max-width: 959px)').matches;
+              if (!twoRows && ['ArrowDown','ArrowUp'].includes(e.key)) return;
               const step = fa ? -1 : 1;
-              const pos = ({ArrowRight: i+step, ArrowLeft: i-step, Home: 0, End: tabs.length-1} as Record<string,number>)[e.key];
+              const pos = ({ArrowRight: i+step, ArrowLeft: i-step, ArrowUp: i-4, ArrowDown: i+4, Home: 0, End: tabs.length-1} as Record<string,number>)[e.key];
               if (pos == null) return;
               e.preventDefault();
               const next = tabs[(pos + tabs.length) % tabs.length].id;
@@ -98,10 +89,6 @@ export function ReverseNavigation({lang, active, go, archive, due, missed}: Prop
           </button>;
         })}
       </nav>
-      <button type="button" className="kr-expand" aria-expanded={expanded} aria-controls="kr-tabs"
-        aria-label={fa ? 'همهٔ بخش‌ها' : 'All sections'} onClick={() => setExpanded(!expanded)}>
-        <ChevronDown size={20}/>
-      </button>
     </div>
   </>;
 }
