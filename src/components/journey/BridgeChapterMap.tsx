@@ -78,7 +78,7 @@ interface BridgeChapterMapProps {
   isExamGoal: boolean;
   onOpenArshadYear: (year: ArshadExamYear['year']) => void;
   onOpenInteractiveLab?: (exerciseId?: string) => void;
-  onStartMission: (missionId: string, stageIndex: number) => void;
+  onLaunchNode: (node: NodeMetadata) => void;
 }
 
 const NODE_KIND_ICON: Record<
@@ -123,7 +123,7 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
   isExamGoal,
   onOpenArshadYear,
   onOpenInteractiveLab,
-  onStartMission,
+  onLaunchNode,
 }) => {
   const fa = langMode !== 'en';
   const i = fa ? 0 : 1;
@@ -225,24 +225,6 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
     setStatusFilter('all');
     setSearchQuery('');
     onSelectStage(jumpTargetStageIndex);
-  };
-
-  const handleLaunchNode = (node: NodeMetadata) => {
-    if (!node.clickable) return;
-    onFocusNode(node.id);
-    if (node.status === 'review') {
-      const nodeReviewItems = [...mistakes, ...due].filter((it) => it.id === node.id);
-      if (nodeReviewItems.length > 0) {
-        onStartRun({
-          mode: 'review',
-          items: nodeReviewItems.slice(0, 5),
-          originNodeId: node.id,
-          originStageIndex: node.stageIndex,
-        });
-        return;
-      }
-    }
-    onStartMission(node.id, node.stageIndex);
   };
 
   const badges = [
@@ -525,7 +507,7 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
                       <button
                         type="button"
                         className="bcm-banner-cta"
-                        onClick={() => handleLaunchNode(primaryChapterNode)}
+                        onClick={() => onLaunchNode(primaryChapterNode)}
                       >
                         <Play size={16} fill="currentColor" aria-hidden="true" />
                         <span>
@@ -685,7 +667,7 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
                               className={`trip-bnode bcm-stone ${node.status}${isSelected ? ' selected' : ''}${isReturnTarget ? ' returned' : ''}`}
                               onMouseEnter={() => onFocusNode(node.id)}
                               onFocus={() => onFocusNode(node.id)}
-                              onClick={() => handleLaunchNode(node)}
+                              onClick={() => onLaunchNode(node)}
                             >
                               <StatusIcon
                                 size={24}
@@ -699,7 +681,7 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
                             className={`bcm-node-card${isSelected ? ' selected' : ''}${!node.clickable ? ' locked' : ''}`}
                             onMouseEnter={() => onFocusNode(node.id)}
                             onClick={() => {
-                              if (node.clickable) handleLaunchNode(node);
+                              if (node.clickable) onLaunchNode(node);
                             }}
                           >
                             <div className="bcm-node-meta">
@@ -949,7 +931,7 @@ export const BridgeChapterMap: React.FC<BridgeChapterMapProps> = ({
                   className="trip-primary"
                   disabled={!selectedNode.clickable}
                   data-testid="journey-detail-start"
-                  onClick={() => handleLaunchNode(selectedNode)}
+                  onClick={() => onLaunchNode(selectedNode)}
                 >
                   <Play size={16} fill="currentColor" />
                   <span>

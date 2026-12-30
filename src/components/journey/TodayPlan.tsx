@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, ChartNoAxesColumn, ChevronLeft, ChevronRight, Clock3,
-  Flame, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Target, Timer } from 'lucide-react';
+import { BookOpenCheck, ChartNoAxesColumn, ChevronDown, ChevronLeft, ChevronRight, Clock3,
+  FileQuestion, Flame, GraduationCap, PencilLine, Play, RotateCcw, ScanSearch, Sparkles, Sun, Target, Timer, Zap } from 'lucide-react';
 import type { Run } from './Session';
 import type { LangMode } from '../../contracts/app';
-import type { DailyRecommendation } from '../../lib/journey/journey_plan';
+import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
+import { TodayTrail } from './TodayTrail';
+import type { DailyRecommendation, NodeMetadata, StageMetadata } from '../../lib/journey/journey_plan';
 import type { Progress, plan } from '../../lib/journey/progress';
 import { recentStudy } from '../../lib/journey/today';
 import { missionTitle } from '../../lib/journey/missions';
@@ -14,6 +16,7 @@ import { ExamCountdown } from './ExamCountdown';
 
 type TodayProps = {
   p: Progress; now: Date; lang: LangMode; rec: DailyRecommendation;
+  chapter: StageMetadata; onLaunchNode: (node: NodeMetadata) => void;
   summary: ReturnType<typeof plan>; streak: number; greet: boolean;
   onContinue: () => void; configure: () => void; onReview: () => void;
   onMistakes: () => void; onPlacement: () => void; onPath: () => void;
@@ -59,7 +62,7 @@ export function StudyWeek({ week, fa }: { week: ReturnType<typeof recentStudy>; 
 }
 
 export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinue, configure,
-  onReview, onMistakes, onPlacement, onPath, onPlanner, onPractice, onExam, resume, save }: TodayProps) {
+  onReview, onMistakes, onPlacement, onPath, onPlanner, onPractice, onExam, resume, save, chapter, onLaunchNode }: TodayProps) {
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
@@ -69,7 +72,6 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
   const open = p.study?.notebook?.mistakes.filter(m => !m.resolved) ?? [];
   const weak = mistakes[0]?.id ?? open[0]?.missionId;
   const Go = fa ? ChevronLeft : ChevronRight;
-  const Arrow = fa ? ArrowLeft : ArrowRight;
   const current = resume?.run.items[resume.index]?.id ?? rec.missionId;
   const title = current ? missionTitle(current) : rec.skillTitle;
   const remaining = resume ? resume.run.items.length - resume.index : rec.questionCount;
@@ -80,9 +82,10 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
     : rec.kind === 'sprint_mastery' ? t('چالش', 'Challenge') : t('درس پیشنهادی', 'Suggested lesson');
   return <div className="jy-today" data-testid="journey-today">
     <div className="jy-between jy-title">
-      <div>
-        <span>{now.toLocaleDateString(fa ? 'fa-IR' : 'en', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-        <h1>{t('برنامه امروز', 'Today’s plan')}</h1>
+      <div className="jy-welcome">
+        <h1>{greet ? <>{t('سلام، ', 'Hi, ')}<bdi>{name || t('مهندس', 'engineer')}</bdi>!</>
+          : t('برنامهٔ امروز', 'Today’s plan')}</h1>
+        <span><Sun size={18} aria-hidden="true"/>{now.toLocaleDateString(fa ? 'fa-IR' : 'en', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
       </div>
       <ExamCountdown date={p.examDate} now={now} fa={fa} save={examDate => save({ ...p, examDate })}/>
     </div>
@@ -90,60 +93,45 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
       <section className="jy-hero" data-testid="journey-primary-hero">
         <BridgeSkyline/>
         <div className="jy-copy">
-          {greet && <p>{t('سلام، ', 'Hi, ')}<bdi>{name || t('مهندس', 'engineer')}</bdi>!</p>}
-          <span><Sparkles size={16}/>{label}</span>
+          <span><Sparkles size={16} aria-hidden="true"/>{label}</span>
           <h2 data-testid="journey-hero-skill">{title[fa ? 0 : 1]}</h2>
-          {lang === 'bi' && title[0] !== title[1] && <small lang="en" dir="ltr">{title[1]}</small>}
+          <BilingualSubtitle langMode={lang} fa={title[0]} en={title[1]} as="div" className="jy-secondary text-sm" />
           <div className="jy-meta">
-            <Clock3 size={16} aria-hidden="true" />
-            <span>
-              {!resume ? `${n(rec.estimatedMinutes)} ${t('دقیقه', 'min')} · ` : ''}
-              {n(remaining)} {t('پرسش', 'questions')}
-            </span>
+            {!resume && <span><Clock3 size={17} aria-hidden="true"/>{n(rec.estimatedMinutes)} {t('دقیقه', 'min')}</span>}
+            <span><FileQuestion size={17} aria-hidden="true"/>{n(remaining)} {t('پرسش', remaining === 1 ? 'question' : 'questions')}</span>
           </div>
           <button data-testid="journey-primary-continue" onClick={onContinue}>
-            <Play size={16} fill="currentColor"/>{t('ادامه مطالعه', 'Continue')}<Arrow size={19}/>
+            <Play size={18} fill="currentColor" aria-hidden="true"/>
+            {newLearner && !resume ? t('شروع یادگیری', 'Start learning') : t('ادامه مطالعه', 'Continue')}
           </button>
         </div>
       </section>
+      {chapter && <TodayTrail p={p} now={now} lang={lang} chapter={chapter} onPath={onPath}
+        onLaunchNode={node => resume && current === node.id ? onContinue() : onLaunchNode(node)} />}
       <section className="jy-panel jy-progress" data-testid="journey-daily-strip">
         <button className="jy-goal" data-testid="journey-strip-goal" onClick={configure}>
-          <span className="jy-ring">
-            <svg viewBox="0 0 84 84" aria-hidden="true">
+          <span className="jy-ring" aria-hidden="true">
+            <svg viewBox="0 0 84 84">
               <circle cx="42" cy="42" r="36"/><circle cx="42" cy="42" r="36" pathLength="100" strokeOpacity={progress ? 1 : 0} strokeDasharray={progress * 100 + ' 100'}/>
             </svg>
-            <Target size={26}/>
+            <Target strokeWidth={2.6}/>
           </span>
-          <span>{t('هدف روزانه', 'Daily goal')}<strong>{n(daily)} {t('از', 'of')} {n(p.target)} {t('پاسخ درست', 'correct')}</strong></span>
-          <PencilLine size={17}/>
+          <span className="jy-goal-copy">
+            <strong>{progress === 1 ? t('به هدف رسیدی!', 'Goal reached!') : t('هدف روزانه', 'Daily goal')}</strong>
+            <span><b>{n(daily)}</b> {t('از', 'of')} {n(p.target)} {t('پاسخ درست', 'correct')}</span>
+          </span>
+          <span className="jy-edit"><PencilLine size={17}/></span>
         </button>
         <div className="jy-stats">
-          <div data-testid="journey-strip-streak"><Flame/><span>{t('استمرار', 'Streak')}<strong>{n(streak)} {t('روز', streak === 1 ? 'day' : 'days')}</strong></span></div>
+          <div data-testid="journey-strip-streak"><Flame/><strong>{n(streak)} {t('روز', streak === 1 ? 'day' : 'days')}</strong>{t('استمرار', 'Streak')}</div>
+          <div><Zap/><strong>{n(p.xp)}</strong>{t('امتیاز', 'Total XP')}</div>
           <div title={t('زمان ثبت‌شدهٔ تمرکز، تمرین و آزمون امروز', 'Recorded focus, practice and exam time today')}><Timer/>
-            <span>{t('مطالعه امروز', 'Study today')}<strong>{duration(week[6].milliseconds, fa)}</strong></span>
+            <strong>{duration(week[6].milliseconds, fa)}</strong>{t('مطالعه امروز', 'Study today')}
           </div>
         </div>
       </section>
-      {onPlanner && onPractice && onExam && (
-        <details className="jy-panel jy-exam-path" open={p.goal === 'exam'}>
-          <summary>{t('مسیر آمادگی کنکور ارشد', 'Master’s exam preparation')}</summary>
-          <ol>
-            {([
-              [t('برنامهٔ مطالعه', 'Study plan'), p.examDate ? t('برنامهٔ این هفته را ببین', 'See this week’s schedule') : t('تاریخ آزمون و گرایش را انتخاب کن', 'Choose your date and specialty'), onPlanner],
-              [t('تعیین سطح', 'Placement'), t('نقطهٔ شروع درس‌ها را پیدا کن', 'Find your starting level'), onPlacement],
-              [t('آزمون مبحثی', 'Subject test'), t('درس و تعداد سؤال را انتخاب کن', 'Choose a subject and question count'), onPractice],
-              [t('آزمون سال‌های گذشته', 'Past papers'), t('یک دفترچه را زمان‌دار حل کن', 'Sit a timed paper'), onExam],
-              [t('تحلیل و جبران', 'Review and repair'), t('به دفترچهٔ اشتباهات برگرد', 'Revisit your mistake notebook'), onMistakes],
-            ] as const).map(([name, hint, action], index) => (
-              <li key={index}><button className="jy-row" data-testid={index === 0 ? 'today-open-planner' : undefined} onClick={action}>
-                <b aria-hidden="true">{n(index + 1)}</b><span><strong>{name}</strong>{hint}</span><Go/>
-              </button></li>
-            ))}
-          </ol>
-        </details>
-      )}
       <section className="jy-panel jy-next">
-        <h2>{t('گام‌های بعدی', 'Up next')}</h2>
+        <h2>{t('تمرین و مرور', 'Practice & review')}</h2>
         <button className="jy-row" data-testid="journey-strip-reviews" disabled={!due.length} onClick={onReview}>
           <span className="jy-symbol mint"><RotateCcw/></span>
           <span><strong>{t('مرورهای موعددار', 'Due reviews')}</strong>{due.length ? t(n(due.length) + ' پرسش آمادهٔ مرور', n(due.length) + ' questions ready') : t('مرور عقب‌افتاده نداری', 'All caught up')}</span>
@@ -160,6 +148,24 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
         </button>
 
       </section>
+      {onPlanner && onPractice && onExam && (
+        <details className="jy-panel jy-exam-path" open={p.goal === 'exam'}>
+          <summary><GraduationCap aria-hidden="true"/>{t('مسیر آمادگی کنکور ارشد', 'Master’s exam preparation')}<ChevronDown size={20} aria-hidden="true"/></summary>
+          <ol>
+            {([
+              [t('برنامهٔ مطالعه', 'Study plan'), p.examDate ? t('برنامهٔ این هفته را ببین', 'See this week’s schedule') : t('تاریخ آزمون و گرایش را انتخاب کن', 'Choose your date and specialty'), onPlanner],
+              [t('تعیین سطح', 'Placement'), t('نقطهٔ شروع درس‌ها را پیدا کن', 'Find your starting level'), onPlacement],
+              [t('آزمون مبحثی', 'Subject test'), t('درس و تعداد سؤال را انتخاب کن', 'Choose a subject and question count'), onPractice],
+              [t('آزمون سال‌های گذشته', 'Past papers'), t('یک دفترچه را زمان‌دار حل کن', 'Sit a timed paper'), onExam],
+              [t('تحلیل و جبران', 'Review and repair'), t('به دفترچهٔ اشتباهات برگرد', 'Revisit your mistake notebook'), onMistakes],
+            ] as const).map(([name, hint, action], index) => (
+              <li key={index}><button className="jy-row" data-testid={index === 0 ? 'today-open-planner' : undefined} onClick={action}>
+                <b aria-hidden="true">{n(index + 1)}</b><span><strong>{name}</strong>{hint}</span><Go/>
+              </button></li>
+            ))}
+          </ol>
+        </details>
+      )}
       <StudyWeek week={week} fa={fa}/>
     </div>
   </div>;

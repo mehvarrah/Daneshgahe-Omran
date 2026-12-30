@@ -802,6 +802,38 @@ async function main() {
         if (!await waitForSelector(cdp, selector)) throw new Error('Missing Journey action ' + id);
         await cdp.evalExpr(`document.querySelector(${JSON.stringify(selector)}).click()`);
       };
+      // A reload can acknowledge before the old document goes away. Wait for the
+      // new document before checking controls that were already present.
+      let onReload;
+      cdp.on('Page.domContentEventFired', () => onReload?.());
+      const reloadJourney = async () => {
+        let timer;
+        const loaded = new Promise((resolve, reject) => {
+          onReload = resolve;
+          timer = setTimeout(() => reject(new Error('Journey reload timed out')), 20000);
+        });
+        try {
+          await Promise.all([loaded, cdp.send('Page.reload')]);
+        } finally {
+          clearTimeout(timer);
+          onReload = undefined;
+        }
+      };
+      const todayTrail = '[data-testid=today-trail]';
+      assert('Today shows the current lesson and previews the next unlock', await cdp.evalExpr(
+        `(() => {
+          const trail = document.querySelector('${todayTrail}');
+          if (!trail?.querySelector('[aria-current=step]')) return false;
+          trail.querySelector('[data-status=locked] button')?.click();
+          return true;
+        })()`
+      ) && await waitForSelector(cdp, todayTrail + ' .jt-detail') &&
+        await cdp.evalExpr(`!document.querySelector('${todayTrail} .jt-detail button')`));
+      await journeyClick('today-open-map');
+      assert('Today opens the chapter map directly, including on the exam track',
+        await waitForSelector(cdp, '[data-testid=journey-bridge-map]'));
+      await cdp.evalExpr('history.back()');
+      await waitForSelector(cdp, '[data-testid=journey-today]');
       await journeyClick('journey-tab-roadmap');
       await waitForSelector(cdp, '.er-switch');
       await cdp.evalExpr("document.querySelector('.er-switch button:last-child').click()");
@@ -839,7 +871,7 @@ async function main() {
           const motion = getComputedStyle(document.querySelector('.ft-lane'));
           return motion.animationName === 'none' || motion.animationPlayState === 'paused';
         })()`));
-      await cdp.send('Page.reload');
+      await reloadJourney();
       assert('Interrupted focus survives reload', await waitForSelector(cdp, '.fc-room[data-state=paused]'));
       await journeyClick('journey-tab-today');
       assert('Paused timer travels with the student', await waitForSelector(cdp, '[data-testid=focus-mini]'));
@@ -870,7 +902,7 @@ async function main() {
         const submit = '.trip-answer .trip-primary:enabled';
         await waitForSelector(cdp, submit);
         if (value === '۶') {
-          await cdp.send('Page.reload');
+          await reloadJourney();
           assert('Refresh recovers the pending Persian input', await waitForSelector(cdp, submit) &&
             await cdp.evalExpr("document.querySelector('.trip-answer input').value === '۶'"));
         }
@@ -880,7 +912,7 @@ async function main() {
       }
       await waitForSelector(cdp, '.trip-score');
       assert('Perfect lesson celebrates with Omran-C', await waitForSelector(cdp, '.trip-result .qp-achievement .or-actor'));
-      await cdp.send('Page.reload');
+      await reloadJourney();
       await waitForSelector(cdp, '[data-testid=journey-tab-roadmap]');
       await cdp.evalExpr("document.querySelector('[data-testid=journey-tab-roadmap]').click()");
       await waitForSelector(cdp, '.er-switch');
@@ -900,7 +932,7 @@ async function main() {
       await waitForSelector(cdp, '.kr-answer');
       await journeyClick('reverse-leave');
       await journeyClick('reverse-primary');
-      await cdp.send('Page.reload');
+      await reloadJourney();
       const restored = await waitForSelector(cdp, '.kr-restore');
       assert('Reverse quiz retains its answer across exit and reload with an unrelated lesson draft', restored &&
         await cdp.evalExpr("document.querySelector('[data-testid=reverse-quiz-opt-1]')?.getAttribute('aria-pressed') === 'true'"));

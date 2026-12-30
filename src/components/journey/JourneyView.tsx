@@ -39,6 +39,7 @@ import {
   classifyStageBranch,
   DISCIPLINE_BRANCHES,
   type DisciplineBranchId,
+  type NodeMetadata,
 } from '../../lib/journey/journey_plan';
 import { repairItems } from '../../lib/journey/mistake_repair';
 import { addExamMistakes } from '../../lib/journey/exam_mistakes';
@@ -61,7 +62,7 @@ import { BilingualSubtitle } from '../lesson/BilingualSubtitle';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { BridgeChapterMap } from './BridgeChapterMap';
 import { Crossing } from './Crossing';
-import { FocusChoices, JourneyDock, JourneyHeader, JourneyLinks, useJourneyPage, type JourneyPage as JourneyExamTab, type JourneyChrome } from './JourneyNavigation';
+import { FocusChoices, JourneyDock, JourneyHeader, JourneyLinks, useJourneyPage, type JourneyPage as JourneyExamTab, type NavigateJourney, type JourneyChrome } from './JourneyNavigation';
 import { TodayPlan } from './TodayPlan';
 import type { CustomExamCompletionPayload } from './CustomExamBuilder';
 import { JourneySyncBar } from './JourneySyncBar';
@@ -456,7 +457,7 @@ function Roadmap({
   move: (id: string) => void;
   start: (run: Run) => void;
   examTab: JourneyExamTab;
-  setExamTab: (tab: JourneyExamTab) => void;
+  setExamTab: NavigateJourney;
   masteryStore: MasteryNotebookStore;
   onUpdateMasteryStore: (store: MasteryNotebookStore) => void;
   motivationStore: MotivationStore;
@@ -517,6 +518,16 @@ function Roadmap({
       originNodeId,
       originStageIndex,
     });
+
+  const launchNode = (node: NodeMetadata) => {
+    if (!node.clickable) return;
+    onFocusNode(node.id);
+    if (node.status === 'review') {
+      const items = [...mistakes, ...due].filter(item => item.id === node.id);
+      if (items.length) return startReview(items, node.id, node.stageIndex);
+    }
+    startMission(node.id, node.stageIndex);
+  };
 
   const sprint = () =>
     start({
@@ -600,8 +611,10 @@ function Roadmap({
   const streak = computeStreakWithRestDays(p, motivationStore, now).effectiveStreak;
   return (
     <>
-      <JourneyDock page={examTab} go={setExamTab} lang={langMode}/>
-      {examTab !== 'focus' && examTab !== 'reverse_engineering' && <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>}
+      <div className="jy-navigation">
+        <JourneyDock page={examTab} go={setExamTab} lang={langMode}/>
+        {examTab !== 'focus' && examTab !== 'reverse_engineering' && <JourneyLinks page={examTab} go={setExamTab} lang={langMode}/>}
+      </div>
       <Suspense fallback={<p role="status" className="jy-loading">{t('در حال بارگیری…', 'Loading…')}</p>}>
         <div key={examTab} className="jy-screen" data-page={examTab}>
         {examTab === 'today' ? (
@@ -610,7 +623,12 @@ function Roadmap({
             configure={() => configure()} resume={resumeLesson} onContinue={resumeLesson?.launch ?? handlePrimaryRecommendation}
             onReview={() => startReview(due, due[0]?.id, activeStageIndex)}
             onMistakes={() => mistakes.length ? startReview(mistakes, mistakes[0].id, activeStageIndex) : setExamTab('mastery_mistakes')}
-            onPlacement={placement} onPath={() => setExamTab('roadmap')}
+            onPlacement={placement} chapter={stagesMeta[summary.chapter]} onLaunchNode={launchNode}
+            onPath={() => {
+              onSelectStage(summary.chapter);
+              if (summary.next) onFocusNode(summary.next);
+              setExamTab('roadmap', 'bridge');
+            }}
             onPractice={() => setExamTab('custom_exam')} onExam={() => setExamTab('arshad_archive')}
             onPlanner={() => setExamTab('smart_planner')}/>
         ) : examTab === 'focus' ? (
@@ -796,7 +814,7 @@ function Roadmap({
               isExamGoal={isExamGoal}
               onOpenArshadYear={openArshadYear}
               onOpenInteractiveLab={onOpenInteractiveLab}
-              onStartMission={startMission}
+              onLaunchNode={launchNode}
             />
           </ExamRoadmap>
         )}

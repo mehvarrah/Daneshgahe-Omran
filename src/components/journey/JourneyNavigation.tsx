@@ -87,7 +87,9 @@ function readHistoryPage(): JourneyPage | null {
     : null;
 }
 
-export function useJourneyPage(initial: JourneyPage): [JourneyPage, (page: JourneyPage) => void] {
+export type NavigateJourney = (page: JourneyPage, view?: 'bridge') => void;
+
+export function useJourneyPage(initial: JourneyPage): [JourneyPage, NavigateJourney] {
   const [page, setPage] = useState<JourneyPage>(() => readHistoryPage() ?? initial);
 
   useEffect(() => {
@@ -119,9 +121,9 @@ export function useJourneyPage(initial: JourneyPage): [JourneyPage, (page: Journ
   }, [page]);
 
   // History writes must run only once, outside React's replayable state updater.
-  const go = useCallback((next: JourneyPage) => {
+  const go = useCallback<NavigateJourney>((next, view) => {
     if (readHistoryPage() !== next) {
-      window.history.pushState({ journeyPage: next }, '');
+      window.history.pushState({ journeyPage: next, ...(view && { examRoadmap: { view } }) }, '');
       destination.current = next;
     }
     setPage(next);
@@ -459,9 +461,10 @@ export function JourneyLinks({
 }) {
   const fa = lang !== 'en';
   const navRef = React.useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
   const group = DOCK_GROUP_MAP[page];
-  const priority = (id: JourneyPage) => group === 'today'
+  const priority = (id: JourneyPage) => id === page ? 2 : group === 'today'
     ? Number(id === 'quick_practice' || id === 'smart_planner')
     : Number(DOCK_GROUP_MAP[id] === group);
   const links = [...LINK_ITEMS].sort((a, b) => priority(b.id) - priority(a.id));
@@ -477,9 +480,14 @@ export function JourneyLinks({
   }, [page, fa, expanded]);
 
   return (
-    <div className="jy-toolstrip" data-expanded={expanded}>
+    <div className="jy-toolstrip" data-expanded={expanded} onKeyDown={event => {
+      if (expanded && event.key === 'Escape') {
+        setExpanded(false);
+        toggle.current?.focus();
+      }
+    }}>
     <nav
-      ref={navRef}
+      id="journey-tools" ref={navRef}
       className="jy-links"
       aria-label={fa ? 'ابزارهای تخصصی یادگیری' : 'Secondary learning tools'}
     >
@@ -496,9 +504,12 @@ export function JourneyLinks({
         </button>
       ))}
     </nav>
-    <button className="jy-all-tools" type="button" aria-expanded={expanded}
+    <button ref={toggle} className="jy-all-tools" type="button" aria-controls="journey-tools" aria-expanded={expanded}
       aria-label={fa ? 'همهٔ ابزارها' : 'All tools'} data-testid="journey-all-tools"
-      onClick={() => setExpanded(open => !open)}>
+      onClick={() => {
+        if (!expanded) requestAnimationFrame(() => navRef.current?.querySelector('button')?.focus({ preventScroll: true }));
+        setExpanded(open => !open);
+      }}>
       {expanded ? <X size={20}/> : <LayoutGrid size={20}/>}
     </button>
     </div>
