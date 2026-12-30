@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Custom exam builder (baseline 4100de2)
+- Updated CustomExamBuilder and custom_exam.css with live duration and available count, all topic filters, responsive controls and separate RTL/LTR prompts. Reused the NativeEnglishExamCard marker renderer. Kept grading, draft and report formats intact.
+- npm run check passed during development. Final lint, build and 17 targeted tests passed. Chromium covered 320–1360 px, fa/bi/en, light/dark, keyboard, offline start, short pools, empty results, reload, submit and report. English stems remain conditional on source availability.
+- Publishing to main. Next check mixed-script input and topic selection on physical phones.
+
 ### 2026-12-30 — Codex · Interactive workshop and MSc 1264 (baseline cd5cc21)
 - Updated InteractiveExerciseHub, JourneyView, PracticeLabs, workshop components and CSS. Added five live engineering models, a technical English exercise, guided question sets and all 1394–1405 paper links. Revised SI, beam, connection and soil explanations in journey_interactive_exercises.ts. Workshop uses existing course, exam and session contracts with no saved ID changes.
 - Passed npm run check (917 unit, 52 backend), lint and build. Workshop tests cover all 1,560 questions, 1,340 eligible topic questions and model targets. Chromium covered fa/bi/en, both themes, 320–1360 px, keyboard, offline slider, all subjects, twelve years, Back, three free labs and ten guided labs. All twelve PDF URLs returned HTTP 200.

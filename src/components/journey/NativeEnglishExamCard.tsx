@@ -18,7 +18,7 @@ interface NativeEnglishExamCardProps {
  * - `[[word]]` -> underlined target word (highlighted when it matches `activeTargetWord`)
  * - `__(8)__` -> numbered cloze blank slot (highlighted when it matches `activeBlankNumber`)
  */
-function renderExamRichText(
+export function renderExamRichText(
   text: string,
   options?: {
     activeTargetWord?: string;
