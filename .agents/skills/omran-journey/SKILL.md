@@ -37,7 +37,7 @@ node --import tsx .agents/skills/omran-journey/scripts/audit-exam.mjs math
 node --import tsx --test src/lib/journey/exam_course.test.ts src/lib/journey/exam_roadmap.test.ts
 ```
 
-Omit `math` to audit every subject. The script loads both languages and reports chapter, lesson, slot, set and question counts without printing the bank. Spot-check numerical reasoning separately. Use the full checks below before handoff.
+Omit `math` to audit every subject. Add `--replay` to simulate correct responses in memory, verify step order and round-trip progress without touching student data. The script loads both languages and reports chapter, lesson, slot, set and question counts without printing the bank. Spot-check numerical reasoning separately. Use the full checks below before handoff.
 
 ## Student data
 

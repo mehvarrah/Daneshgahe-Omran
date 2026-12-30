@@ -76,6 +76,12 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-30 — Codex · Guided MSc path and omran-journey skill (baseline ae3c2f1, synced to merge 97cceee)
+- `src/data/journey.ts` and the exam drills/English catalogs now cover 195 lessons in 47 chapters. `src/lib/journey/exam_course.ts` assigns 1,340 past questions to 340 sets across six subjects. Keep 1404/1405 for timed benchmarks in guided mode. The full archive remains available.
+- TodayPlan opens ExamRoadmap → ExamCourse. Session drafts optionally retain `examCourseSubject`. Preserve the legacy SI placement stage, stable mission slots and pinned English quizzes. Practice Studio and mastery evidence use the subject catalog. No database or API migration.
+- Verified `npm run check` (883 unit, 52 backend, 990 calculator, 3313 content, 841 UI, 4005 schema), production build and focused browser checks (40/40). Tested fa/en/bi and light/dark at 320, 360, 390, 430 and 1440 px, including a guest offline repair and reload. The skill's `scripts/audit-exam.mjs --replay` loaded both languages, completed all 535 steps and restored 1,744 simulated answers without inventing exam grades.
+- Owner merged the first two changes via #3. Pushed the follow-up 7f0c8fd directly to main as requested. Live signed-in sync, deployment and independent review of all source keys remain unverified. Next check a signed-in English lesson and its third quiz slot across devices.
+
 ### 2026-12-30 — Codex · Journey Today redesign (baseline 65a0918)
 - In `src/components/journey/`, TodayPlan and BridgeSkyline now pair Omran-C with `public/images/journey-bridge.webp`. TodayTrail, its CSS and valley SVG show the current chapter using existing node metadata. JourneyView shares the lesson/review launcher with BridgeChapterMap. JourneyNavigation, today.css and harmony.css compact the tools. The full-map action uses existing history fields. No progress, content, API or storage changes.
 - Updated the WebP count guard and Journey cases in `scripts/verify_browser_e2e.mjs`. Wait for the new document after reload and skip haptics before browser activation in answerFeedback.
