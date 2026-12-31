@@ -34,6 +34,7 @@ import {
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
+  Shuffle,
   SlidersHorizontal,
   Sparkles,
   Target,
@@ -82,6 +83,7 @@ import type { ExamController } from './useTimedExam';
 import { secondsLeft } from '../../lib/journey/timed_exam';
 import { ArshadPdfBookletExamPanel } from './ArshadPdfBookletExamPanel';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
+import { ArshadMockSimulator } from './ArshadMockSimulator';
 import { ArshadScientificAuditHub } from './ArshadScientificAuditHub';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
@@ -91,7 +93,7 @@ import {
 } from '../../lib/journey/journey_links';
 import { optionDiagram } from './bookletDiagrams';
 
-type ExamCenterMode = 'bank' | 'timed' | 'audit';
+type ExamCenterMode = 'bank' | 'timed' | 'mock' | 'audit';
 
 interface Arshad1264ExamCenterProps {
   practice?: BookmarkProps & { returnTo?: BankPosition; open: (item: Item, bank: BankPosition) => void };
@@ -785,6 +787,22 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
               <button
                 type="button"
                 role="tab"
+                aria-selected={mode === 'mock'}
+                disabled={inProgress}
+                data-testid="arshad-mode-mock"
+                onClick={() => setMode('mock')}
+                className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
+                  mode === 'mock'
+                    ? 'bg-white text-[#0066D6] shadow-sm dark:bg-[#102B42] dark:text-[#64B5FF]'
+                    : 'text-[#516b7e] hover:text-[#102B42] dark:text-[#9AC0DC] dark:hover:text-white'
+                }`}
+              >
+                <Shuffle className="h-4 w-4 shrink-0" />
+                <span>{t('آزمون آزمایشی رندوم', 'Mock Simulator')}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={mode === 'audit'}
                 disabled={inProgress}
                 data-testid="arshad-mode-audit"
@@ -801,23 +819,28 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
             </div>
 
             <span className={mode === 'bank' ? 'sr-only' : 'jy-mode-note'}>
-              {mode === 'audit'
+              {mode === 'mock'
                 ? t(
-                    `گزارش شفاف ${num(ARSHAD_1264_QUESTIONS.length)} سؤال استخراج‌شده (۱۳۹۴–۱۴۰۵)، پایش علمی مستقل بستهٔ ۱۴۰۵ خاک و پی (۱۵ سؤال)، و وضعیت کلید ۱۲ ساله`,
-                    `Transparent ${ARSHAD_1264_QUESTIONS.length}-Q audit ledger (1394–1405), 1405 Geotech pilot package (15 items), and 12-year key status`
+                    'شبیه‌ساز ترکیبی ۳٬۱۲۰ سؤال (۱٬۵۶۰ رسمی ۱۲ ساله + ۱٬۵۶۰ تألیفی هم‌الگوی طراحان) با چیدمان رندوم در هر اجرا',
+                    'Combined 3,120-question randomized simulator (1,560 official + 1,560 designer-pattern bank)'
                   )
-                : mode === 'bank'
-                  ? isPdfOnly
-                    ? t('دفترچه PDF رسمی با پیوند مستقیم به دروس دانشکده‌ها و گام‌های مسیر یادگیری', 'Official PDF booklet bridged directly to University Faculties & Learning Journey')
-                    : t('حل تعاملی تک‌تک سؤالات با پاسخ تشریحی، وضعیت پایش علمی و لینک درس دانشگاه', 'Interactive solve with full solutions, scientific audit badges & university links')
-                  : isPdfOnly
-                    ? t('دفترچه PDF در کنار پاسخبرگ تعاملی ۳:۱ با پیوند کارنامه به دانشکده‌ها و مسیر یادگیری', 'Side-by-side PDF booklet and 3:1 answer sheet linked to Faculties & Journey')
-                    : t('شبیه‌سازی زمان واقعی سنجش با نمره منفی ۳:۱ و کارنامهٔ وزنی ۷ گرایش', 'Official Sanjesh timer with 3:1 negative marking & 7-track weighted report')}
+                : mode === 'audit'
+                  ? t(
+                      `گزارش شفاف ${num(ARSHAD_1264_QUESTIONS.length)} سؤال استخراج‌شده (۱۳۹۴–۱۴۰۵)، پایش علمی مستقل بستهٔ ۱۴۰۵ خاک و پی (۱۵ سؤال)، و وضعیت کلید ۱۲ ساله`,
+                      `Transparent ${ARSHAD_1264_QUESTIONS.length}-Q audit ledger (1394–1405), 1405 Geotech pilot package (15 items), and 12-year key status`
+                    )
+                  : mode === 'bank'
+                    ? isPdfOnly
+                      ? t('دفترچه PDF رسمی با پیوند مستقیم به دروس دانشکده‌ها و گام‌های مسیر یادگیری', 'Official PDF booklet bridged directly to University Faculties & Learning Journey')
+                      : t('حل تعاملی تک‌تک سؤالات با پاسخ تشریحی، وضعیت پایش علمی و لینک درس دانشگاه', 'Interactive solve with full solutions, scientific audit badges & university links')
+                    : isPdfOnly
+                      ? t('دفترچه PDF در کنار پاسخبرگ تعاملی ۳:۱ با پیوند کارنامه به دانشکده‌ها و مسیر یادگیری', 'Side-by-side PDF booklet and 3:1 answer sheet linked to Faculties & Journey')
+                      : t('شبیه‌سازی زمان واقعی سنجش با نمره منفی ۳:۱ و کارنامهٔ وزنی ۷ گرایش', 'Official Sanjesh timer with 3:1 negative marking & 7-track weighted report')}
             </span>
           </div>
 
           {/* Subject Filter Chips (only for Bank and Timed modes) */}
-          {mode !== 'audit' && (
+          {mode !== 'audit' && mode !== 'mock' && (
             <>
               <div className="jy-subjects" ref={subjects}>
                 <button
@@ -933,6 +956,18 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
           )}
         </div>
       </div>
+
+      {/* ============================================================
+          MODE 4: RANDOMIZED COMBINED MOCK KONKOOR SIMULATOR (3,120 Qs)
+         ============================================================ */}
+      {mode === 'mock' && (
+        <ArshadMockSimulator
+          langMode={langMode}
+          initialSubject={subjectFilter}
+          onOpenSubjectRoadmap={onOpenSubjectRoadmap}
+          onOpenReverse={onOpenReverse}
+        />
+      )}
 
       {/* ============================================================
           MODE 3: PHASE 7 SCIENTIFIC VALIDITY AUDIT LEDGER

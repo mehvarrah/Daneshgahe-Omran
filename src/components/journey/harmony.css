@@ -90,8 +90,11 @@
 .jy-years[open] > div:last-child { padding-top: 14px; }
 .jy-years[open] h3 { font-size: 16px; }
 .jy-exam-controls :is(button,a) { min-height: 44px; }
-.jy-exam-controls .jy-exam-modes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; width: 100%; background: var(--tint); border-color: var(--jy-line); }
+.jy-exam-controls .jy-exam-modes { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; width: 100%; background: var(--tint); border-color: var(--jy-line); }
 .trip .jy-exam-modes button { white-space: normal; justify-content: center; padding: 5px; line-height: 1.5; font-size: 15px; }
+@media(max-width: 640px) {
+  .jy-exam-controls .jy-exam-modes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 .jy-subjects { display: flex; overflow: auto; scrollbar-width: thin; gap: 6px; padding: 2px 0; }
 .jy-subjects button { flex-shrink: 0; font-size: 14px; }
 .jy-bank [data-testid=arshad-jump-strip],.jy-bank [data-testid^=arshad-pagination-] { padding-block: 6px; }
