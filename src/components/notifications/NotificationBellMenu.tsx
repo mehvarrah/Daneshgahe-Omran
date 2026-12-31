@@ -158,7 +158,7 @@ export const NotificationBellMenu: React.FC<NotificationBellMenuProps> = ({
           <span
             data-testid="header-notifications-badge"
             aria-hidden="true"
-            className="pointer-events-none absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0066D6] dark:bg-[#3898FF] text-white text-[10px] font-bold leading-[18px] text-center tabular-nums ring-2 ring-white dark:ring-[#0b1220]"
+            className="pointer-events-none absolute top-1 end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0066D6] dark:bg-[#3898FF] text-white text-[10px] font-bold leading-[18px] text-center tabular-nums ring-2 ring-white dark:ring-[#0b1220]"
           >
             {unreadBadgeText}
           </span>

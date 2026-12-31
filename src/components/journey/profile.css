@@ -467,7 +467,7 @@
   color: var(--ink);
 }
 
-.jy-sugg-btn span {
+.jy-sugg-btn > div > span {
   display: block;
   font-size: 14px;
   color: var(--sub);

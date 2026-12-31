@@ -18,7 +18,7 @@
   box-shadow: none;
   backdrop-filter: none;
 }
-.lg-header :is(.header-utilities > button, [role=radio], .campus-nav button[aria-expanded]) {
+.lg-header :is(.header-utilities > button, .header-utilities [data-testid="header-notifications-btn"], [role=radio], .campus-nav button[aria-expanded]) {
   height: 44px;
   min-height: 44px;
   min-width: 44px;
@@ -32,14 +32,14 @@
   font-weight: 600;
   transform: none;
 }
-.lg-header .header-utilities > button svg { width: 18px; height: 18px; color: inherit; }
+.lg-header :is(.header-utilities > button, .header-utilities [data-testid="header-notifications-btn"]) svg { width: 18px; height: 18px; color: inherit; }
 .lg-header .lg-tab-active-pill { display: none; }
-.lg-header :is(.header-utilities > button, [role=radio], .campus-nav button[aria-expanded]):focus-visible {
+.lg-header :is(.header-utilities > button, .header-utilities [data-testid="header-notifications-btn"], [role=radio], .campus-nav button[aria-expanded]):focus-visible {
   outline: 2px solid #388aff;
   outline-offset: -2px;
 }
 @media (hover: hover) {
-  .lg-header :is(.header-utilities > button, [role=radio], .campus-nav button[aria-expanded]):hover {
+  .lg-header :is(.header-utilities > button, .header-utilities [data-testid="header-notifications-btn"], [role=radio], .campus-nav button[aria-expanded]):hover {
     background: var(--nav-line);
     box-shadow: none;
   }
@@ -60,7 +60,7 @@
 }
 .header-utilities [role=radio] { padding-inline: 9px; }
 @media (width < 80rem) {
-  .lg-header .header-utilities > button { padding-inline: 0 !important; }
+  .lg-header :is(.header-utilities > button, .header-utilities [data-testid="header-notifications-btn"]) { padding-inline: 0 !important; }
   .lg-header [data-testid="header-pwa-update-btn"] > span:last-child { display: none; }
 }
 .campus-dock [data-selected=true] {
