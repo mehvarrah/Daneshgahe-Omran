@@ -17,21 +17,27 @@ const modes = [
   ['truck', 'بار متحرک', 'Moving load', Truck],
 ] as const;
 
-export default function TrussStudio({ lang }: { lang: LangMode }) {
+export interface StudioStart {
+  mode: Mode;
+  step: number;
+  position?: number;
+}
+
+export default function TrussStudio({ lang, start }: { lang: LangMode; start?: StudioStart }) {
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const [preset, setPreset] = useState<keyof typeof trusses>('lesson');
   const model = trusses[preset];
   const [loads, setLoads] = useState(model.defaults);
-  const [mode, setMode] = useState<Mode>('joints');
-  const [step, setStep] = useState(0);
+  const [mode, setMode] = useState<Mode>(start?.mode ?? 'joints');
+  const [step, setStep] = useState(start?.step ?? 0);
   const [cut, setCut] = useState(0);
   const [side, setSide] = useState<'left' | 'right'>('left');
   const [selectedId, setSelectedId] = useState<number>();
   const [values, setValues] = useState(false);
   const [colors, setColors] = useState(true);
   const [components, setComponents] = useState(false);
-  const [position, setPosition] = useState(.36);
+  const [position, setPosition] = useState(start?.position ?? .36);
   const [weight, setWeight] = useState(80);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);

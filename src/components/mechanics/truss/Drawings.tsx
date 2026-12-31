@@ -14,7 +14,7 @@ type DrawingProps = {
   colors: boolean;
 };
 
-function Arrow({ x, y, dx, dy, color }: { x: number; y: number; dx: number; dy: number; color: string }) {
+export function Arrow({ x, y, dx, dy, color }: { x: number; y: number; dx: number; dy: number; color: string }) {
   const length = Math.hypot(dx, dy);
   return <g transform={`translate(${x} ${y}) rotate(${Math.atan2(dy, dx) * 180 / Math.PI})`} pointerEvents="none">
     <path d={`M0 0 H${length - 7}`} stroke={color} strokeWidth="3.5" strokeLinecap="round" />
@@ -22,7 +22,7 @@ function Arrow({ x, y, dx, dy, color }: { x: number; y: number; dx: number; dy: 
   </g>;
 }
 
-function Truck({ x, y }: Point) {
+export function Truck({ x, y }: Point) {
   return <g transform={`translate(${x} ${y})`} strokeLinejoin="round" strokeWidth="2" stroke="#142f4b">
     <path d="M-32 -11v-24h40v24Zm40 0v-19h12l9 11v8Z" fill="#ffb02e" />
     <path d="M-26 -30h28M-26 -25h28M-26 -20h28" stroke="#e37c16" />

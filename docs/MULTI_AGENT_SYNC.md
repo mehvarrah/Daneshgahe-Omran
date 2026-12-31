@@ -1313,3 +1313,8 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - Extracted the bilingual lesson to `fac01_truss_lesson.ts` and updated its curriculum entry. The existing `f1_trusses` route now opens a lazy React studio with joints, Ritter sections, Cremona and a moving axle. The original height study, podcast, worked example and Frame 2D link remain available.
 - Added DOM-free solvers in `src/lib/mechanics/truss` and scoped SVG views in `src/components/mechanics/truss`. All five geometries share metre and kN units. Tests compare joint equilibrium, both cut sides and independently constructed reciprocals, including support loads and zero forces.
 - Verified typecheck, unit tests (925), production build, UI (841), schema (4005) and Chromium in fa/bi/en, light and dark, desktop and 320/360/390/430 px mobile widths.
+
+### CE-100 · ST-105 illustrated reading (2026-12-31)
+- The existing truss route now opens nine bilingual sections before the studio. The reading covers stability, two-force members, zero forces and one bridge example solved by joints, sections and graphic statics, followed by a moving axle. Each section includes a diagram and feedback for each choice. The six bridge sections load the corresponding studio step or axle location.
+- The lesson and its searchable text share `truss_reading.ts`. Reader mode shows the whole lesson. In-section choices last while the reading is mounted. The regular practice and review panes contain five written exercises, four multiple-choice items and four flashcards.
+- Verified typecheck, unit tests (928), production build, schema (4005), UI (841) and Chromium in fa/bi/en across desktop and 320–430 px widths. Added unit coverage for bilingual content, KaTeX and the BF force reversal.

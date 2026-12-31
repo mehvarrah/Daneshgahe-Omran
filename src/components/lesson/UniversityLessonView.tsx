@@ -6,7 +6,7 @@ import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
 import {
   HighwayVisualStudio,
   StaticsLessonDiagram,
-  TrussStudio,
+  TrussCourse,
   StructuralDiagram,
   StructuralIntroSandbox,
   DeterminateStructuresLab,
@@ -979,9 +979,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         )}
         {trussLesson ? (
           <div>
-            <ErrorBoundary langMode={langMode} fallbackTitleFa="خطا در نمایش استودیوی خرپا" fallbackTitleEn="Truss studio could not load">
+            <ErrorBoundary langMode={langMode} fallbackTitleFa="خطا در نمایش آموزش خرپا" fallbackTitleEn="Truss lesson could not load">
               <Suspense fallback={<div role="status" className="min-h-72">{isRtl ? 'آماده‌سازی خرپا…' : 'Loading truss…'}</div>}>
-                <TrussStudio lang={langMode} />
+                <TrussCourse lang={langMode} onPractice={() => {
+                  if (window.matchMedia('(width < 64rem)').matches) selectPane('lesson-exercises');
+                  else jumpTo('lesson-exercises');
+                }} />
               </Suspense>
             </ErrorBoundary>
             <details className="ce-prerequisites">
@@ -1280,7 +1283,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <div className="lg:col-span-7 space-y-3">
               <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-                <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
+                <span>{trussLesson ? t('از مدل مفصلی تا خرپای واقعی', 'From ideal pins to real trusses') : t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
               </h2>
               <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9] max-w-[68ch]">
                 <RichMathText text={langMode === 'en' ? lesson.introductionEn : lesson.introductionFa} />
@@ -1345,6 +1348,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
         )}
 
+        {!trussLesson && (
         <div className="space-y-3 pt-5 border-t border-[#647783]/18 dark:border-[#243B4E]/80">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">
@@ -1393,6 +1397,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </div>
           )}
         </div>
+        )}
 
         <MobileStudyDetails key={`definitions-${lesson.subtopicId}`} id="lesson-definitions"
           label={isRtl ? 'تعاریف و اصطلاحات کلیدی' : 'Key definitions'}>

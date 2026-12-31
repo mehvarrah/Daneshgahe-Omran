@@ -60,3 +60,13 @@ test('invalid loads and singular members cannot silently become zero forces', ()
   assert.throws(() => analyse(m, [0, 0]));
   assert.throws(() => analyse({ ...m, nodes: m.nodes.map(n => ({ ...n, y: 0 })) }, [0, 1, 0, 0]));
 });
+
+test('ST-105 moving-load lesson reverses BF across the middle panel', () => {
+  const m = trusses.lesson;
+  for (const [x, pb, pc, force] of [[5, 60, 20, 200 / 9], [6, 40, 40, 0], [7, 20, 60, -200 / 9]]) {
+    const s = analyse(m, truckLoads(m, x / m.span, 80));
+    close(s.loads[1], pb);
+    close(s.loads[2], pc);
+    close(s.bars.find(b => b.name === 'BF')!.force, force);
+  }
+});

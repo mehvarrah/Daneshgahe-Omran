@@ -1,4 +1,10 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
+import { TRUSS_UNITS } from './truss_reading';
+
+// Keep the searchable lesson text in sync with the illustrated reading.
+const explanations = (lang: 0 | 1) => TRUSS_UNITS.map(unit =>
+  [unit.title[lang], unit.lead[lang], ...unit.steps.map(step => step.text[lang])].join(' ')
+);
 
 export const TRUSS_LESSON: StandardUniversityLesson = {
   subtopicId: 'f1_trusses',
@@ -31,29 +37,11 @@ export const TRUSS_LESSON: StandardUniversityLesson = {
     'Move a load to identify zero-force members and reversals between tension and compression.',
   ],
   introductionFa:
-    'در پل شش‌گره‌ای بالای درس، قطر $BF$ زیر بارهای $36$ و $18$ کیلونیوتن کشیده می‌شود. بار گره $B$ را تا $18$ پایین بیاورید. چرا نیروی قطر صفر می‌شود؟ اگر بار را کمتر کنید چه اتفاقی می‌افتد؟ برای پاسخ، مسیر بار را از عرشه تا تکیه‌گاه‌ها دنبال کنید.',
+    'در عکس اتصال، محور هر عضو را تا داخل ورق گره ادامه دهید. اگر محورهای اعضا از یک نقطه نگذرند، حتی نیروی محوری هم می‌تواند به اتصال لنگر وارد کند. برای نمونه اگر خط اثر نیروی $50$ کیلونیوتنی از مرکز اتصال $40$ میلی‌متر فاصله داشته باشد، لنگر موضعی آن $50(0.04)=2$ کیلونیوتن‌متر است. در مدل مفصلی این فاصله را صفر گرفتیم. بار مستقیم روی طول عضو هم می‌تواند خمش ایجاد کند.',
   introductionEn:
-    'In the six-joint lesson bridge, diagonal $BF$ is in tension under loads of $36$ and $18$ kN. Reduce the load at $B$ to $18$ kN. Why does the diagonal carry no force? What if you reduce it further? Trace the load from the deck to the supports.',
-  conceptualExplanationFa: [
-    '۱) مدل مفصلی. هر عضو مستقیم فقط در دو انتها نیرو می‌گیرد. وقتی محور اعضا در مفصل به هم می‌رسند و بارها در گره‌ها وارد می‌شوند، دو نیروی انتهایی هر عضو هم‌راستا، برابر و در جهت مخالف‌اند. در نمودار جسم آزاد گره، پیکان عضو کششی از گره دور می‌شود و پیکان عضو فشاری به آن نزدیک می‌شود.',
-    '۲) کنترل پایداری. برای $j$ گره در صفحه، $2j$ معادله و برای $m$ عضو و $r$ مؤلفهٔ واکنش، $m+r$ مجهول داریم. اگر مجهول‌ها کمتر باشند، سازه ناپایدار است. در حالت برابر، استقلال معادلات را هم بررسی کنید. مثلاً افزودن یک قطر اضافی به یک دهانه، حرکت جانبی دهانهٔ چهارضلعی مهارنشدهٔ کناری را لزوماً مهار نمی‌کند. اگر خرپا پایدار باشد، تعداد مجهول‌های اضافی درجهٔ نامعینی آن است.',
-    '۳) اعضای صفرنیرو. در گره بدون بار و واکنش، اگر فقط دو عضو غیرهم‌راستا به هم برسند، نیروی هر دو صفر است. اگر سه عضو داشته باشیم و دو عضو هم‌راستا باشند، تعادل عمود بر آن دو، نیروی عضو سوم را صفر می‌کند. در مدل پرات، عضو قائم وسط را پیدا کنید. تغییر محل بارگذاری می‌تواند نتیجه را عوض کند.',
-    '۴) روش گره‌ها. ابتدا از تعادل کل خرپا واکنش‌ها را بیابید. گرهی با یک مجهول یا دو مجهول غیرموازی انتخاب کنید. با فرض کشش، معادلات افقی و قائم را بنویسید. جواب منفی یعنی فشار. وقتی به سر دیگر عضو می‌روید، علامت نیروی محوری را حفظ و جهت بردار را معکوس کنید.',
-    '۵) روش مقاطع ریتر. در مدل مثال درس، از $EF$، $BF$ و $BC$ برش بزنید و سمت چپ را نگه دارید. خط اثر $EF$ و $BF$ از $F$ می‌گذرد. با گرفتن لنگر حول $F$، تنها مجهول معادله $F_{BC}$ است. حتی اگر مرکز لنگر بیرون بخش جداشده باشد، می‌توانید از آن استفاده کنید.',
-    '۶) ترسیم کرمونا. در استودیو به ابتدای ترسیم برگردید. حروف نمودار نیرو ناحیه‌های بیرونی و اعداد، ناحیه‌های درون خرپا را نشان می‌دهند. از دو انتهای بردار واکنش چپ، دو خط موازی اعضای متصل به مفصل رسم کنید. تقاطع آن‌ها نقطهٔ ۱ است. همین کار را در گره بعدی تکرار کنید. هر عضو در دو چندضلعی مجاور پاره‌خط مشترکی دارد که در جهت مخالف پیموده می‌شود.',
-    '۷) عبور بار. عرشهٔ هر دهانه مانند تیر دوسر ساده، وزن محور را به دو گره مجاور می‌دهد. کامیون را در مدل مثال درس به وسط پل ببرید. بار دو گره برابر است و قطر $BF$ نیرویی ندارد. با عبور از وسط، جهت برش دهانه و علامت نیروی قطر عوض می‌شود. این مدل شبه‌استاتیکی است و اثر ضربه و ارتعاش را در نظر نمی‌گیرد.',
-    '۸) از مدل تا سازه. در پرات، قطرها به سوی وسط دهانه پایین می‌آیند و زیر بار ثقلی متعارف عمدتاً کششی‌اند. در هاو جهت قطرها برعکس است. وارن ساده از مثلث‌های متوالی تشکیل می‌شود. در سازهٔ فولادی، خروج از مرکز اتصال می‌تواند خمش ثانویه ایجاد کند. ورق گره و پایداری اعضای فشاری را باید جداگانه بررسی کرد.',
-  ],
-  conceptualExplanationEn: [
-    '1) Pin-jointed model. A straight bar carries loads only at its ends. With concurrent axes and loads applied at pins, its two end forces must be equal, opposite and collinear. On a joint diagram, tension pulls away from the pin and compression pushes towards it.',
-    '2) Stability. With $j$ joints, $m$ bars and $r$ reaction components, compare $2j$ equations with $m+r$ unknowns. Fewer unknowns imply instability. Equal counts still require independent equations. A second diagonal in one panel may leave a neighbouring unbraced rectangle free to sway. For a stable truss, the excess unknowns give the degree of indeterminacy.',
-    '3) Zero-force members. At a joint with no applied load or reaction, two noncollinear members both carry zero force. If two of three members are collinear, equilibrium perpendicular to their line makes the third force zero. Locate the middle post in the Pratt model. A different loading pattern can change the result.',
-    '4) Joints. Obtain the reactions from global equilibrium. Isolate a joint with one unknown or two nonparallel unknowns. Assume tension and write horizontal and vertical balance. A negative answer means compression. At the opposite end keep the axial sign and reverse the force vector.',
-    '5) Ritter sections. Cut $EF$, $BF$ and $BC$ in the lesson bridge and keep the left part. Since $EF$ and $BF$ meet at $F$, taking moments about $F$ leaves only $F_{BC}$. The moment centre may lie outside the retained part.',
-    '6) Cremona construction. Rewind the drawing. Letters in the force diagram denote exterior spaces and numbers denote interior spaces. From the ends of the left reaction vector, draw parallels to the two incident bars. Their intersection is point 1. Repeat at the next joint. Each bar shares a segment between adjacent force polygons, traversed in opposite directions.',
-    '7) Moving load. Each deck panel acts as a simply supported beam distributing an axle to two adjacent joints. Move the truck to midspan in the lesson bridge. Equal joint loads give zero force in $BF$. As the axle crosses midspan, panel shear and the diagonal force reverse. The quasi-static model neglects impact and vibration.',
-    '8) Real structures. Pratt diagonals slope down towards midspan and typically carry tension under gravity. Howe diagonals slope the other way. A simple Warren consists of successive triangles. Eccentric connections can cause secondary bending. Check gusset plates and compression stability separately.',
-  ],
+    'Extend each member axis into the gusset plate in the photograph. When the lines miss a common point, even an axial force can produce a connection moment. A $50$ kN force with a $40$ mm offset produces $50(0.04)=2$ kN·m. The pin model assumes zero eccentricity. A load applied along a bar can also cause bending.',
+  conceptualExplanationFa: explanations(0),
+  conceptualExplanationEn: explanations(1),
   definitions: [
     {
       termFa: 'عضو دونیرو (Two-Force Member)',
@@ -76,8 +64,8 @@ export const TRUSS_LESSON: StandardUniversityLesson = {
     {
       termFa: 'عضو صفرنیرو (Zero-Force Member)',
       termEn: 'Zero-Force Member',
-      defFa: 'عضوی که تحت الگوی بارگذاری فعلی نیرویی حمل نمی‌کند، اما برای پایداری هندسی در تغییر بارگذاری و کاهش طول مؤثر کمانش ضروری است.',
-      defEn: 'Carries zero axial force under the current load case yet provides vital stability under load reversal and braces compression chords.',
+      defFa: 'نیروی محوری این عضو در بارگذاری فعلی صفر است. در بارگذاری دیگری ممکن است نیرو بگیرد یا با مهار جانبیِ یک عضو فشاری، طول مؤثر کمانش آن را کاهش دهد.',
+      defEn: 'Carries no axial force under this load case. It may carry force under other loads or brace a compression member against buckling.',
     },
     {
       termFa: 'ورق اتصال یا گاست‌پلیت (Gusset Plate)',
@@ -147,35 +135,35 @@ export const TRUSS_LESSON: StandardUniversityLesson = {
     { quantityFa: 'تنش محوری و طول آزاد کمانش', quantityEn: 'Axial Stress & Buckling Length', siUnit: 'MPa, m', noteFa: '$\\sigma = F/A$ و $KL$ برای کنترل کمانش فشاری', noteEn: '$\\sigma = F/A$ and $KL$ for compression buckling' },
   ],
   workedExample: {
-    titleFa: 'تحلیل کامل خرپای پل ذوزنقه‌ای ۶گره تحت بارگذاری نامتقارن (روش گره‌ها + کنترل ریتر)',
-    titleEn: 'Complete Analysis of a 6-Joint Trapezoidal Truss under Asymmetric Loads (Joints + Ritter Check)',
-    givenFa: 'خرپای پل صفحه‌ای با ۶ گره: یال پایین $A(0,0)$ مفصل، $B(4,0)$، $C(8,0)$ و $D(12,0)$ غلتک؛ یال بالا $E(4,3)$ و $F(8,3)$ (ارتفاع $h = 3\\;\\text{m}$، طول هر دهانه $a = 4\\;\\text{m}$ و شیب یال‌های مایل $3:4:5$ یعنی $\\cos\\alpha = 0.8, \\sin\\alpha = 0.6$). ۹ عضو شامل $AB, BC, CD, EF, AE, DF, BE, CF$ و قطر $BF$. بارهای قائم گره‌ای: $P_B = 36\\;\\text{kN}\\;(\\downarrow)$ و $P_C = 18\\;\\text{kN}\\;(\\downarrow)$.',
-    givenEn: 'Planar bridge truss with 6 joints: bottom chord $A(0,0)$ pin, $B(4,0)$, $C(8,0)$, $D(12,0)$ roller; top chord $E(4,3)$, $F(8,3)$ ($h = 3\\;\\text{m}$, panel $a = 4\\;\\text{m}$, slopes $3:4:5$ with $\\cos\\alpha = 0.8, \\sin\\alpha = 0.6$). Nine members: $AB, BC, CD, EF, AE, DF, BE, CF$, diagonal $BF$. Point loads: $P_B = 36\\;\\text{kN}\\;(\\downarrow)$ and $P_C = 18\\;\\text{kN}\\;(\\downarrow)$.',
+    titleFa: 'حل کامل پل شش‌گره‌ای و کنترل نیروهای مقطع میانی',
+    titleEn: 'Six-joint bridge with an independent section check',
+    givenFa: 'پل در $A$ مفصل و در $D$ غلتک دارد. هر دهانه $4$ متر و ارتفاع $3$ متر است. بارهای قائم $36$ و $18$ کیلونیوتن به‌ترتیب در $B$ و $C$ رو به پایین‌اند. نیروی هر ۹ عضو را بیابید. در این حل $F$ همان نیروی محوری $N$ در درس است. کشش، راست، بالا و لنگر پادساعت‌گرد را مثبت بگیرید. همهٔ نیروها بر حسب کیلونیوتن‌اند.',
+    givenEn: 'The bridge has a pin at $A$, a roller at $D$, three $4$ m panels and a height of $3$ m. Downward loads of $36$ and $18$ kN act at $B$ and $C$. Find all nine forces. Here $F$ denotes the axial force called $N$ in the reading. Take tension, right, up and counterclockwise as positive. Forces are in kN.',
     steps: [
       {
-        fa: 'گام ۱: کنترل معینی استاتیکی و محاسبه واکنش‌های تکیه‌گاهی کل خرپا ($m=9, r=3, j=6$)',
-        en: 'Step 1: Verify determinacy ($m=9, r=3, j=6$) and global support reactions',
-        latex: 'm + r = 9 + 3 = 12 = 2(6) = 2j \\qquad R_{Dy} = \\frac{36(4) + 18(8)}{12} = 24\\;\\text{kN}\\;(\\uparrow), \\quad R_{Ay} = 36 + 18 - 24 = 30\\;\\text{kN}\\;(\\uparrow), \\quad R_{Ax} = 0',
+        fa: 'گام ۱. خرپا از مثلث‌های متصل ساخته شده و تکیه‌گاه‌ها حرکت جسم صلب را مهار می‌کنند. با ۹ عضو و ۳ واکنش برای ۶ گره، تعداد مجهول‌ها و معادلات برابر است. لنگر حول $A$ دو مجهول مفصل را حذف می‌کند.',
+        en: 'Step 1. Connected triangles provide internal stability and the supports prevent rigid motion. Nine bars and three reactions give twelve unknowns at six joints. Moments about $A$ eliminate both pin reactions.',
+        latex: '\\begin{aligned} R_{Ax}&=0 \\\\ 12R_{Dy}&=36(4)+18(8) \\\\ R_{Dy}&=24 \\\\ R_{Ay}&=54-24=30 \\end{aligned}',
       },
       {
-        fa: 'گام ۲: تعادل گره $A$ (دو مجهول $AE$ و $AB$ با فرض کششی به سمت بیرون گره)',
-        en: 'Step 2: Equilibrium at Joint A (assume both AE and AB in tension)',
-        latex: '\\sum F_y = 30 + 0.6 F_{AE} = 0 \\implies F_{AE} = -50\\;\\text{kN}\\;(\\text{C}), \\qquad \\sum F_x = F_{AB} + 0.8(-50) = 0 \\implies F_{AB} = +40\\;\\text{kN}\\;(\\text{T})',
+        fa: 'گام ۲. در گره $A$، عضو افقی سهم قائم ندارد. از مثلث شیب، ابتدا مؤلفهٔ قائم عضو مایل و سپس مؤلفهٔ افقی آن را پیدا کنید. عدد منفی را با علامتش به معادلهٔ بعد ببرید.',
+        en: 'Step 2. At $A$ the horizontal chord has no vertical component. Resolve the inclined bar vertically first and carry its negative sign into the horizontal balance.',
+        latex: '\\begin{aligned} 30+0.6F_{AE}&=0 \\\\ F_{AE}&=-50 \\\\ F_{AB}&=-0.8(-50)=40 \\end{aligned}',
       },
       {
-        fa: 'گام ۳: تعادل گره $E$ (یافتن $EF$ و $BE$) و سپس گره $B$ (یافتن قطر $BF$ و یال $BC$)',
-        en: 'Step 3: Joint E ($EF, BE$) followed by Joint B (diagonal $BF$ and chord $BC$)',
-        latex: 'F_{EF} = 0.8(-50) = -40\\;\\text{kN}\\;(\\text{C}), \\quad F_{BE} = -0.6(-50) = +30\\;\\text{kN}\\;(\\text{T}) \\\\ \\sum F_{y,B} = 30 - 36 + 0.6 F_{BF} = 0 \\implies F_{BF} = +10\\;\\text{kN}\\;(\\text{T}), \\quad F_{BC} = 40 - 0.8(10) = +32\\;\\text{kN}\\;(\\text{T})',
+        fa: 'گام ۳. در $E$، عضو $AE$ به راست و بالا فشار می‌دهد. یال بالا باید به چپ فشار بدهد و عضو قائم باید به پایین بکشد. در $B$ همان عضو قائم به بالا می‌کشد. ابتدا برآیند قائم و سپس افقی را صفر کنید.',
+        en: 'Step 3. At $E$, member $AE$ pushes right and up. The top chord pushes left and the vertical pulls down. At $B$ that vertical pulls upwards. Balance vertically before horizontally.',
+        latex: '\\begin{aligned} F_{EF}&=-40 \\\\ F_{BE}&=+30 \\\\ 30-36+0.6F_{BF}&=0 \\\\ F_{BF}&=+10 \\\\ F_{BC}&=40-0.8(10)=32 \\end{aligned}',
       },
       {
-        fa: 'گام ۴: گره $D$، گره $C$ و کنترل مستقل نهایی در گره $F$ (بستن معادلات)',
-        en: 'Step 4: Joint D, Joint C, and independent closing check at Joint F',
-        latex: 'F_{DF} = -\\frac{24}{0.6} = -40\\;\\text{kN}\\;(\\text{C}), \\quad F_{CD} = +32\\;\\text{kN}\\;(\\text{T}), \\quad F_{CF} = +18\\;\\text{kN}\\;(\\text{T}) \\\\ \\text{Check F: } \\sum F_x = 40 - 8 - 32 = 0,\\quad \\sum F_y = -6 - 18 + 24 = 0\\;\\checkmark',
+        fa: 'گام ۴. گره $D$ را مثل گره $A$ حل کنید. در $C$ تنها عضو قائم، بار $18$ را تحمل می‌کند. در $F$ هیچ مجهولی باقی نمانده است. صفر شدن هر دو جمع نیرو، کنترل حساب است.',
+        en: 'Step 4. Solve $D$ as you solved $A$. At $C$ only the vertical bar can carry the $18$ kN load. With no unknown left at $F$, check both residuals.',
+        latex: '\\begin{aligned} F_{DF}&=-24/0.6=-40 \\\\ F_{CD}&=0.8(40)=32 \\\\ F_{CF}&=18 \\\\ \\sum F_{x,F}&=40-8-32=0 \\\\ \\sum F_{y,F}&=24-6-18=0 \\end{aligned}',
       },
       {
-        fa: 'گام ۵. در مقطع میانی، تعادل قسمت چپ را حول $F$ و سپس در راستای قائم بررسی کنید.',
-        en: 'Step 5. On the left section take moments about $F$, then balance vertical forces.',
-        latex: '\\begin{aligned} -30(8)+36(4)+3F_{BC}&=0 \\\\ F_{BC}&=32\\,\\mathrm{kN} \\\\ 30-36+0.6F_{BF}&=0 \\\\ F_{BF}&=10\\,\\mathrm{kN} \\end{aligned}',
+        fa: 'گام ۵. در نمای «مقطع ریتر» فقط قسمت چپ را نگه دارید. برای یال پایین حول $F$ و برای یال بالا حول $B$ لنگر بگیرید. چون یال‌ها افقی‌اند، تعادل قائم فقط یک مجهول دارد.',
+        en: 'Step 5. In the Ritter cut view retain the left portion. Use moments about $F$ for the bottom chord and about $B$ for the top chord. Both chords are horizontal, leaving one unknown in vertical balance.',
+        latex: '\\begin{aligned} 3F_{BC}&=30(8)-36(4) \\\\ F_{BC}&=+32 \\\\ 3F_{EF}&=-30(4) \\\\ F_{EF}&=-40 \\\\ 0.6F_{BF}&=36-30 \\\\ F_{BF}&=+10 \\end{aligned}',
       },
     ],
     answerFa: 'نیروهای تمام ۹ عضو عبارت‌اند از $F_{AE}=-50$ (C)، $F_{EF}=-40$ (C)، $F_{DF}=-40$ (C)، $F_{AB}=+40$ (T)، $F_{BC}=F_{CD}=+32$ (T)، $F_{BE}=+30$ (T)، $F_{CF}=+18$ (T) و قطر $F_{BF}=+10\\;\\text{kN}$ (T). کنترل ریتر روی مقطع میانی نیز همان اعداد $F_{EF}=-40$، $F_{BC}=+32$ و $F_{BF}=+10\\;\\text{kN}$ را تأیید می‌کند.',
@@ -239,8 +227,8 @@ export const TRUSS_LESSON: StandardUniversityLesson = {
     },
     {
       id: 'st105_ex3',
-      questionFa: 'در یک خرپای پل ۴دهانه‌ای متقارن (طول هر دهانه $a = 4\\;\\text{m}$، ارتفاع $h = 3\\;\\text{m}$، کل دهانه $16\\;\\text{m}$) با گره‌های پایینی $A(0,0)$ مفصل، $B,C,D$ و $E(16,0)$ غلتک و گره‌های بالایی $F(4,3), G(8,3), H(12,3)$، سه بار قائم مساوی $P_F = P_G = P_H = 12\\;\\text{kN}$ روی یال بالایی وارد می‌شود. با روش مقاطع ریتر نیروی یال پایینی $BC$ را محاسبه کنید.',
-      questionEn: 'In a symmetric 4-panel truss ($a = 4\\;\\text{m}$, $h = 3\\;\\text{m}$, span $16\\;\\text{m}$) with bottom nodes $A,B,C,D,E$ and top nodes $F,G,H$, loads $P_F = P_G = P_H = 12\\;\\text{kN}\\;(\\downarrow)$ act on the top chord. Use Ritter’s Method of Sections (cut through $FG, BG, BC$) to find $F_{BC}$.',
+      questionFa: 'در یک خرپای پل ۴دهانه‌ای متقارن (طول هر دهانه $a = 4\\;\\text{m}$، ارتفاع $h = 3\\;\\text{m}$، کل دهانه $16\\;\\text{m}$) با گره‌های پایینی $A(0,0)$ مفصل، $B,C,D$ و $E(16,0)$ غلتک و گره‌های بالایی $F(4,3), G(8,3), H(12,3)$، سه بار قائم مساوی $P_F = P_G = P_H = 12\\;\\text{kN}$ روی یال بالایی وارد می‌شود. برش از اعضای $FG$، $BG$ و $BC$ می‌گذرد. با روش ریتر نیروی $BC$ را پیدا کنید.',
+      questionEn: 'In a symmetric 4-panel truss ($a = 4\\;\\text{m}$, $h = 3\\;\\text{m}$, span $16\\;\\text{m}$) with a pin at $A$, a roller at $E$, bottom nodes $A,B,C,D,E$ and top nodes $F,G,H$ directly above $B,C,D$, loads $P_F = P_G = P_H = 12\\;\\text{kN}\\;(\\downarrow)$ act on the top chord. Use Ritter’s Method of Sections (cut through $FG, BG, BC$) to find $F_{BC}$.',
       solutionFa: 'واکنش‌های متقارن: $R_{Ay} = R_{Ey} = 36/2 = 18\\;\\text{kN}\\;(\\uparrow)$. مقطع از میان $FG, BG$ و $BC$ می‌گذرد و بخش چپ ($A,B,F$) جدا می‌شود. با لنگرگیری حول نقطه تقاطع دو مجهول دیگر یعنی گره $G(8,3)$ داریم: $-18(8) + 12(4) + F_{BC}(3) = 0 \\implies 3F_{BC} = 96 \\implies F_{BC} = +32\\;\\text{kN}$ (کششی).',
       solutionEn: 'By symmetry $R_{Ay} = R_{Ey} = 18\\;\\text{kN}$. Isolate the left section ($A,B,F$) and sum moments about $G(8,3)$ where $FG$ and $BG$ intersect: $-18(8) + 12(4) + 3F_{BC} = 0 \\implies F_{BC} = +32\\;\\text{kN}$ (Tension).',
       solutionLatex: '\\sum M_G = 0: \\; -18(8) + 12(4) + 3F_{BC} = 0 \\implies F_{BC} = +32\\;\\text{kN}\\;(\\text{T})',
@@ -275,7 +263,7 @@ export const TRUSS_LESSON: StandardUniversityLesson = {
   academicExt: {
     lastReviewedDate: '2026-12-28',
     reviewStatus: 'published',
-    version: '2.1',
+    version: '3.0',
     standardDisclaimerFa: 'مثال‌ها و تمرین‌های پلکانی این درس با اعداد آموزشی بازحساب‌شده و کنترل بسته (Closing Check) در سطح استاتیک مهندسی تدوین شده‌اند؛ برای طراحی اجرایی فولادی رجوع به مبحث دهم مقررات ملی و AISC 360 الزامی است.',
     standardDisclaimerEn: 'Examples and tiered exercises use independently verified teaching numbers with closing equilibrium checks; real steel design must follow AISC 360 or national building codes.',
     bibliographyIds: ['bib_fac01_hibbeler_statics', 'bib_fac01_beer_statics', 'bib_fac01_meriam_statics', 'bib_fac01_mit_ocw'],
@@ -571,23 +559,85 @@ export const TRUSS_LESSON: StandardUniversityLesson = {
         category: 'quiz',
         categoryFa: 'آزمون مفهومی سریع',
         categoryEn: 'Quick Concept Quiz',
-        questionFa: 'کدام عبارت در مورد یک خرپای صفحه‌ای معین با $m + r = 2j$ درست است؟',
+        questionFa: 'با دانستن $m+r=2j$ دربارهٔ یک خرپای صفحه‌ای چه نتیجه‌ای می‌گیریم؟',
         questionEn: 'Which statement about a planar truss satisfying $m + r = 2j$ is TRUE?',
         optionsFa: [
           'اگر تمام اعضا در گره‌ها مفصل باشند، همواره پایدار است حتی اگر واکنش‌ها هم‌رس باشند.',
           'معادله $m + r = 2j$ شرط لازم است، ولی برای اطمینان از پایداری باید عدم هم‌رس بودن/موازی نبودن واکنش‌ها و نبود دهانه ناپایدار نیز کنترل شود.',
           'اعضای صفرنیرو را می‌توان بدون تغییر در عملکرد سازه تحت باد یا برف نامتقارن حذف کرد.',
-          'در روش مقاطع ریتر مجاز هستیم خط برش را از ۴ عضو مجهول عبور دهیم.',
+          'تنها از سه معادلهٔ یک مقطع می‌توان هر چهار نیروی مجهول آن را به دست آورد.',
         ],
         optionsEn: [
           'It is guaranteed stable even if all external reactions are concurrent.',
           '$m + r = 2j$ is necessary but not sufficient; reaction lines and internal bay bracing must also prevent instability.',
           'Zero-force members can always be deleted without affecting wind or asymmetric snow performance.',
-          'Ritter’s Method of Sections allows cutting 4 unknown bars in one step.',
+          'Three equations of one section uniquely determine all four unknown cut forces.',
         ],
         correctIndex: 1,
         solutionFa: 'شرط $m + r = 2j$ فقط تعداد معادلات و مجهولات را برابر می‌کند؛ برای پایداری واقعی باید آرایش هندسی و جهت واکنش‌ها نیز مستقل باشد.',
         solutionEn: '$m + r = 2j$ balances equation and unknown counts only; geometric rigidity and non-concurrent/non-parallel supports must also be verified.',
+      },
+      {
+        id: 'st105_quiz_sign', category: 'quiz',
+        categoryFa: 'قرارداد علامت', categoryEn: 'Sign convention',
+        questionFa: 'در گره چپ، عضو مایل با شیب $3:4:5$ و مؤلفهٔ قائم $3/5$ باید واکنش $15$ کیلونیوتنی رو به بالا را متعادل کند. عضو دیگر افقی است. با فرض اولیهٔ کشش، جواب چیست؟',
+        questionEn: 'An inclined end post with vertical ratio $3/5$ balances an upward $15$ kN reaction. The only other bar is horizontal. Assuming tension, find the signed post force.',
+        optionsFa: ['$+25$ kN', '$-9$ kN', '$-25$ kN', '$+9$ kN'],
+        optionsEn: ['$+25$ kN', '$-9$ kN', '$-25$ kN', '$+9$ kN'],
+        correctIndex: 2,
+        solutionFa: 'عضو باید مؤلفهٔ رو به پایین بدهد. از $15+0.6N=0$ نتیجه می‌گیریم $N=-25$ کیلونیوتن و عضو فشاری است.',
+        solutionEn: 'The vertical component must point down. From $15+0.6N=0$ we get $N=-25$ kN, compression.',
+      },
+      {
+        id: 'st105_quiz_pivot', category: 'quiz',
+        categoryFa: 'انتخاب مرکز لنگر', categoryEn: 'Choosing the moment centre',
+        questionFa: 'در برش از $EF$، $BF$ و $BC$، برای یافتن مستقیم $EF$ حول کدام گره لنگر می‌گیرید؟',
+        questionEn: 'A cut crosses $EF$, $BF$ and $BC$. Where should you take moments to find $EF$ directly?',
+        optionsFa: ['$F$', '$E$', '$C$', '$B$'], optionsEn: ['$F$', '$E$', '$C$', '$B$'],
+        correctIndex: 3,
+        solutionFa: 'دو عضو دیگر در $B$ به هم می‌رسند. لنگر هر دو حول آن صفر است، ولی $EF$ بازوی سه‌متری دارد.',
+        solutionEn: 'Both other members pass through $B$ and have zero moment there. The arm of $EF$ is three metres.',
+      },
+      {
+        id: 'st105_quiz_transfer', category: 'quiz',
+        categoryFa: 'انتقال بار', categoryEn: 'Deck transfer',
+        questionFa: 'محور $60$ کیلونیوتنی در یک‌متری گره راست دهانه‌ای به طول چهار متر است. بار گره چپ چند کیلونیوتن است؟',
+        questionEn: 'A $60$ kN axle is one metre from the right joint of a four-metre panel. How many kN reach the left joint?',
+        optionsFa: ['$15$', '$30$', '$45$', '$60$'], optionsEn: ['$15$', '$30$', '$45$', '$60$'],
+        correctIndex: 0,
+        solutionFa: 'لنگر حول گره راست می‌دهد $4P_L=60(1)$. پس سهم گره دورتر فقط $15$ کیلونیوتن است.',
+        solutionEn: 'Taking moments about the right joint gives $4P_L=60(1)$. The farther joint receives only $15$ kN.',
+      },
+    ],
+    flashcards: [
+      {
+        id: 'st105_card_count', category: 'conceptual',
+        frontFa: 'چرا شمارش اعضا و واکنش‌ها به‌تنهایی کافی نیست؟',
+        frontEn: 'Why is counting bars and reactions insufficient?',
+        backFa: 'تعداد معادلات با استقلال آن‌ها فرق دارد. امکان حرکت کل سازه و مکانیزم داخل هر دهانه را هم بررسی کنید.',
+        backEn: 'Equation count does not guarantee independence. Check rigid-body motion and internal panel mechanisms.',
+      },
+      {
+        id: 'st105_card_zero', category: 'definition',
+        frontFa: 'عضو صفرنیرو را چه زمانی می‌توان از محاسبه کنار گذاشت؟',
+        frontEn: 'When can a zero-force term be omitted?',
+        backFa: 'فقط برای همان حالت بارگذاری که صفر بودنش ثابت شده است. نقش مهاری و حالت‌های دیگر بارگذاری را جداگانه بررسی کنید.',
+        backEn: 'Only in the load case in which its force is proven zero. Check other loads and bracing separately.',
+      },
+      {
+        id: 'st105_card_joint', category: 'formula',
+        frontFa: 'در یک عضو با چهار متر پیشروی و سه متر ارتفاع، مؤلفه‌های نیرو چه سهمی از نیروی محوری دارند؟',
+        frontEn: 'What fractions of the axial force act along each axis for a run of four and a rise of three?',
+        backFa: 'هر اختلاف مختصات را بر طول پنج‌متری عضو تقسیم کنید. در سر دیگر هر دو مؤلفه معکوس می‌شوند.',
+        backEn: 'Divide each coordinate difference by the five-metre length. Reverse both components at the other end.',
+        latex: 'F_x=0.8N,\\quad F_y=0.6N',
+      },
+      {
+        id: 'st105_card_choose', category: 'comparison',
+        frontFa: 'برای یک عضو میانی، همهٔ اعضا و کنترل ترسیمی، کدام روش‌ها مناسب‌اند؟',
+        frontEn: 'Which method suits one interior bar, all bars, and graphical verification?',
+        backFa: 'برای یک عضو، برش ریتر با مرکز لنگر مناسب. برای همهٔ اعضا، تعادل پی‌درپی گره‌ها. برای کنترل ترسیمی، چندضلعی‌های کرمونا.',
+        backEn: 'Use a Ritter cut for a target member, successive joints for all members, and Cremona polygons for a graphic check.',
       },
     ],
     glossaryAdditions: [
