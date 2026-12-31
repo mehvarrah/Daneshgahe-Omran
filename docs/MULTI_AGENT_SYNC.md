@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-31 — Codex · Path, chapter map and MSc roadmap (baseline cc7d2e3)
+- Reworked BridgeChapterMap, ExamRoadmap and ExamCourse with RoadmapVista, chapter-map.css and exam-roadmap.css. Added compact chapter navigation, step and topic search, topic review and direct year selection. Course order, question identities, scoring and saved formats are unchanged.
+- npm run check passed. Lint and production build passed after the topic picker update. The six-subject audit replayed and restored 1,744 responses across 535 steps. Chromium covered five views at 320–1320 px, fa/bi/en, light/dark, chapter filters, keyboard resume, practice, Back, offline year selection and reload.
+- Publishing to main. Next verify horizontal chapter navigation and text scaling on physical phones.
+
 ### 2026-12-31 — Codex · Quick Practice and all three modes (baseline 945af9c)
 - Refactored QuickPracticeStudio, PatternRadarPanel, SpeedRoundPanel and AudioFlashPanel with PracticeParts and shared CSS. Added searchable 12-year recurrence, per-question reviews and retries, timed diagnostics and audio seeking. The scoring engines and saved formats are unchanged.
 - npm run check passed. Lint and production build passed after final layout changes. Chromium covered 320–1320 px, fa/bi/en, light/dark, the archive label, offline numeric input, feedback, filters, timed expiry, keyboard choices, all audio decks and reload.

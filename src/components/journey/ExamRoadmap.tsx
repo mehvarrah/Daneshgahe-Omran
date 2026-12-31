@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AlertCircle,
   BookOpen,
@@ -16,9 +16,11 @@ import {
   RotateCcw,
   Target,
   Zap,
+  Search, Languages, Sigma, Boxes, Mountain, Waves, Construction,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { examCourseProgress } from '../../lib/journey/exam_course';
+import { RoadmapVista } from './RoadmapVista';
 import { ExamCourse } from './ExamCourse';
 import {
   ARSHAD_1264_EXAMS,
@@ -40,6 +42,7 @@ import {
   examYearSubjectSummary,
   subjectCoefficientForSpecialty,
   type ExamRoadmapPhase,
+  type ExamTopic,
 } from '../../lib/journey/exam_roadmap';
 import type { Run } from './Session';
 import './exam-roadmap.css';
@@ -87,29 +90,11 @@ function keyStatusLabel(status: ArshadKeyStatus, fa: boolean): string {
   return fa ? 'حل‌شده از دفترچه رسمی' : 'Solved from official booklet';
 }
 
-export function ExamRoadmap({
-  p,
-  now,
-  lang,
-  start,
-  openYear,
-  drill,
-  placement,
-  planner,
-  mistakesHub,
-  reverseEngineering,
-  openReverse,
-  openQuickPractice,
-  resume,
-  children,
-}: Props) {
-  const fa = lang !== 'en';
-  const t = (persian: string, english: string) => (fa ? persian : english);
-  const title = (persian: string, english: string) =>
-    lang === 'bi' ? `${persian} · ${english}` : t(persian, english);
-  const n = (value: number) => value.toLocaleString(fa ? 'fa' : 'en', { useGrouping: false });
-  const pct = (value: number) => (fa ? `${n(value)}٪` : `${n(value)}%`);
+const ICONS = {english: Languages, math: Sigma, solids: Boxes, geotech: Mountain, fluids: Waves, design: Construction};
 
+export function ExamRoadmap(props: Props) {
+  const {p, lang, children} = props;
+  const fa = lang !== 'en';
   const [selection, setSelection] = useState<Selection>(() => {
     const saved = typeof window !== 'undefined' ? window.history.state?.examRoadmap : null;
     const savedBatch = saved?.batchSize;
@@ -143,7 +128,33 @@ export function ExamRoadmap({
     }
   };
 
-  const { subject, phase, year, view, batchSize } = selection;
+  return (
+    <div className="er-shell">
+      <nav className="er-switch" aria-label={fa ? 'نمای مسیر' : 'Roadmap view'}>
+        <button type="button" aria-pressed={selection.view === 'exam'} onClick={() => choose({view:'exam'})}>
+          <Target/>{fa ? 'مسیر کنکور ارشد' : 'Exam path'}
+        </button>
+        <button type="button" aria-pressed={selection.view === 'bridge'} onClick={() => choose({view:'bridge'})}>
+          <Map/>{fa ? 'نقشهٔ فصل‌ها' : 'Chapter map'}
+        </button>
+      </nav>
+      {selection.view === 'bridge' ? children : <ExamPath {...props} selection={selection} choose={choose}/>}
+    </div>
+  );
+}
+
+// Only evaluate the six exam courses when the exam view is open.
+function ExamPath({
+  p, now, lang, start, openYear, drill, placement, planner, mistakesHub,
+  reverseEngineering, openReverse, openQuickPractice, resume, selection, choose,
+}: Props & {selection: Selection; choose: (change: Partial<Selection>) => void}) {
+  const fa = lang !== 'en';
+  const t = (a: string, b: string) => fa ? a : b;
+  const n = (value: number) => value.toLocaleString(fa ? 'fa' : 'en', {useGrouping:false});
+  const pct = (value: number) => n(value) + t('٪','%');
+  const [expanded, setExpanded] = useState(false);
+  const subjectToggle = useRef<HTMLButtonElement>(null);
+  const { subject, phase, year, batchSize } = selection;
   const subjectMeta =
     ARSHAD_1264_SUBJECTS.find((entry) => entry.id === subject) ?? ARSHAD_1264_SUBJECTS[0];
   const reverseLinks = useMemo(() => mapArshadSubjectToReverse(subject), [subject]);
@@ -158,677 +169,254 @@ export function ExamRoadmap({
   const specialtyWeight = subjectCoefficientForSpecialty(p.specialty, subject);
 
   const topics = useMemo(() => examTopics(subject), [subject]);
-  const all = useMemo(() => topics.flatMap((group) => group.items), [topics]);
-  const summary = useMemo(() => examPracticeState(all, p, now), [all, p, now]);
-
-  const topic =
-    topics.find((group) => group.key === selection.topic) ??
-    topics.find((group) => group.items.some((item) => !p.records[item.id + '.' + item.slot])) ??
-    topics[0];
-
-  const practice = useMemo(
-    () => examPracticeState(topic ? topic.items : [], p, now),
-    [topic, p, now]
-  );
-
-  const topicStates = useMemo(
-    () =>
-      topics.map((group) => ({
-        group,
-        state: examPracticeState(group.items, p, now),
-      })),
-    [topics, p, now]
-  );
-
+  const topicStates = useMemo(() => phase === 'learn' || phase === 'exam' ? [] :
+    topics.map(group => ({group, state:examPracticeState(group.items, p, now)})),
+    [phase, topics, p, now]);
+  const current = topicStates.find(({group}) => group.key === selection.topic)
+    ?? topicStates.find(({group}) => group.items.some(item => !p.records[item.id + '.' + item.slot]))
+    ?? topicStates[0];
+  const topicName = ({example:q}: (typeof topics)[number]) =>
+    (lang === 'bi' ? q.lessonTitleFa + ' · ' + q.lessonTitleEn : t(q.lessonTitleFa,q.lessonTitleEn))
+    + (q.chapterId ? ' · ' + q.chapterId.toUpperCase() : '');
+  const summary = useMemo(() => examPracticeState(phase === 'review' ? topics.flatMap(group => group.items) : [],p,now),
+    [phase, topics, p, now]);
   const yearSummary = useMemo(
     () => examYearSubjectSummary(year, subject, p.study?.history),
     [year, subject, p.study?.history]
   );
 
-  const launch = (items: Item[], mode: Run['mode'], count = batchSize) => {
-    if (!items.length) return;
-    const picked = items.slice(0, Math.max(1, count));
-    start({ mode, items: picked, originNodeId: picked[0].id });
+  const launch = (items: Item[], mode: Run['mode'], fromTopicPractice = false) => {
+    const picked = items.slice(0,batchSize);
+    if (!picked.length) return;
+    start({mode, items:picked, originNodeId:picked[0].id, ...(fromTopicPractice && {fromTopicPractice})});
+  };
+  const practice = current?.state;
+  const batch = practice?.pending.length ? practice.pending :
+    practice?.mistakes.length ? practice.mistakes : current?.group.items ?? [];
+  const subjectName = t(subjectMeta.shortFa,subjectMeta.shortEn);
+  const Icon = ICONS[subject];
+  const sizes = <div className="er-line">
+    <strong>{t('تعداد سؤال', 'Questions')}</strong>
+    <div className="er-batch-sizes" role="group" aria-label={t('تعداد سؤال','Questions per set')}>
+      {BATCH_SIZES.map(size => <button key={size} type="button" aria-pressed={size === batchSize}
+        onClick={() => choose({batchSize:size})}>{n(size)}</button>)}
+    </div>
+  </div>;
+  return <section className="er-path" data-testid="exam-roadmap">
+    <div className="er-overview">
+      <RoadmapVista campus title={t('کنکور ارشد عمران','Civil engineering MSc')}
+        label={t(`${n(completedSteps)} از ${n(totalSteps)} گام`,`${n(completedSteps)} of ${n(totalSteps)} steps`)}
+        value={completedSteps} total={totalSteps}>
+        <span><FileText/>{t(`${n(overview.totalAnswered)} از ${n(overview.totalQuestions)} تست`,`${n(overview.totalAnswered)} of ${n(overview.totalQuestions)} questions`)}</span>
+      </RoadmapVista>
+      {resume && <button type="button" className="rm-primary" onClick={resume}>
+        <Play/>{t('ادامهٔ جلسهٔ ناتمام','Resume unfinished session')}
+      </button>}
+      <div className="rm-panel er-picker">
+        <button className="er-subject-toggle" ref={subjectToggle} type="button"
+          aria-expanded={expanded} aria-controls="er-subjects" onClick={() => setExpanded(!expanded)}>
+          <span className="rm-symbol"><Icon/></span>
+          <strong>{subjectName}</strong>
+          <span>{t('تغییر درس','Change')}</span><ChevronDown/>
+        </button>
+        <div id="er-subjects" className="er-subjects" data-expanded={expanded} role="group"
+          aria-label={t('انتخاب درس کنکور','Select exam subject')}>
+          {ARSHAD_1264_SUBJECTS.map((s,idx) => {
+            const SubjectIcon = ICONS[s.id];
+            const {done,total} = courses[idx];
+            const count = overview.subjects[s.id].mistakesCount;
+            return <button type="button" key={s.id} aria-pressed={subject === s.id} data-subject={s.id}
+              onClick={() => {
+                choose({subject:s.id, topic:undefined});
+                setExpanded(false);
+                subjectToggle.current?.focus({preventScroll:true});
+              }}>
+              <SubjectIcon/><strong>{t(s.shortFa,s.shortEn)}</strong>
+              <span><bdi dir="ltr">{n(done)} / {n(total)}</bdi> {t('گام','steps')}</span>
+              {!!count && <span className="er-alert"><AlertCircle/>{n(count)}</span>}
+              <progress max={total} value={done} aria-label={t(s.shortFa,s.shortEn)}/>
+            </button>;
+          })}
+        </div>
+        <details className="er-stats">
+          <summary>{t('پیشرفت درس','Subject progress')} · <bdi dir="ltr">{n(course.done)} / {n(course.total)}</bdi> <ChevronDown/></summary>
+          <p>{t(subjectMeta.scopeFa, subjectMeta.scopeEn)}</p>
+          {specialtyWeight && <strong>{t(`ضریب ${n(specialtyWeight.weight)} در گرایش ${specialtyWeight.titleFa}`,
+            `Weight ${n(specialtyWeight.weight)} in ${specialtyWeight.titleEn}`)}</strong>}
+          <div className="er-metrics">
+            <span>{t('درسنامه','Lessons')}<b dir="ltr">{n(subjectStats.lessonsDone)} / {n(subjectStats.lessonsTotal)}</b></span>
+            <span>{t('تست','Questions')}<b dir="ltr">{n(subjectStats.answered)} / {n(subjectStats.totalQuestions)}</b></span>
+            <span>{t('دقت','Accuracy')}<b>{subjectStats.accuracyPercent === null ? '—' : pct(subjectStats.accuracyPercent)}</b></span>
+            <span>{t('مرور','Reviews')}<b>{n(reviewTotal)}</b></span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div className="er-workspace">
+      <nav className="er-phases" aria-label={t('گام‌های این درس','Study phases')}>
+        {PHASES.map(([id,persian,english,Symbol]) => <button type="button" key={id}
+          aria-pressed={phase === id} onClick={() => choose({phase:id})}>
+          <Symbol/>{t(persian,english)}
+          {id === 'review' && reviewTotal > 0 ? <b>{n(reviewTotal)}</b> :
+            recommended === id && phase !== id && <i aria-label={t('پیشنهادی','Recommended')}/>}
+        </button>)}
+      </nav>
+      <section className="er-content" key={subject + phase}>
+        {phase === 'learn' && <ExamCourse course={course} lang={lang} start={start} openYear={openYear}
+          review={reviewTotal} openMistakes={() => choose({phase:'review'})}/>}
+        {phase === 'practice' && current && <section className="rm-panel rm-stack">
+          <div className="er-line"><h2>{t('تست مبحثی','Topic practice')}</h2>
+            <span>{n(topics.length)} {t('مبحث','topics')}</span></div>
+          <TopicPicker lang={lang} topics={topicStates} selected={current.group}
+            topicName={topicName} onSelect={topic => choose({topic})}/>
+          <div className="er-metrics">
+            <span>{t('پاسخ‌داده','Answered')}<b dir="ltr">{n(practice.answered)} / {n(current.group.items.length)}</b></span>
+            <span>{t('درست','Correct')}<b>{n(practice.correct)}</b></span>
+            <span>{t('اشتباه','Missed')}<b>{n(practice.mistakes.length)}</b></span>
+            <span>{t('باقی‌مانده','Pending')}<b>{n(practice.pending.length)}</b></span>
+          </div>
+          <progress value={practice.answered} max={current.group.items.length} aria-label={topicName(current.group)}/>
+          {sizes}
+          <button type="button" className="rm-primary" disabled={!batch.length} onClick={() => {
+            choose({topic:current.group.key});
+            launch(batch, practice.pending.length ? 'lesson' : 'review', true);
+          }}>
+            <Play fill="currentColor"/>{t('شروع تمرین','Start practice')} · {n(Math.min(batchSize,batch.length))} {t('سؤال','questions')}
+          </button>
+          {!!practice.mistakes.length && <button type="button" className="rm-secondary"
+            onClick={() => launch(practice.mistakes,'review')}><AlertCircle/>{t('رفع اشتباه‌های مبحث','Review missed questions')}</button>}
+          <a className="rm-secondary" href={buildArshadQuestionLessonUrl(current.group.example)}><BookOpen/>{t('درسنامهٔ مرتبط','Related lesson')}</a>
+        </section>}
+
+        {phase === 'review' && <section className="rm-panel rm-stack">
+          <div className="er-line"><h2>{t('مرور درس','Subject review')}</h2>
+            {subjectStats.accuracyPercent !== null && <span>{t('دقت','Accuracy')} {pct(subjectStats.accuracyPercent)}</span>}</div>
+          <div className="er-review-grid">
+            {([
+              [summary.mistakes,Target,t('رفع اشتباه','Fix mistakes')],
+              [summary.due,RotateCcw,t('مرور موعددار','Due today')],
+            ] as const).map(([items,Symbol,label]) =>
+              <button type="button" key={label} disabled={!items.length} onClick={() => launch(items,'review')}>
+                <Symbol/><strong>{n(items.length)}</strong><span>{label}</span>
+              </button>)}
+          </div>
+          {reviewTotal ? <>
+            {sizes}
+            <h3>{t('مرور به تفکیک مبحث','Review by topic')}</h3>
+            {topicStates.filter(({state}) => state.mistakes.length || state.due.length).map(({group,state}) =>
+              <button key={group.key} type="button" className="er-topic" onClick={() => launch([...state.mistakes,...state.due],'review')}>
+                <RotateCcw/><span>{topicName(group)}</span><b>{n(state.mistakes.length+state.due.length)}</b>
+              </button>)}
+          </> : <>
+            <div className="er-clear"><CheckCircle2/>{t('مرورهای این درس به‌روز است.','All caught up for this subject.')}</div>
+            <button type="button" className="rm-primary" onClick={() => choose({phase:'practice'})}><Play/>{t('شروع حل تست','Start practice')}</button>
+          </>}
+          {mistakesHub && <button type="button" className="rm-secondary" onClick={mistakesHub}><AlertCircle/>{t('دفترچهٔ اشتباهات','Mistake notebook')}</button>}
+          {openReverse && <button type="button" className="rm-secondary" data-testid="er-review-reverse-formulas"
+            onClick={() => openReverse(reverseLinks.formulasLink)}><FlaskConical/>{t('فرمول‌ها و میان‌بُرها','Formulas & shortcuts')}</button>}
+        </section>}
+
+        {phase === 'exam' && <section className="rm-panel rm-stack">
+          <div className="er-line"><h2>{t('آرشیو ۱۳۹۴ تا ۱۴۰۵','Archive 1394–1405')}</h2><span>{t('کد ۱۲۶۴','Code 1264')}</span></div>
+          <div className="er-years" role="group" aria-label={t('انتخاب سال دفترچه','Paper year')}>
+            {ARSHAD_1264_EXAMS.map(exam => <button type="button" key={exam.year} aria-pressed={exam.year === year}
+              onClick={() => choose({year:exam.year})}>{n(exam.year)}</button>)}
+          </div>
+          {yearSummary && <div className="er-paper">
+            <div className="er-line"><strong><FileText/>{t('دفترچه','Paper')} <bdi>{yearSummary.bookletCode}</bdi></strong>
+              <span>{keyStatusLabel(yearSummary.keyStatus,fa)}</span></div>
+            <p>{t(yearSummary.dateFa,yearSummary.dateEn)} · {n(yearSummary.durationMinutes)} {t('دقیقه','min')} · {n(yearSummary.totalQuestions)} {t('سؤال','questions')}</p>
+            {yearSummary.sliceFrom !== null && yearSummary.sliceTo !== null && <p>
+              {subjectName} · {t(`سؤال ${n(yearSummary.sliceFrom)} تا ${n(yearSummary.sliceTo)}`,`Q${yearSummary.sliceFrom}–${yearSummary.sliceTo}`)}
+              {' '}({n(yearSummary.sliceCount)}) {yearSummary.pdfPage && t(`· صفحهٔ ${n(yearSummary.pdfPage)}`,`· p. ${yearSummary.pdfPage}`)}
+            </p>}
+            {yearSummary.latestPercent !== null && <p>
+              {t('آخرین نمره','Latest')} <bdi>{pct(yearSummary.latestPercent)}</bdi>
+              {yearSummary.bestPercent !== null && <> · {t('بهترین','Best')} <bdi>{pct(yearSummary.bestPercent)}</bdi></>}
+            </p>}
+            <button type="button" className="rm-primary" data-testid="er-open-exam-year" onClick={() => openYear(year,subject)}>
+              <Play/>{t('مرکز آزمون','Exam centre')} · {n(year)}
+            </button>
+          </div>}
+          <button type="button" className="rm-secondary" onClick={() => drill(subject)}><Target/>
+            {t('ساخت آزمون درسی','Build subject test')} · {subjectName}
+          </button>
+          {subjectStats.examAttemptsCount > 0 && <div className="er-metrics">
+            <span>{t('آزمون‌ها','Attempts')}<b>{n(subjectStats.examAttemptsCount)}</b></span>
+            <span>{t('آخرین','Latest')}<b>{subjectStats.latestExamPercent === null ? '—' : pct(subjectStats.latestExamPercent)}</b></span>
+            <span>{t('بهترین','Best')}<b>{subjectStats.bestExamPercent === null ? '—' : pct(subjectStats.bestExamPercent)}</b></span>
+          </div>}
+        </section>}
+      </section>
+    </div>
+
+    <nav className="rm-panel er-tools" aria-label={t('ابزارهای مکمل کنکور','Exam tools')}>
+      <button type="button" onClick={planner}><Calendar/>{t('برنامه‌ریز کنکور','Study planner')}</button>
+      <button type="button" onClick={placement}><Compass/>{t('تعیین سطح','Placement')}</button>
+      {mistakesHub && <button type="button" onClick={mistakesHub}><AlertCircle/>{t('دفترچهٔ اشتباهات','Mistake notebook')}</button>}
+      {(openReverse || reverseEngineering) && <button type="button" data-testid="er-open-reverse-patterns"
+        onClick={() => openReverse ? openReverse(reverseLinks.patternsLink) : reverseEngineering?.()}>
+        <FlaskConical/>{t('مهندسی معکوس','Reverse hub')} · {subjectName}
+      </button>}
+      {openReverse && <button type="button" data-testid="er-open-reverse-games" onClick={() => openReverse(reverseLinks.gamesLink)}>
+        <Gamepad2/>{t(reverseLinks.gamesLabelFa,reverseLinks.gamesLabelEn)}
+      </button>}
+      {openQuickPractice && <button type="button" data-testid="er-open-quick-practice" onClick={() => openQuickPractice(subject)}>
+        <Zap/>{t('تمرین سریع','Quick practice')} · {subjectName}
+      </button>}
+    </nav>
+  </section>;
+}
+
+function normalizeTopic(value: string) {
+  return value.replace(/[\s\u200c]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').toLowerCase();
+}
+
+function TopicPicker({ lang, topics, selected, topicName, onSelect }: {
+  lang: LangMode;
+  topics: {group: ExamTopic; state: ReturnType<typeof examPracticeState>}[];
+  selected: ExamTopic;
+  topicName: (group: ExamTopic) => string;
+  onSelect: (key: string) => void;
+}) {
+  const fa = lang !== 'en';
+  const n = (value: number) => value.toLocaleString(fa ? 'fa' : 'en');
+  const [query, setQuery] = useState('');
+  const picker = useRef<HTMLDetailsElement>(null);
+  const search = normalizeTopic(query);
+  const matches = topics.filter(({group: {example: q}}) =>
+    normalizeTopic(q.lessonTitleFa + q.lessonTitleEn + (q.chapterId ?? '')).includes(search)
+  );
+
+  const select = (key: string) => {
+    onSelect(key);
+    setQuery('');
+    if (picker.current) {
+      picker.current.open = false;
+      picker.current.querySelector('summary')?.focus();
+    }
   };
 
-  const topicName = (group: (typeof topics)[number]) =>
-    title(group.example.lessonTitleFa, group.example.lessonTitleEn) +
-    (group.example.chapterId ? ` · ${group.example.chapterId.toUpperCase()}` : '');
-
-  const batch = practice.pending.length
-    ? practice.pending
-    : practice.mistakes.length
-      ? practice.mistakes
-      : topic
-        ? topic.items
-        : [];
-
-  return (
-    <div className="er-shell">
-      <nav className="er-switch" aria-label={t('نمای مسیر', 'Roadmap view')}>
-        <button
-          type="button"
-          aria-pressed={view === 'exam'}
-          onClick={() => choose({ view: 'exam' })}
-        >
-          <Target />
-          <span>{t('مسیر کنکور ارشد', 'Master’s exam path')}</span>
-        </button>
-        <button
-          type="button"
-          aria-pressed={view === 'bridge'}
-          onClick={() => choose({ view: 'bridge' })}
-        >
-          <Map />
-          <span>{t('نقشهٔ فصل‌ها', 'Chapter map')}</span>
-        </button>
-      </nav>
-
-      {view === 'bridge' ? (
-        children
-      ) : (
-        <section className="er-path" data-testid="exam-roadmap">
-          <header className="er-head">
-            <div className="er-head-top">
-              <div className="er-title-wrap">
-                <h1>{t('مسیر کنکور ارشد عمران', 'Civil engineering exam path')}</h1>
-                {lang === 'bi' && (
-                  <small className="er-bilingual" lang="en" dir="ltr">
-                    Civil engineering exam path (Code 1264)
-                  </small>
-                )}
-              </div>
-              <div className="er-total-pill" aria-label={t('پیشرفت کل بانک کنکور', 'Overall exam bank progress')}>
-                <span>{t('کل بانک کنکور', 'Full exam bank')}</span>
-                <strong dir="ltr">
-                  {n(overview.totalAnswered)} / {n(overview.totalQuestions)}
-                </strong>
-              </div>
-            </div>
-
-            <div className="er-subject-control">
-              <span className="er-subj-heading">{t('درس کنکور', 'Exam subject')}</span>
-              <div
-                className="er-subjects"
-                role="group"
-                aria-label={t('انتخاب درس کنکور', 'Select exam subject')}
-              >
-                {ARSHAD_1264_SUBJECTS.map((s, index) => {
-                  const st = overview.subjects[s.id];
-                  const { done, total } = courses[index];
-                  const fillPct = Math.round(done / total * 100);
-                  const active = s.id === subject;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => choose({ subject: s.id, topic: undefined })}
-                    >
-                      <span className="er-subj-row">
-                        <span className="er-subj-name">{t(s.shortFa, s.shortEn)}</span>
-                        {st.mistakesCount > 0 && (
-                          <span
-                            className="er-subj-mistake"
-                            title={t('اشتباه باز', 'Open mistakes')}
-                          >
-                            {n(st.mistakesCount)}
-                          </span>
-                        )}
-                      </span>
-                      <span className="er-subj-meta">
-                        <span dir="ltr">
-                          {n(done)}/{n(total)}
-                        </span>{' '}{t('گام', 'steps')}
-                      </span>
-                      <span className="er-subj-bar" aria-hidden="true">
-                        <span style={{ width: `${fillPct}%` }} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="er-scope-row">
-              <p className="er-scope">{t(subjectMeta.scopeFa, subjectMeta.scopeEn)}</p>
-              {specialtyWeight && (
-                <span className="er-coeff">
-                  {t(
-                    `ضریب ${n(specialtyWeight.weight)} در گرایش ${specialtyWeight.titleFa}`,
-                    `Weight ${n(specialtyWeight.weight)} in ${specialtyWeight.titleEn}`
-                  )}
-                </span>
-              )}
-            </div>
-
-            <div className="er-kpis" aria-label={t('شاخص‌های درس انتخابی', 'Subject readiness metrics')}>
-              <div className="er-kpi">
-                <span>{t('درسنامه‌ها', 'Lessons')}</span>
-                <strong>
-                  <span dir="ltr">
-                    {n(subjectStats.lessonsDone)} / {n(subjectStats.lessonsTotal)}
-                  </span>
-                </strong>
-              </div>
-              <div className="er-kpi">
-                <span>{t('تست و دقت', 'Tests & accuracy')}</span>
-                <strong>
-                  <span dir="ltr">
-                    {n(subjectStats.answered)} / {n(subjectStats.totalQuestions)}
-                  </span>
-                  {subjectStats.accuracyPercent !== null && (
-                    <em className="er-kpi-sub"> · {pct(subjectStats.accuracyPercent)}</em>
-                  )}
-                </strong>
-              </div>
-              <div className="er-kpi">
-                <span>{t('مرور و اشتباه باز', 'Review & mistakes')}</span>
-                <strong>
-                  {reviewTotal > 0
-                    ? t(`${n(reviewTotal)} مورد`, `${n(reviewTotal)} items`)
-                    : t('بدون مورد باز', 'All clear')}
-                </strong>
-              </div>
-            </div>
-
-            <div className="er-progress-block">
-              <div className="er-progress-meta">
-                <small>
-                  {t('کل گام‌های شش درس', 'Steps across all six subjects')} ·{' '}
-                  <span dir="ltr">
-                    {n(completedSteps)} / {n(totalSteps)}
-                  </span>
-                </small>
-                <small dir="ltr">{pct(Math.floor(completedSteps / totalSteps * 100))}</small>
-              </div>
-              <progress
-                value={completedSteps}
-                max={totalSteps}
-                aria-label={t('گام‌های کامل‌شده', 'Completed steps')}
-              />
-            </div>
-
-            {resume && (
-              <button type="button" className="er-resume" onClick={resume}>
-                <Play />
-                <span>{t('ادامهٔ جلسهٔ ناتمام', 'Resume unfinished session')}</span>
-              </button>
-            )}
-          </header>
-
-          <nav className="er-phases" aria-label={t('گام‌های این درس', 'Study phases')}>
-            {PHASES.map(([id, persian, english, Icon]) => {
-              const isActive = phase === id;
-              const showBadge = id === 'review' && reviewTotal > 0;
-              const isRecommended = recommended === id && !isActive;
-              return (
-                <button
-                  type="button"
-                  key={id}
-                  aria-pressed={isActive}
-                  onClick={() => choose({ phase: id })}
-                >
-                  <Icon />
-                  <span className="er-phase-label">{t(persian, english)}</span>
-                  {showBadge && <span className="er-phase-badge">{n(reviewTotal)}</span>}
-                  {!showBadge && isRecommended && (
-                    <span
-                      className="er-phase-dot"
-                      aria-label={t('پیشنهادی', 'Recommended')}
-                      title={t('گام پیشنهادی بعدی', 'Recommended next step')}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          <section className="er-content" key={subject + phase}>
-            {phase === 'learn' && (
-              <ExamCourse course={course} lang={lang} start={start} openYear={openYear}
-                review={reviewTotal} openMistakes={() => choose({ phase: 'review' })} />
-            )}
-
-            {phase === 'practice' && topic && (
-              <>
-                <div className="er-section-head">
-                  <h2>{t('تست‌های کنکور به تفکیک درسنامه', 'Past questions by lesson')}</h2>
-                  <span className="er-section-stat">
-                    {t(`${n(topics.length)} مبحث`, `${n(topics.length)} topics`)}
-                  </span>
-                </div>
-
-                <label>
-                  <span>{t('مبحث', 'Topic')}</span>
-                  <select
-                    value={topic.key}
-                    onChange={(event) => choose({ topic: event.target.value })}
-                  >
-                    {topics.map((group) => (
-                      <option key={group.key} value={group.key}>
-                        {topicName(group)} ({n(group.items.length)})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <div className="er-topic-card">
-                  <div className="er-topic-metrics">
-                    <div>
-                      <span>{t('پاسخ‌داده', 'Answered')}</span>
-                      <strong>
-                        <span dir="ltr">
-                          {n(practice.answered)} / {n(topic.items.length)}
-                        </span>
-                      </strong>
-                    </div>
-                    <div>
-                      <span>{t('درست', 'Correct')}</span>
-                      <strong>{n(practice.correct)}</strong>
-                    </div>
-                    <div>
-                      <span>{t('اشتباه باز', 'Mistakes')}</span>
-                      <strong>{n(practice.mistakes.length)}</strong>
-                    </div>
-                    <div>
-                      <span>{t('باقی‌مانده', 'Remaining')}</span>
-                      <strong>{n(practice.pending.length)}</strong>
-                    </div>
-                  </div>
-                  <progress
-                    className="er-topic-progress"
-                    value={practice.answered}
-                    max={Math.max(1, topic.items.length)}
-                    aria-label={t('پیشرفت مبحث انتخابی', 'Selected topic progress')}
-                  />
-                </div>
-
-                <div className="er-batch-row">
-                  <span className="er-batch-label">
-                    {t('تعداد سؤال هر نوبت', 'Questions per session')}
-                  </span>
-                  <div
-                    className="er-batch-sizes"
-                    role="group"
-                    aria-label={t('انتخاب تعداد سؤال تمرین', 'Select practice batch size')}
-                  >
-                    {BATCH_SIZES.map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        aria-pressed={batchSize === size}
-                        onClick={() => choose({ batchSize: size })}
-                      >
-                        {n(size)} {t('سؤال', 'Q')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="er-actions-stack">
-                  <button
-                    type="button"
-                    className="er-primary"
-                    disabled={!batch.length}
-                    onClick={() => {
-                      if (!batch.length) return;
-                      choose({ topic: topic.key });
-                      const picked = batch.slice(0, batchSize);
-                      start({
-                        mode: practice.pending.length ? 'lesson' : 'review',
-                        items: picked,
-                        fromTopicPractice: true,
-                        originNodeId: picked[0].id,
-                      });
-                    }}
-                  >
-                    <Play />
-                    <span>
-                      {t('تمرین', 'Practice')} · {n(Math.min(batchSize, batch.length))}{' '}
-                      {t('سؤال', 'questions')}
-                    </span>
-                  </button>
-
-                  {practice.mistakes.length > 0 && (
-                    <button
-                      type="button"
-                      className="er-secondary"
-                      onClick={() => launch(practice.mistakes, 'review', batchSize)}
-                    >
-                      <AlertCircle />
-                      <span>
-                        {t('رفع اشتباه‌های این مبحث', 'Repair this topic’s mistakes')} ·{' '}
-                        {n(practice.mistakes.length)}
-                      </span>
-                    </button>
-                  )}
-
-                  <a className="er-link" href={buildArshadQuestionLessonUrl(topic.example)}>
-                    <BookOpen />
-                    <span>{t('مطالعهٔ درس مرتبط', 'Read the related lesson')}</span>
-                  </a>
-                </div>
-
-                <details className="er-topic-list">
-                  <summary>
-                    <span>{t('فهرست همهٔ مباحث این درس', 'All topics in this subject')}</span>
-                    <small>{n(topics.length)}</small>
-                    <ChevronDown />
-                  </summary>
-                  <div className="er-stage-list">
-                    {topicStates.map(({ group, state }) => {
-                      const active = group.key === topic.key;
-                      return (
-                        <button
-                          key={group.key}
-                          type="button"
-                          className={active ? 'er-lesson er-lesson-active' : 'er-lesson'}
-                          onClick={() => choose({ topic: group.key })}
-                        >
-                          <Layers />
-                          <span className="er-topic-item-name">{topicName(group)}</span>
-                          <span className="er-topic-item-meta" dir="ltr">
-                            {n(state.answered)}/{n(group.items.length)}
-                            {state.mistakes.length > 0 ? ` · !${n(state.mistakes.length)}` : ''}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </details>
-              </>
-            )}
-
-            {phase === 'review' && (
-              <>
-                <div className="er-section-head">
-                  <h2>{t('مرور و رفع اشتباه‌های همین درس', 'Review this subject')}</h2>
-                  {subjectStats.accuracyPercent !== null && (
-                    <span className="er-section-stat">
-                      {t('دقت', 'Accuracy')} {pct(subjectStats.accuracyPercent)}
-                    </span>
-                  )}
-                </div>
-
-                <p className="er-lead">
-                  {t(
-                    'اشتباه‌های ثبت‌شده و مرورهای موعددار از برنامهٔ مرور فاصله‌دار تو برای همین درس جمع می‌شوند.',
-                    'Recorded mistakes and due spaced-review cards for this subject appear here.'
-                  )}
-                </p>
-
-                <div className="er-review-grid">
-                  <button
-                    type="button"
-                    className="er-review-card"
-                    disabled={!summary.mistakes.length}
-                    onClick={() => launch(summary.mistakes, 'review', batchSize)}
-                  >
-                    <span className="er-review-head">
-                      <Target />
-                      <strong>{t('رفع اشتباه', 'Repair mistakes')}</strong>
-                      <span className="er-count-chip">{n(summary.mistakes.length)}</span>
-                    </span>
-                    <small>
-                      {summary.mistakes.length > 0
-                        ? t(
-                            'حل دوبارهٔ سؤال‌های غلط‌زده تا تثبیت کامل',
-                            'Re-solve missed questions until mastered'
-                          )
-                        : t('اشتباه بازی ثبت نشده است', 'No open mistakes recorded')}
-                    </small>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="er-review-card"
-                    disabled={!summary.due.length}
-                    onClick={() => launch(summary.due, 'review', batchSize)}
-                  >
-                    <span className="er-review-head">
-                      <RotateCcw />
-                      <strong>{t('مرور موعددار', 'Due for review')}</strong>
-                      <span className="er-count-chip">{n(summary.due.length)}</span>
-                    </span>
-                    <small>
-                      {summary.due.length > 0
-                        ? t(
-                            'مرور امروز بر اساس منحنی فراموشی',
-                            'Due today from your spaced-repetition queue'
-                          )
-                        : t('فعلاً مرور موعدداری نداری', 'Nothing due for review today')}
-                    </small>
-                  </button>
-                </div>
-
-                {!summary.mistakes.length && !summary.due.length && (
-                  <div className="er-empty-box">
-                    <CheckCircle2 />
-                    <p>
-                      {t(
-                        'عالی است! برای این درس اشتباه باز یا مرور عقب‌افتاده‌ای نداری.',
-                        'Great! You have no open mistakes or overdue reviews in this subject.'
-                      )}
-                    </p>
-                    <button
-                      type="button"
-                      className="er-primary"
-                      onClick={() => choose({ phase: 'practice' })}
-                    >
-                      <Layers />
-                      <span>{t('تمرین یک مبحث جدید', 'Practise a new topic')}</span>
-                    </button>
-                  </div>
-                )}
-
-                {mistakesHub && (
-                  <button type="button" className="er-link" onClick={mistakesHub}>
-                    <AlertCircle />
-                    <span>{t('باز کردن دفترچهٔ کامل اشتباهات', 'Open full mistake notebook')}</span>
-                  </button>
-                )}
-                {openReverse && (
-                  <button
-                    type="button"
-                    className="er-link"
-                    data-testid="er-review-reverse-formulas"
-                    onClick={() => openReverse(reverseLinks.formulasLink)}
-                  >
-                    <FlaskConical />
-                    <span>
-                      {t(
-                        `مرور فرمول‌ها و میان‌بُرهای ${subjectMeta.shortFa} در مهندسی معکوس`,
-                        `Review ${subjectMeta.shortEn} formulas & shortcuts in Reverse Hub`
-                      )}
-                    </span>
-                  </button>
-                )}
-              </>
-            )}
-
-            {phase === 'exam' && (
-              <>
-                <div className="er-section-head">
-                  <h2>{t('از آزمون درسی تا دفترچهٔ جامع', 'Subject test and full paper')}</h2>
-                  {subjectStats.bestExamPercent !== null && (
-                    <span className="er-section-stat">
-                      {t('بهترین درصد', 'Best')} {pct(subjectStats.bestExamPercent)}
-                    </span>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  className="er-primary"
-                  onClick={() => drill(subject)}
-                >
-                  <Target />
-                  <span>
-                    {t('ساخت آزمون درسی', 'Build a subject test')} ·{' '}
-                    {t(subjectMeta.shortFa, subjectMeta.shortEn)}
-                  </span>
-                </button>
-
-                {subjectStats.examAttemptsCount > 0 && (
-                  <div className="er-history-strip">
-                    <span>
-                      {t(
-                        `سوابق ثبت‌شدهٔ این درس: ${n(subjectStats.examAttemptsCount)} آزمون`,
-                        `Recorded history: ${n(subjectStats.examAttemptsCount)} attempts`
-                      )}
-                    </span>
-                    {subjectStats.latestExamPercent !== null && (
-                      <span>
-                        {t('آخرین', 'Latest')}: {pct(subjectStats.latestExamPercent)}
-                      </span>
-                    )}
-                    {subjectStats.bestExamPercent !== null && (
-                      <span>
-                        {t('بهترین', 'Best')}: {pct(subjectStats.bestExamPercent)}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <label>
-                  <span>{t('سال دفترچهٔ جامع کنکور (کد ۱۲۶۴)', 'Full paper year (Code 1264)')}</span>
-                  <select
-                    value={year}
-                    onChange={(event) =>
-                      choose({ year: Number(event.target.value) as Selection['year'] })
-                    }
-                  >
-                    {ARSHAD_1264_EXAMS.map((exam) => (
-                      <option key={exam.year} value={exam.year}>
-                        {n(exam.year)} · {exam.bookletCode}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {yearSummary && (
-                  <div className="er-booklet-card">
-                    <div className="er-booklet-head">
-                      <FileText />
-                      <strong>
-                        {t(`دفترچهٔ کنکور ${n(yearSummary.year)}`, `${n(yearSummary.year)} Booklet`)} ·{' '}
-                        <span dir="ltr">{yearSummary.bookletCode}</span>
-                      </strong>
-                      <span className="er-key-badge">
-                        {keyStatusLabel(yearSummary.keyStatus, fa)}
-                      </span>
-                    </div>
-                    <div className="er-booklet-meta">
-                      <span>
-                        <Calendar />
-                        {t(yearSummary.dateFa, yearSummary.dateEn)}
-                      </span>
-                      <span>
-                        {t(
-                          `${n(yearSummary.durationMinutes)} دقیقه · ${n(yearSummary.totalQuestions)} سؤال کل دفترچه`,
-                          `${n(yearSummary.durationMinutes)} min · ${n(yearSummary.totalQuestions)} total questions`
-                        )}
-                      </span>
-                      {yearSummary.sliceFrom !== null && yearSummary.sliceTo !== null && (
-                        <span>
-                          {t(
-                            `سهم ${subjectMeta.shortFa}: سؤال ${n(yearSummary.sliceFrom)} تا ${n(yearSummary.sliceTo)} (${n(yearSummary.sliceCount)} سؤال)${yearSummary.pdfPage ? ` · صفحهٔ ${n(yearSummary.pdfPage)}` : ''}`,
-                            `${subjectMeta.shortEn} slice: Q${n(yearSummary.sliceFrom)}–${n(yearSummary.sliceTo)} (${n(yearSummary.sliceCount)} Q)${yearSummary.pdfPage ? ` · p.${n(yearSummary.pdfPage)}` : ''}`
-                          )}
-                        </span>
-                      )}
-                      {yearSummary.attemptsCount > 0 && yearSummary.bestPercent !== null && (
-                        <span className="er-booklet-record">
-                          {t(
-                            `کارنامهٔ تو در سال ${n(yearSummary.year)}: ${n(yearSummary.attemptsCount)} بار · بهترین ${pct(yearSummary.bestPercent)}`,
-                            `Your ${n(yearSummary.year)} record: ${n(yearSummary.attemptsCount)} runs · best ${pct(yearSummary.bestPercent)}`
-                          )}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  className="er-link"
-                  data-testid="er-open-exam-year"
-                  onClick={() => openYear(year, subject)}
-                >
-                  <Flag />
-                  <span>
-                    {t(
-                      `ورود به مرکز آزمون (${subjectMeta.shortFa})`,
-                      `Open exam centre (${subjectMeta.shortEn})`
-                    )}{' '}
-                    · {n(year)}
-                  </span>
-                </button>
-              </>
-            )}
-          </section>
-
-          <footer className="er-tools" aria-label={t('ابزارهای مکمل کنکور', 'Exam companion tools')}>
-            <button type="button" onClick={planner}>
-              <Calendar />
-              <span>{t('برنامه‌ریز کنکور', 'Study planner')}</span>
-            </button>
-            <button type="button" onClick={placement}>
-              <Compass />
-              <span>{t('تعیین سطح', 'Placement')}</span>
-            </button>
-            {mistakesHub && (
-              <button type="button" onClick={mistakesHub}>
-                <AlertCircle />
-                <span>{t('دفترچهٔ اشتباهات', 'Mistake notebook')}</span>
-              </button>
-            )}
-            {(openReverse || reverseEngineering) && (
-              <button
-                type="button"
-                data-testid="er-open-reverse-patterns"
-                onClick={() =>
-                  openReverse ? openReverse(reverseLinks.patternsLink) : reverseEngineering?.()
-                }
-              >
-                <FlaskConical />
-                <span>
-                  {t(
-                    `مهندسی معکوس · ${subjectMeta.shortFa}`,
-                    `Reverse · ${subjectMeta.shortEn}`
-                  )}
-                </span>
-              </button>
-            )}
-            {openReverse && (
-              <button
-                type="button"
-                data-testid="er-open-reverse-games"
-                onClick={() => openReverse(reverseLinks.gamesLink)}
-              >
-                <Gamepad2 />
-                <span>{t(reverseLinks.gamesLabelFa, reverseLinks.gamesLabelEn)}</span>
-              </button>
-            )}
-            {openQuickPractice && (
-              <button
-                type="button"
-                data-testid="er-open-quick-practice"
-                onClick={() => openQuickPractice(subject)}
-              >
-                <Zap />
-                <span>
-                  {t(
-                    `تمرین سریع · ${subjectMeta.shortFa}`,
-                    `Quick drill · ${subjectMeta.shortEn}`
-                  )}
-                </span>
-              </button>
-            )}
-          </footer>
-        </section>
-      )}
+  return <details className="er-topic-list" ref={picker}>
+    <summary>
+      <span><small>{fa ? 'انتخاب مبحث' : 'Choose topic'}</small>{topicName(selected)}</span>
+      <ChevronDown/>
+    </summary>
+    <label className="rm-query">
+      <Search/>
+      <input type="search" aria-label={fa ? 'جست‌وجوی مبحث' : 'Search topics'}
+        placeholder={fa ? 'جست‌وجوی مبحث…' : 'Search topics…'}
+        value={query} onChange={event => setQuery(event.target.value)}/>
+    </label>
+    <div className="rm-scroll">
+      {matches.map(({group, state}) => <button type="button" className="er-topic" key={group.key}
+        aria-pressed={group.key === selected.key} onClick={() => select(group.key)}>
+        <span>{topicName(group)}</span>
+        <bdi dir="ltr">{n(state.answered)}/{n(group.items.length)}</bdi>
+        {!!state.mistakes.length && <span className="er-alert"><AlertCircle/>{n(state.mistakes.length)}</span>}
+      </button>)}
+      {!matches.length && <p role="status">{fa ? 'مبحثی پیدا نشد.' : 'No topics found.'}</p>}
     </div>
-  );
+  </details>;
 }
