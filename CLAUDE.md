@@ -1,6 +1,6 @@
 # Daneshgahe Omran
 
-Read the [repository guide](AGENTS.md) and [coordination board](docs/MULTI_AGENT_SYNC.md) before editing. For `/journey`, follow the shared [Omran Journey skill](.agents/skills/omran-journey/SKILL.md). Preserve concurrent work and record the next step in the board's handoff log.
+Read the [repository guide](AGENTS.md) and [coordination board](docs/MULTI_AGENT_SYNC.md) before editing. For `/journey`, follow the shared [Omran Journey skill](.agents/skills/omran-journey/SKILL.md). Run `node scripts/agent_sync.mjs` from the repository root. Preserve concurrent work and update your own [task record](docs/handoffs/README.md).
 
 Start with [omran-university](.agents/skills/omran-university/SKILL.md) for the shared workflow and [university principles](docs/UNIVERSITY_PRINCIPLES.md). Then open only the relevant guides from the [skills index](.agents/skills/README.md).
 

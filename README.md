@@ -107,7 +107,7 @@ npm run build
 
 برای گزارش [اشکال علمی یا نرم‌افزاری](https://github.com/mehvarrah/Daneshgahe-Omran/issues)، نام درس یا آزمایشگاه، ورودی‌ها و واحدها، نتیجهٔ مشاهده‌شده و نتیجهٔ مورد انتظار را بنویسید. برای اصلاح پاسخ کنکور، سال، شمارهٔ سؤال و منبع کلید را هم ذکر کنید. پیش از ارسال تصویر، اطلاعات شخصی را بپوشانید.
 
-برای تغییر کد یا محتوای درسی، [راهنمای مشارکت](./CONTRIBUTING.md)، [نقشهٔ مخزن](./docs/REPOSITORY_STRUCTURE.md) و [معماری](./docs/architecture/ARCHITECTURE.md) را بخوانید. برای هماهنگی کار هم‌زمان، [راهنمای ایجنت‌ها](./AGENTS.md) و [گزارش تغییرات](./docs/MULTI_AGENT_SYNC.md) را بررسی کنید.
+برای تغییر کد یا محتوای درسی، [راهنمای مشارکت](./CONTRIBUTING.md)، [نقشهٔ مخزن](./docs/REPOSITORY_STRUCTURE.md) و [معماری](./docs/architecture/ARCHITECTURE.md) را بخوانید. برای هماهنگی کار هم‌زمان، [راهنمای ایجنت‌ها](./AGENTS.md)، [دفتر هماهنگی](./docs/MULTI_AGENT_SYNC.md) و [گزارش‌های مستقل](./docs/handoffs/README.md) را بررسی کنید.
 
 ## مجوز
 

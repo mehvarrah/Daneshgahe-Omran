@@ -1,6 +1,6 @@
 # AGENTS.md — Repository Guide for Coding Agents
 
-> **Active Parallel Development Notice:** Multiple coding agents work on this repository concurrently (e.g., platform/roadmap engineering alongside 3D animations & interactive labs). **Always read [`docs/MULTI_AGENT_SYNC.md`](./docs/MULTI_AGENT_SYNC.md) before starting work** to check active lanes, locked contracts, and the latest handoff log, and append a brief handoff entry there when finishing a milestone.
+> Read the [coordination board](docs/MULTI_AGENT_SYNC.md) and run `node scripts/agent_sync.mjs` before editing. Keep one [task record](docs/handoffs/README.md) per milestone. Update your own record with results, checks and next steps before pushing. Preserve other agents’ changes.
 
 ---
 
@@ -64,7 +64,7 @@ Every commit is guarded by `npm run test:unit`, `npm run lint` (`tsc --noEmit`),
   - Own: `src/components/soil-lab/**`, `src/lib/soil_lab/**`, `src/lib/steel_connections_3d/**`, `src/components/steel/SteelConnections3DLab.tsx`, `public/images/omran-c/**`, and any new self-contained `src/components/<new-lab>/` + `src/lib/<new-lab>/` directories.
 - **Core Platform, Shell, Home UX, SEO & Solver Verification Lane**:
   - Own: `src/App.tsx`, `src/main.tsx`, `src/platform/**`, `src/components/home/UniversityHomeView.tsx`, `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `src/data/home_catalog_lite.ts`.
-- **Shared Integration Points** (keep edits minimal & document in `docs/MULTI_AGENT_SYNC.md`):
+- **Shared Integration Points** (keep edits minimal and list affected paths in your [task record](docs/handoffs/README.md)):
   - `src/components/geotech/GeotechCoreHub.tsx`, `src/components/steel/SteelCoreHub.tsx`, `src/components/faculty/FacultiesPortalView.tsx`, `src/platform/media/assets_and_images.test.ts`.
 
 ---

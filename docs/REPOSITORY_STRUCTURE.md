@@ -29,7 +29,7 @@
 فایل‌هایی که عیناً سرو می‌شوند: `favicon.ico`، آیکون‌ها، `robots.txt`، `sitemap.xml`، `llms.txt`، `openapi.json`، `_headers` و پوشه‌های `images/` و `fonts/`. مدیای سنگین اینجا نیست؛ در مخزن مدیاست.
 
 ## docs/
-`MULTI_AGENT_SYNC.md` دفتر هماهنگی عامل‌ها، `architecture/` تصمیم‌های معماری، `backend/` مستندات سرور، `licenses/` متن مجوزهای ثالث و همین نقشه.
+[دفتر هماهنگی](MULTI_AGENT_SYNC.md)، [گزارش‌های مستقل](handoffs/README.md)، [بایگانی قبلی](MULTI_AGENT_SYNC_ARCHIVE.md)، `architecture/` تصمیم‌های معماری، `backend/` مستندات سرور، `licenses/` متن مجوزهای ثالث و همین نقشه.
 
 ## scripts/
 اسکریپت‌های راستی‌آزمایی (`verify_*`) و اجرای تست؛ منطق محصول اینجا نیست.

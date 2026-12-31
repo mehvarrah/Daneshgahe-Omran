@@ -14,4 +14,4 @@ Start with [omran-university](omran-university/SKILL.md) for the common workflow
 
 For example, for a missing physics lesson open omran-lessons first. If the correct lesson loads but progress disappears after sign-in, continue with omran-sync. For an incorrect API response, use omran-backend.
 
-Follow the [repository guide](../../AGENTS.md) and [handoff board](../../docs/MULTI_AGENT_SYNC.md). Run focused checks during development and the repository checks before pushing. Record the observed failure, change, verified result and any untested paths.
+Follow the [repository guide](../../AGENTS.md) and [handoff board](../../docs/MULTI_AGENT_SYNC.md). Run focused checks during development and the repository checks before pushing. Use a separate [task record](../../docs/handoffs/README.md) for the observed failure, change, verified result and any untested paths.

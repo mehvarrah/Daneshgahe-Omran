@@ -1,7 +1,7 @@
 # Daneshgahe Omran — Independent Backend, PostgreSQL & Dashboard Roadmap
 
 > **Purpose:** Self-contained 12-phase execution contract so every subsequent turn can resume strictly from `docs/backend/ROADMAP.md` + `docs/backend/STATUS.md` without re-sending the original specification.
-> **Workflow Rule:** Execute **one short phase (or one testable sub-step of a large phase)** per user `"ادامه بده"` turn, verify honestly, update `docs/backend/STATUS.md` & `docs/MULTI_AGENT_SYNC.md`, and stop.
+> **Workflow Rule:** Execute **one short phase (or one testable sub-step of a large phase)** per user `"ادامه بده"` turn, verify honestly, update `docs/backend/STATUS.md` and your [task record](../handoffs/README.md), and stop.
 
 ---
 

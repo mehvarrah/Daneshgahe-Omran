@@ -40,4 +40,4 @@ Run commands from the repository root. Start with the narrowest regression. For 
 
 Before pushing, follow the repository guards (`npm run lint`, `npm run test:unit`, `npm run build`). For a PR use the [full CI workflow](../../../CONTRIBUTING.md). Check the staged diff and latest upstream before an authorized push. Preserve unrelated work and never force-push over a concurrent change.
 
-Add a concise entry at the top of section 5 of the coordination board. Include the affected route or module, observed result, checks run, and any unverified case or next step. Report a remote commit only after confirming the push.
+Use `node scripts/agent_sync.mjs` to see current work. Maintain one [task record](../../../docs/handoffs/README.md) per milestone, including affected paths, checks, result and next step. Validate with `node scripts/agent_sync.mjs check`. Report a remote commit only after confirming the push.

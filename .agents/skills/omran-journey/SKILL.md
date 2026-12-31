@@ -7,8 +7,8 @@ description: Use for Daneshgahe Omran /journey work on مسیر یادگیری, 
 
 ## Before editing
 
-1. Read AGENTS.md and sections 1–4 plus the newest relevant entries in docs/MULTI_AGENT_SYNC.md. Check the requested branch, upstream revision, working tree and overlapping edits. Keep other agents' work. Never force-push or discard a conflicting change.
-2. Identify one requested milestone, the files it owns, a reproducible failure or acceptance criterion and the smallest useful test. Follow the board's lanes. Coordinate shared shell, asset and API edits in the log. Recheck upstream before an authorized push and inspect the staged diff. Publish only what the owner authorized.
+1. Read AGENTS.md and the [board](../../../docs/MULTI_AGENT_SYNC.md). Run `node scripts/agent_sync.mjs status src/lib/journey` and inspect the relevant handoffs. Check the requested branch, upstream revision, working tree and overlapping edits. Keep other agents' work. Never force-push or discard a conflicting change.
+2. Identify one requested milestone, the files it owns, a reproducible failure or acceptance criterion and the smallest useful test. Follow the board's lanes. List shared shell, asset and API paths in your task record. Recheck upstream before an authorized push and inspect the staged diff. Publish only what the owner authorized.
 3. Budget context by searching symbols and reading focused ranges. Sample the question bank by ID, use scripts for counts, save build logs outside the source tree and report short summaries. Finish one independently testable change before starting another. Stop at the requested phase boundary.
 
 ## Design and interaction
@@ -49,4 +49,4 @@ Omit `math` to audit every subject. Add `--replay` to simulate correct responses
 
 Run focused regressions, npm run check (includes typecheck and unit tests) and npm run build at each phase boundary. Include relevant backend tests even if outside the default suite. For UI changes capture before and after at 320, 360, 390, 430 px and desktop. Exercise Back, themes, directions, slow/offline network, resume and keyboard. Report actual results and unverified cases separately.
 
-Add a newest-first dated entry in section 5 of docs/MULTI_AGENT_SYNC.md with agent, baseline, scope, files/contracts, checks, unresolved risks, publication status and the exact next step. Keep a phase handoff concise enough for another agent to resume from it.
+Update the [task record](../../../docs/handoffs/README.md) for this phase with the agent, baseline, affected files and contracts, checks, unresolved risks and exact next step. Confirm publication from Git before reporting it.
