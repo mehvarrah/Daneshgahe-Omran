@@ -1,5 +1,7 @@
 # نقشهٔ پوشهٔ کامپوننت‌ها — src/components
 
+پیش از تغییر رابط درس یا استودیو، [راهنمای همان دانشکده](../data/faculties/AGENTS.md) را بخوانید. [نمای درس](lesson/UniversityLessonView.tsx) و [ثبت آزمایشگاه‌ها](lesson/lesson_lab_registry.tsx) نقاط اتصال به [قالب آموزش مرحله‌ای](mechanics/study/GuidedCourse.tsx) هستند. [مرکز زبان](english/EnglishCoreHub.tsx) و [مرکز سیالات](water/FluidMechanicsCourseHub.tsx) مسیرهای تخصصی خود را دارند.
+
 اگر تازه به پروژه آمده‌ای، این فایل می‌گوید هر پوشه چیست و کامپوننت تازه کجا باید برود.
 قانون کلی: **هیچ کامپوننتی در ریشهٔ `src/components/` نمی‌نشیند**؛ هر فایل در پوشهٔ موضوعی خودش است و نام فایل با موضوعش شروع می‌شود (مثلاً `ConcreteBeamLab.tsx` در `concrete/`).
 

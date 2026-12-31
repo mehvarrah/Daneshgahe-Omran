@@ -9,7 +9,7 @@ This document describes the production software architecture of **Daneshgahe Omr
 The codebase follows a **Hybrid Layered + Domain/Faculty-Oriented Architecture**:
 
 - **Horizontal Layers** enforce strict, acyclic dependency flow from pure types and platform primitives up to domain engines, UI components, and the top-level SPA shell.
-- **Vertical Domain / Faculty Slices** organize curriculum datasets (`src/data/faculties/fac01..fac13/`, `src/data/fluids_course/`) and computational engines (`src/lib/<domain>/`) by civil engineering discipline so contributors can scale 13 faculties independently without flat-folder sprawl.
+- **Vertical Domain / Faculty Slices** organize curriculum datasets (`src/data/faculties/`, `src/data/fluids_course/`) and computational engines (`src/lib/<domain>/`) by civil engineering discipline so contributors can scale 13 faculties independently without flat-folder sprawl.
 
 ### Layer Dependency Graph (Strict Acyclic DAG)
 
@@ -26,7 +26,7 @@ The codebase follows a **Hybrid Layered + Domain/Faculty-Oriented Architecture**
                                │                   │
              ┌─────────────────▼────┐         ┌────▼──────────────────┐
              │      src/lib/        │         │       src/data/       │
-             │ 12 Domain Engines &  │────────▶│ 13 Faculty Datasets + │
+             │ Domain Engines and   │────────▶│ Faculty Lessons     + │
              │ Core App Services    │         │ Core Catalogs         │
              └─────────┬────────────┘         └───────────┬───────────┘
                        │                                  │
@@ -48,22 +48,23 @@ The codebase follows a **Hybrid Layered + Domain/Faculty-Oriented Architecture**
 |---|---|---|---|
 | **Contracts** | `src/contracts/` | Leaf-only TypeScript interfaces, shared domain types (`app.ts`, `calculator_modes.ts`, `chopra_sim.ts`, `english_msc.ts`, `advanced_topics.ts`), and automated architecture guard tests. | `src/contracts/` only |
 | **Platform** | `src/platform/` | Cross-cutting browser, network, storage, WebGL capability/lifecycle, HTTP cache, image delivery, reduced-motion, Liquid Glass policy, KaTeX CSS optimization, and external media CDN URL resolution (`media_resolver.ts`). | `src/contracts/`, `src/platform/` |
-| **Data** | `src/data/` | Pure declarative content & curriculum datasets: 17 shared/core catalogs at root, 13 faculty folders under `src/data/faculties/fac01..fac13/`, and the CE-801 Fluid Mechanics curriculum under `src/data/fluids_course/`. Zero DOM or UI imports. | `src/contracts/`, `src/platform/`, `src/data/` |
-| **Domain Logic (`lib`)** | `src/lib/` | Pure, DOM-independent TypeScript solvers, physics/FEM engines, parsers, and app-wide services (hash router, dynamic faculty lesson loader, reader mode, study progress, KaTeX LaTeX engine) organized into 12 domain folders. | `src/contracts/`, `src/platform/`, `src/data/`, `src/lib/` |
+| **Data** | `src/data/` | Shared catalogs, [faculty guides and lesson sources](../../src/data/faculties/AGENTS.md) and the CE-801 curriculum in `src/data/fluids_course/`. No DOM or UI imports. | `src/contracts/`, `src/platform/`, `src/data/` |
+| **Domain Logic (`lib`)** | `src/lib/` | Pure, DOM-independent TypeScript solvers, physics/FEM engines, parsers, and app-wide services (History API router with legacy hash support, dynamic faculty lesson loader, reader mode, study progress, KaTeX LaTeX engine) organized by domain. | `src/contracts/`, `src/platform/`, `src/data/`, `src/lib/` |
 | **UI Components** | `src/components/` | Modular React presentation, interactive calculators, SVG engineering diagrams, KaTeX formula rendering, Formula Intelligence popovers, Three.js 3D studios, and adaptive Liquid Glass wrappers. | Everything except `src/app/` |
-| **App Shell** | `src/app/` & `src/App.tsx` | Top-level SPA composition: hash-route synchronization, lazy-loaded view boundaries (`lazy_views.tsx`), header & mobile navigation dock, and top-level view containers (`ChaptersDirectoryView`, `ChapterStudioView`, `AnimationsStudioView`, `SavedLibraryView`). | Any layer below |
+| **App Shell** | `src/app/` & `src/App.tsx` | Top-level SPA composition: History API route synchronization, lazy-loaded view boundaries (`lazy_views.tsx`), header & mobile navigation dock, and top-level view containers (`ChaptersDirectoryView`, `ChapterStudioView`, `AnimationsStudioView`, `SavedLibraryView`). | Any layer below |
 
 ---
 
 ## 3. Domain Organization Inside `src/data/` and `src/lib/`
 
 ### `src/data/` Layout
-- **Root (17 shared files):** `university_faculties.ts`, `university_lessons_types.ts`, `faculty_foundations.ts`, `mecmovies.json`, `chapters_rich.ts`, `chapter_lessons_full.ts`, `calculators_catalog.ts`, `exams_bank.ts`, `solved_problems_bank.ts`, `translations_fa.ts`, etc.
-- **`src/data/faculties/fac01/` .. `fac13/` (99 files):** Every `facXX_*` and `chopra_*` (Faculty 7) module lives inside its corresponding faculty folder.
+- [The faculty catalog](../../src/data/university_faculties.ts), [home summaries](../../src/data/home_catalog_lite.ts), [foundations](../../src/data/faculty_foundations.ts) and [prerequisite graph](../../src/data/curriculum_graph.ts) describe the same university from different views.
+- [The 14-faculty index](../../src/data/faculties/AGENTS.md) links to a local `AGENTS.md` for each faculty. `fac01` through `fac13` contain the source banks. [CE-050](../../src/data/faculties/fac14/AGENTS.md) draws from fac01, fac10 and fac12. Its directory documents the mapping.
+- [GuidedCourse](../../src/components/mechanics/study/GuidedCourse.tsx) renders the illustrated reading and studio for ST-102, ST-103 and ST-105. [UniversityLessonView](../../src/components/lesson/UniversityLessonView.tsx) selects a course by subtopic ID. [The lab registry](../../src/components/lesson/lesson_lab_registry.tsx) loads the view on demand. See the [statics guide](../../src/data/faculties/fac01/AGENTS.md) for the corresponding data, physics tests and integration points.
 - **`src/data/fluids_course/`:** Dedicated 14-chapter CE-801 Fluid Mechanics curriculum, virtual lab datasets, and assessments (documented in [`../FLUID_MECHANICS_COURSE_ARCHITECTURE.md`](../FLUID_MECHANICS_COURSE_ARCHITECTURE.md)).
 
-### `src/lib/` Layout (12 Domain Folders + Shared Core)
-- **Root (shared app-wide services):** `hash_route.ts`, `faculty_lessons_loader.ts`, `route_prefetch.ts`, `study_progress.ts`, `reader_mode_engine.ts`, `katex_latex_engine.ts`, `diagram_subvariant.ts`, `mechanics_3d_mode.ts`, `calc_input_utils.ts`.
+### `src/lib/` Layout by domain
+- Shared services live in [routing](../../src/lib/routing/), [faculty loading](../../src/lib/faculty/), [progress](../../src/lib/learning/), [reader](../../src/lib/reader/) and [math](../../src/lib/math/).
 - **`src/lib/mechanics/`** — Statics, strength of materials, stress–strain, Beam48, advanced mechanics math.
 - **`src/lib/structural/`** — 2D Frame & Truss FEM (`frame2d_*`), matrix stiffness, determinate/indeterminate structures, energy methods, influence lines, stability/nonlinear, FEM mesh, dynamics.
 - **`src/lib/concrete/`** — Concrete calculators, ACI 318 RC labs, advanced RC & Phase 10 engines.
@@ -98,9 +99,9 @@ Every pull request and local `npm run check` runs **`src/contracts/architecture_
 ## 5. Performance, Code Splitting & Runtime Delivery
 
 - **Lazy Views & Retry Protection (`src/app/lazy_views.tsx`):** Heavy portals (Faculty Hub, 3D Studio, Calculators, Assignments, Formula Intelligence, Liquid Glass) are lazily loaded behind `React.Suspense` with chunk-retry protection (`lazyWithRetry`).
-- **Per-Faculty Chunk Splitting (`vite.config.ts` & `src/lib/faculty_lessons_loader.ts`):** Faculty lesson banks (`fac01`..`fac13`) are split into dedicated JS chunks and loaded on demand (including priority single-chunk hydration for large multi-phase faculties like `fac04`, `fac08`, and `fac10`).
-- **External Media CDN Resolution (`src/platform/media_resolver.ts`):** Audio podcasts and heavy media resolve cleanly through `VITE_MEDIA_BASE_URL` with automatic fallback (`VITE_MEDIA_FALLBACK_BASE_URL`) and local `/assets/...` development support. See [`ADR-0002`](./ADR-0002-external-media-cdn-strategy.md).
-- **Server (`server.ts`):** Express 4 hosts Vite middleware in development and serves pre-built static assets with weak ETags, Brotli/Gzip negotiation (`src/platform/http_cache_policy.ts`), `/healthz`, `/readyz`, and `/api/chapters` in production.
+- [The faculty lesson loader](../../src/lib/faculty/faculty_lessons_loader.ts) loads standard lessons on demand. The `fac04`, `fac08`, `fac10` and `fac12` maps support priority loading for a single deep link. Check both direct and full-bank loading when changing those maps. [EnglishCoreHub](../../src/components/english/EnglishCoreHub.tsx) handles `fac13` separately.
+- **External Media CDN Resolution (`src/platform/media/media_resolver.ts`):** Audio podcasts and heavy media resolve cleanly through `VITE_MEDIA_BASE_URL` with automatic fallback (`VITE_MEDIA_FALLBACK_BASE_URL`) and local `/assets/...` development support. See [`ADR-0002`](./ADR-0002-external-media-cdn-strategy.md).
+- **Server (`server.ts`):** Express 4 hosts Vite middleware in development and serves pre-built static assets with weak ETags, Brotli/Gzip negotiation (`src/platform/storage/http_cache_policy.ts`), `/healthz`, `/readyz`, and `/api/chapters` in production.
 
 ---
 

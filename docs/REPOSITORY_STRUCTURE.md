@@ -1,4 +1,4 @@
-# نقشهٔ ساختار مخزن — دانشگاه عمرانی
+# نقشهٔ ساختار مخزن — دانشگاه عمران
 
 راهنمای انسان و عامل تازه‌وارد: هر چیز کجاست و فایل تازه کجا باید برود.
 قانون کلی: **هیچ پوشه‌ای انبار فایل‌های بی‌ربط نیست**؛ هر فایل در پوشهٔ موضوعی خودش است.
@@ -15,6 +15,12 @@
 | `src/platform/` | زیرساخت مرورگر: `media/`، `storage/`، `webgl/`، `i18n/`، `math/`، `loading/`، `preferences/`، `design/`، `seo/`؛ فقط از `contracts` و خودش import می‌کند |
 | `src/lib/` | منطق خالص بدون DOM در پوشه‌های دامنه‌ای: `journey/`، `routing/`، `faculty/`، `learning/`، `reader/`، `search/`، `calculators/` و دامنه‌های مهندسی |
 | `src/data/` | دادهٔ خالص: `faculties/facXX/` درس‌های هر دانشکده، `arshad/` بانک سؤال کنکور ارشد، `journey/` کاتالوگ مسیر یادگیری، `chapters/` فصل‌های مکانیک، و کاتالوگ‌های مشترک در ریشهٔ data |
+
+## راهنمای کار روی دانشکده‌ها
+
+[فهرست راهنماهای دانشکده‌ها](../src/data/faculties/AGENTS.md) به ۱۴ فایل `AGENTS.md` در پوشه‌های `fac01` تا `fac14` وصل است. در تغییر نمای درس یا محاسبه‌گر هم راهنمای دانشکده را بخوانید. [علوم پایه](../src/data/faculties/fac14/AGENTS.md) محتوای خود را از سه پوشه می‌خواند و [زبان](../src/data/faculties/fac13/AGENTS.md) مرکز جداگانه دارد.
+
+برای ردیابی درس، [کاتالوگ](../src/data/university_faculties.ts) را به [بارگذار](../src/lib/faculty/faculty_lessons_loader.ts) و [نمای درس](../src/components/lesson/UniversityLessonView.tsx) دنبال کنید. برای درس‌های مرحله‌ای از [قالب مشترک](../src/components/mechanics/study/GuidedCourse.tsx) و [نمونه‌های استاتیک](../src/data/faculties/fac01/AGENTS.md) استفاده کنید.
 
 ## backend/
 سرور و ماژول‌هایش (`modules/`، `db/`، `backup/`، `infra/`، `readiness/`)؛ ورودی `backend/index.ts`.
