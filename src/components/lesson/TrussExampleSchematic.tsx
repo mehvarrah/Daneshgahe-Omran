@@ -131,7 +131,7 @@ const TRUSS_CONFIGS: Record<'f1_trusses' | 'f2_truss_analysis', TrussWorkedConfi
     pinNode: 'A',
     rollerNode: 'D',
     cutMembers: ['EF', 'BF', 'BC'],
-    cutXWorld: 6.3,
+    cutXWorld: 6,
     momentCenters: ['B', 'F'],
   },
 
@@ -246,7 +246,7 @@ export function TrussExampleSchematic({
   const padTop = 58;
   const padBottom = 92;
   const drawW = 384;
-  const drawH = 148;
+  const drawH = (drawW / totalW) * cfg.heightM;
   const svgW = drawW + padX * 2;
   const svgH = drawH + padTop + padBottom;
 

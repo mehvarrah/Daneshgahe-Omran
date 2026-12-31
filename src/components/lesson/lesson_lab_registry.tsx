@@ -1,4 +1,7 @@
 import { lazy } from 'react';
+import { lazyWithRetry } from '../../platform/loading/lazy_import';
+
+export const TrussStudio = lazyWithRetry(() => import('../mechanics/truss/TrussStudio'));
 
 /**
  * Lazy registry of every interactive lab / studio / diagram that a lesson can

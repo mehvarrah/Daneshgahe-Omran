@@ -6,6 +6,7 @@ import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
 import {
   HighwayVisualStudio,
   StaticsLessonDiagram,
+  TrussStudio,
   StructuralDiagram,
   StructuralIntroSandbox,
   DeterminateStructuresLab,
@@ -150,6 +151,7 @@ import type { CalculatorId } from '../calculators/EngineeringCalculatorsView';
 import type { MathDiagramType } from '../math/MathLessonDiagram';
 import { LessonPractice } from './LessonPractice';
 import { LessonEquation } from './LessonEquation';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { ViewportSection } from '../ui/ViewportSection';
 import { getImageDeliveryAttrs } from '../../platform/media/image_asset_policy';
 import { FAC01_BIBLIOGRAPHY } from '../../data/faculties/fac01/fac01_core_curriculum';
@@ -270,7 +272,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const mechanics = lesson.facultyId === 'fac01';
-  const sharedStaticsHero = mechanics && lesson.subtopicId !== 'f1_trusses' && !!lesson.diagramType;
+  const trussLesson = lesson.subtopicId === 'f1_trusses';
+  const sharedStaticsHero = mechanics && !!lesson.diagramType;
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [enlarged, setEnlarged] = useState(false);
@@ -974,7 +977,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <ChopraCh05TextbookStudio fa={isRtl} />
           </Suspense>
         )}
-        {mechanics && lesson.diagramType && (
+        {trussLesson ? (
+          <div>
+            <ErrorBoundary langMode={langMode} fallbackTitleFa="خطا در نمایش استودیوی خرپا" fallbackTitleEn="Truss studio could not load">
+              <Suspense fallback={<div role="status" className="min-h-72">{isRtl ? 'آماده‌سازی خرپا…' : 'Loading truss…'}</div>}>
+                <TrussStudio lang={langMode} />
+              </Suspense>
+            </ErrorBoundary>
+            <details className="ce-prerequisites">
+              <summary>{isRtl ? 'اثر ارتفاع خرپا بر نیروی اعضا' : 'How truss height affects member forces'}</summary>
+              <ConceptPlate topic="truss_joint_section" lang={langMode} />
+            </details>
+          </div>
+        ) : mechanics && lesson.diagramType && (
           <ConceptPlate key={lesson.subtopicId} topic={lesson.diagramType} lang={langMode} />
         )}
         {mechanics && facultyPodcastForLesson(lesson.subtopicId) && (
