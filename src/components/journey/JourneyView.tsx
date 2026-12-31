@@ -56,7 +56,8 @@ import {
   buildSmartKonkoorPlan,
   readPlannerConfig,
 } from '../../lib/journey/smart_planner';
-import { loadProgress as loadReverseProgress } from '../../lib/konkoor_reverse/storage';
+import { mergeStudy } from '../../lib/journey/study_records';
+import { arcadeXpSource, loadProgress as loadReverseProgress } from '../../lib/konkoor_reverse/storage';
 import { repairItems } from '../../lib/journey/mistake_repair';
 import { addExamMistakes } from '../../lib/journey/exam_mistakes';
 import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
@@ -645,8 +646,17 @@ function Roadmap({
   const streak = computeStreakWithRestDays(p, motivationStore, now).effectiveStreak;
 
   // Live cross-module pulse: refreshes when switching tabs or updating progress
+  const [savedArcadeXp, setSavedArcadeXp] = useState(0);
+  const reverseProgress = useMemo(() => loadReverseProgress(owner), [owner, examTab, savedArcadeXp, now]);
+  const localXp = reverseProgress.memoryArcade?.xp ?? 0;
+  useEffect(() => {
+    if (!owner || !localXp) return;
+    const source = arcadeXpSource(owner);
+    if (!source || (p.study?.arcadeXp?.[source] ?? 0) >= localXp) return;
+    commit({ ...p, study: mergeStudy(p.study, { arcadeXp: { [source]: localXp } }) });
+  }, [owner, localXp, p, commit]);
+
   const crossPulse: JourneyCrossPulse = useMemo(() => {
-    const reverseProgress = loadReverseProgress(owner);
     const practiceState = readPracticeState(defaultSourceForGoal(p.goal), owner);
     const practiceOverview = computePracticeOverview(
       practiceState,
@@ -668,6 +678,7 @@ function Roadmap({
       : null;
 
     return buildJourneyCrossPulse({
+      journey: p,
       masteryStore,
       reverseProgress,
       practice: {
@@ -678,7 +689,7 @@ function Roadmap({
       },
       topPlannedSubject,
     });
-  }, [owner, examTab, p, masteryStore, due.length, now]);
+  }, [owner, reverseProgress, p, masteryStore, due.length, now]);
 
   return (
     <>
@@ -862,6 +873,7 @@ function Roadmap({
               }
             >
               <KonkoorReverseHub
+                onArcadeXp={setSavedArcadeXp}
                 langMode={langMode}
                 examDate={p.examDate ?? undefined}
                 onUpdateExamDate={(date) => commit({ ...p, examDate: date || null })}

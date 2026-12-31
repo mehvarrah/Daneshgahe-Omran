@@ -45,6 +45,7 @@ interface KonkoorReverseHubProps {
   onUpdateExamDate?: (date: string) => void;
   onOpenArchive?: () => void;
   onPractice: (item: Item) => void;
+  onArcadeXp: (xp: number) => void;
 }
 
 export function KonkoorReverseHub(props: KonkoorReverseHubProps) {
@@ -70,7 +71,7 @@ function readHistoryGameDomain(): MemoryDomain {
 }
 
 function StudentHub({
-  langMode, examDate, onUpdateExamDate, onOpenArchive, onPractice, owner,
+  langMode, examDate, onUpdateExamDate, onOpenArchive, onPractice, onArcadeXp, owner,
 }: KonkoorReverseHubProps & { owner: string | null }) {
   const isEn = langMode === 'en';
   const {tab: activeTab, subject, go: setActiveTab} = useReverseSection();
@@ -91,8 +92,10 @@ function StudentHub({
   }, []);
 
   useEffect(() => {
-    setSaveFailed(!saveProgress(progress, owner));
-  }, [progress, owner]);
+    const saved = saveProgress(progress, owner);
+    setSaveFailed(!saved);
+    if (saved && owner) onArcadeXp(progress.memoryArcade?.xp ?? 0);
+  }, [progress, owner, onArcadeXp]);
 
   const practice = (id: string) => {
     const item = bankItem(id);

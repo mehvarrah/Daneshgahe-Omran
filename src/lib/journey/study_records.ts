@@ -116,7 +116,13 @@ export function toggleBookmark(marks: BookmarkRecord[] = [], item: { id: string;
     saved: !prev?.saved, updatedAt: Math.max(now, (prev?.updatedAt ?? 0) + 1) }]);
 }
 
+// A local arcade save is cumulative. Merge retries by maximum within that
+// save, then sum independent saves (other devices or a fresh login).
+export const arcadeSourceSchema = z.string().regex(/^[a-z0-9][a-z0-9_-]{7,63}$/i);
+const arcadeXpSchema = z.record(arcadeSourceSchema, z.number().int().min(0).max(10_000_000));
+
 export const studySchema = z.object({
+  arcadeXp: arcadeXpSchema.optional(),
   bookmarks: z.array(bookmarkSchema).max(4096).optional(),
   focus: z.array(focusRecordSchema).max(focusHistoryLimit).optional(),
   notebook: MasteryNotebookStoreSchema.optional(),
@@ -131,6 +137,12 @@ export function mergeStudy(a?: StudyRecords, b?: StudyRecords): StudyRecords | u
   const left = a.notebook;
   const right = b.notebook;
   const result: StudyRecords = {};
+  if (a.arcadeXp || b.arcadeXp) {
+    result.arcadeXp = { ...a.arcadeXp };
+    for (const [source, xp] of Object.entries(b.arcadeXp ?? {})) {
+      result.arcadeXp[source] = Math.max(result.arcadeXp[source] ?? 0, xp);
+    }
+  }
   if (a.bookmarks || b.bookmarks) result.bookmarks = mergeBookmarks(a.bookmarks, b.bookmarks);
   if (a.focus || b.focus) result.focus = mergeFocus(a.focus, b.focus);
   if (left && right) {

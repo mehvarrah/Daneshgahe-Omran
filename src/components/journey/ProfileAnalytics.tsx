@@ -136,7 +136,7 @@ export const ProfileAnalytics: React.FC<ProfileAnalyticsProps> = ({
     <div className="jy-analytics" data-testid="profile-analytics">
       {/* 1. Activity Rings + Real Summary */}
       <section className="jy-panel" aria-labelledby="jy-an-rings-title">
-        <ActivityPortrait calendar={report.calendar} xp={p.xp} streak={streak} best={p.bestStreak} en={isEn}/>
+        <ActivityPortrait calendar={report.calendar} xp={crossPulse?.totalXp ?? p.xp} streak={streak} best={p.bestStreak} en={isEn}/>
         <div className="jy-an-head">
           <h2 id="jy-an-rings-title">
             <Activity size={20} aria-hidden="true" />

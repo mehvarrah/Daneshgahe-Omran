@@ -131,7 +131,7 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
         </button>
         <div className="jy-stats">
           <div data-testid="journey-strip-streak"><Flame/><strong>{n(streak)} {t('روز', streak === 1 ? 'day' : 'days')}</strong>{t('استمرار', 'Streak')}</div>
-          <div><Zap/><strong>{n(p.xp)}</strong>{t('امتیاز', 'Total XP')}</div>
+          <div><Zap/><strong>{n(crossPulse?.totalXp ?? p.xp)}</strong>{t('امتیاز', 'Total XP')}</div>
           <div title={t('زمان ثبت‌شدهٔ تمرکز، تمرین و آزمون امروز', 'Recorded focus, practice and exam time today')}><Timer/>
             <strong>{duration(week[6].milliseconds, fa)}</strong>{t('مطالعه امروز', 'Study today')}
           </div>

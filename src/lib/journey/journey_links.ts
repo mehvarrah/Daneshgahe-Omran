@@ -10,6 +10,7 @@ import { KONKOOR_FORMULAS } from '../../data/konkoor_reverse/formulas';
 import { QUESTION_BANK } from '../../data/konkoor_reverse/question_bank';
 import { getMissedQuestionIds } from '../konkoor_reverse/adaptive_engine';
 import { computeFormulaStats } from '../konkoor_reverse/formula_engine';
+import type { Progress } from './progress_state';
 import type { MasteryNotebookStore } from './study_records';
 
 export type ReverseHubTab = Exclude<ReverseViewTab, 'archive'>;
@@ -183,6 +184,7 @@ export interface JourneyCrossPulse {
   masteredFormulasCount: number;
   totalFormulasCount: number;
   reverseMissedCount: number;
+  totalXp: number;
   memoryArcadeXp: number;
   memoryGamesCompleted: number;
   memoryMasteredCards: number;
@@ -197,6 +199,7 @@ export interface JourneyCrossPulse {
 export function buildJourneyCrossPulse(input: {
   masteryStore: MasteryNotebookStore;
   reverseProgress: ReversePersistedProgress;
+  journey: Pick<Progress, 'xp' | 'study'>;
   practice: PracticePulseInput;
   topPlannedSubject?: PlannedFocusHint | null;
 }): JourneyCrossPulse {
@@ -208,6 +211,9 @@ export function buildJourneyCrossPulse(input: {
   const missedSet = new Set(getMissedQuestionIds(reverseProgress.attempts ?? []));
   const reverseMissedCount = QUESTION_BANK.filter((q) => missedSet.has(q.id)).length;
   const arcade = reverseProgress.memoryArcade;
+  const syncedXp = Object.values(input.journey.study?.arcadeXp ?? {}).reduce((sum, xp) => sum + xp, 0);
+  // Guest or legacy saves can predate the first account sync.
+  const memoryArcadeXp = Math.max(syncedXp, arcade?.xp ?? 0);
   const memoryMasteredCards = arcade
     ? Object.values(arcade.itemMastery ?? {}).filter((m) => m.level >= 3).length
     : 0;
@@ -229,7 +235,8 @@ export function buildJourneyCrossPulse(input: {
     masteredFormulasCount: formulaStats.masteredCount,
     totalFormulasCount: KONKOOR_FORMULAS.length,
     reverseMissedCount,
-    memoryArcadeXp: arcade?.xp ?? 0,
+    totalXp: input.journey.xp + memoryArcadeXp,
+    memoryArcadeXp,
     memoryGamesCompleted: arcade?.gamesCompleted ?? 0,
     memoryMasteredCards,
     openMistakesCount,

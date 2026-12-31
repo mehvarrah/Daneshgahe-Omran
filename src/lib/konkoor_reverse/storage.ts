@@ -9,9 +9,21 @@ import type {
   QuizMode,
   SubjectId,
 } from '../../contracts/konkoor_reverse';
-import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
+import { arcadeSourceSchema } from '../journey/study_records';
+import { createJourneyAttemptId } from '../journey/sync_merge';
+import { getSafe, setSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
 
 const STORAGE_KEY = 'omran_konkoor_reverse_v1';
+
+// The source and its local counter are both purged on logout. Never
+// publish an unstable ID: a retry would credit the same XP twice.
+export function arcadeXpSource(owner: string): string | null {
+  const key = journeyKey(STORAGE_KEY + '::xp', owner);
+  const existing = arcadeSourceSchema.safeParse(getSafe(key));
+  if (existing.success) return existing.data;
+  const source = createJourneyAttemptId();
+  return setSafe(key, source) ? source : null;
+}
 
 const MEMORY_GAME_KINDS: readonly MemoryGameKind[] = [
   'true_or_trap',
@@ -161,7 +173,7 @@ function sanitizeMemoryArcade(raw: unknown): MemoryArcadeProgress {
   }
 
   return {
-    xp: xp !== null && xp >= 0 ? Math.floor(xp) : 0,
+    xp: xp !== null && xp >= 0 && xp <= 10_000_000 ? Math.floor(xp) : 0,
     streak: streak !== null && streak >= 0 ? Math.floor(streak) : 0,
     bestCombo: bestCombo !== null && bestCombo >= 0 ? Math.floor(bestCombo) : 0,
     gamesCompleted: gamesCompleted !== null && gamesCompleted >= 0 ? Math.floor(gamesCompleted) : 0,

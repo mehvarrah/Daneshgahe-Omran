@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-31 — Codex · Reverse engineering XP (baseline efbbff1)
+- JourneyView and KonkoorReverseHub sync signed-in arcade counters via study.arcadeXp. Profile and Today include them once. Lesson XP, reviews and guest data stay separate.
+- npm run check (918 unit, 53 backend), lint and build passed. Local Chromium reproduced 340 missing XP, verified 340 → 350 through gameplay, Today, Profile and a fresh login. Checked profile at 320–1280 px.
+- Publishing to main. After rollout, open Journey in the original signed-in browser to sync existing scores. Previously cleared local scores cannot be recovered.
+
 ### 2026-12-31 — Codex · Path, chapter map and MSc roadmap (baseline cc7d2e3)
 - Reworked BridgeChapterMap, ExamRoadmap and ExamCourse with RoadmapVista, chapter-map.css and exam-roadmap.css. Added compact chapter navigation, step and topic search, topic review and direct year selection. Course order, question identities, scoring and saved formats are unchanged.
 - npm run check passed. Lint and production build passed after the topic picker update. The six-subject audit replayed and restored 1,744 responses across 535 steps. Chromium covered five views at 320–1320 px, fa/bi/en, light/dark, chapter filters, keyboard resume, practice, Back, offline year selection and reload.

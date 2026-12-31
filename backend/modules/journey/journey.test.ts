@@ -60,3 +60,20 @@ test('a live exam fingerprint is idempotent and only unique inside the same acco
   assert.notEqual((await repo.createExamAttempt('b', data)).id, a.id);
   assert.equal((await repo.listExamAttempts('a')).length, 1);
 });
+
+test('arcade XP survives retries and two devices without changing lesson XP or reviews', async () => {
+  const repo = new InMemoryJourneyRepository();
+  const save = (source: string, xp: number) => repo.sync({
+    userId: 'player', pendingAttempts: [], study: { arcadeXp: { [source]: xp } },
+  });
+  await save('browserA', 100);
+  await save('browserB', 50);
+  await save('browserA', 340);
+  await save('browserA', 340);
+  const retry = await save('browserA', 100);
+  const progress = progressSchema.parse(retry.state.progress);
+  assert.deepEqual(progress.study?.arcadeXp, { browserA: 340, browserB: 50 });
+  assert.equal(progress.xp, 0);
+  assert.deepEqual(progress.records, {});
+  assert.equal(await repo.getState('other'), null);
+});

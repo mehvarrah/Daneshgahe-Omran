@@ -60,6 +60,8 @@ function salvageEntries(
 function salvageStudy(value: unknown): unknown {
   if (!isRecord(value)) return undefined;
   const study: Record<string, unknown> = {};
+  const arcadeXp = studySchema.shape.arcadeXp.safeParse(value.arcadeXp);
+  if (arcadeXp.success && arcadeXp.data) study.arcadeXp = arcadeXp.data;
   const bookmarks = salvageEntries(studySchema.shape.bookmarks, value.bookmarks, 4096);
   if (bookmarks) study.bookmarks = bookmarks;
   const focus = salvageEntries(studySchema.shape.focus, value.focus, 240);

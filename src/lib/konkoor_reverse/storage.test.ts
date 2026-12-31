@@ -50,7 +50,7 @@ test('sanitizeProgress keeps valid entries and drops malformed ones', () => {
   assert.equal(cleaned.dailyStudyMinutes, 60);
 });
 
-import { loadProgress, saveProgress, clearProgress } from './storage';
+import { arcadeXpSource, loadProgress, saveProgress, clearProgress } from './storage';
 import { clearQuizDraft, loadQuizDraft, saveQuizDraft } from './quiz_session';
 
 function createMemoryStorage(): Storage {
@@ -99,6 +99,10 @@ test('reverse-engineering progress and quiz drafts stay strictly isolated by own
     userA.bookmarkedIds = ['geo-q1', 'geo-q2'];
     userA.dailyStudyMinutes = 60;
     saveProgress(userA, 'user-a');
+    const source = arcadeXpSource('user-a');
+    assert.ok(source);
+    assert.equal(arcadeXpSource('user-a'), source);
+    assert.notEqual(arcadeXpSource('user-b'), source);
 
     assert.deepEqual(loadProgress('guest').bookmarkedIds, ['math-q1']);
     assert.equal(loadProgress('guest').dailyStudyMinutes, 15);

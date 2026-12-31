@@ -63,6 +63,7 @@ test('buildJourneyCrossPulse prioritizes due formulas, then missed quiz items, t
   // Note: fresh progress has 0 reviewed formulas, so dueCount = KONKOOR_FORMULAS.length (all unseen due)
   // Let's test both due formulas and zero-due formulas cleanly.
   const pulseWithDue = buildJourneyCrossPulse({
+    journey: { xp: 20 },
     masteryStore: emptyMastery,
     reverseProgress: baseReverse,
     practice: { dueCount: 3, mistakesCount: 1, masteredCount: 5, totalCards: 40 },
@@ -73,6 +74,7 @@ test('buildJourneyCrossPulse prioritizes due formulas, then missed quiz items, t
       minutes: 45,
     },
   });
+  assert.equal(pulseWithDue.totalXp, 20);
   assert.equal(pulseWithDue.quickPracticeDue, 3);
   assert.equal(pulseWithDue.quickPracticeMistakes, 1);
   assert.equal(pulseWithDue.quickPracticeMastered, 5);
@@ -96,6 +98,7 @@ test('buildJourneyCrossPulse prioritizes due formulas, then missed quiz items, t
     },
   };
   const pulseRich = buildJourneyCrossPulse({
+    journey: { xp: 20 },
     masteryStore: {
       ...emptyMastery,
       mistakes: [
@@ -132,7 +135,22 @@ test('buildJourneyCrossPulse prioritizes due formulas, then missed quiz items, t
   });
 
   assert.equal(pulseRich.memoryArcadeXp, 340);
+  assert.equal(pulseRich.totalXp, 360);
   assert.equal(pulseRich.memoryGamesCompleted, 6);
   assert.equal(pulseRich.memoryMasteredCards, 2);
   assert.equal(pulseRich.openMistakesCount, 1);
+});
+
+test('profile counts arcade XP once before and after sync, including a fresh browser', () => {
+  const reverseProgress = createEmptyProgress();
+  const journey = { xp: 20, study: { arcadeXp: { browserA: 340, browserB: 50 } } };
+  const input = {
+    journey, reverseProgress, masteryStore: emptyMasteryStore(),
+    practice: { dueCount: 0, mistakesCount: 0, masteredCount: 0, totalCards: 0 },
+  };
+  assert.equal(buildJourneyCrossPulse(input).totalXp, 410);
+  reverseProgress.memoryArcade!.xp = 340;
+  assert.equal(buildJourneyCrossPulse(input).totalXp, 410);
+  assert.equal(journey.xp, 20);
+  assert.equal(buildJourneyCrossPulse({ ...input, journey: { xp: 0 } }).totalXp, 340);
 });
