@@ -13,6 +13,7 @@ import { recentStudy } from '../../lib/journey/today';
 import { missionTitle } from '../../lib/journey/missions';
 import { missionIds } from '../../lib/journey/mission_catalog';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
+import { useOptionalCloudAuth } from '../account/CloudAuthContext';
 import { BridgeSkyline } from './BridgeSkyline';
 import { ExamCountdown } from './ExamCountdown';
 
@@ -73,7 +74,9 @@ export function TodayPlan({ p, now, lang, rec, summary, streak, greet, onContinu
   const fa = lang !== 'en';
   const t = (a: string, b: string) => fa ? a : b;
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
-  const name = useOptionalAccountSession()?.profile?.displayName?.trim().split(/\s+/)[0];
+  const accountSession = useOptionalAccountSession();
+  const cloudAuth = useOptionalCloudAuth();
+  const name = (accountSession?.profile?.displayName ?? cloudAuth?.user?.displayName)?.trim().split(/\s+/)[0];
   const week = useMemo(() => recentStudy(p, now), [p, now]);
   const { daily, due, mistakes } = summary;
   const open = p.study?.notebook?.mistakes.filter(m => !m.resolved) ?? [];

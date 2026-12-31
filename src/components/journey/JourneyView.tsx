@@ -64,8 +64,7 @@ import { mergeStudy } from '../../lib/journey/study_records';
 import { arcadeXpSource, loadProgress as loadReverseProgress } from '../../lib/konkoor_reverse/storage';
 import { repairItems } from '../../lib/journey/mistake_repair';
 import { addExamMistakes } from '../../lib/journey/exam_mistakes';
-import { readCustomExamDraft } from '../../lib/journey/custom_exam_draft';
-import { readSession, sessionKey, readPlacement, type BankPosition } from '../../lib/journey/session_draft';
+import { readSession, sessionKey, type BankPosition } from '../../lib/journey/session_draft';
 import { removeSafe } from '../../platform/storage/safe_storage';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
 import type { Item } from '../../lib/journey/missions';
@@ -1013,15 +1012,9 @@ function StudentJourney(chrome: JourneyChrome) {
     if (!state?.lesson && (state?.journeyPage === 'reverse_engineering' || state?.journeyPage === 'roadmap')) return null;
     return resume?.run ?? null;
   });
-  const [resumePlacement] = useState(() => !!readPlacement(owner));
-  const [resumeCustomExam] = useState(() => !!readCustomExamDraft(owner));
   const timedExam = useTimedExam(waiting ? null : p, commit);
   const focus = useFocusTimer(owner, waiting ? null : p, commit);
-  const [examTab, setExamTab] = useJourneyPage(
-    timedExam.draft && !timedExam.draft.finishedAt ? 'arshad_archive' : resumeCustomExam ? 'custom_exam'
-      : resumePlacement ? 'mastery_mistakes'
-      : focus.draft && focus.draft.state !== 'done' ? 'focus' : 'today'
-  );
+  const [examTab, setExamTab] = useJourneyPage('today');
   const masteryStore = p?.study?.notebook ?? emptyMasteryStore();
   const setMasteryStore = (notebook: MasteryNotebookStore) => {
     commit({ ...p, study: { ...p.study, notebook } });
@@ -1066,7 +1059,7 @@ function StudentJourney(chrome: JourneyChrome) {
       commit({ ...p, study: mergeStudy(p.study, patch) });
     }
   }, [waiting, owner, p, commit]);
-  const [openPlacementOnMount, setOpenPlacementOnMount] = useState(resumePlacement);
+  const [openPlacementOnMount, setOpenPlacementOnMount] = useState(false);
   const [selectedInteractiveId, setSelectedInteractiveId] = useState<string | null>(null);
   const [bankPosition, setBankPosition] = useState<BankPosition | undefined>(resume?.run.bankPosition);
   const [selectedArshadYear, setSelectedArshadYear] = useState<ArshadExamYear['year']>(1405);

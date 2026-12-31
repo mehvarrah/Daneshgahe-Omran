@@ -31,6 +31,7 @@ import {
   type StudySessionModeId,
 } from '../../data/journey/journey_mastery_catalog';
 import { useOptionalAccountSession } from '../account/AccountSessionContext';
+import { isGoogleAvatarUrl, useOptionalCloudAuth } from '../account/CloudAuthContext';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -174,10 +175,20 @@ export function JourneyHeader({ chrome }: { chrome: JourneyChrome }) {
   } = chrome;
   const fa = langMode !== 'en';
   const account = useOptionalAccountSession();
-  const isSignedIn = account?.status === 'signed_in';
+  const cloudAuth = useOptionalCloudAuth();
+  const isStandaloneSignedIn = account?.status === 'signed_in';
+  const isCloudSignedIn = cloudAuth?.isSignedIn === true;
+  const isSignedIn = isStandaloneSignedIn || isCloudSignedIn;
+  const activeDisplayName = isStandaloneSignedIn
+    ? account?.profile?.displayName
+    : cloudAuth?.user?.displayName;
+  const activeEmail = isStandaloneSignedIn ? account?.user?.email : cloudAuth?.user?.email;
+  const activeAvatarUrl = isStandaloneSignedIn
+    ? (account?.profile?.avatarUrl ?? null)
+    : (cloudAuth?.user?.avatarUrl ?? null);
   const accountLabel = isSignedIn
-    ? account?.profile?.displayName?.trim() ||
-      account?.user?.email?.split('@')[0] ||
+    ? activeDisplayName?.trim() ||
+      activeEmail?.split('@')[0] ||
       (fa ? 'حساب من' : 'Account')
     : fa
       ? 'ورود'
@@ -362,12 +373,22 @@ export function JourneyHeader({ chrome }: { chrome: JourneyChrome }) {
           className="w-11 !h-11 md:!h-10 !px-0 sm:w-auto sm:!px-3.5 font-semibold text-[#0F273B] dark:text-white"
           icon={
             isSignedIn ? (
-              <ProfileAvatar
-                size="xs"
-                avatarUrl={account?.profile?.avatarUrl ?? null}
-                displayName={account?.profile?.displayName}
-                email={account?.user?.email}
-              />
+              isGoogleAvatarUrl(activeAvatarUrl) ? (
+                <img
+                  src={activeAvatarUrl!}
+                  alt={activeDisplayName || activeEmail || ''}
+                  referrerPolicy="no-referrer"
+                  decoding="async"
+                  className="w-6 h-6 rounded-full object-cover ring-1 ring-[#173B59]/18 dark:ring-white/20 shrink-0"
+                />
+              ) : (
+                <ProfileAvatar
+                  size="xs"
+                  avatarUrl={activeAvatarUrl}
+                  displayName={activeDisplayName}
+                  email={activeEmail}
+                />
+              )
             ) : (
               <User className="w-4 h-4 text-[#173B59] dark:text-[#7CC4FF]" aria-hidden="true" />
             )
