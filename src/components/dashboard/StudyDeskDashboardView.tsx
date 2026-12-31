@@ -5,6 +5,8 @@ import {
   ArrowRight,
   BarChart3,
   Bell,
+  GraduationCap,
+  History,
   Bookmark,
   BookOpen,
   ClipboardCheck,
@@ -537,17 +539,18 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
       data-desk-surface={isSepia ? 'sepia' : theme}
       data-session-status={status}
       aria-labelledby="study-desk-heading"
-      className={`rounded-3xl border overflow-hidden transition-colors ${deskRootClass}`}
+      className={`rounded-2xl sm:rounded-3xl border overflow-hidden shadow-sm transition-colors ${deskRootClass}`}
     >
       <div className="flex flex-col lg:flex-row min-h-[680px]">
         {/* Unified Responsive Workspace Sidebar (Left/Right 256px Rail on lg+, Clean Collapsible Nav Bar on <lg) */}
         <aside
           aria-label={isFa ? 'ناوبری فضای کار دانشگاه' : 'University workspace sidebar'}
-          className={`w-full lg:w-64 shrink-0 flex flex-col justify-between border-b lg:border-b-0 lg:border-e p-4 gap-4 ${sidebarClass}`}
+          className={`w-full lg:w-56 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-e p-2 sm:p-4 gap-5 ${sidebarClass}`}
         >
           <div className="space-y-4">
             {/* Compact Workspace Brand & Role Context */}
-            <div className="flex items-center justify-between lg:justify-start gap-3 pb-3 border-b border-current/10">
+            <div className="hidden lg:flex items-center gap-2 pb-4 border-b border-current/10">
+              <GraduationCap className="size-9 shrink-0 rounded-xl bg-sky-500/10 p-1.5 text-sky-600 dark:text-sky-300" />
               <div className="min-w-0">
                 <div className="text-sm font-extrabold truncate">
                   {isFa ? 'فضای کار دانشگاه عمران' : 'University Workspace'}
@@ -566,15 +569,9 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                       : 'Browser local storage'}
                 </div>
               </div>
-              {isSignedIn && (
-                <span className="lg:hidden text-xs font-bold tabular-nums text-[#0066D6] dark:text-[#7CC4FF]">
-                  {fmtNum(universityProgress.percent)}
-                  {isFa ? '٪' : '%'}
-                </span>
-              )}
             </div>
 
-            {/* Single Unified Navigation (2-col grid on phones, inline wrap on sm-md, vertical rail on lg+) */}
+            {/* Scrollable mobile tabs and desktop navigation */}
             <nav
               aria-label={isFa ? 'بخش‌های میز مطالعه' : 'Study Desk sections'}
               className="space-y-3"
@@ -583,7 +580,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 <div className={`hidden lg:block px-2.5 pb-1 text-[11px] font-bold tracking-wide ${mutedTextClass}`}>
                   {isFa ? 'فضای مطالعه' : 'STUDY SPACE'}
                 </div>
-                <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-col gap-1.5 lg:gap-1">
+                <div className="flex overflow-x-auto lg:flex-col gap-1.5 p-1">
                   {allNavItems.map(({ id, labelFa, labelEn, Icon, count, hint }) => {
                     const active = activeTab === id;
                     const isSectionDivider = id === 'settings';
@@ -601,14 +598,14 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                           data-testid={`desk-tab-${id}`}
                           aria-current={active ? 'page' : undefined}
                           onClick={() => setActiveTab(id)}
-                          className={`min-h-[42px] lg:w-full px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center sm:justify-between gap-2 transition-colors cursor-pointer whitespace-nowrap border lg:border-transparent ${
+                          className={`min-h-11 shrink-0 lg:w-full px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center sm:justify-between gap-2 transition-colors cursor-pointer whitespace-nowrap border lg:border-transparent ${
                             active
-                              ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                              ? 'bg-[#0066D6] border-[#0066D6] text-white shadow-sm'
                               : `border-current/10 hover:bg-current/5 ${mutedTextClass} hover:text-current`
                           }`}
                         >
                           <span className="inline-flex items-center gap-2 min-w-0">
-                            <Icon className="w-4 h-4 shrink-0" />
+                            <Icon className="size-[18px] shrink-0" />
                             <span className="truncate">{isFa ? labelFa : labelEn}</span>
                           </span>
                           {count !== undefined && (
@@ -662,9 +659,9 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
         </aside>
 
         {/* Main Workspace Canvas */}
-        <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-7 space-y-6">
+        <div className="flex-1 min-w-0 p-3 sm:p-6 space-y-5">
           {/* Top Workspace Header Bar */}
-          <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-current/10 pb-5">
+          <header className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-3.5 min-w-0">
               <button
                 type="button"
@@ -700,7 +697,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
 
                 <h1
                   id="study-desk-heading"
-                  className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-balance"
+                  className="text-xl sm:text-2xl font-extrabold text-balance [overflow-wrap:anywhere]"
                 >
                   {activeTab === 'overview'
                     ? isSignedIn
@@ -769,15 +766,15 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   ) : (
                     <span className="min-w-0 leading-relaxed">
                       {isFa
-                        ? 'روی این دستگاه · ذخیره فقط در مرورگر همین دستگاه'
-                        : 'On this device · Stored locally in this browser'}
+                        ? 'ذخیره فقط در همین مرورگر'
+                        : 'Stored only in this browser'}
                     </span>
                   )}
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
               {/* Compact Reading Surface Switcher */}
               <div
                 role="group"
@@ -793,7 +790,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   data-testid="desk-surface-light"
                   onClick={() => handleSelectSurface('light')}
                   aria-pressed={!isSepia && theme === 'light'}
-                  className={`min-h-[40px] sm:min-h-[34px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-[34px] px-1.5 sm:px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     !isSepia && theme === 'light'
                       ? 'bg-white text-[#0F273B]'
                       : mutedTextClass
@@ -806,7 +803,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   data-testid="desk-surface-dark"
                   onClick={() => handleSelectSurface('dark')}
                   aria-pressed={!isSepia && theme === 'dark'}
-                  className={`min-h-[40px] sm:min-h-[34px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-[34px] px-1.5 sm:px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     !isSepia && theme === 'dark'
                       ? 'bg-[#173B59] text-white'
                       : mutedTextClass
@@ -819,7 +816,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   data-testid="desk-surface-sepia"
                   onClick={() => handleSelectSurface('sepia')}
                   aria-pressed={isSepia}
-                  className={`min-h-[40px] sm:min-h-[34px] px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-[34px] px-1.5 sm:px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     isSepia ? 'bg-[#DFCEAF] text-[#2C2217]' : mutedTextClass
                   }`}
                 >
@@ -854,7 +851,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   type="button"
                   data-testid="open-auth-modal-btn"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="min-h-[42px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[42px] px-2 sm:px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>{isFa ? 'ورود / ساخت حساب' : 'Sign in / Sign up'}</span>
@@ -993,34 +990,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
 
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
-            <div className="space-y-6">
-              {/* Guest Notice OR Unimported Local Guest Data Notice */}
-              {status !== 'loading' && !isSignedIn && (
-                <div
-                  data-testid="guest-mode-banner"
-                  className={`rounded-2xl border px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${surfaceCardClass}`}
-                >
-                  <p className={`text-sm leading-relaxed ${mutedTextClass}`}>
-                    <span className="font-bold text-current">
-                      {isFa ? 'حالت مهمان فعال است.' : 'Guest mode active.'}
-                    </span>{' '}
-                    {isFa
-                      ? 'پیشرفت شما روی همین مرورگر ذخیره می‌شود و هر زمان می‌توانید نسخهٔ JSON بگیرید یا برای همگام‌سازی وارد حساب شوید.'
-                      : 'Progress stays in this browser; export a JSON backup anytime or sign in to sync across devices.'}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={onOpenSaved}
-                      className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
-                    >
-                      <Bookmark className="w-3.5 h-3.5" />
-                      <span>{isFa ? 'پشتیبان JSON' : 'JSON backup'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
+            <div className="space-y-4">
               {isSignedIn && localFullScan.hasAnyData && (
                 <div
                   data-testid="guest-not-auto-uploaded-notice"
@@ -1076,12 +1046,21 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
               {/* Dominant Focal Anchor: Continue Studying */}
               <div
                 data-testid="dashboard-resume-card"
-                className={`rounded-2xl border p-5 sm:p-6 ${surfaceCardClass}`}
+                className={`relative isolate overflow-hidden rounded-2xl border border-current/10 ${isSepia ? 'bg-[#F4E6CA]' : 'bg-[#E3F3FF] dark:bg-[#102D48]'}`}
               >
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <img
+                  src="/images/journey-bridge.webp"
+                  alt=""
+                  className={`w-full h-32 object-cover sm:absolute sm:inset-y-0 sm:end-0 sm:h-full sm:w-1/2 ${isSepia ? 'sepia-50' : 'dark:brightness-75'}`}
+                  style={{ maskImage: `linear-gradient(to ${isFa ? 'right' : 'left'}, black 55%, transparent)` }}
+                />
+                <div className="relative flex flex-col gap-5 p-4 sm:p-6 sm:w-[62%]">
                   <div className="space-y-2 min-w-0 flex-1">
-                    <div className={`text-xs font-semibold flex flex-wrap items-center gap-x-2 gap-y-1 ${mutedTextClass}`}>
-                      <span>{isFa ? 'ادامهٔ مطالعه از آخرین نقطه' : 'Continue where you left off'}</span>
+                    <div className={`text-xs font-bold flex flex-wrap items-center gap-x-2 gap-y-1 ${isSepia ? mutedTextClass : 'text-[#005DAE] dark:text-sky-300'}`}>
+                      <Compass className="size-4" />
+                      <span>{resumeCard
+                        ? isFa ? 'ادامهٔ مطالعه' : 'Continue studying'
+                        : isFa ? 'اولین گام' : 'First steps'}</span>
                       {resumeCard && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -1125,7 +1104,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
 
                     {resumeCard ? (
                       <>
-                        <h2 className="text-xl sm:text-2xl font-extrabold leading-snug">
+                        <h2 className="text-xl sm:text-3xl font-extrabold leading-snug">
                           {resumeCard.facultyTitle}
                         </h2>
                         <p className={`text-sm ${mutedTextClass}`}>
@@ -1152,25 +1131,25 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                       </>
                     ) : (
                       <>
-                        <h2 className="text-xl sm:text-2xl font-extrabold">
-                          {isFa ? 'هنوز درسی را شروع نکرده‌اید' : 'No active lesson yet'}
+                        <h2 className="text-xl sm:text-3xl font-extrabold">
+                          {isFa ? 'آشنایی با مهندسی عمران' : 'Discover civil engineering'}
                         </h2>
                         <p className={`text-sm ${mutedTextClass}`}>
                           {isFa
-                            ? 'از صفر شروع کنید؛ رایگان و بدون ثبت‌نام هم می‌شود. بعد از اولین درس، نقطهٔ ادامهٔ مطالعه همین‌جا آماده می‌ماند.'
-                            : 'Start from zero — free, no sign-up needed. After your first lesson, your resume point will stay ready here.'}
+                            ? 'اولین درس را رایگان شروع کنید. دفعهٔ بعد از همین‌جا ادامه دهید.'
+                            : 'Start your first lesson for free. Pick up where you left off right here.'}
                         </p>
                       </>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     {resumeCard ? (
                       <button
                         type="button"
                         data-testid="resume-primary-cta"
                         onClick={() => onOpenFaculties(resumeCard.facultyId, resumeCard.lessonId)}
-                        className="min-h-[50px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                        className="min-h-11 px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <BookOpen className="w-4 h-4" />
                         <span>{isFa ? 'ادامهٔ درس' : 'Resume lesson'}</span>
@@ -1184,10 +1163,10 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                           onClick={() =>
                             onOpenCivilIntro ? onOpenCivilIntro() : onOpenFaculties('fac12', 'f12_a1')
                           }
-                          className="min-h-[50px] px-6 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                          className="min-h-11 px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-sm sm:text-base font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <BookOpen className="w-4 h-4" />
-                          <span>{isFa ? 'از صفر شروع کن' : 'Start from zero'}</span>
+                          <span>{isFa ? 'شروع درس' : 'Start lesson'}</span>
                           <DirArrow className="w-4 h-4" />
                         </button>
                         {onOpenJourney && (
@@ -1195,7 +1174,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                             type="button"
                             data-testid="dashboard-empty-journey"
                             onClick={onOpenJourney}
-                            className={`min-h-[50px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
+                            className={`min-h-11 px-3 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
                           >
                             {isFa ? 'مسیر یادگیری من' : 'My learning journey'}
                           </button>
@@ -1206,7 +1185,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenFaculties(null)}
-                      className={`min-h-[50px] px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
+                      className={`min-h-11 px-3 rounded-xl border text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${surfaceCardClass}`}
                     >
                       {isFa ? 'همهٔ دانشکده‌ها' : 'All faculties'}
                     </button>
@@ -1214,32 +1193,31 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 </div>
               </div>
 
-              {/* Quiet 4-Cell Summary Ledger */}
-              <div
-                className={`rounded-2xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-current/10 ${surfaceCardClass}`}
-              >
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setActiveTab('analytics')}
-                  className="p-4 space-y-1 text-start hover:bg-current/4 transition-colors cursor-pointer"
+                  className={`rounded-2xl border p-3 sm:p-4 space-y-1.5 text-start hover:border-blue-400 transition-colors cursor-pointer ${surfaceCardClass}`}
                 >
+                  <BookOpen className="size-9 rounded-xl p-2 bg-blue-500/10 text-blue-700 dark:text-blue-300" />
                   <div className={`text-xs ${mutedTextClass}`}>
-                    {isFa ? 'درس‌های دانشکده تکمیل‌شده' : 'Faculty lessons completed'}
+                    {isFa ? 'درس‌های تکمیل‌شده' : 'Completed lessons'}
                   </div>
-                  <div data-testid="overall-progress-fraction" className="text-xl font-extrabold tabular-nums">
+                  <div data-testid="overall-progress-fraction" dir="ltr" className="w-fit text-xl font-extrabold tabular-nums">
                     {fmtNum(universityProgress.completed)} / {fmtNum(universityProgress.total)}
                   </div>
                   <div className={`text-xs tabular-nums ${mutedTextClass}`}>
                     {fmtNum(universityProgress.percent)}
-                    {isFa ? '٪ تکمیل تأییدشده' : '% explicit'}
+                    {isFa ? '٪ پیشرفت' : '% complete'}
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('review')}
-                  className="p-4 space-y-1 text-start hover:bg-current/4 transition-colors cursor-pointer"
+                  className={`rounded-2xl border p-3 sm:p-4 space-y-1.5 text-start hover:border-blue-400 transition-colors cursor-pointer ${surfaceCardClass}`}
                 >
+                  <ClipboardCheck className="size-9 rounded-xl p-2 bg-amber-500/10 text-amber-700 dark:text-amber-300" />
                   <div className={`text-xs ${mutedTextClass}`}>
                     {isFa ? 'مرور امروز' : "Today's Review"}
                   </div>
@@ -1254,8 +1232,9 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('library')}
-                  className="p-4 space-y-1 text-start hover:bg-current/4 transition-colors cursor-pointer"
+                  className={`rounded-2xl border p-3 sm:p-4 space-y-1.5 text-start hover:border-blue-400 transition-colors cursor-pointer ${surfaceCardClass}`}
                 >
+                  <Bookmark className="size-9 rounded-xl p-2 bg-violet-500/10 text-violet-700 dark:text-violet-300" />
                   <div className={`text-xs ${mutedTextClass}`}>
                     {isFa ? 'کتابخانهٔ شخصی' : 'Personal Library'}
                   </div>
@@ -1272,8 +1251,9 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('analytics')}
-                  className="p-4 space-y-1 text-start hover:bg-current/4 transition-colors cursor-pointer"
+                  className={`rounded-2xl border p-3 sm:p-4 space-y-1.5 text-start hover:border-blue-400 transition-colors cursor-pointer ${surfaceCardClass}`}
                 >
+                  <History className="size-9 rounded-xl p-2 bg-teal-500/10 text-teal-700 dark:text-teal-300" />
                   <div className={`text-xs ${mutedTextClass}`}>
                     {isFa ? 'تاریخچهٔ آزمون‌ها' : 'Exam attempts'}
                   </div>
@@ -1290,8 +1270,8 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
 
               <p className={`text-xs leading-relaxed ${mutedTextClass}`} data-testid="progress-systems-note">
                 {isFa
-                  ? 'این اعداد پیشرفت درس‌های دانشکده را نشان می‌دهند. زنجیره، هدف روزانه و تمرین‌های «مسیر یادگیری» جدا شمرده می‌شوند و در '
-                  : 'These numbers count faculty lessons. Streak, daily goal and practice in the learning journey are counted separately, in '}
+                  ? 'زنجیره، هدف روزانه و تمرین‌ها را جداگانه در '
+                  : 'Track streaks, daily goals and practice separately in '}
                 {onOpenJourney ? (
                   <a
                     href="/journey"
@@ -1306,8 +1286,31 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 ) : (
                   <span>{isFa ? 'مسیر یادگیری من' : 'My learning journey'}</span>
                 )}
-                {isFa ? ' می‌بینیدشان.' : '.'}
+                {isFa ? ' ببینید.' : '.'}
               </p>
+
+              {status !== 'loading' && !isSignedIn && (
+                <div
+                  data-testid="guest-mode-banner"
+                  className={`rounded-xl border px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-3 ${surfaceCardClass}`}
+                >
+                  <p className={`text-xs leading-relaxed ${mutedTextClass}`}>
+                    {isFa
+                      ? 'در حالت مهمان، پیشرفت فقط در این مرورگر ذخیره می‌شود. برای همگام‌سازی وارد شوید.'
+                      : 'Guest progress stays in this browser. Sign in to sync devices.'}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={onOpenSaved}
+                      className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{isFa ? 'پشتیبان JSON' : 'JSON backup'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* Balanced Two-Column Overview: Transparent Progress (7) + Analytics Mini-Preview & Today's Review (5) */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -1315,7 +1318,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 <div className={`lg:col-span-7 rounded-2xl border p-5 space-y-5 ${surfaceCardClass}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="text-base font-extrabold">
-                      {isFa ? 'پیشرفت شفاف دانشکده‌ها' : 'Transparent Faculty Progress'}
+                      {isFa ? 'پیشرفت دانشکده‌ها' : 'Faculty progress'}
                     </h2>
                     <button
                       type="button"

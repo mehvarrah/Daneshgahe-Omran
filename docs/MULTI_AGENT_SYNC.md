@@ -1362,3 +1362,7 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - Rebuilt `f1_moments` with nine bilingual illustrated sections, targeted feedback and four studio modes covering Varignon, couples, eccentric load transfer and spatial moments. The studio loads each selected example. The original exercise key, angle-independent lever activity and calculator link remain available.
 - Added five written exercises in total, four graded items, four review cards and checks for perpendicular distance, origin invariance, load transfer and axis projection. ST-102 and ST-103 now share slider controls and styling.
 - Verified typecheck, unit tests (938), production build, schema (4005), UI (841), Chromium in fa/bi/en across desktop and 320–430 px mobile widths, plus studio navigation for ST-102 and ST-105.
+
+### Study Desk dashboard redesign
+- Refreshed /dashboard navigation, start and resume actions, progress cards and guest backup layout. Reused the journey bridge artwork and existing session, analytics, notifications and admin flows.
+- Verified 962 unit tests and Chromium layout at 320–1440 px, tab switching and all three reading surfaces.
