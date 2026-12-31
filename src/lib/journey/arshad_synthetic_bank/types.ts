@@ -5,6 +5,46 @@ import {
 } from '../../../data/arshad/arshad_1264_exams';
 import { UNIVERSITY_FACULTIES } from '../../../data/university_faculties';
 
+export type SyntheticDiagramKind =
+  | 'beam_simple'
+  | 'beam_propped_fixed'
+  | 'axial_rod'
+  | 'section_rect'
+  | 'torsion_tube'
+  | 'mohr_element'
+  | 'euler_column'
+  | 'truss_panel'
+  | 'frame_portal'
+  | 'three_hinged_arch'
+  | 'soil_profile'
+  | 'soil_phase_box'
+  | 'flownet_dam'
+  | 'retaining_wall'
+  | 'footing_bearing'
+  | 'slope_infinite'
+  | 'pile_foundation'
+  | 'mohr_coulomb_env'
+  | 'manometer_u'
+  | 'hydrostatic_gate'
+  | 'venturi_pipe'
+  | 'jet_vane'
+  | 'hydraulic_jump'
+  | 'open_channel'
+  | 'rc_section'
+  | 'steel_connection'
+  | 'highway_curve'
+  | 'math_geometry';
+
+export interface SyntheticDiagramSpec {
+  readonly kind: SyntheticDiagramKind;
+  readonly captionFa: string;
+  readonly captionEn: string;
+  /** Compact live parameter callouts extracted directly from the question (rendered inside SVG) */
+  readonly callouts: readonly string[];
+  /** Optional sub-variant hint for the SVG renderer (e.g., 'tbeam', 'vertical', 'weld', 'arch') */
+  readonly variant?: string;
+}
+
 export interface SyntheticArshadQuestion {
   readonly id: string;
   readonly subjectId: ArshadSubjectId;
@@ -17,10 +57,13 @@ export interface SyntheticArshadQuestion {
   readonly promptEn: string;
   readonly english?: boolean;
   readonly englishPartLabel?: string;
+  readonly translationFa?: string;
   readonly passageId?: string;
   readonly passageTitleFa?: string;
   readonly passageTitleEn?: string;
   readonly passageBodyEn?: readonly string[];
+  readonly passageTranslationFa?: readonly string[];
+  readonly syntheticDiagram?: SyntheticDiagramSpec;
   readonly optionsFa: readonly [string, string, string, string];
   readonly optionsEn: readonly [string, string, string, string];
   readonly correctChoice: ArshadChoice;

@@ -58,6 +58,7 @@ interface SmartPlannerPanelProps {
   dueReviewCount: number;
   now: Date;
   onSaveExamDate: (iso: string | null) => void;
+  onSavePlannerConfig?: (config: PlannerConfig) => void;
   onOpenFocus: () => void;
   onOpenExam: () => void;
   onDrillSubject?: (subjectId: ArshadSubjectId) => void;
@@ -145,6 +146,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
   dueReviewCount,
   now,
   onSaveExamDate,
+  onSavePlannerConfig,
   onOpenFocus,
   onOpenExam,
   onDrillSubject,
@@ -161,7 +163,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
   const n = (v: number) => v.toLocaleString(locale);
 
   const [config, setConfig] = useState<PlannerConfig>(() =>
-    readPlannerConfig(owner, p.specialty)
+    p.study?.planner ?? readPlannerConfig(owner, p.specialty)
   );
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0);
@@ -175,6 +177,12 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
   const settingsDateRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (p.study?.planner) {
+      setConfig(p.study.planner);
+    }
+  }, [p.study?.planner]);
+
+  useEffect(() => {
     setDateInput(formatStoredJalali(p.examDate));
     setDateError('');
   }, [p.examDate, isEn]);
@@ -182,6 +190,7 @@ export const SmartPlannerPanel: React.FC<SmartPlannerPanelProps> = ({
   const updateConfig = (next: PlannerConfig) => {
     setConfig(next);
     savePlannerConfig(next, owner);
+    onSavePlannerConfig?.(next);
   };
 
   const plan = useMemo(

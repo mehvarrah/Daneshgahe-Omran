@@ -297,3 +297,85 @@ test('gradeMockExam computes exact Sanjesh 3:1 negative marking, source split, a
     Math.round((((3 * splitReport.correct - splitReport.wrong) / (3 * splitReport.total)) * 100) * 100) / 100;
   assert.equal(splitReport.overallPercent, expectedOverall);
 });
+
+test('all 680 English questions across the 3,120-question bank provide authentic Persian translations and passage translations', () => {
+  const pool = getUnifiedArshadPool();
+  const poolStats = getUnifiedPoolStats();
+  const englishItems = pool.filter((q) => q.subjectId === 'english' || q.english);
+
+  assert.equal(englishItems.length, 680, `expected 680 English items (340 official + 340 synthetic), got ${englishItems.length}`);
+  assert.equal(poolStats.translatedEnglishCount, 680, 'poolStats.translatedEnglishCount must equal 680');
+
+  const persianRe = /[\u0600-\u06FF]/;
+  const badTokenRe = /\b(?:NaN|Infinity|undefined)\b/;
+  const genericPlaceholder = 'جای خالی جمله زیر را با مناسب‌ترین گزینه تکمیل کنید:';
+
+  for (const q of englishItems) {
+    assert.ok(
+      q.translationFa && q.translationFa.trim().length >= 8,
+      `missing or short translationFa on ${q.id} (${q.source})`
+    );
+    assert.ok(
+      persianRe.test(q.translationFa),
+      `translationFa on ${q.id} (${q.source}) lacks Persian characters: ${q.translationFa}`
+    );
+    assert.notEqual(
+      q.translationFa.trim(),
+      genericPlaceholder,
+      `generic untranslated placeholder still present on ${q.id}`
+    );
+    assert.ok(
+      !badTokenRe.test(q.translationFa),
+      `invalid token in translationFa on ${q.id}: ${q.translationFa}`
+    );
+
+    if (q.passageId) {
+      assert.ok(
+        Array.isArray(q.passageTranslationFa) && q.passageTranslationFa.length > 0,
+        `missing passageTranslationFa on passage item ${q.id} (${q.source})`
+      );
+      for (const p of q.passageTranslationFa) {
+        assert.ok(persianRe.test(p), `passageTranslationFa paragraph lacks Persian chars on ${q.id}`);
+        assert.ok(!badTokenRe.test(p), `invalid token in passageTranslationFa on ${q.id}`);
+      }
+    }
+  }
+});
+
+test('synthetic bank attaches clean parametric CAD engineering diagrams across visual technical subjects', () => {
+  const syn = getSyntheticArshadBank();
+  const synStats = getSyntheticBankStats();
+  const poolStats = getUnifiedPoolStats();
+  const badTokenRe = /\b(?:NaN|Infinity|undefined)\b/;
+
+  const illustrated = syn.filter((q) => Boolean(q.syntheticDiagram));
+  assert.equal(illustrated.length, synStats.diagramCount);
+  assert.equal(poolStats.illustratedSyntheticCount, synStats.diagramCount);
+  assert.ok(
+    illustrated.length >= 800,
+    `expected at least 800 CAD-illustrated synthetic questions, got ${illustrated.length}`
+  );
+
+  const bySubject: Record<string, number> = {};
+  for (const q of illustrated) {
+    bySubject[q.subjectId] = (bySubject[q.subjectId] ?? 0) + 1;
+    const spec = q.syntheticDiagram!;
+    assert.ok(spec.kind.trim().length > 0, `empty diagram kind on ${q.id}`);
+    assert.ok(spec.captionFa.trim().length >= 4, `short captionFa on ${q.id}`);
+    assert.ok(spec.captionEn.trim().length >= 4, `short captionEn on ${q.id}`);
+    assert.ok(!badTokenRe.test(spec.captionFa), `bad token in captionFa on ${q.id}`);
+    assert.ok(!badTokenRe.test(spec.captionEn), `bad token in captionEn on ${q.id}`);
+    for (const c of spec.callouts) {
+      assert.ok(c.trim().length > 0, `empty callout on ${q.id}`);
+      assert.ok(!badTokenRe.test(c), `bad token in callout on ${q.id}: ${c}`);
+    }
+  }
+
+  for (const subj of ['math', 'solids', 'geotech', 'fluids', 'design'] as const) {
+    assert.ok(
+      (bySubject[subj] ?? 0) >= 40,
+      `expected substantial diagram coverage in ${subj}, got ${bySubject[subj] ?? 0}`
+    );
+  }
+});
+

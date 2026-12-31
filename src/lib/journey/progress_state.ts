@@ -80,6 +80,18 @@ function salvageStudy(value: unknown): unknown {
       };
     }
   }
+  const motivation = studySchema.shape.motivation.safeParse(value.motivation);
+  if (motivation.success && motivation.data) study.motivation = motivation.data;
+  const city = studySchema.shape.city.safeParse(value.city);
+  if (city.success && city.data) study.city = city.data;
+  const mockHistory = salvageEntries(studySchema.shape.mockHistory, value.mockHistory, 60);
+  if (mockHistory) study.mockHistory = mockHistory;
+  if (Array.isArray(value.mockSeenIds)) {
+    const seen = [...new Set(value.mockSeenIds.filter((v): v is string => typeof v === 'string' && v.length > 0 && v.length <= 120))].slice(-3200);
+    if (seen.length) study.mockSeenIds = seen;
+  }
+  const planner = studySchema.shape.planner.safeParse(value.planner);
+  if (planner.success && planner.data) study.planner = planner.data;
   return study;
 }
 

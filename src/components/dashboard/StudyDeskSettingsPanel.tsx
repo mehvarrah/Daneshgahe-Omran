@@ -1,16 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Bell,
   CheckCircle2,
+  Clock,
   Download,
   Globe,
   Headphones,
   History,
+  KeyRound,
   Laptop,
   LogOut,
   Palette,
   RefreshCw,
   Shield,
+  ShieldCheck,
   Sliders,
+  Sparkles,
   Type,
   Upload,
   User,
@@ -18,12 +23,24 @@ import {
 import type { LangMode } from '../../contracts/app';
 import { HOME_FACULTIES_LITE } from '../../data/home_catalog_lite';
 import {
+  type BreakSessionMinutes,
   type DailyReviewTarget,
+  type DailyStudyMinutesGoal,
   type DeskSurfacePreference,
+  type FocusSessionMinutes,
+  type FormulaScalePreference,
+  type NotificationCategoryPreferences,
+  type ReadingDensityPreference,
   type SiteFontPreference,
   type StudyDeskPreferences,
   type StudyPlaybackRate,
+  type WeeklyRestDayPreference,
 } from '../../platform/preferences/study_preferences';
+import {
+  apiChangePassword,
+  localizeApiFailureMessage,
+  type AdminStatusDto,
+} from '../../platform/storage/account_api';
 import {
   readGuestAvatarUrl,
   writeGuestAvatarUrl,
@@ -47,10 +64,15 @@ export interface StudyDeskSettingsPanelProps {
   onOpenAuthModal: () => void;
   guestAvatarUrl?: string | null;
   onGuestAvatarChange?: (nextUrl: string | null) => void;
+  adminStatus?: AdminStatusDto | null;
+  onOpenAdminTab?: () => void;
 }
 
 const PLAYBACK_RATES: readonly StudyPlaybackRate[] = [0.75, 1, 1.25, 1.5];
 const REVIEW_TARGETS: readonly DailyReviewTarget[] = [5, 10, 20, 30];
+const DAILY_STUDY_GOALS: readonly DailyStudyMinutesGoal[] = [15, 30, 45, 60, 90];
+const FOCUS_MINUTES: readonly FocusSessionMinutes[] = [25, 40, 50];
+const BREAK_MINUTES: readonly BreakSessionMinutes[] = [5, 10, 15];
 
 export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
   langMode,
@@ -67,6 +89,8 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
   onOpenAuthModal,
   guestAvatarUrl,
   onGuestAvatarChange,
+  adminStatus,
+  onOpenAdminTab,
 }) => {
   const {
     status,
@@ -99,6 +123,13 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
   const [savingProfile, setSavingProfile] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
   const activeAvatarUrl = isSignedIn
     ? (profile?.avatarUrl ?? null)
@@ -212,6 +243,52 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
     setRevokingId(sessionId);
     await revokeSession(sessionId);
     setRevokingId(null);
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError(null);
+    setPasswordSuccess(null);
+    if (newPassword.length < 10) {
+      setPasswordError(
+        isFa
+          ? 'رمز عبور جدید باید حداقل ۱۰ کاراکتر باشد.'
+          : 'New password must be at least 10 characters.'
+      );
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError(
+        isFa
+          ? 'تکرار رمز عبور جدید با رمز جدید مطابقت ندارد.'
+          : 'New password confirmation does not match.'
+      );
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPasswordError(
+        isFa
+          ? 'رمز عبور جدید باید با رمز فعلی متفاوت باشد.'
+          : 'New password must differ from your current password.'
+      );
+      return;
+    }
+    setChangingPassword(true);
+    const res = await apiChangePassword({ currentPassword, newPassword });
+    setChangingPassword(false);
+    if (res.ok) {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setPasswordSuccess(
+        isFa
+          ? `رمز عبور با موفقیت تغییر کرد و ${fmtNum(res.data.revokedSessionsCount)} نشست قبلی قطع شد.`
+          : `Password updated and ${fmtNum(res.data.revokedSessionsCount)} previous session(s) revoked.`
+      );
+      void loadSessions();
+    } else {
+      setPasswordError(localizeApiFailureMessage(res, isFa ? 'fa' : 'en'));
+    }
   };
 
   const formatDateTime = (iso: string) => {
@@ -588,7 +665,7 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
               <p className="text-sm font-bold">
                 {isFa ? 'بازگشت مستقیم به آخرین بخش خوانده‌شده' : 'Jump directly to saved reading part'}
               </p>
-              <p className={`text-xs ${mutedClass}`}>
+              <p className={`text-xs text-start ${mutedClass}`}>
                 {isFa ? (
                   <>
                     هنگام زدن «ادامهٔ درس» از میز مطالعه، فصل مستقیماً روی همان بخش (مثلاً{' '}
@@ -623,7 +700,7 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
               <p className="text-sm font-bold">
                 {isFa ? 'تنظیم خودکار زمان پادکست (بدون پخش خودکار)' : 'Cue saved podcast timestamp (no autoplay)'}
               </p>
-              <p className={`text-xs ${mutedClass}`}>
+              <p className={`text-xs text-start ${mutedClass}`}>
                 {isFa
                   ? 'پخش‌کننده روی آخرین دقیقهٔ شنیده‌شده آماده می‌ماند و تنها با کلیک خود شما پخش می‌شود.'
                   : 'Player cues your saved timestamp and waits strictly for your explicit click to play.'}
@@ -650,7 +727,656 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
         </div>
       </section>
 
-      {/* 4. Active Sessions, Security & Data Management */}
+      {/* 3B. Study Goals, Pomodoro & Reading Comfort */}
+      <section
+        aria-labelledby="settings-focus-heading"
+        className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${surfaceClass}`}
+      >
+        <div className="flex items-center gap-2 border-b border-current/10 pb-3">
+          <Clock className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF]" />
+          <h2 id="settings-focus-heading" className="text-base font-extrabold">
+            {isFa ? 'برنامه‌ریزی تمرکز، پومودورو و راحتی مطالعه' : 'Study Goals, Focus & Reading Comfort'}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Daily Study Minutes Goal */}
+          <div className="space-y-2">
+            <div className={`text-xs font-semibold ${mutedClass}`}>
+              {isFa ? 'هدف مطالعهٔ روزانه (دقیقه)' : 'Daily study time goal (minutes)'}
+            </div>
+            <div className="grid grid-cols-5 gap-2 tabular-nums">
+              {DAILY_STUDY_GOALS.map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  data-testid={`settings-goal-mins-${mins}`}
+                  aria-pressed={studyPrefs.dailyStudyMinutesGoal === mins}
+                  onClick={() => {
+                    onUpdateStudyPrefs({ dailyStudyMinutesGoal: mins });
+                    showNotice('هدف مطالعهٔ روزانه ذخیره شد.', 'Daily study goal updated.');
+                  }}
+                  className={`min-h-[42px] px-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                    studyPrefs.dailyStudyMinutesGoal === mins
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  {fmtNum(mins)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Weekly Rest Day */}
+          <div className="space-y-2">
+            <div className={`text-xs font-semibold ${mutedClass}`}>
+              {isFa ? 'روز استراحت هفتگی (حفظ زنجیره)' : 'Weekly rest day'}
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ['fri', isFa ? 'جمعه' : 'Friday'],
+                  ['thu', isFa ? 'پنج‌شنبه' : 'Thursday'],
+                  ['none', isFa ? 'بدون تعطیلی' : 'None'],
+                ] as readonly [WeeklyRestDayPreference, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  data-testid={`settings-rest-day-${key}`}
+                  aria-pressed={studyPrefs.weeklyRestDay === key}
+                  onClick={() => {
+                    onUpdateStudyPrefs({ weeklyRestDay: key });
+                    showNotice('روز استراحت هفتگی ذخیره شد.', 'Weekly rest day updated.');
+                  }}
+                  className={`min-h-[42px] px-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                    studyPrefs.weeklyRestDay === key
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Focus / Break Pomodoro */}
+          <div className="space-y-2">
+            <div className={`text-xs font-semibold ${mutedClass}`}>
+              {isFa ? 'مدت هر بازهٔ تمرکز عمیق (دقیقه)' : 'Deep focus session (minutes)'}
+            </div>
+            <div className="grid grid-cols-3 gap-2 tabular-nums">
+              {FOCUS_MINUTES.map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  aria-pressed={studyPrefs.focusSessionMinutes === mins}
+                  onClick={() => {
+                    onUpdateStudyPrefs({ focusSessionMinutes: mins });
+                    showNotice('مدت بازهٔ تمرکز ذخیره شد.', 'Focus session duration saved.');
+                  }}
+                  className={`min-h-[42px] px-2.5 rounded-xl border text-sm font-bold transition-colors cursor-pointer ${
+                    studyPrefs.focusSessionMinutes === mins
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  {fmtNum(mins)} {isFa ? 'دقیقه' : 'min'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className={`text-xs font-semibold ${mutedClass}`}>
+              {isFa ? 'مدت استراحت بین بازه‌ها (دقیقه)' : 'Break duration (minutes)'}
+            </div>
+            <div className="grid grid-cols-3 gap-2 tabular-nums">
+              {BREAK_MINUTES.map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  aria-pressed={studyPrefs.breakSessionMinutes === mins}
+                  onClick={() => {
+                    onUpdateStudyPrefs({ breakSessionMinutes: mins });
+                    showNotice('مدت استراحت ذخیره شد.', 'Break duration saved.');
+                  }}
+                  className={`min-h-[42px] px-2.5 rounded-xl border text-sm font-bold transition-colors cursor-pointer ${
+                    studyPrefs.breakSessionMinutes === mins
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  {fmtNum(mins)} {isFa ? 'دقیقه' : 'min'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Reading Density & Formula Scale */}
+          <div className="space-y-2">
+            <div className={`text-xs font-semibold flex items-center gap-1.5 ${mutedClass}`}>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{isFa ? 'تراکم چیدمان مطالعه' : 'Reading layout density'}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ['compact', isFa ? 'فشرده' : 'Compact'],
+                  ['comfortable', isFa ? 'متعادل' : 'Balanced'],
+                  ['spacious', isFa ? 'باز و آرام' : 'Spacious'],
+                ] as readonly [ReadingDensityPreference, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  data-testid={`settings-density-${key}`}
+                  aria-pressed={studyPrefs.readingDensity === key}
+                  onClick={() => {
+                    onUpdateStudyPrefs({ readingDensity: key });
+                    showNotice('تراکم چیدمان مطالعه ذخیره شد.', 'Reading density saved.');
+                  }}
+                  className={`min-h-[42px] px-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                    studyPrefs.readingDensity === key
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className={`text-xs font-semibold ${mutedClass}`}>
+              {isFa ? 'اندازهٔ نمایش فرمول‌های ریاضی و مهندسی (KaTeX)' : 'Formula scale (KaTeX)'}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['normal', isFa ? 'استاندارد' : 'Standard'],
+                  ['large', isFa ? 'درشت و خواناتر' : 'Large'],
+                ] as readonly [FormulaScalePreference, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  data-testid={`settings-formula-${key}`}
+                  aria-pressed={studyPrefs.formulaScale === key}
+                  onClick={() => {
+                    onUpdateStudyPrefs({ formulaScale: key });
+                    showNotice('اندازهٔ نمایش فرمول‌ها ذخیره شد.', 'Formula scale updated.');
+                  }}
+                  className={`min-h-[42px] px-3 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                    studyPrefs.formulaScale === key
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Accessibility & Interaction Toggles */}
+        <div className="divide-y divide-current/10 border-t border-current/10 pt-2">
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-bold">
+                {isFa ? 'جلوه‌های صوتی بازخورد تمرین و آزمون' : 'Practice & quiz sound effects'}
+              </p>
+              <p className={`text-xs text-start ${mutedClass}`}>
+                {isFa
+                  ? 'پخش صدای کوتاه هنگام پاسخ درست یا پایان مرحله در تمرین‌های تعاملی.'
+                  : 'Play subtle audio cues on correct answers and completed stages.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={studyPrefs.soundEffectsEnabled}
+              data-testid="settings-toggle-sound"
+              onClick={() => {
+                onUpdateStudyPrefs({ soundEffectsEnabled: !studyPrefs.soundEffectsEnabled });
+                showNotice('تنظیم صدا ذخیره شد.', 'Sound preference updated.');
+              }}
+              className={`min-h-[40px] min-w-[68px] px-3 rounded-xl border text-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                studyPrefs.soundEffectsEnabled
+                  ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                  : subtleBtnClass
+              }`}
+            >
+              {studyPrefs.soundEffectsEnabled ? (isFa ? 'فعال' : 'On') : isFa ? 'خاموش' : 'Off'}
+            </button>
+          </div>
+
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-bold">
+                {isFa ? 'میانبرهای صفحه‌کلید در آزمون و مرور' : 'Keyboard shortcuts in quizzes & review'}
+              </p>
+              <p className={`text-xs text-start ${mutedClass}`}>
+                {isFa
+                  ? 'انتخاب سریع گزینه‌ها و ورق‌زدن فلش‌کارت‌ها با کیبورد در دسکتاپ.'
+                  : 'Use keyboard keys to rate flashcards and navigate questions faster.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={studyPrefs.keyboardShortcutsEnabled}
+              data-testid="settings-toggle-shortcuts"
+              onClick={() => {
+                onUpdateStudyPrefs({
+                  keyboardShortcutsEnabled: !studyPrefs.keyboardShortcutsEnabled,
+                });
+                showNotice('تنظیم میانبرهای کیبورد ذخیره شد.', 'Keyboard shortcut preference saved.');
+              }}
+              className={`min-h-[40px] min-w-[68px] px-3 rounded-xl border text-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                studyPrefs.keyboardShortcutsEnabled
+                  ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                  : subtleBtnClass
+              }`}
+            >
+              {studyPrefs.keyboardShortcutsEnabled ? (isFa ? 'فعال' : 'On') : isFa ? 'خاموش' : 'Off'}
+            </button>
+          </div>
+
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-bold">
+                {isFa ? 'کاهش انیمیشن و حرکت‌ها (دسترسی‌پذیری)' : 'Reduce motion & animations'}
+              </p>
+              <p className={`text-xs text-start ${mutedClass}`}>
+                {isFa
+                  ? 'غیرفعال‌سازی انیمیشن‌های رابط برای تمرکز بیشتر و کاهش خستگی چشم.'
+                  : 'Disable UI transitions and animations for calmer reading.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={studyPrefs.reducedMotionOverride}
+              data-testid="settings-toggle-reduced-motion"
+              onClick={() => {
+                onUpdateStudyPrefs({ reducedMotionOverride: !studyPrefs.reducedMotionOverride });
+                showNotice('تنظیم کاهش حرکت ذخیره شد.', 'Reduced motion preference saved.');
+              }}
+              className={`min-h-[40px] min-w-[68px] px-3 rounded-xl border text-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                studyPrefs.reducedMotionOverride
+                  ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                  : subtleBtnClass
+              }`}
+            >
+              {studyPrefs.reducedMotionOverride ? (isFa ? 'فعال' : 'On') : isFa ? 'خاموش' : 'Off'}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 3C. Notifications, Quiet Hours & Category Preferences */}
+      <section
+        data-testid="settings-notifications-section"
+        aria-labelledby="settings-notifications-heading"
+        className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${surfaceClass}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-current/10 pb-3">
+          <div className="flex items-center gap-2">
+            <Bell className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF]" />
+            <h2 id="settings-notifications-heading" className="text-base font-extrabold">
+              {isFa ? 'تنظیمات اعلان‌ها و ساعات سکوت' : 'Notifications & Quiet Hours'}
+            </h2>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={studyPrefs.notificationsEnabled}
+            data-testid="settings-toggle-notif-master"
+            onClick={() => {
+              onUpdateStudyPrefs({ notificationsEnabled: !studyPrefs.notificationsEnabled });
+              showNotice('وضعیت کلی اعلان‌ها ذخیره شد.', 'Master notification setting updated.');
+            }}
+            className={`min-h-[38px] min-w-[82px] px-3.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+              studyPrefs.notificationsEnabled
+                ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                : subtleBtnClass
+            }`}
+          >
+            {studyPrefs.notificationsEnabled
+              ? isFa
+                ? 'همه فعال'
+                : 'Enabled'
+              : isFa
+                ? 'متوقف'
+                : 'Paused'}
+          </button>
+        </div>
+
+        <div
+          className={`divide-y divide-current/10 ${
+            studyPrefs.notificationsEnabled ? '' : 'opacity-55'
+          }`}
+        >
+          {/* Live Toast Notifications */}
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-bold text-start">
+                {isFa ? 'نمایش اعلان زنده (توست) داخل صفحه' : 'In-app live toast banners'}
+              </p>
+              <p className={`text-xs text-start ${mutedClass}`}>
+                {isFa
+                  ? 'نمایش پیام‌های تازه از مدیریت دانشگاه، تکمیل درس و نتایج آزمون بدون قطع مطالعه.'
+                  : 'Show subtle corner alerts when new announcements or milestones arrive.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={studyPrefs.notificationsToastEnabled}
+              data-testid="settings-toggle-notif-toast"
+              onClick={() => {
+                onUpdateStudyPrefs({
+                  notificationsToastEnabled: !studyPrefs.notificationsToastEnabled,
+                });
+                showNotice('تنظیم اعلان زنده ذخیره شد.', 'Live toast preference saved.');
+              }}
+              className={`min-h-[40px] min-w-[68px] px-3 rounded-xl border text-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                studyPrefs.notificationsToastEnabled
+                  ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                  : subtleBtnClass
+              }`}
+            >
+              {studyPrefs.notificationsToastEnabled ? (isFa ? 'فعال' : 'On') : isFa ? 'خاموش' : 'Off'}
+            </button>
+          </div>
+
+          {/* Notification Chime */}
+          <div className="py-3 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-bold text-start">
+                {isFa ? 'زنگ کوتاه هنگام دریافت اعلان جدید' : 'Subtle chime for new notifications'}
+              </p>
+              <p className={`text-xs text-start ${mutedClass}`}>
+                {isFa
+                  ? 'پخش یک زنگ ملایم هنگام دریافت اعلان‌های زنده (در ساعات سکوت پخش نمی‌شود).'
+                  : 'Play a gentle bell sound for live notifications (muted during quiet hours).'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={studyPrefs.notificationsSoundEnabled}
+              data-testid="settings-toggle-notif-sound"
+              onClick={() => {
+                onUpdateStudyPrefs({
+                  notificationsSoundEnabled: !studyPrefs.notificationsSoundEnabled,
+                });
+                showNotice('تنظیم صدای اعلان ذخیره شد.', 'Notification chime preference saved.');
+              }}
+              className={`min-h-[40px] min-w-[68px] px-3 rounded-xl border text-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                studyPrefs.notificationsSoundEnabled
+                  ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                  : subtleBtnClass
+              }`}
+            >
+              {studyPrefs.notificationsSoundEnabled ? (isFa ? 'فعال' : 'On') : isFa ? 'خاموش' : 'Off'}
+            </button>
+          </div>
+
+          {/* Browser Desktop Notifications */}
+          {(() => {
+            const browserNotifSupported =
+              typeof window !== 'undefined' && typeof window.Notification !== 'undefined';
+            const permission = browserNotifSupported ? window.Notification.permission : 'unsupported';
+            return (
+              <div className="py-3 flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-bold text-start">
+                    {isFa ? 'اعلان دسکتاپ مرورگر (در پس‌زمینه)' : 'Browser desktop notifications'}
+                  </p>
+                  <p className={`text-xs text-start ${mutedClass}`}>
+                    {permission === 'denied'
+                      ? isFa
+                        ? 'مجوز اعلان در تنظیمات مرورگر مسدود شده است؛ برای فعال‌سازی از قفل نوار آدرس اجازه دهید.'
+                        : 'Blocked in browser site settings; enable notifications from the address bar.'
+                      : !browserNotifSupported
+                        ? isFa
+                          ? 'مرورگر فعلی از اعلان‌های دسکتاپ پشتیبانی نمی‌کند.'
+                          : 'This browser does not support desktop notifications.'
+                        : isFa
+                          ? 'نمایش اعلان‌های فوری دانشگاه حتی وقتی زبانهٔ دیگری باز است.'
+                          : 'Receive urgent university notices even while viewing another tab.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  disabled={!browserNotifSupported || permission === 'denied'}
+                  aria-checked={
+                    studyPrefs.notificationsBrowserPushEnabled && permission === 'granted'
+                  }
+                  data-testid="settings-toggle-notif-browser"
+                  onClick={async () => {
+                    if (!browserNotifSupported) return;
+                    if (studyPrefs.notificationsBrowserPushEnabled) {
+                      onUpdateStudyPrefs({ notificationsBrowserPushEnabled: false });
+                      showNotice('اعلان دسکتاپ خاموش شد.', 'Browser notifications disabled.');
+                      return;
+                    }
+                    const nextPerm =
+                      window.Notification.permission === 'granted'
+                        ? 'granted'
+                        : await window.Notification.requestPermission();
+                    if (nextPerm === 'granted') {
+                      onUpdateStudyPrefs({ notificationsBrowserPushEnabled: true });
+                      showNotice(
+                        'اعلان دسکتاپ مرورگر فعال شد.',
+                        'Browser notifications enabled.'
+                      );
+                    } else {
+                      onUpdateStudyPrefs({ notificationsBrowserPushEnabled: false });
+                      showNotice(
+                        'اجازهٔ اعلان مرورگر صادر نشد.',
+                        'Browser notification permission was not granted.'
+                      );
+                    }
+                  }}
+                  className={`min-h-[40px] min-w-[68px] px-3 rounded-xl border text-xs font-bold shrink-0 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                    studyPrefs.notificationsBrowserPushEnabled && permission === 'granted'
+                      ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                      : subtleBtnClass
+                  }`}
+                >
+                  {studyPrefs.notificationsBrowserPushEnabled && permission === 'granted'
+                    ? isFa
+                      ? 'فعال'
+                      : 'On'
+                    : isFa
+                      ? 'خاموش'
+                      : 'Off'}
+                </button>
+              </div>
+            );
+          })()}
+
+          {/* Quiet Hours */}
+          <div className="py-3 space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <p className="text-sm font-bold text-start">
+                  {isFa ? 'ساعات سکوت (مزاحم نشوید)' : 'Quiet hours (Do Not Disturb)'}
+                </p>
+                <p className={`text-xs text-start ${mutedClass}`}>
+                  {isFa
+                    ? 'در بازهٔ انتخابی هیچ توست یا زنگی پخش نمی‌شود، اما اعلان‌ها در صندوق ذخیره می‌شوند.'
+                    : 'Silence live toasts and chimes during your selected rest hours; notifications stay in your inbox.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={studyPrefs.notificationsQuietHoursEnabled}
+                data-testid="settings-toggle-notif-quiet"
+                onClick={() => {
+                  onUpdateStudyPrefs({
+                    notificationsQuietHoursEnabled: !studyPrefs.notificationsQuietHoursEnabled,
+                  });
+                  showNotice('تنظیم ساعات سکوت ذخیره شد.', 'Quiet hours setting updated.');
+                }}
+                className={`min-h-[40px] min-w-[68px] px-3 rounded-xl border text-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                  studyPrefs.notificationsQuietHoursEnabled
+                    ? 'bg-[#0066D6] border-[#0066D6] text-white'
+                    : subtleBtnClass
+                }`}
+              >
+                {studyPrefs.notificationsQuietHoursEnabled
+                  ? isFa
+                    ? 'فعال'
+                    : 'On'
+                  : isFa
+                    ? 'خاموش'
+                    : 'Off'}
+              </button>
+            </div>
+
+            {studyPrefs.notificationsQuietHoursEnabled && (
+              <div className="grid grid-cols-2 gap-3 max-w-md pt-1">
+                <label className="space-y-1">
+                  <span className={`block text-xs font-semibold ${mutedClass}`}>
+                    {isFa ? 'شروع سکوت' : 'Start hour'}
+                  </span>
+                  <select
+                    data-testid="settings-quiet-start"
+                    value={studyPrefs.notificationsQuietStartHour}
+                    onChange={(e) => {
+                      onUpdateStudyPrefs({
+                        notificationsQuietStartHour: Number.parseInt(e.target.value, 10),
+                      });
+                      showNotice('ساعت شروع سکوت ذخیره شد.', 'Quiet start hour saved.');
+                    }}
+                    className={`w-full min-h-[40px] rounded-xl border px-3 text-xs sm:text-sm tabular-nums ${inputClass}`}
+                  >
+                    {Array.from({ length: 24 }, (_, hour) => (
+                      <option key={hour} value={hour}>
+                        {String(hour).padStart(2, '0')}:00
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1">
+                  <span className={`block text-xs font-semibold ${mutedClass}`}>
+                    {isFa ? 'پایان سکوت' : 'End hour'}
+                  </span>
+                  <select
+                    data-testid="settings-quiet-end"
+                    value={studyPrefs.notificationsQuietEndHour}
+                    onChange={(e) => {
+                      onUpdateStudyPrefs({
+                        notificationsQuietEndHour: Number.parseInt(e.target.value, 10),
+                      });
+                      showNotice('ساعت پایان سکوت ذخیره شد.', 'Quiet end hour saved.');
+                    }}
+                    className={`w-full min-h-[40px] rounded-xl border px-3 text-xs sm:text-sm tabular-nums ${inputClass}`}
+                  >
+                    {Array.from({ length: 24 }, (_, hour) => (
+                      <option key={hour} value={hour}>
+                        {String(hour).padStart(2, '0')}:00
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
+
+          {/* Per-Category Toggles */}
+          <div className="pt-4 space-y-2.5">
+            <div className={`text-xs font-semibold ${mutedClass}`}>
+              {isFa
+                ? 'دسته‌بندی اعلان‌های دریافتی (پوشش کل بخش‌های دانشگاه)'
+                : 'Notification categories across the university'}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {(
+                [
+                  [
+                    'announcement',
+                    isFa ? 'اطلاعیه‌های دانشگاه و مدیریت' : 'University Announcements',
+                    isFa ? 'اطلاعیه‌های رسمی و اخبار فوری' : 'Official notices & broadcasts',
+                  ],
+                  [
+                    'academic',
+                    isFa ? 'درس‌ها، مسیر یادگیری و پادکست' : 'Courses, Journey & Podcasts',
+                    isFa ? 'تکمیل درس، زنجیره، XP و آزمایشگاه‌ها' : 'Lessons, streaks, XP & labs',
+                  ],
+                  [
+                    'exam',
+                    isFa ? 'آزمون‌ها، کنکور و مرور هوشمند' : 'Exams, Arshad & Reviews',
+                    isFa ? 'نتایج آزمون و کارت‌های مرور سررسید' : 'Exam scores & SM-2 reviews',
+                  ],
+                  [
+                    'security',
+                    isFa ? 'امنیت حساب و نشست‌ها' : 'Account & Security',
+                    isFa ? 'تغییر رمز عبور، نقش و ورودها' : 'Password, role & session alerts',
+                  ],
+                  [
+                    'system',
+                    isFa ? 'همگام‌سازی و پشتیبان‌گیری' : 'Sync & Backups',
+                    isFa ? 'وضعیت ابر و یادآور بکاپ ماهانه' : 'Cloud sync & backup reminders',
+                  ],
+                ] as readonly [keyof NotificationCategoryPreferences, string, string][]
+              ).map(([key, title, desc]) => {
+                const enabled = studyPrefs.notificationsCategories[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="switch"
+                    aria-checked={enabled}
+                    data-testid={`settings-notif-cat-${key}`}
+                    onClick={() => {
+                      onUpdateStudyPrefs({
+                        notificationsCategories: {
+                          ...studyPrefs.notificationsCategories,
+                          [key]: !enabled,
+                        },
+                      });
+                      showNotice('تنظیم دسته‌بندی اعلان ذخیره شد.', 'Category preference saved.');
+                    }}
+                    className={`p-3 rounded-xl border text-start flex items-start justify-between gap-2.5 transition-colors cursor-pointer ${
+                      enabled
+                        ? 'border-[#0066D6]/50 bg-[#0066D6]/[0.06] dark:bg-[#0066D6]/15'
+                        : `${subtleBtnClass} opacity-70`
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-xs font-bold leading-snug">{title}</div>
+                      <div className={`text-[11px] leading-relaxed ${mutedClass}`}>{desc}</div>
+                    </div>
+                    <span
+                      className={`text-[11px] font-bold shrink-0 px-2 py-0.5 rounded-lg ${
+                        enabled
+                          ? 'bg-[#0066D6] text-white'
+                          : 'bg-current/10 text-current'
+                      }`}
+                    >
+                      {enabled ? (isFa ? 'فعال' : 'On') : isFa ? 'خاموش' : 'Off'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Active Sessions, Security, Password Rotation & Data Management */}
       <section
         aria-labelledby="settings-security-heading"
         className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${surfaceClass}`}
@@ -674,6 +1400,130 @@ export const StudyDeskSettingsPanel: React.FC<StudyDeskSettingsPanelProps> = ({
             </button>
           )}
         </div>
+
+        {/* Change Password & Admin Role Quick Access (Signed-in only) */}
+        {isSignedIn && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 border-b border-current/10 pb-5">
+            <form
+              data-testid="settings-change-password-form"
+              onSubmit={(e) => void handleChangePassword(e)}
+              className="lg:col-span-8 space-y-3"
+            >
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <KeyRound className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF]" />
+                <span>{isFa ? 'تغییر رمز عبور حساب (قطع خودکار نشست‌های دیگر)' : 'Change account password'}</span>
+              </div>
+
+              {passwordError && (
+                <div
+                  role="alert"
+                  data-testid="settings-password-error"
+                  className="rounded-xl border border-red-400/50 bg-red-50/80 dark:bg-red-950/35 px-3.5 py-2 text-xs font-semibold text-red-800 dark:text-red-200"
+                >
+                  {passwordError}
+                </div>
+              )}
+
+              {passwordSuccess && (
+                <div
+                  role="status"
+                  data-testid="settings-password-success"
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-50/80 dark:bg-emerald-950/35 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-emerald-200"
+                >
+                  {passwordSuccess}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="password"
+                  data-testid="settings-current-password"
+                  autoComplete="current-password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder={isFa ? 'رمز عبور فعلی' : 'Current password'}
+                  className={`min-h-[42px] rounded-xl border px-3 text-sm ${inputClass}`}
+                />
+                <input
+                  type="password"
+                  data-testid="settings-new-password"
+                  autoComplete="new-password"
+                  required
+                  minLength={10}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder={isFa ? 'رمز جدید (حداقل ۱۰ کاراکتر)' : 'New password (10+ chars)'}
+                  className={`min-h-[42px] rounded-xl border px-3 text-sm ${inputClass}`}
+                />
+                <input
+                  type="password"
+                  data-testid="settings-confirm-password"
+                  autoComplete="new-password"
+                  required
+                  minLength={10}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder={isFa ? 'تکرار رمز جدید' : 'Confirm new password'}
+                  className={`min-h-[42px] rounded-xl border px-3 text-sm ${inputClass}`}
+                />
+              </div>
+
+              <button
+                type="submit"
+                data-testid="settings-change-password-submit"
+                disabled={changingPassword || !currentPassword || !newPassword || !confirmNewPassword}
+                className="min-h-[40px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {changingPassword
+                  ? isFa
+                    ? 'در حال به‌روزرسانی رمز...'
+                    : 'Updating password...'
+                  : isFa
+                    ? 'ثبت رمز عبور جدید'
+                    : 'Update password'}
+              </button>
+            </form>
+
+            <div className="lg:col-span-4 space-y-2.5 lg:border-s lg:border-current/10 lg:ps-5">
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0066D6] dark:text-[#7CC4FF]" />
+                <span>{isFa ? 'سطح دسترسی و مدیریت' : 'Account role & administration'}</span>
+              </div>
+              <p className={`text-xs leading-relaxed ${mutedClass}`}>
+                {adminStatus?.isAdmin
+                  ? isFa
+                    ? 'نقش حساب شما «مدیر کل دانشگاه» است و می‌توانید کاربران، آمار کل سامانه و گزارش‌های امنیتی را مدیریت کنید.'
+                    : 'Your account has University Admin privileges to manage users, platform analytics, and security logs.'
+                  : adminStatus?.bootstrapAvailable
+                    ? isFa
+                      ? 'راه‌اندازی اولیهٔ مدیر کل دانشگاه آماده است. از بخش پنل مدیریت می‌توانید نقش مدیر کل را یک‌بار فعال کنید.'
+                      : 'Initial University Admin setup is available. Open the Admin Console to claim administrator access.'
+                    : isFa
+                      ? 'نقش حساب فعلی: دانشجو. برای ارتقای نقش با مدیر سامانه هماهنگ کنید.'
+                      : 'Current account role: Student.'}
+              </p>
+              {(adminStatus?.isAdmin || adminStatus?.bootstrapAvailable) && onOpenAdminTab && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminTab}
+                  className={`min-h-[38px] px-3.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${subtleBtnClass}`}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>
+                    {adminStatus?.isAdmin
+                      ? isFa
+                        ? 'باز کردن پنل مدیریت'
+                        : 'Open Admin Console'
+                      : isFa
+                        ? 'راه‌اندازی مدیر کل'
+                        : 'Set up Admin Console'}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Active Sessions List (Signed-in only) */}
         {isSignedIn && (

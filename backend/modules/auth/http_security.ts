@@ -287,6 +287,21 @@ export function createRequireAuthMiddleware(authService: AuthService) {
   };
 }
 
+export function createRequireAdminMiddleware() {
+  return (_req: Request, res: Response, next: NextFunction): void => {
+    const auth = res.locals.auth as AuthContext | undefined;
+    if (!auth) {
+      sendApiError(res, 401, 'UNAUTHORIZED', 'Authentication required');
+      return;
+    }
+    if (auth.user.role !== 'admin' || auth.user.status !== 'active') {
+      sendApiError(res, 403, 'FORBIDDEN', 'Administrator privileges required');
+      return;
+    }
+    next();
+  };
+}
+
 export function createRateLimitMiddleware(
   limiter: RateLimiter,
   opts: { scope: string; maxHits: number; windowSec: number; keyFn?: (req: Request) => string }

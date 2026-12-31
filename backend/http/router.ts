@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import express, { type Router, type Request, type Response, type NextFunction } from 'express';
 import type { BackendConfig } from '../config/env.ts';
 import type { DatabaseReadinessReport } from '../db/pool.ts';
+import { createAdminRouter } from '../modules/admin/http.ts';
+import type { AdminRepository } from '../modules/admin/types.ts';
 import { createAuthRouter } from '../modules/auth/http.ts';
 import type { AuthService } from '../modules/auth/service.ts';
 import type { RateLimiter } from '../modules/auth/types.ts';
@@ -13,6 +15,11 @@ import { createDashboardRouter, createLearningRouter } from '../modules/learning
 import type { LearningRepository } from '../modules/learning/types.ts';
 import { createLibraryRouter } from '../modules/library/http.ts';
 import type { LibraryRepository } from '../modules/library/types.ts';
+import {
+  createAdminNotificationsRouter,
+  createNotificationsRouter,
+} from '../modules/notifications/http.ts';
+import type { NotificationsService } from '../modules/notifications/service.ts';
 import { createPrivacyRouter } from '../modules/privacy/http.ts';
 import type { PrivacyRepository } from '../modules/privacy/types.ts';
 import { createProfileRouter } from '../modules/profile/http.ts';
@@ -46,6 +53,8 @@ export interface ApiV1RouterDependencies {
   syncRepo?: SyncRepository;
   projectsRepo?: ProjectsRepository;
   privacyRepo?: PrivacyRepository;
+  adminRepo?: AdminRepository;
+  notificationsService?: NotificationsService;
   startedAtMs?: number;
   metrics?: InMemoryApiMetrics;
   onHttpLog?: (entry: StructuredHttpLogEntry) => void;
@@ -214,6 +223,7 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
       createAuthRouter({
         authService: deps.authService,
         rateLimiter: deps.rateLimiter,
+        notificationsService: deps.notificationsService,
         config: deps.config,
       })
     );
@@ -232,15 +242,54 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
       '/me',
       createProfileRouter({
         authService: deps.authService,
+        rateLimiter: deps.rateLimiter,
+        notificationsService: deps.notificationsService,
         config: deps.config,
       })
     );
+    if (deps.notificationsService) {
+      router.use(
+        '/notifications',
+        createNotificationsRouter({
+          authService: deps.authService,
+          notificationsService: deps.notificationsService,
+          config: deps.config,
+        })
+      );
+      router.use(
+        '/admin/notifications',
+        createAdminNotificationsRouter({
+          authService: deps.authService,
+          notificationsService: deps.notificationsService,
+          rateLimiter: deps.rateLimiter,
+          config: deps.config,
+        })
+      );
+    } else {
+      router.use('/notifications', authDisabledHandler);
+      router.use('/admin/notifications', authDisabledHandler);
+    }
+    if (deps.adminRepo) {
+      router.use(
+        '/admin',
+        createAdminRouter({
+          authService: deps.authService,
+          adminRepo: deps.adminRepo,
+          rateLimiter: deps.rateLimiter,
+          notificationsService: deps.notificationsService,
+          config: deps.config,
+        })
+      );
+    } else {
+      router.use('/admin', authDisabledHandler);
+    }
     if (deps.journeyRepo) {
       router.use(
         '/learning/journey',
         createJourneyRouter({
           authService: deps.authService,
           journeyRepo: deps.journeyRepo,
+          notificationsService: deps.notificationsService,
           config: deps.config,
         })
       );
@@ -251,6 +300,7 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
         createLearningRouter({
           authService: deps.authService,
           learningRepo: deps.learningRepo,
+          notificationsService: deps.notificationsService,
           config: deps.config,
         })
       );
@@ -308,6 +358,7 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
         createProjectsRouter({
           authService: deps.authService,
           projectsRepo: deps.projectsRepo,
+          notificationsService: deps.notificationsService,
           config: deps.config,
         })
       );
@@ -317,12 +368,14 @@ export function createApiV1Router(deps: ApiV1RouterDependencies): Router {
   } else {
     router.use('/auth', authDisabledHandler);
     router.use('/me', authDisabledHandler);
+    router.use('/notifications', authDisabledHandler);
     router.use('/learning', authDisabledHandler);
     router.use('/dashboard', authDisabledHandler);
     router.use('/library', authDisabledHandler);
     router.use('/imports', authDisabledHandler);
     router.use('/sync', authDisabledHandler);
     router.use('/projects', authDisabledHandler);
+    router.use('/admin', authDisabledHandler);
   }
 
   // Catch any unknown /api/v1/* path and return structured JSON 404 (never index.html)

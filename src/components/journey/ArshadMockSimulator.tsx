@@ -11,6 +11,7 @@ import {
   FlaskConical,
   Gamepad2,
   Grid,
+  Languages,
   Lightbulb,
   Map as MapIcon,
   Pause,
@@ -52,11 +53,23 @@ import { buildArshadQuestionLessonUrl } from '../../lib/journey/missions';
 import { RichMathText } from '../lesson/TextbookMath';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 import { DiagramZoom } from './DiagramZoom';
+import { SyntheticDiagramFigure } from './SyntheticDiagramFigure';
 import { technicalDiagram } from './bookletDiagrams';
+
+import { useJourneyOwner } from './useJourneyOwner';
+
+export interface MockExamCompletionPayload {
+  record: MockHistoryRecord;
+  seenIds: string[];
+  wrongOfficialIds: string[];
+}
 
 interface ArshadMockSimulatorProps {
   langMode: LangMode;
   initialSubject?: ArshadSubjectId | 'all';
+  syncedHistory?: readonly MockHistoryRecord[];
+  syncedSeenIds?: readonly string[];
+  onMockComplete?: (payload: MockExamCompletionPayload) => void;
   onOpenSubjectRoadmap?: (subject: ArshadSubjectId) => void;
   onOpenReverse?: (target: ReverseDeepLink) => void;
 }
@@ -69,9 +82,13 @@ const CHOICES: readonly ArshadChoice[] = [1, 2, 3, 4];
 export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
   langMode,
   initialSubject = 'all',
+  syncedHistory,
+  syncedSeenIds,
+  onMockComplete,
   onOpenSubjectRoadmap,
   onOpenReverse,
 }) => {
+  const owner = useJourneyOwner();
   const fa = langMode !== 'en';
   const t = useCallback((faText: string, enText: string) => (fa ? faText : enText), [fa]);
   const num = useCallback((v: number | string) => toLocaleDigits(v, fa), [fa]);
@@ -87,8 +104,49 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
   );
   const [sourceMix, setSourceMix] = useState<MockSourceMix>('balanced_50_50');
   const [prioritizeUnseen, setPrioritizeUnseen] = useState<boolean>(true);
-  const [seenIds, setSeenIds] = useState<Set<string>>(() => readSeenMockIds());
-  const [history, setHistory] = useState<MockHistoryRecord[]>(() => readMockHistory());
+  const [seenIds, setSeenIds] = useState<Set<string>>(() => {
+    const merged = new Set<string>(readSeenMockIds(owner));
+    for (const id of syncedSeenIds ?? []) merged.add(id);
+    return merged;
+  });
+  const [history, setHistory] = useState<MockHistoryRecord[]>(() => {
+    const byId = new Map<string, MockHistoryRecord>();
+    for (const rec of readMockHistory(owner)) byId.set(rec.id, rec);
+    for (const rec of syncedHistory ?? []) byId.set(rec.id, rec);
+    return [...byId.values()].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 60);
+  });
+
+  useEffect(() => {
+    if (!syncedSeenIds?.length) return;
+    setSeenIds((prev) => {
+      let changed = false;
+      const next = new Set(prev);
+      for (const id of syncedSeenIds) {
+        if (!next.has(id)) {
+          next.add(id);
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [syncedSeenIds]);
+
+  useEffect(() => {
+    if (!syncedHistory?.length) return;
+    setHistory((prev) => {
+      const byId = new Map<string, MockHistoryRecord>(prev.map((r) => [r.id, r]));
+      let changed = false;
+      for (const rec of syncedHistory) {
+        if (!byId.has(rec.id)) {
+          byId.set(rec.id, rec);
+          changed = true;
+        }
+      }
+      return changed
+        ? [...byId.values()].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 60)
+        : prev;
+    });
+  }, [syncedHistory]);
 
   // Active exam state
   const [phase, setPhase] = useState<SimulatorPhase>('setup');
@@ -100,6 +158,7 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
   const [paused, setPaused] = useState<boolean>(false);
   const [showSheetMobile, setShowSheetMobile] = useState<boolean>(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState<boolean>(false);
+  const [showFaTranslation, setShowFaTranslation] = useState<boolean>(false);
 
   // Report state
   const [report, setReport] = useState<MockExamGradeReport | null>(null);
@@ -142,8 +201,9 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
     setPaused(false);
     setShowFinishConfirm(false);
 
-    const updatedSeen = recordSeenMockIds(paper.questions.map((q) => q.id));
-    setSeenIds(updatedSeen);
+    const newQuestionIds = paper.questions.map((q) => q.id);
+    const updatedSeen = recordSeenMockIds(newQuestionIds, owner);
+    setSeenIds((prev) => new Set([...prev, ...updatedSeen]));
 
     const elapsedSeconds = Math.max(1, paper.durationMinutes * 60 - remainingSeconds);
     const subjectPercents: Partial<Record<ArshadSubjectId, number>> = {};
@@ -169,8 +229,22 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
       syntheticPercent: graded.syntheticStats.percent,
       subjectPercents,
     };
-    setHistory(appendMockHistory(rec));
-  }, [paper, answers, remainingSeconds]);
+    const nextLocal = appendMockHistory(rec, owner);
+    setHistory((prev) => {
+      const byId = new Map<string, MockHistoryRecord>(prev.map((r) => [r.id, r]));
+      for (const item of nextLocal) byId.set(item.id, item);
+      byId.set(rec.id, rec);
+      return [...byId.values()].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 60);
+    });
+    const wrongOfficialIds = graded.items
+      .filter((it) => it.status === 'wrong' && it.question.source === 'official')
+      .map((it) => it.question.id);
+    onMockComplete?.({
+      record: rec,
+      seenIds: newQuestionIds,
+      wrongOfficialIds,
+    });
+  }, [paper, answers, remainingSeconds, owner, onMockComplete]);
 
   // Countdown timer
   useEffect(() => {
@@ -193,6 +267,11 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
       finalizeMock();
     }
   }, [phase, paper, remainingSeconds, finalizeMock]);
+
+  // Collapse on-demand Persian translation whenever moving to another question or paper
+  useEffect(() => {
+    setShowFaTranslation(false);
+  }, [currentIdx, paper?.id]);
 
   // Keyboard shortcuts during exam
   useEffect(() => {
@@ -275,8 +354,8 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
               </h3>
               <p className="text-xs font-medium leading-6 text-[#516B7E] dark:text-[#9AC0DC] sm:text-sm">
                 {t(
-                  `هر بار اجرای آزمون، دفترچه‌ای کاملاً رندوم با بودجه‌بندی واقعی سنجش، نمره منفی ۳:۱ و کارنامهٔ وزنی ۷ گرایش ساخته می‌شود. منبع سؤال (رسمی یا تألیفی) در حین آزمون مخفی است و در کارنامه افشا می‌شود.`,
-                  `Every run generates a fresh randomized exam following exact Sanjesh quotas, 3:1 negative marking, and 7-track weighted scoring. Question source stays blind during the exam and is revealed in the report.`
+                  `هر بار اجرای آزمون، دفترچه‌ای کاملاً رندوم با بودجه‌بندی واقعی سنجش، نمره منفی ۳:۱ و کارنامهٔ وزنی ۷ گرایش ساخته می‌شود. شامل ${num(poolStats.illustratedSyntheticCount)} سؤال مهندسی تألیفی با دیاگرام برداری زنده و ترجمهٔ فارسی اختیاری برای هر ${num(poolStats.translatedEnglishCount)} سؤال زبان انگلیسی.`,
+                  `Every run generates a fresh randomized exam following exact Sanjesh quotas, 3:1 negative marking, and 7-track weighted scoring — featuring ${poolStats.illustratedSyntheticCount} CAD-illustrated designer items and on-demand Persian translation for all ${poolStats.translatedEnglishCount} English questions.`
                 )}
               </p>
             </div>
@@ -469,7 +548,7 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    clearSeenMockIds();
+                    clearSeenMockIds(owner);
                     setSeenIds(new Set());
                   }}
                   className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold text-[#516B7E] transition-colors hover:text-[#0066D6] dark:text-[#9AC0DC] dark:hover:text-[#64B5FF]"
@@ -534,10 +613,15 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
     const subjMeta = ARSHAD_1264_SUBJECT_MAP[q.subjectId];
     const selectedChoice = answers[q.id];
     const isFlagged = Boolean(flagged[q.id]);
-    const isEnglishItem = Boolean(q.english);
+    const isEnglishItem = q.subjectId === 'english' || Boolean(q.english);
     const options = fa ? q.optionsFa : q.optionsEn;
     const promptText = fa ? q.promptFa : q.promptEn;
     const customDiagram = technicalDiagram(q.nativeDiagramId, fa);
+    const hasFaTranslation = Boolean(
+      isEnglishItem &&
+        ((q.translationFa && q.translationFa.trim().length > 0) ||
+          (q.passageTranslationFa && q.passageTranslationFa.length > 0))
+    );
     const urgent = remainingSeconds <= 300;
 
     return (
@@ -749,15 +833,19 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
                   </div>
                 )}
 
-                {/* Crisp Vector Technical Diagram (blind-safe: no official year/booklet watermark) */}
+                {/* Crisp Vector Technical Diagram (Official archive OR Synthetic parametric CAD) */}
                 {customDiagram && (
                   <figure className="mb-4 overflow-hidden rounded-2xl border border-[#D5E3EE] bg-white p-3 dark:border-[#244766] dark:bg-[#0B1F30] sm:p-4">
                     <DiagramZoom fa={fa}>{customDiagram}</DiagramZoom>
                   </figure>
                 )}
 
+                {!customDiagram && q.syntheticDiagram && (
+                  <SyntheticDiagramFigure spec={q.syntheticDiagram} fa={fa} />
+                )}
+
                 {/* Fallback Official Figure Diagram Crop when no vector diagram exists */}
-                {!customDiagram && q.figureBand && q.bookletPdfUrl && q.pdfPage && (
+                {!customDiagram && !q.syntheticDiagram && q.figureBand && q.bookletPdfUrl && q.pdfPage && (
                   <div className="mb-4 overflow-hidden rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-2 dark:border-[#244766] dark:bg-[#0D2236]">
                     <ArshadPdfCrop
                       pdfUrl={q.bookletPdfUrl}
@@ -775,7 +863,7 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
                   <div
                     dir="ltr"
                     data-testid="mock-question-prompt"
-                    className="mb-5 space-y-2 text-left"
+                    className="mb-4 space-y-2 text-left"
                   >
                     {q.englishDirectionsEn && (
                       <p className="text-xs italic leading-6 text-[#516B7E] dark:text-[#9AC0DC]">
@@ -790,11 +878,66 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
                   <div
                     dir={isEnglishItem ? 'ltr' : fa ? 'rtl' : 'ltr'}
                     data-testid="mock-question-prompt"
-                    className={`mb-5 text-sm font-bold leading-8 text-[#102B42] dark:text-white sm:text-base ${
+                    className={`mb-4 text-sm font-bold leading-8 text-[#102B42] dark:text-white sm:text-base ${
                       isEnglishItem ? 'text-left' : ''
                     }`}
                   >
                     <RichMathText text={promptText} />
+                  </div>
+                )}
+
+                {/* On-demand Persian Translation Toggle for All 680 English Questions */}
+                {hasFaTranslation && (
+                  <div className="mb-5 space-y-2.5">
+                    <button
+                      type="button"
+                      data-testid="mock-toggle-translation"
+                      aria-expanded={showFaTranslation}
+                      onClick={() => setShowFaTranslation((prev) => !prev)}
+                      className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 text-xs font-extrabold transition-colors ${
+                        showFaTranslation
+                          ? 'border-[#0066D6] bg-[#E5F2FF] text-[#0052AD] dark:border-[#64B5FF] dark:bg-[#173B59] dark:text-[#9ACFFF]'
+                          : 'border-[#D5E3EE] bg-[#F8FAFC] text-[#355269] hover:border-[#0066D6] dark:border-[#244766] dark:bg-[#13314B] dark:text-[#B8D2E8]'
+                      }`}
+                    >
+                      <Languages className="h-4 w-4 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
+                      <span>
+                        {showFaTranslation
+                          ? t('پنهان کردن ترجمه فارسی', 'Hide Persian Translation')
+                          : t('نمایش ترجمه فارسی', 'Show Persian Translation')}
+                      </span>
+                    </button>
+
+                    {showFaTranslation && (
+                      <div
+                        dir="rtl"
+                        data-testid="mock-fa-translation-box"
+                        className="space-y-3 rounded-2xl border border-[#BBD6EE] bg-[#F3F8FD] p-4 text-right dark:border-[#285174] dark:bg-[#0D253A]"
+                      >
+                        {q.translationFa && (
+                          <div>
+                            <div className="mb-1 text-[11px] font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
+                              ترجمه فارسی صورت سؤال
+                            </div>
+                            <p className="text-xs font-semibold leading-7 text-[#102B42] dark:text-[#E6EDF3] sm:text-sm">
+                              {q.translationFa}
+                            </p>
+                          </div>
+                        )}
+                        {q.passageTranslationFa && q.passageTranslationFa.length > 0 && (
+                          <div className={q.translationFa ? 'border-t border-[#D5E3EE] pt-3 dark:border-[#1E3B56]' : ''}>
+                            <div className="mb-1 text-[11px] font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
+                              {q.passageTitleFa ? `ترجمه فارسی متن: ${q.passageTitleFa}` : 'ترجمه فارسی متن'}
+                            </div>
+                            <div className="space-y-2 text-xs font-medium leading-7 text-[#1B3347] dark:text-[#CFE1EF] sm:text-sm">
+                              {q.passageTranslationFa.map((para, idx) => (
+                                <p key={idx}>{para}</p>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1249,6 +1392,10 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
                     </span>
                   </div>
 
+                  {question.syntheticDiagram && (
+                    <SyntheticDiagramFigure spec={question.syntheticDiagram} fa={fa} />
+                  )}
+
                   {question.englishStemEn ? (
                     <div
                       dir="ltr"
@@ -1266,6 +1413,30 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
                       <RichMathText text={fa ? question.promptFa : question.promptEn} />
                     </div>
                   )}
+
+                  {(question.subjectId === 'english' || isEn) &&
+                    (question.translationFa ||
+                      (question.passageTranslationFa && question.passageTranslationFa.length > 0)) && (
+                      <details
+                        dir="rtl"
+                        className="mb-3 rounded-xl border border-[#D5E3EE] bg-white px-3.5 py-2.5 text-right dark:border-[#244766] dark:bg-[#102B42]"
+                      >
+                        <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
+                          <Languages className="h-3.5 w-3.5 shrink-0" />
+                          <span>{t('ترجمه فارسی سؤال و متن', 'Persian Translation')}</span>
+                        </summary>
+                        <div className="mt-2 space-y-2 text-xs font-medium leading-7 text-[#102B42] dark:text-[#E6EDF3]">
+                          {question.translationFa && <p>{question.translationFa}</p>}
+                          {question.passageTranslationFa && question.passageTranslationFa.length > 0 && (
+                            <div className="space-y-1.5 border-t border-[#E5EFF6] pt-2 text-[#355269] dark:border-[#1E3B56] dark:text-[#CFE1EF]">
+                              {question.passageTranslationFa.map((para, pIdx) => (
+                                <p key={pIdx}>{para}</p>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </details>
+                    )}
 
                   <div
                     dir={isEn ? 'ltr' : fa ? 'rtl' : 'ltr'}

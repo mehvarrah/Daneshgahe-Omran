@@ -1240,6 +1240,11 @@ export interface AccountExportDocumentDto {
   flashcardReviews: Array<Record<string, unknown>>;
   examAttempts: Array<Record<string, unknown>>;
   savedProjects: Array<Record<string, unknown>>;
+  journeyState?: {
+    serverSeq: number;
+    updatedAt: string;
+    progress: Record<string, unknown>;
+  } | null;
   counts: {
     completedLessons: number;
     completedModules: number;
@@ -1361,4 +1366,274 @@ export async function apiMigrateGuestJourney(
   input: JourneyMigrateGuestRequestDto
 ): Promise<ApiResult<JourneyMigrateGuestResponseDto>> {
   return fetchJson('POST', '/api/v1/learning/journey/migrate-guest', input, true);
+}
+
+// ---------------------------------------------------------------------------
+// Password Change & University Admin Panel APIs
+// ---------------------------------------------------------------------------
+
+export interface ChangePasswordResponseDto {
+  ok: true;
+  revokedSessionsCount: number;
+  csrfToken?: string;
+}
+
+export async function apiChangePassword(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<ApiResult<ChangePasswordResponseDto>> {
+  return fetchJson('POST', '/api/v1/me/change-password', input, true);
+}
+
+export interface AdminStatusDto {
+  isAdmin: boolean;
+  role: 'student' | 'admin';
+  bootstrapAvailable: boolean;
+  bootstrapReason: 'first_admin_setup' | 'allowlisted_email' | null;
+}
+
+export interface AdminUserRowDto {
+  id: string;
+  email: string;
+  displayName: string;
+  avatarUrl: string | null;
+  role: 'student' | 'admin';
+  status: 'active' | 'suspended' | 'deleted';
+  emailVerified: boolean;
+  activeFacultyId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastActiveAt: string | null;
+  activeSessionsCount: number;
+  completedLessonsCount: number;
+  examsCount: number;
+  avgExamScorePct: number | null;
+  journeyXp: number;
+  journeyStreak: number;
+  bookmarksCount: number;
+  notesCount: number;
+  projectsCount: number;
+}
+
+export interface AdminOverviewDto {
+  totals: {
+    totalUsers: number;
+    activeUsers: number;
+    suspendedUsers: number;
+    adminUsers: number;
+    verifiedUsers: number;
+    activeSessions: number;
+    totalCompletedLessons: number;
+    totalExamAttempts: number;
+    avgExamScorePct: number | null;
+    totalJourneyXp: number;
+    totalLibraryItems: number;
+    totalSavedProjects: number;
+  };
+  dailyTrend14d: Array<{ day: string; signups: number; exams: number }>;
+  facultyBreakdown: Array<{ facultyId: string; completedLessons: number; activeLearners: number }>;
+  roleDistribution: { student: number; admin: number };
+  statusDistribution: { active: number; suspended: number; deleted: number };
+  recentUsers: AdminUserRowDto[];
+}
+
+export interface AdminAuditLogEntryDto {
+  id: string;
+  actorUserId: string | null;
+  actorEmail: string | null;
+  action: string;
+  outcome: 'ok' | 'denied' | 'error';
+  metadataRedacted: Record<string, string | number | boolean | null>;
+  createdAt: string;
+}
+
+export async function apiGetAdminStatus(): Promise<ApiResult<AdminStatusDto>> {
+  return fetchJson('GET', '/api/v1/admin/status');
+}
+
+export async function apiBootstrapAdmin(input: {
+  password: string;
+}): Promise<ApiResult<{ ok: true; role: 'admin'; promoted: boolean }>> {
+  return fetchJson('POST', '/api/v1/admin/bootstrap', input, true);
+}
+
+export async function apiGetAdminOverview(): Promise<ApiResult<AdminOverviewDto>> {
+  return fetchJson('GET', '/api/v1/admin/overview');
+}
+
+export async function apiListAdminUsers(query?: {
+  search?: string;
+  role?: 'all' | 'student' | 'admin';
+  status?: 'all' | 'active' | 'suspended' | 'deleted';
+  sort?: 'newest' | 'oldest' | 'xp' | 'lessons' | 'email';
+  limit?: number;
+  offset?: number;
+}): Promise<ApiResult<{ users: AdminUserRowDto[]; total: number; limit: number; offset: number }>> {
+  const params = new URLSearchParams();
+  if (query?.search) params.set('search', query.search);
+  if (query?.role) params.set('role', query.role);
+  if (query?.status) params.set('status', query.status);
+  if (query?.sort) params.set('sort', query.sort);
+  if (query?.limit !== undefined) params.set('limit', String(query.limit));
+  if (query?.offset !== undefined) params.set('offset', String(query.offset));
+  const qs = params.toString();
+  return fetchJson('GET', `/api/v1/admin/users${qs ? `?${qs}` : ''}`);
+}
+
+export async function apiUpdateAdminUser(
+  userId: string,
+  patch: {
+    role?: 'student' | 'admin';
+    status?: 'active' | 'suspended';
+    displayName?: string;
+    emailVerified?: boolean;
+  }
+): Promise<ApiResult<{ ok: true; user: AdminUserRowDto; revokedSessions: number }>> {
+  return fetchJson('PATCH', `/api/v1/admin/users/${encodeURIComponent(userId)}`, patch, true);
+}
+
+export async function apiRevokeAdminUserSessions(
+  userId: string
+): Promise<ApiResult<{ ok: true; revokedCount: number }>> {
+  return fetchJson('POST', `/api/v1/admin/users/${encodeURIComponent(userId)}/revoke-sessions`, {}, true);
+}
+
+export async function apiListAdminAuditLogs(query?: {
+  outcome?: 'all' | 'ok' | 'denied' | 'error';
+  search?: string;
+  limit?: number;
+}): Promise<ApiResult<{ logs: AdminAuditLogEntryDto[] }>> {
+  const params = new URLSearchParams();
+  if (query?.outcome) params.set('outcome', query.outcome);
+  if (query?.search) params.set('search', query.search);
+  if (query?.limit !== undefined) params.set('limit', String(query.limit));
+  const qs = params.toString();
+  return fetchJson('GET', `/api/v1/admin/audit-logs${qs ? `?${qs}` : ''}`);
+}
+
+export type NotificationCategoryDto =
+  | 'announcement'
+  | 'academic'
+  | 'exam'
+  | 'security'
+  | 'system';
+
+export type NotificationPriorityDto = 'low' | 'normal' | 'high' | 'urgent';
+
+export interface NotificationRecordDto {
+  id: string;
+  userId: string;
+  category: NotificationCategoryDto;
+  priority: NotificationPriorityDto;
+  titleFa: string;
+  titleEn: string;
+  bodyFa: string;
+  bodyEn: string;
+  actionRoute: string | null;
+  actionLabelFa: string | null;
+  actionLabelEn: string | null;
+  dedupeKey: string | null;
+  batchId: string | null;
+  senderUserId: string | null;
+  readAt: string | null;
+  archivedAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminBroadcastBatchDto {
+  batchId: string;
+  category: NotificationCategoryDto;
+  priority: NotificationPriorityDto;
+  titleFa: string;
+  titleEn: string;
+  bodyFa: string;
+  recipientCount: number;
+  readCount: number;
+  senderEmail: string | null;
+  createdAt: string;
+}
+
+export async function apiListNotifications(query?: {
+  category?: 'all' | NotificationCategoryDto;
+  status?: 'all' | 'unread' | 'archived';
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<
+  ApiResult<{
+    notifications: NotificationRecordDto[];
+    total: number;
+    unreadCount: number;
+  }>
+> {
+  const params = new URLSearchParams();
+  if (query?.category) params.set('category', query.category);
+  if (query?.status) params.set('status', query.status);
+  if (query?.search) params.set('search', query.search);
+  if (query?.limit !== undefined) params.set('limit', String(query.limit));
+  if (query?.offset !== undefined) params.set('offset', String(query.offset));
+  const qs = params.toString();
+  return fetchJson('GET', `/api/v1/notifications${qs ? `?${qs}` : ''}`);
+}
+
+export async function apiUpdateNotification(
+  notificationId: string,
+  patch: { read?: boolean; archived?: boolean }
+): Promise<ApiResult<{ notification: NotificationRecordDto; unreadCount: number }>> {
+  return fetchJson(
+    'PATCH',
+    `/api/v1/notifications/${encodeURIComponent(notificationId)}`,
+    patch,
+    true
+  );
+}
+
+export async function apiMarkAllNotificationsRead(
+  category?: NotificationCategoryDto
+): Promise<ApiResult<{ ok: true; markedCount: number; unreadCount: number }>> {
+  return fetchJson(
+    'POST',
+    '/api/v1/notifications/mark-all-read',
+    category ? { category } : {},
+    true
+  );
+}
+
+export async function apiClearReadNotifications(): Promise<
+  ApiResult<{ ok: true; deletedCount: number; unreadCount: number }>
+> {
+  return fetchJson('POST', '/api/v1/notifications/clear-read', {}, true);
+}
+
+export async function apiDeleteNotification(
+  notificationId: string
+): Promise<ApiResult<{ ok: true; unreadCount: number }>> {
+  return fetchJson(
+    'DELETE',
+    `/api/v1/notifications/${encodeURIComponent(notificationId)}`,
+    undefined,
+    true
+  );
+}
+
+export async function apiAdminBroadcastNotification(input: {
+  audience: 'all' | 'students' | 'admins' | 'user';
+  targetUserId?: string;
+  category: NotificationCategoryDto;
+  priority: NotificationPriorityDto;
+  titleFa: string;
+  titleEn?: string;
+  bodyFa: string;
+  bodyEn?: string;
+  actionRoute?: string | null;
+  actionLabelFa?: string | null;
+  actionLabelEn?: string | null;
+}): Promise<ApiResult<{ ok: true; batchId: string; recipientCount: number }>> {
+  return fetchJson('POST', '/api/v1/admin/notifications/broadcast', input, true);
+}
+
+export async function apiAdminListBroadcasts(
+  limit = 25
+): Promise<ApiResult<{ broadcasts: AdminBroadcastBatchDto[] }>> {
+  return fetchJson('GET', `/api/v1/admin/notifications/broadcasts?limit=${limit}`);
 }

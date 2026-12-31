@@ -9,6 +9,7 @@ import {
   type AuthContext,
 } from '../auth/http_security.ts';
 import type { AuthService } from '../auth/service.ts';
+import type { NotificationsService } from '../notifications/service.ts';
 import type {
   ExamAttemptRecord,
   FlashcardReviewRecord,
@@ -209,6 +210,7 @@ function serializeTodayReviewItem(item: TodayReviewQueueItem) {
 export function createLearningRouter(deps: {
   authService: AuthService;
   learningRepo: LearningRepository;
+  notificationsService?: NotificationsService;
   config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>;
 }): Router {
   const router = express.Router();
@@ -266,6 +268,20 @@ export function createLearningRouter(deps: {
           completionSource: 'explicit_user',
           contentVersion: parsedBody.data.contentVersion,
         });
+
+        if (deps.notificationsService && saved.status === 'completed') {
+          try {
+            const allProgress = await deps.learningRepo.listProgress(auth.user.id);
+            const completedCount = allProgress.filter((p) => p.status === 'completed').length;
+            await deps.notificationsService.notifyLessonCompletedMilestone({
+              userId: auth.user.id,
+              completedCount,
+              facultyId: parsedBody.data.facultyId,
+            });
+          } catch {
+            // Non-blocking milestone notification
+          }
+        }
 
         res.status(200).json({
           ok: true,
@@ -453,6 +469,19 @@ export function createLearningRouter(deps: {
         wrongQuestionIds: parsedBody.data.wrongQuestionIds,
         attemptedAt: parsedBody.data.attemptedAt ? new Date(parsedBody.data.attemptedAt) : undefined,
       });
+
+      if (deps.notificationsService) {
+        try {
+          await deps.notificationsService.notifyExamRecorded({
+            userId: auth.user.id,
+            examId: saved.examId,
+            score: saved.score,
+            total: saved.total,
+          });
+        } catch {
+          // Non-blocking exam notification
+        }
+      }
 
       res.status(201).json({
         ok: true,

@@ -12,6 +12,7 @@ import { InMemoryImportsRepository } from '../imports/memory_repo.ts';
 import { InMemoryLearningRepository } from '../learning/memory_repo.ts';
 import { InMemoryLibraryRepository } from '../library/memory_repo.ts';
 import { InMemoryProjectsRepository } from '../projects/memory_repo.ts';
+import { InMemoryJourneyRepository } from '../journey/memory_repo.ts';
 import { InMemoryPrivacyRepository } from './memory_repo.ts';
 import { scanExportForSecretLeaks } from './secret_scan.ts';
 
@@ -71,11 +72,13 @@ async function startServer(opts?: { authEnabled?: boolean }) {
   });
   const importsRepo = new InMemoryImportsRepository({ learningRepo, libraryRepo });
   const projectsRepo = new InMemoryProjectsRepository();
+  const journeyRepo = new InMemoryJourneyRepository();
   const privacyRepo = new InMemoryPrivacyRepository({
     authRepo,
     learningRepo,
     libraryRepo,
     projectsRepo,
+    journeyRepo,
   });
   const mail = new InMemoryMailTransport();
   const authService = new AuthService({ repo: authRepo, mail, config });
@@ -92,6 +95,7 @@ async function startServer(opts?: { authEnabled?: boolean }) {
       libraryRepo: authEnabled ? libraryRepo : undefined,
       importsRepo: authEnabled ? importsRepo : undefined,
       projectsRepo: authEnabled ? projectsRepo : undefined,
+      journeyRepo: authEnabled ? journeyRepo : undefined,
       privacyRepo: authEnabled ? privacyRepo : undefined,
     })
   );
@@ -348,6 +352,64 @@ test('Phase 9 full lifecycle: secret-free portable export, safe re-import, singl
       201
     );
 
+    // Sync full Journey progress including motivation (streakFreezeTokens), city, mockHistory, planner
+    assert.equal(
+      (
+        await reqJson(srv.baseUrl, 'POST', '/api/v1/learning/journey/sync', {
+          jar: jarA1,
+          includeCsrf: true,
+          body: {
+            baseServerSeq: 0,
+            study: {
+              motivation: {
+                version: 1,
+                messagesEnabled: true,
+                streakFreezeTokens: 2,
+                restDaysUsed: ['2026-06-14'],
+                claimedRewardIds: ['weekly:2026-W25:m1'],
+                blueprintPoints: 145,
+                unlockedGearIds: ['gear_classic_helmet', 'gear_laser_level'],
+                equippedGearIds: ['gear_classic_helmet'],
+                leagueOptIn: false,
+                leagueAlias: '',
+                recentConsecutiveErrors: 0,
+              },
+              city: {
+                version: 1,
+                savedBridge: null,
+                unlockedLandmarkIds: ['landmark_library'],
+                simpleMode: false,
+              },
+              mockHistory: [
+                {
+                  id: 'mock_export_1',
+                  bookletCode: 'SIM-512B',
+                  blueprintId: 'half_55',
+                  sourceMix: 'balanced_50_50',
+                  focusSubjectId: 'all',
+                  completedAt: '2026-06-15T08:00:00.000Z',
+                  elapsedSeconds: 2100,
+                  total: 55,
+                  officialCount: 28,
+                  syntheticCount: 27,
+                  correct: 36,
+                  wrong: 6,
+                  blank: 13,
+                  overallPercent: 61.82,
+                  officialPercent: 60,
+                  syntheticPercent: 63.7,
+                  subjectPercents: { solids: 70 },
+                },
+              ],
+              mockSeenIds: ['arshad1405_q001'],
+            },
+            pendingAttempts: [],
+          },
+        })
+      ).status,
+      200
+    );
+
     // 1. Inspect retention policy
     const policyRes = await reqJson(srv.baseUrl, 'GET', '/api/v1/me/retention-policy');
     assert.equal(policyRes.status, 200);
@@ -376,6 +438,23 @@ test('Phase 9 full lifecycle: secret-free portable export, safe re-import, singl
     assert.ok(!exportRes.text.includes('$argon2'));
     assert.ok(!exportRes.text.includes('passwordHash'));
     assert.ok(!exportRes.text.includes('tokenHash'));
+
+    const exportedJourney = exported.journeyState as {
+      serverSeq: number;
+      progress: {
+        study?: {
+          motivation?: { blueprintPoints: number; claimedRewardIds: string[] };
+          city?: { unlockedLandmarkIds: string[] };
+          mockHistory?: Array<{ id: string }>;
+        };
+      };
+    };
+    assert.ok(exportedJourney, 'journeyState must be included in account export');
+    assert.equal(exportedJourney.serverSeq, 1);
+    assert.equal(exportedJourney.progress.study?.motivation?.blueprintPoints, 145);
+    assert.deepEqual(exportedJourney.progress.study?.motivation?.claimedRewardIds, ['weekly:2026-W25:m1']);
+    assert.deepEqual(exportedJourney.progress.study?.city?.unlockedLandmarkIds, ['landmark_library']);
+    assert.equal(exportedJourney.progress.study?.mockHistory?.[0]?.id, 'mock_export_1');
 
     const counts = exported.counts as Record<string, number>;
     assert.equal(counts.completedLessons, 1);

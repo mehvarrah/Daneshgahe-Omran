@@ -64,6 +64,7 @@ export interface UseJourneySyncResult {
   storageWarning: boolean;
   guestMigration: GuestMigrationState | null;
   commitProgress: (next: Progress, attempt?: JourneyAttemptEvent | JourneyAttemptEvent[]) => void;
+  restoreBackupProgress: (incoming: Progress) => Promise<{ ok: boolean; error?: string }>;
   retrySync: () => Promise<void>;
   dismissConflictNotice: () => void;
 }
@@ -210,7 +211,10 @@ export function useJourneySync(): UseJourneySyncResult {
     setLastSyncedAt(meta.lastSyncedAt);
     const guest = readGuest(true);
     if (guest && !meta.migrationDismissed && (Object.keys(guest.records).length || guest.xp || guest.placed.length ||
-        guest.study?.bookmarks?.some(b => b.saved) || guest.study?.focus?.length || guest.study?.history?.length || guest.study?.notebook?.mistakes.length || guest.study?.notebook?.evidence.length)) setGuestCandidate(guest);
+        guest.study?.bookmarks?.some(b => b.saved) || guest.study?.focus?.length || guest.study?.history?.length ||
+        guest.study?.notebook?.mistakes.length || guest.study?.notebook?.evidence.length ||
+        guest.study?.mockHistory?.length || guest.study?.motivation?.claimedRewardIds.length ||
+        guest.study?.city?.savedBridge || guest.study?.city?.unlockedLandmarkIds.length)) setGuestCandidate(guest);
     if (!isOnline) { setSyncPhase('offline'); return; }
     if (count) { void flushUserSync(userId); return; }
     setSyncPhase('loading');
@@ -285,6 +289,25 @@ export function useJourneySync(): UseJourneySyncResult {
     return () => window.clearTimeout(retry);
   }, [userId, isOnline, pendingCount, syncPhase, flushUserSync]);
 
+  // Flush any pending answers or study updates when the tab is hidden or closing.
+  useEffect(() => {
+    if (!userId || !isOnline) return;
+    const flushIfPending = () => {
+      const meta = readJourneySyncMeta(userId);
+      const count = pending(meta, readJourneyPendingOps(userId).length);
+      if (count > 0) void flushUserSync(userId);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushIfPending();
+    };
+    window.addEventListener('pagehide', flushIfPending);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushIfPending);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [userId, isOnline, flushUserSync]);
+
   const handleConfirmMigration = useCallback(() => {
     if (!userId || !guestCandidate || migrationBusy) return;
     if (JSON.stringify(readGuest(true)) !== JSON.stringify(guestCandidate)) {
@@ -350,6 +373,57 @@ export function useJourneySync(): UseJourneySyncResult {
         }
       : null;
 
+  const restoreBackupProgress = useCallback(
+    async (incoming: Progress): Promise<{ ok: boolean; error?: string }> => {
+      const validatedIncoming = validateJourney(incoming);
+      if (!validatedIncoming) {
+        return { ok: false, error: 'Invalid backup payload' };
+      }
+      if (!userId) {
+        const current = readGuest() ?? progress ?? initialProgress('exam', 4);
+        const merged = mergeJourneyProgress(current, validatedIncoming);
+        merged.study = mergeStudy(current.study, validatedIncoming.study);
+        setProgress(merged);
+        const saved = writeGuestJourneyRaw(merged);
+        setStorageWarning(!saved);
+        return saved ? { ok: true } : { ok: false, error: 'Browser storage full' };
+      }
+      const current = validateJourney(readJourneyUserCache(userId)) ?? progress ?? initialProgress('exam', 4);
+      const localMerged = mergeJourneyProgress(current, validatedIncoming);
+      localMerged.study = mergeStudy(current.study, validatedIncoming.study);
+
+      if (!isOnline) {
+        const meta = readJourneySyncMeta(userId);
+        meta.preferencesRevision = createJourneyAttemptId();
+        meta.studyRevision = createJourneyAttemptId();
+        const saved = writeJourneyUserCache(userId, localMerged) && writeJourneySyncMeta(userId, meta);
+        setStorageWarning(!saved);
+        setProgress(localMerged);
+        setPendingCount(pending(meta, readJourneyPendingOps(userId).length));
+        setSyncPhase('offline');
+        return saved ? { ok: true } : { ok: false, error: 'Browser storage full' };
+      }
+
+      const res = await apiMigrateGuestJourney({
+        expectedUserId: userId,
+        migrationId: `restore_${createJourneyAttemptId()}`,
+        guestProgress: localMerged,
+        clientUpdatedAt: new Date().toISOString(),
+      });
+      if (userIdRef.current !== userId) return { ok: false, error: 'Account changed' };
+      if (!res.ok) {
+        return { ok: false, error: res.message || 'Server restore sync failed' };
+      }
+      const validated = validateJourney(res.data.state.progress);
+      if (!validated) {
+        return { ok: false, error: 'Invalid server response' };
+      }
+      acceptSnapshot(userId, validated, res.data.state.serverSeq, res.data.serverTime);
+      return { ok: true };
+    },
+    [userId, isOnline, progress, acceptSnapshot]
+  );
+
   return {
     progress,
     isSignedIn,
@@ -363,6 +437,7 @@ export function useJourneySync(): UseJourneySyncResult {
     storageWarning,
     guestMigration,
     commitProgress,
+    restoreBackupProgress,
     retrySync,
     dismissConflictNotice: () => setConflictMergedNotice(false),
   };

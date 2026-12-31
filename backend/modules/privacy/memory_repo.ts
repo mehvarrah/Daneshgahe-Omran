@@ -96,6 +96,8 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
       }
     }
 
+    const journey = this.journeyRepo ? await this.journeyRepo.getState(userId) : null;
+
     const completedLessons = progressRows.filter(
       (r) => r.status === 'completed' && r.contentKind === 'lesson'
     ).length;
@@ -174,6 +176,13 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
         attemptedAt: e.attemptedAt.toISOString(),
       })),
       savedProjects,
+      journeyState: journey
+        ? {
+            serverSeq: journey.serverSeq,
+            updatedAt: journey.updatedAt,
+            progress: journey.progress as unknown as Record<string, unknown>,
+          }
+        : null,
       counts: {
         completedLessons,
         completedModules,

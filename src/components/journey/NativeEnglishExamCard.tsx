@@ -2,6 +2,10 @@ import React from 'react';
 import { BookOpen, FileCheck2, Languages, Sparkles } from 'lucide-react';
 import type { ArshadExtractedQuestion } from '../../data/arshad/arshad_1264_questions';
 import { toLocaleDigits } from '../../lib/journey/arshad_1264_engine';
+import {
+  resolveOfficialEnglishTranslationFa,
+  resolveOfficialPassageTranslationFa,
+} from '../../lib/journey/arshad_english_translations';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
 
 interface NativeEnglishExamCardProps {
@@ -105,6 +109,8 @@ export const NativeEnglishExamCard: React.FC<NativeEnglishExamCardProps> = ({
   const isCloze = typeof q.englishBlankNumber === 'number';
   const hasNativePassageBody = Boolean(q.passageBodyEn && q.passageBodyEn.length > 0);
   const hasOfficialScanToggle = Boolean(q.figureBand || q.passageCrop);
+  const resolvedTranslationFa = resolveOfficialEnglishTranslationFa(q) ?? q.promptFa;
+  const resolvedPassageFa = resolveOfficialPassageTranslationFa(q);
 
   return (
     <div className="mt-3.5 space-y-3" data-testid={`native-en-card-${q.id}`}>
@@ -227,24 +233,38 @@ export const NativeEnglishExamCard: React.FC<NativeEnglishExamCardProps> = ({
         </div>
       </div>
 
-      {/* Subtle Secondary Utilities: Persian Prompt Helper (no spoilers) + Official Scan Verification */}
+      {/* Subtle Secondary Utilities: On-Demand Persian Translation (no spoilers) + Official Scan Verification */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {fa && (
-          <details className="rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-2 dark:border-[#244766] dark:bg-[#13314B]">
+        {resolvedTranslationFa && (
+          <details
+            data-testid={`official-en-translation-${q.id}`}
+            className={`rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-2 dark:border-[#244766] dark:bg-[#13314B] ${
+              hasOfficialScanToggle ? '' : 'sm:col-span-2'
+            }`}
+          >
             <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#355269] dark:text-[#B8D2E8]">
               <Languages className="h-3.5 w-3.5 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
-              <span>راهنمای فارسی صورت سؤال</span>
+              <span>{fa ? 'نمایش ترجمه فارسی سؤال' : 'Show Persian Translation'}</span>
             </summary>
-            <p className="mt-2 text-xs font-medium leading-7 text-[#102B42] dark:text-[#E6EDF3]" dir="rtl">
-              {q.promptFa}
-            </p>
+            <div className="mt-2 space-y-2 text-right" dir="rtl">
+              <p className="text-xs font-medium leading-7 text-[#102B42] dark:text-[#E6EDF3]">
+                {resolvedTranslationFa}
+              </p>
+              {resolvedPassageFa && resolvedPassageFa.length > 0 && (
+                <div className="space-y-1 border-t border-[#E5EFF6] pt-2 text-[11px] font-medium leading-6 text-[#355269] dark:border-[#1E3B56] dark:text-[#CFE1EF]">
+                  {resolvedPassageFa.map((p, idx) => (
+                    <p key={idx}>{p}</p>
+                  ))}
+                </div>
+              )}
+            </div>
           </details>
         )}
 
         {hasOfficialScanToggle && (
           <details
             className={`rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-2 dark:border-[#244766] dark:bg-[#13314B] ${
-              fa ? '' : 'sm:col-span-2'
+              resolvedTranslationFa ? '' : 'sm:col-span-2'
             }`}
           >
             <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#516B7E] dark:text-[#9AC0DC]">

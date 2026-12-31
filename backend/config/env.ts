@@ -50,6 +50,7 @@ const BackendEnvSchema = z
     ALLOW_PLAINTEXT_DB_CONNECTION: booleanStringWithDefault(false),
     SMTP_USER: z.string().trim().optional(),
     SMTP_PASS: z.string().optional(),
+    ADMIN_EMAILS: z.string().trim().default(''),
   })
   .superRefine((cfg, ctx) => {
     const isPostgresUrl = (value: string) => /^postgres(?:ql)?:\/\/.+/i.test(value);

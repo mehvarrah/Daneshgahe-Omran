@@ -22,6 +22,8 @@ import {
   UniversityGlassTabs,
 } from '../../components/university-glass';
 import { PWAInstallButton } from '../../components/pwa/PWAInstallButton';
+import { NotificationBellMenu } from '../../components/notifications/NotificationBellMenu';
+import { dispatchOpenDashboardTab } from '../../components/notifications/NotificationCenterContext';
 import {
   importEngineeringCalculatorsView,
   importFacultiesPortalView,
@@ -269,6 +271,14 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
           </UniversityGlassButton>
 
           <PWAInstallButton uiLang={uiLang} variant="header" />
+
+          <NotificationBellMenu
+            uiLang={uiLang}
+            onOpenCenter={() => {
+              onOpenDashboard();
+              window.setTimeout(() => dispatchOpenDashboardTab('notifications'), 60);
+            }}
+          />
 
           <UniversityGlassButton
             size="md"

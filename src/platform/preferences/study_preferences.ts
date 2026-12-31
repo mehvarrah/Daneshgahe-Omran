@@ -2,31 +2,93 @@ import { getSafe, setSafe } from '../storage/safe_storage';
 
 export type StudyPlaybackRate = 0.75 | 1 | 1.25 | 1.5;
 export type DailyReviewTarget = 5 | 10 | 20 | 30;
+export type DailyStudyMinutesGoal = 15 | 30 | 45 | 60 | 90;
+export type FocusSessionMinutes = 25 | 40 | 50;
+export type BreakSessionMinutes = 5 | 10 | 15;
+export type ReadingDensityPreference = 'compact' | 'comfortable' | 'spacious';
+export type FormulaScalePreference = 'normal' | 'large';
+export type WeeklyRestDayPreference = 'none' | 'fri' | 'thu';
 export type DeskSurfacePreference = 'theme' | 'sepia';
 export type SiteFontPreference = 'vazirmatn' | 'mahin' | 'iransansx';
+
+export interface NotificationCategoryPreferences {
+  announcement: boolean;
+  academic: boolean;
+  exam: boolean;
+  security: boolean;
+  system: boolean;
+}
 
 export interface StudyDeskPreferences {
   defaultPlaybackRate: StudyPlaybackRate;
   dailyReviewTarget: DailyReviewTarget;
+  dailyStudyMinutesGoal: DailyStudyMinutesGoal;
+  focusSessionMinutes: FocusSessionMinutes;
+  breakSessionMinutes: BreakSessionMinutes;
+  readingDensity: ReadingDensityPreference;
+  formulaScale: FormulaScalePreference;
+  weeklyRestDay: WeeklyRestDayPreference;
   autoJumpReadingPart: boolean;
   autoCuePodcast: boolean;
+  soundEffectsEnabled: boolean;
+  keyboardShortcutsEnabled: boolean;
+  reducedMotionOverride: boolean;
   deskSurface: DeskSurfacePreference;
   siteFont: SiteFontPreference;
+  notificationsEnabled: boolean;
+  notificationsToastEnabled: boolean;
+  notificationsSoundEnabled: boolean;
+  notificationsBrowserPushEnabled: boolean;
+  notificationsQuietHoursEnabled: boolean;
+  notificationsQuietStartHour: number;
+  notificationsQuietEndHour: number;
+  notificationsCategories: NotificationCategoryPreferences;
 }
 
 export const STUDY_PREFS_STORAGE_KEY = 'omran_study_prefs_v1';
 
+export const DEFAULT_NOTIFICATION_CATEGORIES: NotificationCategoryPreferences = {
+  announcement: true,
+  academic: true,
+  exam: true,
+  security: true,
+  system: true,
+};
+
 export const DEFAULT_STUDY_PREFERENCES: StudyDeskPreferences = {
   defaultPlaybackRate: 1,
   dailyReviewTarget: 10,
+  dailyStudyMinutesGoal: 45,
+  focusSessionMinutes: 25,
+  breakSessionMinutes: 5,
+  readingDensity: 'comfortable',
+  formulaScale: 'normal',
+  weeklyRestDay: 'fri',
   autoJumpReadingPart: true,
   autoCuePodcast: true,
+  soundEffectsEnabled: true,
+  keyboardShortcutsEnabled: true,
+  reducedMotionOverride: false,
   deskSurface: 'theme',
   siteFont: 'vazirmatn',
+  notificationsEnabled: true,
+  notificationsToastEnabled: true,
+  notificationsSoundEnabled: true,
+  notificationsBrowserPushEnabled: false,
+  notificationsQuietHoursEnabled: false,
+  notificationsQuietStartHour: 23,
+  notificationsQuietEndHour: 7,
+  notificationsCategories: { ...DEFAULT_NOTIFICATION_CATEGORIES },
 };
 
 const ALLOWED_RATES: readonly StudyPlaybackRate[] = [0.75, 1, 1.25, 1.5];
 const ALLOWED_TARGETS: readonly DailyReviewTarget[] = [5, 10, 20, 30];
+const ALLOWED_STUDY_MINS: readonly DailyStudyMinutesGoal[] = [15, 30, 45, 60, 90];
+const ALLOWED_FOCUS_MINS: readonly FocusSessionMinutes[] = [25, 40, 50];
+const ALLOWED_BREAK_MINS: readonly BreakSessionMinutes[] = [5, 10, 15];
+const ALLOWED_DENSITIES: readonly ReadingDensityPreference[] = ['compact', 'comfortable', 'spacious'];
+const ALLOWED_FORMULA_SCALES: readonly FormulaScalePreference[] = ['normal', 'large'];
+const ALLOWED_REST_DAYS: readonly WeeklyRestDayPreference[] = ['none', 'fri', 'thu'];
 
 export function normalizeStudyPreferences(raw: unknown): StudyDeskPreferences {
   if (!raw || typeof raw !== 'object') {
@@ -42,6 +104,42 @@ export function normalizeStudyPreferences(raw: unknown): StudyDeskPreferences {
     ? (obj.dailyReviewTarget as DailyReviewTarget)
     : DEFAULT_STUDY_PREFERENCES.dailyReviewTarget;
 
+  const dailyStudyMinutesGoal = ALLOWED_STUDY_MINS.includes(
+    obj.dailyStudyMinutesGoal as DailyStudyMinutesGoal
+  )
+    ? (obj.dailyStudyMinutesGoal as DailyStudyMinutesGoal)
+    : DEFAULT_STUDY_PREFERENCES.dailyStudyMinutesGoal;
+
+  const focusSessionMinutes = ALLOWED_FOCUS_MINS.includes(
+    obj.focusSessionMinutes as FocusSessionMinutes
+  )
+    ? (obj.focusSessionMinutes as FocusSessionMinutes)
+    : DEFAULT_STUDY_PREFERENCES.focusSessionMinutes;
+
+  const breakSessionMinutes = ALLOWED_BREAK_MINS.includes(
+    obj.breakSessionMinutes as BreakSessionMinutes
+  )
+    ? (obj.breakSessionMinutes as BreakSessionMinutes)
+    : DEFAULT_STUDY_PREFERENCES.breakSessionMinutes;
+
+  const readingDensity = ALLOWED_DENSITIES.includes(
+    obj.readingDensity as ReadingDensityPreference
+  )
+    ? (obj.readingDensity as ReadingDensityPreference)
+    : DEFAULT_STUDY_PREFERENCES.readingDensity;
+
+  const formulaScale = ALLOWED_FORMULA_SCALES.includes(
+    obj.formulaScale as FormulaScalePreference
+  )
+    ? (obj.formulaScale as FormulaScalePreference)
+    : DEFAULT_STUDY_PREFERENCES.formulaScale;
+
+  const weeklyRestDay = ALLOWED_REST_DAYS.includes(
+    obj.weeklyRestDay as WeeklyRestDayPreference
+  )
+    ? (obj.weeklyRestDay as WeeklyRestDayPreference)
+    : DEFAULT_STUDY_PREFERENCES.weeklyRestDay;
+
   const deskSurface: DeskSurfacePreference =
     obj.deskSurface === 'sepia' ? 'sepia' : 'theme';
 
@@ -50,9 +148,23 @@ export function normalizeStudyPreferences(raw: unknown): StudyDeskPreferences {
       ? obj.siteFont
       : 'vazirmatn';
 
+  const rawCats =
+    obj.notificationsCategories && typeof obj.notificationsCategories === 'object'
+      ? (obj.notificationsCategories as Partial<Record<keyof NotificationCategoryPreferences, unknown>>)
+      : {};
+
+  const clampHour = (val: unknown, fallback: number): number =>
+    typeof val === 'number' && Number.isInteger(val) && val >= 0 && val <= 23 ? val : fallback;
+
   return {
     defaultPlaybackRate: rate,
     dailyReviewTarget: target,
+    dailyStudyMinutesGoal,
+    focusSessionMinutes,
+    breakSessionMinutes,
+    readingDensity,
+    formulaScale,
+    weeklyRestDay,
     autoJumpReadingPart:
       typeof obj.autoJumpReadingPart === 'boolean'
         ? obj.autoJumpReadingPart
@@ -61,8 +173,68 @@ export function normalizeStudyPreferences(raw: unknown): StudyDeskPreferences {
       typeof obj.autoCuePodcast === 'boolean'
         ? obj.autoCuePodcast
         : DEFAULT_STUDY_PREFERENCES.autoCuePodcast,
+    soundEffectsEnabled:
+      typeof obj.soundEffectsEnabled === 'boolean'
+        ? obj.soundEffectsEnabled
+        : DEFAULT_STUDY_PREFERENCES.soundEffectsEnabled,
+    keyboardShortcutsEnabled:
+      typeof obj.keyboardShortcutsEnabled === 'boolean'
+        ? obj.keyboardShortcutsEnabled
+        : DEFAULT_STUDY_PREFERENCES.keyboardShortcutsEnabled,
+    reducedMotionOverride:
+      typeof obj.reducedMotionOverride === 'boolean'
+        ? obj.reducedMotionOverride
+        : DEFAULT_STUDY_PREFERENCES.reducedMotionOverride,
     deskSurface,
     siteFont,
+    notificationsEnabled:
+      typeof obj.notificationsEnabled === 'boolean'
+        ? obj.notificationsEnabled
+        : DEFAULT_STUDY_PREFERENCES.notificationsEnabled,
+    notificationsToastEnabled:
+      typeof obj.notificationsToastEnabled === 'boolean'
+        ? obj.notificationsToastEnabled
+        : DEFAULT_STUDY_PREFERENCES.notificationsToastEnabled,
+    notificationsSoundEnabled:
+      typeof obj.notificationsSoundEnabled === 'boolean'
+        ? obj.notificationsSoundEnabled
+        : DEFAULT_STUDY_PREFERENCES.notificationsSoundEnabled,
+    notificationsBrowserPushEnabled:
+      typeof obj.notificationsBrowserPushEnabled === 'boolean'
+        ? obj.notificationsBrowserPushEnabled
+        : DEFAULT_STUDY_PREFERENCES.notificationsBrowserPushEnabled,
+    notificationsQuietHoursEnabled:
+      typeof obj.notificationsQuietHoursEnabled === 'boolean'
+        ? obj.notificationsQuietHoursEnabled
+        : DEFAULT_STUDY_PREFERENCES.notificationsQuietHoursEnabled,
+    notificationsQuietStartHour: clampHour(
+      obj.notificationsQuietStartHour,
+      DEFAULT_STUDY_PREFERENCES.notificationsQuietStartHour
+    ),
+    notificationsQuietEndHour: clampHour(
+      obj.notificationsQuietEndHour,
+      DEFAULT_STUDY_PREFERENCES.notificationsQuietEndHour
+    ),
+    notificationsCategories: {
+      announcement:
+        typeof rawCats.announcement === 'boolean'
+          ? rawCats.announcement
+          : DEFAULT_NOTIFICATION_CATEGORIES.announcement,
+      academic:
+        typeof rawCats.academic === 'boolean'
+          ? rawCats.academic
+          : DEFAULT_NOTIFICATION_CATEGORIES.academic,
+      exam:
+        typeof rawCats.exam === 'boolean' ? rawCats.exam : DEFAULT_NOTIFICATION_CATEGORIES.exam,
+      security:
+        typeof rawCats.security === 'boolean'
+          ? rawCats.security
+          : DEFAULT_NOTIFICATION_CATEGORIES.security,
+      system:
+        typeof rawCats.system === 'boolean'
+          ? rawCats.system
+          : DEFAULT_NOTIFICATION_CATEGORIES.system,
+    },
   };
 }
 
@@ -73,6 +245,19 @@ export function applySiteFontPreference(font: SiteFontPreference): void {
     root.dataset.siteFont = font;
   } else {
     delete root.dataset.siteFont;
+  }
+}
+
+export function applyReadingPreferences(prefs: StudyDeskPreferences): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  applySiteFontPreference(prefs.siteFont);
+  root.dataset.readingDensity = prefs.readingDensity;
+  root.dataset.formulaScale = prefs.formulaScale;
+  if (prefs.reducedMotionOverride) {
+    root.dataset.reducedMotion = 'true';
+  } else {
+    delete root.dataset.reducedMotion;
   }
 }
 
@@ -94,7 +279,7 @@ export function writeStudyPreferences(
     ...patch,
   });
   setSafe(STUDY_PREFS_STORAGE_KEY, JSON.stringify(next));
-  applySiteFontPreference(next.siteFont);
+  applyReadingPreferences(next);
   return next;
 }
 

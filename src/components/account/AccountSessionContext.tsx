@@ -35,6 +35,7 @@ import {
   apiResetPassword,
   apiRevokeSession,
   apiSubmitFlashcardReview,
+  apiSyncJourney,
   apiSyncPull,
   apiSyncPush,
   apiUpdateSavedProject,
@@ -78,7 +79,11 @@ import {
 import {
   purgeJourneyUserCache,
   purgeOtherJourneyUserCaches,
+  readJourneyPendingOps,
+  readJourneySyncMeta,
+  readJourneyUserCache,
 } from '../../platform/storage/journey_sync_store';
+import { validateJourney } from '../../lib/journey/progress_state';
 import { classifyAuthHealth } from './auth_availability';
 
 export type AccountSessionStatus = 'loading' | 'guest_only' | 'signed_out' | 'signed_in';
@@ -662,8 +667,43 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     return { ok: true as const };
   }, []);
 
+  const flushJourneyBeforeSignOut = useCallback(async (uid: string) => {
+    if (isBrowserOffline()) return;
+    const ops = readJourneyPendingOps(uid).slice(0, 200);
+    const meta = readJourneySyncMeta(uid);
+    const hasPending = ops.length > 0 || Boolean(meta.preferencesRevision || meta.studyRevision);
+    if (!hasPending) return;
+    const local = validateJourney(readJourneyUserCache(uid));
+    if (!local && ops.length === 0) return;
+    try {
+      await apiSyncJourney({
+        expectedUserId: uid,
+        baseServerSeq: meta.serverSeq,
+        preferences: meta.preferencesRevision && local
+          ? {
+              examDate: local.examDate,
+              goal: local.goal,
+              target: local.target,
+              specialty: local.specialty,
+              startAt: local.startAt,
+              best: local.best,
+            }
+          : undefined,
+        study: meta.studyRevision ? local?.study : undefined,
+        placed: local?.placed.length ? local.placed : undefined,
+        clientUpdatedAt: new Date().toISOString(),
+        pendingAttempts: ops,
+      });
+    } catch {
+      // Best-effort flush before logout; server rejects stale/offline gracefully.
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     const uid = activeUserIdRef.current ?? summary?.user.id ?? null;
+    if (uid) {
+      await flushJourneyBeforeSignOut(uid);
+    }
     const res = await apiLogout();
     // Always wipe this signed-in user's local sync cache on logout (shared-device isolation)
     if (uid) {
@@ -685,10 +725,13 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     setStatus(authEnabled ? 'signed_out' : 'guest_only');
     setSyncError(null);
     return { ok: true as const };
-  }, [authEnabled, summary?.user.id]);
+  }, [authEnabled, summary?.user.id, flushJourneyBeforeSignOut]);
 
   const logoutAll = useCallback(async () => {
     const uid = activeUserIdRef.current ?? summary?.user.id ?? null;
+    if (uid) {
+      await flushJourneyBeforeSignOut(uid);
+    }
     const res = await apiLogoutAll();
     if (uid) {
       purgeUserSyncCache(uid);
@@ -707,7 +750,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     setStatus(authEnabled ? 'signed_out' : 'guest_only');
     setSyncError(null);
     return { ok: true as const, revokedCount: res.data.revokedCount };
-  }, [authEnabled, summary?.user.id]);
+  }, [authEnabled, summary?.user.id, flushJourneyBeforeSignOut]);
 
   const forgotPassword = useCallback(async (email: string) => {
     const res = await apiForgotPassword(email);

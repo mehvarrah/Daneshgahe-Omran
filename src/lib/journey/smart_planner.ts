@@ -5,6 +5,7 @@ import {
   type ArshadSubjectId,
 } from '../../data/arshad/arshad_1264_exams';
 import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
 import { buildProfileAnalytics } from './profile_analytics';
 import type { Progress } from './progress_state';
 import { addDays, today } from './scheduler';
@@ -99,12 +100,14 @@ export function defaultPlannerConfig(specialty?: Progress['specialty']): Planner
 }
 
 export function plannerStorageKey(owner?: string | null): string {
-  return owner ? `${PLANNER_STORAGE_KEY}:${owner}` : PLANNER_STORAGE_KEY;
+  return journeyKey(PLANNER_STORAGE_KEY, owner);
 }
 
 export function readPlannerConfig(owner?: string | null, specialty?: Progress['specialty']): PlannerConfig {
   const fallback = defaultPlannerConfig(specialty);
-  const rawStr = getSafe(plannerStorageKey(owner));
+  const rawStr =
+    getSafe(plannerStorageKey(owner)) ??
+    (owner ? getSafe(`${PLANNER_STORAGE_KEY}:${owner}`) : null);
   if (!rawStr) return fallback;
   try {
     const parsed = PlannerConfigSchema.safeParse(JSON.parse(rawStr));

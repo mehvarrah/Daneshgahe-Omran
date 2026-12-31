@@ -8,6 +8,7 @@ import {
 import type { ArshadPassageCrop } from '../../data/arshad/arshad_1264_q_types';
 import { ARSHAD_1264_QUESTIONS } from '../../data/arshad/arshad_1264_questions';
 import { getSafe, saveValidatedJson } from '../../platform/storage/safe_storage';
+import { journeyKey } from '../../platform/storage/journey_sync_store';
 import {
   ARSHAD_DISPUTED_QUESTION_IDS,
   computeSanjeshPercent,
@@ -15,8 +16,13 @@ import {
   type ArshadSubdisciplineScore,
 } from './arshad_1264_engine';
 import {
+  resolveOfficialEnglishTranslationFa,
+  resolveOfficialPassageTranslationFa,
+} from './arshad_english_translations';
+import {
   getSyntheticArshadBank,
   getSyntheticBankStats,
+  type SyntheticDiagramSpec,
 } from './arshad_synthetic_bank';
 import { mulberry32 } from './arshad_synthetic_bank/types';
 
@@ -46,13 +52,16 @@ export interface MockExamQuestion {
   readonly englishPartLabel?: string;
   readonly englishDirectionsEn?: string;
   readonly englishStemEn?: string;
+  readonly translationFa?: string;
   readonly passageId?: string;
   readonly passageTitleFa?: string;
   readonly passageTitleEn?: string;
   readonly passageDirectionsEn?: string;
   readonly passageBodyEn?: readonly string[];
+  readonly passageTranslationFa?: readonly string[];
   readonly passageCrop?: ArshadPassageCrop;
   readonly nativeDiagramId?: string;
+  readonly syntheticDiagram?: SyntheticDiagramSpec;
   readonly bookletPdfUrl?: string;
   readonly pdfPage?: number;
   readonly figureBand?: readonly [number, number];
@@ -271,6 +280,8 @@ export interface UnifiedPoolStats {
   readonly syntheticTotal: number;
   readonly patternCount: number;
   readonly syntheticPassageCount: number;
+  readonly illustratedSyntheticCount: number;
+  readonly translatedEnglishCount: number;
   readonly bySubject: Readonly<
     Record<ArshadSubjectId, { official: number; synthetic: number; total: number }>
   >;
@@ -305,11 +316,13 @@ export function getUnifiedArshadPool(): readonly MockExamQuestion[] {
       englishPartLabel: q.englishPartLabel,
       englishDirectionsEn: q.englishDirectionsEn,
       englishStemEn: q.englishStemEn,
+      translationFa: resolveOfficialEnglishTranslationFa(q),
       passageId: q.passageId,
       passageTitleFa: q.passageTitleFa,
       passageTitleEn: q.passageTitleEn,
       passageDirectionsEn: q.passageDirectionsEn,
       passageBodyEn: q.passageBodyEn,
+      passageTranslationFa: resolveOfficialPassageTranslationFa(q),
       passageCrop: q.passageCrop,
       nativeDiagramId: q.nativeDiagramId,
       bookletPdfUrl: PDF_BY_YEAR.get(q.year),
@@ -344,10 +357,13 @@ export function getUnifiedArshadPool(): readonly MockExamQuestion[] {
       promptEn: q.promptEn,
       english: q.english,
       englishPartLabel: q.englishPartLabel,
+      translationFa: q.translationFa,
       passageId: q.passageId,
       passageTitleFa: q.passageTitleFa,
       passageTitleEn: q.passageTitleEn,
       passageBodyEn: q.passageBodyEn,
+      passageTranslationFa: q.passageTranslationFa,
+      syntheticDiagram: q.syntheticDiagram,
       optionsFa: q.optionsFa,
       optionsEn: q.optionsEn,
       correctChoice: q.correctChoice,
@@ -382,6 +398,7 @@ export function getUnifiedPoolStats(): UnifiedPoolStats {
     };
     let officialTotal = 0;
     let syntheticTotal = 0;
+    let translatedEnglishCount = 0;
     for (const q of pool) {
       if (q.source === 'official') {
         officialTotal += 1;
@@ -391,6 +408,9 @@ export function getUnifiedPoolStats(): UnifiedPoolStats {
         bySubject[q.subjectId].synthetic += 1;
       }
       bySubject[q.subjectId].total += 1;
+      if ((q.subjectId === 'english' || q.english) && q.translationFa && q.translationFa.trim().length > 0) {
+        translatedEnglishCount += 1;
+      }
     }
     cachedPoolStats = {
       totalPool: pool.length,
@@ -398,6 +418,8 @@ export function getUnifiedPoolStats(): UnifiedPoolStats {
       syntheticTotal,
       patternCount: synStats.patternCount,
       syntheticPassageCount: synStats.passageCount,
+      illustratedSyntheticCount: synStats.diagramCount,
+      translatedEnglishCount,
       bySubject,
     };
   }
@@ -813,12 +835,12 @@ export function gradeMockExam(
   };
 }
 
-const MOCK_HISTORY_KEY = 'omran_arshad_mock_sim_history_v1';
-const MOCK_SEEN_IDS_KEY = 'omran_arshad_mock_sim_seen_v1';
+export const MOCK_HISTORY_KEY = 'omran_arshad_mock_sim_history_v1';
+export const MOCK_SEEN_IDS_KEY = 'omran_arshad_mock_sim_seen_v1';
 
-export function readMockHistory(): MockHistoryRecord[] {
+export function readMockHistory(owner?: string | null): MockHistoryRecord[] {
   try {
-    const raw = getSafe(MOCK_HISTORY_KEY);
+    const raw = getSafe(journeyKey(MOCK_HISTORY_KEY, owner));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as MockHistoryRecord[]) : [];
@@ -827,17 +849,20 @@ export function readMockHistory(): MockHistoryRecord[] {
   }
 }
 
-export function appendMockHistory(record: MockHistoryRecord): MockHistoryRecord[] {
-  const existing = readMockHistory();
+export function appendMockHistory(
+  record: MockHistoryRecord,
+  owner?: string | null
+): MockHistoryRecord[] {
+  const existing = readMockHistory(owner);
   if (existing.some((r) => r.id === record.id)) return existing;
-  const next = [record, ...existing].slice(0, 40);
-  saveValidatedJson(MOCK_HISTORY_KEY, next);
+  const next = [record, ...existing].slice(0, 60);
+  saveValidatedJson(journeyKey(MOCK_HISTORY_KEY, owner), next);
   return next;
 }
 
-export function readSeenMockIds(): Set<string> {
+export function readSeenMockIds(owner?: string | null): Set<string> {
   try {
-    const raw = getSafe(MOCK_SEEN_IDS_KEY);
+    const raw = getSafe(journeyKey(MOCK_SEEN_IDS_KEY, owner));
     if (!raw) return new Set<string>();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set<string>();
@@ -847,14 +872,17 @@ export function readSeenMockIds(): Set<string> {
   }
 }
 
-export function recordSeenMockIds(ids: readonly string[]): Set<string> {
-  const set = readSeenMockIds();
+export function recordSeenMockIds(
+  ids: readonly string[],
+  owner?: string | null
+): Set<string> {
+  const set = readSeenMockIds(owner);
   for (const id of ids) set.add(id);
   const arr = Array.from(set).slice(-3200);
-  saveValidatedJson(MOCK_SEEN_IDS_KEY, arr);
+  saveValidatedJson(journeyKey(MOCK_SEEN_IDS_KEY, owner), arr);
   return new Set(arr);
 }
 
-export function clearSeenMockIds(): void {
-  saveValidatedJson(MOCK_SEEN_IDS_KEY, []);
+export function clearSeenMockIds(owner?: string | null): void {
+  saveValidatedJson(journeyKey(MOCK_SEEN_IDS_KEY, owner), []);
 }

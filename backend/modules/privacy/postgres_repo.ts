@@ -54,7 +54,7 @@ export class PostgresPrivacyRepository implements PrivacyRepository {
     const user = userRes.rows[0];
     if (!user || user.status !== 'active') return null;
 
-    const [progress, positions, bookmarks, notes, flashcards, exams, projects] =
+    const [progress, positions, bookmarks, notes, flashcards, exams, projects, journeyRes] =
       await Promise.all([
         this.pool.query<{
           content_kind: string;
@@ -157,9 +157,19 @@ export class PostgresPrivacyRepository implements PrivacyRepository {
            ORDER BY updated_at DESC LIMIT 100`,
           [userId]
         ),
+        this.pool.query<{
+          server_seq: string | number;
+          progress_json: Record<string, unknown>;
+          updated_at: Date;
+        }>(
+          `SELECT server_seq, progress_json, updated_at
+           FROM journey_states WHERE user_id = $1`,
+          [userId]
+        ),
       ]);
 
     const progressRows = progress.rows;
+    const journeyRow = journeyRes.rows[0] ?? null;
     return {
       schemaVersion: 1,
       exportFormat: 'daneshgahe_omran_account_export_v1',
@@ -242,6 +252,13 @@ export class PostgresPrivacyRepository implements PrivacyRepository {
         updatedAt: p.updated_at.toISOString(),
         payload: p.payload_json,
       })),
+      journeyState: journeyRow
+        ? {
+            serverSeq: Number(journeyRow.server_seq),
+            updatedAt: journeyRow.updated_at.toISOString(),
+            progress: journeyRow.progress_json,
+          }
+        : null,
       counts: {
         completedLessons: progressRows.filter(
           (r) => r.status === 'completed' && r.content_kind === 'lesson'

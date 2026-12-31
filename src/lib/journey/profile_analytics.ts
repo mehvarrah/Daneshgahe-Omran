@@ -148,6 +148,9 @@ function collectDailyBuckets(p: Progress, now: Date, dayCount: number): StudyDay
   for (const h of p.study?.history ?? []) {
     addEvent(h.completedAt, h.elapsedSeconds * 1000, h.correct + h.wrong, h.correct);
   }
+  for (const m of p.study?.mockHistory ?? []) {
+    addEvent(m.completedAt, m.elapsedSeconds * 1000, m.correct + m.wrong, m.correct);
+  }
   for (const f of p.study?.focus ?? []) {
     if (f.kind === 'work') ranges.push(...f.spans);
   }
@@ -286,6 +289,15 @@ export function buildProfileAnalytics(
       acc.examCount += 1;
     }
   }
+  for (const m of p.study?.mockHistory ?? []) {
+    for (const [sid, pct] of Object.entries(m.subjectPercents)) {
+      if (typeof pct !== 'number') continue;
+      const acc = subAccum.get(sid as ArshadSubjectId);
+      if (!acc) continue;
+      acc.examSum += pct;
+      acc.examCount += 1;
+    }
+  }
 
   const subjects: SubjectPerformance[] = ARSHAD_1264_SUBJECTS.map((meta) => {
     const acc = subAccum.get(meta.id)!;
@@ -307,10 +319,8 @@ export function buildProfileAnalytics(
     };
   });
 
-  const examTrend: ExamTrendPoint[] = [...(p.study?.history ?? [])]
-    .sort((a, b) => a.completedAt.localeCompare(b.completedAt))
-    .slice(-12)
-    .map((h) => ({
+  const combinedExamPoints: ExamTrendPoint[] = [
+    ...(p.study?.history ?? []).map((h) => ({
       id: h.id,
       year: h.year,
       completedAt: h.completedAt,
@@ -319,7 +329,22 @@ export function buildProfileAnalytics(
       correct: h.correct,
       wrong: h.wrong,
       blank: h.blank,
-    }));
+    })),
+    ...(p.study?.mockHistory ?? []).map((m) => ({
+      id: m.id,
+      year: 1405,
+      completedAt: m.completedAt,
+      scopeSubjectId: m.focusSubjectId,
+      overallPercent: m.overallPercent,
+      correct: m.correct,
+      wrong: m.wrong,
+      blank: m.blank,
+    })),
+  ];
+
+  const examTrend: ExamTrendPoint[] = combinedExamPoints
+    .sort((a, b) => a.completedAt.localeCompare(b.completedAt))
+    .slice(-12);
 
   // 5-level scientific mastery counts via existing computeSkillMastery (never XP-based).
   const masteryCounts: Record<MasteryLevelId, number> = {

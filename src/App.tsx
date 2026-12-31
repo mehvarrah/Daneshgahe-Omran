@@ -39,6 +39,7 @@ import {
   useAcademicReader,
 } from './components/reader/AcademicReaderContext';
 import { AccountSessionProvider } from './components/account/AccountSessionContext';
+import { NotificationCenterProvider } from './components/notifications/NotificationCenterContext';
 import { FormulaIntelligenceProvider } from './components/formula_intelligence/FormulaIntelligenceContext';
 import { PWAProvider } from './components/pwa/usePWAInstall';
 import { PWAInstallGuideDialog } from './components/pwa/PWAInstallButton';
@@ -1833,9 +1834,11 @@ function AppShell() {
 export default function App() {
   return (
     <AccountSessionProvider>
-      <PWAProvider>
-        <AppShell />
-      </PWAProvider>
+      <NotificationCenterProvider>
+        <PWAProvider>
+          <AppShell />
+        </PWAProvider>
+      </NotificationCenterProvider>
     </AccountSessionProvider>
   );
 }

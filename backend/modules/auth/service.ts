@@ -435,6 +435,55 @@ export class AuthService {
     });
   }
 
+  async changePassword(input: {
+    user: UserRecord;
+    currentPassword: string;
+    newPassword: string;
+    deviceLabel: string;
+    ipPrefix: string | null;
+  }): Promise<{ rawSessionToken: string; revokedSessionsCount: number }> {
+    const valid = await verifyPassword(input.user.passwordHash, input.currentPassword);
+    if (!valid) {
+      await this.repo.writeAuditLog({
+        actorUserId: input.user.id,
+        action: 'auth.change_password.denied',
+        outcome: 'denied',
+      });
+      throw new ApiHttpError(401, 'UNAUTHORIZED', 'Current password is incorrect');
+    }
+
+    if (input.currentPassword === input.newPassword) {
+      throw new ApiHttpError(
+        400,
+        'VALIDATION_ERROR',
+        'New password must be different from your current password'
+      );
+    }
+
+    const newHash = await hashPassword(input.newPassword, getArgon2Options(this.config.NODE_ENV));
+    const revokedBefore = await this.repo.listActiveSessionsForUser(input.user.id);
+    await this.repo.updatePasswordHashAndRevokeSessions(input.user.id, newHash);
+    await this.repo.revokeAuthTokensForUser(input.user.id, 'password_reset');
+
+    const rawSessionToken = generateOpaqueToken(32);
+    await this.repo.createSession({
+      userId: input.user.id,
+      tokenHash: sha256Buffer(rawSessionToken),
+      deviceLabel: input.deviceLabel.slice(0, 120) || 'Browser',
+      ipPrefix: input.ipPrefix,
+      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+    });
+
+    await this.repo.writeAuditLog({
+      actorUserId: input.user.id,
+      action: 'auth.change_password',
+      outcome: 'ok',
+      metadataRedacted: { revokedPreviousSessions: revokedBefore.length },
+    });
+
+    return { rawSessionToken, revokedSessionsCount: revokedBefore.length };
+  }
+
   async recordAuditEvent(input: {
     actorUserId: string | null;
     action: string;
@@ -442,5 +491,10 @@ export class AuthService {
     metadataRedacted?: Record<string, string | number | boolean | null>;
   }): Promise<void> {
     await this.repo.writeAuditLog(input);
+  }
+
+  async findUserIdByEmail(email: string): Promise<string | null> {
+    const user = await this.repo.findUserByEmail(normalizeEmail(email));
+    return user ? user.id : null;
   }
 }

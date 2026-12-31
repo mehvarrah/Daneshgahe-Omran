@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { InMemoryAdminRepository } from '../modules/admin/memory_repo.ts';
+import type { AdminRepository } from '../modules/admin/types.ts';
 import { InMemoryAuthRepository, InMemoryRateLimiter } from '../modules/auth/memory_repo.ts';
 import type { AuthRepository, RateLimiter } from '../modules/auth/types.ts';
 import { InMemoryImportsRepository } from '../modules/imports/memory_repo.ts';
@@ -10,6 +12,8 @@ import { InMemoryLearningRepository } from '../modules/learning/memory_repo.ts';
 import type { LearningRepository } from '../modules/learning/types.ts';
 import { InMemoryLibraryRepository } from '../modules/library/memory_repo.ts';
 import type { LibraryRepository } from '../modules/library/types.ts';
+import { InMemoryNotificationsRepository } from '../modules/notifications/memory_repo.ts';
+import type { NotificationsRepository } from '../modules/notifications/types.ts';
 import { InMemoryPrivacyRepository } from '../modules/privacy/memory_repo.ts';
 import type { PrivacyRepository } from '../modules/privacy/types.ts';
 import { InMemoryProjectsRepository } from '../modules/projects/memory_repo.ts';
@@ -28,6 +32,8 @@ export interface LocalFileBackendStore {
   readonly syncRepo: SyncRepository;
   readonly projectsRepo: ProjectsRepository;
   readonly privacyRepo: PrivacyRepository;
+  readonly adminRepo: AdminRepository;
+  readonly notificationsRepo: NotificationsRepository;
   persistNow: () => void;
 }
 
@@ -72,6 +78,14 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
     journeyRepo,
     syncRepo,
   });
+  const adminRepo = new InMemoryAdminRepository({
+    authRepo,
+    learningRepo,
+    journeyRepo,
+    libraryRepo,
+    projectsRepo,
+  });
+  const notificationsRepo = new InMemoryNotificationsRepository({ authRepo });
 
   const loadState = (): void => {
     if (fs.existsSync(stateFilePath)) {
@@ -109,6 +123,9 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
         parsed.privacyTombstones as Parameters<typeof privacyRepo.importSnapshot>[0]
       );
       journeyRepo.hydrateSnapshot(parsed.journey);
+      notificationsRepo.importSnapshot(
+        parsed.notifications as Parameters<typeof notificationsRepo.importSnapshot>[0]
+      );
       return;
     }
 
@@ -140,6 +157,7 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
       projects: projectsRepo.exportSnapshot(),
       privacyTombstones: privacyRepo.exportSnapshot(),
       journey: journeyRepo.exportSnapshot(),
+      notifications: notificationsRepo.exportSnapshot(),
     };
     const tmpPath = path.resolve(
       resolvedDir,
@@ -173,6 +191,8 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
     syncRepo,
     projectsRepo,
     privacyRepo,
+    adminRepo,
+    notificationsRepo,
     persistNow,
   };
 }

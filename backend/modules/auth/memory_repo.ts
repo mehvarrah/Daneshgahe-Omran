@@ -288,6 +288,41 @@ export class InMemoryAuthRepository implements AuthRepository {
     return true;
   }
 
+  listAllUsersForAdmin(): UserRecord[] {
+    return Array.from(this.users.values()).map((u) => ({ ...u }));
+  }
+
+  listAllProfilesForAdmin(): Map<string, UserProfileRecord> {
+    const out = new Map<string, UserProfileRecord>();
+    for (const [k, v] of this.profiles.entries()) {
+      out.set(k, { ...v });
+    }
+    return out;
+  }
+
+  listAllSessionsForAdmin(): SessionRecord[] {
+    return Array.from(this.sessions.values()).map((s) => ({ ...s }));
+  }
+
+  updateUserAdminRecord(
+    userId: string,
+    patch: {
+      role?: UserRecord['role'];
+      status?: UserRecord['status'];
+      emailVerifiedAt?: Date | null;
+    }
+  ): UserRecord | null {
+    const user = this.users.get(userId);
+    if (!user) return null;
+    if (patch.role !== undefined) user.role = patch.role;
+    if (patch.status !== undefined) user.status = patch.status;
+    if (Object.prototype.hasOwnProperty.call(patch, 'emailVerifiedAt')) {
+      user.emailVerifiedAt = patch.emailVerifiedAt ?? null;
+    }
+    user.updatedAt = new Date();
+    return { ...user };
+  }
+
   exportSnapshot(): {
     users: Array<[string, UserRecord]>;
     profiles: Array<[string, UserProfileRecord]>;

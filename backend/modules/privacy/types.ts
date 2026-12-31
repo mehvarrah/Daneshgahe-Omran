@@ -110,6 +110,11 @@ export interface AccountExportDocument {
     updatedAt: string;
     payload: Record<string, unknown>;
   }>;
+  journeyState?: {
+    serverSeq: number;
+    updatedAt: string;
+    progress: Record<string, unknown>;
+  } | null;
   counts: {
     completedLessons: number;
     completedModules: number;

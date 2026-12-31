@@ -20,7 +20,9 @@ import { goals, specialties, stagesFor, type Goal, type Specialty } from '../../
 import type { StudySessionModeId } from '../../data/journey/journey_mastery_catalog';
 import { computeSanjeshPercent } from '../../lib/journey/arshad_1264_engine';
 import {
+  emptyCityStore,
   readCityStore,
+  saveCityStore,
   type CityStore,
 } from '../../lib/journey/capstone_city_engine';
 import {
@@ -30,7 +32,9 @@ import {
 } from '../../lib/journey/mastery_engine';
 import {
   computeStreakWithRestDays,
+  emptyMotivationStore,
   readMotivationStore,
+  saveMotivationStore,
   type MotivationStore,
 } from '../../lib/journey/motivation_engine';
 import {
@@ -82,7 +86,9 @@ import { Crossing } from './Crossing';
 import { FocusChoices, JourneyDock, JourneyHeader, JourneyLinks, useJourneyPage, type JourneyPage as JourneyExamTab, type NavigateJourney, type JourneyChrome } from './JourneyNavigation';
 import { TodayPlan } from './TodayPlan';
 import type { CustomExamCompletionPayload } from './CustomExamBuilder';
+import type { MockExamCompletionPayload } from './ArshadMockSimulator';
 import { JourneySyncBar } from './JourneySyncBar';
+import { JourneyBackupVaultCard } from './JourneyBackupVaultCard';
 import { OmranCCompanionBanner } from './OmranCCompanionBanner';
 import { Session, type Run } from './Session';
 import { useTimedExam, type ExamController } from './useTimedExam';
@@ -455,11 +461,13 @@ function Roadmap({
   selectedArshadSubject,
   bankPosition,
   profileSync,
+  profileBackup,
   openArshadYear,
   selectedCustomSubject,
   onDrillCustomSubject,
   onClearCustomSubject,
   onCustomExamComplete,
+  onMockExamComplete,
   selectedPracticeSubject,
   onOpenQuickPractice,
   onClearPracticeSubject,
@@ -500,6 +508,7 @@ function Roadmap({
   onClearInteractiveLab: () => void;
   bankPosition?: BankPosition;
   profileSync?: React.ReactNode;
+  profileBackup?: React.ReactNode;
   selectedArshadYear: ArshadExamYear['year'];
   selectedArshadSubject: ArshadSubjectId | 'all';
   openArshadYear: (year: ArshadExamYear['year'], subject?: ArshadSubjectId | 'all') => void;
@@ -507,6 +516,7 @@ function Roadmap({
   onDrillCustomSubject: (subjectId: ArshadSubjectId) => void;
   onClearCustomSubject: () => void;
   onCustomExamComplete: (payload: CustomExamCompletionPayload) => void;
+  onMockExamComplete: (payload: MockExamCompletionPayload) => void;
   selectedPracticeSubject: ArshadSubjectId | 'all' | null;
   onOpenQuickPractice: (subjectId?: ArshadSubjectId | 'all') => void;
   onClearPracticeSubject: () => void;
@@ -663,7 +673,7 @@ function Roadmap({
       practiceState.lastSourceFilter,
       now
     );
-    const plannerCfg = readPlannerConfig(owner, p.specialty);
+    const plannerCfg = p.study?.planner ?? readPlannerConfig(owner, p.specialty);
     const smartPlan = buildSmartKonkoorPlan(plannerCfg, p, masteryStore, now, due.length);
     const topBlock = smartPlan.todayBlocks.find(
       (b) => b.kind === 'study' && b.subjectId !== 'review'
@@ -762,6 +772,7 @@ function Roadmap({
               <button className="jy-row" onClick={onAccount}><GraduationCap/><strong>{t('حساب و میز مطالعه', 'Account & study desk')}</strong><Forward/></button>
             </section>
             {profileSync}
+            {profileBackup}
             <SavedQuestions p={p} commit={commit} fa={fa} open={items => startReview(items)}/>
             <OmranCCompanionBanner p={p} langMode={langMode} motivationStore={motivationStore}
               onUpdateMotivationStore={onUpdateMotivationStore}
@@ -796,6 +807,7 @@ function Roadmap({
             dueReviewCount={due.length}
             now={now}
             onSaveExamDate={(examDate) => commit({ ...p, examDate })}
+            onSavePlannerConfig={(planner) => commit({ ...p, study: mergeStudy(p.study, { planner }) })}
             onOpenFocus={() => setExamTab('focus')}
             onOpenExam={() => setExamTab('arshad_archive')}
             onDrillSubject={onDrillCustomSubject}
@@ -886,6 +898,9 @@ function Roadmap({
           <Arshad1264ExamCenter
             langMode={langMode}
             history={p.study?.history ?? []}
+            mockHistory={p.study?.mockHistory}
+            mockSeenIds={p.study?.mockSeenIds}
+            onMockComplete={onMockExamComplete}
             practice={{ p, commit, fa, returnTo: bankPosition, open: (item, position) => {
               start({ mode: 'review', items: [item], bankPosition: position });
             } }}
@@ -979,6 +994,7 @@ function StudentJourney(chrome: JourneyChrome) {
     storageWarning: unsaved,
     guestMigration,
     commitProgress: commit,
+    restoreBackupProgress,
     retrySync,
     dismissConflictNotice,
   } = useJourneySync();
@@ -1010,8 +1026,46 @@ function StudentJourney(chrome: JourneyChrome) {
   const setMasteryStore = (notebook: MasteryNotebookStore) => {
     commit({ ...p, study: { ...p.study, notebook } });
   };
-  const [motivationStore, setMotivationStore] = useState<MotivationStore>(() => readMotivationStore(owner));
-  const [cityStore, setCityStore] = useState<CityStore>(() => readCityStore(owner));
+  const [localMotivationFallback, setLocalMotivationFallback] = useState<MotivationStore>(() =>
+    readMotivationStore(owner)
+  );
+  const [localCityFallback, setLocalCityFallback] = useState<CityStore>(() => readCityStore(owner));
+  const motivationStore: MotivationStore = p?.study?.motivation ?? localMotivationFallback;
+  const cityStore: CityStore = p?.study?.city ?? localCityFallback;
+
+  const updateMotivationStore = (next: MotivationStore) => {
+    saveMotivationStore(next, owner);
+    setLocalMotivationFallback(next);
+    commit({ ...p, study: mergeStudy(p.study, { motivation: next }) });
+  };
+  const updateCityStore = (next: CityStore) => {
+    saveCityStore(next, owner);
+    setLocalCityFallback(next);
+    commit({ ...p, study: mergeStudy(p.study, { city: next }) });
+  };
+
+  // Auto-hydrate any pre-existing local motivation/city progress into synced p.study once loaded.
+  useEffect(() => {
+    if (waiting || !p) return;
+    const patch: NonNullable<Progress['study']> = {};
+    if (!p.study?.motivation) {
+      const localMot = readMotivationStore(owner);
+      const defMot = emptyMotivationStore();
+      if (JSON.stringify(localMot) !== JSON.stringify(defMot)) {
+        patch.motivation = localMot;
+      }
+    }
+    if (!p.study?.city) {
+      const localCity = readCityStore(owner);
+      const defCity = emptyCityStore();
+      if (JSON.stringify(localCity) !== JSON.stringify(defCity)) {
+        patch.city = localCity;
+      }
+    }
+    if (patch.motivation || patch.city) {
+      commit({ ...p, study: mergeStudy(p.study, patch) });
+    }
+  }, [waiting, owner, p, commit]);
   const [openPlacementOnMount, setOpenPlacementOnMount] = useState(resumePlacement);
   const [selectedInteractiveId, setSelectedInteractiveId] = useState<string | null>(null);
   const [bankPosition, setBankPosition] = useState<BankPosition | undefined>(resume?.run.bankPosition);
@@ -1116,6 +1170,39 @@ function StudentJourney(chrome: JourneyChrome) {
     });
   };
 
+  const handleMockExamComplete = ({
+    record,
+    seenIds,
+    wrongOfficialIds,
+  }: MockExamCompletionPayload) => {
+    if (!p) return;
+    let nextNotebook = masteryStore;
+    if (wrongOfficialIds.length > 0) {
+      const syntheticAttempt = {
+        id: record.id,
+        year: 1405 as const,
+        scopeSubjectId: record.focusSubjectId,
+        completedAt: record.completedAt,
+        elapsedSeconds: Math.min(86400, Math.max(1, record.elapsedSeconds)),
+        total: record.total,
+        correct: record.correct,
+        wrong: record.wrong,
+        blank: record.blank,
+        overallPercent: record.overallPercent,
+        subjectPercents: record.subjectPercents,
+      };
+      nextNotebook = addExamMistakes(masteryStore, syntheticAttempt, wrongOfficialIds);
+    }
+    commit({
+      ...p,
+      study: mergeStudy(p.study, {
+        mockHistory: [record],
+        mockSeenIds: seenIds,
+        ...(wrongOfficialIds.length > 0 ? { notebook: nextNotebook } : {}),
+      }),
+    });
+  };
+
   const handleApplyPlacement = (
     report: AdaptivePlacementReport,
     nextStore: MasteryNotebookStore
@@ -1181,7 +1268,7 @@ function StudentJourney(chrome: JourneyChrome) {
       setFocusedNodeId(run.originNodeId);
       setReturnHighlightNodeId(run.originNodeId);
     }
-    setMotivationStore(readMotivationStore(owner));
+    setLocalMotivationFallback(p.study?.motivation ?? readMotivationStore(owner));
     if (history.state?.lesson) history.back();
     removeSafe(sessionKey(owner));
     setResume(null);
@@ -1297,7 +1384,7 @@ function StudentJourney(chrome: JourneyChrome) {
           close={handleCloseSession}
           onMasteryStoreChange={setMasteryStore}
           motivationStore={motivationStore}
-          onMotivationStoreChange={setMotivationStore}
+          onMotivationStoreChange={updateMotivationStore}
           onOpenMistakes={() => {
             removeSafe(sessionKey(owner));
             setResume(null);
@@ -1342,9 +1429,9 @@ function StudentJourney(chrome: JourneyChrome) {
           masteryStore={masteryStore}
           onUpdateMasteryStore={setMasteryStore}
           motivationStore={motivationStore}
-          onUpdateMotivationStore={setMotivationStore}
+          onUpdateMotivationStore={updateMotivationStore}
           cityStore={cityStore}
-          onUpdateCityStore={setCityStore}
+          onUpdateCityStore={updateCityStore}
           onApplyPlacement={handleApplyPlacement}
           openPlacementOnMount={openPlacementOnMount}
           onClearOpenPlacement={() => setOpenPlacementOnMount(false)}
@@ -1353,6 +1440,16 @@ function StudentJourney(chrome: JourneyChrome) {
           onClearInteractiveLab={() => setSelectedInteractiveId(null)}
           bankPosition={bankPosition}
           profileSync={urgentSync ? null : syncBar}
+          profileBackup={
+            <JourneyBackupVaultCard
+              p={p}
+              langMode={langMode}
+              owner={owner}
+              isSignedIn={isSignedIn}
+              onRestoreProgress={restoreBackupProgress}
+              onOpenAccount={chrome.onAccount}
+            />
+          }
           selectedArshadYear={selectedArshadYear}
           selectedArshadSubject={selectedArshadSubject}
           openArshadYear={openArshadYear}
@@ -1360,6 +1457,7 @@ function StudentJourney(chrome: JourneyChrome) {
           onDrillCustomSubject={handleDrillCustomSubject}
           onClearCustomSubject={() => setSelectedCustomSubject(null)}
           onCustomExamComplete={handleCustomExamComplete}
+          onMockExamComplete={handleMockExamComplete}
           selectedPracticeSubject={selectedPracticeSubject}
           onOpenQuickPractice={openQuickPracticeSubject}
           onClearPracticeSubject={() => setSelectedPracticeSubject(null)}

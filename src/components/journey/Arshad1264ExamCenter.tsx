@@ -27,6 +27,7 @@ import {
   Gamepad2,
   GraduationCap,
   History,
+  Languages,
   Lightbulb,
   Map as MapIcon,
   Pause,
@@ -68,6 +69,10 @@ import {
   type ArshadExtractedExamReport,
 } from '../../lib/journey/arshad_1264_engine';
 import {
+  resolveOfficialEnglishTranslationFa,
+  resolveOfficialPassageTranslationFa,
+} from '../../lib/journey/arshad_english_translations';
+import {
   getExamSubjectBridgeCards,
   getKeyAlignmentLabel,
   getScientificAuditStatusForQuestion,
@@ -83,7 +88,8 @@ import type { ExamController } from './useTimedExam';
 import { secondsLeft } from '../../lib/journey/timed_exam';
 import { ArshadPdfBookletExamPanel } from './ArshadPdfBookletExamPanel';
 import { ArshadPdfCrop } from './ArshadPdfCrop';
-import { ArshadMockSimulator } from './ArshadMockSimulator';
+import { ArshadMockSimulator, type MockExamCompletionPayload } from './ArshadMockSimulator';
+import type { MockHistoryRecord } from '../../lib/journey/arshad_mock_simulator';
 import { ArshadScientificAuditHub } from './ArshadScientificAuditHub';
 import { NativeEnglishExamCard } from './NativeEnglishExamCard';
 import { NativeTechnicalExamCard } from './NativeTechnicalExamCard';
@@ -99,6 +105,9 @@ interface Arshad1264ExamCenterProps {
   practice?: BookmarkProps & { returnTo?: BankPosition; open: (item: Item, bank: BankPosition) => void };
   langMode: LangMode;
   history: ArshadAttemptRecord[];
+  mockHistory?: readonly MockHistoryRecord[];
+  mockSeenIds?: readonly string[];
+  onMockComplete?: (payload: MockExamCompletionPayload) => void;
   controller: ExamController;
   initialYear?: ArshadExamYear['year'];
   initialSubject?: ArshadSubjectId | 'all';
@@ -114,7 +123,12 @@ const CHOICES: readonly ArshadChoice[] = [1, 2, 3, 4];
 
 export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
   langMode,
-  history, controller, practice,
+  history,
+  mockHistory,
+  mockSeenIds,
+  onMockComplete,
+  controller,
+  practice,
   initialYear = 1405,
   initialSubject = 'all',
   onBackToRoadmap,
@@ -964,6 +978,9 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
         <ArshadMockSimulator
           langMode={langMode}
           initialSubject={subjectFilter}
+          syncedHistory={mockHistory}
+          syncedSeenIds={mockSeenIds}
+          onMockComplete={onMockComplete}
           onOpenSubjectRoadmap={onOpenSubjectRoadmap}
           onOpenReverse={onOpenReverse}
         />
@@ -1175,6 +1192,34 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       >
                         <RichMathText text={fa ? q.promptFa : q.english ? q.promptEn : q.promptFa} />
                       </div>
+
+                      {q.english && (() => {
+                        const trFa = resolveOfficialEnglishTranslationFa(q);
+                        const trPassageFa = resolveOfficialPassageTranslationFa(q);
+                        if (!trFa && !trPassageFa?.length) return null;
+                        return (
+                          <details
+                            dir="rtl"
+                            data-testid={`arshad-en-translation-${q.id}`}
+                            className="mt-2.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-2 text-right dark:border-[#244766] dark:bg-[#13314B]"
+                          >
+                            <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#355269] dark:text-[#B8D2E8]">
+                              <Languages className="h-3.5 w-3.5 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
+                              <span>{t('نمایش ترجمه فارسی سؤال', 'Show Persian Translation')}</span>
+                            </summary>
+                            <div className="mt-2 space-y-2 text-xs font-medium leading-7 text-[#102B42] dark:text-[#E6EDF3]">
+                              {trFa && <p>{trFa}</p>}
+                              {trPassageFa && trPassageFa.length > 0 && (
+                                <div className="space-y-1 border-t border-[#E5EFF6] pt-2 text-[11px] leading-6 text-[#355269] dark:border-[#1E3B56] dark:text-[#CFE1EF]">
+                                  {trPassageFa.map((p, idx) => (
+                                    <p key={idx}>{p}</p>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </details>
+                        );
+                      })()}
 
                       {renderPassageAndFigure(q)}
                     </>
@@ -1924,6 +1969,34 @@ export const Arshad1264ExamCenter: React.FC<Arshad1264ExamCenterProps> = ({
                       >
                         <RichMathText text={fa ? q.promptFa : q.english ? q.promptEn : q.promptFa} />
                       </div>
+
+                      {q.english && (() => {
+                        const trFa = resolveOfficialEnglishTranslationFa(q);
+                        const trPassageFa = resolveOfficialPassageTranslationFa(q);
+                        if (!trFa && !trPassageFa?.length) return null;
+                        return (
+                          <details
+                            dir="rtl"
+                            data-testid={`arshad-en-translation-${q.id}`}
+                            className="mt-2.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3 py-2 text-right dark:border-[#244766] dark:bg-[#13314B]"
+                          >
+                            <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#355269] dark:text-[#B8D2E8]">
+                              <Languages className="h-3.5 w-3.5 shrink-0 text-[#0066D6] dark:text-[#64B5FF]" />
+                              <span>{t('نمایش ترجمه فارسی سؤال', 'Show Persian Translation')}</span>
+                            </summary>
+                            <div className="mt-2 space-y-2 text-xs font-medium leading-7 text-[#102B42] dark:text-[#E6EDF3]">
+                              {trFa && <p>{trFa}</p>}
+                              {trPassageFa && trPassageFa.length > 0 && (
+                                <div className="space-y-1 border-t border-[#E5EFF6] pt-2 text-[11px] leading-6 text-[#355269] dark:border-[#1E3B56] dark:text-[#CFE1EF]">
+                                  {trPassageFa.map((p, idx) => (
+                                    <p key={idx}>{p}</p>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </details>
+                        );
+                      })()}
 
                       {renderPassageAndFigure(q)}
                     </>

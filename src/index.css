@@ -60,6 +60,19 @@
   --font-mono: ui-monospace, SFMono-Regular, Consolas, 'IRANSansX', 'Vazirmatn', monospace;
 }
 
+:root[data-formula-scale="large"] .katex {
+  font-size: 1.24em;
+}
+
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 .font-preview-vazirmatn {
   font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
 }

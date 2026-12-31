@@ -14,11 +14,13 @@ import {
   MAX_PROJECTS_PER_USER,
   measureJsonPayloadBytes,
 } from './frame2d_schema.ts';
+import type { NotificationsService } from '../notifications/service.ts';
 import type { ProjectsRepository, SavedProjectKind } from './types.ts';
 
 export interface ProjectsRouterDeps {
   authService: AuthService;
   projectsRepo: ProjectsRepository;
+  notificationsService?: NotificationsService;
   config: BackendConfig;
 }
 
@@ -150,6 +152,17 @@ export function createProjectsRouter(deps: ProjectsRouterDeps): Router {
         sizeBytes,
         payload: parsed.data.payload,
       });
+      if (deps.notificationsService) {
+        try {
+          await deps.notificationsService.notifyProjectSaved({
+            userId: auth.user.id,
+            projectKind: parsed.data.projectKind,
+            title: parsed.data.title,
+          });
+        } catch {
+          // Non-blocking project save notice
+        }
+      }
       res.status(201).json({ project });
     } catch (err) {
       next(err);

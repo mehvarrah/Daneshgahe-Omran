@@ -303,13 +303,13 @@ export function Session({
     }
 
     // Phase 5: update consecutive-error tracking (zero hearts, zero lock — used only for calm Omran-C support)
-    const nextMotivation = recordMotivationAttemptOutcome(readMotivationStore(owner), ok);
+    const baseMotivation = p.study?.motivation ?? localMotivation ?? readMotivationStore(owner);
+    const nextMotivation = recordMotivationAttemptOutcome(baseMotivation, ok);
     saveMotivationStore(nextMotivation, owner);
     setLocalMotivation(nextMotivation);
-    onMotivationStoreChange?.(nextMotivation);
     setSocraticStage(1);
 
-    commit({ ...next, study: { ...p.study, notebook: nextMastery } }, event);
+    commit({ ...next, study: { ...p.study, notebook: nextMastery, motivation: nextMotivation } }, event);
     setResults(prev => ({
       ...prev,
       [index]: {

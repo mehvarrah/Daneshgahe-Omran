@@ -17,6 +17,7 @@ import {
 } from './http_security.ts';
 import type { AuthService } from './service.ts';
 import type { RateLimiter } from './types.ts';
+import type { NotificationsService } from '../notifications/service.ts';
 
 const EmailSchema = z.string().trim().email().max(254);
 const PasswordSchema = z.string().min(10, 'Password must be at least 10 characters').max(128);
@@ -77,6 +78,7 @@ function parseBody<T>(schema: z.ZodType<T>, req: Request, res: Response): T | nu
 export function createAuthRouter(deps: {
   authService: AuthService;
   rateLimiter: RateLimiter;
+  notificationsService?: NotificationsService;
   config: Pick<BackendConfig, 'NODE_ENV' | 'APP_URL'>;
 }): Router {
   const router = express.Router();
@@ -176,6 +178,16 @@ export function createAuthRouter(deps: {
         const body = parseBody(RegisterBodySchema, req, res);
         if (!body) return;
         await deps.authService.register(body);
+        if (deps.notificationsService) {
+          try {
+            const registeredUserId = await deps.authService.findUserIdByEmail(body.email);
+            if (registeredUserId) {
+              await deps.notificationsService.notifyWelcome(registeredUserId, body.displayName);
+            }
+          } catch {
+            // Notification delivery must never fail registration
+          }
+        }
         res.status(202).json({
           ok: true,
           message: 'If this email can be registered, a verification link has been sent.',

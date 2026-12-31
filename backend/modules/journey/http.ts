@@ -8,6 +8,7 @@ import {
   type AuthContext,
 } from '../auth/http_security.ts';
 import type { AuthService } from '../auth/service.ts';
+import type { NotificationsService } from '../notifications/service.ts';
 import type { JourneyRepository } from './types.ts';
 
 import { JourneyAttemptEventSchema } from '../../../src/lib/journey/sync_merge.ts';
@@ -51,6 +52,7 @@ const MigrateGuestBodySchema = z
 export function createJourneyRouter(deps: {
   authService: AuthService;
   journeyRepo: JourneyRepository;
+  notificationsService?: NotificationsService;
   config: BackendConfig;
 }): Router {
   const router = express.Router();
@@ -91,6 +93,22 @@ export function createJourneyRouter(deps: {
           userId: auth.user.id,
           ...parsed.data,
         });
+        if (deps.notificationsService && result.state?.progress && typeof result.state.progress === 'object') {
+          try {
+            const p = result.state.progress as Record<string, unknown>;
+            const xp = typeof p.xp === 'number' && Number.isFinite(p.xp) ? p.xp : 0;
+            const streak = typeof p.streak === 'number' && Number.isFinite(p.streak) ? p.streak : 0;
+            if (xp >= 100 || streak >= 3) {
+              await deps.notificationsService.notifyJourneyMilestones({
+                userId: auth.user.id,
+                xp,
+                streak,
+              });
+            }
+          } catch {
+            // Non-blocking journey milestone notification
+          }
+        }
         res.status(200).json({
           ok: true,
           ...result,

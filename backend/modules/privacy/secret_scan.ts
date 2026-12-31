@@ -16,6 +16,8 @@ const ALLOWED_KEYS = new Set([
   'passwordresetminutes',
   'tombstoneretentionpolicy',
   'sessionsmaxdays',
+  // Journey motivation counter (0..3 rest-day freeze credits, not an auth token).
+  'streakfreezetokens',
 ]);
 
 const VALUE_PATTERNS: Array<{ name: string; re: RegExp }> = [

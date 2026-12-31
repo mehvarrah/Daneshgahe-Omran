@@ -18,6 +18,8 @@ import {
 } from './http/middleware.ts';
 import { createLocalFileBackendStore, type LocalFileBackendStore } from './infra/local_store.ts';
 import { InMemoryMailTransport, SmtpMailTransport } from './infra/mail/transport.ts';
+import { PostgresAdminRepository } from './modules/admin/postgres_repo.ts';
+import type { AdminRepository } from './modules/admin/types.ts';
 import { PostgresAuthRepository, PostgresRateLimiter } from './modules/auth/postgres_repo.ts';
 import { AuthService } from './modules/auth/service.ts';
 import type { RateLimiter } from './modules/auth/types.ts';
@@ -29,6 +31,9 @@ import { PostgresLearningRepository } from './modules/learning/postgres_repo.ts'
 import type { LearningRepository } from './modules/learning/types.ts';
 import { PostgresLibraryRepository } from './modules/library/postgres_repo.ts';
 import type { LibraryRepository } from './modules/library/types.ts';
+import { NotificationEventBus } from './modules/notifications/event_bus.ts';
+import { PostgresNotificationsRepository } from './modules/notifications/postgres_repo.ts';
+import { NotificationsService } from './modules/notifications/service.ts';
 import { PostgresPrivacyRepository } from './modules/privacy/postgres_repo.ts';
 import type { PrivacyRepository } from './modules/privacy/types.ts';
 import { PostgresProjectsRepository } from './modules/projects/postgres_repo.ts';
@@ -71,6 +76,8 @@ export function mountBackendOnExpress(
   let syncRepo: SyncRepository | undefined;
   let projectsRepo: ProjectsRepository | undefined;
   let privacyRepo: PrivacyRepository | undefined;
+  let adminRepo: AdminRepository | undefined;
+  let notificationsService: NotificationsService | undefined;
 
   if (config.AUTH_ENABLED && config.STORAGE_MODE === 'local_file') {
     localStore = createLocalFileBackendStore(config.LOCAL_DATA_DIR);
@@ -82,6 +89,11 @@ export function mountBackendOnExpress(
     syncRepo = localStore.syncRepo;
     projectsRepo = localStore.projectsRepo;
     privacyRepo = localStore.privacyRepo;
+    adminRepo = localStore.adminRepo;
+    notificationsService = new NotificationsService({
+      repo: localStore.notificationsRepo,
+      bus: new NotificationEventBus(),
+    });
     const smtpConfigured = Boolean(rawEnv.SMTP_HOST);
     if (config.REQUIRE_EMAIL_VERIFICATION && !smtpConfigured) {
       const message =
@@ -110,6 +122,11 @@ export function mountBackendOnExpress(
     syncRepo = new PostgresSyncRepository(pool);
     projectsRepo = new PostgresProjectsRepository(pool);
     privacyRepo = new PostgresPrivacyRepository(pool);
+    adminRepo = new PostgresAdminRepository(pool);
+    notificationsService = new NotificationsService({
+      repo: new PostgresNotificationsRepository(pool),
+      bus: new NotificationEventBus(),
+    });
     const mail = new SmtpMailTransport(config);
     authService = new AuthService({ repo, mail, config });
   }
@@ -144,6 +161,8 @@ export function mountBackendOnExpress(
     syncRepo,
     projectsRepo,
     privacyRepo,
+    adminRepo,
+    notificationsService,
     onAfterMutation: localStore ? () => localStore?.persistNow() : undefined,
   });
   app.use('/api/v1', apiV1);
