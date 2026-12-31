@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-31 — Codex · Quick Practice and all three modes (baseline 945af9c)
+- Refactored QuickPracticeStudio, PatternRadarPanel, SpeedRoundPanel and AudioFlashPanel with PracticeParts and shared CSS. Added searchable 12-year recurrence, per-question reviews and retries, timed diagnostics and audio seeking. The scoring engines and saved formats are unchanged.
+- npm run check passed. Lint and production build passed after final layout changes. Chromium covered 320–1320 px, fa/bi/en, light/dark, the archive label, offline numeric input, feedback, filters, timed expiry, keyboard choices, all audio decks and reload.
+- Publishing to main. Next check voice quality and playback on physical phones.
+
 ### 2026-12-31 — Codex · Memory games and Bridge & city (baseline 3f3db5b)
 - Fixed long matching curves, word scrollbars, direction and feedback labels in MemoryGamesView, GameHeader and memory_games.css. Reworked CapstoneAndCityHub, PedestrianBridgeCapstone and PersonalIsometricCity with BridgeLandscape, CityMap and dedicated bridge-city.css. Solver, progress and storage formats are unchanged.
 - npm run check, lint and production build passed. Chromium covered 320–1320 px, fa/bi/en, light/dark, crossing lines, feedback, tab keys, stability, drafts, saved bridge reload, offline plot selection, simple mode and Back from 2D Frame.
