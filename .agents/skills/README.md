@@ -1,6 +1,6 @@
 # University agent skills | مهارت‌های دانشگاه عمران
 
-Choose the closest task and open its SKILL.md. Combine guides only when a change crosses a boundary. Run commands from the repository root with the project's installed dependencies.
+Start with [omran-university](omran-university/SKILL.md) for the common workflow. See [اصول و چارچوب‌های دانشگاه عمران](../../docs/UNIVERSITY_PRINCIPLES.md) for the teaching framework and worked examples. Choose only the specialist guides relevant to the task. Run commands from the repository root with the project's installed dependencies.
 
 | Task | Skill | First check |
 | --- | --- | --- |

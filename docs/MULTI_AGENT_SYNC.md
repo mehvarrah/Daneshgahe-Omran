@@ -79,6 +79,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### University principles and general agent skill
+
+- Added [omran-university](../.agents/skills/omran-university/SKILL.md) as the common starting point for the seven specialist skills and a [Persian guide](UNIVERSITY_PRINCIPLES.md) on teaching, evidence, accessibility, progress and architecture. Linked both through the repository and agent guides. No runtime changes.
+- Verified eight skill headers, 172 local link references, the signed moment example, 962 unit tests, lint and production build. Vite still warns about large chunks.
+
 ### Shared university agent skills
 
 - Added six [repository skills](../.agents/skills/README.md) alongside Journey. Linked the index from AGENTS, Gemini, Claude and Copilot. No application or data changes.

@@ -2,6 +2,8 @@
 
 Thank you for contributing to **Daneshgahe Omran**. This guide summarizes where new code and content belong, our architectural boundaries, and the verification commands required before merging any change.
 
+See the [university principles in Persian](docs/UNIVERSITY_PRINCIPLES.md) for the learning design, scientific review and acceptance criteria. The [general university skill](.agents/skills/omran-university/SKILL.md) maps those principles to code and verification tasks.
+
 ---
 
 ## 1. Where Should New Files Go?
