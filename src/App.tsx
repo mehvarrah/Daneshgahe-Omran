@@ -39,6 +39,7 @@ import {
   useAcademicReader,
 } from './components/reader/AcademicReaderContext';
 import { AccountSessionProvider } from './components/account/AccountSessionContext';
+import { CloudAuthProvider } from './components/account/CloudAuthContext';
 import { NotificationCenterProvider } from './components/notifications/NotificationCenterContext';
 import { FormulaIntelligenceProvider } from './components/formula_intelligence/FormulaIntelligenceContext';
 import { PWAProvider } from './components/pwa/usePWAInstall';
@@ -409,8 +410,17 @@ function AppShell() {
       setLessonBookmarks(readLessonBookmarksLite());
       setLessonNotes(readLessonNotesLite());
     };
+    const syncCloudRestored = () => {
+      syncLessons();
+      setCompletedIds(loadValidatedStringArray(STORAGE_COMPLETED));
+      setSavedIds(loadValidatedStringArray(STORAGE_SAVED));
+    };
     window.addEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
-    return () => window.removeEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
+    window.addEventListener('omran:cloud-state-restored', syncCloudRestored);
+    return () => {
+      window.removeEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
+      window.removeEventListener('omran:cloud-state-restored', syncCloudRestored);
+    };
   }, []);
 
   // Sync HTML lang, dir, cookie, and safe storage
@@ -455,10 +465,16 @@ function AppShell() {
 
   useEffect(() => {
     saveValidatedJson(STORAGE_COMPLETED, completedIds);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('omran:cloud-local-changed'));
+    }
   }, [completedIds]);
 
   useEffect(() => {
     saveValidatedJson(STORAGE_SAVED, savedIds);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('omran:cloud-local-changed'));
+    }
   }, [savedIds]);
 
   // Keyboard shortcut Ctrl+K / Cmd+K
@@ -1834,11 +1850,13 @@ function AppShell() {
 export default function App() {
   return (
     <AccountSessionProvider>
-      <NotificationCenterProvider>
-        <PWAProvider>
-          <AppShell />
-        </PWAProvider>
-      </NotificationCenterProvider>
+      <CloudAuthProvider>
+        <NotificationCenterProvider>
+          <PWAProvider>
+            <AppShell />
+          </PWAProvider>
+        </NotificationCenterProvider>
+      </CloudAuthProvider>
     </AccountSessionProvider>
   );
 }

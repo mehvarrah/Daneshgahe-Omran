@@ -12,8 +12,19 @@ import {
   isCompressiblePath,
   selectContentEncoding,
 } from './src/platform/storage/http_cache_policy.ts';
+import { z } from 'zod';
 import { resolveServerBackendEnv } from './backend/config/server_env.ts';
 import { mountBackendOnExpress } from './backend/index.ts';
+import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
+import {
+  bulkUpsertUserState,
+  deleteUserStateKey,
+  getOrCreateUser,
+  getUserStateMap,
+  updateUserProfile,
+  upsertUserState,
+} from './src/db/users.ts';
+import { isAllowedCloudStateKey } from './src/platform/storage/cloud_state_keys.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -179,17 +190,19 @@ function buildContentSecurityPolicy(): string {
     // No dist build yet; fall back to self-only scripts.
   }
   const mediaCdn = 'https://cdn.jsdelivr.net https://raw.githubusercontent.com';
+  const firebaseConnect =
+    'https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com';
   cachedContentSecurityPolicy = [
     "default-src 'self'",
-    `script-src 'self' ${scriptHashes.join(' ')}`.trim(),
+    `script-src 'self' https://apis.google.com ${scriptHashes.join(' ')}`.trim(),
     // React/KaTeX inline styles require 'unsafe-inline' for styles.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${mediaCdn}`,
+    `img-src 'self' data: blob: ${mediaCdn} https://*.googleusercontent.com`,
     `media-src 'self' blob: ${mediaCdn}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${mediaCdn}`,
+    `connect-src 'self' ${mediaCdn} ${firebaseConnect}`,
     "worker-src 'self' blob:",
-    "frame-src 'self' blob:",
+    "frame-src 'self' blob: https://*.firebaseapp.com https://accounts.google.com",
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -400,10 +413,199 @@ app.get('/api/chapters', (req: Request, res: Response) => {
   );
 });
 
+// Persistent Cloud SQL (PostgreSQL) + Firebase Auth routes.
+// Mounted strictly before mountBackendOnExpress so /api/v1's catch-all never intercepts /api/cloud/*.
+const cloudRouter = express.Router();
+cloudRouter.use((_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+cloudRouter.use(express.json({ limit: '2mb' }));
+
+const SAFE_AVATAR_URL_RE =
+  /^(?:\/images\/avatars\/[a-z0-9_]+\.webp|data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+|https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s]+)$/i;
+
+const cloudProfilePatchSchema = z
+  .object({
+    displayName: z.string().trim().max(80).nullable().optional(),
+    avatarUrl: z
+      .string()
+      .trim()
+      .max(90_000)
+      .refine((v) => v === '' || SAFE_AVATAR_URL_RE.test(v), 'Invalid avatar URL')
+      .nullable()
+      .optional(),
+    preferredLang: z.enum(['fa', 'en', 'bi']).nullable().optional(),
+    preferredTheme: z.enum(['light', 'dark', 'sepia']).nullable().optional(),
+    activeFacultyId: z
+      .string()
+      .trim()
+      .regex(/^fac(?:0[1-9]|1[0-3])$/)
+      .nullable()
+      .optional(),
+  })
+  .strict();
+
+const cloudStatePayloadSchema = z.object({
+  payload: z.unknown(),
+});
+
+const cloudBulkStateSchema = z.object({
+  entries: z
+    .array(
+      z.object({
+        stateKey: z.string().refine(isAllowedCloudStateKey, 'Unsupported state key'),
+        payload: z.unknown(),
+      })
+    )
+    .max(30),
+});
+
+cloudRouter.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const decoded = req.user!;
+    const user = await getOrCreateUser(decoded.uid, decoded.email ?? '', {
+      displayName: typeof decoded.name === 'string' ? decoded.name : null,
+      avatarUrl: typeof decoded.picture === 'string' ? decoded.picture : null,
+    });
+    res.json({
+      user: {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        avatarUrl: user.avatarUrl,
+        preferredLang: user.preferredLang,
+        preferredTheme: user.preferredTheme,
+        activeFacultyId: user.activeFacultyId,
+        createdAt: user.createdAt.toISOString(),
+        updatedAt: user.updatedAt.toISOString(),
+      },
+    });
+  } catch (error: unknown) {
+    console.error('Failed to load cloud user profile:', error);
+    const message = error instanceof Error ? error.message : 'Failed to load profile';
+    res.status(500).json({ error: message });
+  }
+});
+
+cloudRouter.patch('/me', requireAuth, async (req: AuthRequest, res: Response) => {
+  const parsed = cloudProfilePatchSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid profile update payload' });
+    return;
+  }
+  try {
+    const decoded = req.user!;
+    const user = await updateUserProfile(decoded.uid, decoded.email ?? '', parsed.data);
+    res.json({
+      user: {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        avatarUrl: user.avatarUrl,
+        preferredLang: user.preferredLang,
+        preferredTheme: user.preferredTheme,
+        activeFacultyId: user.activeFacultyId,
+        createdAt: user.createdAt.toISOString(),
+        updatedAt: user.updatedAt.toISOString(),
+      },
+    });
+  } catch (error: unknown) {
+    console.error('Failed to update cloud user profile:', error);
+    const message = error instanceof Error ? error.message : 'Failed to update profile';
+    res.status(500).json({ error: message });
+  }
+});
+
+cloudRouter.get('/state', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const decoded = req.user!;
+    await getOrCreateUser(decoded.uid, decoded.email ?? '', {
+      displayName: typeof decoded.name === 'string' ? decoded.name : null,
+      avatarUrl: typeof decoded.picture === 'string' ? decoded.picture : null,
+    });
+    const state = await getUserStateMap(decoded.uid);
+    res.json({ state });
+  } catch (error: unknown) {
+    console.error('Failed to fetch cloud user state:', error);
+    const message = error instanceof Error ? error.message : 'Failed to fetch saved state';
+    res.status(500).json({ error: message });
+  }
+});
+
+cloudRouter.put('/state', requireAuth, async (req: AuthRequest, res: Response) => {
+  const parsed = cloudBulkStateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid state snapshot payload' });
+    return;
+  }
+  try {
+    const decoded = req.user!;
+    const result = await bulkUpsertUserState(
+      decoded.uid,
+      decoded.email ?? '',
+      parsed.data.entries
+    );
+    res.json(result);
+  } catch (error: unknown) {
+    console.error('Failed to save cloud user state snapshot:', error);
+    const message = error instanceof Error ? error.message : 'Failed to save state';
+    res.status(500).json({ error: message });
+  }
+});
+
+cloudRouter.put('/state/:stateKey', requireAuth, async (req: AuthRequest, res: Response) => {
+  const stateKey = req.params.stateKey ?? '';
+  if (!isAllowedCloudStateKey(stateKey)) {
+    res.status(400).json({ error: 'Unsupported state key' });
+    return;
+  }
+  const parsed = cloudStatePayloadSchema.safeParse(req.body);
+  if (!parsed.success || parsed.data.payload === undefined) {
+    res.status(400).json({ error: 'Invalid state payload' });
+    return;
+  }
+  try {
+    const decoded = req.user!;
+    const saved = await upsertUserState(
+      decoded.uid,
+      decoded.email ?? '',
+      stateKey,
+      parsed.data.payload
+    );
+    res.json(saved);
+  } catch (error: unknown) {
+    console.error('Failed to upsert cloud user state:', error);
+    const message = error instanceof Error ? error.message : 'Failed to save state';
+    res.status(500).json({ error: message });
+  }
+});
+
+cloudRouter.delete('/state/:stateKey', requireAuth, async (req: AuthRequest, res: Response) => {
+  const stateKey = req.params.stateKey ?? '';
+  if (!isAllowedCloudStateKey(stateKey)) {
+    res.status(400).json({ error: 'Unsupported state key' });
+    return;
+  }
+  try {
+    const deleted = await deleteUserStateKey(req.user!.uid, stateKey);
+    res.json({ deleted });
+  } catch (error: unknown) {
+    console.error('Failed to delete cloud user state:', error);
+    const message = error instanceof Error ? error.message : 'Failed to delete state';
+    res.status(500).json({ error: message });
+  }
+});
+
+cloudRouter.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('Cloud API middleware error:', err);
+  res.status(400).json({ error: 'Invalid cloud API request' });
+});
+
+app.use('/api/cloud', cloudRouter);
+
 // Mount independent modular /api/v1 backend strictly before Vite/static/SPA fallback and outside compressedCache.
-// When running standalone without PostgreSQL DATABASE_URL or an explicit AUTH_ENABLED flag, enable self-contained
-// local_file persistence so users can register/sign in immediately with zero Google/Firebase lock-in; setting
-// DATABASE_URL on any VPS/Docker host switches seamlessly to PostgreSQL 16.
+// All standalone PostgreSQL backend code remains completely intact for self-hosted VPS/Docker deployments.
 const { env: backendEnv, notices: backendEnvNotices } = resolveServerBackendEnv(process.env, {
   isProdEnv,
 });

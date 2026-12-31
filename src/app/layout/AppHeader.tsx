@@ -14,6 +14,7 @@ import type { LangMode } from '../../contracts/app';
 import { LANG_MODE_META, getLangModeMeta, nextLangMode } from '../../platform/i18n/bilingual';
 import { resourceItems, type ResourceActions } from './resourceItems';
 import { useOptionalAccountSession } from '../../components/account/AccountSessionContext';
+import { isGoogleAvatarUrl, useOptionalCloudAuth } from '../../components/account/CloudAuthContext';
 import { ProfileAvatar } from '../../components/account/ProfileAvatar';
 import { prefetchOnce } from '../../lib/routing/route_prefetch';
 import {
@@ -59,10 +60,20 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
     onOpenDashboard,
   } = props;
   const account = useOptionalAccountSession();
-  const isSignedIn = account?.status === 'signed_in';
+  const cloudAuth = useOptionalCloudAuth();
+  const isStandaloneSignedIn = account?.status === 'signed_in';
+  const isCloudSignedIn = cloudAuth?.isSignedIn === true;
+  const isSignedIn = isStandaloneSignedIn || isCloudSignedIn;
+  const activeDisplayName = isStandaloneSignedIn
+    ? account?.profile?.displayName
+    : cloudAuth?.user?.displayName;
+  const activeEmail = isStandaloneSignedIn ? account?.user?.email : cloudAuth?.user?.email;
+  const activeAvatarUrl = isStandaloneSignedIn
+    ? (account?.profile?.avatarUrl ?? null)
+    : (cloudAuth?.user?.avatarUrl ?? null);
   const accountLabel = isSignedIn
-    ? account?.profile?.displayName?.trim() ||
-      account?.user?.email?.split('@')[0] ||
+    ? activeDisplayName?.trim() ||
+      activeEmail?.split('@')[0] ||
       (uiLang === 'fa' ? 'حساب من' : 'Account')
     : uiLang === 'fa'
       ? 'ورود'
@@ -312,12 +323,22 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
             }`}
             icon={
               isSignedIn ? (
-                <ProfileAvatar
-                  size="xs"
-                  avatarUrl={account?.profile?.avatarUrl ?? null}
-                  displayName={account?.profile?.displayName}
-                  email={account?.user?.email}
-                />
+                isGoogleAvatarUrl(activeAvatarUrl) ? (
+                  <img
+                    src={activeAvatarUrl!}
+                    alt={activeDisplayName || activeEmail || ''}
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    className="w-6 h-6 rounded-full object-cover ring-1 ring-[#173B59]/18 dark:ring-white/20 shrink-0"
+                  />
+                ) : (
+                  <ProfileAvatar
+                    size="xs"
+                    avatarUrl={activeAvatarUrl}
+                    displayName={activeDisplayName}
+                    email={activeEmail}
+                  />
+                )
               ) : (
                 <User className="w-4 h-4 text-[#173B59] dark:text-[#7CC4FF]" />
               )

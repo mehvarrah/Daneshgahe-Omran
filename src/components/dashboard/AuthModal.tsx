@@ -3,6 +3,7 @@ import { Check, KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'luc
 import type { LangMode } from '../../contracts/app';
 import { DEFAULT_PROFILE_AVATARS } from '../../platform/media/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
+import { useOptionalCloudAuth } from '../account/CloudAuthContext';
 import { localizeApiFailureMessage, type ApiFailure } from '../../platform/storage/account_api';
 
 type AuthTab = 'login' | 'register' | 'verify' | 'reset';
@@ -28,6 +29,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 }) => {
   const { login, register, updateProfile, verifyEmail, forgotPassword, resendVerificationEmail, resetPassword } =
     useAccountSession();
+  const cloudAuth = useOptionalCloudAuth();
+  const [googleBusy, setGoogleBusy] = useState(false);
   const isFa = langMode !== 'en';
   const showApiError = (res: ApiFailure) =>
     setErrorMsg(localizeApiFailureMessage(res, isFa ? 'fa' : 'en'));
@@ -253,7 +256,73 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
         </div>
 
-        <div className="px-5 pt-4">
+        {cloudAuth && (
+          <div className="px-5 pt-4 space-y-3">
+            <button
+              type="button"
+              data-testid="auth-google-signin-btn"
+              disabled={busy || googleBusy}
+              onClick={async () => {
+                setErrorMsg(null);
+                setInfoMsg(null);
+                setGoogleBusy(true);
+                try {
+                  const ok = await cloudAuth.signInWithGoogleAccount();
+                  if (ok) {
+                    onClose();
+                    onLoginSuccess?.();
+                  }
+                } finally {
+                  setGoogleBusy(false);
+                }
+              }}
+              className="w-full min-h-[46px] rounded-xl border border-[#173B59]/20 dark:border-white/20 bg-white dark:bg-[#0B1722] hover:bg-[#F4F7FA] dark:hover:bg-[#142A3E] disabled:opacity-60 text-[#0F273B] dark:text-white font-bold text-sm inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                />
+              </svg>
+              <span>
+                {googleBusy
+                  ? isFa
+                    ? 'در حال ورود...'
+                    : 'Signing in...'
+                  : isFa
+                    ? 'ورود با حساب گوگل'
+                    : 'Continue with Google'}
+              </span>
+            </button>
+            {cloudAuth.error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-300 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-3.5 py-2 text-xs text-red-900 dark:text-red-200"
+              >
+                {cloudAuth.error}
+              </div>
+            )}
+            <div className="flex items-center gap-3 text-[11px] text-[#4B6170] dark:text-[#9BB2C4]">
+              <span className="h-px flex-1 bg-[#173B59]/12 dark:bg-white/12" />
+              <span>{isFa ? 'یا با ایمیل و گذرواژه' : 'or with email & password'}</span>
+              <span className="h-px flex-1 bg-[#173B59]/12 dark:bg-white/12" />
+            </div>
+          </div>
+        )}
+
+        <div className="px-5 pt-3">
           <div
             role="tablist"
             aria-label={isFa ? 'عملیات حساب کاربری' : 'Account actions'}

@@ -60,6 +60,7 @@ import {
   writeGuestAvatarUrl,
 } from '../../platform/media/profile_avatars';
 import { useAccountSession } from '../account/AccountSessionContext';
+import { isGoogleAvatarUrl, useOptionalCloudAuth } from '../account/CloudAuthContext';
 import { shouldShowAuthUnavailableAlert } from '../account/auth_availability';
 import { ProfileAvatar } from '../account/ProfileAvatar';
 import { AuthModal } from './AuthModal';
@@ -188,7 +189,17 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
     [savedProjects]
   );
 
+  const cloudAuth = useOptionalCloudAuth();
   const isSignedIn = status === 'signed_in' && summary !== null;
+  const isCloudSignedIn = cloudAuth?.isSignedIn === true;
+  const hasAnyAccount = isSignedIn || isCloudSignedIn;
+  const activeAvatarUrl = isSignedIn
+    ? (profile?.avatarUrl ?? null)
+    : isCloudSignedIn
+      ? (cloudAuth?.user?.avatarUrl ?? null)
+      : guestAvatarUrl;
+  const activeDisplayName = isSignedIn ? profile?.displayName : cloudAuth?.user?.displayName;
+  const activeEmail = isSignedIn ? user?.email : cloudAuth?.user?.email;
 
   const refreshAdminStatus = useCallback(async () => {
     if (!isSignedIn) {
@@ -671,13 +682,23 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 title={isFa ? 'تغییر تصویر پروفایل' : 'Change profile picture'}
                 className="rounded-full shrink-0 cursor-pointer transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066D6]"
               >
-                <ProfileAvatar
-                  size="lg"
-                  avatarUrl={isSignedIn ? (profile?.avatarUrl ?? null) : guestAvatarUrl}
-                  displayName={profile?.displayName}
-                  email={user?.email}
-                  className="ring-2 ring-[#0066D6]/20 dark:ring-[#7CC4FF]/30 shadow-xs"
-                />
+                {isGoogleAvatarUrl(activeAvatarUrl) ? (
+                  <img
+                    src={activeAvatarUrl!}
+                    alt={activeDisplayName || activeEmail || ''}
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    className="w-14 h-14 rounded-full object-cover ring-2 ring-[#0066D6]/20 dark:ring-[#7CC4FF]/30 shadow-xs"
+                  />
+                ) : (
+                  <ProfileAvatar
+                    size="lg"
+                    avatarUrl={activeAvatarUrl}
+                    displayName={activeDisplayName}
+                    email={activeEmail}
+                    className="ring-2 ring-[#0066D6]/20 dark:ring-[#7CC4FF]/30 shadow-xs"
+                  />
+                )}
               </button>
 
               <div className="space-y-1 min-w-0">
@@ -700,10 +721,10 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                   className="text-xl sm:text-2xl font-extrabold text-balance [overflow-wrap:anywhere]"
                 >
                   {activeTab === 'overview'
-                    ? isSignedIn
+                    ? hasAnyAccount
                       ? isFa
-                        ? `میز مطالعهٔ ${profile?.displayName || user?.email}`
-                        : `${profile?.displayName || user?.email} — Study Desk`
+                        ? `میز مطالعهٔ ${activeDisplayName || activeEmail}`
+                        : `${activeDisplayName || activeEmail} — Study Desk`
                       : isBi
                         ? 'میز مطالعهٔ من · My Study Desk'
                         : isFa
@@ -718,10 +739,16 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 <div
                   role="status"
                   data-testid="study-desk-sync-status"
-                  data-sync-state={syncState}
+                  data-sync-state={isCloudSignedIn && !isSignedIn ? (cloudAuth?.syncing ? 'syncing' : 'synced') : syncState}
                   className={`text-xs sm:text-sm flex items-start sm:items-center gap-2 ${mutedTextClass}`}
                 >
-                  {syncState === 'local_only' ? (
+                  {isCloudSignedIn && !isSignedIn ? (
+                    cloudAuth?.syncing ? (
+                      <RefreshCw className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 animate-spin text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
+                    ) : (
+                      <Cloud className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    )
+                  ) : syncState === 'local_only' ? (
                     <HardDrive className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 text-[#0066D6] dark:text-[#7CC4FF]" aria-hidden="true" />
                   ) : syncState === 'pending_sync' ? (
                     <CloudOff className="w-3.5 h-3.5 mt-1 sm:mt-0 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -762,6 +789,20 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                           </span>
                         </>
                       )}
+                    </span>
+                  ) : isCloudSignedIn ? (
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                      <bdi dir="ltr">{cloudAuth?.user?.email}</bdi>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-semibold text-current">
+                        {cloudAuth?.syncing
+                          ? isFa
+                            ? 'در حال همگام‌سازی...'
+                            : 'Syncing...'
+                          : isFa
+                            ? 'ذخیرهٔ دائمی ابری فعال'
+                            : 'Cloud sync active'}
+                      </span>
                     </span>
                   ) : (
                     <span className="min-w-0 leading-relaxed">
@@ -846,7 +887,30 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                     <span>{isFa ? 'خروج' : 'Sign out'}</span>
                   </button>
                 </>
-              ) : authEnabled ? (
+              ) : isCloudSignedIn ? (
+                <>
+                  <button
+                    type="button"
+                    data-testid="desk-cloud-sync-btn"
+                    onClick={() => void cloudAuth?.syncNow()}
+                    disabled={cloudAuth?.syncing}
+                    aria-label={isFa ? 'همگام‌سازی' : 'Sync'}
+                    className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${cloudAuth?.syncing ? 'animate-spin' : ''}`} />
+                    <span className="hidden sm:inline">{isFa ? 'همگام‌سازی' : 'Sync'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="desk-cloud-signout-btn"
+                    onClick={() => void cloudAuth?.signOutCloud()}
+                    className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${surfaceCardClass}`}
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>{isFa ? 'خروج' : 'Sign out'}</span>
+                  </button>
+                </>
+              ) : authEnabled || cloudAuth ? (
                 <button
                   type="button"
                   data-testid="open-auth-modal-btn"
@@ -1289,7 +1353,7 @@ export const StudyDeskDashboardView: React.FC<StudyDeskDashboardViewProps> = ({
                 {isFa ? ' ببینید.' : '.'}
               </p>
 
-              {status !== 'loading' && !isSignedIn && (
+              {status !== 'loading' && !hasAnyAccount && (
                 <div
                   data-testid="guest-mode-banner"
                   className={`rounded-xl border px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-3 ${surfaceCardClass}`}
