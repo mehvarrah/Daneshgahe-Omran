@@ -1323,3 +1323,8 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 - Rebuilt `f1_vectors` as nine illustrated bilingual sections with feedback for each choice, a worked gusset example, five written exercises, four graded items and four review cards. The existing angle activity and calculator link remain available.
 - ST-102 and ST-105 share `GuidedCourse` and the reading data shape. The vector studio opens the selected example and supports rectangular resolution, two-force constructions, three-force equilibrium, and spatial cable and rail projections. Its calculations reuse the statics resultant helper and handle undefined directions.
 - Verified typecheck, unit tests (933), schema (4005), UI (841), production build and Chromium checks for fa/bi/en at desktop and 320–430 px widths. Rechecked the ST-105 reading, studio handoff and practice after sharing the component.
+
+### CE-100 · ST-103 moments and couples (2026-12-31)
+- Rebuilt `f1_moments` with nine bilingual illustrated sections, targeted feedback and four studio modes covering Varignon, couples, eccentric load transfer and spatial moments. The studio loads each selected example. The original exercise key, angle-independent lever activity and calculator link remain available.
+- Added five written exercises in total, four graded items, four review cards and checks for perpendicular distance, origin invariance, load transfer and axis projection. ST-102 and ST-103 now share slider controls and styling.
+- Verified typecheck, unit tests (938), production build, schema (4005), UI (841), Chromium in fa/bi/en across desktop and 320–430 px mobile widths, plus studio navigation for ST-102 and ST-105.

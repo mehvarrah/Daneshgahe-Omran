@@ -6,7 +6,7 @@ import { cable, planar, type Triple } from '../../../lib/mechanics/vector_lesson
 import { GuidedCourse, type CourseProps, type FigureProps } from '../study/GuidedCourse';
 import { description, palette, VectorDiagram } from './VectorDiagram';
 import { format as f, sceneFor, tuple, type Scene, type Translate } from './examples';
-import './vectors.css';
+import { Slider } from '../study/StudioSlider';
 
 function VectorFigure({ unit, t, state, onChange }: FigureProps<VectorUnit>) {
   const options = {
@@ -30,16 +30,6 @@ function VectorFigure({ unit, t, state, onChange }: FigureProps<VectorUnit>) {
     </div>
     <figcaption dir="ltr" aria-live="polite">{description(scene, t)}</figcaption>
   </figure>;
-}
-
-function Slider({ name, value, min = 0, max, unit, set }: {
-  name: string; value: number; min?: number; max: number; unit: string; set: (value: number) => void;
-}) {
-  return <label>
-    <span>{name}</span><bdi dir="ltr">{value} {unit}</bdi>
-    <input type="range" dir="ltr" min={min} max={max} value={value}
-      aria-label={name} aria-valuetext={value + ' ' + unit} onChange={event => set(event.target.valueAsNumber)}/>
-  </label>;
 }
 
 function Readout({ scene, t }: { scene: Scene; t: Translate }) {

@@ -8,6 +8,7 @@ import {
   StaticsLessonDiagram,
   TrussCourse,
   VectorCourse,
+  MomentCourse,
   StructuralDiagram,
   StructuralIntroSandbox,
   DeterminateStructuresLab,
@@ -255,6 +256,18 @@ interface UniversityLessonViewProps {
   ) => void;
 }
 
+const GUIDED_LESSONS = {
+  f1_trusses: { Course: TrussCourse, topic: 'truss_joint_section',
+    activity: ['اثر ارتفاع خرپا بر نیروی اعضا', 'How truss height affects member forces'],
+    application: ['از مدل مفصلی تا خرپای واقعی', 'From ideal pins to real trusses'] },
+  f1_vectors: { Course: VectorCourse, topic: 'vector_parallelogram',
+    activity: ['اثر زاویهٔ بین دو نیرو بر برآیند', 'How the angle between forces affects the resultant'],
+    application: ['از کابل تا گره اتصال', 'From cable to joint'] },
+  f1_moments: { Course: MomentCourse, topic: 'moment_varignon_couple',
+    activity: ['اثر فاصلهٔ بار از محور', 'How load position affects the moment'],
+    application: ['بار طره در محل اتصال به ستون', 'Cantilever load at the column connection'] },
+} as const;
+
 export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   lesson,
   langMode,
@@ -273,8 +286,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const mechanics = lesson.facultyId === 'fac01';
-  const trussLesson = lesson.subtopicId === 'f1_trusses';
-  const GuidedLesson = trussLesson ? TrussCourse : lesson.subtopicId === 'f1_vectors' ? VectorCourse : null;
+  const guided = Object.hasOwn(GUIDED_LESSONS, lesson.subtopicId)
+    ? GUIDED_LESSONS[lesson.subtopicId as keyof typeof GUIDED_LESSONS] : null;
+  const GuidedLesson = guided?.Course;
   const sharedStaticsHero = mechanics && !!lesson.diagramType;
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
@@ -979,7 +993,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <ChopraCh05TextbookStudio fa={isRtl} />
           </Suspense>
         )}
-        {GuidedLesson ? (
+        {guided && GuidedLesson ? (
           <div>
             <ErrorBoundary langMode={langMode} fallbackTitleFa="خطا در نمایش درس" fallbackTitleEn="Lesson could not load">
               <Suspense fallback={<div role="status" className="min-h-72">{isRtl ? 'آماده‌سازی درس…' : 'Loading lesson…'}</div>}>
@@ -990,9 +1004,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               </Suspense>
             </ErrorBoundary>
             <details className="ce-prerequisites">
-              <summary>{trussLesson ? t('اثر ارتفاع خرپا بر نیروی اعضا', 'How truss height affects member forces')
-                : t('اثر زاویهٔ بین دو نیرو بر برآیند', 'How the angle between forces affects the resultant')}</summary>
-              <ConceptPlate topic={trussLesson ? 'truss_joint_section' : 'vector_parallelogram'} lang={langMode} />
+              <summary>{t(guided.activity[0], guided.activity[1])}</summary>
+              <ConceptPlate topic={guided.topic} lang={langMode} />
             </details>
           </div>
         ) : mechanics && lesson.diagramType && (
@@ -1286,7 +1299,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <div className="lg:col-span-7 space-y-3">
               <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-                <span>{trussLesson ? t('از مدل مفصلی تا خرپای واقعی', 'From ideal pins to real trusses') : GuidedLesson ? t('از کابل تا گره اتصال', 'From cable to joint') : t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
+                <span>{guided ? t(guided.application[0], guided.application[1]) : t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
               </h2>
               <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9] max-w-[68ch]">
                 <RichMathText text={langMode === 'en' ? lesson.introductionEn : lesson.introductionFa} />

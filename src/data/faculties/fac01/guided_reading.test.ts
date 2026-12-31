@@ -4,10 +4,12 @@ import katex from 'katex';
 import { TRUSS_UNITS } from './truss_reading';
 import { TRUSS_LESSON } from './fac01_truss_lesson';
 
+import { MOMENT_LESSON } from './fac01_moment_lesson';
+import { MOMENT_UNITS } from './moment_reading';
 import { VECTOR_LESSON } from './fac01_vector_lesson';
 import { VECTOR_UNITS } from './vector_reading';
 
-for (const [lesson, units] of [[TRUSS_LESSON, TRUSS_UNITS], [VECTOR_LESSON, VECTOR_UNITS]] as const) {
+for (const [lesson, units] of [[TRUSS_LESSON, TRUSS_UNITS], [VECTOR_LESSON, VECTOR_UNITS], [MOMENT_LESSON, MOMENT_UNITS]] as const) {
   test(lesson.code + ' reading, checks and review are complete in both languages', () => {
     assert.equal(new Set(units.map(u => u.id)).size, 9);
     for (const [i, unit] of units.entries()) {
