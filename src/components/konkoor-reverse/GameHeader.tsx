@@ -60,7 +60,7 @@ export function GameHeader({title, icon: Icon = PlayCircle, label, progress, sco
 export function CardSource({card}: {card: MemoryGameCard}) {
   const subject = card.subLabel || card.badgeLabelFa;
   return <div className="mg-prompt-meta">
-    <span>{subject}</span>
+    <span dir="auto">{subject}</span>
     {card.seenYears.length > 0 && <span>کنکور {card.seenYears.map(y => digits(y)).join('، ')}</span>}
   </div>;
 }

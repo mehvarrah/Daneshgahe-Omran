@@ -1,8 +1,10 @@
+import { BridgeLandscape } from './BridgeLandscape';
 import { useJourneyOwner } from './useJourneyOwner';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
+  ArrowUp,
   Building2,
   Check,
   CircleCheckBig,
@@ -11,7 +13,8 @@ import {
   Ruler,
   Scale,
   ShieldAlert,
-  Wrench,
+  Activity,
+  Eye,
 } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import {
@@ -52,6 +55,7 @@ function BridgeStructuralSvg({
   fa: boolean;
 }) {
   const { model, solve, stable, passed, config } = evaluation;
+  const [showDeflection, setShowDeflection] = useState(true);
   const W = 680;
   const H = 294;
   const padX = 66;
@@ -75,7 +79,6 @@ function BridgeStructuralSvg({
     return targetPx / maxDispM;
   }, [stable, solve]);
 
-  const statusTone = !stable ? 'unstable' : passed ? 'passed' : 'rejected';
   const hasSuperstructure = config.topology !== 'beam_only';
   const highestY = hasSuperstructure ? toY(config.trussHeight_m) : baseY;
   // Place load band cleanly above the deck when beam_only, or cleanly above the top chord when truss/king_post
@@ -94,42 +97,9 @@ function BridgeStructuralSvg({
             ? 'مدل تحلیل ۲بعدی پل عابر پیاده ۱۲ متری با بارگذاری و تغییرمکان واقعی'
             : '2D Frame structural model of the 12 m pedestrian bridge with real solver deflection'
         }
-        className={`trip-m6-bridge-svg tone-${statusTone}`}
+        className="trip-m6-bridge-svg"
       >
-        {/* Subtle Engineering Grid */}
-        <defs>
-          <pattern id="m6-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="currentColor" strokeOpacity="0.07" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect x="0" y="0" width={W} height={H} rx="14" fill="url(#m6-grid)" />
-
-        {/* River Canal Below Span */}
-        <path
-          d={`M ${padX + 24} ${baseY + 34} Q ${W / 2} ${baseY + 26} ${W - padX - 24} ${baseY + 34} L ${W - padX - 10} ${H - 8} L ${padX + 10} ${H - 8} Z`}
-          className="trip-m6-svg-river"
-        />
-        <text
-          x={W / 2}
-          y={H - 16}
-          textAnchor="middle"
-          fontSize="11.5"
-          fontWeight="700"
-          className="trip-m6-svg-span-label"
-        >
-          {fa ? (
-            <>
-              دهانهٔ آزاد{' '}
-              <tspan direction="ltr" unicodeBidi="isolate">L = 12.0 m</tspan>
-            </>
-          ) : (
-            'Clear Span L = 12.0 m'
-          )}
-        </text>
-
-        {/* Left & Right Abutments */}
-        <rect x={padX - 40} y={baseY + 18} width="54" height="58" rx="4" fill="currentColor" fillOpacity="0.14" />
-        <rect x={W - padX - 14} y={baseY + 18} width="54" height="58" rx="4" fill="currentColor" fillOpacity="0.14" />
+        <BridgeLandscape />
 
         {/* Uniform Pedestrian Live Load w = 5.0 kN/m (always clear of truss diagonals/verticals) */}
         <g className="trip-m6-svg-udl">
@@ -149,17 +119,17 @@ function BridgeStructuralSvg({
           ))}
           <rect
             x={toX(0.35)}
-            y={udlBandY - 22}
-            width="92"
-            height="18"
+            y={udlBandY - 36}
+            width="158"
+            height="30"
             rx="5"
             className="trip-m6-svg-pill-bg"
           />
           <text
-            x={toX(0.35) + 46}
-            y={udlBandY - 9}
+            x={toX(0.35) + 79}
+            y={udlBandY - 14}
             textAnchor="middle"
-            fontSize="10.8"
+            fontSize="21"
             fontWeight="800"
             className="trip-m6-svg-load-text"
           >
@@ -187,17 +157,17 @@ function BridgeStructuralSvg({
           />
           <rect
             x={toX(6) + 10}
-            y={pointLoadTopY - 3}
-            width="76"
-            height="19"
+            y={pointLoadTopY - 10}
+            width="124"
+            height="30"
             rx="5"
             className="trip-m6-svg-pill-bg"
           />
           <text
-            x={toX(6) + 48}
-            y={pointLoadTopY + 10}
+            x={toX(6) + 72}
+            y={pointLoadTopY + 12}
             textAnchor="middle"
-            fontSize="11"
+            fontSize="21"
             fontWeight="800"
             className="trip-m6-svg-point-text"
           >
@@ -218,7 +188,7 @@ function BridgeStructuralSvg({
               x2={toX(b.x)}
               y2={toY(b.y)}
               className={isDeck ? 'trip-m6-deck-member' : 'trip-m6-truss-member'}
-              strokeWidth={isDeck ? 5 : 3}
+              strokeWidth={isDeck ? 7 : 5}
               strokeLinecap="round"
               strokeOpacity={stable ? 0.92 : 0.48}
             />
@@ -226,7 +196,7 @@ function BridgeStructuralSvg({
         })}
 
         {/* Real Magnified Deflected Curve from solveFrame2D Stations (deck + entire truss coherently!) */}
-        {stable && solve.ok && dispScalePxPerM > 0 && solve.memberResults.map((mr) => {
+        {showDeflection && stable && solve.ok && dispScalePxPerM > 0 && solve.memberResults.map((mr) => {
           if (mr.stations.length < 2) return null;
           const isDeck = DECK_MEMBER_RE.test(mr.memberId);
           const dPath = mr.stations
@@ -242,8 +212,8 @@ function BridgeStructuralSvg({
               d={dPath}
               fill="none"
               className={`trip-m6-deflected-curve${isDeck ? ' deck' : ' truss'}`}
-              strokeWidth={isDeck ? 3.2 : 1.7}
-              strokeDasharray={isDeck ? '6 4' : '4 4'}
+              strokeWidth={isDeck ? 4 : 2.5}
+              strokeDasharray={isDeck ? '10 5' : '6 4'}
               strokeOpacity={isDeck ? 0.96 : 0.6}
             />
           );
@@ -273,58 +243,50 @@ function BridgeStructuralSvg({
                 </g>
               )}
               {node.id === 'B4' && node.support === 'free' && (
-                <g transform={`translate(${cx + 10}, ${cy + 16})`}>
-                  <rect
-                    x="-132"
-                    y="-10"
-                    width="132"
-                    height="22"
-                    rx="6"
-                    className="trip-m6-free-badge-bg"
-                  />
-                  <text
-                    x="-66"
-                    y="4.5"
-                    textAnchor="middle"
-                    fontSize="10.8"
-                    fontWeight="800"
-                    className="trip-m6-free-badge-text"
-                  >
-                    {fa ? 'آزاد (بدون تکیه‌گاه!)' : 'Free (No support!)'}
-                  </text>
-                </g>
+                <path d={`M${cx - 6} ${cy + 8} l12 12 m0 -12 l-12 12`} stroke="#ff8595" strokeWidth="4" />
               )}
-              <circle cx={cx} cy={cy} r="4.2" className="trip-m6-node-dot" strokeWidth="2.2" />
+              <circle cx={cx} cy={cy} r="5.5" className="trip-m6-node-dot" strokeWidth="2.2" />
             </g>
           );
         })}
 
-        {/* Status Legend Pill inside SVG (BiDi-isolated units so RTL never flips mm/numbers) */}
-        <g transform="translate(14, 12)">
-          <rect width="262" height="28" rx="8" className="trip-m6-status-pill-bg" strokeWidth="1.2" />
-          <text x="131" y="18" textAnchor="middle" fontSize="11.5" fontWeight="800" className="trip-m6-status-pill-text">
-            {!stable ? (
-              fa ? 'ناپایدار · مکانیزم تکیه‌گاهی' : 'Unstable Mechanism'
-            ) : passed ? (
-              fa ? (
-                <>
-                  پذیرفته‌شده · خیز{' '}
-                  <tspan direction="ltr" unicodeBidi="isolate">{evaluation.maxDisp_mm} mm</tspan>
-                </>
-              ) : (
-                `Passed · δ = ${evaluation.maxDisp_mm} mm`
-              )
-            ) : fa ? (
-              <>
-                نیاز به اصلاح · خیز{' '}
-                <tspan direction="ltr" unicodeBidi="isolate">{evaluation.maxDisp_mm} mm</tspan>
-              </>
-            ) : (
-              `Needs revision · δ = ${evaluation.maxDisp_mm} mm`
-            )}
-          </text>
-        </g>
       </svg>
+      <div className="trip-m6-overlay">
+        <span className={`trip-m6-signal ${evaluation.status}`} role="status">
+          {passed ? <CircleCheckBig size={17}/> : <AlertTriangle size={17}/>}
+          {!stable ? (fa ? 'ناپایدار' : 'Unstable') : passed ? (fa ? 'پذیرفته شد' : 'Passed') : (fa ? 'نیاز به اصلاح' : 'Revise')}
+        </span>
+        <button type="button" disabled={!stable} aria-pressed={showDeflection && stable}
+          onClick={() => setShowDeflection(v => !v)}>
+          <Eye size={16}/> {fa ? 'خیز بزرگ‌نمایی‌شده' : 'Magnified deflection'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BridgeReadings({ result, fa }: { result: BridgeEvaluationResult; fa: boolean }) {
+  const spec = BRIDGE_CAPSTONE_SPEC;
+  const readings = [
+    { icon: Ruler, title: fa ? 'خیز' : 'Deflection', id: 'disp', value: result.stable ? result.maxDisp_mm : null,
+      unit: 'mm', limit: spec.maxDeflection_mm, ok: result.deflectionOk },
+    { icon: Scale, title: fa ? 'جرم فولاد' : 'Mass', id: 'mass', value: result.steelMass_kg,
+      unit: 'kg', limit: spec.maxSteelMass_kg, ok: result.massOk },
+    { icon: Activity, title: fa ? 'تنش' : 'Stress', id: 'stress', value: result.stable ? result.maxStress_MPa : null,
+      unit: 'MPa', limit: spec.steelFy_MPa * spec.maxStressUtilizationPct / 100, ok: result.stressOk },
+  ];
+  return (
+    <div className="trip-m6-kpi-grid" data-testid="bridge-telemetry">
+      {readings.map(({ icon: Icon, title, id, value, unit, limit, ok }) => (
+        <div key={id} className="trip-m6-reading" data-check={value === null ? 'none' : ok ? 'pass' : 'fail'}>
+          <span><Icon size={16}/>{title}</span>
+          <strong dir="ltr" data-testid={`bridge-kpi-${id}`}>{value === null ? '—' : <>{value} <small>{unit}</small></>}</strong>
+          <div className="trip-m6-gauge" aria-hidden="true"><i style={{width: `${Math.min(100, (value ?? 0) * 100 / limit)}%`}}/></div>
+          <small>{value !== null && (ok ? <Check size={14}/> : <AlertTriangle size={14}/>)}
+            {fa ? 'حد' : 'Max'} <bdi>{limit}</bdi>
+          </small>
+        </div>
+      ))}
     </div>
   );
 }
@@ -342,6 +304,7 @@ export function PedestrianBridgeCapstone({
   const t = (a: string, b: string) => (fa ? a : b);
   const n = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en');
 
+  const previewRef = useRef<HTMLDivElement>(null);
   const [config, setConfig] = useState<BridgeDesignConfig>(
     () => cityStore.savedBridge?.config ?? DEFAULT_BRIDGE_DESIGN
   );
@@ -361,15 +324,13 @@ export function PedestrianBridgeCapstone({
   const handleSaveToCity = () => {
     const res = savePassedBridgeToCity(cityStore, evaluation);
     if (!res.saved) return;
+    if (!saveCityStore(res.store, owner)) {
+      setSavedNotice(t('ذخیره انجام نشد. فضای مرورگر را بررسی کن.', 'Save failed. Check your browser storage.'));
+      return;
+    }
     lastSavedAtRef.current = res.store.savedBridge?.savedAt ?? null;
-    saveCityStore(res.store, owner);
     onUpdateCityStore(res.store);
-    setSavedNotice(
-      t(
-        'پل عابر ۱۲ متری در «شهر شخصی من» ساخته و ذخیره شد! پس از بازگشت یا بارگذاری مجدد هم پابرجا می‌ماند.',
-        'Your 12 m pedestrian bridge has been built and saved in My Personal City! It persists across reloads.'
-      )
-    );
+    setSavedNotice(t('پل در شهر تو ذخیره شد.', 'Bridge saved to your city.'));
   };
 
   const handleOpenInFrame2D = () => {
@@ -396,137 +357,42 @@ export function PedestrianBridgeCapstone({
 
   return (
     <div className="trip-m6-capstone" data-testid="capstone-bridge-lab">
-      {/* Educational Safety Disclaimer */}
-      <div className="trip-m6-disclaimer" role="note" data-testid="bridge-safety-disclaimer">
-        <ShieldAlert size={20} aria-hidden="true" />
-        <p>{BRIDGE_CAPSTONE_SPEC.safetyDisclaimer[i]}</p>
-      </div>
-
-      {/* Main Split: Live 2D Solver Viewport + Interactive Engineering Controls */}
-      <section className="trip-panel trip-m6-workbench">
-        <div className="trip-m6-head">
-          <div>
-            <span className="trip-m6-kicker">
-              <Wrench size={15} aria-hidden="true" />
-              <span>{t('موتور محاسباتی واقعی 2D Frame DSM', 'Powered by Real 2D Frame DSM Solver')}</span>
-            </span>
-            <h2>{BRIDGE_CAPSTONE_SPEC.title[i]}</h2>
-            <p>{BRIDGE_CAPSTONE_SPEC.brief[i]}</p>
-          </div>
-          <div className="trip-m6-head-actions">
-            <button
-              type="button"
-              className="trip-m6-secondary-btn"
-              onClick={onGoToCity}
-            >
-              <Building2 size={16} aria-hidden="true" />
-              <span>{t('مشاهدهٔ شهر شخصی من', 'View My Personal City')}</span>
-            </button>
-            <button
-              type="button"
-              className="trip-m6-secondary-btn"
-              data-testid="bridge-open-frame-2d"
-              onClick={handleOpenInFrame2D}
-            >
-              <ArrowUpRight size={16} aria-hidden="true" />
-              <span>{t('وارد کردن کامل به 2D Frame', 'Import Full Bridge to 2D Frame')}</span>
-            </button>
-            {!isDefaultConfig && (
-              <button
-                type="button"
-                className="trip-m6-secondary-btn"
-                data-testid="bridge-reset-default"
-                onClick={() => {
-                  setSavedNotice(null);
-                  setConfig(DEFAULT_BRIDGE_DESIGN);
-                }}
-              >
-                <RotateCcw size={15} aria-hidden="true" />
-                <span>{t('بازنشانی', 'Reset')}</span>
+      <section className="trip-m6-workbench">
+        <div className="trip-m6-preview" ref={previewRef} tabIndex={-1}>
+          <div className="trip-m6-card">
+            <div className="trip-m6-head">
+              <h2>{t('پل عابر ۱۲ متری', '12 m footbridge')}</h2>
+              <button type="button" data-testid="bridge-open-frame-2d" onClick={handleOpenInFrame2D}
+                aria-label={t('باز کردن طرح در قاب دوبعدی', 'Open design in 2D Frame')} dir="ltr">
+                2D Frame <ArrowUpRight size={17}/>
               </button>
-            )}
+            </div>
+            <BridgeStructuralSvg evaluation={evaluation} fa={fa}/>
+            <BridgeReadings result={evaluation} fa={fa}/>
+            <details className="trip-m6-assumptions">
+              <summary><Info size={17}/>{t('بارگذاری، واکنش‌ها و فرضیات', 'Loads, reactions & assumptions')}</summary>
+              <p>{BRIDGE_CAPSTONE_SPEC.brief[i]}</p>
+              {evaluation.stable && <p>{t('واکنش‌های قائم', 'Vertical reactions')}{' '}
+                <bdi dir="ltr">RA = {evaluation.reactionLeft_kN} kN · RB = {evaluation.reactionRight_kN} kN</bdi>
+              </p>}
+              <ul>{BRIDGE_CAPSTONE_SPEC.assumptions.map(([f, e]) => <li key={e}>{fa ? f : e}</li>)}</ul>
+            </details>
+          </div>
+          <div className="trip-m6-disclaimer" role="note" data-testid="bridge-safety-disclaimer">
+            <ShieldAlert size={18} aria-hidden="true"/>
+            <span>{t('تحلیل آموزشی است و ایمنی ساخت را تأیید نمی‌کند.', 'For learning only. This analysis does not certify construction safety.')}</span>
           </div>
         </div>
-
-        {/* Live 2D Structural Model Preview */}
-        <BridgeStructuralSvg evaluation={evaluation} fa={fa} />
-
-        {/* Live Solver Telemetry Strip */}
-        <div className="trip-m6-kpi-grid" data-testid="bridge-telemetry">
-          <div className={`trip-m6-kpi${evaluation.stable ? (evaluation.deflectionOk ? ' ok' : ' bad') : ' bad'}`}>
-            <span className="trip-m6-kpi-label">
-              <Ruler size={14} aria-hidden="true" />
-              <span>{t('بیشینه تغییرمکان (خیز)', 'Max Deflection')}</span>
-            </span>
-            <strong className="tabular-nums" dir="ltr" data-testid="bridge-kpi-disp">
-              {evaluation.stable ? `${evaluation.maxDisp_mm} mm` : '—'}
-            </strong>
-            <small className="tabular-nums">
-              {fa ? (
-                <>حد مجاز: <bdi dir="ltr">{BRIDGE_CAPSTONE_SPEC.maxDeflection_mm} mm (L/400)</bdi></>
-              ) : (
-                `Limit: ${BRIDGE_CAPSTONE_SPEC.maxDeflection_mm} mm (L/400)`
-              )}
-            </small>
+        <div className="trip-m6-controls trip-m6-card">
+          <div className="trip-m6-head">
+            <h2>{t('طرح پل', 'Design')}</h2>
+            <button type="button" data-testid="bridge-reset-default" disabled={isDefaultConfig}
+              onClick={() => { setSavedNotice(null); setConfig(DEFAULT_BRIDGE_DESIGN); }}>
+              <RotateCcw size={16}/>{t('بازنشانی', 'Reset')}
+            </button>
           </div>
-
-          <div className={`trip-m6-kpi${evaluation.massOk ? ' ok' : ' bad'}`}>
-            <span className="trip-m6-kpi-label">
-              <Scale size={14} aria-hidden="true" />
-              <span>{t('جرم مصالح فولادی', 'Structural Steel Mass')}</span>
-            </span>
-            <strong className="tabular-nums" dir="ltr" data-testid="bridge-kpi-mass">
-              {evaluation.steelMass_kg} kg
-            </strong>
-            <small className="tabular-nums">
-              {fa ? (
-                <>سقف مصالح: <bdi dir="ltr">{n(BRIDGE_CAPSTONE_SPEC.maxSteelMass_kg)} kg</bdi></>
-              ) : (
-                `Budget: ${BRIDGE_CAPSTONE_SPEC.maxSteelMass_kg} kg`
-              )}
-            </small>
-          </div>
-
-          <div className={`trip-m6-kpi${evaluation.stable ? (evaluation.stressOk ? ' ok' : ' bad') : ' bad'}`}>
-            <span className="trip-m6-kpi-label">
-              <Info size={14} aria-hidden="true" />
-              <span>{t('بیشینه تنش الاستیک', 'Peak Elastic Stress')}</span>
-            </span>
-            <strong className="tabular-nums" dir="ltr" data-testid="bridge-kpi-stress">
-              {evaluation.stable ? `${evaluation.maxStress_MPa} MPa (${evaluation.maxUtilizationPct}%)` : '—'}
-            </strong>
-            <small className="tabular-nums">
-              {fa ? (
-                <>سقف آموزشی: <bdi dir="ltr">180 MPa (75% fy)</bdi></>
-              ) : (
-                'Limit: 180 MPa (75% fy)'
-              )}
-            </small>
-          </div>
-
-          <div className="trip-m6-kpi neutral">
-            <span className="trip-m6-kpi-label">
-              <span>{t('واکنش‌های قائم تکیه‌گاه‌ها', 'Vertical Reactions')}</span>
-            </span>
-            <strong className="tabular-nums" dir="ltr">
-              {evaluation.stable
-                ? `RA=${evaluation.reactionLeft_kN} · RB=${evaluation.reactionRight_kN} kN`
-                : t('مکانیزم ناپایدار', 'Unstable')}
-            </strong>
-            <small className="tabular-nums">
-              {fa ? (
-                <>بار کل قائم: <bdi dir="ltr">70 kN</bdi></>
-              ) : (
-                'Total vertical load = 70 kN'
-              )}
-            </small>
-          </div>
-        </div>
-
-        {/* Interactive Design Controls */}
-        <div className="trip-m6-controls">
           <div className="trip-m6-control-group">
-            <h3>{t('۱. سیستم سازه‌ای پل', '1. Structural Topology')}</h3>
+            <h3>{t('سیستم سازه‌ای', 'Structural system')}</h3>
             <div className="trip-m6-option-grid three">
               {BRIDGE_TOPOLOGY_OPTIONS.map((opt) => (
                 <button
@@ -540,15 +406,20 @@ export function PedestrianBridgeCapstone({
                     setConfig((prev) => ({ ...prev, topology: opt.id }));
                   }}
                 >
-                  <strong>{opt.label[i]}</strong>
-                  <small>{opt.hint[i]}</small>
+                  <svg viewBox="0 0 84 32" width="70" height="32" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                    <path d="M2 25h80M7 25l-4 6h8zM77 25l-4 6h8z"/>
+                    {opt.id === 'king_post' && <path d="M7 25L42 4l35 21M42 4v21"/>}
+                    {opt.id === 'pratt_truss' && <path d="M7 25L24 6h36l17 19M24 25V6l18 19L60 6v19M42 6v19"/>}
+                  </svg>
+                  <span>{opt.id === 'beam_only' ? t('تیر ساده', 'Beam') : opt.id === 'king_post' ? t('مهار میانی', 'King post') : t('خرپای پرت', 'Pratt truss')}</span>
                 </button>
               ))}
             </div>
+            <p className="trip-m6-hint">{BRIDGE_TOPOLOGY_OPTIONS.find(opt => opt.id === config.topology)?.hint[i]}</p>
           </div>
 
           <div className="trip-m6-control-group">
-            <h3>{t('۲. شرایط تکیه‌گاهی (کنترل پایداری)', '2. Support Conditions (Stability Check)')}</h3>
+            <h3>{t('تکیه‌گاه‌ها', 'Supports')}</h3>
             <div className="trip-m6-option-grid two">
               {BRIDGE_SUPPORT_OPTIONS.map((opt) => (
                 <button
@@ -562,16 +433,16 @@ export function PedestrianBridgeCapstone({
                     setConfig((prev) => ({ ...prev, supportConfig: opt.id }));
                   }}
                 >
-                  <strong>{opt.label[i]}</strong>
-                  <small>{opt.hint[i]}</small>
+                  {opt.label[i].split(' (')[0]}
                 </button>
               ))}
             </div>
+            <p className="trip-m6-hint">{BRIDGE_SUPPORT_OPTIONS.find(opt => opt.id === config.supportConfig)?.hint[i]}</p>
           </div>
 
           <div className="trip-m6-control-row">
             <div className="trip-m6-control-group">
-              <h3>{t('۳. مقطع تیر عرشه (فولاد ST37)', '3. Deck Beam Section')}</h3>
+              <h3>{t('مقطع عرشه (ST37)', 'Deck section (ST37)')}</h3>
               <div className="trip-m6-chip-row">
                 {BRIDGE_DECK_SECTIONS.map((sec) => (
                   <button
@@ -594,7 +465,7 @@ export function PedestrianBridgeCapstone({
             {showTrussControls && (
               <>
                 <div className="trip-m6-control-group">
-                  <h3>{t('۴. مقطع اعضای خرپا / مهار', '4. Truss / Bracing Section')}</h3>
+                  <h3>{t('مقطع خرپا یا مهار', 'Truss or bracing section')}</h3>
                   <div className="trip-m6-chip-row">
                     {BRIDGE_CHORD_SECTIONS.map((sec) => (
                       <button
@@ -615,7 +486,7 @@ export function PedestrianBridgeCapstone({
                 </div>
 
                 <div className="trip-m6-control-group">
-                  <h3>{t('۵. ارتفاع خرپا (H)', '5. Truss Height (H)')}</h3>
+                  <h3>{t('ارتفاع سازه', 'Height')}</h3>
                   <div className="trip-m6-chip-row">
                     {BRIDGE_HEIGHT_OPTIONS.map((h) => (
                       <button
@@ -637,83 +508,65 @@ export function PedestrianBridgeCapstone({
               </>
             )}
           </div>
-        </div>
 
-        {/* Explicit Accept / Reject / Unstable Engineering Verdict */}
-        <div
-          className={`trip-m6-verdict ${evaluation.status}`}
-          role="status"
-          data-testid="bridge-verdict-box"
-        >
-          <div className="trip-m6-verdict-head">
-            {evaluation.passed ? (
-              <CircleCheckBig size={21} aria-hidden="true" />
-            ) : (
-              <AlertTriangle size={21} aria-hidden="true" />
-            )}
-            <strong>
-              {evaluation.status === 'unstable'
-                ? t('نتیجهٔ تحلیل: سازه ناپایدار (مکانیزم)', 'Verdict: Unstable Mechanism')
-                : evaluation.passed
-                  ? t('طرح آموزشی پذیرفته شد! آمادهٔ ساخت در شهر شخصی تو', 'Educational Design Passed! Ready to Build in Your Personal City')
-                  : t('طرح آموزشی رد شد — دلایل فنی را بررسی و اصلاح کن', 'Educational Design Rejected — Review Technical Reasons')}
-            </strong>
-          </div>
-          <ul>
-            {(fa ? evaluation.reasonsFa : evaluation.reasonsEn).map((reason, idx) => (
-              <li key={idx}>{reason}</li>
-            ))}
-          </ul>
-
-          <div className="trip-m6-verdict-actions">
-            <button
-              type="button"
-              className="trip-primary"
-              disabled={!evaluation.passed}
-              data-testid="save-bridge-to-city-btn"
-              onClick={handleSaveToCity}
-            >
-              <Check size={18} aria-hidden="true" />
-              <span>
-                {cityStore.savedBridge
-                  ? t('به‌روزرسانی و ذخیرهٔ پل در شهر شخصی من', 'Update & Save Bridge in My City')
-                  : t('ساخت و ذخیرهٔ پل در شهر شخصی من', 'Build & Save Bridge in My City')}
-              </span>
+          {/* Explicit Accept / Reject / Unstable Engineering Verdict */}
+          <div
+            className={`trip-m6-verdict ${evaluation.status}`}
+            role="status"
+            data-testid="bridge-verdict-box"
+          >
+            <details>
+              <summary>
+                {evaluation.passed ? <CircleCheckBig size={21}/> : <AlertTriangle size={21}/>}
+                {evaluation.passed ? t('آمادهٔ ساخت در شهر', 'Ready to build') : evaluation.stable
+                  ? t('چطور طرح را اصلاح کنم؟', 'How can I improve the design?') : t('چرا پل ناپایدار است؟', 'Why is the bridge unstable?')}
+              </summary>
+              <ul>{(fa ? evaluation.reasonsFa : evaluation.reasonsEn).map(reason => <li key={reason}>{reason}</li>)}</ul>
+              <p>{BRIDGE_CAPSTONE_SPEC.safetyDisclaimer[i]}</p>
+            </details>
+            <button type="button" className="trip-m6-jump" onClick={() => {
+              previewRef.current?.focus({ preventScroll: true });
+              previewRef.current?.scrollIntoView({ block: 'start' });
+            }}>
+              <ArrowUp size={16}/>{t('دیدن نتیجهٔ تحلیل', 'Review analysis')}
             </button>
-
-            {cityStore.savedBridge && (
+            <div className="trip-m6-verdict-actions">
               <button
                 type="button"
-                className="trip-m6-secondary-btn"
-                data-testid="go-to-built-city-btn"
-                onClick={onGoToCity}
+                className="trip-primary"
+                disabled={!evaluation.passed}
+                data-testid="save-bridge-to-city-btn"
+                onClick={handleSaveToCity}
               >
-                <Building2 size={16} aria-hidden="true" />
-                <span>{t('دیدن پل ساخته‌شده در شهر', 'See Built Bridge in City')}</span>
+                <Check size={18} aria-hidden="true" />
+                <span>
+                  {cityStore.savedBridge
+                    ? t('به‌روزرسانی پل', 'Update bridge')
+                    : t('ساخت پل در شهر من', 'Build in my city')}
+                </span>
               </button>
+
+              {cityStore.savedBridge && (
+                <button
+                  type="button"
+                  className="trip-m6-secondary-btn"
+                  data-testid="go-to-built-city-btn"
+                  onClick={onGoToCity}
+                >
+                  <Building2 size={16} aria-hidden="true" />
+                  <span>{t('دیدن پل در شهر', 'View in city')}</span>
+                </button>
+              )}
+            </div>
+
+            {savedNotice && (
+              <p className="trip-m6-saved-toast" data-testid="bridge-saved-toast">
+                <span>{savedNotice}</span>
+              </p>
             )}
           </div>
 
-          {savedNotice && (
-            <p className="trip-m6-saved-toast" data-testid="bridge-saved-toast">
-              <CircleCheckBig size={16} aria-hidden="true" />
-              <span>{savedNotice}</span>
-            </p>
-          )}
         </div>
-
-        {/* Explicit Engineering Assumptions & Units */}
-        <details className="trip-m6-assumptions" open>
-          <summary>
-            <Info size={16} aria-hidden="true" />
-            <span>{t('فرضیات مدل، بارها، واحدهای SI و دامنهٔ اعتبار تحلیل', 'Model Assumptions, Loads, SI Units & Analysis Scope')}</span>
-          </summary>
-          <ul>
-            {BRIDGE_CAPSTONE_SPEC.assumptions.map((pair, idx) => (
-              <li key={idx}>{pair[i]}</li>
-            ))}
-          </ul>
-        </details>
       </section>
     </div>
   );

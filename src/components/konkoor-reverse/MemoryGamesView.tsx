@@ -854,14 +854,18 @@ function PairLines({pairs, prompts, answers}: {
   pairs: string[]; prompts: MatchTile[]; answers: MatchTile[];
 }) {
   const svg = useRef<SVGSVGElement>(null);
-  const [centers, setCenters] = useState<number[]>([]);
+  const [{ centers, width }, setTrack] = useState<{ centers: number[]; width: number }>({ centers: [], width: 0 });
   useLayoutEffect(() => {
     const board = svg.current!.parentElement!;
     const tiles = Array.from(board.querySelectorAll<HTMLButtonElement>('.mg-tile'));
-    const measure = () => setCenters(tiles.map(tile => tile.offsetTop + tile.offsetHeight / 2));
+    const measure = () => setTrack({
+      centers: tiles.map(tile => tile.offsetTop + tile.offsetHeight / 2),
+      width: svg.current!.clientWidth,
+    });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(board);
+    observer.observe(svg.current!);
     tiles.forEach(tile => observer.observe(tile));
     return () => observer.disconnect();
   }, [prompts, answers]);
@@ -871,11 +875,8 @@ function PairLines({pairs, prompts, answers}: {
       const start = centers[prompts.findIndex(t => t.pairId === id)];
       const end = centers[prompts.length + answers.findIndex(t => t.pairId === id)];
       if (start == null || end == null) return null;
-      return <svg key={id} width="100%" y={Math.min(start,end)} height={Math.max(1,Math.abs(end-start))}
-        viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible">
-        <path d={start === end ? 'M100 0H0' : start < end ? 'M100 0C28 0 72 100 0 100' : 'M100 100C28 100 72 0 0 0'}
-          stroke={pairColors[i]} strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" pathLength={1}/>
-      </svg>;
+      return <path key={id} d={`M${width} ${start} C${width * .28} ${start} ${width * .72} ${end} 0 ${end}`}
+        stroke={pairColors[i]} strokeWidth="3" fill="none"/>;
     })}
   </svg>;
 }

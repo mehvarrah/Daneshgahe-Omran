@@ -7,6 +7,7 @@ import type { Progress } from '../../lib/journey/progress';
 import { PedestrianBridgeCapstone } from './PedestrianBridgeCapstone';
 import { PersonalIsometricCity } from './PersonalIsometricCity';
 import type { JourneyPage } from './JourneyNavigation';
+import './bridge-city.css';
 
 export interface CapstoneAndCityHubProps {
   p: Progress;
@@ -33,13 +34,17 @@ export function CapstoneAndCityHub({
 }: CapstoneAndCityHubProps) {
   const fa = langMode !== 'en';
   const t = (a: string, b: string) => (fa ? a : b);
-  const [subView, setSubView] = useState<'capstone' | 'city'>('capstone');
+  const [subView, setSubView] = useState<'capstone' | 'city'>(() =>
+    typeof window !== 'undefined' && window.history.state?.cityView === 'city' ? 'city' : 'capstone'
+  );
   const hubRef = useRef<HTMLDivElement>(null);
 
   const switchSubView = (next: 'capstone' | 'city') => {
     setSubView(next);
     if (typeof window !== 'undefined') {
+      window.history.replaceState({ ...window.history.state, cityView: next }, '');
       window.requestAnimationFrame(() => {
+        hubRef.current?.querySelector<HTMLButtonElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
         hubRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
       });
     }
@@ -47,40 +52,28 @@ export function CapstoneAndCityHub({
 
   return (
     <div ref={hubRef} className="trip-m6-hub" data-testid="capstone-city-hub">
-      <div
-        className="trip-m6-switcher"
-        role="tablist"
-        aria-label={t('انتخاب بخش چالش پایانی یا شهر شخصی', 'Switch between Capstone Challenge and Personal City')}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subView === 'capstone'}
-          className={`trip-m6-switch-btn${subView === 'capstone' ? ' active' : ''}`}
-          data-testid="capstone-subtab-bridge"
-          onClick={() => switchSubView('capstone')}
-        >
-          <Wrench size={16} aria-hidden="true" />
-          <span>{t('چالش پایانی: پل عابر ۱۲ متری (2D Frame)', 'Capstone: 12 m Pedestrian Bridge')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subView === 'city'}
-          className={`trip-m6-switch-btn${subView === 'city' ? ' active' : ''}`}
-          data-testid="capstone-subtab-city"
-          onClick={() => switchSubView('city')}
-        >
-          <Building2 size={16} aria-hidden="true" />
-          <span>
-            {cityStore.savedBridge
-              ? t('شهر شخصی من (پل ساخته شد ✓)', 'My Personal City (Bridge Built ✓)')
-              : t('شهر شخصی ایزومتریک (۷ سازه)', 'Personal Isometric City (7 Landmarks)')}
-          </span>
-        </button>
+      <div className="trip-m6-switcher" role="tablist" aria-label={t('پل و شهر من', 'Bridge and city')}
+        onKeyDown={e => {
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          e.preventDefault();
+          switchSubView(e.key === 'Home' ? 'capstone' : e.key === 'End' ? 'city' : subView === 'city' ? 'capstone' : 'city');
+        }}>
+        {(['capstone', 'city'] as const).map(view => {
+          const bridge = view === 'capstone';
+          const Icon = bridge ? Wrench : Building2;
+          return (
+            <button type="button" key={view} id={`m6-tab-${view}`} role="tab" aria-selected={view === subView}
+              aria-controls={`m6-panel-${view}`} tabIndex={view === subView ? 0 : -1}
+              data-testid={`capstone-subtab-${bridge ? 'bridge' : 'city'}`}
+              onClick={() => switchSubView(view)}>
+              <Icon size={19} aria-hidden="true" />
+              {bridge ? t('طراحی پل', 'Design') : t('شهر من', 'My city')}
+            </button>
+          );
+        })}
       </div>
-
-      {subView === 'capstone' ? (
+      {/* Retain the unsaved design when inspecting the city. */}
+      <div role="tabpanel" id="m6-panel-capstone" aria-labelledby="m6-tab-capstone" hidden={subView !== 'capstone'}>
         <PedestrianBridgeCapstone
           langMode={langMode}
           cityStore={cityStore}
@@ -88,8 +81,9 @@ export function CapstoneAndCityHub({
           onGoToCity={() => switchSubView('city')}
           onOpenInFrame2D={onOpenInFrame2D}
         />
-      ) : (
-        <PersonalIsometricCity
+      </div>
+      <div role="tabpanel" id="m6-panel-city" aria-labelledby="m6-tab-city" hidden={subView !== 'city'}>
+        {subView === 'city' && <PersonalIsometricCity
           p={p}
           langMode={langMode}
           masteryStore={masteryStore}
@@ -99,52 +93,25 @@ export function CapstoneAndCityHub({
           onOpenInteractiveLab={onOpenInteractiveLab}
           onStartMission={onStartMission}
           onOpenInFrame2D={onOpenInFrame2D}
-        />
-      )}
+        />}
+      </div>
 
       {onNavigate && (
         <nav
-          className="trip-panel flex flex-wrap items-center justify-between gap-2 p-4"
+          className="trip-m6-links"
           data-testid="capstone-journey-links"
-          aria-label={t('ادامه در سایر بخش‌های مسیر یادگیری', 'Continue in Journey')}
+          aria-label={t('ادامه در مسیر یادگیری', 'Continue in Journey')}
         >
-          <span className="text-xs font-bold text-[#516B7E] dark:text-[#9AC0DC]">
-            {t('بازگشت سریع به مسیر:', 'Quick jump in Journey:')}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('today')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
-            >
-              <Home size={14} aria-hidden="true" />
-              <span>{t('برنامهٔ امروز', 'Today')}</span>
+          {([
+            ['today', Home, t('برنامهٔ امروز', 'Today')],
+            ['roadmap', Compass, t('مسیر یادگیری', 'Roadmap')],
+            ['mastery_mistakes', NotebookPen, t('تسلط و اشتباهات', 'Mastery & mistakes')],
+            ['reverse_engineering', Gamepad2, t('مهندسی معکوس', 'Reverse hub')],
+          ] as const).map(([page, Icon, title]) => (
+            <button type="button" key={page} onClick={() => onNavigate(page)}>
+              <Icon size={17} aria-hidden="true" />{title}
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('roadmap')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
-            >
-              <Compass size={14} aria-hidden="true" />
-              <span>{t('مسیر یادگیری', 'Roadmap')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('mastery_mistakes')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
-            >
-              <NotebookPen size={14} aria-hidden="true" />
-              <span>{t('تسلط و اشتباهات', 'Mastery & Mistakes')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('reverse_engineering')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D5E3EE] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#102B42] transition-colors hover:border-[#0066D6] hover:text-[#0066D6] dark:border-[#244766] dark:bg-[#0E2438] dark:text-[#E6EDF3] dark:hover:border-[#64B5FF]"
-            >
-              <Gamepad2 size={14} aria-hidden="true" />
-              <span>{t('مهندسی معکوس', 'Reverse Hub')}</span>
-            </button>
-          </div>
+          ))}
         </nav>
       )}
     </div>

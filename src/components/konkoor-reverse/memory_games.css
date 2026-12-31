@@ -977,8 +977,8 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .mg-match-board { animation:kr-appear .24s var(--jy-spring); }
-  .mg-pair-lines path { stroke-dasharray:1; animation:mg-connect .28s ease-out; }
-  @keyframes mg-connect { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
+  .mg-pair-lines path { animation:mg-connect .22s ease-out; }
+  @keyframes mg-connect { from {opacity:0} to {opacity:1} }
 }
 
 @keyframes mg-shake {
@@ -1049,9 +1049,11 @@
   font-weight: 800;
   line-height: 1.45;
   color: var(--mg-ink);
-  max-width: 100%;
-  overflow-x: auto;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+.mg-prompt-main:has(.katex) { overflow-x: auto; }
 
 .mg-pronunciation-row {
   display: inline-flex;
@@ -1146,7 +1148,7 @@
 .mg-cloze-slot[data-state=idle] > span { letter-spacing:5px; }
 .mg-compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); }
 .mg-compare > div { min-width:0; }
-.mg-compare strong { display:block; font-size:14px; margin-bottom:4px; }
+.mg-solution > div > strong:first-child { display:block; font-size:14px; margin-bottom:4px; }
 .mg-compare > div:first-child strong { color:#b62149; }
 .dark .mg-compare > div:first-child strong { color:#ffb7ca; }
 

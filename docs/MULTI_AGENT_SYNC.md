@@ -76,6 +76,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### 2026-12-31 — Codex · Memory games and Bridge & city (baseline 3f3db5b)
+- Fixed long matching curves, word scrollbars, direction and feedback labels in MemoryGamesView, GameHeader and memory_games.css. Reworked CapstoneAndCityHub, PedestrianBridgeCapstone and PersonalIsometricCity with BridgeLandscape, CityMap and dedicated bridge-city.css. Solver, progress and storage formats are unchanged.
+- npm run check, lint and production build passed. Chromium covered 320–1320 px, fa/bi/en, light/dark, crossing lines, feedback, tab keys, stability, drafts, saved bridge reload, offline plot selection, simple mode and Back from 2D Frame.
+- Publishing to main. Next verify touch targets and text scaling on physical phones.
+
 ### 2026-12-30 — Codex · Konkoor planner (baseline 308cf1e)
 - Updated SmartPlannerPanel and planner.css and added the inline PlannerBridge illustration. The seven-day selector drives one study agenda. Weekly subject targets, Jalali date entry and exam phases use existing planner data. No changes to scoring, schedule generation or stored records.
 - Lint, production build, 917 unit tests and 52 backend tests passed. Chromium covered fa/bi/en, light/dark, 320–1360 px, keyboard and offline day selection, date validation, catch-up, reload, custom practice, subject roadmap and the focus room.
