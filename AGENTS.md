@@ -6,6 +6,8 @@
 
 ## 1. Quick Orientation
 
+For backend, database, account sync, lesson, interface, solver or 3D work, open the matching SKILL.md from the [shared skills index](.agents/skills/README.md). Read only the guides relevant to the task.
+
 For any faculty task, read the [shared faculty guide and index](src/data/faculties/AGENTS.md) and the relevant `src/data/faculties/facXX/AGENTS.md` before editing. This applies when the change starts in a UI, calculator, lab, loader or shared course outside the data folder too. Follow the source folder guide as well for cross-listed lessons. Read only the guides relevant to the task.
 
 - The [catalog](src/data/university_faculties.ts) lists 14 faculties. [English](src/data/faculties/fac13/AGENTS.md) has its own hub. [Basic sciences](src/data/faculties/fac14/AGENTS.md) reuses lesson sources in fac01, fac10 and fac12.

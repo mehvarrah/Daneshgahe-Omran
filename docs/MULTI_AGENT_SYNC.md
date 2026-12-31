@@ -79,6 +79,11 @@ If Lane A adds a new 3D lab, station, connection, or WebP asset, make sure to ch
 
 ## 5. Handoff Log (Newest First)
 
+### Shared university agent skills
+
+- Added six [repository skills](../.agents/skills/README.md) alongside Journey. Linked the index from AGENTS, Gemini, Claude and Copilot. No application or data changes.
+- Verified direct and full lesson loading for fac01, fac12 and fac14, plus fac13 hub routing. The backend inventory found three test files outside the two explicit npm lists. Their 11 tests passed separately. All 962 unit tests, lint and production build passed.
+
 ### 2026-12-31 — Faculty guidance for coding agents
 
 - Added a [shared index](../src/data/faculties/AGENTS.md) and 14 local `AGENTS.md` files with source paths, domain checks and example routes. Updated the repository, Claude, Gemini and Copilot entry points, contributor guidance, architecture map and statics and fluids notes.
