@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { lazyWithRetry } from '../../platform/loading/lazy_import';
 
+export const VectorCourse = lazyWithRetry(() => import('../mechanics/vectors/VectorCourse'));
 export const TrussCourse = lazyWithRetry(() => import('../mechanics/truss/TrussCourse'));
 
 /**

@@ -1,10 +1,6 @@
 import type { StandardUniversityLesson } from '../../university_lessons_types';
 import { TRUSS_UNITS } from './truss_reading';
-
-// Keep the searchable lesson text in sync with the illustrated reading.
-const explanations = (lang: 0 | 1) => TRUSS_UNITS.map(unit =>
-  [unit.title[lang], unit.lead[lang], ...unit.steps.map(step => step.text[lang])].join(' ')
-);
+import { readingText } from './guided_reading';
 
 export const TRUSS_LESSON: StandardUniversityLesson = {
   subtopicId: 'f1_trusses',
@@ -40,8 +36,8 @@ export const TRUSS_LESSON: StandardUniversityLesson = {
     'در عکس اتصال، محور هر عضو را تا داخل ورق گره ادامه دهید. اگر محورهای اعضا از یک نقطه نگذرند، حتی نیروی محوری هم می‌تواند به اتصال لنگر وارد کند. برای نمونه اگر خط اثر نیروی $50$ کیلونیوتنی از مرکز اتصال $40$ میلی‌متر فاصله داشته باشد، لنگر موضعی آن $50(0.04)=2$ کیلونیوتن‌متر است. در مدل مفصلی این فاصله را صفر گرفتیم. بار مستقیم روی طول عضو هم می‌تواند خمش ایجاد کند.',
   introductionEn:
     'Extend each member axis into the gusset plate in the photograph. When the lines miss a common point, even an axial force can produce a connection moment. A $50$ kN force with a $40$ mm offset produces $50(0.04)=2$ kN·m. The pin model assumes zero eccentricity. A load applied along a bar can also cause bending.',
-  conceptualExplanationFa: explanations(0),
-  conceptualExplanationEn: explanations(1),
+  conceptualExplanationFa: readingText(TRUSS_UNITS, 0),
+  conceptualExplanationEn: readingText(TRUSS_UNITS, 1),
   definitions: [
     {
       termFa: 'عضو دونیرو (Two-Force Member)',

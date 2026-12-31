@@ -1,0 +1,63 @@
+.ce-study .vf-figure figcaption { text-align: center; font-variant-numeric: tabular-nums; color: var(--ce-ink); font-weight: 650; }
+.vf-figure .tr-toggle { padding-block-start: .45rem; }
+.vf-studio {
+  background: var(--ce-paper);
+  color: var(--ce-ink);
+  container-type: inline-size;
+  border: 1px solid var(--ce-line);
+  border-radius: 1.4rem;
+  padding: clamp(.8rem, 3vw, 1.65rem);
+  margin-block-end: 1rem;
+}
+.dark .vf-studio { --tr-red: #ff93a3; --tr-gold: #ffc574; }
+.vf-studio header, .vf-studio button, .vf-modes {
+  display: flex;
+  gap: .45rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vf-studio header { justify-content: space-between; margin-block-end: .8rem; }
+.vf-studio h2 { font-weight: 850; }
+.vf-studio button {
+  min-height: 44px;
+  border: 1px solid var(--ce-line);
+  border-radius: .8rem;
+  background: var(--ce-tint);
+  color: var(--ce-blue);
+  font-size: var(--uni-label-size);
+  font-weight: 720;
+  padding: .4rem .8rem;
+  justify-content: center;
+  cursor: pointer;
+}
+.vf-modes button { flex: 1 1 7rem; }
+.vf-studio button:hover { border-color: var(--ce-blue); }
+.vf-studio button[aria-pressed=true] { color: white; background: var(--ce-fill); }
+.vf-workspace, .vf-settings, .vf-inputs, .vf-results {
+  display: grid;
+  align-items: start;
+  gap: .85rem;
+  min-width: 0;
+  font-size: var(--uni-label-size);
+  line-height: 1.75;
+}
+.vf-workspace { margin-block-start: 1rem; }
+.vf-studio .tr-figure svg { max-height: 19rem; }
+.vf-inputs {
+  border-inline-start: .24rem solid var(--ce-blue);
+  background: var(--ce-soft);
+  border-radius: .85rem;
+  padding: .7rem .75rem 0;
+  font-weight: 680;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.vf-inputs label { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem; }
+.vf-inputs input { width: 100%; min-width: 0; height: 44px; cursor: pointer; accent-color: var(--ce-blue); }
+.vf-results { gap: .25rem; text-align: center; padding-top: .75rem; font-variant-numeric: tabular-nums; }
+.vf-results small { font-size: inherit; color: var(--ce-quiet); }
+.vf-results table { width: 100%; border-collapse: collapse; }
+.vf-results :is(td, th) { padding: .3rem .1rem; text-align: center; border-bottom: 1px solid var(--ce-line); }
+.vf-results strong, .vf-total { color: var(--ce-ok); font-weight: 780; }
+@container (min-width: 42rem) {
+  .vf-workspace { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; }
+}

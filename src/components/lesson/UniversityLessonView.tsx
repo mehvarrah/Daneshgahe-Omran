@@ -7,6 +7,7 @@ import {
   HighwayVisualStudio,
   StaticsLessonDiagram,
   TrussCourse,
+  VectorCourse,
   StructuralDiagram,
   StructuralIntroSandbox,
   DeterminateStructuresLab,
@@ -273,6 +274,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   const isRtl = langMode !== 'en';
   const mechanics = lesson.facultyId === 'fac01';
   const trussLesson = lesson.subtopicId === 'f1_trusses';
+  const GuidedLesson = trussLesson ? TrussCourse : lesson.subtopicId === 'f1_vectors' ? VectorCourse : null;
   const sharedStaticsHero = mechanics && !!lesson.diagramType;
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
@@ -977,19 +979,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <ChopraCh05TextbookStudio fa={isRtl} />
           </Suspense>
         )}
-        {trussLesson ? (
+        {GuidedLesson ? (
           <div>
-            <ErrorBoundary langMode={langMode} fallbackTitleFa="خطا در نمایش آموزش خرپا" fallbackTitleEn="Truss lesson could not load">
-              <Suspense fallback={<div role="status" className="min-h-72">{isRtl ? 'آماده‌سازی خرپا…' : 'Loading truss…'}</div>}>
-                <TrussCourse lang={langMode} onPractice={() => {
+            <ErrorBoundary langMode={langMode} fallbackTitleFa="خطا در نمایش درس" fallbackTitleEn="Lesson could not load">
+              <Suspense fallback={<div role="status" className="min-h-72">{isRtl ? 'آماده‌سازی درس…' : 'Loading lesson…'}</div>}>
+                <GuidedLesson lang={langMode} onPractice={() => {
                   if (window.matchMedia('(width < 64rem)').matches) selectPane('lesson-exercises');
                   else jumpTo('lesson-exercises');
                 }} />
               </Suspense>
             </ErrorBoundary>
             <details className="ce-prerequisites">
-              <summary>{isRtl ? 'اثر ارتفاع خرپا بر نیروی اعضا' : 'How truss height affects member forces'}</summary>
-              <ConceptPlate topic="truss_joint_section" lang={langMode} />
+              <summary>{trussLesson ? t('اثر ارتفاع خرپا بر نیروی اعضا', 'How truss height affects member forces')
+                : t('اثر زاویهٔ بین دو نیرو بر برآیند', 'How the angle between forces affects the resultant')}</summary>
+              <ConceptPlate topic={trussLesson ? 'truss_joint_section' : 'vector_parallelogram'} lang={langMode} />
             </details>
           </div>
         ) : mechanics && lesson.diagramType && (
@@ -1283,7 +1286,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <div className="lg:col-span-7 space-y-3">
               <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-                <span>{trussLesson ? t('از مدل مفصلی تا خرپای واقعی', 'From ideal pins to real trusses') : t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
+                <span>{trussLesson ? t('از مدل مفصلی تا خرپای واقعی', 'From ideal pins to real trusses') : GuidedLesson ? t('از کابل تا گره اتصال', 'From cable to joint') : t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
               </h2>
               <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9] max-w-[68ch]">
                 <RichMathText text={langMode === 'en' ? lesson.introductionEn : lesson.introductionFa} />
@@ -1348,7 +1351,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
         )}
 
-        {!trussLesson && (
+        {!GuidedLesson && (
         <div className="space-y-3 pt-5 border-t border-[#647783]/18 dark:border-[#243B4E]/80">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">

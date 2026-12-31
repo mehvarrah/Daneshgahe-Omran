@@ -1,16 +1,7 @@
-type Pair = [fa: string, en: string];
-type SectionId = 'shape' | 'axial' | 'zero' | 'reactions' | 'pin' | 'transfer' | 'section' | 'graphic' | 'moving';
+import type { ReadingUnit } from './guided_reading';
 
-export interface TrussUnit {
-  id: SectionId;
-  topic: Pair;
-  title: Pair;
-  lead: Pair;
-  steps: { text: Pair; math?: string }[];
-  question: Pair;
-  choices: { label: Pair; why: Pair }[];
-  correct: number;
-}
+type SectionId = 'shape' | 'axial' | 'zero' | 'reactions' | 'pin' | 'transfer' | 'section' | 'graphic' | 'moving';
+export type TrussUnit = ReadingUnit<SectionId>;
 
 const tex = String.raw;
 export const TRUSS_UNITS: TrussUnit[] = [
