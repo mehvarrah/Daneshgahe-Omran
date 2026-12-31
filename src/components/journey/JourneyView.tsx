@@ -1403,7 +1403,10 @@ function StudentJourney(chrome: JourneyChrome) {
           timedExam={timedExam}
           focus={focus}
           resumeLesson={resume ? { run: resume.run, index: resume.index, launch: () => {
-            window.history.pushState({ journeyPage: examTab, lesson: true }, '');
+            const preserved = window.history.state?.examRoadmap
+              ? { examRoadmap: window.history.state.examRoadmap }
+              : {};
+            window.history.pushState({ journeyPage: examTab, ...preserved, lesson: true }, '');
             setRun(resume.run);
           } } : undefined}
           onAccount={chrome.onAccount}
@@ -1412,13 +1415,19 @@ function StudentJourney(chrome: JourneyChrome) {
           commit={commit}
           langMode={langMode}
           configure={(fresh = false) => {
-            window.history.pushState({ journeyPage: examTab, config: true }, '');
+            const preserved = window.history.state?.examRoadmap
+              ? { examRoadmap: window.history.state.examRoadmap }
+              : {};
+            window.history.pushState({ journeyPage: examTab, ...preserved, config: true }, '');
             setChooseStart(fresh);
             configure(true);
           }}
           move={(id) => commit({ ...p, startAt: id })}
           start={(nextRun) => {
-            window.history.pushState({ journeyPage: examTab, lesson: true }, '');
+            const preserved = window.history.state?.examRoadmap
+              ? { examRoadmap: window.history.state.examRoadmap }
+              : {};
+            window.history.pushState({ journeyPage: examTab, ...preserved, lesson: true }, '');
             setResume(null);
             setReturnHighlightNodeId(null);
             if (nextRun.bankPosition) setBankPosition(nextRun.bankPosition);

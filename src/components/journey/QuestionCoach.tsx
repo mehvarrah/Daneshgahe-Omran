@@ -34,6 +34,12 @@ export function QuestionCoach({ item, mission, q, fa, stage, reveal }: Props & {
   </aside>;
 }
 
+function solutionStepDir(text: string, fa: boolean, hasOptions: boolean): 'rtl' | 'ltr' {
+  if (!hasOptions) return 'ltr';
+  if (!fa) return 'ltr';
+  return /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr';
+}
+
 export function Solution({ q, mission, item, fa }: Props) {
   const formula = practiceFormula(item.id, q, true);
   const steps = solutionSteps(q);
@@ -47,9 +53,15 @@ export function Solution({ q, mission, item, fa }: Props) {
     <ol>
       {!q.options && <li><RichMathText text={mission.notes[0]}/></li>}
       {formula && !q.options && <li><div dir="ltr"><RichMathText text={'$' + formula + '$'}/></div></li>}
-      {steps.map((text, i) => <li key={i}><div dir={q.options ? 'auto' : 'ltr'}><RichMathText text={text}/></div></li>)}
+      {steps.map((text, i) => (
+        <li key={i}>
+          <div dir={solutionStepDir(text, fa, Boolean(q.options))}>
+            <RichMathText text={text}/>
+          </div>
+        </li>
+      ))}
       {q.options && <li><strong>{fa ? 'پاسخ درست' : 'Correct answer'}{q.examBadge ? ' · ' + (q.answer + 1).toLocaleString(fa ? 'fa-IR' : 'en') : ''}</strong>
-        <div dir="auto"><RichMathText text={q.options[q.answer]}/></div></li>}
+        <div dir={fa ? 'rtl' : 'ltr'}><bdi dir="auto"><RichMathText text={q.options[q.answer]}/></bdi></div></li>}
     </ol>
     {status && <small>{status}</small>}
     {formula && <FormulaButton fa={fa} tex={formula}/>}

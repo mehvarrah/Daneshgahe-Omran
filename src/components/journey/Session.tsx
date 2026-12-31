@@ -380,7 +380,7 @@ export function Session({
             <p dir={question.english && !/[\u0600-\u06FF]/.test(question.prompt) ? 'ltr' : fa ? 'rtl' : 'ltr'}><RichMathText text={question.prompt}/></p>
             {response && <p>{t('پاسخ تو', 'Your answer')} · <RichMathText text={question.options?.[response.value] ?? String(response.value)}/></p>}
             <p>{t('پاسخ درست', 'Correct answer')} · <RichMathText text={question.options?.[question.answer] ?? String(question.answer)}/></p>
-            <p dir="auto"><RichMathText text={question.solution}/></p>
+            <p dir={fa && /[\u0600-\u06FF]/.test(question.solution ?? '') ? 'rtl' : 'ltr'}><RichMathText text={question.solution}/></p>
             {question.examTip && (
               <p className="trip-tip"><Lightbulb size={15}/><span><RichMathText text={question.examTip}/></span></p>
             )}

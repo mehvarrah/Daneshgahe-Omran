@@ -92,11 +92,39 @@ function keyStatusLabel(status: ArshadKeyStatus, fa: boolean): string {
 
 const ICONS = {english: Languages, math: Sigma, solids: Boxes, geotech: Mountain, fluids: Waves, design: Construction};
 
+const EXAM_ROADMAP_STORAGE_KEY = 'omran_exam_roadmap_sel_v1';
+
+function readStoredExamSelection(): Partial<Selection> | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(EXAM_ROADMAP_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Partial<Selection>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredExamSelection(next: Selection) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(EXAM_ROADMAP_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota or privacy mode errors
+  }
+}
+
 export function ExamRoadmap(props: Props) {
   const {p, lang, children} = props;
   const fa = lang !== 'en';
   const [selection, setSelection] = useState<Selection>(() => {
-    const saved = typeof window !== 'undefined' ? window.history.state?.examRoadmap : null;
+    const stored = readStoredExamSelection();
+    const fromHistory =
+      typeof window !== 'undefined' && window.history.state?.examRoadmap
+        ? (window.history.state.examRoadmap as Partial<Selection>)
+        : null;
+    const saved = fromHistory ? { ...stored, ...fromHistory } : stored;
     const savedBatch = saved?.batchSize;
     const validBatch: BatchSize = savedBatch === 10 || savedBatch === 15 ? savedBatch : 5;
     return {
@@ -116,9 +144,14 @@ export function ExamRoadmap(props: Props) {
     };
   });
 
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
+
   const choose = (change: Partial<Selection>) => {
-    const next = { ...selection, ...change };
+    const next = { ...selectionRef.current, ...change };
+    selectionRef.current = next;
     setSelection(next);
+    writeStoredExamSelection(next);
     if (typeof window !== 'undefined') {
       try {
         window.history.replaceState({ ...window.history.state, examRoadmap: next }, '');

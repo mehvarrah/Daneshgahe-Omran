@@ -609,10 +609,40 @@ export function ZeroPaperToolbox() {
             ))}
           </div>
 
-          <div className="zpt-tip">{activeFamilyDef.konkoorTipFa}</div>
+          <div className="zpt-tip" dir="rtl">
+            {unitFamily === 'stress' ? (
+              <>
+                قاعدهٔ طلایی بی‌قلم:{' '}
+                <bdi dir="ltr" className="inline-block font-mono-tabular">
+                  1 MPa ≈ 10 kgf/cm² = 1000 kPa = 1 N/mm²
+                </bdi>
+              </>
+            ) : unitFamily === 'moment' ? (
+              <>
+                برای تبدیل <bdi dir="ltr">kN·m</bdi> به <bdi dir="ltr">N·mm</bdi> شش صفر اضافه کن{' '}
+                <bdi dir="ltr">(×10⁶)</bdi> ·{' '}
+                <bdi dir="ltr" className="inline-block font-mono-tabular">
+                  1 tonf·m ≈ 10 kN·m
+                </bdi>
+              </>
+            ) : unitFamily === 'inertia' ? (
+              <>
+                هر ۱ متر = ۱۰۰ سانتی‌متر ⇒{' '}
+                <bdi dir="ltr" className="inline-block font-mono-tabular">
+                  1 m⁴ = 10⁸ cm⁴ = 10¹² mm⁴
+                </bdi>
+              </>
+            ) : unitFamily === 'angle' ? (
+              <bdi dir="ltr" className="inline-block font-mono-tabular">
+                180° = π rad · 30° = π/6 · 45° = π/4 · 60° = π/3 · 1 rad ≈ 57.3°
+              </bdi>
+            ) : (
+              activeFamilyDef.konkoorTipFa
+            )}
+          </div>
 
           {/* Quick-Peek Golden Formulas */}
-          <div className="zpt-tool-group pt-1">
+          <div className="zpt-tool-group flex-wrap pt-1">
             {ZERO_PAPER_CHEAT_GROUPS.map((g) => (
               <button
                 key={g.id}
