@@ -120,10 +120,19 @@ export const CoastalCrossingCapstoneStudio: React.FC<CoastalCrossingCapstoneStud
   useEffect(() => {
     try {
       window.localStorage.setItem(CAPSTONE_STORAGE_KEY, JSON.stringify(saved));
+      window.dispatchEvent(new Event('omran:cloud-local-changed'));
     } catch {
       // Ignore storage quota errors in restricted sandboxes
     }
   }, [saved]);
+
+  useEffect(() => {
+    const onCloudRestored = () => {
+      setSaved(readSavedCapstoneState());
+    };
+    window.addEventListener('omran:cloud-state-restored', onCloudRestored);
+    return () => window.removeEventListener('omran:cloud-state-restored', onCloudRestored);
+  }, []);
 
   const siteInput: StraitSiteInput = useMemo(
     () => ({

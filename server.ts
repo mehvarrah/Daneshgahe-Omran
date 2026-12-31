@@ -420,7 +420,7 @@ cloudRouter.use((_req: Request, res: Response, next: NextFunction) => {
   res.setHeader('Cache-Control', 'no-store');
   next();
 });
-cloudRouter.use(express.json({ limit: '2mb' }));
+cloudRouter.use(express.json({ limit: '6mb' }));
 
 const SAFE_AVATAR_URL_RE =
   /^(?:\/images\/avatars\/[a-z0-9_]+\.webp|data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+|https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s]+)$/i;
@@ -458,7 +458,7 @@ const cloudBulkStateSchema = z.object({
         payload: z.unknown(),
       })
     )
-    .max(30),
+    .max(100),
 });
 
 cloudRouter.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {

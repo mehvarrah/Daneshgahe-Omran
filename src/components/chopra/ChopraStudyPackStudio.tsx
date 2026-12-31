@@ -133,6 +133,7 @@ function sanitizeExamBestScores(raw: unknown): Record<string, StoredExamBest> {
 function writeStorageJson<T>(key: string, value: T): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event('omran:cloud-local-changed'));
   } catch {
     // Ignore storage quota or sandbox restrictions gracefully
   }
@@ -209,6 +210,15 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
     setShowEssayKeyPoints(false);
     setShowEssayModel(false);
   }, [lessonId]);
+
+  useEffect(() => {
+    const onCloudRestored = () => {
+      setFlashcardProgress(readStorageJson(FLASHCARD_STORAGE_KEY, {}, sanitizeFlashcardProgress));
+      setExamBestScores(readStorageJson(EXAM_SCORES_STORAGE_KEY, {}, sanitizeExamBestScores));
+    };
+    window.addEventListener('omran:cloud-state-restored', onCloudRestored);
+    return () => window.removeEventListener('omran:cloud-state-restored', onCloudRestored);
+  }, []);
 
   // Filtered flashcards deck
   const activeDeck = useMemo(() => {

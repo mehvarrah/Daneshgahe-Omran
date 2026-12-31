@@ -81,6 +81,14 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
     saveValidatedJson(STORAGE_SOLVED_KEY, completedProblems);
   }, [completedProblems]);
 
+  useEffect(() => {
+    const onCloudRestored = () => {
+      setCompletedProblems(loadValidatedStringArray(STORAGE_SOLVED_KEY, 200));
+    };
+    window.addEventListener('omran:cloud-state-restored', onCloudRestored);
+    return () => window.removeEventListener('omran:cloud-state-restored', onCloudRestored);
+  }, []);
+
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: SOLVED_PROBLEMS_BANK.length };
     SOLVED_PROBLEMS_BANK.forEach((p) => {

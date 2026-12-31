@@ -63,13 +63,33 @@ if (typeof window !== 'undefined') {
 
       registerPWAUpdateHandlers({
         applyUpdate: async () => {
-          const fallbackTimer = window.setTimeout(() => {
-            window.location.reload();
-          }, 2500);
-          try {
-            await updateSW(true);
-          } finally {
+          let reloaded = false;
+          const reloadOnce = () => {
+            if (reloaded) return;
+            reloaded = true;
             window.clearTimeout(fallbackTimer);
+            navigator.serviceWorker.removeEventListener('controllerchange', reloadOnce);
+            window.location.reload();
+          };
+
+          const fallbackTimer = window.setTimeout(() => {
+            reloadOnce();
+          }, 1800);
+
+          navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+
+          try {
+            const reg = swRegistration ?? (await navigator.serviceWorker.getRegistration());
+            if (reg?.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            await updateSW(true);
+            // Do NOT clear fallbackTimer here: updateSW(true) resolves immediately after
+            // postMessage(SKIP_WAITING), before controllerchange fires on all browsers.
+          } catch (err) {
+            window.clearTimeout(fallbackTimer);
+            navigator.serviceWorker.removeEventListener('controllerchange', reloadOnce);
+            throw err;
           }
         },
         checkForUpdate: async () => {

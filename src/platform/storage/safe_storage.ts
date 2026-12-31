@@ -3,6 +3,11 @@
  * fallback defaults, and JSON progress export/import validation.
  */
 
+import {
+  CLOUD_LOCAL_CHANGED_EVENT,
+  isCloudSyncedStorageKey,
+} from './cloud_state_keys';
+
 export interface ExamHistoryEntry {
   id: number;
   dateStr: string;
@@ -106,6 +111,9 @@ export function setSafe(key: string, value: string): boolean {
   try {
     if (typeof window === 'undefined' || !('localStorage' in window)) return false;
     window.localStorage.setItem(key, value);
+    if (isCloudSyncedStorageKey(key) && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new Event(CLOUD_LOCAL_CHANGED_EVENT));
+    }
     return true;
   } catch {
     return false;
@@ -116,6 +124,9 @@ export function removeSafe(key: string): boolean {
   try {
     if (typeof window === 'undefined' || !('localStorage' in window)) return false;
     window.localStorage.removeItem(key);
+    if (isCloudSyncedStorageKey(key) && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new Event(CLOUD_LOCAL_CHANGED_EVENT));
+    }
     return true;
   } catch {
     return false;

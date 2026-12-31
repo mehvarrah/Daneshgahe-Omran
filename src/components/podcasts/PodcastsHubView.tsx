@@ -63,6 +63,7 @@ function saveLibraryState(state: PodcastLibraryState): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(PODCAST_LIBRARY_STORAGE_KEY, JSON.stringify(state));
+    window.dispatchEvent(new Event('omran:cloud-local-changed'));
   } catch {
     // Ignore storage quota / privacy-mode errors gracefully
   }
@@ -105,6 +106,14 @@ export const PodcastsHubView: React.FC<PodcastsHubViewProps> = ({
       setSelectedId(matched.id);
     }
   }, [initialEpisodeId]);
+
+  useEffect(() => {
+    const onCloudRestored = () => {
+      setLibraryState(readLibraryState());
+    };
+    window.addEventListener('omran:cloud-state-restored', onCloudRestored);
+    return () => window.removeEventListener('omran:cloud-state-restored', onCloudRestored);
+  }, []);
 
   // Persist user library state cleanly
   useEffect(() => {

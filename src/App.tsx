@@ -414,6 +414,10 @@ function AppShell() {
       syncLessons();
       setCompletedIds(loadValidatedStringArray(STORAGE_COMPLETED));
       setSavedIds(loadValidatedStringArray(STORAGE_SAVED));
+      const nextLang = loadValidatedEnum(STORAGE_LANG, ['bi', 'fa', 'en'] as const, 'fa');
+      const nextTheme = loadValidatedEnum(STORAGE_THEME, ['light', 'dark'] as const, 'light');
+      setLangMode((prev) => (prev === nextLang ? prev : nextLang));
+      setTheme((prev) => (prev === nextTheme ? prev : nextTheme));
     };
     window.addEventListener(HOME_STUDY_PROGRESS_EVENT, syncLessons);
     window.addEventListener('omran:cloud-state-restored', syncCloudRestored);

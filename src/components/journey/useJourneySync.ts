@@ -125,6 +125,17 @@ export function useJourneySync(): UseJourneySyncResult {
     return () => { userIdRef.current = null; };
   }, [userId]);
 
+  // Reload guest/cloud-synced Journey state immediately after Cloud SQL restores localStorage.
+  useEffect(() => {
+    if (userId || typeof window === 'undefined') return;
+    const onCloudRestored = () => {
+      const next = readGuest();
+      if (next) setProgress(next);
+    };
+    window.addEventListener('omran:cloud-state-restored', onCloudRestored);
+    return () => window.removeEventListener('omran:cloud-state-restored', onCloudRestored);
+  }, [userId]);
+
   // Acknowledge only the revisions actually sent. A new answer or goal may
   // have been saved while the request was in flight.
   const acceptSnapshot = useCallback((
