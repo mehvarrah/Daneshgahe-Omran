@@ -1009,7 +1009,7 @@ function StudentJourney(chrome: JourneyChrome) {
   const [run, setRun] = useState<Run | null>(() => {
     // Back leaves a resumable draft. Reload should preserve the screen the student returned to.
     const state = typeof window !== 'undefined' ? window.history.state : null;
-    if (!state?.lesson && (state?.journeyPage === 'reverse_engineering' || state?.journeyPage === 'roadmap')) return null;
+    if (!state?.lesson && (state?.journeyPage === 'reverse_engineering' || state?.journeyPage === 'roadmap' || state?.journeyPage === 'focus')) return null;
     return resume?.run ?? null;
   });
   const timedExam = useTimedExam(waiting ? null : p, commit);

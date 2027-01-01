@@ -61,7 +61,7 @@ export const DEFAULT_PROFILE_AVATARS: readonly ProfileAvatarPreset[] = [
 const PRESET_URL_SET = new Set<string>(DEFAULT_PROFILE_AVATARS.map((a) => a.url));
 const RASTER_DATA_URL_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
 export const MAX_CUSTOM_AVATAR_DATA_URL_CHARS = 90_000;
-const GUEST_AVATAR_STORAGE_KEY = 'omran_guest_profile_avatar_v1';
+export const GUEST_AVATAR_STORAGE_KEY = 'omran_guest_profile_avatar_v1';
 
 export function isValidProfileAvatarUrl(url: string | null | undefined): boolean {
   if (url === null || url === undefined || url === '') return true;

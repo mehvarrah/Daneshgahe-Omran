@@ -150,7 +150,7 @@ export const ProfileAvatarPicker: React.FC<ProfileAvatarPickerProps> = ({
   };
 
   return (
-    <div data-testid="profile-avatar-picker" className="space-y-4">
+    <div data-testid="profile-avatar-picker" className="desk-avatar-picker space-y-4">
       {/* Live Preview + Upload / Clear Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
@@ -233,9 +233,9 @@ export const ProfileAvatarPicker: React.FC<ProfileAvatarPickerProps> = ({
           {isFa ? 'تصویرهای پیش‌فرض مهندسی عمران' : 'Default civil-engineering avatars'}
         </div>
         <div
-          role="radiogroup"
+          role="group"
           aria-label={isFa ? 'انتخاب تصویر پیش‌فرض پروفایل' : 'Choose default profile avatar'}
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"
+          className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5"
         >
           {DEFAULT_PROFILE_AVATARS.map((preset) => {
             const selected = currentAvatarUrl === preset.url;
@@ -243,8 +243,7 @@ export const ProfileAvatarPicker: React.FC<ProfileAvatarPickerProps> = ({
               <button
                 key={preset.id}
                 type="button"
-                role="radio"
-                aria-checked={selected}
+                aria-pressed={selected}
                 disabled={disabled || busy}
                 data-testid={`avatar-preset-${preset.id}`}
                 onClick={() => void applyAvatar(preset.url)}
@@ -278,10 +277,10 @@ export const ProfileAvatarPicker: React.FC<ProfileAvatarPickerProps> = ({
                     </span>
                   )}
                 </span>
-                <span className="text-xs font-bold leading-snug line-clamp-1">
+                <span className="text-xs font-bold leading-snug">
                   {isFa ? preset.labelFa : preset.labelEn}
                 </span>
-                <span className={`text-[11px] leading-tight line-clamp-1 ${mutedClass}`}>
+                <span className={`text-xs leading-tight ${mutedClass}`}>
                   {isFa ? preset.roleFa : preset.roleEn}
                 </span>
               </button>

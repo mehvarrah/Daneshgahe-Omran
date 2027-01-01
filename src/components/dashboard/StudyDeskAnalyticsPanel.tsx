@@ -15,13 +15,11 @@ import {
   buildExamTrendSeries,
   buildFacultyMasterySummary,
   buildStudentActivity14d,
+  type ExamAttemptInput,
   type FacultyMasteryInput,
 } from '../../lib/dashboard/dashboard_analytics';
 import type { StudyDeskPreferences } from '../../platform/preferences/study_preferences';
-import type {
-  ExamAttemptsResponseDto,
-  LibraryItemDto,
-} from '../../platform/storage/account_api';
+import { computeTransparentProgress, type LibraryItemDto } from '../../platform/storage/account_api';
 
 export interface StudyDeskAnalyticsPanelProps {
   langMode: LangMode;
@@ -30,7 +28,7 @@ export interface StudyDeskAnalyticsPanelProps {
   mutedTextClass: string;
   isSignedIn: boolean;
   facultyRows: ReadonlyArray<FacultyMasteryInput>;
-  examAttempts: ExamAttemptsResponseDto | null;
+  exams: ExamAttemptInput[];
   libraryItems: ReadonlyArray<LibraryItemDto>;
   recentStudyDates: ReadonlyArray<string>;
   totalCompletedLessons: number;
@@ -51,7 +49,7 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
   mutedTextClass,
   isSignedIn,
   facultyRows,
-  examAttempts,
+  exams,
   libraryItems,
   recentStudyDates,
   totalCompletedLessons,
@@ -68,11 +66,12 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
   const locale = isFa ? 'fa-IR' : 'en-US';
   const fmtNum = (n: number) => n.toLocaleString(locale);
 
+  const progress = computeTransparentProgress(totalCompletedLessons, totalCatalogLessons);
   const [hoveredDayIdx, setHoveredDayIdx] = useState<number | null>(null);
   const [hoveredExamIdx, setHoveredExamIdx] = useState<number | null>(null);
 
   const activity14d = useMemo(() => {
-    const examDates = (examAttempts?.items ?? []).map((a) => a.attemptedAt);
+    const examDates = exams.map((a) => a.attemptedAt);
     const libraryDates = libraryItems.map((i) => i.updatedAt);
     return buildStudentActivity14d({
       examDates,
@@ -80,22 +79,9 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
       lessonDates: recentStudyDates,
       days: 14,
     });
-  }, [examAttempts, libraryItems, recentStudyDates]);
+  }, [exams, libraryItems, recentStudyDates]);
 
-  const examTrend = useMemo(
-    () =>
-      buildExamTrendSeries(
-        (examAttempts?.items ?? []).map((a) => ({
-          id: a.id,
-          examId: a.examId,
-          examKind: a.examKind,
-          attemptedAt: a.attemptedAt,
-          score: a.score,
-          total: a.total,
-        }))
-      ),
-    [examAttempts]
-  );
+  const examTrend = useMemo(() => buildExamTrendSeries(exams), [exams]);
 
   const facultySummary = useMemo(
     () => buildFacultyMasterySummary(facultyRows),
@@ -147,7 +133,7 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
   let donutOffsetAccumulator = 0;
 
   return (
-    <div data-testid="study-desk-analytics-panel" className="space-y-6">
+    <div data-testid="study-desk-analytics-panel" className="desk-analytics space-y-6">
       {/* Top 4-Cell Executive Analytics Strip */}
       <div
         className={`rounded-2xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-current/10 ${surfaceCardClass}`}
@@ -158,13 +144,13 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
             <span>{isFa ? 'پوشش کل سرفصل دانشگاه' : 'University curriculum mastery'}</span>
           </div>
           <div className="text-2xl font-extrabold tabular-nums">
-            {fmtNum(facultySummary.overallPercent)}
+            {fmtNum(progress.percent)}
             {isFa ? '٪' : '%'}
           </div>
           <div className={`text-xs tabular-nums ${mutedTextClass}`}>
             {isFa
-              ? `${fmtNum(totalCompletedLessons)} از ${fmtNum(totalCatalogLessons)} درس · ${fmtNum(facultySummary.startedCount)} دانشکدهٔ فعال`
-              : `${fmtNum(totalCompletedLessons)} / ${fmtNum(totalCatalogLessons)} lessons · ${fmtNum(facultySummary.startedCount)} started`}
+              ? `${fmtNum(progress.completed)} از ${fmtNum(progress.total)} درس · ${fmtNum(facultySummary.startedCount)} دانشکدهٔ فعال`
+              : `${fmtNum(progress.completed)} / ${fmtNum(progress.total)} lessons · ${fmtNum(facultySummary.startedCount)} started`}
           </div>
         </div>
 
@@ -282,7 +268,7 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
               <div className="w-full overflow-x-auto">
                 <svg
                   viewBox="0 0 640 210"
-                  role="img"
+                  role="group"
                   aria-label={isFa ? 'نمودار ستونی فعالیت ۱۴ روز اخیر' : '14-day activity bar chart'}
                   className="w-full min-w-[420px] h-52"
                 >
@@ -331,6 +317,12 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
                     return (
                       <g
                         key={day.day}
+                        tabIndex={0}
+                        role="img"
+                        aria-label={(isFa ? day.labelFa : day.labelEn) + ' · ' + fmtNum(day.total)}
+                        onFocus={() => setHoveredDayIdx(idx)}
+                        onBlur={() => setHoveredDayIdx(null)}
+                        onClick={() => setHoveredDayIdx(idx)}
                         onMouseEnter={() => setHoveredDayIdx(idx)}
                         onMouseLeave={() => setHoveredDayIdx(null)}
                         className="cursor-pointer"
@@ -649,6 +641,12 @@ export const StudyDeskAnalyticsPanel: React.FC<StudyDeskAnalyticsPanelProps> = (
                         return (
                           <g
                             key={pt.id}
+                            tabIndex={0}
+                            role="img"
+                            aria-label={fmtNum(pts[i].scorePct) + '%'}
+                            onFocus={() => setHoveredExamIdx(i)}
+                            onBlur={() => setHoveredExamIdx(null)}
+                            onClick={() => setHoveredExamIdx(i)}
                             onMouseEnter={() => setHoveredExamIdx(i)}
                             onMouseLeave={() => setHoveredExamIdx(null)}
                             className="cursor-pointer"

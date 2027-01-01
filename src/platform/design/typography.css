@@ -35,6 +35,10 @@
   --uni-reading-align: start;
 }
 
+/* Let bilingual blocks keep their own base line height. */
+:root[data-reading-density="compact"] { --uni-leading-offset: -.18; }
+:root[data-reading-density="spacious"] { --uni-leading-offset: .25; }
+
 /* Shared heading roles also cover older pages using Tailwind size utilities.
    Cover illustrations keep their own display type. */
 .uni-h1,
@@ -85,7 +89,7 @@
   .text-xl, .text-2xl, .text-3xl, .text-4xl
 )) {
   font-size: var(--uni-reading-size);
-  line-height: var(--uni-reading-leading);
+  line-height: calc(var(--uni-reading-leading) + var(--uni-leading-offset, 0));
   text-align: var(--uni-reading-align);
   text-align-last: start;
   text-justify: inter-word;

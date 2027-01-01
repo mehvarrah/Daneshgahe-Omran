@@ -6,6 +6,7 @@ import {
   nextFocus, parseFocusMinutes, spanTime,
 } from '../../../lib/journey/focus';
 import type { PlannedFocusHint } from '../../../lib/journey/journey_links';
+import { readStudyPreferences } from '../../../platform/preferences/study_preferences';
 import { clockText, FocusClock } from './FocusClock';
 import { FocusTrail } from './FocusTrail';
 import { FocusLandscape } from './FocusLandscape';
@@ -39,7 +40,10 @@ export function FocusRoom({
   const t = (a: string, b: string) => fa ? a : b;
   const num = (n: number) => n.toLocaleString(fa ? 'fa-IR' : 'en');
   const { draft, dispatch } = timer;
-  const [settings, setSettings] = useState<FocusSetup>(initialFocus);
+  const [settings, setSettings] = useState<FocusSetup>(() => {
+    const prefs = readStudyPreferences();
+    return { ...initialFocus, workMinutes: prefs.focusSessionMinutes, breakMinutes: prefs.breakSessionMinutes };
+  });
   const [custom, setCustom] = useState('');
   const { trail, setTrail, still, setStill } = timer;
   const [sky, setSky] = useState(sceneTime);
@@ -123,7 +127,7 @@ export function FocusRoom({
             {' · '}{num(lengthMinutes(next))} {t('دقیقه', 'min')}
           </button>
           <button className="fc-secondary" data-testid="focus-reset" onClick={() => {
-            setSettings({ ...initialFocus, pomodoro: draft.pomodoro, workMinutes: draft.workMinutes });
+            setSettings({ ...initialFocus, breakMinutes: settings.breakMinutes, pomodoro: draft.pomodoro, workMinutes: draft.workMinutes });
             dispatch('clear');
           }}>{t('تنظیم جلسهٔ جدید', 'Set up new session')}</button>
         </> : <>

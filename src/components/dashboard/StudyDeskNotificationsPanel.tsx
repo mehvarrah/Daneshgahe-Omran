@@ -160,10 +160,10 @@ export const StudyDeskNotificationsPanel: React.FC<StudyDeskNotificationsPanelPr
         <div className="p-4 space-y-3 border-b border-current/10">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Status Segmented Tabs */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80">
+            <div className="grid grid-cols-3 w-full sm:w-auto gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80">
               {(
                 [
-                  { id: 'all', fa: 'صندوق ورودی', en: 'Inbox', count: stats.totalInbox },
+                  { id: 'all', fa: 'ورودی', en: 'Inbox', count: stats.totalInbox },
                   { id: 'unread', fa: 'خوانده‌نشده', en: 'Unread', count: stats.unreadCount },
                   { id: 'archived', fa: 'بایگانی', en: 'Archived', count: stats.archivedCount },
                 ] as const
@@ -175,7 +175,8 @@ export const StudyDeskNotificationsPanel: React.FC<StudyDeskNotificationsPanelPr
                     type="button"
                     data-testid={`notif-status-${tab.id}`}
                     onClick={() => setStatusFilter(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+                    aria-pressed={active}
+                    className={`min-w-0 px-1 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer tabular-nums ${
                       active
                         ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -274,16 +275,17 @@ export const StudyDeskNotificationsPanel: React.FC<StudyDeskNotificationsPanelPr
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 data-testid="notif-search-input"
+                aria-label={isFa ? 'جست‌وجوی اعلان‌ها' : 'Search notifications'}
                 placeholder={
                   isFa
                     ? 'جست‌وجو در عنوان و متن اعلان‌ها (درس، آزمون، امنیت...)'
                     : 'Search notification title or message...'
                 }
-                className={`w-full ps-9 pe-3 py-2 rounded-xl border text-xs outline-none focus:ring-2 focus:ring-[#0066D6]/30 ${inputClass}`}
+                className={`w-full ps-9 pe-3 py-2 min-h-11 rounded-xl border text-xs outline-none focus:ring-2 focus:ring-[#0066D6]/30 ${inputClass}`}
               />
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <div className="flex flex-wrap items-center gap-1 pb-0.5">
               {CATEGORIES.map((cat) => {
                 const active = categoryFilter === cat;
                 const label =
@@ -297,6 +299,7 @@ export const StudyDeskNotificationsPanel: React.FC<StudyDeskNotificationsPanelPr
                     key={cat}
                     type="button"
                     data-testid={`notif-cat-${cat}`}
+                    aria-pressed={active}
                     onClick={() => setCategoryFilter(cat)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active

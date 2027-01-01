@@ -1,112 +1,84 @@
-import React from 'react';
-import { BookOpen, Clock, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen, ClipboardCheck, History } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
+import type { ExamAttemptInput } from '../../lib/dashboard/dashboard_analytics';
+import { findExamQuestionDescriptor, findFlashcardDescriptor, formatExamTitle } from '../../platform/preferences/study_preferences';
+import type { ReviewRatingDto } from '../../platform/storage/account_api';
 import { useAccountSession } from '../account/AccountSessionContext';
 
 export interface StudyDeskReviewPanelProps {
   langMode: LangMode;
-  isSepia?: boolean;
+  exams: ExamAttemptInput[];
+  due: number;
   onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
   onOpenAuthModal: () => void;
 }
 
-export const StudyDeskReviewPanel: React.FC<StudyDeskReviewPanelProps> = ({
-  langMode,
-  isSepia = false,
-  onOpenFaculties,
-  onOpenAuthModal,
-}) => {
-  const { status, todayReview, examAttempts } = useAccountSession();
-  const isFa = langMode !== 'en';
-  const card = isSepia
-    ? 'bg-[#FBF7EE] border-[#DFD2B8] text-[#3B2E1E]'
-    : 'bg-white dark:bg-[#102B42] border-[#D5E3EE] dark:border-[#244766] text-[#0F273B] dark:text-[#E6EDF3]';
+export function StudyDeskReviewPanel({ langMode, exams, due, onOpenFaculties, onOpenAuthModal }: StudyDeskReviewPanelProps) {
+  const { status, todayReview, authEnabled, submitFlashcardReview, refreshLearningDetails } = useAccountSession();
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  const fa = langMode !== 'en';
+  const t = (a: string, b: string) => fa ? a : b;
+  const locale = fa ? 'fa-IR' : 'en-US';
+  const num = (n: number) => n.toLocaleString(locale);
+  const rate = async (deck: string, card: string, rating: ReviewRatingDto) => {
+    setSaving(true);
+    setFeedback('');
+    try {
+      const result = await submitFlashcardReview(deck, card, rating);
+      setFeedback(result.ok ? t('مرور ثبت شد.', 'Review saved.') : t('ثبت نشد. دوباره تلاش کن.', 'Could not save. Please retry.'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
-  if (status !== 'signed_in') {
-    return (
-      <div className={`rounded-2xl border p-6 space-y-3 ${card}`}>
-        <div className="flex items-center gap-2 font-extrabold">
-          <RotateCcw className="w-5 h-5 text-[#0066D6] dark:text-[#7CC4FF]" />
-          <span>{isFa ? 'مرور فاصله‌دار و سابقهٔ آزمون‌ها' : 'Spaced Review & Exam History'}</span>
-        </div>
-        <p className="text-sm opacity-80 leading-relaxed">
-          {isFa
-            ? 'برای همگام‌سازی صف مرور و نتایج آزمون‌های خود وارد حساب کاربری شوید، یا مستقیماً از دانشکده‌ها تمرین را شروع کنید.'
-            : 'Sign in to sync your review queue and exam attempts, or jump straight into faculty lessons.'}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onOpenAuthModal}
-            className="min-h-[40px] px-4 rounded-xl bg-[#0066D6] hover:bg-[#0055B3] text-white text-xs font-bold cursor-pointer"
-          >
-            {isFa ? 'ورود / ثبت‌نام' : 'Sign in'}
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenFaculties(null, null)}
-            className="min-h-[40px] px-4 rounded-xl border border-current/20 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>{isFa ? 'باز کردن دانشکده‌ها' : 'Browse faculties'}</span>
-          </button>
-        </div>
+  return <>
+    <section className="desk-paper desk-panel space-y-3">
+      <div className="desk-panel-title">
+        <h2 className="uni-h3"><ClipboardCheck />{t('مرور امروز', 'Due today')}</h2>
+        <strong>{num(due)}</strong>
       </div>
-    );
-  }
-
-  const dueCount = todayReview?.items?.length ?? 0;
-
-  return (
-    <div className="space-y-4">
-      <div className={`rounded-2xl border p-5 space-y-3 ${card}`}>
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm sm:text-base font-extrabold flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#0066D6] dark:text-[#7CC4FF]" />
-            <span>{isFa ? 'مرور امروز' : 'Due Today'}</span>
-          </h3>
-          <span className="text-xs font-bold tabular-nums opacity-75">
-            {isFa ? dueCount.toLocaleString('fa-IR') : dueCount}
-          </span>
+      {status !== 'signed_in' ? <>
+        <p>{t('تمرین را از دانشکده‌ها شروع کن. برای زمان‌بندی مرور فلش‌کارت‌ها و پیگیری پاسخ‌های نادرست، وارد حساب دانشگاه شو.',
+          'Practice in any faculty. Sign in to your university account to schedule flashcards and revisit incorrect answers.')}</p>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="desk-primary" onClick={() => onOpenFaculties(null)}><BookOpen size={18} />{t('انتخاب درس', 'Browse faculties')}</button>
+          {authEnabled && <button type="button" className="desk-outline" onClick={onOpenAuthModal}>{t('ورود به حساب', 'Sign in')}</button>}
         </div>
-        {dueCount === 0 ? (
-          <p className="text-sm opacity-75">
-            {isFa ? 'امروز موردی برای مرور ثبت نشده است.' : 'No items due for review today.'}
-          </p>
-        ) : (
-          <ul className="divide-y divide-current/10">
-            {todayReview!.items.slice(0, 10).map((item, idx) => (
-              <li key={idx} className="py-2.5 text-sm flex items-center justify-between gap-2">
-                <span className="truncate font-semibold">
-                  {isFa ? item.reasonFa : item.reasonEn}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className={`rounded-2xl border p-5 space-y-3 ${card}`}>
-        <h3 className="text-sm sm:text-base font-extrabold">
-          {isFa ? 'تاریخچهٔ آزمون‌ها' : 'Recent Exam Attempts'}
-        </h3>
-        {(examAttempts?.items.length ?? 0) === 0 ? (
-          <p className="text-sm opacity-75">
-            {isFa ? 'هنوز آزمونی ثبت نشده است.' : 'No exam attempts recorded yet.'}
-          </p>
-        ) : (
-          <ul className="divide-y divide-current/10">
-            {(examAttempts?.items ?? []).slice(0, 10).map((attempt) => (
-              <li key={attempt.id} className="py-2.5 text-sm flex items-center justify-between gap-2">
-                <span className="font-semibold truncate">{attempt.examId}</span>
-                <span className="text-xs font-mono tabular-nums opacity-80">
-                  {attempt.score}/{attempt.total}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-};
+      </> : !todayReview ? <button type="button" className="desk-soft" onClick={() => void refreshLearningDetails()}>{t('دریافت صف مرور', 'Load review queue')}</button>
+        : !todayReview.items.length ? <p>{t('امروز موردی برای مرور نداری.', 'You’re all caught up today.')}</p>
+        : todayReview.items.map(item => {
+          const card = item.itemKind === 'flashcard' ? findFlashcardDescriptor(item.deckId, item.cardId) : null;
+          const question = item.itemKind === 'wrong_answer' ? findExamQuestionDescriptor(item.examId, item.questionId) : null;
+          const faculty = item.facultyId || card?.facultyId || question?.facultyId;
+          const lesson = item.contentId || card?.contentId || question?.contentId;
+          return <div key={item.key} className="desk-list-row">
+            <div className="grow min-w-0">
+              <div className="desk-caption">{t(item.reasonFa, item.reasonEn)}</div>
+              {card ? <details>
+                <summary className="cursor-pointer font-bold py-3">{t(card.promptFa, card.promptEn)}</summary>
+                <p className="mb-3">{t(card.answerFa, card.answerEn)}</p>
+                <div className="desk-options">
+                  {([['again', 'تکرار', 'Again'], ['hard', 'سخت', 'Hard'], ['good', 'خوب', 'Good'], ['easy', 'آسان', 'Easy']] as const)
+                    .map(([id, a, b]) => <button type="button" key={id} disabled={saving} onClick={() => void rate(card.deckId, card.cardId, id)}>{t(a, b)}</button>)}
+                </div>
+              </details> : <strong>{question ? t(question.labelFa, question.labelEn)
+                : item.itemKind === 'wrong_answer' ? item.questionId : item.cardId}</strong>}
+            </div>
+            {faculty && <button type="button" className="desk-soft" onClick={() => onOpenFaculties(faculty, lesson)}>{t('باز کردن درس', 'Open lesson')}</button>}
+          </div>;
+        })}
+      {feedback && <div role="status">{feedback}</div>}
+    </section>
+    <section className="desk-paper desk-panel space-y-3">
+      <h2 className="uni-h3"><History />{t('آزمون‌های اخیر', 'Recent exams')}</h2>
+      {exams.length === 0 && <p className="uni-muted">{t('هنوز آزمونی ثبت نشده است.', 'No exams recorded yet.')}</p>}
+      {exams.map(a => <div key={a.id} className="desk-list-row">
+        <div className="min-w-0"><strong>{formatExamTitle(a.examId, fa)}</strong>
+          <div className="desk-caption">{new Date(a.attemptedAt).toLocaleDateString(locale)}</div></div>
+        <bdi dir="ltr">{num(a.score)} / {num(a.total)}</bdi>
+      </div>)}
+    </section>
+  </>;
+}

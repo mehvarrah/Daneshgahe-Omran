@@ -6,6 +6,7 @@ import {
   Check,
   FileText,
   GitMerge,
+  LibraryBig,
   Save,
   Search,
   Trash2,
@@ -19,7 +20,12 @@ import {
 } from '../../platform/storage/account_api';
 import { useAccountSession } from '../account/AccountSessionContext';
 
+import { lessonFaculty } from '../../lib/dashboard/study_desk';
+import type { LocalDesk } from './useStudyDeskData';
+
 export interface StudyDeskLibraryPanelProps {
+  local: LocalDesk;
+  onOpenSaved: () => void;
   langMode: LangMode;
   isSepia: boolean;
   surfaceCardClass: string;
@@ -52,7 +58,7 @@ export const StudyDeskLibraryPanel: React.FC<StudyDeskLibraryPanelProps> = ({
   surfaceCardClass,
   mutedTextClass,
   onOpenFaculties,
-  onOpenMigrationWizard,
+  onOpenMigrationWizard, local, onOpenSaved,
 }) => {
   const {
     status,
@@ -86,12 +92,15 @@ export const StudyDeskLibraryPanel: React.FC<StudyDeskLibraryPanelProps> = ({
 
   const useLocalOverlay = !isOnline || pendingCount > 0;
 
+  const request = React.useRef(0);
   const fetchFiltered = useCallback(async () => {
+    const id = ++request.current;
     if (status !== 'signed_in') {
       setServerFilteredItems([]);
       return;
     }
     if (!isOnline || pendingCount > 0) {
+      setLoading(false);
       setServerFilteredItems(null);
       setServerCounts(null);
       return;
@@ -103,6 +112,7 @@ export const StudyDeskLibraryPanel: React.FC<StudyDeskLibraryPanelProps> = ({
       kind: kindFilter,
       limit: 50,
     });
+    if (id !== request.current) return;
     setLoading(false);
     if (res.ok) {
       setServerFilteredItems(res.data.items);
@@ -126,7 +136,7 @@ export const StudyDeskLibraryPanel: React.FC<StudyDeskLibraryPanelProps> = ({
     const timer = window.setTimeout(() => {
       void fetchFiltered();
     }, 120);
-    return () => window.clearTimeout(timer);
+    return () => { window.clearTimeout(timer); request.current++; };
   }, [
     status,
     fetchFiltered,
@@ -157,7 +167,51 @@ export const StudyDeskLibraryPanel: React.FC<StudyDeskLibraryPanelProps> = ({
     return serverCounts;
   }, [useLocalOverlay, serverCounts, libraryItems]);
 
-  if (status !== 'signed_in') return null;
+  if (status !== 'signed_in') {
+    const t = (fa: string, en: string) => isFa ? fa : en;
+    const entries = [
+      ...local.bookmarks.map(id => ({ id, note: '' })),
+      ...Object.entries(local.notes).map(([id, note]) => ({ id, note })),
+    ];
+    const visible = entries.filter(({ id, note }) => {
+      const faculty = lessonFaculty(id);
+      return (kindFilter === 'all' || kindFilter === (note ? 'note' : 'bookmark')) &&
+        [id, note, faculty?.titleFa, faculty?.titleEn].join(' ').toLowerCase().includes(query.trim().toLowerCase());
+    });
+    return <section className="desk-paper desk-panel space-y-4" data-testid="desk-local-library">
+      <div className="desk-panel-title">
+        <h2 className="uni-h3"><LibraryBig />{t('نشانک‌ها و یادداشت‌ها', 'Bookmarks & notes')}</h2>
+        <button type="button" className="desk-link" onClick={onOpenSaved}>{t('ذخیره‌های من', 'All saved items')}</button>
+      </div>
+      {entries.length > 0 ? <>
+        <input className="desk-field" type="search" value={query} onChange={e => setQuery(e.currentTarget.value)}
+          aria-label={t('جست‌وجوی کتابخانه', 'Search library')} placeholder={t('جست‌وجو در درس‌ها و یادداشت‌ها', 'Search lessons and notes')} />
+        <div className="desk-options">
+          {(['all','bookmark','note'] as const).map(kind => <button type="button" key={kind}
+            aria-pressed={kind === kindFilter} onClick={() => setKindFilter(kind)}>
+            {kind === 'all' ? t('همه', 'All') : kind === 'note' ? t('یادداشت‌ها', 'Notes') : t('نشانک‌ها', 'Bookmarks')}
+          </button>)}
+        </div>
+        {!visible.length && <p role="status">{t('نتیجه‌ای پیدا نشد.', 'No matches found.')}</p>}
+        {visible.map(({ id, note }) => {
+          const fac = lessonFaculty(id);
+          return <div key={(note ? 'note-' : 'bookmark-') + id} className="desk-list-row">
+            {note ? <FileText size={20}/> : <Bookmark size={20}/>}
+            <div className="min-w-0 flex-1">
+              <strong>{fac && t(fac.titleFa, fac.titleEn)} <bdi>{id}</bdi></strong>
+              {note && <p dir="auto" className="whitespace-pre-wrap">{note}</p>}
+            </div>
+            <button type="button" className="desk-soft" onClick={fac ? () => onOpenFaculties(fac.id, id) : onOpenSaved}>
+              {fac ? t('باز کردن درس', 'Open lesson') : t('ذخیره‌ها', 'Saved items')}
+            </button>
+          </div>;
+        })}
+      </> : <>
+        <p>{t('هر درسی را که نشانک بزنی یا برایش یادداشت بنویسی، اینجا پیدا می‌کنی.', 'Bookmark a lesson or add a note to see it here.')}</p>
+        <button type="button" className="desk-primary" onClick={() => onOpenFaculties(null)}><BookOpen size={18} />{t('انتخاب درس', 'Find a lesson')}</button>
+      </>}
+    </section>;
+  }
 
   const inputSurfaceClass = isSepia
     ? 'border-[#CBB896] bg-[#FFFDF7] text-[#2C2217]'

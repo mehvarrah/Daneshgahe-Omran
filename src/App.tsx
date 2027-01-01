@@ -124,6 +124,7 @@ const LazyAcademicReaderToolbar = lazyWithRetry(() =>
 
 import { AppHeader } from './app/layout/AppHeader';
 import { prefersReducedMotion } from './platform/webgl/motion_preferences';
+import { readStudyPreferences } from './platform/preferences/study_preferences';
 import { MobileNavDock } from './app/layout/MobileNavDock';
 
 export type { AssignmentItem, Chapter, Movie };
@@ -484,7 +485,7 @@ function AppShell() {
   // Keyboard shortcut Ctrl+K / Cmd+K
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && readStudyPreferences().keyboardShortcutsEnabled) {
         e.preventDefault();
         setIsMobileNavOpen(false);
         setIsSearchOpen((prev) => !prev);
@@ -1750,6 +1751,10 @@ function AppShell() {
                           onOpenSaved={openSaved}
                           onOpenCivilIntro={openCivilIntro}
                           onOpenJourney={openJourney}
+                          onOpenFocus={() => {
+                            openJourney();
+                            window.history.replaceState({ ...window.history.state, journeyPage: 'focus' }, '');
+                          }}
                           onOpenFrame2DProject={openFrame2DProject}
                         />
                       </div>

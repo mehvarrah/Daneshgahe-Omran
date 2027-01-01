@@ -1,3 +1,4 @@
+import { useDeskDialog } from './useDeskDialog';
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
@@ -79,15 +80,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialTab, initialToken]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
-
+  const dialog = useDeskDialog(isOpen);
   if (!isOpen) return null;
 
   const switchTab = (next: AuthTab) => {
@@ -224,17 +217,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div
+    <dialog ref={dialog} onCancel={e => { e.preventDefault(); onClose(); }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="omran-auth-modal-title"
       data-testid="auth-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C2133]/60 backdrop-blur-xs"
+      className="fixed inset-0 m-0 w-screen h-dvh max-w-none max-h-none z-50 backdrop:bg-transparent flex items-center justify-center p-4 bg-[#0C2133]/60 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#173B59]/15 dark:border-white/15 bg-white dark:bg-[#102233] text-[#0F273B] dark:text-[#EDF4FA] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-md max-h-full overflow-y-auto overscroll-contain rounded-2xl border border-[#173B59]/15 dark:border-white/15 bg-white dark:bg-[#102233] text-[#0F273B] dark:text-[#EDF4FA] shadow-2xl">
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#173B59]/10 dark:border-white/10">
           <div className="min-w-0">
             <h2 id="omran-auth-modal-title" className="text-lg font-bold">
@@ -326,7 +319,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div
             role="tablist"
             aria-label={isFa ? 'عملیات حساب کاربری' : 'Account actions'}
-            className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#F0F4F8] dark:bg-[#0B1722]"
+            className="grid grid-cols-2 min-[390px]:grid-cols-4 gap-1 p-1 rounded-xl bg-[#F0F4F8] dark:bg-[#0B1722]"
           >
             {(
               [
@@ -614,6 +607,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </p>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 };

@@ -27,12 +27,13 @@ export const endOfRecord = (record: FocusRecord) => record.spans[record.spans.le
 
 export const focusDraftSchema = base.extend({
   workMinutes: minutes,
+  breakMinutes: minutes.optional(),
   state: z.enum(['running', 'paused', 'done']),
   since: epoch,
 }).refine(s => validSpans(s) && (s.state === 'done' || spanTime(s.spans) < s.minutes * 60000)
   && (!s.spans.length || s.since >= endOfRecord(s)));
 export type FocusDraft = z.infer<typeof focusDraftSchema>;
-export type FocusSetup = Pick<FocusDraft, 'kind' | 'workMinutes' | 'pomodoro' | 'round'>;
+export type FocusSetup = Pick<FocusDraft, 'kind' | 'workMinutes' | 'breakMinutes' | 'pomodoro' | 'round'>;
 export const initialFocus: FocusSetup = { kind: 'work', workMinutes: 25, round: 1, pomodoro: true };
 
 export function parseFocusMinutes(raw: string): number | null {
@@ -41,7 +42,7 @@ export function parseFocusMinutes(raw: string): number | null {
 }
 
 export function lengthMinutes(s: FocusSetup) {
-  return s.kind === 'work' ? s.workMinutes : s.pomodoro && s.round === 4 ? 15 : 5;
+  return s.kind === 'work' ? s.workMinutes : s.pomodoro && s.round === 4 ? 15 : (s.breakMinutes ?? 5);
 }
 
 export function startFocus(setup: FocusSetup, id: string, now: number): FocusDraft {
@@ -76,9 +77,10 @@ export function stepFocus(s: FocusDraft, action: FocusAction, now: number): Focu
 
 export function nextFocus(s: FocusDraft): FocusSetup {
   const { workMinutes, pomodoro, round } = s;
+  const timing = s.breakMinutes ? { workMinutes, breakMinutes: s.breakMinutes } : { workMinutes };
   const completed = spanTime(s.spans) === s.minutes * 60000;
-  if (s.kind === 'work') return { workMinutes, pomodoro, round, kind: completed ? 'break' : 'work' };
-  return { workMinutes, pomodoro, kind: 'work', round: pomodoro ? round % 4 + 1 : 1 };
+  if (s.kind === 'work') return { ...timing, pomodoro, round, kind: completed ? 'break' : 'work' };
+  return { ...timing, pomodoro, kind: 'work', round: pomodoro ? round % 4 + 1 : 1 };
 }
 
 export function mergeFocus(left: FocusRecord[] = [], right: FocusRecord[] = []) {

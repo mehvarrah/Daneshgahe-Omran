@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { readStudyPreferences } from '../../platform/preferences/study_preferences';
 import {
   apiCreateSavedProject,
   apiDeleteAccount,
@@ -306,7 +307,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
     return false;
   }, []);
 
-  const refreshLearningDetails = useCallback(async (reviewLimit = 20): Promise<boolean> => {
+  const refreshLearningDetails = useCallback(async (reviewLimit: number = readStudyPreferences().dailyReviewTarget): Promise<boolean> => {
     const [revRes, examRes] = await Promise.all([
       apiGetTodayReview(reviewLimit),
       apiListExamAttempts(30),
@@ -574,7 +575,7 @@ export const AccountSessionProvider: React.FC<{ children: React.ReactNode }> = (
       const [res, libRes, revRes, examRes, projRes] = await Promise.all([
         apiGetDashboardSummary(),
         apiGetLibraryItems({ limit: 100 }),
-        apiGetTodayReview(20),
+        apiGetTodayReview(readStudyPreferences().dailyReviewTarget),
         apiListExamAttempts(30),
         apiListSavedProjects(undefined, 50),
       ]);

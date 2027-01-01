@@ -1,3 +1,4 @@
+import { useDeskDialog } from './useDeskDialog';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -118,15 +119,7 @@ export const MigrationWizardModal: React.FC<MigrationWizardModalProps> = ({
     void loadBatches();
   }, [isOpen, initialTab, loadLocalServerPreview, loadBatches]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
-
+  const dialog = useDeskDialog(isOpen);
   if (!isOpen) return null;
 
   const toggleCategory = (key: keyof ImportCategorySelectionDto) => {
@@ -355,12 +348,12 @@ export const MigrationWizardModal: React.FC<MigrationWizardModalProps> = ({
   };
 
   return (
-    <div
+    <dialog ref={dialog} onCancel={e => { e.preventDefault(); onClose(); }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="migration-wizard-title"
       data-testid="migration-wizard-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0C2133]/65 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 m-0 w-screen h-dvh max-w-none max-h-none z-50 backdrop:bg-transparent flex items-center justify-center p-3 sm:p-4 bg-[#0C2133]/65 backdrop-blur-xs overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -761,6 +754,6 @@ export const MigrationWizardModal: React.FC<MigrationWizardModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };
