@@ -73,6 +73,12 @@ import {
   FAC02_ENERGY_VIRTUAL_WORK_PODCAST,
   FAC07_DUCTILITY_R_PODCAST,
   FAC12_LINEAR_SYSTEMS_PODCAST,
+  FAC08_PIPE_HYDRAULICS_PODCAST,
+  FAC01_MOHR_CIRCLE_PODCAST,
+  FAC05_RC_FOOTING_PODCAST,
+  FAC05_PRESTRESSED_PODCAST,
+  FAC10_CONTRACTS_4311_PODCAST,
+  FAC01_BEAM_DEFLECTION_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -406,6 +412,12 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC02_ENERGY_VIRTUAL_WORK_PODCAST, 'fac02', 'f2_energy_methods', 'روش‌های انرژی و کار مجازی', 'Energy Methods & Virtual Work', 65),
   makeFacultyEntry(FAC07_DUCTILITY_R_PODCAST, 'fac07', 'f7_ductility', 'رفتار غیرخطی، شکل‌پذیری (μ) و مبانی ضریب رفتار (R) در طراحی لرزه‌ای', 'Nonlinear Behaviour, Ductility (μ) & Response Modification Factor (R)', 66),
   makeFacultyEntry(FAC12_LINEAR_SYSTEMS_PODCAST, 'fac12', 'f12_d1', 'دستگاه معادلات خطی و ماتریس‌ها', 'Linear Systems & Matrices', 67),
+  makeFacultyEntry(FAC08_PIPE_HYDRAULICS_PODCAST, 'fac08', 'f8_hydraulics', 'هیدرولیک', 'Hydraulics', 68),
+  makeFacultyEntry(FAC01_MOHR_CIRCLE_PODCAST, 'fac01', 'f1_mohr', 'دایره مور', 'Mohr’s Circle (Stress & Strain)', 69),
+  makeFacultyEntry(FAC05_RC_FOOTING_PODCAST, 'fac05', 'f5_footing', 'طراحی سازه‌ای پی‌های بتن‌آرمه (منفرد، نواری، گسترده و سرشمع)', 'RC Foundations & Footings (Isolated, Strip, Mat & Pile Caps)', 70),
+  makeFacultyEntry(FAC05_PRESTRESSED_PODCAST, 'fac05', 'f5_prestressed', 'بتن پیش‌تنیده و پس‌کشیده، افت‌ها، متعادل‌سازی بار و پل‌های بتنی', 'Prestressed & Post-Tensioned Concrete, Losses & Bridges', 71),
+  makeFacultyEntry(FAC10_CONTRACTS_4311_PODCAST, 'fac10', 'f10_contracts_4311', 'شرایط عمومی نشریه ۴۳۱۱ و همسان جدید EPC (۱۴۰۳/۳۷۰۳۰۹)', 'Pub. 4311 General Conditions & Updated EPC (1403/370309)', 72),
+  makeFacultyEntry(FAC01_BEAM_DEFLECTION_PODCAST, 'fac01', 'f1_deflection', 'تغییرشکل تیرها', 'Beam Deflections', 73),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;

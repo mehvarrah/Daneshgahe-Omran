@@ -56,21 +56,21 @@ function makeEpisode(spec: PodcastSpec): ChopraAudioEpisode {
 }
 
 export const FAC12_MATH_INTRO_PODCAST = makeEpisode({
-  id: 'fac12-math-faculty-intro-ep01',
-  path: 'audio/fac12-math/fac12-math-faculty-intro-ep01.m4a',
+  id: 'fac12-math-intro-ep01',
+  path: 'audio/fac12-math/fac12-math-intro-ep01.m4a',
   badge: 'EP. 1',
-  durationSec: 15 * 60 + 56,
-  kickerFa: 'پادکست صوتی · مقدمهٔ دانشکدهٔ ریاضیات و محاسبات مهندسی',
-  kickerEn: 'Audio Podcast · Introduction to the Mathematics & Engineering Computation Faculty',
-  titleFa: 'ریاضیاتی که هر مهندس عمران باید بداند',
-  titleEn: 'The Mathematics Every Civil Engineer Should Know',
-  subtitleFaPrefix: 'گفت‌وگوی خودمانی و نقشهٔ راه کل دانشکده — از پیش‌نیازها و حسابان تا جبر خطی، معادلات دیفرانسیل و',
-  subtitleFaCode: 'Ku = F',
-  subtitleFaSuffix: 'و محاسبات عددی، آمار، بهینه‌سازی و برنامه‌نویسی علمی در عمران.',
+  durationSec: 24 * 60 + 50,
+  kickerFa: 'پادکست صوتی · مقدمهٔ ریاضیات مهندسی',
+  kickerEn: 'Audio Podcast · Introduction to Engineering Mathematics',
+  titleFa: 'درک شهودی حساب دیفرانسیل و انتگرال',
+  titleEn: 'An Intuitive Understanding of Calculus',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع حساب دیفرانسیل و انتگرال — از حد و',
+  subtitleFaCode: 'dy/dx',
+  subtitleFaSuffix: 'تا نرخ تغییر و کاربردش در مهندسی عمران.',
   subtitleEn:
-    'Two-host informal roadmap of the whole mathematics faculty: prerequisites, calculus, linear algebra, ODEs, Fourier/Laplace/PDE, numerical methods, statistics, optimization and scientific programming for civil engineers.',
-  ariaFa: 'پادکست مقدمهٔ دانشکدهٔ ریاضیات و محاسبات مهندسی',
-  ariaEn: 'the mathematics and engineering computation faculty intro podcast',
+    'Two-host educational podcast introducing calculus: limits, derivatives, integrals and why civil engineers need them.',
+  ariaFa: 'پادکست مقدمهٔ ریاضیات مهندسی',
+  ariaEn: 'the engineering mathematics intro podcast',
 });
 
 export const FAC03_GEOTECH_INTRO_PODCAST = makeEpisode({
@@ -1182,6 +1182,108 @@ export const FAC12_LINEAR_SYSTEMS_PODCAST = makeEpisode({
   ariaEn: 'the linear systems and matrices podcast',
 });
 
+export const FAC08_PIPE_HYDRAULICS_PODCAST = makeEpisode({
+  id: 'fac08-pipe-hydraulics-ep05',
+  path: 'audio/fac08-water-environment/fac08-pipe-hydraulics-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 27 * 60 + 52,
+  kickerFa: 'پادکست صوتی · هیدرولیک لوله‌ها و پمپ‌ها',
+  kickerEn: 'Audio Podcast · Pipe Hydraulics & Pumps',
+  titleFa: 'افت فشار لوله‌ها و کاویتاسیون پمپ‌ها',
+  titleEn: 'Pipe Pressure Loss and Pump Cavitation',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص هیدرولیک لوله — از دارسی–ویسباخ و هیزن–ویلیامز تا افت‌های موضعی و خط انرژی و گرادیان هیدرولیکی',
+  subtitleFaCode: 'Δp / NPSH',
+  subtitleFaSuffix: 'و چرا پمپ وقتی مکشش کم می‌شود حباب می‌سازد و پروانه‌اش را می‌خورد.',
+  subtitleEn: 'Two-host educational podcast on pipe hydraulics: Darcy–Weisbach and Hazen–Williams losses, minor losses, energy and hydraulic grade lines, pump head and cavitation.',
+  ariaFa: 'پادکست هیدرولیک لوله‌ها و پمپ‌ها',
+  ariaEn: 'the pipe hydraulics and pumps podcast',
+});
+
+export const FAC01_MOHR_CIRCLE_PODCAST = makeEpisode({
+  id: 'fac01-mohr-circle-ep08',
+  path: 'audio/fac01-statics/fac01-mohr-circle-ep08.m4a',
+  badge: 'EP. 8',
+  durationSec: 14 * 60,
+  kickerFa: 'پادکست صوتی · دایرهٔ موهر و تبدیل تنش',
+  kickerEn: 'Audio Podcast · Mohr’s Circle & Stress Transformation',
+  titleFa: 'پیش‌بینی شکست سازه‌ها با دایرهٔ موهر',
+  titleEn: 'Predicting Structural Failure with Mohr’s Circle',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص دایرهٔ موهر — از تبدیل تنش و تنش‌های اصلی تا برش بیشینه و جهت صفحه‌های اصلی',
+  subtitleFaCode: 'σ1 / σ2',
+  subtitleFaSuffix: 'و معیارهای شکست ترسکا و فون‌مایزز و اینکه ماده کجا و چطور می‌شکند.',
+  subtitleEn: 'Two-host educational podcast on Mohr’s circle: stress transformation, principal stresses, maximum shear, principal planes and Tresca and von Mises failure criteria.',
+  ariaFa: 'پادکست دایرهٔ موهر',
+  ariaEn: 'the Mohr’s circle podcast',
+});
+
+export const FAC05_RC_FOOTING_PODCAST = makeEpisode({
+  id: 'fac05-rc-footing-ep06',
+  path: 'audio/fac05-concrete/fac05-rc-footing-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 17 * 60 + 7,
+  kickerFa: 'پادکست صوتی · طراحی پی بتن‌آرمه',
+  kickerEn: 'Audio Podcast · Reinforced Concrete Footing Design',
+  titleFa: 'راهنمای کاربردی طراحی پی بتن‌آرمه',
+  titleEn: 'A Practical Guide to RC Footing Design',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص پی بتن‌آرمه — از فشار خاک و ابعاد پی منفرد و نواری تا برش یک‌طرفه و پانچ و خمش بحرانی پای ستون',
+  subtitleFaCode: 'q / Vu',
+  subtitleFaSuffix: 'و طول مهاری میلگردها و پی گسترده و سرشمع در عمل.',
+  subtitleEn: 'Two-host educational podcast on RC footings: soil pressure, isolated and strip footing sizing, one-way and punching shear, flexure at the column face and development length.',
+  ariaFa: 'پادکست طراحی پی بتن‌آرمه',
+  ariaEn: 'the reinforced concrete footing design podcast',
+});
+
+export const FAC05_PRESTRESSED_PODCAST = makeEpisode({
+  id: 'fac05-prestressed-ep07',
+  path: 'audio/fac05-concrete/fac05-prestressed-ep07.m4a',
+  badge: 'EP. 7',
+  durationSec: 21 * 60 + 2,
+  kickerFa: 'پادکست صوتی · بتن پیش‌تنیده و پس‌کشیده',
+  kickerEn: 'Audio Podcast · Prestressed & Post-Tensioned Concrete',
+  titleFa: 'بتن پیش‌تنیده از تئوری تا اجرا',
+  titleEn: 'Prestressed Concrete from Theory to Construction',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص بتن پیش‌تنیده — از پیش‌کشیدگی و پس‌کشیدگی و متعادل‌سازی بار تا افت‌های آنی و درازمدت',
+  subtitleFaCode: 'P / e',
+  subtitleFaSuffix: 'و خیز رو به بالا و کنترل تنش در انتقال و بهره‌برداری و پل‌های بتنی.',
+  subtitleEn: 'Two-host educational podcast on prestressed concrete: pre- and post-tensioning, load balancing, immediate and long-term losses, camber and stress checks at transfer and service.',
+  ariaFa: 'پادکست بتن پیش‌تنیده',
+  ariaEn: 'the prestressed concrete podcast',
+});
+
+export const FAC10_CONTRACTS_4311_PODCAST = makeEpisode({
+  id: 'fac10-contracts-4311-ep06',
+  path: 'audio/fac10-construction/fac10-contracts-4311-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 15 * 60 + 21,
+  kickerFa: 'پادکست صوتی · شرایط عمومی پیمان نشریه ۴۳۱۱',
+  kickerEn: 'Audio Podcast · Pub. 4311 General Conditions',
+  titleFa: 'نشریه ۴۳۱۱ سپر حقوقی مهندسان عمران',
+  titleEn: 'Publication 4311, the Civil Engineer’s Legal Shield',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص نشریه ۴۳۱۱ — از تعهدات پیمانکار و کارفرما و تحویل کارگاه تا صورت‌وضعیت و تعدیل و تأخیرات',
+  subtitleFaCode: '۴۳۱۱',
+  subtitleFaSuffix: 'و فسخ و خاتمهٔ پیمان و اینکه هر ماده چطور از مهندس محافظت می‌کند.',
+  subtitleEn: 'Two-host educational podcast on Iran’s Pub. 4311 general conditions: contractor and employer obligations, site handover, interim payments, escalation, delays and termination.',
+  ariaFa: 'پادکست شرایط عمومی پیمان نشریه ۴۳۱۱',
+  ariaEn: 'the Publication 4311 general conditions podcast',
+});
+
+export const FAC01_BEAM_DEFLECTION_PODCAST = makeEpisode({
+  id: 'fac01-beam-deflection-ep09',
+  path: 'audio/fac01-statics/fac01-beam-deflection-ep09.m4a',
+  badge: 'EP. 9',
+  durationSec: 15 * 60 + 33,
+  kickerFa: 'پادکست صوتی · خیز و تغییرشکل تیرها',
+  kickerEn: 'Audio Podcast · Beam Deflection',
+  titleFa: 'مفاهیم و روش‌های محاسبهٔ خیز تیرها',
+  titleEn: 'Beam Deflection Concepts and Methods',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص خیز تیر — از معادلهٔ دیفرانسیل منحنی الاستیک و انتگرال‌گیری تا روش لنگر–مساحت و تیر مزدوج',
+  subtitleFaCode: 'EI v″ = M(x)',
+  subtitleFaSuffix: 'و برهم‌نهی و حدود مجاز خیز و چرا بهره‌برداری گاهی از مقاومت مهم‌تر است.',
+  subtitleEn: 'Two-host educational podcast on beam deflection: the elastic curve equation, integration, moment-area, conjugate beam, superposition and serviceability limits.',
+  ariaFa: 'پادکست خیز تیرها',
+  ariaEn: 'the beam deflection podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -1264,6 +1366,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f2_energy_methods: FAC02_ENERGY_VIRTUAL_WORK_PODCAST,
   f7_ductility: FAC07_DUCTILITY_R_PODCAST,
   f12_d1: FAC12_LINEAR_SYSTEMS_PODCAST,
+  f8_hydraulics: FAC08_PIPE_HYDRAULICS_PODCAST,
+  f1_mohr: FAC01_MOHR_CIRCLE_PODCAST,
+  f5_footing: FAC05_RC_FOOTING_PODCAST,
+  f5_prestressed: FAC05_PRESTRESSED_PODCAST,
+  f10_contracts_4311: FAC10_CONTRACTS_4311_PODCAST,
+  f1_deflection: FAC01_BEAM_DEFLECTION_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

@@ -67,6 +67,12 @@ import {
   FAC02_ENERGY_VIRTUAL_WORK_PODCAST,
   FAC07_DUCTILITY_R_PODCAST,
   FAC12_LINEAR_SYSTEMS_PODCAST,
+  FAC08_PIPE_HYDRAULICS_PODCAST,
+  FAC01_MOHR_CIRCLE_PODCAST,
+  FAC05_RC_FOOTING_PODCAST,
+  FAC05_PRESTRESSED_PODCAST,
+  FAC10_CONTRACTS_4311_PODCAST,
+  FAC01_BEAM_DEFLECTION_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -132,7 +138,7 @@ test('intro podcasts are removed from first lessons; topic episodes stay', () =>
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
   for (const [episode, path] of [
-    [FAC12_MATH_INTRO_PODCAST, 'audio/fac12-math/fac12-math-faculty-intro-ep01.m4a'],
+    [FAC12_MATH_INTRO_PODCAST, 'audio/fac12-math/fac12-math-intro-ep01.m4a'],
     [FAC03_GEOTECH_INTRO_PODCAST, 'audio/fac03-geotech/fac03-geotech-intro-ep01.m4a'],
     [FAC03_GEOTECH_WATER_PODCAST, 'audio/fac03-geotech/fac03-geotech-water-ep02.m4a'],
     [FAC04_HIGHWAY_INTRO_PODCAST, 'audio/fac04-highway-transport/fac04-highway-intro-ep01.m4a'],
@@ -184,8 +190,8 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
 });
 
 test('faculty podcast titles and durations match the NotebookLM episodes', () => {
-  assert.equal(FAC12_MATH_INTRO_PODCAST.titleFa, 'ریاضیاتی که هر مهندس عمران باید بداند');
-  assert.equal(FAC12_MATH_INTRO_PODCAST.defaultDurationSec, 15 * 60 + 56);
+  assert.equal(FAC12_MATH_INTRO_PODCAST.titleFa, 'درک شهودی حساب دیفرانسیل و انتگرال');
+  assert.equal(FAC12_MATH_INTRO_PODCAST.defaultDurationSec, 24 * 60 + 50);
   assert.equal(FAC03_GEOTECH_INTRO_PODCAST.titleFa, 'چگونه خاک بار سازه‌ها را تحمل می‌کند');
   assert.equal(FAC03_GEOTECH_INTRO_PODCAST.defaultDurationSec, 21 * 60 + 35);
   assert.equal(FAC03_GEOTECH_WATER_PODCAST.titleFa, 'تأثیر آب بر مقاومت و نشست خاک');
@@ -315,6 +321,24 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC12_LINEAR_SYSTEMS_PODCAST.titleFa, 'ماتریس‌هایی که آسمان‌خراش‌ها را سرپا نگه می‌دارند');
   assert.equal(FAC12_LINEAR_SYSTEMS_PODCAST.defaultDurationSec, 18 * 60 + 7);
   assert.equal(facultyPodcastForLesson('f12_d1'), FAC12_LINEAR_SYSTEMS_PODCAST);
+  assert.equal(FAC08_PIPE_HYDRAULICS_PODCAST.titleFa, 'افت فشار لوله‌ها و کاویتاسیون پمپ‌ها');
+  assert.equal(FAC08_PIPE_HYDRAULICS_PODCAST.defaultDurationSec, 27 * 60 + 52);
+  assert.equal(facultyPodcastForLesson('f8_hydraulics'), FAC08_PIPE_HYDRAULICS_PODCAST);
+  assert.equal(FAC01_MOHR_CIRCLE_PODCAST.titleFa, 'پیش‌بینی شکست سازه‌ها با دایرهٔ موهر');
+  assert.equal(FAC01_MOHR_CIRCLE_PODCAST.defaultDurationSec, 14 * 60);
+  assert.equal(facultyPodcastForLesson('f1_mohr'), FAC01_MOHR_CIRCLE_PODCAST);
+  assert.equal(FAC05_RC_FOOTING_PODCAST.titleFa, 'راهنمای کاربردی طراحی پی بتن‌آرمه');
+  assert.equal(FAC05_RC_FOOTING_PODCAST.defaultDurationSec, 17 * 60 + 7);
+  assert.equal(facultyPodcastForLesson('f5_footing'), FAC05_RC_FOOTING_PODCAST);
+  assert.equal(FAC05_PRESTRESSED_PODCAST.titleFa, 'بتن پیش‌تنیده از تئوری تا اجرا');
+  assert.equal(FAC05_PRESTRESSED_PODCAST.defaultDurationSec, 21 * 60 + 2);
+  assert.equal(facultyPodcastForLesson('f5_prestressed'), FAC05_PRESTRESSED_PODCAST);
+  assert.equal(FAC10_CONTRACTS_4311_PODCAST.titleFa, 'نشریه ۴۳۱۱ سپر حقوقی مهندسان عمران');
+  assert.equal(FAC10_CONTRACTS_4311_PODCAST.defaultDurationSec, 15 * 60 + 21);
+  assert.equal(facultyPodcastForLesson('f10_contracts_4311'), FAC10_CONTRACTS_4311_PODCAST);
+  assert.equal(FAC01_BEAM_DEFLECTION_PODCAST.titleFa, 'مفاهیم و روش‌های محاسبهٔ خیز تیرها');
+  assert.equal(FAC01_BEAM_DEFLECTION_PODCAST.defaultDurationSec, 15 * 60 + 33);
+  assert.equal(facultyPodcastForLesson('f1_deflection'), FAC01_BEAM_DEFLECTION_PODCAST);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {
