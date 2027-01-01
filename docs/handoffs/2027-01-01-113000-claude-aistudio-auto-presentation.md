@@ -1,0 +1,9 @@
+# AI Studio auto-presentation with Persian narration
+
+- Status: done
+- Agent: claude
+- Base: main @ 32afe89
+- Paths: src/lib/presentation, src/components/presentation, src/components/lesson/UniversityLessonView.tsx
+- Result: Synced the AI Studio project (Mechanics-of-Materials) with GitHub first (pull at 11:31 Tehran, limit had reset), gave its agent a detailed prompt, and it built the interactive auto-presentation for f12_b2 (derivative), f1_statics_basics and f1_stress_strain: 5 stages each, analogy-then-formula Persian slides, stage simulators with sliders, synced per-stage narration, auto-advance with duration watchdog, play/pause/prev/next and progress, mobile-first RTL, integrated into lesson pages. Pulled again cleanly (no conflicts) and pushed normally (no force-push) as 32afe89. Generated all 15 colloquial Persian narration WAVs with Gemini TTS in AI Studio (same voice) and uploaded them via the cloud browser to the media repo at presentation/fac12-math/f12_b2/, presentation/fac01-statics/f1_statics_basics/ and presentation/fac01-statics/f1_stress_strain/ (stage-01..05.wav each; media commits 054e952, 157f6f6, 1f42c08), matching the audioPath values resolved via resolveMediaRepoUrls. This supersedes the earlier local-only pilot commit e99c2a6, which lacked simulators and was never pushed; do not cherry-pick it.
+- Checks: tsc clean; unit 972/972 pass; production build OK. Media URLs: 14/15 HTTP 200 on jsDelivr; f12_b2/stage-02.wav returned 403 on jsDelivr but 200 on GitHub Raw, and the player falls back primary to fallback on audio error. Narration durations 10.2-13.7s. Backend suite not rerun this run; the pre-existing google_independence failure (firebase in package.json) remains unrelated.
+- Next: Publish the AI Studio app so daneshgaheomran.ai.studio serves 32afe89, then spot-check narration playback on a phone; extend presentations to more beginner lessons under the same pattern.
