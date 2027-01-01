@@ -185,11 +185,9 @@ function animateForceEquilibrium2D(preset: ForceEquilibrium2DStagePreset, t: num
   };
 }
 
-function animateTrussJoints(preset: TrussJointsStagePreset, t: number): TrussJointsStagePreset {
-  return {
-    ...preset,
-    loadKN: Math.round(sampleKeyframes([[0, 20], [0.55, preset.loadKN], [0.9, Math.min(100, preset.loadKN + 20)], [1, preset.loadKN]], t)),
-  };
+function animateTrussJoints(preset: TrussJointsStagePreset, _t: number): TrussJointsStagePreset {
+  // Truss simulator controls are strictly user-controlled; never drift or animate sliders during narration.
+  return { ...preset };
 }
 
 function animateBeamBending(preset: BeamBendingStagePreset, t: number): BeamBendingStagePreset {

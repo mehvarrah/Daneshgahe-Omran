@@ -762,6 +762,132 @@ export function computeTrussJointsState(
   };
 }
 
+export type TrussJointId = 'A' | 'B' | 'C' | 'D' | 'E';
+
+/** Canonical table ordering matching the Gemini Warren truss specification. */
+export const TRUSS_MEMBER_TABLE_ORDER: readonly string[] = [
+  'AB',
+  'AC',
+  'BC',
+  'BD',
+  'CD',
+  'CE',
+  'DE',
+];
+
+const TRUSS_JOINT_COORDS: Record<TrussJointId, { x: number; y: number }> = {
+  A: { x: 0, y: 0 },
+  B: { x: 2, y: 3 },
+  C: { x: 4, y: 0 },
+  D: { x: 6, y: 3 },
+  E: { x: 8, y: 0 },
+};
+
+export interface TrussJointMemberForce {
+  memberId: string;
+  otherJoint: TrussJointId;
+  forceKN: number;
+  state: TrussMemberState;
+  /** Unit direction away from the selected joint toward `otherJoint` */
+  ux: number;
+  uy: number;
+  /** Force components acting ON the selected joint (kN) */
+  fxKN: number;
+  fyKN: number;
+}
+
+export interface TrussJointFbdState {
+  joint: TrussJointId;
+  supportType: 'pin' | 'roller' | 'free';
+  reactionAxKN: number;
+  reactionAyKN: number;
+  externalLoadFyKN: number; // downward negative (e.g., -60 kN)
+  connectedMembers: readonly TrussJointMemberForce[];
+  sumFxKN: number;
+  sumFyKN: number;
+  maxResidualKN: number;
+}
+
+/**
+ * Computes exact Free-Body Diagram equilibrium at a selected joint (A–E)
+ * of the 5-joint, 7-member Warren truss: support reactions, external nodal load,
+ * connected member axial forces + x/y components, ΣFx, ΣFy, and max residual.
+ */
+export function computeTrussJointFbd(
+  sim: TrussJointsSimState,
+  joint: TrussJointId
+): TrussJointFbdState {
+  const origin = TRUSS_JOINT_COORDS[joint];
+  const supportType: TrussJointFbdState['supportType'] =
+    joint === 'A' ? 'pin' : joint === 'E' ? 'roller' : 'free';
+
+  const reactionAxKN = joint === 'A' ? sim.reactionAxKN : 0;
+  const reactionAyKN =
+    joint === 'A' ? sim.reactionAyKN : joint === 'E' ? sim.reactionEyKN : 0;
+
+  let externalLoadDownKN = 0;
+  if (joint === 'C' && sim.loadCase === 'C') externalLoadDownKN = sim.loadKN;
+  if (joint === 'B' && sim.loadCase === 'B') externalLoadDownKN = sim.loadKN;
+  if (joint === 'D' && sim.loadCase === 'D') externalLoadDownKN = sim.loadKN;
+  if ((joint === 'B' || joint === 'D') && sim.loadCase === 'BD') {
+    externalLoadDownKN = sim.loadKN / 2;
+  }
+  const externalLoadFyKN = -externalLoadDownKN;
+
+  const connectedMembers: TrussJointMemberForce[] = [];
+  for (const m of sim.members) {
+    if (m.from !== joint && m.to !== joint) continue;
+    const otherJoint = (m.from === joint ? m.to : m.from) as TrussJointId;
+    const target = TRUSS_JOINT_COORDS[otherJoint];
+    const dx = target.x - origin.x;
+    const dy = target.y - origin.y;
+    const len = Math.hypot(dx, dy);
+    const ux = len > 0 ? dx / len : 0;
+    const uy = len > 0 ? dy / len : 0;
+    // Tension (+) pulls away from joint (+u); Compression (-) pushes into joint (-u)
+    const fxKN = m.forceKN * ux;
+    const fyKN = m.forceKN * uy;
+    connectedMembers.push({
+      memberId: m.id,
+      otherJoint,
+      forceKN: m.forceKN,
+      state: m.state,
+      ux,
+      uy,
+      fxKN: Math.abs(fxKN) < 1e-10 ? 0 : fxKN,
+      fyKN: Math.abs(fyKN) < 1e-10 ? 0 : fyKN,
+    });
+  }
+
+  // Keep connected members in deterministic table order
+  connectedMembers.sort(
+    (a, b) =>
+      TRUSS_MEMBER_TABLE_ORDER.indexOf(a.memberId) -
+      TRUSS_MEMBER_TABLE_ORDER.indexOf(b.memberId)
+  );
+
+  const rawSumFx =
+    reactionAxKN + connectedMembers.reduce((acc, m) => acc + m.fxKN, 0);
+  const rawSumFy =
+    reactionAyKN + externalLoadFyKN + connectedMembers.reduce((acc, m) => acc + m.fyKN, 0);
+
+  const sumFxKN = Math.abs(rawSumFx) < 1e-10 ? 0 : rawSumFx;
+  const sumFyKN = Math.abs(rawSumFy) < 1e-10 ? 0 : rawSumFy;
+  const maxResidualKN = Math.max(Math.abs(sumFxKN), Math.abs(sumFyKN));
+
+  return {
+    joint,
+    supportType,
+    reactionAxKN,
+    reactionAyKN,
+    externalLoadFyKN,
+    connectedMembers,
+    sumFxKN,
+    sumFyKN,
+    maxResidualKN,
+  };
+}
+
 // =============================================================================
 // 8. BEAM BENDING (f1_bending / ch08 — manifest controls: L, w, P, b, h, loadType)
 // =============================================================================

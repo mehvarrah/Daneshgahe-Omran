@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   AUTO_PRESENTATIONS,
   AUTO_PRESENTATION_ORDER,
   RELATED_AUTO_PRESENTATION_LINKS,
   STAGE_CUE_SEQUENCE,
+  TRUSS_MEMBER_TABLE_ORDER,
   computeBeamBendingState,
   computeDerivativeState,
   computeForceEquilibrium2DState,
@@ -12,6 +15,7 @@ import {
   computeLimitContinuityState,
   computeStaticsEquilibriumState,
   computeStressStrainState,
+  computeTrussJointFbd,
   computeTrussJointsState,
   computeWatchdogTimeoutMs,
   evaluateStageKeyframes,
@@ -138,10 +142,17 @@ test('Within-stage cue timeline & keyframe motion engine animate slider paramete
       assert.equal(start.kind, stage.preset.kind);
       assert.equal(mid.kind, stage.preset.kind);
       assert.equal(end.kind, stage.preset.kind);
-      const serializedChanged =
-        JSON.stringify(start) !== JSON.stringify(mid) ||
-        JSON.stringify(mid) !== JSON.stringify(end);
-      assert.ok(serializedChanged, `${deck.lessonId}/${stage.id} keyframes must animate at least one control`);
+      if (deck.lessonId === 'f1_trusses') {
+        // Truss simulator sliders must remain strictly user-controlled across all narration ticks
+        assert.deepEqual(start, stage.preset);
+        assert.deepEqual(mid, stage.preset);
+        assert.deepEqual(end, stage.preset);
+      } else {
+        const serializedChanged =
+          JSON.stringify(start) !== JSON.stringify(mid) ||
+          JSON.stringify(mid) !== JSON.stringify(end);
+        assert.ok(serializedChanged, `${deck.lessonId}/${stage.id} keyframes must animate at least one control`);
+      }
     }
   }
 });
@@ -292,4 +303,108 @@ test('computeBeamBendingState matches manifest Stage 5/6 upright vs flat benchma
   assert.equal(cant.reactionAKN, 20);
   assert.equal(cant.fixedMomentAKNm, -80);
   assert.ok(cant.maxMomentSignedKNm < 0);
+});
+
+test('f1_trusses Step 4 exact P=60 kN @ C member table & Joint FBD equilibrium across all joints/cases', () => {
+  const deck = getAutoPresentationForLesson('f1_trusses');
+  assert.ok(deck, 'f1_trusses deck must exist');
+  assert.equal(deck.stages.length, 9, 'f1_trusses must have exactly 9 steps');
+
+  // Verify exact Gemini Step 4 table values at P = 60 kN, load at C
+  const sim60C = computeTrussJointsState(60, 'C', 7, 3, 5);
+  assert.equal(Number(sim60C.reactionAyKN.toFixed(1)), 30.0);
+  assert.equal(Number(sim60C.reactionEyKN.toFixed(1)), 30.0);
+
+  const expectedOrder = ['AB', 'AC', 'BC', 'BD', 'CD', 'CE', 'DE'];
+  assert.deepEqual([...TRUSS_MEMBER_TABLE_ORDER], expectedOrder);
+
+  const byId = Object.fromEntries(
+    sim60C.members.map((m) => [m.id, Number(m.forceKN.toFixed(1))])
+  );
+  assert.deepEqual(
+    expectedOrder.map((id) => [id, byId[id]]),
+    [
+      ['AB', -36.1],
+      ['AC', 20.0],
+      ['BC', 36.1],
+      ['BD', -40.0],
+      ['CD', 36.1],
+      ['CE', 20.0],
+      ['DE', -36.1],
+    ]
+  );
+
+  // Verify Joint FBD equilibrium (ΣFx = 0, ΣFy = 0, maxResidual < 1e-9) at every joint for all 4 load cases
+  for (const loadCase of ['C', 'B', 'D', 'BD'] as const) {
+    const sim = computeTrussJointsState(60, loadCase, 7, 3, 5);
+    for (const joint of ['A', 'B', 'C', 'D', 'E'] as const) {
+      const fbd = computeTrussJointFbd(sim, joint);
+      assert.ok(
+        Math.abs(fbd.sumFxKN) < 1e-9,
+        `Joint ${joint} (${loadCase}) ΣFx must be 0, got ${fbd.sumFxKN}`
+      );
+      assert.ok(
+        Math.abs(fbd.sumFyKN) < 1e-9,
+        `Joint ${joint} (${loadCase}) ΣFy must be 0, got ${fbd.sumFyKN}`
+      );
+      assert.ok(
+        fbd.maxResidualKN < 1e-9,
+        `Joint ${joint} (${loadCase}) maxResidual must be 0, got ${fbd.maxResidualKN}`
+      );
+    }
+  }
+});
+
+test('f1_trusses player guard: zero page-scroll calls, zero bare focus(), and user-only Step 4 controls', () => {
+  const playerPath = path.resolve(
+    process.cwd(),
+    'src/components/presentation/TrussPresentationPlayer.tsx'
+  );
+  const simPath = path.resolve(
+    process.cwd(),
+    'src/components/presentation/TrussStep4Simulator.tsx'
+  );
+  const playerSrc = fs.readFileSync(playerPath, 'utf8');
+  const simSrc = fs.readFileSync(simPath, 'utf8');
+
+  for (const [label, src] of [
+    ['TrussPresentationPlayer.tsx', playerSrc],
+    ['TrussStep4Simulator.tsx', simSrc],
+  ] as const) {
+    assert.equal(
+      /scrollIntoView\s*\(/.test(src),
+      false,
+      `${label} must never call scrollIntoView()`
+    );
+    assert.equal(
+      /window\.scroll(?:To|By)?\s*\(/.test(src),
+      false,
+      `${label} must never call window.scroll / window.scrollTo / window.scrollBy`
+    );
+    assert.equal(
+      /\.focus\(\s*\)/.test(src),
+      false,
+      `${label} must never call .focus() without { preventScroll: true }`
+    );
+    assert.equal(
+      /requestAnimationFrame\s*\(/.test(src),
+      false,
+      `${label} must not run RAF slider animation`
+    );
+  }
+
+  // Step 4 simulator must have touch-none on its range slider and must NOT render m/r/j sliders
+  assert.ok(simSrc.includes('touch-none'), 'Step 4 P slider must set touch-none');
+  assert.equal(/setDetM|setDetR|setDetJ/.test(simSrc), false, 'Step 4 must not include m/r/j sliders');
+  assert.ok(
+    playerSrc.includes('const isStep4Simulator = activeStage.index === 4;'),
+    'Interactive Warren truss simulator must only render in Step 4'
+  );
+
+  // Narration ticks must leave f1_trusses preset values strictly identical across t ∈ [0, 1]
+  const deck = getAutoPresentationForLesson('f1_trusses')!;
+  const step4Preset = deck.stages[3].preset;
+  for (const t of [0, 0.15, 0.33, 0.5, 0.72, 1]) {
+    assert.deepEqual(evaluateStageKeyframes(step4Preset, t), step4Preset);
+  }
 });

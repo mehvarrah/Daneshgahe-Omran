@@ -27,6 +27,7 @@ import {
   type StageCueZone,
 } from '../../lib/presentation/auto_presentation';
 import { PresentationSimulator } from './PresentationSimulators';
+import { TrussPresentationPlayer } from './TrussPresentationPlayer';
 
 interface AutoPresentationPlayerProps {
   lessonId: string;
@@ -47,7 +48,7 @@ function formatSeconds(sec: number, isFa: boolean): string {
   return isFa ? toFaDigits(raw) : raw;
 }
 
-export const AutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
+const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
   lessonId,
   langMode = 'fa',
 }) => {
@@ -1044,6 +1045,18 @@ export const AutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
       </div>
     </section>
   );
+};
+
+export const AutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
+  lessonId,
+  langMode = 'fa',
+}) => {
+  const deck = useMemo(() => getAutoPresentationForLesson(lessonId), [lessonId]);
+  if (!deck) return null;
+  if (deck.lessonId === 'f1_trusses') {
+    return <TrussPresentationPlayer deck={deck} langMode={langMode} />;
+  }
+  return <StandardAutoPresentationPlayer lessonId={lessonId} langMode={langMode} />;
 };
 
 export default AutoPresentationPlayer;
