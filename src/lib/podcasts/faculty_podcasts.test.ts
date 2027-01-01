@@ -132,7 +132,7 @@ test('intro podcasts are removed from first lessons; topic episodes stay', () =>
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
   for (const [episode, path] of [
-    [FAC12_MATH_INTRO_PODCAST, 'audio/fac12-math/fac12-math-intro-ep01.m4a'],
+    [FAC12_MATH_INTRO_PODCAST, 'audio/fac12-math/fac12-math-faculty-intro-ep01.m4a'],
     [FAC03_GEOTECH_INTRO_PODCAST, 'audio/fac03-geotech/fac03-geotech-intro-ep01.m4a'],
     [FAC03_GEOTECH_WATER_PODCAST, 'audio/fac03-geotech/fac03-geotech-water-ep02.m4a'],
     [FAC04_HIGHWAY_INTRO_PODCAST, 'audio/fac04-highway-transport/fac04-highway-intro-ep01.m4a'],
@@ -184,8 +184,8 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
 });
 
 test('faculty podcast titles and durations match the NotebookLM episodes', () => {
-  assert.equal(FAC12_MATH_INTRO_PODCAST.titleFa, 'درک شهودی حساب دیفرانسیل و انتگرال');
-  assert.equal(FAC12_MATH_INTRO_PODCAST.defaultDurationSec, 24 * 60 + 50);
+  assert.equal(FAC12_MATH_INTRO_PODCAST.titleFa, 'ریاضیاتی که هر مهندس عمران باید بداند');
+  assert.equal(FAC12_MATH_INTRO_PODCAST.defaultDurationSec, 15 * 60 + 56);
   assert.equal(FAC03_GEOTECH_INTRO_PODCAST.titleFa, 'چگونه خاک بار سازه‌ها را تحمل می‌کند');
   assert.equal(FAC03_GEOTECH_INTRO_PODCAST.defaultDurationSec, 21 * 60 + 35);
   assert.equal(FAC03_GEOTECH_WATER_PODCAST.titleFa, 'تأثیر آب بر مقاومت و نشست خاک');

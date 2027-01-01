@@ -1,0 +1,9 @@
+# fac12 math intro podcast fix
+
+- Status: done
+- Agent: claude
+- Base: main @ db1c8d3
+- Paths: src/lib/podcasts/faculty_podcasts.ts, src/lib/podcasts/faculty_podcasts.test.ts
+- Result: Morteza said the fac12 math faculty intro podcast was wrong. Verified: the old intro «درک شهودی حساب دیفرانسیل و انتگرال» (24:50) came from the pre-existing Calculus notebook (7 calculus-only sources, prompt asking only for a beginner mental concept of differential calculus) and covered calculus only, not the Mathematics & Engineering Computation faculty roadmap; placement at the top of the fac12 page and media links were correct. Produced a corrected informal Persian Deep Dive intro in NotebookLM (mortezaabdigemini@gmail.com, new notebook with 11 sources covering linear algebra, ODE, Fourier/Laplace/PDE, numerical methods, statistics/probability, optimization, scientific programming and calculus): «ریاضیاتی که هر مهندس عمران باید بداند», 15:56, uploaded via cloud browser to media repo audio/fac12-math/fac12-math-faculty-intro-ep01.m4a (11,673,475 bytes, media commit ecb9489; raw and jsDelivr both HTTP 200 with exact size). Wired FAC12_MATH_INTRO_PODCAST to the new file/title/duration at the top of the fac12 page; guard test updated. Old calculus file kept in the media repo, no longer wired as the faculty intro.
+- Checks: Guard tests 8/8; typecheck green; test:unit 994/994; calculators 990, content 3313, UI/SSR 841, schema 4005 green; build OK. Only red is the pre-existing google_independence backend guard vs the Firebase dependency Codex added 31 Dec (red on remote head too, unrelated to podcasts). New episode content sample-transcribed (first/middle/end): Sleipner hook, station-by-station faculty roadmap, informal register.
+- Next: None. Optionally wire the old calculus episode onto lesson f12_b1 later if Morteza wants it kept as a lesson podcast.

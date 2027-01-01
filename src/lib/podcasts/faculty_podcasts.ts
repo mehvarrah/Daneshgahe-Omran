@@ -56,21 +56,21 @@ function makeEpisode(spec: PodcastSpec): ChopraAudioEpisode {
 }
 
 export const FAC12_MATH_INTRO_PODCAST = makeEpisode({
-  id: 'fac12-math-intro-ep01',
-  path: 'audio/fac12-math/fac12-math-intro-ep01.m4a',
+  id: 'fac12-math-faculty-intro-ep01',
+  path: 'audio/fac12-math/fac12-math-faculty-intro-ep01.m4a',
   badge: 'EP. 1',
-  durationSec: 24 * 60 + 50,
-  kickerFa: 'پادکست صوتی · مقدمهٔ ریاضیات مهندسی',
-  kickerEn: 'Audio Podcast · Introduction to Engineering Mathematics',
-  titleFa: 'درک شهودی حساب دیفرانسیل و انتگرال',
-  titleEn: 'An Intuitive Understanding of Calculus',
-  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع حساب دیفرانسیل و انتگرال — از حد و',
-  subtitleFaCode: 'dy/dx',
-  subtitleFaSuffix: 'تا نرخ تغییر و کاربردش در مهندسی عمران.',
+  durationSec: 15 * 60 + 56,
+  kickerFa: 'پادکست صوتی · مقدمهٔ دانشکدهٔ ریاضیات و محاسبات مهندسی',
+  kickerEn: 'Audio Podcast · Introduction to the Mathematics & Engineering Computation Faculty',
+  titleFa: 'ریاضیاتی که هر مهندس عمران باید بداند',
+  titleEn: 'The Mathematics Every Civil Engineer Should Know',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی و نقشهٔ راه کل دانشکده — از پیش‌نیازها و حسابان تا جبر خطی، معادلات دیفرانسیل و',
+  subtitleFaCode: 'Ku = F',
+  subtitleFaSuffix: 'و محاسبات عددی، آمار، بهینه‌سازی و برنامه‌نویسی علمی در عمران.',
   subtitleEn:
-    'Two-host educational podcast introducing calculus: limits, derivatives, integrals and why civil engineers need them.',
-  ariaFa: 'پادکست مقدمهٔ ریاضیات مهندسی',
-  ariaEn: 'the engineering mathematics intro podcast',
+    'Two-host informal roadmap of the whole mathematics faculty: prerequisites, calculus, linear algebra, ODEs, Fourier/Laplace/PDE, numerical methods, statistics, optimization and scientific programming for civil engineers.',
+  ariaFa: 'پادکست مقدمهٔ دانشکدهٔ ریاضیات و محاسبات مهندسی',
+  ariaEn: 'the mathematics and engineering computation faculty intro podcast',
 });
 
 export const FAC03_GEOTECH_INTRO_PODCAST = makeEpisode({
