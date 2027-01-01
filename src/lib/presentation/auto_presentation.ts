@@ -7,6 +7,14 @@ import {
   F1_EQUILIBRIUM_DECK,
   F1_TRUSSES_DECK,
 } from './auto_presentation_decks_extra';
+import {
+  F12_E1_ODE_DECK,
+  F1_CENTROID_INERTIA_DECK,
+  F1_TORSION_SHEAR_DECK,
+  F3_COMPACTION_SOIL_DECK,
+  F4_FLEX_PAVE_DECK,
+  NEXT_FIVE_AUTO_PRESENTATIONS,
+} from './auto_presentation_decks_next5';
 import type {
   AutoPresentationDeck,
   AutoPresentationLessonId,
@@ -17,7 +25,9 @@ import type {
 
 export * from './auto_presentation_types';
 export * from './auto_presentation_solvers';
+export * from './auto_presentation_solvers_next5';
 export * from './auto_presentation_motion';
+export * from './auto_presentation_focus_sync';
 
 export const AUTO_PRESENTATION_ORDER: readonly AutoPresentationLessonId[] = [
   'f12_b2',
@@ -28,6 +38,11 @@ export const AUTO_PRESENTATION_ORDER: readonly AutoPresentationLessonId[] = [
   'f1_equilibrium',
   'f1_trusses',
   'f1_bending',
+  'f12_e1',
+  'f1_centroid',
+  'f1_torsion',
+  'f3_compaction',
+  'f4_flex_pave',
 ];
 
 // =============================================================================
@@ -380,6 +395,7 @@ export const CORE_AUTO_PRESENTATIONS: readonly AutoPresentationDeck[] = [
 export const AUTO_PRESENTATIONS: readonly AutoPresentationDeck[] = [
   ...CORE_AUTO_PRESENTATIONS,
   ...EXTRA_AUTO_PRESENTATIONS,
+  ...NEXT_FIVE_AUTO_PRESENTATIONS,
 ];
 
 const PRESENTATION_BY_LESSON: Record<AutoPresentationLessonId, AutoPresentationDeck> = {
@@ -391,10 +407,16 @@ const PRESENTATION_BY_LESSON: Record<AutoPresentationLessonId, AutoPresentationD
   f1_equilibrium: F1_EQUILIBRIUM_DECK,
   f1_trusses: F1_TRUSSES_DECK,
   f1_bending: F1_BENDING_DECK,
+  f12_e1: F12_E1_ODE_DECK,
+  f1_centroid: F1_CENTROID_INERTIA_DECK,
+  f1_torsion: F1_TORSION_SHEAR_DECK,
+  f3_compaction: F3_COMPACTION_SOIL_DECK,
+  f4_flex_pave: F4_FLEX_PAVE_DECK,
 };
 
 const PRESENTATION_BY_CHAPTER: Record<string, AutoPresentationDeck> = {
   ch01: F1_STRESS_STRAIN_DECK,
+  ch06: F1_TORSION_SHEAR_DECK,
   ch08: F1_BENDING_DECK,
 };
 
@@ -466,6 +488,102 @@ export const RELATED_AUTO_PRESENTATION_LINKS: readonly RelatedPresentationLink[]
       'برای مرور شهودی نمودارهای برش و لنگر، تنش خمشی و خیز تیر ساده با شبیه‌ساز زنده، به فصل ۸ (خمش تیرها) بروید.',
     descriptionEn:
       'Jump to Chapter 8 (Beam Bending) for the 9-stage interactive shear, moment, stress & deflection walkthrough.',
+    stageCount: 9,
+  },
+  {
+    sourceKind: 'lesson',
+    sourceId: 'f12_e2',
+    targetDeckId: 'f12_e1',
+    targetKind: 'lesson',
+    targetFacultyId: 'fac12',
+    targetId: 'f12_e1',
+    targetRoute: '/faculty/fac12?lesson=f12_e1',
+    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای معادلات دیفرانسیل (از مرتبه اول تا SDOF)',
+    titleEn: '9-Stage Interactive Differential Equations Presentation (1st-Order to SDOF)',
+    descriptionFa:
+      'ارائهٔ تعاملی معادلات دیفرانسیل با شبیه‌ساز زندهٔ افت نمایی و سیستم یک درجه آزادی (m، k، ζ) در درس E1 قرار دارد.',
+    descriptionEn:
+      'Explore the 9-stage interactive ODE & SDOF vibration simulator mounted on Differential Equations (E1).',
+    stageCount: 9,
+  },
+  {
+    sourceKind: 'lesson',
+    sourceId: 'f1_inertia',
+    targetDeckId: 'f1_centroid',
+    targetKind: 'lesson',
+    targetFacultyId: 'fac01',
+    targetId: 'f1_centroid',
+    targetRoute: '/faculty/fac01?lesson=f1_centroid',
+    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای مرکز سطح و ممان اینرسی (مقطع تی‌شکل)',
+    titleEn: '9-Stage Interactive Centroid & Moment of Inertia Presentation',
+    descriptionFa:
+      'ارائهٔ ۹ مرحله‌ای مرکز سطح، قضیهٔ اشتاینر، مدول مقطع S و شبیه‌ساز زندهٔ مقطع تی‌شکل در درس ST-108 آماده است.',
+    descriptionEn:
+      'Open the 9-stage interactive Centroid, Steiner theorem, and T-section designer in ST-108.',
+    stageCount: 9,
+  },
+  {
+    sourceKind: 'chapter',
+    sourceId: 'ch16',
+    targetDeckId: 'f1_centroid',
+    targetKind: 'lesson',
+    targetFacultyId: 'fac01',
+    targetId: 'f1_centroid',
+    targetRoute: '/faculty/fac01?lesson=f1_centroid',
+    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای مرکز سطح و ممان اینرسی (ST-108)',
+    titleEn: '9-Stage Interactive Centroid & Moment of Inertia Presentation (ST-108)',
+    descriptionFa:
+      'برای مرور شهودی و شبیه‌ساز زندهٔ مقطع تی‌شکل، ȳ، I_x و تنش خمشی، ارائهٔ تعاملی ST-108 را باز کنید.',
+    descriptionEn:
+      'Launch the 9-stage interactive T-section centroid, inertia & bending stress studio in ST-108.',
+    stageCount: 9,
+  },
+  {
+    sourceKind: 'chapter',
+    sourceId: 'ch09',
+    targetDeckId: 'f1_torsion',
+    targetKind: 'chapter',
+    targetFacultyId: 'fac01',
+    targetId: 'ch06',
+    targetRoute: '/chapter/ch06',
+    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای تنش برشی و پیچش (τ = VQ/It و Tr/J)',
+    titleEn: '9-Stage Interactive Shear Stress & Torsion Presentation',
+    descriptionFa:
+      'ارائهٔ ۹ مرحله‌ای با شبیه‌ساز دوگانهٔ سهمی برش تیر، شار برشی میخ‌ها و پیچش شفت توپر/توخالی در فصل ۶ در دسترس است.',
+    descriptionEn:
+      'Open the 9-stage interactive beam shear & circular shaft torsion presentation in Chapter 6.',
+    stageCount: 9,
+  },
+  {
+    sourceKind: 'lesson',
+    sourceId: 'f5_shear_torsion',
+    targetDeckId: 'f1_torsion',
+    targetKind: 'chapter',
+    targetFacultyId: 'fac01',
+    targetId: 'ch06',
+    targetRoute: '/chapter/ch06',
+    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای مبانی تنش برشی و پیچش (فصل ۶)',
+    titleEn: '9-Stage Interactive Shear Stress & Torsion Foundations (Ch. 6)',
+    descriptionFa:
+      'مرور شهودی تنش برشی تیر، شار برشی و پیچش شفت‌های دایره‌ای با شبیه‌ساز زنده در فصل ۶ مقاومت مصالح آماده است.',
+    descriptionEn:
+      'Review beam shear flow and shaft torsion interactively in Mechanics of Materials Chapter 6.',
+    stageCount: 9,
+  },
+  {
+    sourceKind: 'lesson',
+    sourceId: 'f4_rigid_pave',
+    targetDeckId: 'f4_flex_pave',
+    targetKind: 'lesson',
+    targetFacultyId: 'fac04',
+    targetId: 'f4_flex_pave',
+    targetRoute: '/faculty/fac04?lesson=f4_flex_pave',
+    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای روسازی راه (ESAL و پیاز تنش)',
+    titleEn: '9-Stage Interactive Road Pavement Presentation (ESAL & Stress Bulb)',
+    descriptionFa:
+      'ارائهٔ ۹ مرحله‌ای لایه‌های روسازی، قانون توان چهارم ESAL و شبیه‌ساز پیاز تنش زیر چرخ در درس روسازی انعطاف‌پذیر (CE-405) قرار دارد.',
+    descriptionEn:
+      'Open the 9-stage interactive pavement layers, ESAL 4th-power & stress-bulb simulator in CE-405.',
     stageCount: 9,
   },
 ];

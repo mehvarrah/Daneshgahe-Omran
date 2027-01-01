@@ -231,5 +231,12 @@ export function evaluateStageKeyframes(
       return animateTrussJoints(preset, t);
     case 'beam_bending':
       return animateBeamBending(preset, t);
+    case 'differential_equations':
+    case 'centroid_inertia':
+    case 'shear_torsion':
+    case 'soil_compaction':
+    case 'road_pavement':
+      // All 5 new single-card presentation simulators are strictly user-controlled; never drift sliders.
+      return { ...preset };
   }
 }

@@ -25,6 +25,7 @@ import {
   type StageCueZone,
 } from '../../lib/presentation/auto_presentation';
 import { PresentationSimulator } from './PresentationSimulators';
+import { SingleCardPresentationPlayer } from './SingleCardPresentationPlayer';
 import { TrussPresentationPlayer } from './TrussPresentationPlayer';
 
 interface AutoPresentationPlayerProps {
@@ -937,6 +938,15 @@ export const AutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
   if (!deck) return null;
   if (deck.lessonId === 'f1_trusses') {
     return <TrussPresentationPlayer deck={deck} langMode={langMode} />;
+  }
+  if (
+    deck.lessonId === 'f12_e1' ||
+    deck.lessonId === 'f1_centroid' ||
+    deck.lessonId === 'f1_torsion' ||
+    deck.lessonId === 'f3_compaction' ||
+    deck.lessonId === 'f4_flex_pave'
+  ) {
+    return <SingleCardPresentationPlayer deck={deck} langMode={langMode} />;
   }
   return <StandardAutoPresentationPlayer lessonId={lessonId} langMode={langMode} />;
 };

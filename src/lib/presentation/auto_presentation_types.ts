@@ -6,7 +6,12 @@ export type AutoPresentationLessonId =
   | 'f12_b5'
   | 'f1_equilibrium'
   | 'f1_trusses'
-  | 'f1_bending';
+  | 'f1_bending'
+  | 'f12_e1'
+  | 'f1_centroid'
+  | 'f1_torsion'
+  | 'f3_compaction'
+  | 'f4_flex_pave';
 
 export type AutoPresentationSimulatorKind =
   | 'derivative'
@@ -16,7 +21,12 @@ export type AutoPresentationSimulatorKind =
   | 'integral_riemann'
   | 'force_equilibrium_2d'
   | 'truss_joints'
-  | 'beam_bending';
+  | 'beam_bending'
+  | 'differential_equations'
+  | 'centroid_inertia'
+  | 'shear_torsion'
+  | 'soil_compaction'
+  | 'road_pavement';
 
 export interface DerivativeStagePreset {
   kind: 'derivative';
@@ -173,6 +183,116 @@ export interface BeamBendingStagePreset {
     | 'design_check';
 }
 
+export interface DifferentialEquationsStagePreset {
+  kind: 'differential_equations';
+  sepLambda: number;
+  massTon: number;
+  stiffnessKNm: number;
+  dampingZeta: number;
+  highlightMode:
+    | 'hook'
+    | 'order_degree'
+    | 'separable'
+    | 'integrating_factor'
+    | 'characteristic'
+    | 'sdof_sim'
+    | 'frame_example'
+    | 'common_traps'
+    | 'quiz';
+}
+
+export interface CentroidInertiaStagePreset {
+  kind: 'centroid_inertia';
+  bfMm: number;
+  tfMm: number;
+  twMm: number;
+  hwMm: number;
+  momentKNm: number;
+  highlightMode:
+    | 'ibeam_hook'
+    | 'centroid_concept'
+    | 't_section_example'
+    | 'parallel_axis'
+    | 'gyration_modulus'
+    | 'section_sim'
+    | 'bending_stress_example'
+    | 'common_traps'
+    | 'quiz';
+}
+
+export type ShaftSectionType = 'solid' | 'hollow';
+
+export interface ShearTorsionStagePreset {
+  kind: 'shear_torsion';
+  spacingMm: number;
+  shearVKN: number;
+  beamBMm: number;
+  beamHMm: number;
+  torqueKNm: number;
+  shaftDoMm: number;
+  shaftDiMm: number;
+  shaftLM: number;
+  modulusGGPa: number;
+  shaftType: ShaftSectionType;
+  highlightMode:
+    | 'sliding_layers'
+    | 'avg_vs_parabolic'
+    | 'beam_shear_formula'
+    | 'shear_flow'
+    | 'shaft_torsion'
+    | 'dual_sim'
+    | 'worked_examples'
+    | 'common_traps'
+    | 'quiz';
+}
+
+export type ProctorEnergyMode = 'standard' | 'modified';
+
+export interface SoilCompactionStagePreset {
+  kind: 'soil_compaction';
+  voidRatioE: number;
+  saturationPct: number;
+  waterContentPct: number;
+  gs: number;
+  attW: number;
+  attPL: number;
+  attLL: number;
+  proctorW: number;
+  proctorMode: ProctorEnergyMode;
+  fieldGamma: number;
+  fieldW: number;
+  proctorMax: number;
+  highlightMode:
+    | 'road_settlement_hook'
+    | 'three_phase_diagram'
+    | 'phase_relations'
+    | 'atterberg_limits'
+    | 'compaction_intuition'
+    | 'proctor_sim'
+    | 'relative_compaction'
+    | 'common_traps'
+    | 'quiz';
+}
+
+export interface RoadPavementStagePreset {
+  kind: 'road_pavement';
+  axleLoadS4KN: number;
+  asphaltHaCm: number;
+  baseHbCm: number;
+  axleLoadSimKN: number;
+  subgradeCbr: number;
+  highlightMode:
+    | 'asphalt_hook'
+    | 'four_functions'
+    | 'pavement_layers'
+    | 'esal_fourth_power'
+    | 'cbr_mr'
+    | 'stress_bulb_sim'
+    | 'case_comparison'
+    | 'distress_types'
+    | 'quiz';
+}
+
 export type StageSimulatorPreset =
   | DerivativeStagePreset
   | StaticsStagePreset
@@ -181,7 +301,12 @@ export type StageSimulatorPreset =
   | IntegralRiemannStagePreset
   | ForceEquilibrium2DStagePreset
   | TrussJointsStagePreset
-  | BeamBendingStagePreset;
+  | BeamBendingStagePreset
+  | DifferentialEquationsStagePreset
+  | CentroidInertiaStagePreset
+  | ShearTorsionStagePreset
+  | SoilCompactionStagePreset
+  | RoadPavementStagePreset;
 
 export interface AutoPresentationStage {
   id: string;
@@ -212,8 +337,8 @@ export interface AutoPresentationStage {
 
 export interface AutoPresentationDeck {
   lessonId: AutoPresentationLessonId;
-  facultyId: 'fac12' | 'fac01';
-  chapterId?: 'ch01' | 'ch08';
+  facultyId: 'fac12' | 'fac01' | 'fac03' | 'fac04';
+  chapterId?: 'ch01' | 'ch06' | 'ch08';
   simulatorKind: AutoPresentationSimulatorKind;
   titleFa: string;
   titleEn: string;
@@ -227,7 +352,7 @@ export interface RelatedPresentationLink {
   sourceId: string;
   targetDeckId: AutoPresentationLessonId;
   targetKind: 'lesson' | 'chapter';
-  targetFacultyId: 'fac12' | 'fac01';
+  targetFacultyId: 'fac12' | 'fac01' | 'fac03' | 'fac04';
   targetId: string;
   targetRoute: string;
   titleFa: string;

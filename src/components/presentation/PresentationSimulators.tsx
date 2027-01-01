@@ -869,11 +869,14 @@ export const PresentationSimulator: React.FC<SimulatorProps> = ({
       />
     );
   }
-  return (
-    <BeamBendingSimulator
-      preset={preset}
-      basePreset={base.kind === 'beam_bending' ? base : preset}
-      {...common}
-    />
-  );
+  if (preset.kind === 'beam_bending') {
+    return (
+      <BeamBendingSimulator
+        preset={preset}
+        basePreset={base.kind === 'beam_bending' ? base : preset}
+        {...common}
+      />
+    );
+  }
+  return null;
 };
