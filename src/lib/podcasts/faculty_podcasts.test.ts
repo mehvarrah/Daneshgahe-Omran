@@ -56,6 +56,12 @@ import {
   FAC05_RC_SLAB_PUNCHING_PODCAST,
   FAC06_STEEL_BEAM_LTB_PODCAST,
   FAC08_OPEN_CHANNEL_PODCAST,
+  FAC04_RIGID_PAVEMENT_PODCAST,
+  FAC11_TUNNELS_PODCAST,
+  FAC09_GNSS_RTK_PODCAST,
+  FAC12_MATH_ODE_SECOND_ORDER_PODCAST,
+  FAC01_TORSION_PODCAST,
+  FAC10_COST_CASHFLOW_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -271,6 +277,24 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC08_OPEN_CHANNEL_PODCAST.titleFa, 'از معادله مانینگ تا پرش هیدرولیکی');
   assert.equal(FAC08_OPEN_CHANNEL_PODCAST.defaultDurationSec, 19 * 60 + 57);
   assert.equal(facultyPodcastForLesson('f8_open_channel'), FAC08_OPEN_CHANNEL_PODCAST);
+  assert.equal(FAC04_RIGID_PAVEMENT_PODCAST.titleFa, 'چرا جاده‌های بتنی را تکه‌تکه می‌سازند');
+  assert.equal(FAC04_RIGID_PAVEMENT_PODCAST.defaultDurationSec, 24 * 60 + 22);
+  assert.equal(facultyPodcastForLesson('f4_rigid_pave'), FAC04_RIGID_PAVEMENT_PODCAST);
+  assert.equal(FAC11_TUNNELS_PODCAST.titleFa, 'چالش‌های کارگاهی حفاری و ایمنی تونل');
+  assert.equal(FAC11_TUNNELS_PODCAST.defaultDurationSec, 21 * 60 + 54);
+  assert.equal(facultyPodcastForLesson('f11_tunnels'), FAC11_TUNNELS_PODCAST);
+  assert.equal(FAC09_GNSS_RTK_PODCAST.titleFa, 'چگونه خطای دو متری جی‌پی‌اس میلی‌متری می‌شود');
+  assert.equal(FAC09_GNSS_RTK_PODCAST.defaultDurationSec, 23 * 60 + 22);
+  assert.equal(facultyPodcastForLesson('f9_gnss'), FAC09_GNSS_RTK_PODCAST);
+  assert.equal(FAC12_MATH_ODE_SECOND_ORDER_PODCAST.titleFa, 'نجات برج سیتی‌کورپ با معادله دیفرانسیل');
+  assert.equal(FAC12_MATH_ODE_SECOND_ORDER_PODCAST.defaultDurationSec, 13 * 60 + 25);
+  assert.equal(facultyPodcastForLesson('f12_e2'), FAC12_MATH_ODE_SECOND_ORDER_PODCAST);
+  assert.equal(FAC01_TORSION_PODCAST.titleFa, 'فیزیک پیچش در شفت‌ها و تیرآهن‌ها');
+  assert.equal(FAC01_TORSION_PODCAST.defaultDurationSec, 17 * 60 + 28);
+  assert.equal(facultyPodcastForLesson('f1_torsion'), FAC01_TORSION_PODCAST);
+  assert.equal(FAC10_COST_CASHFLOW_PODCAST.titleFa, 'چرا پروژه‌های پرسود عمرانی ورشکست می‌شوند');
+  assert.equal(FAC10_COST_CASHFLOW_PODCAST.defaultDurationSec, 21 * 60 + 54);
+  assert.equal(facultyPodcastForLesson('f10_cost'), FAC10_COST_CASHFLOW_PODCAST);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

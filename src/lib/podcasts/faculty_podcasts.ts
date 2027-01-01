@@ -995,6 +995,108 @@ export const FAC08_OPEN_CHANNEL_PODCAST = makeEpisode({
   ariaEn: 'the open channel flow podcast',
 });
 
+export const FAC04_RIGID_PAVEMENT_PODCAST = makeEpisode({
+  id: 'fac04-rigid-pavement-ep05',
+  path: 'audio/fac04-highway-transport/fac04-rigid-pavement-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 24 * 60 + 22,
+  kickerFa: 'پادکست صوتی · روسازی صلب بتنی',
+  kickerEn: 'Audio Podcast · Rigid Concrete Pavement',
+  titleFa: 'چرا جاده‌های بتنی را تکه‌تکه می‌سازند',
+  titleEn: 'Why Concrete Roads Are Built in Pieces',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص روسازی صلب — از رفتار دالی بتن و درزها و داول و تای‌بار تا تاب‌برداشتن حرارتی',
+  subtitleFaCode: 'curling / faulting',
+  subtitleFaSuffix: 'و پمپینگ و اینکه بتن کجا از آسفالت جلو می‌زند.',
+  subtitleEn: 'Two-host educational podcast on rigid pavement: slab action, joints, dowels and tie bars, curling, faulting and pumping.',
+  ariaFa: 'پادکست روسازی صلب بتنی',
+  ariaEn: 'the rigid concrete pavement podcast',
+});
+
+export const FAC11_TUNNELS_PODCAST = makeEpisode({
+  id: 'fac11-tunnels-ep04',
+  path: 'audio/fac11-special-structures/fac11-tunnels-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 21 * 60 + 54,
+  kickerFa: 'پادکست صوتی · مهندسی تونل',
+  kickerEn: 'Audio Podcast · Tunnel Engineering',
+  titleFa: 'چالش‌های کارگاهی حفاری و ایمنی تونل',
+  titleEn: 'Site Challenges of Tunnel Excavation and Safety',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص تونل — از زمین به‌عنوان سازه و NATM و شاتکریت و راک‌بولت تا TBM و چال‌زنی و انفجار',
+  subtitleFaCode: 'NATM / TBM',
+  subtitleFaSuffix: 'و آب زیرزمینی، نشست سطحی و تهویه و ایمنی.',
+  subtitleEn: 'Two-host educational podcast on tunnels: ground as structure, NATM, shotcrete and rock bolts, TBM vs drill-and-blast, groundwater and settlement.',
+  ariaFa: 'پادکست مهندسی تونل',
+  ariaEn: 'the tunnel engineering podcast',
+});
+
+export const FAC09_GNSS_RTK_PODCAST = makeEpisode({
+  id: 'fac09-gnss-rtk-ep05',
+  path: 'audio/fac09-surveying/fac09-gnss-rtk-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 23 * 60 + 22,
+  kickerFa: 'پادکست صوتی · GPS و GNSS و RTK',
+  kickerEn: 'Audio Podcast · GPS / GNSS & RTK',
+  titleFa: 'چگونه خطای دو متری جی‌پی‌اس میلی‌متری می‌شود',
+  titleEn: 'How a Two-Metre GPS Error Becomes Millimetres',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص GNSS — از کد و فاز حامل و خطاهای یونوسفر و چندمسیری تا اصلاحات RTK بیس و روور',
+  subtitleFaCode: 'RTK fixed / float',
+  subtitleFaSuffix: 'و دقت واقعی در نقشه‌برداری و پیاده‌سازی کارگاهی.',
+  subtitleEn: 'Two-host educational podcast on GNSS and RTK: code vs carrier phase, ionosphere and multipath errors, base/rover corrections and fixed vs float solutions.',
+  ariaFa: 'پادکست GPS و GNSS و RTK',
+  ariaEn: 'the GPS GNSS and RTK podcast',
+});
+
+export const FAC12_MATH_ODE_SECOND_ORDER_PODCAST = makeEpisode({
+  id: 'fac12-math-ode-second-order-ep05',
+  path: 'audio/fac12-math/fac12-math-ode-second-order-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 13 * 60 + 25,
+  kickerFa: 'پادکست صوتی · معادلات دیفرانسیل مرتبه دوم و تشدید',
+  kickerEn: 'Audio Podcast · Second-Order ODEs & Resonance',
+  titleFa: 'نجات برج سیتی‌کورپ با معادله دیفرانسیل',
+  titleEn: 'Saving the Citicorp Tower with a Differential Equation',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص معادلات مرتبه دوم — از شهود جرم و فنر و دمپر و معادله مشخصه تا میرایی زیربحرانی و بحرانی',
+  subtitleFaCode: 'resonance',
+  subtitleFaSuffix: 'و تشدیدی که پل و ساختمان از آن می‌ترسند.',
+  subtitleEn: 'Two-host educational podcast on second-order ODEs: mass-spring-damper intuition, characteristic equation, damping regimes and resonance.',
+  ariaFa: 'پادکست معادلات دیفرانسیل مرتبه دوم و تشدید',
+  ariaEn: 'the second-order ODE and resonance podcast',
+});
+
+export const FAC01_TORSION_PODCAST = makeEpisode({
+  id: 'fac01-torsion-ep07',
+  path: 'audio/fac01-statics/fac01-torsion-ep07.m4a',
+  badge: 'EP. 7',
+  durationSec: 17 * 60 + 28,
+  kickerFa: 'پادکست صوتی · پیچش',
+  kickerEn: 'Audio Podcast · Torsion',
+  titleFa: 'فیزیک پیچش در شفت‌ها و تیرآهن‌ها',
+  titleEn: 'The Physics of Torsion in Shafts and Steel Beams',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص پیچش — از زاویه پیچش و توزیع تنش برشی و ممان قطبی تا مقطع توخالی و توپر',
+  subtitleFaCode: 'τ = T·r / J',
+  subtitleFaSuffix: 'و تاب‌برداشتن مقاطع باز و پیچش در تیرهای ساختمان.',
+  subtitleEn: 'Two-host educational podcast on torsion: angle of twist, shear stress distribution, polar moment, hollow vs solid sections and warping.',
+  ariaFa: 'پادکست پیچش',
+  ariaEn: 'the torsion podcast',
+});
+
+export const FAC10_COST_CASHFLOW_PODCAST = makeEpisode({
+  id: 'fac10-cost-cashflow-ep05',
+  path: 'audio/fac10-construction/fac10-cost-cashflow-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 21 * 60 + 54,
+  kickerFa: 'پادکست صوتی · بودجه و جریان نقدی پروژه',
+  kickerEn: 'Audio Podcast · Budgeting & Cash Flow',
+  titleFa: 'چرا پروژه‌های پرسود عمرانی ورشکست می‌شوند',
+  titleEn: 'Why Profitable Construction Projects Go Bankrupt',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص بودجه و جریان نقدی — از منحنی S و صورت‌وضعیت و سپرده حسن انجام کار تا تعهدات و انحرافات',
+  subtitleFaCode: 'cash flow',
+  subtitleFaSuffix: 'و خفگی نقدینگی پیمانکار راه‌سازی.',
+  subtitleEn: 'Two-host educational podcast on budgeting and cash flow: S-curve, payment certificates, retention, commitments vs actuals and contractor cash crunch.',
+  ariaFa: 'پادکست بودجه و جریان نقدی پروژه',
+  ariaEn: 'the budgeting and cash flow podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -1066,6 +1168,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f5_slab_design: FAC05_RC_SLAB_PUNCHING_PODCAST,
   f6_beams: FAC06_STEEL_BEAM_LTB_PODCAST,
   f8_open_channel: FAC08_OPEN_CHANNEL_PODCAST,
+  f4_rigid_pave: FAC04_RIGID_PAVEMENT_PODCAST,
+  f11_tunnels: FAC11_TUNNELS_PODCAST,
+  f9_gnss: FAC09_GNSS_RTK_PODCAST,
+  f12_e2: FAC12_MATH_ODE_SECOND_ORDER_PODCAST,
+  f1_torsion: FAC01_TORSION_PODCAST,
+  f10_cost: FAC10_COST_CASHFLOW_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

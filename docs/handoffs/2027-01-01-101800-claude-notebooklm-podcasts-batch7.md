@@ -1,0 +1,9 @@
+# Connect 6 more lesson-specific NotebookLM podcasts (batch 7)
+
+- Status: done
+- Agent: Muse
+- Base: main @ 4b759cb (batch 6 push; local merge of 41 Codex/Gemini commits)
+- Paths: src/lib/podcasts/faculty_podcasts.ts, src/lib/podcasts/faculty_podcasts.test.ts, src/lib/podcasts/podcast_catalog.ts, src/lib/podcasts/podcast_catalog.test.ts, docs/handoffs/2027-01-01-101800-claude-notebooklm-podcasts-batch7.md
+- Result: Six Persian Deep Dive NotebookLM podcasts generated 2027-01-01 in new dedicated notebooks (account mortezaabdigemini@gmail.com confirmed, Persian/Default longest, colloquial informal prompts per owner's 2026-12-28 instruction, ~10 discovered sources each; no daily limit, no 2FA; Structural Dynamics/Chopra notebook untouched), uploaded via cloud browser to the media repo (commits 00911cf, 7de1ef0, f6a58ae, c07f9f6, acb5619, 45fb9be; all six raw URLs verified HTTP 200 with exact sizes), connected with `ChopraChapterAudioPlayer` + `resolveMediaRepoUrls`: rigid pavement «چرا جاده‌های بتنی را تکه‌تکه می‌سازند» 24:22 on `f4_rigid_pave`, tunnels «چالش‌های کارگاهی حفاری و ایمنی تونل» 21:54 on `f11_tunnels`, GNSS/RTK «چگونه خطای دو متری جی‌پی‌اس میلی‌متری می‌شود» 23:22 on `f9_gnss`, second-order ODE «نجات برج سیتی‌کورپ با معادله دیفرانسیل» 13:25 on `f12_e2`, torsion «فیزیک پیچش در شفت‌ها و تیرآهن‌ها» 17:28 on `f1_torsion`, cost/cash flow «چرا پروژه‌های پرسود عمرانی ورشکست می‌شوند» 21:54 on `f10_cost`. Catalog entries 57–62 (faculties series 56→62, total 79→85), guard tests extended. No design/route change.
+- Checks: guard tests, typecheck, unit, calculators, content, UI SSR, schema and build results in the podcast production report. Known pre-existing failure unrelated to this change: backend `google_independence` guard vs the Firebase dependency added to package.json on 2026-12-31 (red on remote head too).
+- Next: continue lesson-by-lesson within NotebookLM daily limits under the owner's standing permission.

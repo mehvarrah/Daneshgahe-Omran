@@ -62,6 +62,12 @@ import {
   FAC05_RC_SLAB_PUNCHING_PODCAST,
   FAC06_STEEL_BEAM_LTB_PODCAST,
   FAC08_OPEN_CHANNEL_PODCAST,
+  FAC04_RIGID_PAVEMENT_PODCAST,
+  FAC11_TUNNELS_PODCAST,
+  FAC09_GNSS_RTK_PODCAST,
+  FAC12_MATH_ODE_SECOND_ORDER_PODCAST,
+  FAC01_TORSION_PODCAST,
+  FAC10_COST_CASHFLOW_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -384,6 +390,12 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC05_RC_SLAB_PUNCHING_PODCAST, 'fac05', 'f5_slab_design', 'دال یک‌طرفه/دوطرفه، دال تخت و برش پانچ', 'RC Slabs, Flat Plate & Punching Shear', 54),
   makeFacultyEntry(FAC06_STEEL_BEAM_LTB_PODCAST, 'fac06', 'f6_beams', 'طراحی تیر فولادی و کمانش جانبی-پیچشی', 'Steel Beam Design & Lateral-Torsional Buckling', 55),
   makeFacultyEntry(FAC08_OPEN_CHANNEL_PODCAST, 'fac08', 'f8_open_channel', 'جریان در کانال‌ها', 'Open Channel Flow', 56),
+  makeFacultyEntry(FAC04_RIGID_PAVEMENT_PODCAST, 'fac04', 'f4_rigid_pave', 'روسازی صلب', 'Rigid Concrete Pavement', 57),
+  makeFacultyEntry(FAC11_TUNNELS_PODCAST, 'fac11', 'f11_tunnels', 'تونل', 'Tunnel Engineering', 58),
+  makeFacultyEntry(FAC09_GNSS_RTK_PODCAST, 'fac09', 'f9_gnss', 'GPS و GNSS', 'GPS / GNSS & RTK Positioning', 59),
+  makeFacultyEntry(FAC12_MATH_ODE_SECOND_ORDER_PODCAST, 'fac12', 'f12_e2', 'E2 · معادلات دیفرانسیل مرتبه دوم با ضرایب ثابت و تشدید', 'E2 · Second-Order ODEs, Damping & Resonance', 60),
+  makeFacultyEntry(FAC01_TORSION_PODCAST, 'fac01', 'f1_torsion', 'پیچش', 'Torsion', 61),
+  makeFacultyEntry(FAC10_COST_CASHFLOW_PODCAST, 'fac10', 'f10_cost', 'بودجه، جریان نقدی، تعهدات و کنترل انحرافات', 'Budgeting, Cash Flow, Commitments & Variances', 62),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;
