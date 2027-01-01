@@ -22,17 +22,17 @@ import {
   resolveStageCue,
 } from './auto_presentation';
 
-const CORE_FIVE_STAGE_IDS = ['f12_b2', 'f1_statics_basics', 'f1_stress_strain'] as const;
+const PILOT_FIVE_STAGE_IDS = ['f12_b2', 'f1_statics_basics', 'f1_stress_strain'] as const;
 const NEW_NINE_STAGE_IDS = [
   'f12_b1',
-  'f12_b4',
+  'f12_b5',
   'f1_equilibrium',
   'f1_trusses',
   'f1_bending',
 ] as const;
 
-test('Auto-presentation catalog preserves 3 core 5-stage decks and defines all 5 new 9-stage decks', () => {
-  const expectedOrder = [...CORE_FIVE_STAGE_IDS, ...NEW_NINE_STAGE_IDS];
+test('Catalog preserves 3 pilot 5-stage decks and binds all 5 manifest 9-stage decks', () => {
+  const expectedOrder = [...PILOT_FIVE_STAGE_IDS, ...NEW_NINE_STAGE_IDS];
   assert.deepEqual(
     AUTO_PRESENTATIONS.map((deck) => deck.lessonId),
     expectedOrder
@@ -40,50 +40,50 @@ test('Auto-presentation catalog preserves 3 core 5-stage decks and defines all 5
   assert.deepEqual(AUTO_PRESENTATION_ORDER, expectedOrder);
 
   for (const deck of AUTO_PRESENTATIONS) {
-    const expectedStages = (CORE_FIVE_STAGE_IDS as readonly string[]).includes(deck.lessonId) ? 5 : 9;
+    const isPilot = (PILOT_FIVE_STAGE_IDS as readonly string[]).includes(deck.lessonId);
+    const expectedStages = isPilot ? 5 : 9;
     assert.equal(
       deck.stages.length,
       expectedStages,
       `${deck.lessonId} must have exactly ${expectedStages} stages`
     );
+    assert.ok(deck.simulatorKind.length > 0, `${deck.lessonId} must declare simulatorKind`);
 
     deck.stages.forEach((stage, idx) => {
       assert.equal(stage.index, idx + 1);
       assert.equal(stage.id, `stage-0${idx + 1}`);
+      assert.equal(stage.preset.kind, deck.simulatorKind);
+      assert.ok(stage.titleFa.trim().length > 4, `${deck.lessonId} stage ${idx + 1} needs Persian title`);
       assert.ok(stage.analogyFa.trim().length > 20, `${deck.lessonId} stage ${idx + 1} needs Persian analogy`);
       assert.ok(stage.formulaLatex.trim().length > 3, `${deck.lessonId} stage ${idx + 1} needs formula`);
       assert.ok(stage.estimatedDurationSec >= 10, `${deck.lessonId} stage ${idx + 1} needs realistic duration`);
-      if (expectedStages === 9) {
+      if (!isPilot) {
         assert.ok(
-          (stage.commonTrapFa ?? '').trim().length > 12,
-          `${deck.lessonId} stage ${idx + 1} needs common trap`
-        );
-        assert.ok(
-          (stage.narrationScriptFa ?? '').trim().length > 30,
-          `${deck.lessonId} stage ${idx + 1} needs colloquial Persian narration script`
+          (stage.narrationScriptFa ?? '').trim().length >= 150,
+          `${deck.lessonId} stage ${idx + 1} must embed full manifest Persian narration text`
         );
       }
     });
   }
 });
 
-test('Audio paths match media repo layout and resolve to jsDelivr primary + GitHub Raw fallback', () => {
-  const expectedPrefixes: Record<string, string> = {
-    f12_b2: 'presentation/fac12-math/f12_b2',
-    f1_statics_basics: 'presentation/fac01-statics/f1_statics_basics',
-    f1_stress_strain: 'presentation/fac01-statics/f1_stress_strain',
-    f12_b1: 'presentation/fac12-math/f12_b1',
-    f12_b4: 'presentation/fac12-math/f12_b4',
-    f1_equilibrium: 'presentation/fac01-statics/f1_equilibrium',
-    f1_trusses: 'presentation/fac01-statics/f1_trusses',
-    f1_bending: 'presentation/fac01-statics/f1_bending',
+test('Audio paths match pilot .wav layout and manifest .mp3 layout via jsDelivr + GitHub Raw', () => {
+  const expectedSpec: Record<string, { prefix: string; ext: '.wav' | '.mp3' }> = {
+    f12_b2: { prefix: 'presentation/fac12-math/f12_b2', ext: '.wav' },
+    f1_statics_basics: { prefix: 'presentation/fac01-statics/f1_statics_basics', ext: '.wav' },
+    f1_stress_strain: { prefix: 'presentation/fac01-statics/f1_stress_strain', ext: '.wav' },
+    f12_b1: { prefix: 'presentation/fac12-math/f12_b1', ext: '.mp3' },
+    f12_b5: { prefix: 'presentation/fac12-math/f12_b5', ext: '.mp3' },
+    f1_equilibrium: { prefix: 'presentation/fac01-statics/f1_equilibrium', ext: '.mp3' },
+    f1_trusses: { prefix: 'presentation/fac01-statics/f1_trusses', ext: '.mp3' },
+    f1_bending: { prefix: 'presentation/fac01-statics/f1_bending', ext: '.mp3' },
   };
 
   for (const deck of AUTO_PRESENTATIONS) {
-    const prefix = expectedPrefixes[deck.lessonId];
-    assert.ok(prefix, `Missing expected audio prefix for ${deck.lessonId}`);
+    const spec = expectedSpec[deck.lessonId];
+    assert.ok(spec, `Missing audio spec for ${deck.lessonId}`);
     deck.stages.forEach((stage, idx) => {
-      const expectedPath = `${prefix}/stage-0${idx + 1}.wav`;
+      const expectedPath = `${spec.prefix}/stage-0${idx + 1}${spec.ext}`;
       assert.equal(stage.audioPath, expectedPath);
       const urls = resolveStageAudioUrls(stage);
       assert.ok(
@@ -100,12 +100,12 @@ test('Audio paths match media repo layout and resolve to jsDelivr primary + GitH
   }
 });
 
-test('Lesson, chapter, and companion cross-link lookups resolve cleanly without route conflicts', () => {
+test('Lesson, chapter, and companion cross-link lookups bind all 8 decks cleanly', () => {
   assert.equal(getAutoPresentationForLesson('f12_b2')?.simulatorKind, 'derivative');
   assert.equal(getAutoPresentationForLesson('f1_statics_basics')?.simulatorKind, 'statics_equilibrium');
   assert.equal(getAutoPresentationForLesson('f1_stress_strain')?.simulatorKind, 'stress_strain');
   assert.equal(getAutoPresentationForLesson('f12_b1')?.simulatorKind, 'limit_continuity');
-  assert.equal(getAutoPresentationForLesson('f12_b4')?.simulatorKind, 'integral_riemann');
+  assert.equal(getAutoPresentationForLesson('f12_b5')?.simulatorKind, 'integral_riemann');
   assert.equal(getAutoPresentationForLesson('f1_equilibrium')?.simulatorKind, 'force_equilibrium_2d');
   assert.equal(getAutoPresentationForLesson('f1_trusses')?.simulatorKind, 'truss_joints');
   assert.equal(getAutoPresentationForLesson('f1_bending')?.simulatorKind, 'beam_bending');
@@ -116,7 +116,7 @@ test('Lesson, chapter, and companion cross-link lookups resolve cleanly without 
   assert.equal(getAutoPresentationForChapter('ch02'), null);
 
   assert.ok(RELATED_AUTO_PRESENTATION_LINKS.length >= 4);
-  assert.equal(getRelatedAutoPresentationLink('lesson', 'f12_b5')?.targetId, 'f12_b4');
+  assert.equal(getRelatedAutoPresentationLink('lesson', 'f12_b4')?.targetId, 'f12_b5');
   assert.equal(getRelatedAutoPresentationLink('lesson', 'f2_truss_analysis')?.targetId, 'f1_trusses');
   assert.equal(getRelatedAutoPresentationLink('lesson', 'f2_det_beams_nvm')?.targetId, 'ch08');
   assert.equal(getRelatedAutoPresentationLink('chapter', 'ch07')?.targetId, 'ch08');
@@ -155,7 +155,7 @@ test('computeWatchdogTimeoutMs guards against stalled audio ended events and bou
   assert.equal(computeWatchdogTimeoutMs(999, 20, 0, true), 180_000);
 });
 
-test('Core 3 solvers remain mathematically accurate', () => {
+test('Pilot 3 solvers remain mathematically accurate', () => {
   const deriv = computeDerivativeState(1.5, 0.1);
   assert.equal(deriv.y0, 2.25);
   assert.equal(deriv.tangentSlope, 3.0);
@@ -174,125 +174,122 @@ test('Core 3 solvers remain mathematically accurate', () => {
   assert.equal(computeStressStrainState(280, 10, 200, 240).regime, 'plastic');
 });
 
-test('computeLimitContinuityState verifies continuous, removable, jump, infinite, and epsilon-delta cases', () => {
-  const cont = computeLimitContinuityState(1.8, 'continuous', 0.5);
+test('computeLimitContinuityState verifies continuous, removable, jump, infinite, and piecewise k=2 lock', () => {
+  const cont = computeLimitContinuityState(0.4, 'continuous', 0.6, 0, 2.0, 0);
   assert.equal(cont.limitExists, true);
-  assert.equal(cont.isContinuousAtA, true);
-  assert.equal(cont.leftLimit, 2.5);
-  assert.equal(cont.rightLimit, 2.5);
-  assert.equal(cont.fa, 2.5);
+  assert.equal(cont.isContinuousAtC, true);
+  assert.equal(cont.leftLimit, 2.0);
+  assert.equal(cont.fc, 2.0);
+  assert.equal(cont.piecewiseLocked, false);
 
-  const rem = computeLimitContinuityState(1.9, 'removable', 0.4);
+  const locked = computeLimitContinuityState(0.4, 'continuous', 0.6, 0, 2.0, 2.0);
+  assert.equal(locked.piecewiseLeftAt3, 7);
+  assert.equal(locked.piecewiseRightAt3, 7);
+  assert.equal(locked.piecewiseLocked, true);
+
+  const rem = computeLimitContinuityState(0.2, 'removable', 0.6, 0, 2.0, 0);
   assert.equal(rem.limitExists, true);
-  assert.equal(rem.isContinuousAtA, false);
-  assert.equal(rem.leftLimit, 4.0);
-  assert.equal(rem.rightLimit, 4.0);
-  assert.equal(rem.fa, 1.5);
-  assert.ok(Math.abs((rem.delta ?? 0) - 0.4) < 1e-9);
+  assert.equal(rem.isContinuousAtC, false);
+  assert.equal(rem.fc, 0);
 
-  const jump = computeLimitContinuityState(1.9, 'jump', 0.5);
+  const jump = computeLimitContinuityState(0.2, 'jump', 0.6, 0, 2.0, 0);
   assert.equal(jump.limitExists, false);
-  assert.equal(jump.isContinuousAtA, false);
   assert.equal(jump.leftLimit, 1.5);
   assert.equal(jump.rightLimit, 3.5);
 
-  const inf = computeLimitContinuityState(1.9, 'infinite', 0.5);
+  const inf = computeLimitContinuityState(0.1, 'infinite', 0.6, 0, 2.0, 0);
   assert.equal(inf.limitExists, false);
-  assert.equal(inf.isContinuousAtA, false);
-  assert.equal(inf.fa, null);
+  assert.equal(inf.fc, null);
   assert.ok((inf.fx ?? 0) > 50);
 });
 
-test('computeIntegralRiemannState verifies exact integral, Riemann convergence, and FTC rate', () => {
-  // f(x) = 0.5x^2 + 0.5 on [0, 3] => exact = [x^3/6 + 0.5x]_0^3 = 4.5 + 1.5 = 6.0
-  const coarseLeft = computeIntegralRiemannState(3, 6, 'left');
-  const coarseMid = computeIntegralRiemannState(3, 6, 'midpoint');
-  const coarseRight = computeIntegralRiemannState(3, 6, 'right');
-  const fineLeft = computeIntegralRiemannState(3, 24, 'left');
+test('computeIntegralRiemannState verifies linear/parabolic/sinusoidal loads, convergence, and centroid x̄', () => {
+  // Parabolic w(x) = 2x² on [0, 4]: exact = 2*64/3 = 42.6667 kN, first moment = 0.5*256 = 128 => x̄ = 3.0 m
+  const left = computeIntegralRiemannState(4.0, 8, 'left', 'parabolic');
+  const mid = computeIntegralRiemannState(4.0, 8, 'midpoint', 'parabolic');
+  const right = computeIntegralRiemannState(4.0, 8, 'right', 'parabolic');
+  const fine = computeIntegralRiemannState(4.0, 60, 'midpoint', 'parabolic');
 
-  assert.ok(Math.abs(coarseLeft.exactIntegral - 6.0) < 1e-9);
-  assert.ok(coarseLeft.riemannSum < coarseLeft.exactIntegral);
-  assert.ok(coarseRight.riemannSum > coarseRight.exactIntegral);
-  assert.ok(coarseMid.absError < coarseLeft.absError);
-  assert.ok(fineLeft.absError < coarseLeft.absError);
-  // Fundamental Theorem of Calculus: F'(b) = f(b) = 0.5*(3^2) + 0.5 = 5.0
-  assert.ok(Math.abs(coarseMid.boundaryRateFOfB - 5.0) < 1e-9);
+  assert.ok(Math.abs(mid.exactIntegral - 128 / 3) < 1e-9);
+  assert.ok(Math.abs(mid.centroidXM - 3.0) < 1e-9);
+  assert.ok(left.riemannSum < left.exactIntegral);
+  assert.ok(right.riemannSum > right.exactIntegral);
+  assert.ok(mid.absError < left.absError);
+  assert.ok(fine.absError < mid.absError);
+
+  // Linear w(x) = 5x on [0, 4]: exact = 40 kN, centroid = 2/3 * 4 = 2.6667 m
+  const lin = computeIntegralRiemannState(4.0, 16, 'midpoint', 'linear');
+  assert.ok(Math.abs(lin.exactIntegral - 40) < 1e-9);
+  assert.ok(Math.abs(lin.centroidXM - 8 / 3) < 1e-9);
 });
 
-test('computeForceEquilibrium2DState verifies 3 equations of equilibrium and rotational unbalance trap', () => {
-  // F1 = 100 kN at 60 deg (Fx = 50, Fy_down = 86.6025), at x1 = 2.0 m on 4.0 m beam
-  const balanced = computeForceEquilibrium2DState(100, 60, 2.0, 50, 43.3, 43.3);
-  assert.ok(Math.abs(balanced.sumFxKN) < 0.05);
-  assert.ok(Math.abs(balanced.sumFyKN) < 0.1);
-  assert.ok(Math.abs(balanced.sumMoKNm) < 0.1);
-  assert.equal(balanced.isInEquilibrium, true);
+test('computeForceEquilibrium2DState matches manifest Stage 5 6m beam example and detects manual unbalance', () => {
+  // Manifest Stage 5: 6m beam, P=50 kN at 3-4-5 slope (atan(4/3) ≈ 53.13°), x = 2 m
+  const deg345 = (Math.atan2(4, 3) * 180) / Math.PI;
+  const ex = computeForceEquilibrium2DState(50, deg345, 2.0, 0, false);
+  assert.ok(Math.abs(ex.fx1KN - 30) < 1e-6);
+  assert.ok(Math.abs(ex.fy1DownKN - 40) < 1e-6);
+  assert.ok(Math.abs(ex.axKN - -30) < 1e-6);
+  assert.ok(Math.abs(ex.byKN - 40 / 3) < 1e-6);
+  assert.ok(Math.abs(ex.ayKN - 80 / 3) < 1e-6);
+  assert.ok(Math.abs(ex.sumMbCheckKNm) < 1e-6);
+  assert.equal(ex.isInEquilibrium, true);
 
-  // Classic trap: off-center vertical load (80 kN at x1 = 1.0 m) split 50/50 => ΣFx=ΣFy=0 but ΣMA ≠ 0!
-  const spinning = computeForceEquilibrium2DState(80, 90, 1.0, 0, 40, 40);
-  assert.ok(Math.abs(spinning.sumFxKN) < 1e-6);
-  assert.ok(Math.abs(spinning.sumFyKN) < 1e-6);
-  assert.ok(Math.abs(spinning.sumMoKNm - 80) < 1e-6); // 40*4 - 80*1 = +80 kN·m
-  assert.equal(spinning.isInEquilibrium, false);
+  // Manual wrong reactions -> unbalanced
+  const wrong = computeForceEquilibrium2DState(50, deg345, 2.0, 0, true, -10, 20, 20);
+  assert.equal(wrong.isInEquilibrium, false);
+  assert.ok(Math.abs(wrong.sumMaKNm - 40) < 1e-6);
 });
 
-test('computeTrussJointsState satisfies equilibrium at all 6 joints and zero-force member rule', () => {
-  // Case 1: PE = 0 -> center post BE MUST be zero-force member
-  const s0 = computeTrussJointsState(40, 0, 3.0);
-  assert.equal(s0.reactionAyKN, 20);
-  assert.equal(s0.reactionCyKN, 20);
-  assert.equal(s0.members.length, 9);
-  const byId = Object.fromEntries(s0.members.map((m) => [m.id, m.forceKN]));
-  assert.equal(byId.BE, 0, 'Center post BE must be a zero-force member when PE = 0');
+test('computeTrussJointsState matches manifest Stage 5/6 5-joint Warren truss & BD zero-force diagonals', () => {
+  // Manifest Stage 5: P = 60 kN at C -> RAy=REy=30, AB=-10√13, AC=+20, BC=+10√13, BD=-40
+  const sC = computeTrussJointsState(60, 'C', 7, 3, 5);
+  assert.equal(sC.determinacyStatus, 'determinate');
+  assert.equal(sC.reactionAyKN, 30);
+  assert.equal(sC.reactionEyKN, 30);
+  const mC = Object.fromEntries(sC.members.map((m) => [m.id, m.forceKN]));
+  const tenRoot13 = 10 * Math.sqrt(13);
+  assert.ok(Math.abs(mC.AB + tenRoot13) < 1e-6);
+  assert.ok(Math.abs(mC.AC - 20) < 1e-6);
+  assert.ok(Math.abs(mC.BC - tenRoot13) < 1e-6);
+  assert.ok(Math.abs(mC.BD + 40) < 1e-6);
+  assert.ok(Math.abs(mC.CD - tenRoot13) < 1e-6);
+  assert.ok(Math.abs(mC.DE + tenRoot13) < 1e-6);
+  assert.ok(Math.abs(mC.CE - 20) < 1e-6);
 
-  // Verify ΣFx = 0 and ΣFy = 0 at EVERY joint for arbitrary load (PB=50, PE=30, H=2.5)
-  const s1 = computeTrussJointsState(50, 30, 2.5);
-  const m1 = Object.fromEntries(s1.members.map((m) => [m.id, m.forceKN]));
-  assert.ok(Math.abs(m1.BE - -30) < 1e-9, 'Post BE carries -PE compression when PE > 0');
+  // Asymmetric load at B (P = 80 kN): verify ΣFx = 0 and ΣFy = 0 at ALL 5 joints
+  const sB = computeTrussJointsState(80, 'B', 7, 3, 5);
+  const mB = Object.fromEntries(sB.members.map((m) => [m.id, m.forceKN]));
+  const L = Math.sqrt(13);
+  const c = 2 / L;
+  const s = 3 / L;
+  assert.ok(Math.abs(mB.AB * c + mB.AC) < 1e-6, 'Joint A ΣFx = 0');
+  assert.ok(Math.abs(sB.reactionAyKN + mB.AB * s) < 1e-6, 'Joint A ΣFy = 0');
+  assert.ok(Math.abs(-mB.AB * c + mB.BC * c + mB.BD) < 1e-6, 'Joint B ΣFx = 0');
+  assert.ok(Math.abs(-80 - mB.AB * s - mB.BC * s) < 1e-6, 'Joint B ΣFy = 0');
+  assert.ok(Math.abs(-mB.AC + mB.CE - mB.BC * c + mB.CD * c) < 1e-6, 'Joint C ΣFx = 0');
+  assert.ok(Math.abs(mB.BC * s + mB.CD * s) < 1e-6, 'Joint C ΣFy = 0');
 
-  const halfPanel = 2.0;
-  const diagLen = Math.hypot(halfPanel, s1.heightM);
-  const cosA = halfPanel / diagLen;
-  const sinA = s1.heightM / diagLen;
-
-  // Joint A: Ray up, AD (+cosA, +sinA), AB (+1, 0)
-  assert.ok(Math.abs(m1.AB + m1.AD * cosA) < 1e-6, 'Joint A ΣFx = 0');
-  assert.ok(Math.abs(s1.reactionAyKN + m1.AD * sinA) < 1e-6, 'Joint A ΣFy = 0');
-  // Joint D: AD (-cosA,-sinA), DB (+cosA,-sinA), DE (+1,0)
-  assert.ok(Math.abs(-m1.AD * cosA + m1.DB * cosA + m1.DE) < 1e-6, 'Joint D ΣFx = 0');
-  assert.ok(Math.abs(-m1.AD * sinA - m1.DB * sinA) < 1e-6, 'Joint D ΣFy = 0');
-  // Joint E: DE (-1,0), EF (+1,0), BE (0,-1), PE down
-  assert.ok(Math.abs(-m1.DE + m1.EF) < 1e-6, 'Joint E ΣFx = 0');
-  assert.ok(Math.abs(-m1.BE - s1.topCenterLoadKN) < 1e-6, 'Joint E ΣFy = 0');
-  // Joint B: AB (-1,0), BC (+1,0), DB (-cosA,+sinA), FB (+cosA,+sinA), BE (0,+1), PB down
-  assert.ok(Math.abs(-m1.AB + m1.BC - m1.DB * cosA + m1.FB * cosA) < 1e-6, 'Joint B ΣFx = 0');
-  assert.ok(Math.abs(m1.DB * sinA + m1.FB * sinA + m1.BE - s1.bottomLoadKN) < 1e-6, 'Joint B ΣFy = 0');
-
-  // Doubling truss depth H halves chord force magnitude |DE|
-  const shallow = computeTrussJointsState(40, 20, 2.0);
-  const deep = computeTrussJointsState(40, 20, 4.0);
-  const deShallow = Math.abs(shallow.members.find((m) => m.id === 'DE')!.forceKN);
-  const deDeep = Math.abs(deep.members.find((m) => m.id === 'DE')!.forceKN);
-  assert.ok(Math.abs(deShallow / deDeep - 2.0) < 1e-6);
+  // Symmetric top load BD: interior diagonals BC and CD MUST be exact zero-force members!
+  const sBD = computeTrussJointsState(60, 'BD', 7, 3, 5);
+  assert.deepEqual(sBD.zeroForceMemberIds, ['BC', 'CD']);
 });
 
-test('computeBeamBendingState matches classical simply-supported beam benchmarks', () => {
-  // Benchmark 1 (fac02/AGENTS.md): L=6m, P=12 kN at midspan a=3m, w=0 => RA=RB=6 kN, Mmax=18 kN·m
-  const b1 = computeBeamBendingState(12, 3.0, 0, 300);
-  assert.ok(Math.abs(b1.reactionAKN - 6.0) < 1e-6);
-  assert.ok(Math.abs(b1.reactionBKN - 6.0) < 1e-6);
-  assert.ok(Math.abs(b1.maxMomentKNm - 18.0) < 1e-3);
-  assert.ok(Math.abs(b1.maxMomentPosM - 3.0) < 0.05);
-  assert.ok(Math.abs(b1.samples[0].momentKNm) < 1e-9);
-  assert.ok(Math.abs(b1.samples[b1.samples.length - 1].momentKNm) < 1e-9);
+test('computeBeamBendingState matches manifest Stage 5/6 upright vs flat benchmarks and cantilever sign', () => {
+  // Manifest Stage 5: UDL L=6m, w=12 kN/m, b=200mm, h=400mm => RA=RB=36 kN, Mmax=54 kN·m, σmax=10.125 MPa
+  const upright = computeBeamBendingState('udl', 6, 12, 40, 200, 400);
+  assert.ok(Math.abs(upright.reactionAKN - 36) < 1e-6);
+  assert.ok(Math.abs(upright.maxAbsMomentKNm - 54) < 1e-3);
+  assert.ok(Math.abs(upright.maxBendingStressMPa - 10.125) < 1e-4);
 
-  // Benchmark 2: Pure UDL w=8 kN/m on L=6m => RA=RB=24 kN, Mmax = wL^2/8 = 36 kN·m
-  const b2 = computeBeamBendingState(0, 3.0, 8, 300);
-  assert.ok(Math.abs(b2.reactionAKN - 24.0) < 1e-6);
-  assert.ok(Math.abs(b2.maxMomentKNm - 36.0) < 1e-3);
+  // Manifest Stage 6: Flat 400×200 => I drops 4×, σmax doubles to 20.25 MPa!
+  const flat = computeBeamBendingState('udl', 6, 12, 40, 400, 200);
+  assert.ok(Math.abs(upright.inertiaMm4 / flat.inertiaMm4 - 4.0) < 1e-6);
+  assert.ok(Math.abs(flat.maxBendingStressMPa - 20.25) < 1e-4);
 
-  // Benchmark 3: Section depth scaling (h -> 2h => I scales 8x, S scales 4x => σ drops 4x, δ drops 8x)
-  const h200 = computeBeamBendingState(20, 3.0, 6, 200);
-  const h400 = computeBeamBendingState(20, 3.0, 6, 400);
-  assert.ok(Math.abs(h200.maxBendingStressMPa / h400.maxBendingStressMPa - 4.0) < 1e-4);
-  assert.ok(Math.abs(h200.maxDeflectionMm / h400.maxDeflectionMm - 8.0) < 1e-4);
+  // Cantilever: L=4m, P=20 kN => RA=20 kN, M_A = -80 kN·m (negative hogging moment)
+  const cant = computeBeamBendingState('cantilever', 4, 12, 20, 200, 400);
+  assert.equal(cant.reactionAKN, 20);
+  assert.equal(cant.fixedMomentAKNm, -80);
+  assert.ok(cant.maxMomentSignedKNm < 0);
 });

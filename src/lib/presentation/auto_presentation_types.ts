@@ -1,14 +1,9 @@
-export interface StageAudioUrls {
-  primaryUrl: string;
-  fallbackUrl: string;
-}
-
 export type AutoPresentationLessonId =
   | 'f12_b2'
   | 'f1_statics_basics'
   | 'f1_stress_strain'
   | 'f12_b1'
-  | 'f12_b4'
+  | 'f12_b5'
   | 'f1_equilibrium'
   | 'f1_trusses'
   | 'f1_bending';
@@ -27,7 +22,14 @@ export interface DerivativeStagePreset {
   kind: 'derivative';
   x0: number;
   dx: number;
-  highlightMode: 'slope' | 'secant' | 'power_rule' | 'turning_point' | 'beam_slope';
+  highlightMode:
+    | 'slope'
+    | 'secant'
+    | 'tangent'
+    | 'turning_point'
+    | 'engineering'
+    | 'power_rule'
+    | 'beam_slope';
 }
 
 export interface StaticsStagePreset {
@@ -36,7 +38,15 @@ export interface StaticsStagePreset {
   angleDeg: number;
   force2KN: number;
   leverArmM: number;
-  highlightMode: 'push_pull' | 'components' | 'fbd' | 'force_balance' | 'moment_balance';
+  highlightMode:
+    | 'intro'
+    | 'push_pull'
+    | 'fbd'
+    | 'components'
+    | 'force_balance'
+    | 'moment'
+    | 'moment_balance'
+    | 'equilibrium';
 }
 
 export interface StressStrainStagePreset {
@@ -45,7 +55,13 @@ export interface StressStrainStagePreset {
   areaCm2: number;
   modulusGPa: number;
   yieldMPa: number;
-  highlightMode: 'load_area' | 'strain' | 'hooke' | 'yield_plastic' | 'safety_factor';
+  highlightMode:
+    | 'load_area'
+    | 'strain'
+    | 'hooke'
+    | 'yield_plastic'
+    | 'design_safety'
+    | 'safety_factor';
 }
 
 export type LimitMode = 'continuous' | 'removable' | 'jump' | 'infinite';
@@ -53,19 +69,42 @@ export type LimitMode = 'continuous' | 'removable' | 'jump' | 'infinite';
 export interface LimitContinuityStagePreset {
   kind: 'limit_continuity';
   xApproach: number;
-  mode: LimitMode;
+  targetC: number;
+  gap: number;
   epsilon: number;
-  showEpsilonDelta: boolean;
+  pwK: number;
+  mode: LimitMode;
+  highlightMode:
+    | 'approach'
+    | 'one_sided'
+    | 'removable_hole'
+    | 'jump_gap'
+    | 'infinite_asymptote'
+    | 'continuity_check'
+    | 'epsilon_delta'
+    | 'ivt'
+    | 'engineering';
 }
 
+export type IntegralLoadType = 'linear' | 'parabolic' | 'sinusoidal';
 export type RiemannRule = 'left' | 'midpoint' | 'right';
 
 export interface IntegralRiemannStagePreset {
   kind: 'integral_riemann';
+  loadType: IntegralLoadType;
   upperB: number;
   subdivisionsN: number;
   rule: RiemannRule;
-  highlightFtc: boolean;
+  highlightMode:
+    | 'accumulation'
+    | 'left_right'
+    | 'midpoint'
+    | 'limit_exact'
+    | 'area_function'
+    | 'ftc_slope'
+    | 'antiderivative'
+    | 'techniques'
+    | 'civil_apps';
 }
 
 export interface ForceEquilibrium2DStagePreset {
@@ -73,27 +112,65 @@ export interface ForceEquilibrium2DStagePreset {
   force1KN: number;
   angleDeg: number;
   loadPosM: number;
+  horizHKN: number;
   haKN: number;
   vaKN: number;
   vbKN: number;
-  focusMode: 'fbd' | 'fx' | 'fy' | 'moment' | 'full_balance';
+  manualCheck: boolean;
+  highlightMode:
+    | 'intro'
+    | 'fbd'
+    | 'components'
+    | 'sum_fx'
+    | 'sum_fy'
+    | 'sum_m'
+    | 'couple_trap'
+    | 'resultant_check'
+    | 'workflow';
 }
+
+export type TrussLoadCase = 'C' | 'B' | 'D' | 'BD';
 
 export interface TrussJointsStagePreset {
   kind: 'truss_joints';
-  bottomLoadKN: number;
-  topCenterLoadKN: number;
-  trussHeightM: number;
-  focusJoint: 'A' | 'B' | 'D' | 'E' | 'all';
+  loadKN: number;
+  loadCase: TrussLoadCase;
+  detM: number;
+  detR: number;
+  detJ: number;
+  focusJoint: 'A' | 'B' | 'C' | 'D' | 'E' | null;
+  highlightMode:
+    | 'triangles'
+    | 'axial_tc'
+    | 'reactions'
+    | 'joint_a'
+    | 'joint_d'
+    | 'zero_force'
+    | 'wake_member'
+    | 'sections_depth'
+    | 'synthesis';
 }
+
+export type BeamLoadType = 'udl' | 'point' | 'cantilever';
 
 export interface BeamBendingStagePreset {
   kind: 'beam_bending';
-  pointLoadKN: number;
-  loadPosM: number;
+  loadType: BeamLoadType;
+  spanM: number;
   udlKNm: number;
+  pointLoadKN: number;
+  sectionWidthMm: number;
   sectionHeightMm: number;
-  focusDiagram: 'beam' | 'shear' | 'moment' | 'stress' | 'deflection';
+  highlightMode:
+    | 'bending_fibers'
+    | 'reactions'
+    | 'shear_diagram'
+    | 'moment_diagram'
+    | 'superposition'
+    | 'flexure_stress'
+    | 'section_depth'
+    | 'deflection'
+    | 'design_check';
 }
 
 export type StageSimulatorPreset =
@@ -110,6 +187,7 @@ export interface AutoPresentationStage {
   id: string;
   index: number;
   titleFa: string;
+  shortTitleFa?: string;
   titleEn: string;
   analogyFa: string;
   analogyEn: string;
@@ -121,10 +199,10 @@ export interface AutoPresentationStage {
   /** Optional common student misconception or exam trap. */
   commonTrapFa?: string;
   commonTrapEn?: string;
-  /** Short cue shown on older 5-stage decks. */
+  /** Short cue shown on pilot 5-stage decks. */
   narrationCueFa: string;
   narrationCueEn: string;
-  /** Full colloquial Persian/English spoken narration script synced to this stage. */
+  /** Exact full Persian/English spoken narration script synced to this stage. */
   narrationScriptFa?: string;
   narrationScriptEn?: string;
   audioPath: string;
@@ -157,4 +235,9 @@ export interface RelatedPresentationLink {
   descriptionFa: string;
   descriptionEn: string;
   stageCount: number;
+}
+
+export interface StageAudioUrls {
+  primaryUrl: string;
+  fallbackUrl: string;
 }

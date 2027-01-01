@@ -1,4 +1,10 @@
-import type { LimitMode, RiemannRule } from './auto_presentation_types';
+import type {
+  BeamLoadType,
+  IntegralLoadType,
+  LimitMode,
+  RiemannRule,
+  TrussLoadCase,
+} from './auto_presentation_types';
 
 /**
  * Computes a safe bounded watchdog timer (ms) so auto-advance never hangs
@@ -27,7 +33,7 @@ export function computeWatchdogTimeoutMs(
 }
 
 // =============================================================================
-// 1. DERIVATIVE (f12_b2)
+// 1. DERIVATIVE (f12_b2 — pilot deck unchanged)
 // =============================================================================
 
 export interface DerivativeSimState {
@@ -66,7 +72,7 @@ export function computeDerivativeState(x0: number, dx: number): DerivativeSimSta
 }
 
 // =============================================================================
-// 2. STATICS BASICS (f1_statics_basics)
+// 2. STATICS BASICS (f1_statics_basics — pilot deck unchanged)
 // =============================================================================
 
 export interface StaticsSimState {
@@ -120,7 +126,7 @@ export function computeStaticsEquilibriumState(
 }
 
 // =============================================================================
-// 3. STRESS & STRAIN (f1_stress_strain)
+// 3. STRESS & STRAIN (f1_stress_strain — pilot deck unchanged)
 // =============================================================================
 
 export type MaterialRegime = 'elastic' | 'yielding' | 'plastic';
@@ -214,78 +220,108 @@ export function computeStressStrainState(
 }
 
 // =============================================================================
-// 4. LIMITS & CONTINUITY (f12_b1)
+// 4. LIMITS & CONTINUITY (f12_b1 — manifest controls: x, c, gap, epsilon, k, mode)
 // =============================================================================
 
 export interface LimitContinuitySimState {
-  targetA: number;
+  targetC: number;
   x: number;
-  distanceToA: number;
+  distanceToC: number;
+  gap: number;
+  pwK: number;
+  piecewiseLeftAt3: number;
+  piecewiseRightAt3: number;
+  piecewiseLocked: boolean;
   mode: LimitMode;
   fx: number | null;
-  fa: number | null;
+  fc: number | null;
   leftLimit: number | null;
   rightLimit: number | null;
   limitValue: number | null;
   limitExists: boolean;
-  isContinuousAtA: boolean;
+  isContinuousAtC: boolean;
   epsilon: number;
   delta: number | null;
   withinEpsilonBand: boolean;
   withinDeltaBand: boolean;
 }
 
-export function evaluateLimitFunction(x: number, mode: LimitMode): number | null {
-  const a = 2;
+/**
+ * Evaluates the interactive limit curve around configurable target point `c` and `gap`:
+ * - continuous: f(x) = 0.5(x - c) + 2.0 (smooth slope 0.5, limit = f(c) = 2.0)
+ * - removable:  f(x) = 0.5(x - c) + 2.0 for x != c, displaced dot at f(c) = 2.0 - gap
+ * - jump:       left branch 0.4(x - c) + 1.5, right branch 0.4(x - c) + 1.5 + gap
+ * - infinite:   f(x) = 0.8 / (x - c)^2 -> +infinity as x -> c
+ */
+export function evaluateLimitFunction(
+  x: number,
+  mode: LimitMode,
+  targetC = 0,
+  gap = 2.0
+): number | null {
   const epsEq = 1e-6;
+  const dx = x - targetC;
   if (mode === 'continuous') {
-    return 0.75 * x + 1.0; // at x=2 -> 2.5
+    return 0.5 * dx + 2.0;
   }
   if (mode === 'removable') {
-    // f(x) = (x^2 - 4)/(x - 2) = x + 2 for x != 2; hole at (2, 4), defined dot at (2, 1.5)
-    if (Math.abs(x - a) < epsEq) return 1.5;
-    return (x * x - 4) / (x - 2);
+    if (Math.abs(dx) < epsEq) return 2.0 - gap;
+    return 0.5 * dx + 2.0;
   }
   if (mode === 'jump') {
-    // Left branch: 0.4x + 0.7 (limit 1.5 at x=2-); Right branch: 0.4x + 2.7 (value 3.5 at x=2+)
-    return x < a ? 0.4 * x + 0.7 : 0.4 * x + 2.7;
+    return dx < 0 ? 0.4 * dx + 1.5 : 0.4 * dx + 1.5 + gap;
   }
-  // infinite: f(x) = 0.6 / (x - 2)^2 -> +infinity as x -> 2
-  const denom = (x - a) * (x - a);
+  const denom = dx * dx;
   if (denom < 1e-4) return null;
-  return 0.6 / denom;
+  return 0.8 / denom;
 }
 
 export function computeLimitContinuityState(
   xApproach: number,
   mode: LimitMode,
-  epsilon = 0.5
+  epsilon = 0.6,
+  targetC = 0,
+  gap = 2.0,
+  pwK = 0
 ): LimitContinuitySimState {
-  const targetA = 2;
-  const x = Math.max(0.4, Math.min(3.6, Number.isFinite(xApproach) ? xApproach : 1.5));
-  const safeEps = Math.max(0.15, Math.min(1.2, Number.isFinite(epsilon) ? epsilon : 0.5));
-  const distanceToA = Math.abs(x - targetA);
-  const fx = evaluateLimitFunction(x, mode);
-  const fa = evaluateLimitFunction(targetA, mode);
+  const c = Math.max(-2, Math.min(2, Number.isFinite(targetC) ? targetC : 0));
+  const x = Math.max(-4, Math.min(4, Number.isFinite(xApproach) ? xApproach : 1.2));
+  const safeGap = Math.max(0, Math.min(3, Number.isFinite(gap) ? gap : 2.0));
+  const safeEps = Math.max(0.2, Math.min(1.5, Number.isFinite(epsilon) ? epsilon : 0.6));
+  const safeK = Math.max(0, Math.min(5, Number.isFinite(pwK) ? pwK : 0));
+
+  const distanceToC = Math.abs(x - c);
+  const fx = evaluateLimitFunction(x, mode, c, safeGap);
+  const fc = evaluateLimitFunction(c, mode, c, safeGap);
+
+  // Stage 6 civil engineering piecewise foundation problem at x = 3m:
+  // Left: 2x + 1 -> 7 at x=3; Right: x^2 - k -> 9 - k at x=3 => continuous when k = 2
+  const piecewiseLeftAt3 = 7;
+  const piecewiseRightAt3 = 9 - safeK;
+  const piecewiseLocked = Math.abs(piecewiseRightAt3 - piecewiseLeftAt3) < 1e-6;
 
   if (mode === 'continuous') {
-    const L = 2.5; // 0.75*2 + 1
-    // |0.75x + 1 - 2.5| = 0.75|x - 2| < eps => delta = eps / 0.75
-    const delta = safeEps / 0.75;
-    const withinDeltaBand = distanceToA < delta;
+    const L = 2.0;
+    const delta = safeEps / 0.5;
+    const withinDeltaBand = distanceToC < delta;
     const withinEpsilonBand = fx !== null && Math.abs(fx - L) < safeEps;
     return {
-      targetA,
+      targetC: c,
       x,
-      distanceToA,
+      distanceToC,
+      gap: safeGap,
+      pwK: safeK,
+      piecewiseLeftAt3,
+      piecewiseRightAt3,
+      piecewiseLocked,
       mode,
       fx,
-      fa,
+      fc,
       leftLimit: L,
       rightLimit: L,
       limitValue: L,
       limitExists: true,
-      isContinuousAtA: true,
+      isContinuousAtC: true,
       epsilon: safeEps,
       delta,
       withinEpsilonBand,
@@ -294,23 +330,28 @@ export function computeLimitContinuityState(
   }
 
   if (mode === 'removable') {
-    const L = 4.0; // lim (x^2 - 4)/(x - 2) = 4
-    // |(x + 2) - 4| = |x - 2| < eps => delta = eps
-    const delta = safeEps;
-    const withinDeltaBand = distanceToA > 1e-6 && distanceToA < delta;
-    const withinEpsilonBand = fx !== null && distanceToA > 1e-6 && Math.abs(fx - L) < safeEps;
+    const L = 2.0;
+    const delta = safeEps / 0.5;
+    const isCont = safeGap < 1e-6;
+    const withinDeltaBand = distanceToC > 1e-6 && distanceToC < delta;
+    const withinEpsilonBand = fx !== null && distanceToC > 1e-6 && Math.abs(fx - L) < safeEps;
     return {
-      targetA,
+      targetC: c,
       x,
-      distanceToA,
+      distanceToC,
+      gap: safeGap,
+      pwK: safeK,
+      piecewiseLeftAt3,
+      piecewiseRightAt3,
+      piecewiseLocked,
       mode,
       fx,
-      fa,
+      fc,
       leftLimit: L,
       rightLimit: L,
       limitValue: L,
       limitExists: true,
-      isContinuousAtA: false,
+      isContinuousAtC: isCont,
       epsilon: safeEps,
       delta,
       withinEpsilonBand,
@@ -319,38 +360,50 @@ export function computeLimitContinuityState(
   }
 
   if (mode === 'jump') {
+    const lLim = 1.5;
+    const rLim = 1.5 + safeGap;
+    const exists = safeGap < 1e-6;
     return {
-      targetA,
+      targetC: c,
       x,
-      distanceToA,
+      distanceToC,
+      gap: safeGap,
+      pwK: safeK,
+      piecewiseLeftAt3,
+      piecewiseRightAt3,
+      piecewiseLocked,
       mode,
       fx,
-      fa,
-      leftLimit: 1.5,
-      rightLimit: 3.5,
-      limitValue: null,
-      limitExists: false,
-      isContinuousAtA: false,
+      fc,
+      leftLimit: lLim,
+      rightLimit: rLim,
+      limitValue: exists ? lLim : null,
+      limitExists: exists,
+      isContinuousAtC: exists,
       epsilon: safeEps,
-      delta: null,
-      withinEpsilonBand: false,
-      withinDeltaBand: false,
+      delta: exists ? safeEps / 0.4 : null,
+      withinEpsilonBand: exists && fx !== null && Math.abs(fx - lLim) < safeEps,
+      withinDeltaBand: exists && distanceToC < safeEps / 0.4,
     };
   }
 
-  // infinite discontinuity
   return {
-    targetA,
+    targetC: c,
     x,
-    distanceToA,
+    distanceToC,
+    gap: safeGap,
+    pwK: safeK,
+    piecewiseLeftAt3,
+    piecewiseRightAt3,
+    piecewiseLocked,
     mode,
     fx,
-    fa: null,
+    fc: null,
     leftLimit: null,
     rightLimit: null,
     limitValue: null,
     limitExists: false,
-    isContinuousAtA: false,
+    isContinuousAtC: false,
     epsilon: safeEps,
     delta: null,
     withinEpsilonBand: false,
@@ -359,7 +412,7 @@ export function computeLimitContinuityState(
 }
 
 // =============================================================================
-// 5. INTEGRAL & RIEMANN SUMS (f12_b4)
+// 5. DEFINITE INTEGRAL & RIEMANN SUMS (f12_b5 — manifest controls: loadType, n, b, rule)
 // =============================================================================
 
 export interface RiemannRect {
@@ -371,6 +424,7 @@ export interface RiemannRect {
 }
 
 export interface IntegralRiemannSimState {
+  loadType: IntegralLoadType;
   lowerA: number;
   upperB: number;
   subdivisionsN: number;
@@ -378,30 +432,49 @@ export interface IntegralRiemannSimState {
   dx: number;
   riemannSum: number;
   exactIntegral: number;
+  centroidXM: number;
   absError: number;
   relativeErrorPct: number;
-  boundaryRateFOfB: number; // F'(b) = f(b) via Fundamental Theorem of Calculus
+  boundaryRateFOfB: number;
   rectangles: readonly RiemannRect[];
 }
 
-/** Integrand: f(x) = 0.5x² + 0.5 (smooth, positive, convex -> clear left/midpoint/right convergence). */
-export function integralFn(x: number): number {
-  return 0.5 * x * x + 0.5;
+/** Manifest distributed load profiles w(x) in kN/m over x ∈ [0, 4] m. */
+export function integralLoadFn(x: number, loadType: IntegralLoadType = 'parabolic'): number {
+  if (loadType === 'linear') return 5 * x;
+  if (loadType === 'sinusoidal') return 8 + 6 * Math.sin((Math.PI * x) / 4);
+  return 2 * x * x; // parabolic default: w(x) = 2x²
 }
 
-/** Exact antiderivative F(x) = x³/6 + 0.5x (with F(0) = 0). */
-export function antiderivativeFn(x: number): number {
-  return (x * x * x) / 6 + 0.5 * x;
+/** Exact antiderivative F(x) = ∫_0^x w(t) dt in kN. */
+export function integralExactArea(b: number, loadType: IntegralLoadType = 'parabolic'): number {
+  if (loadType === 'linear') return 2.5 * b * b;
+  if (loadType === 'sinusoidal') {
+    return 8 * b + (24 / Math.PI) * (1 - Math.cos((Math.PI * b) / 4));
+  }
+  return (2 * b * b * b) / 3;
+}
+
+/** Exact first moment ∫_0^b x·w(x) dx in kN·m for resultant centroid x̄. */
+export function integralFirstMoment(b: number, loadType: IntegralLoadType = 'parabolic'): number {
+  if (loadType === 'linear') return (5 * b * b * b) / 3;
+  if (loadType === 'sinusoidal') {
+    const k = Math.PI / 4;
+    // ∫_0^b 8x dx + 6 * [sin(kb)/k^2 - b*cos(kb)/k]
+    return 4 * b * b + 6 * (Math.sin(k * b) / (k * k) - (b * Math.cos(k * b)) / k);
+  }
+  return 0.5 * b * b * b * b;
 }
 
 export function computeIntegralRiemannState(
   upperB: number,
   subdivisionsN: number,
-  rule: RiemannRule = 'midpoint'
+  rule: RiemannRule = 'midpoint',
+  loadType: IntegralLoadType = 'parabolic'
 ): IntegralRiemannSimState {
   const lowerA = 0;
-  const b = Math.max(0.5, Math.min(3.0, Number.isFinite(upperB) ? upperB : 2.0));
-  const n = Math.max(2, Math.min(32, Math.round(Number.isFinite(subdivisionsN) ? subdivisionsN : 6)));
+  const b = Math.max(0.4, Math.min(4.0, Number.isFinite(upperB) ? upperB : 4.0));
+  const n = Math.max(2, Math.min(60, Math.round(Number.isFinite(subdivisionsN) ? subdivisionsN : 8)));
   const dx = (b - lowerA) / n;
 
   const rectangles: RiemannRect[] = [];
@@ -410,18 +483,21 @@ export function computeIntegralRiemannState(
     const x0 = lowerA + i * dx;
     const x1 = x0 + dx;
     const sampleX = rule === 'left' ? x0 : rule === 'right' ? x1 : (x0 + x1) * 0.5;
-    const height = integralFn(sampleX);
+    const height = integralLoadFn(sampleX, loadType);
     const area = height * dx;
     riemannSum += area;
     rectangles.push({ x0, x1, sampleX, height, area });
   }
 
-  const exactIntegral = antiderivativeFn(b) - antiderivativeFn(lowerA);
+  const exactIntegral = integralExactArea(b, loadType);
+  const firstMoment = integralFirstMoment(b, loadType);
+  const centroidXM = exactIntegral > 1e-9 ? firstMoment / exactIntegral : b / 2;
   const absError = Math.abs(riemannSum - exactIntegral);
   const relativeErrorPct = exactIntegral > 1e-9 ? (absError / exactIntegral) * 100 : 0;
-  const boundaryRateFOfB = integralFn(b);
+  const boundaryRateFOfB = integralLoadFn(b, loadType);
 
   return {
+    loadType,
     lowerA,
     upperB: b,
     subdivisionsN: n,
@@ -429,6 +505,7 @@ export function computeIntegralRiemannState(
     dx,
     riemannSum,
     exactIntegral,
+    centroidXM,
     absError,
     relativeErrorPct,
     boundaryRateFOfB,
@@ -437,7 +514,7 @@ export function computeIntegralRiemannState(
 }
 
 // =============================================================================
-// 6. 2D RIGID-BODY FORCE EQUILIBRIUM (f1_equilibrium)
+// 6. 2D FORCE EQUILIBRIUM (f1_equilibrium — manifest 6m beam, P, θ, x, H, manual Ax/Ay/By)
 // =============================================================================
 
 export interface ForceEquilibrium2DSimState {
@@ -445,18 +522,20 @@ export interface ForceEquilibrium2DSimState {
   force1KN: number;
   angleDeg: number;
   loadPosM: number;
-  fx1KN: number; // +x (rightward)
-  fy1DownKN: number; // downward magnitude
-  haKN: number; // leftward reaction at A (-x)
-  vaKN: number; // upward reaction at A (+y)
-  vbKN: number; // upward reaction at B (+y)
-  sumFxKN: number; // +x positive
-  sumFyKN: number; // +y positive
-  sumMoKNm: number; // CCW positive about A (x=0)
+  horizHKN: number;
+  fx1KN: number;
+  fy1DownKN: number;
+  axKN: number; // +x right (negative = leftward resisting rightward Fx)
+  ayKN: number; // +y up
+  byKN: number; // +y up
+  sumFxKN: number;
+  sumFyKN: number;
+  sumMaKNm: number; // CCW positive about A
+  sumMbCheckKNm: number; // independent equilibrium check about B
   resultantKN: number;
-  exactHaKN: number;
-  exactVaKN: number;
-  exactVbKN: number;
+  exactAxKN: number;
+  exactAyKN: number;
+  exactByKN: number;
   fxBalanced: boolean;
   fyBalanced: boolean;
   momentBalanced: boolean;
@@ -464,42 +543,54 @@ export interface ForceEquilibrium2DSimState {
 }
 
 /**
- * Rigid beam of span L = 4.0 m with pin A (x=0) and roller B (x=4 m).
- * Active force F1 pulls downward-right at angle θ below +x at x = loadPosM.
- * Right-hand sign convention: +x right, +y up, +M_A counter-clockwise.
+ * 6.0 m simply supported beam (Pin A at x=0, Roller B at x=6 m) matching manifest Stage 4 & 5:
+ * Default P = 50 kN at θ = 53° (3-4-5 slope), x = 2.0 m, H = 0 =>
+ * Fx ≈ 30 kN right, Fy ≈ 40 kN down => Ax ≈ -30 kN, By ≈ 13.33 kN, Ay ≈ 26.67 kN.
  */
 export function computeForceEquilibrium2DState(
   force1KN: number,
   angleDeg: number,
   loadPosM: number,
-  haKN: number,
-  vaKN: number,
-  vbKN: number
+  horizHKN = 0,
+  manualCheck = false,
+  manualAxKN = -30,
+  manualAyKN = 27,
+  manualByKN = 13
 ): ForceEquilibrium2DSimState {
-  const spanM = 4.0;
-  const f1 = Math.max(10, Math.min(100, Number.isFinite(force1KN) ? force1KN : 60));
+  const spanM = 6.0;
+  const f1 = Math.max(10, Math.min(120, Number.isFinite(force1KN) ? force1KN : 50));
   const theta = Math.max(0, Math.min(90, Number.isFinite(angleDeg) ? angleDeg : 53));
-  const pos = Math.max(0.5, Math.min(3.5, Number.isFinite(loadPosM) ? loadPosM : 2.0));
-  const ha = Math.max(0, Math.min(100, Number.isFinite(haKN) ? haKN : 0));
-  const va = Math.max(0, Math.min(100, Number.isFinite(vaKN) ? vaKN : 0));
-  const vb = Math.max(0, Math.min(100, Number.isFinite(vbKN) ? vbKN : 0));
+  const pos = Math.max(0.5, Math.min(5.5, Number.isFinite(loadPosM) ? loadPosM : 2.0));
+  const H = Math.max(-60, Math.min(60, Number.isFinite(horizHKN) ? horizHKN : 0));
 
   const rad = (theta * Math.PI) / 180;
   const fx1KN = f1 * Math.cos(rad);
   const fy1DownKN = f1 * Math.sin(rad);
 
-  const exactHaKN = fx1KN;
-  const exactVbKN = (fy1DownKN * pos) / spanM;
-  const exactVaKN = fy1DownKN - exactVbKN;
+  const exactAxKN = -(fx1KN + H);
+  const exactByKN = (fy1DownKN * pos) / spanM;
+  const exactAyKN = fy1DownKN - exactByKN;
 
-  const sumFxKN = fx1KN - ha;
-  const sumFyKN = va + vb - fy1DownKN;
-  const sumMoKNm = vb * spanM - fy1DownKN * pos;
+  const axKN = manualCheck
+    ? Math.max(-150, Math.min(100, Number.isFinite(manualAxKN) ? manualAxKN : exactAxKN))
+    : exactAxKN;
+  const ayKN = manualCheck
+    ? Math.max(-40, Math.min(150, Number.isFinite(manualAyKN) ? manualAyKN : exactAyKN))
+    : exactAyKN;
+  const byKN = manualCheck
+    ? Math.max(-40, Math.min(150, Number.isFinite(manualByKN) ? manualByKN : exactByKN))
+    : exactByKN;
+
+  const sumFxKN = fx1KN + H + axKN;
+  const sumFyKN = ayKN + byKN - fy1DownKN;
+  const sumMaKNm = byKN * spanM - fy1DownKN * pos;
+  // Independent check about B (CCW positive): +Fy*(L-x) - Ay*L
+  const sumMbCheckKNm = fy1DownKN * (spanM - pos) - ayKN * spanM;
   const resultantKN = Math.hypot(sumFxKN, sumFyKN);
 
   const fxBalanced = Math.abs(sumFxKN) <= 1.2;
   const fyBalanced = Math.abs(sumFyKN) <= 1.2;
-  const momentBalanced = Math.abs(sumMoKNm) <= 2.5;
+  const momentBalanced = Math.abs(sumMaKNm) <= 2.5;
   const isInEquilibrium = fxBalanced && fyBalanced && momentBalanced;
 
   return {
@@ -507,18 +598,20 @@ export function computeForceEquilibrium2DState(
     force1KN: f1,
     angleDeg: theta,
     loadPosM: pos,
+    horizHKN: H,
     fx1KN,
     fy1DownKN,
-    haKN: ha,
-    vaKN: va,
-    vbKN: vb,
+    axKN,
+    ayKN,
+    byKN,
     sumFxKN,
     sumFyKN,
-    sumMoKNm,
+    sumMaKNm,
+    sumMbCheckKNm,
     resultantKN,
-    exactHaKN,
-    exactVaKN,
-    exactVbKN,
+    exactAxKN,
+    exactAyKN,
+    exactByKN,
     fxBalanced,
     fyBalanced,
     momentBalanced,
@@ -527,28 +620,31 @@ export function computeForceEquilibrium2DState(
 }
 
 // =============================================================================
-// 7. DETERMINATE TRUSS — METHOD OF JOINTS & ZERO-FORCE MEMBER (f1_trusses)
+// 7. 5-JOINT 7-MEMBER WARREN TRUSS (f1_trusses — manifest exact geometry!)
 // =============================================================================
 
 export type TrussMemberState = 'tension' | 'compression' | 'zero';
 
 export interface TrussMemberResult {
   id: string;
-  from: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
-  to: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
-  forceKN: number; // + tension, - compression, 0 zero-force
+  from: 'A' | 'B' | 'C' | 'D' | 'E';
+  to: 'A' | 'B' | 'C' | 'D' | 'E';
+  forceKN: number; // + Tension (کشش), - Compression (فشار), 0 Zero-force
   state: TrussMemberState;
 }
 
 export interface TrussJointsSimState {
   spanM: number;
   heightM: number;
-  bottomLoadKN: number;
-  topCenterLoadKN: number;
-  angleDeg: number;
+  loadKN: number;
+  loadCase: TrussLoadCase;
   reactionAyKN: number;
-  reactionCyKN: number;
+  reactionEyKN: number;
   reactionAxKN: number;
+  detM: number;
+  detR: number;
+  detJ: number;
+  determinacyStatus: 'determinate' | 'indeterminate' | 'unstable';
   members: readonly TrussMemberResult[];
   zeroForceMemberIds: readonly string[];
   maxTensionKN: number;
@@ -561,45 +657,60 @@ function classifyTrussForce(forceKN: number): TrussMemberState {
 }
 
 /**
- * Exact statically determinate 6-joint, 9-member symmetric truss (m + r = 9 + 3 = 12 = 2j):
- *   A(0,0) [Pin], B(4,0), C(8,0) [Roller], D(2,H), E(4,H), F(6,H).
- * Vertical center post BE is a textbook zero-force member whenever topCenterLoadKN === 0.
- * Positive member force = Tension (کشش); Negative = Compression (فشار).
+ * Exact statically determinate 5-joint, 7-member Warren truss matching manifest Stages 4, 5, 6:
+ *   Bottom chord: A(0, 0) [Pin], C(4, 0), E(8, 0) [Roller]
+ *   Top chord:    B(2, 3), D(6, 3)  (slope dx = 2 m, dy = 3 m, L_diag = √13 m)
+ *   Members (7):  AB, BC, CD, DE, AC, CE, BD   (m + r = 7 + 3 = 10 = 2j)
+ *
+ * Benchmarks verified directly against manifest narration:
+ * - LoadCase 'C' with P = 60 kN:
+ *     R_Ay = R_Ey = 30 kN, N_AB = N_DE = -10√13 (-36.06 kN C),
+ *     N_AC = N_CE = +20 kN (T), N_BC = N_CD = +10√13 (+36.06 kN T), N_BD = -40 kN (C)
+ * - LoadCase 'BD' (symmetric P/2 on B & P/2 on D):
+ *     Diagonals BC and CD are exact ZERO-FORCE members (N_BC = N_CD = 0)!
  */
 export function computeTrussJointsState(
-  bottomLoadKN: number,
-  topCenterLoadKN: number,
-  trussHeightM: number
+  loadKN: number,
+  loadCase: TrussLoadCase = 'C',
+  detM = 7,
+  detR = 3,
+  detJ = 5
 ): TrussJointsSimState {
   const spanM = 8.0;
-  const H = Math.max(1.5, Math.min(4.0, Number.isFinite(trussHeightM) ? trussHeightM : 2.5));
-  const PB = Math.max(0, Math.min(120, Number.isFinite(bottomLoadKN) ? bottomLoadKN : 60));
-  const PE = Math.max(0, Math.min(60, Number.isFinite(topCenterLoadKN) ? topCenterLoadKN : 0));
-
+  const heightM = 3.0;
   const halfPanel = 2.0;
-  const diagLen = Math.hypot(halfPanel, H);
-  const sinA = H / diagLen;
-  const cotA = halfPanel / H;
-  const angleDeg = (Math.atan2(H, halfPanel) * 180) / Math.PI;
+  const diagLen = Math.hypot(halfPanel, heightM); // √13
+  const sinT = heightM / diagLen;
+  const cotT = halfPanel / heightM; // 2/3
+
+  const P = Math.max(10, Math.min(100, Number.isFinite(loadKN) ? loadKN : 60));
+
+  // External downward nodal loads (PB at B(2,3), PC at C(4,0), PD at D(6,3))
+  const pB = loadCase === 'B' ? P : loadCase === 'BD' ? P / 2 : 0;
+  const pC = loadCase === 'C' ? P : 0;
+  const pD = loadCase === 'D' ? P : loadCase === 'BD' ? P / 2 : 0;
 
   const reactionAxKN = 0;
-  const reactionAyKN = (PB + PE) / 2;
-  const reactionCyKN = (PB + PE) / 2;
+  const reactionEyKN = (pB * 2 + pC * 4 + pD * 6) / spanM;
+  const reactionAyKN = pB + pC + pD - reactionEyKN;
 
-  // Joint E: collinear horizontal DE & EF + vertical BE
-  const nBE = -PE;
-  // Joint A: pin support
-  const nAD = -reactionAyKN / sinA;
-  const nAB = reactionAyKN * cotA;
-  // Joint C: roller support (symmetric)
-  const nFC = -reactionCyKN / sinA;
-  const nBC = reactionCyKN * cotA;
-  // Joint D: equilibrium of upper-left node
-  const nDB = reactionAyKN / sinA;
-  const nDE = -2 * reactionAyKN * cotA;
-  // Joint F: symmetric
-  const nFB = reactionCyKN / sinA;
-  const nEF = -2 * reactionCyKN * cotA;
+  // Joint A (Pin): Ray up, AB (+cos, +sin), AC (+1, 0)
+  const nAB = -reactionAyKN / sinT;
+  const nAC = reactionAyKN * cotT;
+
+  // Joint E (Roller): Rey up, DE (-cos, +sin), CE (-1, 0)
+  const nDE = -reactionEyKN / sinT;
+  const nCE = reactionEyKN * cotT;
+
+  // Joint B (2, 3): pB down, AB (-cos, -sin), BC (+cos, -sin), BD (+1, 0)
+  // ΣFy = 0 => -pB - nAB*sinT - nBC*sinT = 0 => nBC = (-pB + reactionAyKN) / sinT
+  const nBC = (reactionAyKN - pB) / sinT;
+  // ΣFx = 0 => -nAB*cosT + nBC*cosT + nBD = 0 => nBD = (nAB - nBC)*cosT
+  const nBD = (nAB - nBC) * (halfPanel / diagLen);
+
+  // Joint D (6, 3): pD down, DE (+cos, -sin), CD (-cos, -sin), BD (-1, 0)
+  // ΣFy = 0 => -pD - nDE*sinT - nCD*sinT = 0 => nCD = (reactionEyKN - pD) / sinT
+  const nCD = (reactionEyKN - pD) / sinT;
 
   const raw: Array<{
     id: string;
@@ -609,13 +720,11 @@ export function computeTrussJointsState(
   }> = [
     { id: 'AB', from: 'A', to: 'B', forceKN: nAB },
     { id: 'BC', from: 'B', to: 'C', forceKN: nBC },
+    { id: 'CD', from: 'C', to: 'D', forceKN: nCD },
     { id: 'DE', from: 'D', to: 'E', forceKN: nDE },
-    { id: 'EF', from: 'E', to: 'F', forceKN: nEF },
-    { id: 'AD', from: 'A', to: 'D', forceKN: nAD },
-    { id: 'DB', from: 'D', to: 'B', forceKN: nDB },
-    { id: 'FB', from: 'F', to: 'B', forceKN: nFB },
-    { id: 'FC', from: 'F', to: 'C', forceKN: nFC },
-    { id: 'BE', from: 'B', to: 'E', forceKN: nBE },
+    { id: 'AC', from: 'A', to: 'C', forceKN: nAC },
+    { id: 'CE', from: 'C', to: 'E', forceKN: nCE },
+    { id: 'BD', from: 'B', to: 'D', forceKN: nBD },
   ];
 
   const members: TrussMemberResult[] = raw.map((m) => {
@@ -627,15 +736,25 @@ export function computeTrussJointsState(
   const maxTensionKN = Math.max(0, ...members.map((m) => m.forceKN));
   const maxCompressionKN = Math.max(0, ...members.map((m) => -m.forceKN));
 
+  const mVal = Math.max(3, Math.min(15, Math.round(detM)));
+  const rVal = Math.max(2, Math.min(6, Math.round(detR)));
+  const jVal = Math.max(3, Math.min(10, Math.round(detJ)));
+  const diff = mVal + rVal - 2 * jVal;
+  const determinacyStatus: TrussJointsSimState['determinacyStatus'] =
+    diff === 0 ? 'determinate' : diff > 0 ? 'indeterminate' : 'unstable';
+
   return {
     spanM,
-    heightM: H,
-    bottomLoadKN: PB,
-    topCenterLoadKN: PE,
-    angleDeg,
+    heightM,
+    loadKN: P,
+    loadCase,
     reactionAyKN,
-    reactionCyKN,
+    reactionEyKN,
     reactionAxKN,
+    detM: mVal,
+    detR: rVal,
+    detJ: jVal,
+    determinacyStatus,
     members,
     zeroForceMemberIds,
     maxTensionKN,
@@ -644,7 +763,7 @@ export function computeTrussJointsState(
 }
 
 // =============================================================================
-// 8. BEAM BENDING — V(x), M(x), DEFLECTION & σ = My/I (f1_bending / ch08)
+// 8. BEAM BENDING (f1_bending / ch08 — manifest controls: L, w, P, b, h, loadType)
 // =============================================================================
 
 export interface BeamSamplePoint {
@@ -655,10 +774,10 @@ export interface BeamSamplePoint {
 }
 
 export interface BeamBendingSimState {
+  loadType: BeamLoadType;
   spanM: number;
-  pointLoadKN: number;
-  loadPosM: number;
   udlKNm: number;
+  pointLoadKN: number;
   sectionWidthMm: number;
   sectionHeightMm: number;
   modulusGPa: number;
@@ -666,8 +785,10 @@ export interface BeamBendingSimState {
   sectionModulusMm3: number;
   reactionAKN: number;
   reactionBKN: number;
+  fixedMomentAKNm: number;
   maxAbsShearKN: number;
-  maxMomentKNm: number;
+  maxAbsMomentKNm: number;
+  maxMomentSignedKNm: number;
   maxMomentPosM: number;
   maxDeflectionMm: number;
   maxBendingStressMPa: number;
@@ -675,77 +796,86 @@ export interface BeamBendingSimState {
 }
 
 /**
- * Simply supported beam of span L = 6.0 m with point load P at x = a
- * plus uniformly distributed load w over the entire span.
- * Standard civil engineering sign convention:
- * - Positive shear V: upward on left cut face
- * - Positive moment M: sagging (compression on top fiber, tension on bottom fiber)
- * - Positive deflection v: downward displacement in mm
+ * Supports all 3 manifest load types (`udl`, `point`, `cantilever`) with configurable L, w, P, b, h:
+ * Benchmark verified against manifest Stage 5 & 6:
+ *   udl, L=6m, w=12 kN/m, b=200mm, h=400mm =>
+ *   RA=RB=36 kN, Mmax=54 kN·m, I=1.0667e9 mm⁴, σmax=10.125 MPa!
+ *   Flat (b=400, h=200) => I drops 4×, σmax=20.25 MPa!
  */
 export function computeBeamBendingState(
-  pointLoadKN: number,
-  loadPosM: number,
-  udlKNm: number,
-  sectionHeightMm = 300
+  loadType: BeamLoadType = 'udl',
+  spanM = 6,
+  udlKNm = 12,
+  pointLoadKN = 40,
+  sectionWidthMm = 200,
+  sectionHeightMm = 400
 ): BeamBendingSimState {
-  const L = 6.0;
-  const P = Math.max(0, Math.min(60, Number.isFinite(pointLoadKN) ? pointLoadKN : 24));
-  const a = Math.max(1.0, Math.min(5.0, Number.isFinite(loadPosM) ? loadPosM : 3.0));
-  const w = Math.max(0, Math.min(20, Number.isFinite(udlKNm) ? udlKNm : 6));
-  const bWidthMm = 200;
-  const hMm = Math.max(150, Math.min(500, Number.isFinite(sectionHeightMm) ? sectionHeightMm : 300));
-  const E_GPa = 200; // steel reference modulus (200,000 MPa)
+  const L = Math.max(2, Math.min(10, Number.isFinite(spanM) ? spanM : 6));
+  const w = Math.max(5, Math.min(40, Number.isFinite(udlKNm) ? udlKNm : 12));
+  const P = Math.max(10, Math.min(120, Number.isFinite(pointLoadKN) ? pointLoadKN : 40));
+  const bWidthMm = Math.max(100, Math.min(400, Number.isFinite(sectionWidthMm) ? sectionWidthMm : 200));
+  const hMm = Math.max(200, Math.min(700, Number.isFinite(sectionHeightMm) ? sectionHeightMm : 400));
+  const E_GPa = 200;
 
   const inertiaMm4 = (bWidthMm * hMm * hMm * hMm) / 12;
   const cMm = hMm / 2;
   const sectionModulusMm3 = inertiaMm4 / cMm;
-  // EI in N·m²: E [N/m²] = E_GPa * 1e9, I [m⁴] = inertiaMm4 * 1e-12 => EI [N·m²] = E_GPa * inertiaMm4 * 1e-3
-  // In kN·m²: EI_kNm2 = E_GPa * inertiaMm4 * 1e-6
   const EI_kNm2 = E_GPa * inertiaMm4 * 1e-6;
 
-  const bSpan = L - a;
-  const reactionAKN = (P * bSpan) / L + (w * L) / 2;
-  const reactionBKN = (P * a) / L + (w * L) / 2;
+  let reactionAKN = 0;
+  let reactionBKN = 0;
+  let fixedMomentAKNm = 0;
+
+  if (loadType === 'udl') {
+    reactionAKN = (w * L) / 2;
+    reactionBKN = (w * L) / 2;
+  } else if (loadType === 'point') {
+    reactionAKN = P / 2;
+    reactionBKN = P / 2;
+  } else {
+    // Cantilever fixed at A(x=0), free tip at B(x=L) with tip point load P
+    reactionAKN = P;
+    reactionBKN = 0;
+    fixedMomentAKNm = -P * L;
+  }
 
   const evalShear = (x: number, side: 'left' | 'right' = 'left'): number => {
-    const pastP = side === 'right' ? x >= a - 1e-9 : x > a + 1e-9;
-    return reactionAKN - w * x - (pastP ? P : 0);
+    if (loadType === 'udl') return reactionAKN - w * x;
+    if (loadType === 'point') {
+      const mid = L / 2;
+      const pastMid = side === 'right' ? x >= mid - 1e-9 : x > mid + 1e-9;
+      return pastMid ? -P / 2 : P / 2;
+    }
+    return P; // constant positive shear along cantilever fixed at left with downward tip load P
   };
 
   const evalMoment = (x: number): number => {
-    const base = reactionAKN * x - 0.5 * w * x * x;
-    return x > a ? base - P * (x - a) : base;
+    if (loadType === 'udl') return reactionAKN * x - 0.5 * w * x * x;
+    if (loadType === 'point') {
+      const mid = L / 2;
+      return x <= mid ? (P / 2) * x : (P / 2) * (L - x);
+    }
+    // Cantilever hogging (negative) moment: M(x) = -P(L - x)
+    return -P * (L - x);
   };
 
   const evalDeflectionMm = (x: number): number => {
     if (EI_kNm2 <= 0) return 0;
-    const vUdlM = (w * x * (L * L * L - 2 * L * x * x + x * x * x)) / (24 * EI_kNm2);
-    const vPointM =
-      x <= a
-        ? (P * bSpan * x * (L * L - bSpan * bSpan - x * x)) / (6 * L * EI_kNm2)
-        : (P * a * (L - x) * (2 * L * x - x * x - a * a)) / (6 * L * EI_kNm2);
-    return Math.max(0, (vUdlM + vPointM) * 1000);
+    if (loadType === 'udl') {
+      return ((w * x * (L * L * L - 2 * L * x * x + x * x * x)) / (24 * EI_kNm2)) * 1000;
+    }
+    if (loadType === 'point') {
+      const u = x <= L / 2 ? x : L - x;
+      return ((P * u * (3 * L * L - 4 * u * u)) / (48 * EI_kNm2)) * 1000;
+    }
+    return ((P * x * x * (3 * L - x)) / (6 * EI_kNm2)) * 1000;
   };
 
-  // Sample grid including exact load point (left & right for clean shear jump!)
-  const rawXs = new Set<number>();
   const steps = 48;
-  for (let i = 0; i <= steps; i += 1) {
-    rawXs.add(Number(((i / steps) * L).toFixed(4)));
-  }
-  rawXs.add(Number(a.toFixed(4)));
-  if (w > 1e-6) {
-    // Potential zero-shear location on left or right of load a
-    const xZeroLeft = reactionAKN / w;
-    if (xZeroLeft > 0 && xZeroLeft < a) rawXs.add(Number(xZeroLeft.toFixed(4)));
-    const xZeroRight = (reactionAKN - P) / w;
-    if (xZeroRight > a && xZeroRight < L) rawXs.add(Number(xZeroRight.toFixed(4)));
-  }
-
-  const sortedXs = Array.from(rawXs).sort((u, v) => u - v);
   const samples: BeamSamplePoint[] = [];
-  for (const x of sortedXs) {
-    if (Math.abs(x - a) < 1e-6 && P > 0) {
+  for (let i = 0; i <= steps; i += 1) {
+    const x = (i / steps) * L;
+    if (loadType === 'point' && Math.abs(x - L / 2) < 1e-6) {
       samples.push({
         xM: x,
         shearKN: evalShear(x, 'left'),
@@ -761,20 +891,22 @@ export function computeBeamBendingState(
     } else {
       samples.push({
         xM: x,
-        shearKN: evalShear(x, x >= L - 1e-6 ? 'right' : 'left'),
+        shearKN: evalShear(x, i === steps ? 'right' : 'left'),
         momentKNm: evalMoment(x),
         deflectionMm: evalDeflectionMm(x),
       });
     }
   }
 
-  let maxMomentKNm = 0;
-  let maxMomentPosM = L / 2;
+  let maxAbsMomentKNm = 0;
+  let maxMomentSignedKNm = 0;
+  let maxMomentPosM = loadType === 'cantilever' ? 0 : L / 2;
   let maxDeflectionMm = 0;
   let maxAbsShearKN = 0;
   for (const pt of samples) {
-    if (pt.momentKNm > maxMomentKNm) {
-      maxMomentKNm = pt.momentKNm;
+    if (Math.abs(pt.momentKNm) > maxAbsMomentKNm) {
+      maxAbsMomentKNm = Math.abs(pt.momentKNm);
+      maxMomentSignedKNm = pt.momentKNm;
       maxMomentPosM = pt.xM;
     }
     if (pt.deflectionMm > maxDeflectionMm) {
@@ -785,15 +917,14 @@ export function computeBeamBendingState(
     }
   }
 
-  // σ_max [MPa = N/mm²] = (M_max [kN·m] * 1e6 [N·mm / kN·m]) / S [mm³]
   const maxBendingStressMPa =
-    sectionModulusMm3 > 0 ? (maxMomentKNm * 1e6) / sectionModulusMm3 : 0;
+    sectionModulusMm3 > 0 ? (maxAbsMomentKNm * 1e6) / sectionModulusMm3 : 0;
 
   return {
+    loadType,
     spanM: L,
-    pointLoadKN: P,
-    loadPosM: a,
     udlKNm: w,
+    pointLoadKN: P,
     sectionWidthMm: bWidthMm,
     sectionHeightMm: hMm,
     modulusGPa: E_GPa,
@@ -801,8 +932,10 @@ export function computeBeamBendingState(
     sectionModulusMm3,
     reactionAKN,
     reactionBKN,
+    fixedMomentAKNm,
     maxAbsShearKN,
-    maxMomentKNm,
+    maxAbsMomentKNm,
+    maxMomentSignedKNm,
     maxMomentPosM,
     maxDeflectionMm,
     maxBendingStressMPa,

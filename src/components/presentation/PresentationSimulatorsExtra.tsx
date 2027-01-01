@@ -1,25 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Play, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Play, RotateCcw } from 'lucide-react';
 import {
-  antiderivativeFn,
   computeBeamBendingState,
   computeForceEquilibrium2DState,
   computeIntegralRiemannState,
   computeLimitContinuityState,
   computeTrussJointsState,
   evaluateLimitFunction,
-  integralFn,
+  integralLoadFn,
   type BeamBendingStagePreset,
+  type BeamLoadType,
   type ForceEquilibrium2DStagePreset,
+  type IntegralLoadType,
   type IntegralRiemannStagePreset,
   type LimitContinuityStagePreset,
   type LimitMode,
   type RiemannRule,
   type StageCueZone,
   type TrussJointsStagePreset,
+  type TrussLoadCase,
 } from '../../lib/presentation/auto_presentation';
 
-export interface ExtraSimCommonProps {
+export interface ExtraSimulatorCommonProps {
   stageKey: string;
   isFa: boolean;
   isAutoAnimating: boolean;
@@ -36,43 +38,52 @@ function fmtNum(value: number, digits = 2, isFa = true): string {
   return formatted.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]).replace('-', '−');
 }
 
-const SimHeaderBar: React.FC<{
-  title: string;
+function fmtInt(value: number, isFa = true): string {
+  const raw = String(Math.round(value));
+  return isFa ? raw.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]).replace('-', '−') : raw;
+}
+
+const SimMotionStatusRow: React.FC<{
   isFa: boolean;
   isAutoAnimating: boolean;
   manualOverride: boolean;
   touched: boolean;
   onResumeAutoAnim: () => void;
   onReset: () => void;
-}> = ({ title, isFa, isAutoAnimating, manualOverride, touched, onResumeAutoAnim, onReset }) => (
-  <div className="flex flex-wrap items-center justify-between gap-2">
-    <div className="text-xs font-bold text-[#173B59] dark:text-slate-200 text-start leading-snug">
-      {title}
-    </div>
-    <div className="flex items-center gap-2">
-      {isAutoAnimating && !manualOverride && (
-        <span className="text-[11px] font-semibold text-[#0066D6] dark:text-sky-400">
-          {isFa ? 'حرکت خودکار همگام با روایت' : 'Auto-animating'}
-        </span>
-      )}
+}> = ({ isFa, isAutoAnimating, manualOverride, touched, onResumeAutoAnim, onReset }) => (
+  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+    <span className="font-semibold text-slate-600 dark:text-slate-300">
+      {isAutoAnimating && !manualOverride
+        ? isFa
+          ? 'حرکت خودکار همگام با روایت فعال است'
+          : 'Auto-animating synced with narration'
+        : manualOverride
+          ? isFa
+            ? 'کنترل دستی فعال (لغزنده‌ها را آزادانه تغییر دهید)'
+            : 'Manual exploration active'
+          : isFa
+            ? 'لغزنده‌ها را برای آزمایش زنده حرکت دهید'
+            : 'Drag sliders to explore live'}
+    </span>
+    <div className="flex items-center gap-1.5">
       {manualOverride && (
         <button
           type="button"
           onClick={onResumeAutoAnim}
-          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-[11px] font-bold text-[#0066D6] dark:text-sky-300 inline-flex items-center gap-1 transition-colors hover:bg-sky-100 dark:hover:bg-sky-900/50 cursor-pointer"
+          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#0066D6] hover:bg-[#0055B3] text-white font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
         >
           <Play className="w-3 h-3" aria-hidden="true" />
-          <span>{isFa ? 'ادامهٔ انیمیشن' : 'Resume auto'}</span>
+          {isFa ? 'ادامهٔ حرکت خودکار' : 'Resume auto'}
         </button>
       )}
-      {touched && (
+      {(touched || manualOverride) && (
         <button
           type="button"
           onClick={onReset}
-          className="min-h-[36px] px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0066D6] dark:hover:text-sky-400 inline-flex items-center gap-1 transition-colors cursor-pointer"
+          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
+          <RotateCcw className="w-3 h-3" aria-hidden="true" />
+          {isFa ? 'بازنشانی' : 'Reset'}
         </button>
       )}
     </div>
@@ -81,10 +92,14 @@ const SimHeaderBar: React.FC<{
 
 // =============================================================================
 // 1. LIMITS & CONTINUITY SIMULATOR (f12_b1)
+// Manifest controls: simType, x (-4..4), c (-2..2), gap (0..3), epsilon (0.2..1.5), pwK (0..5)
 // =============================================================================
 
 export const LimitContinuitySimulator: React.FC<
-  ExtraSimCommonProps & { preset: LimitContinuityStagePreset; basePreset: LimitContinuityStagePreset }
+  ExtraSimulatorCommonProps & {
+    preset: LimitContinuityStagePreset;
+    basePreset: LimitContinuityStagePreset;
+  }
 > = ({
   preset,
   basePreset,
@@ -96,345 +111,447 @@ export const LimitContinuitySimulator: React.FC<
   onManualTakeover,
   onResumeAutoAnim,
 }) => {
-  const [xVal, setXVal] = useState(preset.xApproach);
   const [mode, setMode] = useState<LimitMode>(preset.mode);
+  const [xVal, setXVal] = useState(preset.xApproach);
+  const [targetC, setTargetC] = useState(preset.targetC);
+  const [gap, setGap] = useState(preset.gap);
   const [epsilon, setEpsilon] = useState(preset.epsilon);
-  const [showBand, setShowBand] = useState(preset.showEpsilonDelta);
+  const [pwK, setPwK] = useState(preset.pwK);
   const [touched, setTouched] = useState(false);
 
-  // Sync to stage reset
   useEffect(() => {
-    setXVal(basePreset.xApproach);
     setMode(basePreset.mode);
+    setXVal(basePreset.xApproach);
+    setTargetC(basePreset.targetC);
+    setGap(basePreset.gap);
     setEpsilon(basePreset.epsilon);
-    setShowBand(basePreset.showEpsilonDelta);
+    setPwK(basePreset.pwK);
     setTouched(false);
   }, [stageKey, basePreset]);
 
-  // Sync to scripted keyframe animation when auto-animating and not manually overridden
   useEffect(() => {
     if (!manualOverride) {
-      setXVal(preset.xApproach);
       setMode(preset.mode);
+      setXVal(preset.xApproach);
+      setTargetC(preset.targetC);
+      setGap(preset.gap);
       setEpsilon(preset.epsilon);
-      setShowBand(preset.showEpsilonDelta);
+      setPwK(preset.pwK);
     }
   }, [preset, manualOverride]);
 
-  const sim = useMemo(() => computeLimitContinuityState(xVal, mode, epsilon), [xVal, mode, epsilon]);
+  const sim = useMemo(
+    () => computeLimitContinuityState(xVal, mode, epsilon, targetC, gap, pwK),
+    [xVal, mode, epsilon, targetC, gap, pwK]
+  );
 
-  // SVG coordinates: x ∈ [0.3, 3.7] -> [34, 336], y ∈ [0, 6.2] -> [188, 18]
-  const toX = (x: number) => 34 + ((x - 0.3) / 3.4) * 302;
-  const toY = (y: number) => 188 - (Math.max(0, Math.min(6.2, y)) / 6.2) * 168;
+  const xMin = -4.2;
+  const xMax = 4.2;
+  const yMin = -1.5;
+  const yMax = 5.5;
+  const toSvgX = (x: number) => 42 + ((x - xMin) / (xMax - xMin)) * 316;
+  const toSvgY = (y: number) => 200 - ((y - yMin) / (yMax - yMin)) * 176;
 
-  const { leftPath, rightPath } = useMemo(() => {
-    const buildSegment = (xs: number[]) => {
-      const parts: string[] = [];
-      for (const x of xs) {
-        const y = evaluateLimitFunction(x, mode);
-        if (y === null || y > 6.3 || y < -0.2) continue;
-        parts.push(`${parts.length === 0 ? 'M' : 'L'} ${toX(x).toFixed(1)} ${toY(y).toFixed(1)}`);
-      }
-      return parts.join(' ');
-    };
-    const leftXs: number[] = [];
-    for (let x = 0.4; x <= 1.97; x += 0.04) leftXs.push(Number(x.toFixed(3)));
-    const rightXs: number[] = [];
-    for (let x = 2.03; x <= 3.6; x += 0.04) rightXs.push(Number(x.toFixed(3)));
-    return { leftPath: buildSegment(leftXs), rightPath: buildSegment(rightXs) };
-  }, [mode]);
+  const buildBranch = (startX: number, endX: number) => {
+    const pts: string[] = [];
+    const steps = 42;
+    for (let i = 0; i <= steps; i += 1) {
+      const xv = startX + ((endX - startX) * i) / steps;
+      const yv = evaluateLimitFunction(xv, mode, sim.targetC, sim.gap);
+      if (yv === null || yv > yMax + 0.3 || yv < yMin - 0.3) continue;
+      pts.push(`${pts.length === 0 ? 'M' : 'L'} ${toSvgX(xv).toFixed(1)} ${toSvgY(yv).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  };
 
-  const ax = toX(sim.targetA);
-  const px = toX(sim.x);
-  const py = sim.fx !== null ? toY(sim.fx) : null;
-  const highlightGraph = activeCueZone === 'simulator';
-  const highlightReadout = activeCueZone === 'readout';
+  const leftCurve = buildBranch(-4.0, sim.targetC - 0.04);
+  const rightCurve = buildBranch(sim.targetC + 0.04, 4.0);
+  const cPx = toSvgX(sim.targetC);
+  const xPx = toSvgX(sim.x);
+  const fxClamped = sim.fx !== null ? Math.max(yMin, Math.min(yMax, sim.fx)) : null;
+  const fxPy = fxClamped !== null ? toSvgY(fxClamped) : null;
 
-  const modeOptions: Array<{ id: LimitMode; fa: string; en: string }> = [
+  const modeLabels: Array<{ id: LimitMode; fa: string; en: string }> = [
     { id: 'continuous', fa: 'پیوسته', en: 'Continuous' },
-    { id: 'removable', fa: 'حفره‌ای', en: 'Removable' },
-    { id: 'jump', fa: 'پرشی', en: 'Jump' },
+    { id: 'removable', fa: 'حفره رفع‌شدنی', en: 'Removable' },
+    { id: 'jump', fa: 'پرش', en: 'Jump' },
     { id: 'infinite', fa: 'بی‌نهایت', en: 'Infinite' },
   ];
 
-  const handleManual = (fn: () => void) => {
-    onManualTakeover();
-    setTouched(true);
-    fn();
+  const handleReset = () => {
+    setMode(basePreset.mode);
+    setXVal(basePreset.xApproach);
+    setTargetC(basePreset.targetC);
+    setGap(basePreset.gap);
+    setEpsilon(basePreset.epsilon);
+    setPwK(basePreset.pwK);
+    setTouched(false);
+    onResumeAutoAnim();
   };
 
   return (
-    <div className="space-y-3">
-      <SimHeaderBar
-        title={isFa ? 'شبیه‌ساز زندهٔ حد چپ/راست، ناپیوستگی و نوار ε–δ' : 'Live Limit, Continuity & ε–δ Simulator'}
-        isFa={isFa}
-        isAutoAnimating={isAutoAnimating}
-        manualOverride={manualOverride}
-        touched={touched}
-        onResumeAutoAnim={onResumeAutoAnim}
-        onReset={() => {
-          setXVal(basePreset.xApproach);
-          setMode(basePreset.mode);
-          setEpsilon(basePreset.epsilon);
-          setShowBand(basePreset.showEpsilonDelta);
-          setTouched(false);
-          onResumeAutoAnim();
-        }}
-      />
-
-      {/* Mode segmented selector (touch-friendly >= 40px) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label={isFa ? 'نوع رفتار تابع در x = 2' : 'Function behavior at x = 2'}>
-        {modeOptions.map((opt) => (
-          <button
-            key={opt.id}
-            type="button"
-            aria-pressed={mode === opt.id}
-            onClick={() => handleManual(() => setMode(opt.id))}
-            className={`min-h-[40px] px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-              mode === opt.id
-                ? 'bg-[#0066D6] text-white border-[#0066D6]'
-                : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
-            }`}
-          >
-            {isFa ? opt.fa : opt.en}
-          </button>
-        ))}
-      </div>
-
-      {/* Interactive SVG Graph */}
+    <div className="space-y-3" data-sim-kind="limit_continuity">
       <div
-        data-sim-part="graph"
-        className={`rounded-xl border bg-slate-50/90 dark:bg-[#0B1519] p-2.5 transition-colors ${
-          highlightGraph
-            ? 'border-[#0066D6] ring-2 ring-[#0066D6]/25 dark:border-sky-400 dark:ring-sky-400/25'
-            : 'border-slate-200/90 dark:border-slate-700/80'
-        }`}
+        className={`rounded-xl border transition-colors ${
+          activeCueZone === 'simulator'
+            ? 'border-[#0066D6] dark:border-sky-400 ring-2 ring-[#0066D6]/25'
+            : 'border-slate-200/85 dark:border-slate-700/80'
+        } bg-slate-50/90 dark:bg-[#0B1418] p-2.5 sm:p-3`}
       >
         <svg
-          viewBox="0 0 360 212"
-          className="w-full h-auto max-h-[240px] block select-none"
+          viewBox="0 0 380 226"
+          className="w-full h-auto max-h-[245px]"
           role="img"
-          aria-label={
-            isFa
-              ? `نمودار حد و پیوستگی در حالت ${mode} با x برابر ${sim.x.toFixed(2)}`
-              : `Limit and continuity graph in ${mode} mode at x = ${sim.x.toFixed(2)}`
-          }
+          aria-label={isFa ? 'نمودار تعاملی حد و پیوستگی' : 'Interactive limit and continuity graph'}
         >
-          {/* ε–δ corridor bands when active & limit exists */}
-          {showBand && sim.limitValue !== null && sim.delta !== null && (
-            <>
-              <rect
-                x={34}
-                y={toY(sim.limitValue + sim.epsilon)}
-                width={302}
-                height={Math.max(4, toY(sim.limitValue - sim.epsilon) - toY(sim.limitValue + sim.epsilon))}
-                fill="#0D9488"
-                fillOpacity="0.14"
+          {/* Axes & grid */}
+          {[-4, -2, 0, 2, 4].map((gx) => (
+            <g key={`gx-${gx}`}>
+              <line
+                x1={toSvgX(gx)}
+                y1={20}
+                x2={toSvgX(gx)}
+                y2={200}
+                stroke="currentColor"
+                className="text-slate-200 dark:text-slate-800"
+                strokeWidth="1"
               />
-              <rect
-                x={toX(Math.max(0.3, sim.targetA - sim.delta))}
-                y={18}
-                width={Math.max(6, toX(Math.min(3.7, sim.targetA + sim.delta)) - toX(Math.max(0.3, sim.targetA - sim.delta)))}
-                height={170}
-                fill="#0066D6"
-                fillOpacity="0.11"
-              />
-              <text x={332} y={toY(sim.limitValue + sim.epsilon) + 11} textAnchor="end" className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-bold">
-                L ± ε ({sim.epsilon.toFixed(2)})
-              </text>
-              <text x={ax} y={29} textAnchor="middle" className="fill-[#0066D6] dark:fill-sky-400 text-[9.5px] font-bold">
-                a ± δ ({sim.delta.toFixed(2)})
-              </text>
-            </>
-          )}
-
-          {/* Grid lines */}
-          {[1, 2, 3, 4, 5].map((gy) => (
-            <g key={`gy-${gy}`}>
-              <line x1={34} y1={toY(gy)} x2={336} y2={toY(gy)} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="1" />
-              <text x={28} y={toY(gy) + 3} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[9.5px] font-mono">
-                {gy}
+              <text
+                x={toSvgX(gx)}
+                y={214}
+                textAnchor="middle"
+                className="fill-slate-500 dark:fill-slate-400 text-[9px]"
+              >
+                {gx}
               </text>
             </g>
           ))}
-
-          {/* Target vertical line x = a = 2 */}
           <line
-            x1={ax}
-            y1={16}
-            x2={ax}
-            y2={188}
-            stroke={mode === 'infinite' ? '#DC2626' : '#64748B'}
-            strokeWidth={mode === 'infinite' ? 1.8 : 1.3}
-            strokeDasharray="4 3"
+            x1={42}
+            y1={toSvgY(0)}
+            x2={358}
+            y2={toSvgY(0)}
+            stroke="currentColor"
+            className="text-slate-400 dark:text-slate-600"
+            strokeWidth="1.2"
           />
 
-          {/* Axes */}
-          <line x1={34} y1={188} x2={342} y2={188} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1.5" />
-          <line x1={34} y1={16} x2={34} y2={190} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1.5" />
-          {[1, 2, 3].map((gx) => (
-            <text key={`tx-${gx}`} x={toX(gx)} y={203} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-bold">
-              {gx === 2 ? 'a = 2' : gx}
-            </text>
-          ))}
+          {/* Epsilon tolerance band when limit exists */}
+          {sim.limitValue !== null && (
+            <rect
+              x={42}
+              y={toSvgY(Math.min(yMax, sim.limitValue + sim.epsilon))}
+              width={316}
+              height={Math.max(
+                4,
+                toSvgY(Math.max(yMin, sim.limitValue - sim.epsilon)) -
+                  toSvgY(Math.min(yMax, sim.limitValue + sim.epsilon))
+              )}
+              fill="#0EA5E9"
+              fillOpacity={0.14}
+            />
+          )}
+
+          {/* Delta vertical corridor */}
+          {sim.delta !== null && (
+            <rect
+              x={toSvgX(Math.max(xMin, sim.targetC - sim.delta))}
+              y={20}
+              width={Math.max(
+                4,
+                toSvgX(Math.min(xMax, sim.targetC + sim.delta)) -
+                  toSvgX(Math.max(xMin, sim.targetC - sim.delta))
+              )}
+              height={180}
+              fill="#10B981"
+              fillOpacity={0.11}
+            />
+          )}
+
+          {/* Target x = c dashed line */}
+          <line
+            x1={cPx}
+            y1={20}
+            x2={cPx}
+            y2={200}
+            stroke={mode === 'infinite' ? '#DC2626' : '#0284C7'}
+            strokeWidth="1.6"
+            strokeDasharray="4 4"
+          />
+          <text
+            x={cPx}
+            y={14}
+            textAnchor="middle"
+            className="fill-[#0066D6] dark:fill-sky-400 text-[10px] font-bold"
+          >
+            c = {sim.targetC.toFixed(1)}
+          </text>
 
           {/* Function branches */}
-          {leftPath && <path d={leftPath} fill="none" stroke="#0066D6" strokeWidth="2.8" strokeLinecap="round" />}
-          {rightPath && <path d={rightPath} fill="none" stroke="#0066D6" strokeWidth="2.8" strokeLinecap="round" />}
+          <path d={leftCurve} fill="none" stroke="#0066D6" strokeWidth="2.8" strokeLinecap="round" />
+          <path d={rightCurve} fill="none" stroke="#D97706" strokeWidth="2.8" strokeLinecap="round" />
 
-          {/* Point features at x = 2 */}
-          {mode === 'continuous' && <circle cx={ax} cy={toY(2.5)} r={5} fill="#0066D6" />}
+          {/* Discontinuity markers at x = c */}
+          {mode === 'continuous' && sim.fc !== null && (
+            <circle cx={cPx} cy={toSvgY(sim.fc)} r="5.5" fill="#10B981" stroke="#fff" strokeWidth="1.6" />
+          )}
           {mode === 'removable' && (
             <>
-              {/* Hollow hole at limit (2, 4) */}
-              <circle cx={ax} cy={toY(4.0)} r={5.5} className="fill-white dark:fill-[#0B1519]" stroke="#0066D6" strokeWidth="2.4" />
-              {/* Displaced filled dot at f(2) = 1.5 */}
-              <circle cx={ax} cy={toY(1.5)} r={4.8} fill="#D97706" />
-              <text x={ax + 8} y={toY(1.5) + 4} className="fill-amber-700 dark:fill-amber-300 text-[9.5px] font-bold">
-                f(2) = 1.5
-              </text>
+              <circle cx={cPx} cy={toSvgY(2.0)} r="5.5" fill="#fff" stroke="#0066D6" strokeWidth="2.2" />
+              {sim.fc !== null && (
+                <circle
+                  cx={cPx}
+                  cy={toSvgY(Math.max(yMin, Math.min(yMax, sim.fc)))}
+                  r="5"
+                  fill="#DC2626"
+                  stroke="#fff"
+                  strokeWidth="1.5"
+                />
+              )}
             </>
           )}
           {mode === 'jump' && (
             <>
-              <circle cx={ax} cy={toY(1.5)} r={5} className="fill-white dark:fill-[#0B1519]" stroke="#0066D6" strokeWidth="2.2" />
-              <circle cx={ax} cy={toY(3.5)} r={5} fill="#0066D6" />
+              <circle cx={cPx} cy={toSvgY(1.5)} r="5" fill="#fff" stroke="#0066D6" strokeWidth="2.2" />
+              <circle
+                cx={cPx}
+                cy={toSvgY(Math.min(yMax, 1.5 + sim.gap))}
+                r="5"
+                fill="#D97706"
+                stroke="#fff"
+                strokeWidth="1.5"
+              />
             </>
           )}
 
-          {/* Active approaching point (x, f(x)) */}
-          {py !== null && (
+          {/* Moving test point (x, f(x)) */}
+          {fxPy !== null && (
             <>
-              <line x1={px} y1={188} x2={px} y2={py} stroke="#0D9488" strokeWidth="1.5" strokeDasharray="3 3" />
-              <line x1={34} y1={py} x2={px} y2={py} stroke="#0D9488" strokeWidth="1.5" strokeDasharray="3 3" />
-              <circle cx={px} cy={py} r={6.5} fill="#0D9488" stroke="#FFFFFF" strokeWidth="2" />
+              <line
+                x1={xPx}
+                y1={toSvgY(0)}
+                x2={xPx}
+                y2={fxPy}
+                stroke="#0F766E"
+                strokeWidth="1.4"
+                strokeDasharray="3 3"
+              />
+              <circle cx={xPx} cy={fxPy} r="6" fill="#0F766E" stroke="#fff" strokeWidth="2" />
             </>
           )}
         </svg>
       </div>
 
-      {/* Explicit status indicator (icon + text) */}
-      <div
-        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-start ${
-          sim.isContinuousAtA
-            ? 'border-teal-200 dark:border-teal-800/60 bg-teal-50/85 dark:bg-teal-950/35 text-teal-900 dark:text-teal-200'
-            : sim.limitExists
-              ? 'border-amber-200 dark:border-amber-800/60 bg-amber-50/85 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200'
-              : 'border-rose-200 dark:border-rose-800/60 bg-rose-50/85 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
-        }`}
-      >
-        {sim.isContinuousAtA ? (
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-        ) : sim.limitExists ? (
-          <Zap className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-        ) : (
-          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-        )}
-        <span>
-          {sim.isContinuousAtA
-            ? isFa
-              ? 'پیوسته در x = 2: حد چپ = حد راست = f(2) = ۲٫۵'
-              : 'Continuous at x = 2: L⁻ = L⁺ = f(2) = 2.5'
-            : sim.limitExists
-              ? isFa
-                ? 'حد وجود دارد (L = ۴)، اما به دلیل حفره در x = 2 ناپیوستگی رفع‌شدنی است.'
-                : 'Limit exists (L = 4), but removable hole breaks continuity since f(2) ≠ 4.'
-              : mode === 'jump'
-                ? isFa
-                  ? 'ناپیوستگی پرشی: حد چپ (۱٫۵) ≠ حد راست (۳٫۵) ← حد وجود ندارد.'
-                  : 'Jump discontinuity: L⁻ (1.5) ≠ L⁺ (3.5) → limit does not exist.'
-                : isFa
-                  ? 'ناپیوستگی بی‌نهایت (مجانب قائم در x = 2): مقدار تابع به ∞+ می‌رود.'
-                  : 'Infinite discontinuity (vertical asymptote at x = 2): f(x) → +∞.'}
-        </span>
+      {/* Function type selector */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label={isFa ? 'نوع تابع' : 'Function type'}>
+        {modeLabels.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => {
+              onManualTakeover();
+              setTouched(true);
+              setMode(item.id);
+            }}
+            className={`min-h-[38px] px-2 py-1.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+              mode === item.id
+                ? 'bg-[#0066D6] text-white border-[#0066D6]'
+                : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300'
+            }`}
+          >
+            {isFa ? item.fa : item.en}
+          </button>
+        ))}
       </div>
 
-      {/* Sliders + ε–δ toggle */}
+      {/* Manifest Sliders */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <label className="block space-y-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-3">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'نزدیک شدن x به ۲' : 'Approach x → 2'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-[#0066D6] dark:text-sky-400">
-              x = {fmtNum(sim.x, 2, isFa)}
-            </bdi>
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {isFa ? 'نقطه آزمایشی x' : 'Test point x'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">
+              {fmtNum(sim.x, 2, isFa)}
+            </span>
           </div>
           <input
             type="range"
-            min={0.5}
-            max={3.5}
-            step={0.02}
+            min={-4}
+            max={4}
+            step={0.05}
             value={xVal}
-            aria-label={isFa ? 'لغزنده نزدیک شدن x به نقطه ۲ از چپ و راست' : 'Slide x approaching 2 from left or right'}
-            onChange={(e) => handleManual(() => setXVal(Number(e.target.value)))}
+            aria-label={isFa ? 'مکان نقطه آزمایشی x' : 'Test point x'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setXVal(Number(e.target.value));
+            }}
             className="w-full accent-[#0066D6] cursor-pointer"
           />
         </label>
 
-        <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-3 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showBand}
-                onChange={(e) => handleManual(() => setShowBand(e.target.checked))}
-                className="accent-teal-600 w-4 h-4 cursor-pointer"
-              />
-              <span>{isFa ? 'نوار ε–δ' : 'ε–δ band'}</span>
-            </label>
-            <bdi dir="ltr" className="font-mono tabular-nums text-teal-700 dark:text-teal-400">
-              ε = {fmtNum(sim.epsilon, 2, isFa)}
-            </bdi>
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {isFa ? 'نقطه هدف c' : 'Target c'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">
+              {fmtNum(sim.targetC, 1, isFa)}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={-2}
+            max={2}
+            step={0.5}
+            value={targetC}
+            aria-label={isFa ? 'نقطه هدف c' : 'Target c'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setTargetC(Number(e.target.value));
+            }}
+            className="w-full accent-[#0066D6] cursor-pointer"
+          />
+        </label>
+
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {isFa ? 'اندازه شکاف / پرش' : 'Gap / jump size'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">
+              {fmtNum(sim.gap, 1, isFa)}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={3}
+            step={0.5}
+            value={gap}
+            aria-label={isFa ? 'اندازه شکاف یا پرش' : 'Gap or jump size'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setGap(Number(e.target.value));
+            }}
+            className="w-full accent-amber-600 cursor-pointer"
+          />
+        </label>
+
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {isFa ? 'رواداری ε' : 'Tolerance ε'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
+              {fmtNum(sim.epsilon, 1, isFa)}
+            </span>
           </div>
           <input
             type="range"
             min={0.2}
-            max={1.1}
-            step={0.05}
+            max={1.5}
+            step={0.1}
             value={epsilon}
-            disabled={!showBand}
-            aria-label={isFa ? 'تنظیم تلرانس اپسیلون ε' : 'Adjust epsilon tolerance'}
-            onChange={(e) => handleManual(() => setEpsilon(Number(e.target.value)))}
-            className="w-full accent-teal-600 cursor-pointer disabled:opacity-40"
+            aria-label={isFa ? 'رواداری اپسیلون' : 'Epsilon tolerance'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setEpsilon(Number(e.target.value));
+            }}
+            className="w-full accent-emerald-600 cursor-pointer"
           />
-        </div>
+        </label>
       </div>
 
-      {/* Telemetry Readouts */}
-      <div
-        data-sim-part="readout"
-        className={`grid grid-cols-3 gap-2 text-center rounded-xl transition-colors ${
-          highlightReadout ? 'ring-2 ring-[#0066D6]/35 p-1' : ''
-        }`}
-      >
-        <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/70 px-2 py-2">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">{isFa ? 'مقدار f(x)' : 'Value f(x)'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-            {sim.fx !== null ? fmtNum(sim.fx, 2, isFa) : '∞'}
-          </div>
+      {/* Stage 6 piecewise k slider (2x+1 vs x^2-k at x=3m) */}
+      <label className="block rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-slate-700 dark:text-slate-200">
+            {isFa ? 'پارامتر پی دوتکه k (قفل شدن درز x=3 در k=2)' : 'Piecewise seam parameter k (locks at k = 2)'}
+          </span>
+          <span className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">
+            k = {fmtNum(sim.pwK, 1, isFa)} · {isFa ? `راست = ${fmtNum(sim.piecewiseRightAt3, 1, true)} (چپ = ۷)` : `R=${sim.piecewiseRightAt3.toFixed(1)} vs L=7`}
+          </span>
         </div>
-        <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/70 px-2 py-2">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">{isFa ? 'حد چپ (2⁻)' : 'Left L⁻'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-[#0066D6] dark:text-sky-400 mt-0.5">
+        <input
+          type="range"
+          min={0}
+          max={5}
+          step={0.5}
+          value={pwK}
+          aria-label={isFa ? 'مقدار پارامتر k' : 'Piecewise parameter k'}
+          onChange={(e) => {
+            onManualTakeover();
+            setTouched(true);
+            setPwK(Number(e.target.value));
+          }}
+          className="w-full accent-[#0066D6] cursor-pointer"
+        />
+      </label>
+
+      {/* Live readouts */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'حد چپ (c⁻)' : 'Left lim'}</div>
+          <div className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">
             {sim.leftLimit !== null ? fmtNum(sim.leftLimit, 2, isFa) : '+∞'}
           </div>
         </div>
-        <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/70 px-2 py-2">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">{isFa ? 'حد راست (2⁺)' : 'Right L⁺'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-teal-700 dark:text-teal-300 mt-0.5">
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'حد راست (c⁺)' : 'Right lim'}</div>
+          <div className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">
             {sim.rightLimit !== null ? fmtNum(sim.rightLimit, 2, isFa) : '+∞'}
           </div>
         </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'مقدار f(c)' : 'Value f(c)'}</div>
+          <div className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+            {sim.fc !== null ? fmtNum(sim.fc, 2, isFa) : isFa ? 'تعریف‌نشده' : 'Undefined'}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'حکم پیوستگی' : 'Verdict'}</div>
+          <div
+            className={`font-bold flex items-center gap-1 ${
+              sim.isContinuousAtC ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+            }`}
+          >
+            {sim.isContinuousAtC ? (
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{sim.isContinuousAtC ? (isFa ? 'پیوسته' : 'Continuous') : isFa ? 'ناپیوسته' : 'Discontinuous'}</span>
+          </div>
+        </div>
       </div>
+
+      <SimMotionStatusRow
+        isFa={isFa}
+        isAutoAnimating={isAutoAnimating}
+        manualOverride={manualOverride}
+        touched={touched}
+        onResumeAutoAnim={onResumeAutoAnim}
+        onReset={handleReset}
+      />
     </div>
   );
 };
 
 // =============================================================================
-// 2. INTEGRAL & RIEMANN SUMS SIMULATOR (f12_b4)
+// 2. DEFINITE INTEGRAL & RIEMANN SUMS SIMULATOR (f12_b5)
+// Manifest controls: loadType (linear|parabolic|sinusoidal), n (2..60), b (0.4..4.0), rule (left|midpoint|right)
 // =============================================================================
 
 export const IntegralRiemannSimulator: React.FC<
-  ExtraSimCommonProps & { preset: IntegralRiemannStagePreset; basePreset: IntegralRiemannStagePreset }
+  ExtraSimulatorCommonProps & {
+    preset: IntegralRiemannStagePreset;
+    basePreset: IntegralRiemannStagePreset;
+  }
 > = ({
   preset,
   basePreset,
@@ -446,12 +563,14 @@ export const IntegralRiemannSimulator: React.FC<
   onManualTakeover,
   onResumeAutoAnim,
 }) => {
+  const [loadType, setLoadType] = useState<IntegralLoadType>(preset.loadType);
   const [upperB, setUpperB] = useState(preset.upperB);
   const [nVal, setNVal] = useState(preset.subdivisionsN);
   const [rule, setRule] = useState<RiemannRule>(preset.rule);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
+    setLoadType(basePreset.loadType);
     setUpperB(basePreset.upperB);
     setNVal(basePreset.subdivisionsN);
     setRule(basePreset.rule);
@@ -460,261 +579,264 @@ export const IntegralRiemannSimulator: React.FC<
 
   useEffect(() => {
     if (!manualOverride) {
+      setLoadType(preset.loadType);
       setUpperB(preset.upperB);
       setNVal(preset.subdivisionsN);
       setRule(preset.rule);
     }
   }, [preset, manualOverride]);
 
-  const sim = useMemo(() => computeIntegralRiemannState(upperB, nVal, rule), [upperB, nVal, rule]);
+  const sim = useMemo(
+    () => computeIntegralRiemannState(upperB, nVal, rule, loadType),
+    [upperB, nVal, rule, loadType]
+  );
 
-  // SVG coordinates: x ∈ [0, 3.2] -> [38, 336]; y ∈ [0, 5.5] -> [186, 18]
-  const toX = (x: number) => 38 + (x / 3.2) * 298;
-  const toY = (y: number) => 186 - (Math.min(5.5, y) / 5.5) * 166;
+  const maxY = loadType === 'parabolic' ? 35 : loadType === 'linear' ? 22 : 16;
+  const toSvgX = (x: number) => 44 + (x / 4.2) * 314;
+  const toSvgY = (y: number) => 196 - (y / maxY) * 168;
 
   const curvePath = useMemo(() => {
     const pts: string[] = [];
-    for (let i = 0; i <= 40; i += 1) {
-      const x = (i / 40) * 3.1;
-      pts.push(`${i === 0 ? 'M' : 'L'} ${toX(x).toFixed(1)} ${toY(integralFn(x)).toFixed(1)}`);
+    for (let i = 0; i <= 48; i += 1) {
+      const x = (i / 48) * 4.0;
+      const y = integralLoadFn(x, loadType);
+      pts.push(`${i === 0 ? 'M' : 'L'} ${toSvgX(x).toFixed(1)} ${toSvgY(y).toFixed(1)}`);
     }
     return pts.join(' ');
-  }, []);
+  }, [loadType, maxY]);
 
-  const exactAreaPath = useMemo(() => {
-    const pts = [`M ${toX(0).toFixed(1)} ${toY(0).toFixed(1)}`];
-    for (let i = 0; i <= 32; i += 1) {
-      const x = (i / 32) * sim.upperB;
-      pts.push(`L ${toX(x).toFixed(1)} ${toY(integralFn(x)).toFixed(1)}`);
-    }
-    pts.push(`L ${toX(sim.upperB).toFixed(1)} ${toY(0).toFixed(1)} Z`);
-    return pts.join(' ');
-  }, [sim.upperB]);
+  const centroidPx = toSvgX(sim.centroidXM);
 
-  const highlightGraph = activeCueZone === 'simulator';
-  const highlightReadout = activeCueZone === 'readout';
-
-  const handleManual = (fn: () => void) => {
-    onManualTakeover();
-    setTouched(true);
-    fn();
+  const handleReset = () => {
+    setLoadType(basePreset.loadType);
+    setUpperB(basePreset.upperB);
+    setNVal(basePreset.subdivisionsN);
+    setRule(basePreset.rule);
+    setTouched(false);
+    onResumeAutoAnim();
   };
 
-  const ruleButtons: Array<{ id: RiemannRule; fa: string; en: string }> = [
-    { id: 'left', fa: 'ریمان چپ', en: 'Left' },
-    { id: 'midpoint', fa: 'نقطهٔ میانی', en: 'Midpoint' },
-    { id: 'right', fa: 'ریمان راست', en: 'Right' },
-  ];
-
   return (
-    <div className="space-y-3">
-      <SimHeaderBar
-        title={isFa ? 'شبیه‌ساز مجموع ریمان، تابع انباشت و قضیه بنیادی' : 'Live Riemann Sums & Fundamental Theorem'}
-        isFa={isFa}
-        isAutoAnimating={isAutoAnimating}
-        manualOverride={manualOverride}
-        touched={touched}
-        onResumeAutoAnim={onResumeAutoAnim}
-        onReset={() => {
-          setUpperB(basePreset.upperB);
-          setNVal(basePreset.subdivisionsN);
-          setRule(basePreset.rule);
-          setTouched(false);
-          onResumeAutoAnim();
-        }}
-      />
-
-      {/* Rule toggle */}
-      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={isFa ? 'روش نمونه‌برداری مستطیل‌های ریمان' : 'Riemann sampling rule'}>
-        {ruleButtons.map((btn) => (
-          <button
-            key={btn.id}
-            type="button"
-            aria-pressed={rule === btn.id}
-            onClick={() => handleManual(() => setRule(btn.id))}
-            className={`min-h-[40px] px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-              rule === btn.id
-                ? 'bg-[#0066D6] text-white border-[#0066D6]'
-                : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            {isFa ? btn.fa : btn.en}
-          </button>
-        ))}
-      </div>
-
-      {/* SVG Visualization */}
+    <div className="space-y-3" data-sim-kind="integral_riemann">
       <div
-        data-sim-part="graph"
-        className={`rounded-xl border bg-slate-50/90 dark:bg-[#0B1519] p-2.5 transition-colors ${
-          highlightGraph
-            ? 'border-[#0066D6] ring-2 ring-[#0066D6]/25 dark:border-sky-400 dark:ring-sky-400/25'
-            : 'border-slate-200/90 dark:border-slate-700/80'
-        }`}
+        className={`rounded-xl border transition-colors ${
+          activeCueZone === 'simulator'
+            ? 'border-[#0066D6] dark:border-sky-400 ring-2 ring-[#0066D6]/25'
+            : 'border-slate-200/85 dark:border-slate-700/80'
+        } bg-slate-50/90 dark:bg-[#0B1418] p-2.5 sm:p-3`}
       >
         <svg
-          viewBox="0 0 360 212"
-          className="w-full h-auto max-h-[240px] block select-none"
+          viewBox="0 0 380 222"
+          className="w-full h-auto max-h-[240px]"
           role="img"
-          aria-label={
-            isFa
-              ? `نمودار مجموع ریمان با ${sim.subdivisionsN} مستطیل تا b برابر ${sim.upperB.toFixed(1)}`
-              : `Riemann sum with ${sim.subdivisionsN} rectangles up to b = ${sim.upperB.toFixed(1)}`
-          }
+          aria-label={isFa ? 'نمودار مجموع ریمان و بار گسترده' : 'Riemann sum and distributed load graph'}
         >
-          {/* Grid */}
-          {[1, 2, 3, 4, 5].map((gy) => (
-            <g key={`ig-${gy}`}>
-              <line x1={38} y1={toY(gy)} x2={338} y2={toY(gy)} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="1" />
-              <text x={32} y={toY(gy) + 3} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[9.5px] font-mono">
-                {gy}
-              </text>
-            </g>
-          ))}
-
-          {/* Exact shaded area */}
-          <path d={exactAreaPath} fill="#0D9488" fillOpacity="0.14" />
+          {/* Baseline */}
+          <line x1={44} y1={196} x2={360} y2={196} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1.4" />
+          <line x1={44} y1={22} x2={44} y2={196} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1.4" />
 
           {/* Riemann rectangles */}
           {sim.rectangles.map((r, idx) => {
-            const rx = toX(r.x0);
-            const rw = Math.max(1.5, toX(r.x1) - rx);
-            const ry = toY(r.height);
-            const rh = Math.max(1, toY(0) - ry);
+            const rx = toSvgX(r.x0);
+            const rw = Math.max(1, toSvgX(r.x1) - rx);
+            const ry = toSvgY(r.height);
+            const rh = Math.max(0, 196 - ry);
             return (
               <rect
-                key={idx}
+                key={`rect-${idx}`}
                 x={rx}
                 y={ry}
                 width={rw}
                 height={rh}
                 fill="#0066D6"
-                fillOpacity="0.22"
+                fillOpacity={0.22}
                 stroke="#0066D6"
-                strokeWidth={sim.subdivisionsN > 18 ? 0.7 : 1.2}
+                strokeWidth={sim.subdivisionsN > 28 ? 0.45 : 0.9}
               />
             );
           })}
 
-          {/* Fundamental Theorem glowing boundary strip dA = f(b)·db */}
-          {preset.highlightFtc && (
-            <g>
-              <rect
-                x={toX(sim.upperB) - 3}
-                y={toY(sim.boundaryRateFOfB)}
-                width={6}
-                height={Math.max(2, toY(0) - toY(sim.boundaryRateFOfB))}
-                fill="#EA580C"
-                fillOpacity="0.72"
-              />
-              <circle cx={toX(sim.upperB)} cy={toY(sim.boundaryRateFOfB)} r={4.5} fill="#EA580C" stroke="#FFFFFF" strokeWidth="1.5" />
-              <text x={Math.min(330, toX(sim.upperB) - 6)} y={Math.max(28, toY(sim.boundaryRateFOfB) - 8)} textAnchor="end" className="fill-orange-700 dark:fill-orange-300 text-[10px] font-bold">
-                A′(b) = f(b) = {sim.boundaryRateFOfB.toFixed(2)}
-              </text>
-            </g>
-          )}
+          {/* Smooth load curve w(x) */}
+          <path d={curvePath} fill="none" stroke="#173B59" className="dark:stroke-sky-300" strokeWidth="2.6" />
 
-          {/* Curve f(x) = 0.5x^2 + 0.5 */}
-          <path d={curvePath} fill="none" stroke="#173B59" className="dark:stroke-sky-300" strokeWidth="2.6" strokeLinecap="round" />
+          {/* Upper bound b marker */}
+          <line
+            x1={toSvgX(sim.upperB)}
+            y1={24}
+            x2={toSvgX(sim.upperB)}
+            y2={196}
+            stroke="#D97706"
+            strokeWidth="1.8"
+            strokeDasharray="4 3"
+          />
 
-          {/* Axes */}
-          <line x1={38} y1={186} x2={344} y2={186} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1.5" />
-          <line x1={38} y1={16} x2={38} y2={188} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1.5" />
-          {[0, 1, 2, 3].map((gx) => (
-            <text key={`ix-${gx}`} x={toX(gx)} y={202} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
-              {gx}
+          {/* Resultant centroid x̄ arrow */}
+          <line x1={centroidPx} y1={28} x2={centroidPx} y2={196} stroke="#DC2626" strokeWidth="1.8" />
+          <circle cx={centroidPx} cy={196} r="4.5" fill="#DC2626" />
+          <text x={centroidPx} y={20} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[10px] font-bold">
+            x̄ = {sim.centroidXM.toFixed(2)}m
+          </text>
+
+          {[0, 1, 2, 3, 4].map((x) => (
+            <text key={x} x={toSvgX(x)} y={212} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9px]">
+              {x}m
             </text>
           ))}
-          <text x={toX(sim.upperB)} y={199} textAnchor="middle" className="fill-[#0066D6] dark:fill-sky-400 text-[10px] font-bold">
-            b={sim.upperB.toFixed(1)}
-          </text>
-          <text x={48} y={30} className="fill-slate-700 dark:fill-slate-200 text-[10px] font-bold">
-            f(x) = 0.5x² + 0.5
-          </text>
         </svg>
       </div>
 
-      {/* Sliders */}
+      {/* Load profile selector & Riemann rule selector */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label className="space-y-1 text-xs">
+          <span className="font-semibold text-slate-700 dark:text-slate-200 block text-start">
+            {isFa ? 'نوع بارگذاری w(x)' : 'Distributed load w(x)'}
+          </span>
+          <select
+            value={loadType}
+            aria-label={isFa ? 'نوع بارگذاری' : 'Load profile'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setLoadType(e.target.value as IntegralLoadType);
+            }}
+            className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-800 dark:text-slate-100 text-xs font-semibold cursor-pointer"
+          >
+            <option value="linear">{isFa ? 'بار خطی مثلثی: w(x) = 5x' : 'Linear: w(x) = 5x'}</option>
+            <option value="parabolic">{isFa ? 'بار سهمی: w(x) = 2x²' : 'Parabolic: w(x) = 2x²'}</option>
+            <option value="sinusoidal">{isFa ? 'سینوسی: w(x) = 8 + 6sin(πx/4)' : 'Sinusoidal: 8 + 6sin(πx/4)'}</option>
+          </select>
+        </label>
+
+        <div className="space-y-1 text-xs">
+          <span className="font-semibold text-slate-700 dark:text-slate-200 block text-start">
+            {isFa ? 'روش تقریب ریمان' : 'Riemann method'}
+          </span>
+          <div className="grid grid-cols-3 gap-1">
+            {(['left', 'midpoint', 'right'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => {
+                  onManualTakeover();
+                  setTouched(true);
+                  setRule(r);
+                }}
+                className={`min-h-[40px] px-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                  rule === r
+                    ? 'bg-[#0066D6] text-white border-[#0066D6]'
+                    : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                {r === 'left' ? (isFa ? 'چپ' : 'Left') : r === 'midpoint' ? (isFa ? 'میانی' : 'Mid') : isFa ? 'راست' : 'Right'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Sliders: n (2..60) and b (0.4..4.0) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <label className="block space-y-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-3">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'تعداد مستطیل‌ها (n)' : 'Rectangles (n)'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-[#0066D6] dark:text-sky-400">
-              n = {fmtNum(sim.subdivisionsN, 0, isFa)}
-            </bdi>
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {isFa ? 'تعداد مستطیل‌ها (n)' : 'Rectangles (n)'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">
+              {fmtInt(sim.subdivisionsN, isFa)}
+            </span>
           </div>
           <input
             type="range"
             min={2}
-            max={32}
+            max={60}
             step={1}
             value={nVal}
-            aria-label={isFa ? 'تنظیم تعداد مستطیل‌های ریمان n' : 'Adjust number of Riemann rectangles n'}
-            onChange={(e) => handleManual(() => setNVal(Number(e.target.value)))}
+            aria-label={isFa ? 'تعداد مستطیل‌ها' : 'Number of rectangles'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setNVal(Number(e.target.value));
+            }}
             className="w-full accent-[#0066D6] cursor-pointer"
           />
         </label>
 
-        <label className="block space-y-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-3">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'کران بالای انباشت (b)' : 'Upper limit (b)'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-teal-700 dark:text-teal-400">
-              b = {fmtNum(sim.upperB, 2, isFa)}
-            </bdi>
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {isFa ? 'حد بالای بازه b (m)' : 'Upper bound b (m)'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">
+              {fmtNum(sim.upperB, 1, isFa)} m
+            </span>
           </div>
           <input
             type="range"
-            min={0.5}
-            max={3.0}
-            step={0.05}
+            min={0.4}
+            max={4.0}
+            step={0.2}
             value={upperB}
-            aria-label={isFa ? 'تنظیم کران بالای انتگرال b' : 'Adjust integral upper bound b'}
-            onChange={(e) => handleManual(() => setUpperB(Number(e.target.value)))}
-            className="w-full accent-teal-600 cursor-pointer"
+            aria-label={isFa ? 'حد بالای بازه' : 'Upper bound b'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setUpperB(Number(e.target.value));
+            }}
+            className="w-full accent-amber-600 cursor-pointer"
           />
         </label>
       </div>
 
-      {/* Live Numeric Readouts */}
-      <div
-        data-sim-part="readout"
-        className={`grid grid-cols-3 gap-2 text-center rounded-xl transition-colors ${
-          highlightReadout ? 'ring-2 ring-[#0066D6]/35 p-1' : ''
-        }`}
-      >
-        <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/70 px-2 py-2">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">{isFa ? 'مجموع ریمان Sₙ' : 'Riemann Sₙ'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-[#0066D6] dark:text-sky-400 mt-0.5">
-            {fmtNum(sim.riemannSum, 3, isFa)}
+      {/* Readouts */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'مجموع ریمان' : 'Riemann sum'}</div>
+          <div className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">
+            {fmtNum(sim.riemannSum, 2, isFa)} kN
           </div>
         </div>
-        <div className="rounded-xl bg-teal-50/90 dark:bg-teal-950/35 px-2 py-2 border border-teal-200/70 dark:border-teal-800/50">
-          <div className="text-[11px] font-medium text-teal-800 dark:text-teal-300">{isFa ? 'انتگرال دقیق A(b)' : 'Exact A(b)'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-teal-800 dark:text-teal-200 mt-0.5">
-            {fmtNum(antiderivativeFn(sim.upperB), 3, isFa)}
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'انتگرال دقیق' : 'Exact integral'}</div>
+          <div className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
+            {fmtNum(sim.exactIntegral, 2, isFa)} kN
           </div>
         </div>
-        <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/70 px-2 py-2">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-            {preset.highlightFtc ? (isFa ? "مشتق A'(b)=f(b)" : "Rate A'(b)") : isFa ? 'خطای تقریب' : 'Abs Error'}
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'خطای عددی' : 'Error'}</div>
+          <div className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">
+            {fmtNum(sim.relativeErrorPct, 2, isFa)}٪
           </div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-orange-700 dark:text-orange-300 mt-0.5">
-            {preset.highlightFtc
-              ? fmtNum(sim.boundaryRateFOfB, 2, isFa)
-              : fmtNum(sim.absError, 3, isFa)}
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">{isFa ? 'مرکز جرم x̄' : 'Centroid x̄'}</div>
+          <div className="font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">
+            {fmtNum(sim.centroidXM, 2, isFa)} m
           </div>
         </div>
       </div>
+
+      <SimMotionStatusRow
+        isFa={isFa}
+        isAutoAnimating={isAutoAnimating}
+        manualOverride={manualOverride}
+        touched={touched}
+        onResumeAutoAnim={onResumeAutoAnim}
+        onReset={handleReset}
+      />
     </div>
   );
 };
 
 // =============================================================================
-// 3. 2D RIGID-BODY FORCE EQUILIBRIUM SIMULATOR (f1_equilibrium)
+// 3. 2D FORCE EQUILIBRIUM SIMULATOR (f1_equilibrium — 6m beam)
+// Manifest controls: P (10..120), θ (0..90), x (0.5..5.5), H (-60..60), manual Ax/Ay/By
 // =============================================================================
 
 export const ForceEquilibrium2DSimulator: React.FC<
-  ExtraSimCommonProps & { preset: ForceEquilibrium2DStagePreset; basePreset: ForceEquilibrium2DStagePreset }
+  ExtraSimulatorCommonProps & {
+    preset: ForceEquilibrium2DStagePreset;
+    basePreset: ForceEquilibrium2DStagePreset;
+  }
 > = ({
   preset,
   basePreset,
@@ -727,373 +849,370 @@ export const ForceEquilibrium2DSimulator: React.FC<
   onResumeAutoAnim,
 }) => {
   const [f1, setF1] = useState(preset.force1KN);
-  const [angle, setAngle] = useState(preset.angleDeg);
-  const [pos, setPos] = useState(preset.loadPosM);
-  const [ha, setHa] = useState(preset.haKN);
-  const [va, setVa] = useState(preset.vaKN);
-  const [vb, setVb] = useState(preset.vbKN);
+  const [theta, setTheta] = useState(preset.angleDeg);
+  const [posX, setPosX] = useState(preset.loadPosM);
+  const [horizH, setHorizH] = useState(preset.horizHKN);
+  const [manualCheck, setManualCheck] = useState(preset.manualCheck);
+  const [manAx, setManAx] = useState(preset.haKN);
+  const [manAy, setManAy] = useState(preset.vaKN);
+  const [manBy, setManBy] = useState(preset.vbKN);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
     setF1(basePreset.force1KN);
-    setAngle(basePreset.angleDeg);
-    setPos(basePreset.loadPosM);
-    setHa(basePreset.haKN);
-    setVa(basePreset.vaKN);
-    setVb(basePreset.vbKN);
+    setTheta(basePreset.angleDeg);
+    setPosX(basePreset.loadPosM);
+    setHorizH(basePreset.horizHKN);
+    setManualCheck(basePreset.manualCheck);
+    setManAx(basePreset.haKN);
+    setManAy(basePreset.vaKN);
+    setManBy(basePreset.vbKN);
     setTouched(false);
   }, [stageKey, basePreset]);
 
   useEffect(() => {
     if (!manualOverride) {
       setF1(preset.force1KN);
-      setAngle(preset.angleDeg);
-      setPos(preset.loadPosM);
-      setHa(preset.haKN);
-      setVa(preset.vaKN);
-      setVb(preset.vbKN);
+      setTheta(preset.angleDeg);
+      setPosX(preset.loadPosM);
+      setHorizH(preset.horizHKN);
+      setManualCheck(preset.manualCheck);
+      setManAx(preset.haKN);
+      setManAy(preset.vaKN);
+      setManBy(preset.vbKN);
     }
   }, [preset, manualOverride]);
 
   const sim = useMemo(
-    () => computeForceEquilibrium2DState(f1, angle, pos, ha, va, vb),
-    [f1, angle, pos, ha, va, vb]
+    () => computeForceEquilibrium2DState(f1, theta, posX, horizH, manualCheck, manAx, manAy, manBy),
+    [f1, theta, posX, horizH, manualCheck, manAx, manAy, manBy]
   );
 
-  const handleManual = (fn: () => void) => {
-    onManualTakeover();
-    setTouched(true);
-    fn();
-  };
+  const beamX0 = 56;
+  const beamX1 = 332;
+  const beamY = 128;
+  const loadPx = beamX0 + (sim.loadPosM / sim.spanM) * (beamX1 - beamX0);
+  const rad = (sim.angleDeg * Math.PI) / 180;
+  const vecLen = 48 + (sim.force1KN / 120) * 32;
+  const tailX = loadPx - vecLen * Math.cos(rad);
+  const tailY = beamY - vecLen * Math.sin(rad);
 
-  const snapExactEquilibrium = () => {
-    handleManual(() => {
-      setHa(Number(sim.exactHaKN.toFixed(1)));
-      setVa(Number(sim.exactVaKN.toFixed(1)));
-      setVb(Number(sim.exactVbKN.toFixed(1)));
-    });
+  const handleReset = () => {
+    setF1(basePreset.force1KN);
+    setTheta(basePreset.angleDeg);
+    setPosX(basePreset.loadPosM);
+    setHorizH(basePreset.horizHKN);
+    setManualCheck(basePreset.manualCheck);
+    setManAx(basePreset.haKN);
+    setManAy(basePreset.vaKN);
+    setManBy(basePreset.vbKN);
+    setTouched(false);
+    onResumeAutoAnim();
   };
-
-  // Beam coordinates: A at x=62, B at x=302 (span=240px for 4m -> 60px/m), beam y=120
-  const ax = 62;
-  const bx = 302;
-  const beamY = 120;
-  const loadX = ax + sim.loadPosM * 60;
-  const arrowScale = 0.72;
-  const f1TailX = loadX - sim.fx1KN * arrowScale;
-  const f1TailY = beamY - 12 - sim.fy1DownKN * arrowScale;
-  const highlightGraph = activeCueZone === 'simulator';
-  const highlightReadout = activeCueZone === 'readout';
 
   return (
-    <div className="space-y-3">
-      <SimHeaderBar
-        title={isFa ? 'شبیه‌ساز نمودار جسم آزاد (FBD) و ۳ معادلهٔ تعادل صفحه‌ای' : 'Live 2D Free-Body Diagram & Equilibrium'}
+    <div className="space-y-3" data-sim-kind="force_equilibrium_2d">
+      <div
+        className={`rounded-xl border transition-colors ${
+          activeCueZone === 'simulator'
+            ? 'border-[#0066D6] dark:border-sky-400 ring-2 ring-[#0066D6]/25'
+            : 'border-slate-200/85 dark:border-slate-700/80'
+        } bg-slate-50/90 dark:bg-[#0B1418] p-2.5 sm:p-3`}
+      >
+        <svg
+          viewBox="0 0 380 210"
+          className="w-full h-auto max-h-[230px]"
+          role="img"
+          aria-label={isFa ? 'نمودار جسم آزاد تیر ۶ متری' : 'Free body diagram of 6m beam'}
+        >
+          {/* Beam body */}
+          <rect x={beamX0} y={beamY - 6} width={beamX1 - beamX0} height={12} rx={3} fill="#173B59" className="dark:fill-sky-600" />
+          {/* Pin A & Roller B */}
+          <polygon points={`${beamX0},${beamY + 6} ${beamX0 - 11},${beamY + 24} ${beamX0 + 11},${beamY + 24}`} fill="#64748B" />
+          <circle cx={beamX1} cy={beamY + 15} r={9} fill="#64748B" />
+
+          {/* Force decomposition dashed triangle */}
+          <line x1={tailX} y1={tailY} x2={loadPx} y2={tailY} stroke="#0EA5E9" strokeWidth="1.5" strokeDasharray="3 3" />
+          <line x1={loadPx} y1={tailY} x2={loadPx} y2={beamY - 6} stroke="#F59E0B" strokeWidth="1.5" strokeDasharray="3 3" />
+
+          {/* Active inclined load P */}
+          <line x1={tailX} y1={tailY} x2={loadPx} y2={beamY - 8} stroke="#DC2626" strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx={loadPx} cy={beamY - 6} r="4.5" fill="#DC2626" />
+          <text x={Math.max(50, tailX - 4)} y={Math.max(18, tailY - 6)} className="fill-rose-600 dark:fill-rose-400 text-[10px] font-bold">
+            P={sim.force1KN}kN ({sim.angleDeg}°)
+          </text>
+
+          {/* Optional second horizontal load H */}
+          {Math.abs(sim.horizHKN) > 0.5 && (
+            <g>
+              <line
+                x1={beamX1 + 2}
+                y1={beamY}
+                x2={beamX1 + (sim.horizHKN > 0 ? 34 : -26)}
+                y2={beamY}
+                stroke="#8B5CF6"
+                strokeWidth="3"
+              />
+              <text x={beamX1} y={beamY - 14} textAnchor="middle" className="fill-violet-600 dark:fill-violet-400 text-[10px] font-bold">
+                H={sim.horizHKN}kN
+              </text>
+            </g>
+          )}
+
+          {/* Reactions Ay, By, Ax */}
+          <line x1={beamX0} y1={beamY + 62} x2={beamX0} y2={beamY + 26} stroke="#10B981" strokeWidth="3" />
+          <text x={beamX0} y={beamY + 76} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-bold">
+            Ay={sim.ayKN.toFixed(1)}
+          </text>
+
+          <line x1={beamX1} y1={beamY + 62} x2={beamX1} y2={beamY + 26} stroke="#10B981" strokeWidth="3" />
+          <text x={beamX1} y={beamY + 76} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-bold">
+            By={sim.byKN.toFixed(1)}
+          </text>
+
+          <line x1={beamX0 - 38} y1={beamY} x2={beamX0 - 4} y2={beamY} stroke="#0284C7" strokeWidth="3" />
+          <text x={28} y={beamY - 10} textAnchor="middle" className="fill-sky-700 dark:fill-sky-400 text-[10px] font-bold">
+            Ax={sim.axKN.toFixed(1)}
+          </text>
+
+          {/* Span dimension */}
+          <text x={(beamX0 + beamX1) / 2} y={beamY + 52} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
+            L = 6.0 m · x = {sim.loadPosM.toFixed(1)} m
+          </text>
+        </svg>
+      </div>
+
+      {/* Sliders: P, θ, x, H */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'بار مایل P (kN)' : 'Load P (kN)'}</span>
+            <span className="font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">{fmtInt(sim.force1KN, isFa)}</span>
+          </div>
+          <input
+            type="range"
+            min={10}
+            max={120}
+            step={1}
+            value={f1}
+            aria-label={isFa ? 'اندازه بار مایل P' : 'Inclined load P'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setF1(Number(e.target.value));
+            }}
+            className="w-full accent-rose-600 cursor-pointer"
+          />
+        </label>
+
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'زاویه θ (درجه)' : 'Angle θ (deg)'}</span>
+            <span className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">{fmtInt(sim.angleDeg, isFa)}°</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={90}
+            step={1}
+            value={theta}
+            aria-label={isFa ? 'زاویه بار مایل' : 'Load angle'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setTheta(Number(e.target.value));
+            }}
+            className="w-full accent-[#0066D6] cursor-pointer"
+          />
+        </label>
+
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'محل بار x از A (m)' : 'Load position x (m)'}</span>
+            <span className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">{fmtNum(sim.loadPosM, 1, isFa)} m</span>
+          </div>
+          <input
+            type="range"
+            min={0.5}
+            max={5.5}
+            step={0.1}
+            value={posX}
+            aria-label={isFa ? 'محل بار از تکیه‌گاه A' : 'Load position x'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setPosX(Number(e.target.value));
+            }}
+            className="w-full accent-amber-600 cursor-pointer"
+          />
+        </label>
+
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'نیروی افقی H (kN)' : 'Horiz. force H (kN)'}</span>
+            <span className="font-mono tabular-nums font-bold text-violet-600 dark:text-violet-400">{fmtInt(sim.horizHKN, isFa)}</span>
+          </div>
+          <input
+            type="range"
+            min={-60}
+            max={60}
+            step={2}
+            value={horizH}
+            aria-label={isFa ? 'نیروی افقی دوم H' : 'Second horizontal force H'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setHorizH(Number(e.target.value));
+            }}
+            className="w-full accent-violet-600 cursor-pointer"
+          />
+        </label>
+      </div>
+
+      {/* Manual Reaction Test Mode Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onManualTakeover();
+            setTouched(true);
+            setManualCheck((v) => !v);
+          }}
+          className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+            manualCheck
+              ? 'bg-amber-600 text-white border-amber-600'
+              : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+          }`}
+        >
+          {manualCheck
+            ? isFa
+              ? 'حالت تست دستی عکس‌العمل‌ها: روشن'
+              : 'Manual reaction test: ON'
+            : isFa
+              ? 'آزمایش نامتعادل (تنظیم دستی Ax/Ay/By)'
+              : 'Test unbalanced (manual Ax/Ay/By)'}
+        </button>
+
+        {manualCheck && (
+          <button
+            type="button"
+            onClick={() => {
+              setManAx(Number(sim.exactAxKN.toFixed(1)));
+              setManAy(Number(sim.exactAyKN.toFixed(1)));
+              setManBy(Number(sim.exactByKN.toFixed(1)));
+            }}
+            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            {isFa ? 'قفل روی تعادل دقیق' : 'Snap to exact balance'}
+          </button>
+        )}
+      </div>
+
+      {manualCheck && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label className="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] p-2 text-xs">
+            <div className="flex justify-between font-semibold">
+              <span>Ax</span>
+              <span className="font-mono">{fmtNum(manAx, 1, isFa)}</span>
+            </div>
+            <input
+              type="range"
+              min={-150}
+              max={100}
+              step={1}
+              value={manAx}
+              onChange={(e) => {
+                onManualTakeover();
+                setManAx(Number(e.target.value));
+              }}
+              className="w-full accent-sky-600 cursor-pointer"
+            />
+          </label>
+          <label className="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] p-2 text-xs">
+            <div className="flex justify-between font-semibold">
+              <span>Ay</span>
+              <span className="font-mono">{fmtNum(manAy, 1, isFa)}</span>
+            </div>
+            <input
+              type="range"
+              min={-40}
+              max={150}
+              step={1}
+              value={manAy}
+              onChange={(e) => {
+                onManualTakeover();
+                setManAy(Number(e.target.value));
+              }}
+              className="w-full accent-emerald-600 cursor-pointer"
+            />
+          </label>
+          <label className="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] p-2 text-xs">
+            <div className="flex justify-between font-semibold">
+              <span>By</span>
+              <span className="font-mono">{fmtNum(manBy, 1, isFa)}</span>
+            </div>
+            <input
+              type="range"
+              min={-40}
+              max={150}
+              step={1}
+              value={manBy}
+              onChange={(e) => {
+                onManualTakeover();
+                setManBy(Number(e.target.value));
+              }}
+              className="w-full accent-emerald-600 cursor-pointer"
+            />
+          </label>
+        </div>
+      )}
+
+      {/* Equilibrium readouts */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">ΣFx</div>
+          <div className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">{fmtNum(sim.sumFxKN, 1, isFa)} kN</div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">ΣFy</div>
+          <div className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">{fmtNum(sim.sumFyKN, 1, isFa)} kN</div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">ΣM_A / ΣM_B</div>
+          <div className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+            {fmtNum(sim.sumMaKNm, 1, isFa)} / {fmtNum(sim.sumMbCheckKNm, 1, isFa)}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'وضعیت' : 'Status'}</div>
+          <div className={`font-bold ${sim.isInEquilibrium ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+            {sim.isInEquilibrium ? (isFa ? 'متعادل ✓' : 'Balanced ✓') : isFa ? 'نامتعادل!' : 'Unbalanced!'}
+          </div>
+        </div>
+      </div>
+
+      <SimMotionStatusRow
         isFa={isFa}
         isAutoAnimating={isAutoAnimating}
         manualOverride={manualOverride}
         touched={touched}
         onResumeAutoAnim={onResumeAutoAnim}
-        onReset={() => {
-          setF1(basePreset.force1KN);
-          setAngle(basePreset.angleDeg);
-          setPos(basePreset.loadPosM);
-          setHa(basePreset.haKN);
-          setVa(basePreset.vaKN);
-          setVb(basePreset.vbKN);
-          setTouched(false);
-          onResumeAutoAnim();
-        }}
+        onReset={handleReset}
       />
-
-      <div
-        data-sim-part="graph"
-        className={`rounded-xl border bg-slate-50/90 dark:bg-[#0B1519] p-2.5 transition-colors ${
-          highlightGraph
-            ? 'border-[#0066D6] ring-2 ring-[#0066D6]/25 dark:border-sky-400 dark:ring-sky-400/25'
-            : 'border-slate-200/90 dark:border-slate-700/80'
-        }`}
-      >
-        <svg
-          viewBox="0 0 360 205"
-          className="w-full h-auto max-h-[235px] block select-none"
-          role="img"
-          aria-label={
-            isFa
-              ? `نمودار جسم آزاد تیر ۴ متری با بار ${sim.force1KN} کیلونیوتن و برآیند ${sim.resultantKN.toFixed(1)} کیلونیوتن`
-              : `Free-body diagram of 4m beam with ${sim.force1KN} kN load and resultant ${sim.resultantKN.toFixed(1)} kN`
-          }
-        >
-          <defs>
-            <marker id="eq-arr-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#0066D6" />
-            </marker>
-            <marker id="eq-arr-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#0D9488" />
-            </marker>
-            <marker id="eq-arr-orange" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#EA580C" />
-            </marker>
-          </defs>
-
-          {/* Rigid beam bar */}
-          <rect
-            x={ax}
-            y={beamY - 8}
-            width={bx - ax}
-            height={16}
-            rx={4}
-            className="fill-slate-200 dark:fill-slate-700 stroke-slate-600 dark:stroke-slate-400"
-            strokeWidth="2"
-          />
-
-          {/* Pin A triangle & Roller B circle (subtle ghost supports) */}
-          <polygon points={`${ax},${beamY + 8} ${ax - 9},${beamY + 22} ${ax + 9},${beamY + 22}`} className="fill-slate-300/70 dark:fill-slate-700/70 stroke-slate-500" strokeWidth="1.2" />
-          <circle cx={bx} cy={beamY + 15} r={6.5} className="fill-slate-300/70 dark:fill-slate-700/70 stroke-slate-500" strokeWidth="1.2" />
-          <text x={ax} y={beamY + 35} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-bold">A (x=0)</text>
-          <text x={bx} y={beamY + 35} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-bold">B (4m)</text>
-
-          {/* Applied angled force F1 acting on beam at loadX */}
-          <line
-            x1={Math.max(24, f1TailX)}
-            y1={Math.max(16, f1TailY)}
-            x2={loadX}
-            y2={beamY - 10}
-            stroke="#0066D6"
-            strokeWidth="3"
-            markerEnd="url(#eq-arr-blue)"
-          />
-          {/* Dashed Fx & Fy components */}
-          <line x1={Math.max(24, f1TailX)} y1={Math.max(16, f1TailY)} x2={loadX} y2={Math.max(16, f1TailY)} stroke="#0066D6" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.7" />
-          <line x1={loadX} y1={Math.max(16, f1TailY)} x2={loadX} y2={beamY - 10} stroke="#0066D6" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.7" />
-          <text x={Math.min(325, Math.max(40, (f1TailX + loadX) / 2 + 12))} y={Math.max(14, f1TailY - 4)} className="fill-[#0066D6] dark:fill-sky-400 text-[10px] font-bold">
-            F₁={sim.force1KN.toFixed(0)}kN ({sim.angleDeg}°)
-          </text>
-
-          {/* Horizontal reaction HA pointing left at A */}
-          {sim.haKN > 0.5 && (
-            <>
-              <line
-                x1={ax}
-                y1={beamY}
-                x2={Math.max(10, ax - Math.min(48, sim.haKN * 0.65))}
-                y2={beamY}
-                stroke="#EA580C"
-                strokeWidth="2.8"
-                markerEnd="url(#eq-arr-orange)"
-              />
-              <text x={Math.max(6, ax - 48)} y={beamY - 10} className="fill-orange-600 dark:fill-orange-400 text-[9.5px] font-bold">
-                HA={sim.haKN.toFixed(0)}
-              </text>
-            </>
-          )}
-
-          {/* Vertical reaction VA upward at A */}
-          {sim.vaKN > 0.5 && (
-            <>
-              <line
-                x1={ax}
-                y1={Math.min(198, beamY + 42 + Math.min(34, sim.vaKN * 0.45))}
-                x2={ax}
-                y2={beamY + 25}
-                stroke="#0D9488"
-                strokeWidth="2.8"
-                markerEnd="url(#eq-arr-teal)"
-              />
-              <text x={ax + 14} y={188} className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-bold">
-                VA={sim.vaKN.toFixed(1)}
-              </text>
-            </>
-          )}
-
-          {/* Vertical reaction VB upward at B */}
-          {sim.vbKN > 0.5 && (
-            <>
-              <line
-                x1={bx}
-                y1={Math.min(198, beamY + 42 + Math.min(34, sim.vbKN * 0.45))}
-                x2={bx}
-                y2={beamY + 25}
-                stroke="#0D9488"
-                strokeWidth="2.8"
-                markerEnd="url(#eq-arr-teal)"
-              />
-              <text x={bx - 12} y={188} textAnchor="end" className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-bold">
-                VB={sim.vbKN.toFixed(1)}
-              </text>
-            </>
-          )}
-
-          {/* Position bracket x1 */}
-          <line x1={ax} y1={beamY + 48} x2={loadX} y2={beamY + 48} stroke="#64748B" strokeWidth="1.2" />
-          <text x={(ax + loadX) / 2} y={beamY + 61} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px] font-semibold">
-            x₁ = {sim.loadPosM.toFixed(1)} m
-          </text>
-        </svg>
-      </div>
-
-      {/* Explicit equilibrium status banner + Auto-Balance helper button */}
-      <div
-        className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-start ${
-          sim.isInEquilibrium
-            ? 'border-teal-200 dark:border-teal-800/60 bg-teal-50/85 dark:bg-teal-950/35 text-teal-900 dark:text-teal-200'
-            : 'border-amber-200 dark:border-amber-800/60 bg-amber-50/85 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200'
-        }`}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          {sim.isInEquilibrium ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-          ) : (
-            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-          )}
-          <span>
-            {sim.isInEquilibrium
-              ? isFa
-                ? 'تعادل کامل برقرار است (ΣFx = 0، ΣFy = 0، ΣMA = 0)'
-                : 'Full planar equilibrium achieved (ΣFx = ΣFy = ΣMA = 0)'
-              : isFa
-                ? `نامتعادل — برآیند R = ${fmtNum(sim.resultantKN, 1, true)} kN · لنگر ΣMA = ${fmtNum(sim.sumMoKNm, 1, true)} kN·m`
-                : `Unbalanced — R = ${sim.resultantKN.toFixed(1)} kN · ΣMA = ${sim.sumMoKNm.toFixed(1)} kN·m`}
-          </span>
-        </div>
-        {!sim.isInEquilibrium && (
-          <button
-            type="button"
-            onClick={snapExactEquilibrium}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#0066D6] text-white text-[11px] font-bold hover:bg-[#0055B3] transition-colors cursor-pointer shrink-0"
-          >
-            {isFa ? 'تنظیم تعادل دقیق' : 'Auto-balance'}
-          </button>
-        )}
-      </div>
-
-      {/* Sliders: Load F1, Angle θ, and Reactions HA/VA/VB */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'بار مایل F₁ و زاویه θ' : 'Load F₁ & angle θ'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-[#0066D6] dark:text-sky-400">
-              {fmtNum(sim.force1KN, 0, isFa)} kN · {fmtNum(sim.angleDeg, 0, isFa)}°
-            </bdi>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="range"
-              min={20}
-              max={100}
-              step={5}
-              value={f1}
-              aria-label={isFa ? 'بزرگی بار مایل F1 بر حسب کیلونیوتن' : 'Load magnitude F1'}
-              onChange={(e) => handleManual(() => setF1(Number(e.target.value)))}
-              className="w-full accent-[#0066D6] cursor-pointer"
-            />
-            <input
-              type="range"
-              min={15}
-              max={90}
-              step={3}
-              value={angle}
-              aria-label={isFa ? 'زاویه بار مایل θ بر حسب درجه' : 'Load angle theta'}
-              onChange={(e) => handleManual(() => setAngle(Number(e.target.value)))}
-              className="w-full accent-[#0066D6] cursor-pointer"
-            />
-          </div>
-        </label>
-
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'واکنش افقی HA' : 'Horizontal HA'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-orange-600 dark:text-orange-400">
-              {fmtNum(sim.haKN, 1, isFa)} kN
-            </bdi>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={90}
-            step={1}
-            value={ha}
-            aria-label={isFa ? 'تنظیم واکنش افقی تکیه‌گاه HA' : 'Adjust horizontal reaction HA'}
-            onChange={(e) => handleManual(() => setHa(Number(e.target.value)))}
-            className="w-full accent-orange-600 cursor-pointer"
-          />
-        </label>
-
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'واکنش قائم VA' : 'Vertical VA'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-teal-700 dark:text-teal-400">
-              {fmtNum(sim.vaKN, 1, isFa)} kN
-            </bdi>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={90}
-            step={1}
-            value={va}
-            aria-label={isFa ? 'تنظیم واکنش قائم تکیه‌گاه VA' : 'Adjust vertical reaction VA'}
-            onChange={(e) => handleManual(() => setVa(Number(e.target.value)))}
-            className="w-full accent-teal-600 cursor-pointer"
-          />
-        </label>
-
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'واکنش قائم VB' : 'Vertical VB'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-teal-700 dark:text-teal-400">
-              {fmtNum(sim.vbKN, 1, isFa)} kN
-            </bdi>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={90}
-            step={1}
-            value={vb}
-            aria-label={isFa ? 'تنظیم واکنش قائم تکیه‌گاه VB' : 'Adjust vertical reaction VB'}
-            onChange={(e) => handleManual(() => setVb(Number(e.target.value)))}
-            className="w-full accent-teal-600 cursor-pointer"
-          />
-        </label>
-      </div>
-
-      {/* Live 3-equation readouts */}
-      <div
-        data-sim-part="readout"
-        className={`grid grid-cols-3 gap-2 text-center rounded-xl transition-colors ${
-          highlightReadout ? 'ring-2 ring-[#0066D6]/35 p-1' : ''
-        }`}
-      >
-        <div className={`rounded-xl px-2 py-2 ${sim.fxBalanced ? 'bg-teal-50/90 dark:bg-teal-950/35' : 'bg-amber-50/85 dark:bg-amber-950/30'}`}>
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">ΣFx</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-            {fmtNum(sim.sumFxKN, 1, isFa)} kN
-          </div>
-        </div>
-        <div className={`rounded-xl px-2 py-2 ${sim.fyBalanced ? 'bg-teal-50/90 dark:bg-teal-950/35' : 'bg-amber-50/85 dark:bg-amber-950/30'}`}>
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">ΣFy</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-            {fmtNum(sim.sumFyKN, 1, isFa)} kN
-          </div>
-        </div>
-        <div className={`rounded-xl px-2 py-2 ${sim.momentBalanced ? 'bg-teal-50/90 dark:bg-teal-950/35' : 'bg-amber-50/85 dark:bg-amber-950/30'}`}>
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">ΣMA</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-            {fmtNum(sim.sumMoKNm, 1, isFa)} kN·m
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
 
 // =============================================================================
-// 4. TRUSS SIMULATOR — TENSION / COMPRESSION / ZERO-FORCE (f1_trusses)
+// 4. 5-JOINT 7-MEMBER WARREN TRUSS SIMULATOR (f1_trusses)
+// Manifest controls: loadCase (C|B|D|BD), P (10..100), detM (3..15), detR (2..6), detJ (3..10)
 // =============================================================================
 
 export const TrussJointsSimulator: React.FC<
-  ExtraSimCommonProps & { preset: TrussJointsStagePreset; basePreset: TrussJointsStagePreset }
+  ExtraSimulatorCommonProps & {
+    preset: TrussJointsStagePreset;
+    basePreset: TrussJointsStagePreset;
+  }
 > = ({
   preset,
   basePreset,
@@ -1105,345 +1224,317 @@ export const TrussJointsSimulator: React.FC<
   onManualTakeover,
   onResumeAutoAnim,
 }) => {
-  const [bottomLoad, setBottomLoad] = useState(preset.bottomLoadKN);
-  const [topLoad, setTopLoad] = useState(preset.topCenterLoadKN);
-  const [heightM, setHeightM] = useState(preset.trussHeightM);
-  const [selectedJoint, setSelectedJoint] = useState<TrussJointsStagePreset['focusJoint']>(preset.focusJoint);
+  const [loadKN, setLoadKN] = useState(preset.loadKN);
+  const [loadCase, setLoadCase] = useState<TrussLoadCase>(preset.loadCase);
+  const [detM, setDetM] = useState(preset.detM);
+  const [detR, setDetR] = useState(preset.detR);
+  const [detJ, setDetJ] = useState(preset.detJ);
+  const [selectedJoint, setSelectedJoint] = useState<'A' | 'B' | 'C' | 'D' | 'E' | null>(preset.focusJoint);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
-    setBottomLoad(basePreset.bottomLoadKN);
-    setTopLoad(basePreset.topCenterLoadKN);
-    setHeightM(basePreset.trussHeightM);
+    setLoadKN(basePreset.loadKN);
+    setLoadCase(basePreset.loadCase);
+    setDetM(basePreset.detM);
+    setDetR(basePreset.detR);
+    setDetJ(basePreset.detJ);
     setSelectedJoint(basePreset.focusJoint);
     setTouched(false);
   }, [stageKey, basePreset]);
 
   useEffect(() => {
     if (!manualOverride) {
-      setBottomLoad(preset.bottomLoadKN);
-      setTopLoad(preset.topCenterLoadKN);
-      setHeightM(preset.trussHeightM);
-      setSelectedJoint(preset.focusJoint);
+      setLoadKN(preset.loadKN);
+      setLoadCase(preset.loadCase);
     }
   }, [preset, manualOverride]);
 
   const sim = useMemo(
-    () => computeTrussJointsState(bottomLoad, topLoad, heightM),
-    [bottomLoad, topLoad, heightM]
+    () => computeTrussJointsState(loadKN, loadCase, detM, detR, detJ),
+    [loadKN, loadCase, detM, detR, detJ]
   );
 
-  const handleManual = (fn: () => void) => {
-    onManualTakeover();
-    setTouched(true);
-    fn();
+  // SVG node coordinates for 5-joint Warren truss: A(0,0), C(4,0), E(8,0), B(2,3), D(6,3)
+  const nodes: Record<'A' | 'B' | 'C' | 'D' | 'E', { x: number; y: number }> = {
+    A: { x: 46, y: 162 },
+    C: { x: 190, y: 162 },
+    E: { x: 334, y: 162 },
+    B: { x: 118, y: 54 },
+    D: { x: 262, y: 54 },
   };
 
-  // Node SVG coordinates (span 8m -> 280px, base y=158, height scales with H)
-  const topY = 158 - heightM * 28;
-  const coords: Record<'A' | 'B' | 'C' | 'D' | 'E' | 'F', { x: number; y: number }> = {
-    A: { x: 40, y: 158 },
-    B: { x: 180, y: 158 },
-    C: { x: 320, y: 158 },
-    D: { x: 110, y: topY },
-    E: { x: 180, y: topY },
-    F: { x: 250, y: topY },
+  const memberStroke = (state: 'tension' | 'compression' | 'zero') =>
+    state === 'tension' ? '#0284C7' : state === 'compression' ? '#DC2626' : '#94A3B8';
+
+  const handleReset = () => {
+    setLoadKN(basePreset.loadKN);
+    setLoadCase(basePreset.loadCase);
+    setDetM(basePreset.detM);
+    setDetR(basePreset.detR);
+    setDetJ(basePreset.detJ);
+    setSelectedJoint(basePreset.focusJoint);
+    setTouched(false);
+    onResumeAutoAnim();
   };
-
-  const memberColor = (state: 'tension' | 'compression' | 'zero') =>
-    state === 'tension' ? '#0066D6' : state === 'compression' ? '#EA580C' : '#94A3B8';
-
-  const highlightGraph = activeCueZone === 'simulator';
-  const highlightReadout = activeCueZone === 'readout';
-  const beMember = sim.members.find((m) => m.id === 'BE');
 
   return (
-    <div className="space-y-3">
-      <SimHeaderBar
-        title={isFa ? 'شبیه‌ساز زندهٔ خرپای ۶گرهی؛ کشش، فشار و عضو صفرنیرو' : 'Live 6-Joint Truss: Tension, Compression & Zero-Force'}
-        isFa={isFa}
-        isAutoAnimating={isAutoAnimating}
-        manualOverride={manualOverride}
-        touched={touched}
-        onResumeAutoAnim={onResumeAutoAnim}
-        onReset={() => {
-          setBottomLoad(basePreset.bottomLoadKN);
-          setTopLoad(basePreset.topCenterLoadKN);
-          setHeightM(basePreset.trussHeightM);
-          setSelectedJoint(basePreset.focusJoint);
-          setTouched(false);
-          onResumeAutoAnim();
-        }}
-      />
-
-      {/* Joint Inspector selector */}
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={isFa ? 'انتخاب گره برای روش گره‌ها' : 'Select joint for Method of Joints'}>
-        {(['all', 'A', 'D', 'E', 'B'] as const).map((jt) => (
-          <button
-            key={jt}
-            type="button"
-            aria-pressed={selectedJoint === jt}
-            onClick={() => handleManual(() => setSelectedJoint(jt))}
-            className={`min-h-[38px] px-3 py-1 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-              selectedJoint === jt
-                ? 'bg-[#0066D6] text-white border-[#0066D6]'
-                : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            {jt === 'all' ? (isFa ? 'کل خرپا' : 'All') : isFa ? `گره ${jt}` : `Joint ${jt}`}
-          </button>
-        ))}
-      </div>
-
-      {/* Interactive Truss SVG */}
+    <div className="space-y-3" data-sim-kind="truss_joints">
       <div
-        data-sim-part="graph"
-        className={`rounded-xl border bg-slate-50/90 dark:bg-[#0B1519] p-2.5 transition-colors ${
-          highlightGraph
-            ? 'border-[#0066D6] ring-2 ring-[#0066D6]/25 dark:border-sky-400 dark:ring-sky-400/25'
-            : 'border-slate-200/90 dark:border-slate-700/80'
-        }`}
+        className={`rounded-xl border transition-colors ${
+          activeCueZone === 'simulator'
+            ? 'border-[#0066D6] dark:border-sky-400 ring-2 ring-[#0066D6]/25'
+            : 'border-slate-200/85 dark:border-slate-700/80'
+        } bg-slate-50/90 dark:bg-[#0B1418] p-2.5 sm:p-3`}
       >
         <svg
-          viewBox="0 0 360 208"
-          className="w-full h-auto max-h-[240px] block select-none"
+          viewBox="0 0 380 208"
+          className="w-full h-auto max-h-[235px]"
           role="img"
-          aria-label={
-            isFa
-              ? `خرپای ۶گرهی با بار پایینی ${sim.bottomLoadKN} و بار بالایی ${sim.topCenterLoadKN} کیلونیوتن`
-              : `6-joint truss with bottom load ${sim.bottomLoadKN} kN and top load ${sim.topCenterLoadKN} kN`
-          }
+          aria-label={isFa ? 'خرپای وارن ۵ گره‌ای و ۷ عضوی' : '5-joint 7-member Warren truss'}
         >
-          {/* Legend */}
-          <g transform="translate(14, 15)">
-            <line x1={0} y1={0} x2={14} y2={0} stroke="#0066D6" strokeWidth="3.2" />
-            <text x={18} y={3.5} className="fill-[#0066D6] dark:fill-sky-400 text-[9.5px] font-bold">{isFa ? 'کشش (+)' : 'Tension (+)'}</text>
-            <line x1={82} y1={0} x2={96} y2={0} stroke="#EA580C" strokeWidth="3.2" />
-            <text x={100} y={3.5} className="fill-orange-600 dark:fill-orange-400 text-[9.5px] font-bold">{isFa ? 'فشار (−)' : 'Comp. (−)'}</text>
-            <line x1={164} y1={0} x2={178} y2={0} stroke="#94A3B8" strokeWidth="2.5" strokeDasharray="4 3" />
-            <text x={182} y={3.5} className="fill-slate-600 dark:fill-slate-400 text-[9.5px] font-bold">{isFa ? 'صفرنیرو (0)' : 'Zero-Force'}</text>
-          </g>
+          {/* Supports A (Pin) & E (Roller) */}
+          <polygon points="46,166 36,182 56,182" fill="#64748B" />
+          <circle cx={334} cy={175} r={8} fill="#64748B" />
 
-          {/* Members */}
+          {/* 7 Truss Members */}
           {sim.members.map((m) => {
-            const p1 = coords[m.from];
-            const p2 = coords[m.to];
+            const p1 = nodes[m.from];
+            const p2 = nodes[m.to];
             const mx = (p1.x + p2.x) / 2;
             const my = (p1.y + p2.y) / 2;
-            const isConnectedToSelected =
-              selectedJoint === 'all' || m.from === selectedJoint || m.to === selectedJoint;
-            const magNorm = Math.min(1, Math.abs(m.forceKN) / 90);
-            const width = m.state === 'zero' ? 2.4 : 2.6 + magNorm * 3.0;
-            const labelOffsetY = m.id === 'DE' || m.id === 'EF' ? -7 : m.id === 'AB' || m.id === 'BC' ? 13 : 0;
-            const labelOffsetX = m.id === 'BE' ? 18 : m.id === 'AD' ? -18 : m.id === 'FC' ? 18 : 0;
-
             return (
-              <g key={m.id} opacity={isConnectedToSelected ? 1 : 0.3}>
+              <g key={m.id}>
                 <line
                   x1={p1.x}
                   y1={p1.y}
                   x2={p2.x}
                   y2={p2.y}
-                  stroke={memberColor(m.state)}
-                  strokeWidth={width}
+                  stroke={memberStroke(m.state)}
+                  strokeWidth={m.state === 'zero' ? 2.2 : 4.2}
                   strokeDasharray={m.state === 'zero' ? '5 4' : undefined}
                   strokeLinecap="round"
                 />
                 <text
-                  x={mx + labelOffsetX}
-                  y={my + labelOffsetY}
+                  x={mx}
+                  y={my - 5}
                   textAnchor="middle"
-                  className="fill-slate-800 dark:fill-slate-100 text-[8.5px] font-mono font-bold"
+                  className="fill-slate-800 dark:fill-slate-100 text-[9.5px] font-bold"
                 >
-                  {m.forceKN > 0 ? '+' : ''}
-                  {m.forceKN.toFixed(0)}
+                  {m.id}: {m.forceKN >= 0 ? '+' : ''}
+                  {m.forceKN.toFixed(1)}
                 </text>
               </g>
             );
           })}
 
-          {/* Supports A (Pin) & C (Roller) */}
-          <polygon points="40,162 32,176 48,176" className="fill-slate-300 dark:fill-slate-700 stroke-slate-600" strokeWidth="1.4" />
-          <circle cx={320} cy={169} r={6} className="fill-slate-300 dark:fill-slate-700 stroke-slate-600" strokeWidth="1.4" />
-          <text x={40} y={193} textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">
-            RA={sim.reactionAyKN.toFixed(0)}kN
-          </text>
-          <text x={320} y={193} textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">
-            RC={sim.reactionCyKN.toFixed(0)}kN
-          </text>
-
-          {/* Applied Bottom Load PB at B */}
-          {sim.bottomLoadKN > 0 && (
-            <g>
-              <line x1={180} y1={164} x2={180} y2={195} stroke="#DC2626" strokeWidth="2.8" />
-              <polygon points="175,193 185,193 180,202" fill="#DC2626" />
-              <text x={192} y={194} className="fill-rose-700 dark:fill-rose-300 text-[9.5px] font-bold">
-                PB={sim.bottomLoadKN}kN
-              </text>
-            </g>
+          {/* Applied nodal load arrows */}
+          {(loadCase === 'C' || loadCase === 'B' || loadCase === 'D' || loadCase === 'BD') && (
+            <>
+              {loadCase === 'C' && (
+                <g>
+                  <line x1={190} y1={168} x2={190} y2={200} stroke="#D97706" strokeWidth="3.2" />
+                  <text x={190} y={196} dx={30} className="fill-amber-600 dark:fill-amber-400 text-[10px] font-bold">
+                    P={sim.loadKN}kN
+                  </text>
+                </g>
+              )}
+              {(loadCase === 'B' || loadCase === 'BD') && (
+                <g>
+                  <line x1={118} y1={14} x2={118} y2={48} stroke="#D97706" strokeWidth="3.2" />
+                  <text x={118} y={11} textAnchor="middle" className="fill-amber-600 dark:fill-amber-400 text-[10px] font-bold">
+                    {loadCase === 'BD' ? sim.loadKN / 2 : sim.loadKN}kN
+                  </text>
+                </g>
+              )}
+              {(loadCase === 'D' || loadCase === 'BD') && (
+                <g>
+                  <line x1={262} y1={14} x2={262} y2={48} stroke="#D97706" strokeWidth="3.2" />
+                  <text x={262} y={11} textAnchor="middle" className="fill-amber-600 dark:fill-amber-400 text-[10px] font-bold">
+                    {loadCase === 'BD' ? sim.loadKN / 2 : sim.loadKN}kN
+                  </text>
+                </g>
+              )}
+            </>
           )}
 
-          {/* Optional Top Load PE at E */}
-          {sim.topCenterLoadKN > 0 && (
-            <g>
-              <line x1={180} y1={Math.max(24, topY - 32)} x2={180} y2={topY - 8} stroke="#DC2626" strokeWidth="2.6" />
-              <polygon points={`175,${topY - 10} 185,${topY - 10} 180,${topY - 3}`} fill="#DC2626" />
-              <text x={190} y={Math.max(32, topY - 18)} className="fill-rose-700 dark:fill-rose-300 text-[9.5px] font-bold">
-                PE={sim.topCenterLoadKN}kN
-              </text>
-            </g>
-          )}
-
-          {/* Joint circles + Labels */}
-          {(Object.keys(coords) as Array<keyof typeof coords>).map((key) => {
-            const pt = coords[key];
-            const isFocus = selectedJoint === key;
+          {/* Clickable Joints */}
+          {(['A', 'B', 'C', 'D', 'E'] as const).map((jid) => {
+            const pt = nodes[jid];
+            const active = selectedJoint === jid;
             return (
-              <g key={key}>
-                {isFocus && (
-                  <circle cx={pt.x} cy={pt.y} r={12} fill="#0066D6" fillOpacity="0.18" stroke="#0066D6" strokeWidth="1.5" />
-                )}
+              <g
+                key={jid}
+                onClick={() => setSelectedJoint(jid)}
+                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={isFa ? `انتخاب گره ${jid}` : `Select joint ${jid}`}
+              >
                 <circle
                   cx={pt.x}
                   cy={pt.y}
-                  r={5}
-                  className={isFocus ? 'fill-[#0066D6] stroke-white' : 'fill-white dark:fill-slate-900 stroke-slate-700 dark:stroke-slate-300'}
-                  strokeWidth="2"
+                  r={active ? 10 : 8}
+                  fill={active ? '#0066D6' : '#FFFFFF'}
+                  stroke="#173B59"
+                  strokeWidth="2.2"
                 />
                 <text
-                  x={pt.x + (key === 'A' ? -13 : key === 'C' ? 13 : 0)}
-                  y={pt.y + (key === 'D' || key === 'E' || key === 'F' ? -10 : 16)}
+                  x={pt.x}
+                  y={pt.y + 3.5}
                   textAnchor="middle"
-                  className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-extrabold"
+                  className={`text-[10px] font-bold ${active ? 'fill-white' : 'fill-[#173B59]'}`}
                 >
-                  {key}
+                  {jid}
                 </text>
               </g>
             );
           })}
+
+          {/* Reactions labels */}
+          <text x={46} y={198} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-bold">
+            RA={sim.reactionAyKN.toFixed(1)}kN
+          </text>
+          <text x={334} y={198} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-bold">
+            RE={sim.reactionEyKN.toFixed(1)}kN
+          </text>
         </svg>
       </div>
 
-      {/* Zero-force explicit status */}
-      <div
-        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-start ${
-          beMember?.state === 'zero'
-            ? 'border-sky-200 dark:border-sky-800/60 bg-sky-50/85 dark:bg-sky-950/35 text-sky-950 dark:text-sky-200'
-            : 'border-amber-200 dark:border-amber-800/60 bg-amber-50/85 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200'
-        }`}
-      >
-        {beMember?.state === 'zero' ? (
-          <Sparkles className="w-4 h-4 shrink-0 text-[#0066D6] dark:text-sky-400" aria-hidden="true" />
-        ) : (
-          <Zap className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-        )}
-        <span>
-          {beMember?.state === 'zero'
-            ? isFa
-              ? 'عضو عمودی BE در گرهٔ E اکنون صفرنیرو است (N_BE = 0 kN) زیرا PE = 0.'
-              : 'Vertical post BE at T-joint E is currently a zero-force member (0 kN) since PE = 0.'
-            : isFa
-              ? `بار بالایی PE فعال شد: عضو BE از حالت صفر خارج شده و تحت فشار ${fmtNum(beMember?.forceKN ?? 0, 0, true)} kN است.`
-              : `Top load PE applied: member BE activated into ${(beMember?.forceKN ?? 0).toFixed(0)} kN compression.`}
-        </span>
-      </div>
+      {/* Load Case Selector (C | B | D | BD) & Load P Slider */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="space-y-1">
+          <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 text-start">
+            {isFa ? 'محل بارگذاری' : 'Load case'}
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {(['C', 'B', 'D', 'BD'] as const).map((lc) => (
+              <button
+                key={lc}
+                type="button"
+                onClick={() => {
+                  onManualTakeover();
+                  setTouched(true);
+                  setLoadCase(lc);
+                }}
+                className={`min-h-[38px] rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                  loadCase === lc
+                    ? 'bg-[#0066D6] text-white border-[#0066D6]'
+                    : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                {lc}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      {/* Sliders */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'بار گره B' : 'Load PB'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
-              {fmtNum(sim.bottomLoadKN, 0, isFa)} kN
-            </bdi>
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'بزرگی بار P (kN)' : 'Load P (kN)'}</span>
+            <span className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">{fmtInt(sim.loadKN, isFa)}</span>
           </div>
           <input
             type="range"
             min={10}
-            max={120}
+            max={100}
             step={5}
-            value={bottomLoad}
-            aria-label={isFa ? 'بار عمودی روی گره پایینی B' : 'Bottom joint load PB'}
-            onChange={(e) => handleManual(() => setBottomLoad(Number(e.target.value)))}
-            className="w-full accent-rose-600 cursor-pointer"
-          />
-        </label>
-
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'بار گره E' : 'Top PE'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-orange-600 dark:text-orange-400">
-              {fmtNum(sim.topCenterLoadKN, 0, isFa)} kN
-            </bdi>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={60}
-            step={5}
-            value={topLoad}
-            aria-label={isFa ? 'بار عمودی روی گره بالایی E برای بیدار کردن عضو صفرنیرو' : 'Top joint load PE'}
-            onChange={(e) => handleManual(() => setTopLoad(Number(e.target.value)))}
-            className="w-full accent-orange-600 cursor-pointer"
-          />
-        </label>
-
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'ارتفاع خرپا H' : 'Height H'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-[#0066D6] dark:text-sky-400">
-              {fmtNum(sim.heightM, 1, isFa)} m
-            </bdi>
-          </div>
-          <input
-            type="range"
-            min={1.5}
-            max={4.0}
-            step={0.1}
-            value={heightM}
-            aria-label={isFa ? 'تنظیم ارتفاع خرپا H بر حسب متر' : 'Adjust truss height H in meters'}
-            onChange={(e) => handleManual(() => setHeightM(Number(e.target.value)))}
-            className="w-full accent-[#0066D6] cursor-pointer"
+            value={loadKN}
+            aria-label={isFa ? 'بزرگی بار P' : 'Load magnitude P'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setLoadKN(Number(e.target.value));
+            }}
+            className="w-full accent-amber-600 cursor-pointer"
           />
         </label>
       </div>
 
-      {/* Telemetry Readouts */}
-      <div
-        data-sim-part="readout"
-        className={`grid grid-cols-3 gap-2 text-center rounded-xl transition-colors ${
-          highlightReadout ? 'ring-2 ring-[#0066D6]/35 p-1' : ''
-        }`}
-      >
-        <div className="rounded-xl bg-sky-50/90 dark:bg-sky-950/35 px-2 py-2">
-          <div className="text-[11px] font-medium text-sky-900 dark:text-sky-300">{isFa ? 'بیشینهٔ کشش (+)' : 'Max Tension'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-[#0066D6] dark:text-sky-300 mt-0.5">
-            +{fmtNum(sim.maxTensionKN, 1, isFa)} kN
-          </div>
+      {/* Determinacy m + r vs 2j interactive strip */}
+      <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-bold text-slate-700 dark:text-slate-200">
+            {isFa ? 'چک معینی: m + r در برابر 2j' : 'Determinacy: m + r vs 2j'}
+          </span>
+          <span
+            className={`font-mono font-bold ${
+              sim.determinacyStatus === 'determinate'
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : sim.determinacyStatus === 'indeterminate'
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-rose-600 dark:text-rose-400'
+            }`}
+          >
+            {sim.detM}+{sim.detR}={sim.detM + sim.detR} vs 2({sim.detJ})={2 * sim.detJ} ·{' '}
+            {sim.determinacyStatus === 'determinate'
+              ? isFa
+                ? 'معین ✓'
+                : 'Determinate'
+              : sim.determinacyStatus === 'indeterminate'
+                ? isFa
+                  ? 'نامعین'
+                  : 'Indeterminate'
+                : isFa
+                  ? 'ناپایدار!'
+                  : 'Unstable!'}
+          </span>
         </div>
-        <div className="rounded-xl bg-orange-50/90 dark:bg-orange-950/35 px-2 py-2">
-          <div className="text-[11px] font-medium text-orange-900 dark:text-orange-300">{isFa ? 'بیشینهٔ فشار (−)' : 'Max Comp.'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-orange-700 dark:text-orange-300 mt-0.5">
-            −{fmtNum(sim.maxCompressionKN, 1, isFa)} kN
-          </div>
+        <div className="grid grid-cols-3 gap-2 text-[11px]">
+          <label className="space-y-0.5">
+            <span className="font-mono">m = {sim.detM}</span>
+            <input type="range" min={3} max={15} step={1} value={detM} onChange={(e) => setDetM(Number(e.target.value))} className="w-full accent-[#0066D6]" />
+          </label>
+          <label className="space-y-0.5">
+            <span className="font-mono">r = {sim.detR}</span>
+            <input type="range" min={2} max={6} step={1} value={detR} onChange={(e) => setDetR(Number(e.target.value))} className="w-full accent-[#0066D6]" />
+          </label>
+          <label className="space-y-0.5">
+            <span className="font-mono">j = {sim.detJ}</span>
+            <input type="range" min={3} max={10} step={1} value={detJ} onChange={(e) => setDetJ(Number(e.target.value))} className="w-full accent-[#0066D6]" />
+          </label>
         </div>
-        <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/70 px-2 py-2">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">{isFa ? 'عضو BE' : 'Post BE'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-            {fmtNum(beMember?.forceKN ?? 0, 1, isFa)} kN
+      </div>
+
+      {/* Zero-force & peak force summary */}
+      <div className="grid grid-cols-3 gap-2 text-xs">
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'بیشترین کشش (+)' : 'Max Tension'}</div>
+          <div className="font-mono tabular-nums font-bold text-[#0284C7] dark:text-sky-400">+{fmtNum(sim.maxTensionKN, 1, isFa)} kN</div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'بیشترین فشار (−)' : 'Max Comp.'}</div>
+          <div className="font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">−{fmtNum(sim.maxCompressionKN, 1, isFa)} kN</div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'اعضای صفرنیرو' : 'Zero-force'}</div>
+          <div className="font-mono font-bold text-slate-700 dark:text-slate-200">
+            {sim.zeroForceMemberIds.length > 0 ? sim.zeroForceMemberIds.join(', ') : isFa ? 'ندارد' : 'None'}
           </div>
         </div>
       </div>
+
+      <SimMotionStatusRow
+        isFa={isFa}
+        isAutoAnimating={isAutoAnimating}
+        manualOverride={manualOverride}
+        touched={touched}
+        onResumeAutoAnim={onResumeAutoAnim}
+        onReset={handleReset}
+      />
     </div>
   );
 };
 
 // =============================================================================
-// 5. BEAM BENDING SIMULATOR — V(x), M(x), DEFLECTION & σ = My/I (f1_bending)
+// 5. BEAM BENDING SIMULATOR (f1_bending / ch08)
+// Manifest controls: loadType (udl|point|cantilever), L (2..10), w (5..40), P (10..120), b (100..400), h (200..700)
 // =============================================================================
 
 export const BeamBendingSimulator: React.FC<
-  ExtraSimCommonProps & { preset: BeamBendingStagePreset; basePreset: BeamBendingStagePreset }
+  ExtraSimulatorCommonProps & {
+    preset: BeamBendingStagePreset;
+    basePreset: BeamBendingStagePreset;
+  }
 > = ({
   preset,
   basePreset,
@@ -1455,289 +1546,297 @@ export const BeamBendingSimulator: React.FC<
   onManualTakeover,
   onResumeAutoAnim,
 }) => {
-  const [pointP, setPointP] = useState(preset.pointLoadKN);
-  const [loadPos, setLoadPos] = useState(preset.loadPosM);
+  const [loadType, setLoadType] = useState<BeamLoadType>(preset.loadType);
+  const [spanM, setSpanM] = useState(preset.spanM);
   const [udlW, setUdlW] = useState(preset.udlKNm);
-  const [heightMm, setHeightMm] = useState(preset.sectionHeightMm);
+  const [pointP, setPointP] = useState(preset.pointLoadKN);
+  const [secB, setSecB] = useState(preset.sectionWidthMm);
+  const [secH, setSecH] = useState(preset.sectionHeightMm);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
-    setPointP(basePreset.pointLoadKN);
-    setLoadPos(basePreset.loadPosM);
+    setLoadType(basePreset.loadType);
+    setSpanM(basePreset.spanM);
     setUdlW(basePreset.udlKNm);
-    setHeightMm(basePreset.sectionHeightMm);
+    setPointP(basePreset.pointLoadKN);
+    setSecB(basePreset.sectionWidthMm);
+    setSecH(basePreset.sectionHeightMm);
     setTouched(false);
   }, [stageKey, basePreset]);
 
   useEffect(() => {
     if (!manualOverride) {
-      setPointP(preset.pointLoadKN);
-      setLoadPos(preset.loadPosM);
+      setLoadType(preset.loadType);
+      setSpanM(preset.spanM);
       setUdlW(preset.udlKNm);
-      setHeightMm(preset.sectionHeightMm);
+      setPointP(preset.pointLoadKN);
+      setSecB(preset.sectionWidthMm);
+      setSecH(preset.sectionHeightMm);
     }
   }, [preset, manualOverride]);
 
   const sim = useMemo(
-    () => computeBeamBendingState(pointP, loadPos, udlW, heightMm),
-    [pointP, loadPos, udlW, heightMm]
+    () => computeBeamBendingState(loadType, spanM, udlW, pointP, secB, secH),
+    [loadType, spanM, udlW, pointP, secB, secH]
   );
 
-  const handleManual = (fn: () => void) => {
-    onManualTakeover();
-    setTouched(true);
-    fn();
+  const x0 = 40;
+  const x1 = 340;
+  const toX = (xM: number) => x0 + (xM / sim.spanM) * (x1 - x0);
+
+  const shearMidY = 104;
+  const shearScale = sim.maxAbsShearKN > 0 ? 30 / sim.maxAbsShearKN : 1;
+  const shearPath = sim.samples
+    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${toX(pt.xM).toFixed(1)} ${(shearMidY - pt.shearKN * shearScale).toFixed(1)}`)
+    .join(' ');
+
+  const momBaseY = 176;
+  const momScale = sim.maxAbsMomentKNm > 0 ? 36 / sim.maxAbsMomentKNm : 1;
+  const momPath = sim.samples
+    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${toX(pt.xM).toFixed(1)} ${(momBaseY - pt.momentKNm * momScale).toFixed(1)}`)
+    .join(' ');
+
+  const handleReset = () => {
+    setLoadType(basePreset.loadType);
+    setSpanM(basePreset.spanM);
+    setUdlW(basePreset.udlKNm);
+    setPointP(basePreset.pointLoadKN);
+    setSecB(basePreset.sectionWidthMm);
+    setSecH(basePreset.sectionHeightMm);
+    setTouched(false);
+    onResumeAutoAnim();
   };
 
-  // Stacked SVG coordinates: span 6m -> x ∈ [40, 330] (290px)
-  const x0 = 40;
-  const spanPx = 290;
-  const toX = (xM: number) => x0 + (xM / sim.spanM) * spanPx;
-
-  // 1) Beam elevation y=46; exaggerated deflection max 24px
-  const beamY = 46;
-  const maxDefScale = Math.max(1, sim.maxDeflectionMm);
-  const deflPath = useMemo(
-    () =>
-      sim.samples
-        .map((pt, i) => {
-          const dy = Math.min(24, (pt.deflectionMm / maxDefScale) * Math.min(22, 4 + sim.maxDeflectionMm * 1.4));
-          return `${i === 0 ? 'M' : 'L'} ${toX(pt.xM).toFixed(1)} ${(beamY + dy).toFixed(1)}`;
-        })
-        .join(' '),
-    [sim.samples, maxDefScale, sim.maxDeflectionMm]
-  );
-
-  // 2) Shear V(x) centerline y=118, half-height 26px
-  const vMidY = 118;
-  const vScale = Math.max(10, sim.maxAbsShearKN);
-  const shearPath = useMemo(() => {
-    const pts = [`M ${toX(0).toFixed(1)} ${vMidY}`];
-    for (const pt of sim.samples) {
-      const y = vMidY - (pt.shearKN / vScale) * 24;
-      pts.push(`L ${toX(pt.xM).toFixed(1)} ${y.toFixed(1)}`);
-    }
-    pts.push(`L ${toX(sim.spanM).toFixed(1)} ${vMidY} Z`);
-    return pts.join(' ');
-  }, [sim.samples, vScale, sim.spanM]);
-
-  // 3) Moment M(x) baseline y=198, peak upward 44px
-  const mBaseY = 198;
-  const mScale = Math.max(10, sim.maxMomentKNm);
-  const momentPath = useMemo(() => {
-    const pts = [`M ${toX(0).toFixed(1)} ${mBaseY}`];
-    for (const pt of sim.samples) {
-      const y = mBaseY - (pt.momentKNm / mScale) * 42;
-      pts.push(`L ${toX(pt.xM).toFixed(1)} ${y.toFixed(1)}`);
-    }
-    pts.push(`L ${toX(sim.spanM).toFixed(1)} ${mBaseY} Z`);
-    return pts.join(' ');
-  }, [sim.samples, mScale, sim.spanM]);
-
-  const loadPxX = toX(sim.loadPosM);
-  const mPeakX = toX(sim.maxMomentPosM);
-  const mPeakY = mBaseY - (sim.maxMomentKNm / mScale) * 42;
-  const highlightGraph = activeCueZone === 'simulator';
-  const highlightReadout = activeCueZone === 'readout';
-
   return (
-    <div className="space-y-3">
-      <SimHeaderBar
-        title={isFa ? 'شبیه‌ساز زندهٔ تیر ساده؛ برش V، لنگر M، خیز و تنش σ = My/I' : 'Live Simply Supported Beam: V(x), M(x), Deflection & σ = My/I'}
+    <div className="space-y-3" data-sim-kind="beam_bending">
+      <div
+        className={`rounded-xl border transition-colors ${
+          activeCueZone === 'simulator'
+            ? 'border-[#0066D6] dark:border-sky-400 ring-2 ring-[#0066D6]/25'
+            : 'border-slate-200/85 dark:border-slate-700/80'
+        } bg-slate-50/90 dark:bg-[#0B1418] p-2.5 sm:p-3`}
+      >
+        <svg
+          viewBox="0 0 380 226"
+          className="w-full h-auto max-h-[245px]"
+          role="img"
+          aria-label={isFa ? 'نمودار تیر، برش و لنگر خمشی' : 'Beam loading, shear V(x) and moment M(x) diagrams'}
+        >
+          {/* Beam & supports */}
+          <rect x={x0} y={36} width={x1 - x0} height={8} rx={2} fill="#173B59" className="dark:fill-sky-500" />
+          {loadType === 'cantilever' ? (
+            <rect x={x0 - 8} y={24} width={8} height={32} fill="#475569" />
+          ) : (
+            <>
+              <polygon points={`${x0},44 ${x0 - 8},56 ${x0 + 8},56`} fill="#64748B" />
+              <circle cx={x1} cy={50} r={6} fill="#64748B" />
+            </>
+          )}
+
+          {/* Load depiction */}
+          {loadType === 'udl' &&
+            [0, 1, 2, 3, 4, 5, 6].map((i) => {
+              const ax = x0 + (i / 6) * (x1 - x0);
+              return <line key={i} x1={ax} y1={14} x2={ax} y2={34} stroke="#D97706" strokeWidth="2.2" />;
+            })}
+          {loadType === 'point' && (
+            <line x1={(x0 + x1) / 2} y1={8} x2={(x0 + x1) / 2} y2={34} stroke="#DC2626" strokeWidth="3.5" />
+          )}
+          {loadType === 'cantilever' && (
+            <line x1={x1} y1={8} x2={x1} y2={34} stroke="#DC2626" strokeWidth="3.5" />
+          )}
+
+          {/* Shear Diagram V(x) */}
+          <line x1={x0} y1={shearMidY} x2={x1} y2={shearMidY} stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeDasharray="3 3" />
+          <path d={shearPath} fill="none" stroke="#0284C7" strokeWidth="2.4" />
+          <text x={14} y={shearMidY + 3} className="fill-sky-700 dark:fill-sky-400 text-[10px] font-bold">V(x)</text>
+
+          {/* Moment Diagram M(x) */}
+          <line x1={x0} y1={momBaseY} x2={x1} y2={momBaseY} stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeDasharray="3 3" />
+          <path d={momPath} fill="none" stroke="#DC2626" strokeWidth="2.6" />
+          <text x={14} y={momBaseY + 3} className="fill-rose-600 dark:fill-rose-400 text-[10px] font-bold">M(x)</text>
+
+          <text x={190} y={220} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9.5px]">
+            L={sim.spanM}m · b×h={sim.sectionWidthMm}×{sim.sectionHeightMm}mm · σmax={sim.maxBendingStressMPa.toFixed(2)} MPa
+          </text>
+        </svg>
+      </div>
+
+      {/* Load Type Selector + Upright/Flat Swap */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="grid grid-cols-3 gap-1 flex-1 min-w-[200px]">
+          {(['udl', 'point', 'cantilever'] as const).map((lt) => (
+            <button
+              key={lt}
+              type="button"
+              onClick={() => {
+                onManualTakeover();
+                setTouched(true);
+                setLoadType(lt);
+              }}
+              className={`min-h-[38px] px-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                loadType === lt
+                  ? 'bg-[#0066D6] text-white border-[#0066D6]'
+                  : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {lt === 'udl' ? (isFa ? 'بار گسترده' : 'UDL') : lt === 'point' ? (isFa ? 'بار متمرکز' : 'Point') : isFa ? 'طره‌ای' : 'Cantilever'}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            onManualTakeover();
+            setTouched(true);
+            setSecB(Math.min(400, Math.max(100, secH)));
+            setSecH(Math.min(700, Math.max(200, secB)));
+          }}
+          className="min-h-[38px] px-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-[11px] font-bold transition-colors cursor-pointer"
+        >
+          {isFa ? 'چرخش ایستاده ↔ خوابیده' : 'Swap upright ↔ flat'}
+        </button>
+      </div>
+
+      {/* Manifest Sliders: L, w/P, b, h */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'طول دهانه L (m)' : 'Span L (m)'}</span>
+            <span className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">{fmtNum(sim.spanM, 1, isFa)} m</span>
+          </div>
+          <input
+            type="range"
+            min={2}
+            max={10}
+            step={0.5}
+            value={spanM}
+            aria-label={isFa ? 'طول دهانه L' : 'Span L'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setSpanM(Number(e.target.value));
+            }}
+            className="w-full accent-[#0066D6] cursor-pointer"
+          />
+        </label>
+
+        {loadType === 'udl' ? (
+          <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'شدت بار گسترده w (kN/m)' : 'UDL w (kN/m)'}</span>
+              <span className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">{fmtInt(sim.udlKNm, isFa)}</span>
+            </div>
+            <input
+              type="range"
+              min={5}
+              max={40}
+              step={1}
+              value={udlW}
+              aria-label={isFa ? 'شدت بار گسترده w' : 'UDL intensity w'}
+              onChange={(e) => {
+                onManualTakeover();
+                setTouched(true);
+                setUdlW(Number(e.target.value));
+              }}
+              className="w-full accent-amber-600 cursor-pointer"
+            />
+          </label>
+        ) : (
+          <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'بار متمرکز P (kN)' : 'Point load P (kN)'}</span>
+              <span className="font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">{fmtInt(sim.pointLoadKN, isFa)}</span>
+            </div>
+            <input
+              type="range"
+              min={10}
+              max={120}
+              step={2}
+              value={pointP}
+              aria-label={isFa ? 'شدت بار متمرکز P' : 'Point load P'}
+              onChange={(e) => {
+                onManualTakeover();
+                setTouched(true);
+                setPointP(Number(e.target.value));
+              }}
+              className="w-full accent-rose-600 cursor-pointer"
+            />
+          </label>
+        )}
+
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'عرض مقطع b (mm)' : 'Width b (mm)'}</span>
+            <span className="font-mono tabular-nums font-bold text-slate-700 dark:text-slate-200">{fmtInt(sim.sectionWidthMm, isFa)}</span>
+          </div>
+          <input
+            type="range"
+            min={100}
+            max={400}
+            step={10}
+            value={secB}
+            aria-label={isFa ? 'عرض مقطع b' : 'Section width b'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setSecB(Number(e.target.value));
+            }}
+            className="w-full accent-slate-600 cursor-pointer"
+          />
+        </label>
+
+        <label className="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0D161A] p-2.5 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{isFa ? 'ارتفاع مقطع h (mm)' : 'Height h (mm)'}</span>
+            <span className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">{fmtInt(sim.sectionHeightMm, isFa)}</span>
+          </div>
+          <input
+            type="range"
+            min={200}
+            max={700}
+            step={10}
+            value={secH}
+            aria-label={isFa ? 'ارتفاع مقطع h' : 'Section height h'}
+            onChange={(e) => {
+              onManualTakeover();
+              setTouched(true);
+              setSecH(Number(e.target.value));
+            }}
+            className="w-full accent-emerald-600 cursor-pointer"
+          />
+        </label>
+      </div>
+
+      {/* Live Engineering Readouts */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'واکنش A' : 'Reaction A'}</div>
+          <div className="font-mono tabular-nums font-bold text-[#0066D6] dark:text-sky-400">{fmtNum(sim.reactionAKN, 1, isFa)} kN</div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'لنگر ماکزیمم' : 'Peak M'}</div>
+          <div className="font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">{fmtNum(sim.maxMomentSignedKNm, 1, isFa)} kN·m</div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'تنش σmax' : 'Peak σmax'}</div>
+          <div className="font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">{fmtNum(sim.maxBendingStressMPa, 2, isFa)} MPa</div>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D161A] p-2">
+          <div className="text-[10px] text-slate-500">{isFa ? 'خیز δmax' : 'Max δ'}</div>
+          <div className="font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">{fmtNum(sim.maxDeflectionMm, 2, isFa)} mm</div>
+        </div>
+      </div>
+
+      <SimMotionStatusRow
         isFa={isFa}
         isAutoAnimating={isAutoAnimating}
         manualOverride={manualOverride}
         touched={touched}
         onResumeAutoAnim={onResumeAutoAnim}
-        onReset={() => {
-          setPointP(basePreset.pointLoadKN);
-          setLoadPos(basePreset.loadPosM);
-          setUdlW(basePreset.udlKNm);
-          setHeightMm(basePreset.sectionHeightMm);
-          setTouched(false);
-          onResumeAutoAnim();
-        }}
+        onReset={handleReset}
       />
-
-      {/* Stacked Engineering Diagrams SVG */}
-      <div
-        data-sim-part="graph"
-        className={`rounded-xl border bg-slate-50/90 dark:bg-[#0B1519] p-2.5 transition-colors ${
-          highlightGraph
-            ? 'border-[#0066D6] ring-2 ring-[#0066D6]/25 dark:border-sky-400 dark:ring-sky-400/25'
-            : 'border-slate-200/90 dark:border-slate-700/80'
-        }`}
-      >
-        <svg
-          viewBox="0 0 360 220"
-          className="w-full h-auto max-h-[260px] block select-none"
-          role="img"
-          aria-label={
-            isFa
-              ? `تیر ۶ متری با بار متمرکز ${sim.pointLoadKN} کیلونیوتن، بار گسترده ${sim.udlKNm}، بیشینه لنگر ${sim.maxMomentKNm.toFixed(1)}`
-              : `6m simply supported beam with P=${sim.pointLoadKN} kN, w=${sim.udlKNm} kN/m, Mmax=${sim.maxMomentKNm.toFixed(1)} kN·m`
-          }
-        >
-          {/* 1. UDL w arrows */}
-          {sim.udlKNm > 0 && (
-            <g opacity="0.82">
-              <line x1={x0} y1={24} x2={x0 + spanPx} y2={24} stroke="#0D9488" strokeWidth="1.8" />
-              {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-                const ux = x0 + (i / 6) * spanPx;
-                return (
-                  <g key={i}>
-                    <line x1={ux} y1={24} x2={ux} y2={41} stroke="#0D9488" strokeWidth="1.4" />
-                    <polygon points={`${ux - 2.5},38 ${ux + 2.5},38 ${ux},43`} fill="#0D9488" />
-                  </g>
-                );
-              })}
-              <text x={x0 + spanPx} y={19} textAnchor="end" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">
-                w={sim.udlKNm} kN/m
-              </text>
-            </g>
-          )}
-
-          {/* Point Load P arrow */}
-          {sim.pointLoadKN > 0 && (
-            <g>
-              <line x1={loadPxX} y1={10} x2={loadPxX} y2={41} stroke="#DC2626" strokeWidth="2.8" />
-              <polygon points={`${loadPxX - 4.5},36 ${loadPxX + 4.5},36 ${loadPxX},44`} fill="#DC2626" />
-              <text x={Math.min(312, Math.max(58, loadPxX + 8))} y={18} className="fill-rose-700 dark:fill-rose-300 text-[9.5px] font-bold">
-                P={sim.pointLoadKN}kN
-              </text>
-            </g>
-          )}
-
-          {/* Beam bar + deflected elastic curve */}
-          <line x1={x0} y1={beamY} x2={x0 + spanPx} y2={beamY} stroke="#1E3A5F" className="dark:stroke-slate-300" strokeWidth="4.5" strokeLinecap="round" />
-          <path d={deflPath} fill="none" stroke="#0066D6" strokeWidth="2" strokeDasharray="4 3" />
-
-          {/* Supports + Reactions */}
-          <polygon points={`${x0},${beamY + 3} ${x0 - 6},${beamY + 13} ${x0 + 6},${beamY + 13}`} className="fill-slate-400 dark:fill-slate-600" />
-          <circle cx={x0 + spanPx} cy={beamY + 8} r={4.5} className="fill-slate-400 dark:fill-slate-600" />
-          <text x={x0} y={beamY + 24} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.5px] font-mono font-bold">
-            RA={sim.reactionAKN.toFixed(1)}
-          </text>
-          <text x={x0 + spanPx} y={beamY + 24} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.5px] font-mono font-bold">
-            RB={sim.reactionBKN.toFixed(1)}
-          </text>
-
-          {/* 2. Shear Force Diagram V(x) */}
-          <text x={8} y={vMidY + 3} className="fill-[#0066D6] dark:fill-sky-400 text-[9.5px] font-extrabold">V(x)</text>
-          <line x1={x0} y1={vMidY} x2={x0 + spanPx} y2={vMidY} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1" />
-          <path d={shearPath} fill="#0066D6" fillOpacity="0.2" stroke="#0066D6" strokeWidth="1.8" />
-          <text x={x0 + 4} y={vMidY - 14} className="fill-[#0066D6] dark:fill-sky-300 text-[8.5px] font-mono font-bold">
-            +{sim.reactionAKN.toFixed(1)}
-          </text>
-          <text x={x0 + spanPx - 4} y={vMidY + 22} textAnchor="end" className="fill-[#0066D6] dark:fill-sky-300 text-[8.5px] font-mono font-bold">
-            −{sim.reactionBKN.toFixed(1)}
-          </text>
-
-          {/* 3. Bending Moment Diagram M(x) */}
-          <text x={8} y={mBaseY - 14} className="fill-orange-600 dark:fill-orange-400 text-[9.5px] font-extrabold">M(x)</text>
-          <line x1={x0} y1={mBaseY} x2={x0 + spanPx} y2={mBaseY} stroke="currentColor" className="text-slate-400 dark:text-slate-600" strokeWidth="1.2" />
-          <path d={momentPath} fill="#EA580C" fillOpacity="0.22" stroke="#EA580C" strokeWidth="2" />
-          <circle cx={mPeakX} cy={mPeakY} r={4} fill="#EA580C" stroke="#FFFFFF" strokeWidth="1.4" />
-          <text x={Math.min(315, Math.max(85, mPeakX))} y={Math.max(154, mPeakY - 6)} textAnchor="middle" className="fill-orange-700 dark:fill-orange-300 text-[9px] font-mono font-bold">
-            Mmax = {sim.maxMomentKNm.toFixed(1)} kN·m
-          </text>
-          <text x={x0} y={213} className="fill-slate-500 dark:fill-slate-400 text-[8.5px] font-mono">0 m</text>
-          <text x={x0 + spanPx / 2} y={213} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px] font-mono">3 m</text>
-          <text x={x0 + spanPx} y={213} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[8.5px] font-mono">6 m</text>
-        </svg>
-      </div>
-
-      {/* Sliders */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'بار متمرکز P و محل a' : 'Point load P & pos a'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
-              {fmtNum(sim.pointLoadKN, 0, isFa)} kN @ {fmtNum(sim.loadPosM, 1, isFa)}m
-            </bdi>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="range"
-              min={0}
-              max={60}
-              step={2}
-              value={pointP}
-              aria-label={isFa ? 'تنظیم بزرگی بار متمرکز P بر حسب کیلونیوتن' : 'Adjust point load P'}
-              onChange={(e) => handleManual(() => setPointP(Number(e.target.value)))}
-              className="w-full accent-rose-600 cursor-pointer"
-            />
-            <input
-              type="range"
-              min={1.0}
-              max={5.0}
-              step={0.1}
-              value={loadPos}
-              aria-label={isFa ? 'تنظیم موقعیت بار متمرکز a روی تیر' : 'Adjust point load position a'}
-              onChange={(e) => handleManual(() => setLoadPos(Number(e.target.value)))}
-              className="w-full accent-rose-600 cursor-pointer"
-            />
-          </div>
-        </label>
-
-        <label className="block space-y-1 rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111D22] p-2.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{isFa ? 'بار گسترده w و ارتفاع h' : 'UDL w & depth h'}</span>
-            <bdi dir="ltr" className="font-mono tabular-nums text-teal-700 dark:text-teal-400">
-              {fmtNum(sim.udlKNm, 0, isFa)} kN/m · {fmtNum(sim.sectionHeightMm, 0, isFa)}mm
-            </bdi>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="range"
-              min={0}
-              max={20}
-              step={1}
-              value={udlW}
-              aria-label={isFa ? 'تنظیم بار گسترده w بر حسب کیلونیوتن بر متر' : 'Adjust uniform distributed load w'}
-              onChange={(e) => handleManual(() => setUdlW(Number(e.target.value)))}
-              className="w-full accent-teal-600 cursor-pointer"
-            />
-            <input
-              type="range"
-              min={160}
-              max={480}
-              step={10}
-              value={heightMm}
-              aria-label={isFa ? 'تنظیم ارتفاع مقطع تیر h بر حسب میلی‌متر' : 'Adjust beam section height h'}
-              onChange={(e) => handleManual(() => setHeightMm(Number(e.target.value)))}
-              className="w-full accent-[#0066D6] cursor-pointer"
-            />
-          </div>
-        </label>
-      </div>
-
-      {/* Live Telemetry: Mmax, σ = My/I, Deflection δmax */}
-      <div
-        data-sim-part="readout"
-        className={`grid grid-cols-3 gap-2 text-center rounded-xl transition-colors ${
-          highlightReadout ? 'ring-2 ring-[#0066D6]/35 p-1' : ''
-        }`}
-      >
-        <div className="rounded-xl bg-orange-50/90 dark:bg-orange-950/35 px-2 py-2">
-          <div className="text-[11px] font-medium text-orange-900 dark:text-orange-300">{isFa ? 'بیشینه لنگر Mmax' : 'Max Moment'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-orange-800 dark:text-orange-200 mt-0.5">
-            {fmtNum(sim.maxMomentKNm, 1, isFa)} kN·m
-          </div>
-        </div>
-        <div className="rounded-xl bg-sky-50/90 dark:bg-sky-950/35 px-2 py-2">
-          <div className="text-[11px] font-medium text-sky-900 dark:text-sky-300">{isFa ? 'تنش σ = My/I' : 'Stress σ=My/I'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-[#0066D6] dark:text-sky-300 mt-0.5">
-            {fmtNum(sim.maxBendingStressMPa, 1, isFa)} MPa
-          </div>
-        </div>
-        <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/70 px-2 py-2">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">{isFa ? 'بیشینه خیز δmax' : 'Max Defl. δ'}</div>
-          <div dir="ltr" className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-            {fmtNum(sim.maxDeflectionMm, 2, isFa)} mm
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

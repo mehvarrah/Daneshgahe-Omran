@@ -2,7 +2,7 @@ import { resolveMediaRepoUrls } from '../../platform/media/media_resolver';
 import {
   EXTRA_AUTO_PRESENTATIONS,
   F12_B1_LIMITS_DECK,
-  F12_B4_INTEGRAL_DECK,
+  F12_B5_INTEGRAL_DECK,
   F1_BENDING_DECK,
   F1_EQUILIBRIUM_DECK,
   F1_TRUSSES_DECK,
@@ -24,7 +24,7 @@ export const AUTO_PRESENTATION_ORDER: readonly AutoPresentationLessonId[] = [
   'f1_statics_basics',
   'f1_stress_strain',
   'f12_b1',
-  'f12_b4',
+  'f12_b5',
   'f1_equilibrium',
   'f1_trusses',
   'f1_bending',
@@ -387,7 +387,7 @@ const PRESENTATION_BY_LESSON: Record<AutoPresentationLessonId, AutoPresentationD
   f1_statics_basics: F1_STATICS_BASICS_DECK,
   f1_stress_strain: F1_STRESS_STRAIN_DECK,
   f12_b1: F12_B1_LIMITS_DECK,
-  f12_b4: F12_B4_INTEGRAL_DECK,
+  f12_b5: F12_B5_INTEGRAL_DECK,
   f1_equilibrium: F1_EQUILIBRIUM_DECK,
   f1_trusses: F1_TRUSSES_DECK,
   f1_bending: F1_BENDING_DECK,
@@ -400,24 +400,24 @@ const PRESENTATION_BY_CHAPTER: Record<string, AutoPresentationDeck> = {
 
 /**
  * Cross-links for topics that span two lessons or chapters:
- * mounts the primary deck where a beginner encounters the topic first,
+ * mounts the primary deck on its manifest lesson/chapter,
  * and shows a clean direct entry card on the companion lesson/chapter.
  */
 export const RELATED_AUTO_PRESENTATION_LINKS: readonly RelatedPresentationLink[] = [
   {
     sourceKind: 'lesson',
-    sourceId: 'f12_b5',
-    targetDeckId: 'f12_b4',
+    sourceId: 'f12_b4',
+    targetDeckId: 'f12_b5',
     targetKind: 'lesson',
     targetFacultyId: 'fac12',
-    targetId: 'f12_b4',
-    targetRoute: '/faculty/fac12?lesson=f12_b4',
-    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای انتگرال (ریمان و قضیه بنیادی)',
-    titleEn: '9-Stage Interactive Integral Presentation (Riemann & FTC)',
+    targetId: 'f12_b5',
+    targetRoute: '/faculty/fac12?lesson=f12_b5',
+    titleFa: 'ارائهٔ خودکار تعاملی ۹ مرحله‌ای انتگرال معین (ریمان و بار گسترده)',
+    titleEn: '9-Stage Interactive Definite Integral Presentation (Riemann & Loads)',
     descriptionFa:
-      'این ارائهٔ تعاملی با شبیه‌ساز زندهٔ مستطیل‌های ریمان، تابع انباشت و پیوند مشتق↔انتگرال در درس پایهٔ B4 قرار دارد.',
+      'این ارائهٔ تعاملی با شبیه‌ساز زندهٔ مستطیل‌های ریمان، بارهای گسترده و مرکز جرم برآیند در درس انتگرال معین (B5) قرار دارد.',
     descriptionEn:
-      'Explore the 9-stage interactive Riemann sum & Fundamental Theorem presentation mounted on companion lesson B4.',
+      'Explore the 9-stage interactive Riemann sum & distributed-load centroid presentation mounted on Definite Integral (B5).',
     stageCount: 9,
   },
   {
