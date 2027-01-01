@@ -1,0 +1,9 @@
+# Mechanics of materials laboratory
+
+- Status: done
+- Agent: codex
+- Base: work @ 1cc68f7, rebased onto origin/main @ b399b91
+- Paths: src/components/strength-lab, src/lib/strength_lab, src/components/faculty/FacultyOverviewHeader.tsx, src/components/faculty/FacultiesPortalView.tsx, src/components/views/ChapterSandbox.tsx, src/app/views/StudioWorkshops.tsx, src/app/views/studio-workshops.css, public/images/workshops/strength.webp, src/platform/media/assets_and_images.test.ts
+- Result: Added a lazy trilingual lab to /animations → Labs, /faculty/fac01, the tools panel and nine chapter sandboxes. Twelve instrument simulations share a numerical engine with charts, guide questions, local notebook (omran.strength-lab.v1), comparison, CSV and printable reports. Educational inputs and schematic deformations are labeled. Existing mechanics assemblies and the new asphalt lab remain available. Campus blue tokens, the university crest and shared blue lab enamel tie the controls, graphs, reports, instruments and studio thumbnail to the university theme.
+- Checks: Production build and lint passed. 993 unit tests passed after integration with the latest asphalt lab. Final targeted run passed 46 tests including 11 numerical and storage checks. Calculator, content, SSR and schema suites passed separately. Chromium with software WebGL ran all benches, reload, report export, Persian decimal input, overlay navigation, camera tools, reduced motion, context loss and retry. Verified the eight studio entries, asphalt and strength launchers, the loaded crest and computed blue accent. Layout checked in fa, bi and en at 320–1440 px. The default 600 mm beam with a 1 kN central load matched 1.125 mm and 75 MPa. No physical GPU test.
+- Next: The overall check still stops on the existing Google independence guard (52 of 53 backend tests passed). The baseline package.json lists firebase and firebase-admin. No dependency or backend changes made.

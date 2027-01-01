@@ -1,3 +1,4 @@
+import { StrengthLabLauncher, chapterBenches } from '../strength-lab/StrengthLabLauncher';
 import React, { Suspense, lazy, memo, useState, useEffect } from 'react';
 import { RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { RichMathText, SvgSymText } from '../lesson/TextbookMath';
@@ -801,6 +802,10 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = memo(({ chapterId, 
           <span>{resetText}</span>
         </UniversityGlassButton>
       </div>
+
+      {chapterBenches[chapterId] && (
+        <StrengthLabLauncher lang={langMode} initial={chapterBenches[chapterId]} />
+      )}
 
       {/* Two-Zone Sandbox Layout: Visual Stage + Parameter Control Deck */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">

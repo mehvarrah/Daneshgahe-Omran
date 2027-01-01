@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { LangMode } from '../../contracts/app';
 import { lazyWithRetry } from '../../platform/loading/lazy_import';
 import { ErrorBoundary } from '../../components/ui/ErrorBoundary';
+import { StrengthLabLauncher } from '../../components/strength-lab/StrengthLabLauncher';
 import { PlantLauncher } from '../../components/asphalt-lab/PlantLauncher';
 import { RoadLabLauncher } from '../../components/road-lab/RoadLabLauncher';
 import './studio-workshops.css';
@@ -19,9 +20,10 @@ const labs = {
   plant: ['کارخانهٔ آسفالت', 'Asphalt plant', 'از مخازن سرد تا بارگیری', 'Cold bins to loadout'],
   road: ['ماشین‌آلات راه‌سازی', 'Road machinery', 'حفاری، پخش و تراکم', 'Excavation, paving and rolling'],
   soil: ['مکانیک خاک', 'Soil mechanics', 'از دانه‌بندی تا تحکیم یک‌بعدی', 'Sieving to 1D consolidation'],
+  strength: ['آزمایشگاه مقاومت مصالح', 'Materials testing lab', '۱۲ آزمایش از کشش تا خستگی', '12 tests from tension to fatigue'],
   mechanics: [
-    'مقاومت مصالح',
-    'Mechanics of materials',
+    'مدل‌های مقاومت مصالح',
+    'Mechanics assemblies',
     'خرپا، پیچش و اجزای اتصال',
     'Trusses, shafts and joints',
   ],
@@ -39,7 +41,7 @@ const labs = {
   ],
 } as const;
 type Lab = keyof typeof labs;
-type Viewer = Exclude<Lab, 'asphalt' | 'plant' | 'road'>;
+type Viewer = Exclude<Lab, 'asphalt' | 'plant' | 'road' | 'strength'>;
 type Props = { lang: LangMode; theme: 'dark' | 'light'; onSoilLesson: (id: string) => void; onAsphaltLesson: (id: string) => void };
 
 function LabDialog({
@@ -95,7 +97,7 @@ export default function StudioWorkshops({ lang, theme, onSoilLesson, onAsphaltLe
   const lesson = useRef<string | null>(null);
   const pending = <div role="status">{fa ? 'آماده‌سازی کارگاه…' : 'Loading workshop…'}</div>;
 
-  // The road and asphalt launchers already own their modal history entries.
+  // The road, asphalt and strength launchers already own their modal history entries.
   useEffect(() => {
     function restore() {
       const id = history.state?.studioWorkshop;
@@ -159,6 +161,7 @@ export default function StudioWorkshops({ lang, theme, onSoilLesson, onAsphaltLe
       <section>
         <h2>{fa ? 'سازه و زلزله' : 'Structures and earthquakes'}</h2>
         <div className="workshop-shelf">
+          <StrengthLabLauncher lang={lang} renderTrigger={(launch) => tile('strength', launch)} />
           {(['mechanics', 'stability', 'dynamics'] as const).map((id) => tile(id, () => open(id)))}
         </div>
       </section>

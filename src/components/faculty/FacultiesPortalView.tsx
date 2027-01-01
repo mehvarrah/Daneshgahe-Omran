@@ -1,4 +1,5 @@
 import { AsphaltLabLauncher } from '../asphalt-lab/AsphaltLabLauncher';
+import { StrengthLabLauncher } from '../strength-lab/StrengthLabLauncher';
 import { SoilLabLauncher } from '../soil-lab/SoilLabLauncher';
 import React, { Suspense, memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -1451,6 +1452,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             <AsphaltLabLauncher lang={langMode} onOpenLesson={(id) => onSelectFaculty(activeFaculty.id, id)} />
           )}
 
+          {activeFaculty.id === 'fac01' && <StrengthLabLauncher lang={langMode} />}
           {activeFaculty.id === 'fac03' && (
             <SoilLabLauncher secondary uiLang={uiLang}
               onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)} />

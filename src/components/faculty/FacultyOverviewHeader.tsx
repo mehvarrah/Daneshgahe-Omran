@@ -1,4 +1,5 @@
 import { AsphaltLabLauncher } from '../asphalt-lab/AsphaltLabLauncher';
+import { StrengthLabLauncher } from '../strength-lab/StrengthLabLauncher';
 import './faculty-campus.css';
 import { FacultyScene } from './FacultyScene';
 import React from 'react';
@@ -191,6 +192,7 @@ export function FacultyOverviewHeader({
           )}
           {(mechanics || faculty.id === 'fac03' || faculty.id === 'fac04' || faculty.id === 'fac06') && (
             <div className="fac-entry-lab" data-reader-chrome="hide">
+              {faculty.id === 'fac01' && <StrengthLabLauncher lang={langMode} compact />}
               {mechanics && (
                 <button
                   type="button"
