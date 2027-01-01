@@ -101,3 +101,10 @@ export const importPodcastsHubView = () =>
     default: m.PodcastsHubView,
   }));
 export const PodcastsHubView = lazyWithRetry(importPodcastsHubView);
+
+export const importAutoPresentationPlayer = () =>
+  import('../components/presentation/AutoPresentationPlayer').then((m) => ({
+    default: m.AutoPresentationPlayer,
+  }));
+export const AutoPresentationPlayer = lazyWithRetry(importAutoPresentationPlayer);
+

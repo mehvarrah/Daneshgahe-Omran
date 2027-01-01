@@ -82,12 +82,12 @@ define(['./workbox-9b522e38'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "/index.html",
-    "revision": "0.g1mf99cgsb8"
+    "revision": "0.v1qbgiq4mqo"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
     allowlist: [/^\/$/],
-    denylist: [/^\/api\//, /^\/healthz$/, /^\/readyz$/, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/llms\.txt$/, /^\/openapi\.json$/, /^\/\.well-known\//]
+    denylist: [/^\/api\//, /^\/__\//, /^\/healthz$/, /^\/readyz$/, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/llms\.txt$/, /^\/openapi\.json$/, /^\/\.well-known\//]
   }));
   workbox.registerRoute(({
     url

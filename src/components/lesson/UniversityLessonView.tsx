@@ -97,7 +97,9 @@ import {
   ConstructionSiteExecutionLab,
   ConstructionCostRiskSafetyLab,
   ConstructionBimInfoLab,
+  AutoPresentationPlayer,
 } from './lesson_lab_registry';
+import { getAutoPresentationForLesson } from '../../lib/presentation/auto_presentation';
 import { metacognitionPrompts, retrievalPrompts } from '../../lib/learning/learning_science';
 import { estimateLessonSessionFromLesson } from '../../lib/learning/lesson_session_estimate';
 import InteractiveConceptLab, { LessonHeroImage, conceptLabForLesson } from './InteractiveConceptLab';
@@ -988,6 +990,21 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
       <div id="lesson-reading" tabIndex={-1} className="study-pane space-y-4 lg:space-y-5"
         data-study-inactive={standardSections && lessonPane !== 'lesson-reading'}>
+        {getAutoPresentationForLesson(lesson.subtopicId) && (
+          <ErrorBoundary
+            langMode={langMode}
+            fallbackTitleFa="خطا در بارگذاری ارائهٔ تعاملی"
+            fallbackTitleEn="Interactive presentation could not load"
+          >
+            <Suspense
+              fallback={
+                <div role="status" className="h-64 rounded-2xl border border-slate-200 dark:border-slate-800 animate-pulse" />
+              }
+            >
+              <AutoPresentationPlayer lessonId={lesson.subtopicId} langMode={langMode} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
         {timeStepping && (
           <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
             <ChopraCh05TextbookStudio fa={isRtl} />

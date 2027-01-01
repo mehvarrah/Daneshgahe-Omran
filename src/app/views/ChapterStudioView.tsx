@@ -13,7 +13,15 @@ import type { FacultyCurriculumNode } from '../../lib/learning/study_progress';
 import { FacultySidebarNav } from '../../components/faculty/FacultySidebarNav';
 import { ReaderModeToggleButton } from '../../components/reader/ReaderModeToggleButton';
 import { TextbookMath, RichMathText } from '../../components/lesson/TextbookMath';
-import { AppendicesReference, ChapterSandbox, ChapterStudyGuide, TopicAnimationPlayer } from '../lazy_views';
+import { ErrorBoundary } from '../../components/ui/ErrorBoundary';
+import { getAutoPresentationForChapter } from '../../lib/presentation/auto_presentation';
+import {
+  AppendicesReference,
+  AutoPresentationPlayer,
+  ChapterSandbox,
+  ChapterStudyGuide,
+  TopicAnimationPlayer,
+} from '../lazy_views';
 import { formatBilingual, getChapterDisplay, getMovieDisplay } from '../chapter_display';
 
 import type { ChapterStudioViewProps } from './chapter_types';
@@ -53,6 +61,7 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
   const fa = uiLang === 'fa';
   const n = (value: number) => value.toLocaleString(uiLang);
   const chapter = CHAPTERS_RICH[currentChapter.id];
+  const chapterPresentation = getAutoPresentationForChapter(currentChapter.id);
   const progress = getChapterProgress(currentChapter);
   const panes = [
     { id: 'modules', label: fa ? 'درس‌ها' : 'Lessons' },
@@ -270,7 +279,25 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
             <AppendicesReference langMode={langMode} embedded/>
           </details>
         )}
-        <div className="ce-pane" data-ce-hidden={active !== 'modules'}>
+        <div className="ce-pane space-y-5" data-ce-hidden={active !== 'modules'}>
+          {chapterPresentation && (
+            <ErrorBoundary
+              langMode={langMode}
+              fallbackTitleFa="خطا در بارگذاری ارائهٔ تعاملی"
+              fallbackTitleEn="Interactive presentation could not load"
+            >
+              <Suspense
+                fallback={
+                  <div role="status" className="h-64 rounded-2xl border border-slate-200 dark:border-slate-800 animate-pulse" />
+                }
+              >
+                <AutoPresentationPlayer
+                  lessonId={chapterPresentation.lessonId}
+                  langMode={langMode}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          )}
           <ChapterModules
             currentChapter={currentChapter}
             langMode={langMode}

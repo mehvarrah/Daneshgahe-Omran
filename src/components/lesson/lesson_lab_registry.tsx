@@ -298,3 +298,9 @@ export const ConstructionCostRiskSafetyLab = lazy(() =>
 export const ConstructionBimInfoLab = lazy(() =>
   import('../construction/ConstructionBimInfoLab').then((m) => ({ default: m.ConstructionBimInfoLab }))
 );
+export const AutoPresentationPlayer = lazyWithRetry(() =>
+  import('../presentation/AutoPresentationPlayer').then((m) => ({
+    default: m.AutoPresentationPlayer,
+  }))
+);
+
