@@ -1097,6 +1097,91 @@ export const FAC10_COST_CASHFLOW_PODCAST = makeEpisode({
   ariaEn: 'the budgeting and cash flow podcast',
 });
 
+export const FAC06_STEEL_CONNECTIONS_PODCAST = makeEpisode({
+  id: 'fac06-steel-connections-ep06',
+  path: 'audio/fac06-steel/fac06-steel-connections-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 15 * 60 + 45,
+  kickerFa: 'پادکست صوتی · اتصالات پیچ و جوش فولادی',
+  kickerEn: 'Audio Podcast · Bolted & Welded Steel Connections',
+  titleFa: 'فیزیک انتقال بار در اتصالات فولادی',
+  titleEn: 'The Physics of Load Transfer in Steel Connections',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص اتصالات فولادی — از برش و لهیدگی پیچ و اتصال اصطکاکی تا جوش گوشه و نفوذی و بلوک برشی',
+  subtitleFaCode: 'bolt / weld',
+  subtitleFaSuffix: 'و چرا اتصال معمولاً ضعیف‌ترین حلقهٔ اسکلت است.',
+  subtitleEn: 'Two-host educational podcast on steel connections: bolt shear and bearing, slip-critical joints, fillet and groove welds, block shear and prying.',
+  ariaFa: 'پادکست اتصالات پیچ و جوش فولادی',
+  ariaEn: 'the steel connections podcast',
+});
+
+export const FAC03_SLOPE_STABILITY_PODCAST = makeEpisode({
+  id: 'fac03-slope-stability-ep07',
+  path: 'audio/fac03-geotech/fac03-slope-stability-ep07.m4a',
+  badge: 'EP. 7',
+  durationSec: 15 * 60 + 7,
+  kickerFa: 'پادکست صوتی · پایداری شیب',
+  kickerEn: 'Audio Podcast · Slope Stability',
+  titleFa: 'مهار کوه با لوله‌های پلاستیکی دو اینچی',
+  titleEn: 'Holding a Mountain with Two-Inch Plastic Pipes',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص پایداری شیب — از ضریب اطمینان و شیب نامحدود تا روش قطعات بیشاپ و فلنیوس و فشار آب حفره‌ای',
+  subtitleFaCode: 'FS',
+  subtitleFaSuffix: 'و زمین‌لغزش بارانی و نقش زهکشی و مهار در نجات شیب.',
+  subtitleEn: 'Two-host educational podcast on slope stability: factor of safety, infinite slopes, Bishop and Fellenius slices, pore pressure and drainage.',
+  ariaFa: 'پادکست پایداری شیب',
+  ariaEn: 'the slope stability podcast',
+});
+
+export const FAC02_ENERGY_VIRTUAL_WORK_PODCAST = makeEpisode({
+  id: 'fac02-energy-virtual-work-ep06',
+  path: 'audio/fac02-structural-analysis/fac02-energy-virtual-work-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 22 * 60 + 17,
+  kickerFa: 'پادکست صوتی · روش‌های انرژی و کار مجازی',
+  kickerEn: 'Audio Podcast · Energy Methods & Virtual Work',
+  titleFa: 'محاسبه جابه‌جایی واقعی سازه با نیروی مجازی',
+  titleEn: 'Computing Real Structural Displacement with a Virtual Force',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص کار مجازی — از انرژی کرنشی و بار واحد تا انتگرال لنگر واقعی و مجازی و قضیهٔ کاستیلیانو',
+  subtitleFaCode: '∫Mm/EI dx',
+  subtitleFaSuffix: 'و جابه‌جایی خرپا و اثر دما و نشست تکیه‌گاه.',
+  subtitleEn: 'Two-host educational podcast on virtual work: strain energy, unit load method, Castigliano, truss displacements, temperature and settlement.',
+  ariaFa: 'پادکست روش‌های انرژی و کار مجازی',
+  ariaEn: 'the energy methods and virtual work podcast',
+});
+
+export const FAC07_DUCTILITY_R_PODCAST = makeEpisode({
+  id: 'fac07-ductility-r-factor-ep03',
+  path: 'audio/fac07-earthquake/fac07-ductility-r-factor-ep03.m4a',
+  badge: 'EP. 3',
+  durationSec: 26 * 60 + 46,
+  kickerFa: 'پادکست صوتی · شکل‌پذیری و ضریب رفتار R',
+  kickerEn: 'Audio Podcast · Ductility & Response Modification Factor',
+  titleFa: 'چرا ساختمان‌ها باید شبیه گیره کاغذ باشند',
+  titleEn: 'Why Buildings Should Behave Like Paper Clips',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص شکل‌پذیری — از رفتار غیرخطی و منحنی پوش‌آور تا ضریب رفتار و اضافه‌مقاومت و طراحی ظرفیتی',
+  subtitleFaCode: 'μ / R',
+  subtitleFaSuffix: 'و ستون قوی و تیر ضعیف و مفصل پلاستیک کجا باید تشکیل شود.',
+  subtitleEn: 'Two-host educational podcast on ductility and R: nonlinear behaviour, pushover curves, overstrength, capacity design and plastic hinges.',
+  ariaFa: 'پادکست شکل‌پذیری و ضریب رفتار',
+  ariaEn: 'the ductility and R factor podcast',
+});
+
+export const FAC12_LINEAR_SYSTEMS_PODCAST = makeEpisode({
+  id: 'fac12-math-linear-systems-ep06',
+  path: 'audio/fac12-math/fac12-math-linear-systems-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 18 * 60 + 7,
+  kickerFa: 'پادکست صوتی · دستگاه معادلات خطی و ماتریس‌ها',
+  kickerEn: 'Audio Podcast · Linear Systems & Matrices',
+  titleFa: 'ماتریس‌هایی که آسمان‌خراش‌ها را سرپا نگه می‌دارند',
+  titleEn: 'The Matrices That Keep Skyscrapers Standing',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص دستگاه معادلات خطی — از حذف گاوسی و رتبه و دترمینان تا معکوس ماتریس و ماتریس سختی سازه',
+  subtitleFaCode: '[K]{Δ} = {F}',
+  subtitleFaSuffix: 'و اینکه چرا بدون جبر خطی هیچ نرم‌افزار سازه‌ای کار نمی‌کند.',
+  subtitleEn: 'Two-host educational podcast on linear systems: Gaussian elimination, rank, determinant, inverse matrices and the structural stiffness matrix.',
+  ariaFa: 'پادکست دستگاه معادلات خطی و ماتریس‌ها',
+  ariaEn: 'the linear systems and matrices podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -1174,6 +1259,11 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f12_e2: FAC12_MATH_ODE_SECOND_ORDER_PODCAST,
   f1_torsion: FAC01_TORSION_PODCAST,
   f10_cost: FAC10_COST_CASHFLOW_PODCAST,
+  f6_connections: FAC06_STEEL_CONNECTIONS_PODCAST,
+  f3_slope_stability: FAC03_SLOPE_STABILITY_PODCAST,
+  f2_energy_methods: FAC02_ENERGY_VIRTUAL_WORK_PODCAST,
+  f7_ductility: FAC07_DUCTILITY_R_PODCAST,
+  f12_d1: FAC12_LINEAR_SYSTEMS_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

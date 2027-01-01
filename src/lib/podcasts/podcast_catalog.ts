@@ -68,6 +68,11 @@ import {
   FAC12_MATH_ODE_SECOND_ORDER_PODCAST,
   FAC01_TORSION_PODCAST,
   FAC10_COST_CASHFLOW_PODCAST,
+  FAC06_STEEL_CONNECTIONS_PODCAST,
+  FAC03_SLOPE_STABILITY_PODCAST,
+  FAC02_ENERGY_VIRTUAL_WORK_PODCAST,
+  FAC07_DUCTILITY_R_PODCAST,
+  FAC12_LINEAR_SYSTEMS_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -396,6 +401,11 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC12_MATH_ODE_SECOND_ORDER_PODCAST, 'fac12', 'f12_e2', 'E2 · معادلات دیفرانسیل مرتبه دوم با ضرایب ثابت و تشدید', 'E2 · Second-Order ODEs, Damping & Resonance', 60),
   makeFacultyEntry(FAC01_TORSION_PODCAST, 'fac01', 'f1_torsion', 'پیچش', 'Torsion', 61),
   makeFacultyEntry(FAC10_COST_CASHFLOW_PODCAST, 'fac10', 'f10_cost', 'بودجه، جریان نقدی، تعهدات و کنترل انحرافات', 'Budgeting, Cash Flow, Commitments & Variances', 62),
+  makeFacultyEntry(FAC06_STEEL_CONNECTIONS_PODCAST, 'fac06', 'f6_connections', 'اتصالات پیچ و جوش سازه‌های فولادی', 'Bolted & Welded Steel Connections', 63),
+  makeFacultyEntry(FAC03_SLOPE_STABILITY_PODCAST, 'fac03', 'f3_slope_stability', 'پایداری شیب', 'Slope Stability', 64),
+  makeFacultyEntry(FAC02_ENERGY_VIRTUAL_WORK_PODCAST, 'fac02', 'f2_energy_methods', 'روش‌های انرژی و کار مجازی', 'Energy Methods & Virtual Work', 65),
+  makeFacultyEntry(FAC07_DUCTILITY_R_PODCAST, 'fac07', 'f7_ductility', 'رفتار غیرخطی، شکل‌پذیری (μ) و مبانی ضریب رفتار (R) در طراحی لرزه‌ای', 'Nonlinear Behaviour, Ductility (μ) & Response Modification Factor (R)', 66),
+  makeFacultyEntry(FAC12_LINEAR_SYSTEMS_PODCAST, 'fac12', 'f12_d1', 'دستگاه معادلات خطی و ماتریس‌ها', 'Linear Systems & Matrices', 67),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;

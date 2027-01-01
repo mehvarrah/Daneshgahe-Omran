@@ -62,6 +62,11 @@ import {
   FAC12_MATH_ODE_SECOND_ORDER_PODCAST,
   FAC01_TORSION_PODCAST,
   FAC10_COST_CASHFLOW_PODCAST,
+  FAC06_STEEL_CONNECTIONS_PODCAST,
+  FAC03_SLOPE_STABILITY_PODCAST,
+  FAC02_ENERGY_VIRTUAL_WORK_PODCAST,
+  FAC07_DUCTILITY_R_PODCAST,
+  FAC12_LINEAR_SYSTEMS_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -295,6 +300,21 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC10_COST_CASHFLOW_PODCAST.titleFa, 'چرا پروژه‌های پرسود عمرانی ورشکست می‌شوند');
   assert.equal(FAC10_COST_CASHFLOW_PODCAST.defaultDurationSec, 21 * 60 + 54);
   assert.equal(facultyPodcastForLesson('f10_cost'), FAC10_COST_CASHFLOW_PODCAST);
+  assert.equal(FAC06_STEEL_CONNECTIONS_PODCAST.titleFa, 'فیزیک انتقال بار در اتصالات فولادی');
+  assert.equal(FAC06_STEEL_CONNECTIONS_PODCAST.defaultDurationSec, 15 * 60 + 45);
+  assert.equal(facultyPodcastForLesson('f6_connections'), FAC06_STEEL_CONNECTIONS_PODCAST);
+  assert.equal(FAC03_SLOPE_STABILITY_PODCAST.titleFa, 'مهار کوه با لوله‌های پلاستیکی دو اینچی');
+  assert.equal(FAC03_SLOPE_STABILITY_PODCAST.defaultDurationSec, 15 * 60 + 7);
+  assert.equal(facultyPodcastForLesson('f3_slope_stability'), FAC03_SLOPE_STABILITY_PODCAST);
+  assert.equal(FAC02_ENERGY_VIRTUAL_WORK_PODCAST.titleFa, 'محاسبه جابه‌جایی واقعی سازه با نیروی مجازی');
+  assert.equal(FAC02_ENERGY_VIRTUAL_WORK_PODCAST.defaultDurationSec, 22 * 60 + 17);
+  assert.equal(facultyPodcastForLesson('f2_energy_methods'), FAC02_ENERGY_VIRTUAL_WORK_PODCAST);
+  assert.equal(FAC07_DUCTILITY_R_PODCAST.titleFa, 'چرا ساختمان‌ها باید شبیه گیره کاغذ باشند');
+  assert.equal(FAC07_DUCTILITY_R_PODCAST.defaultDurationSec, 26 * 60 + 46);
+  assert.equal(facultyPodcastForLesson('f7_ductility'), FAC07_DUCTILITY_R_PODCAST);
+  assert.equal(FAC12_LINEAR_SYSTEMS_PODCAST.titleFa, 'ماتریس‌هایی که آسمان‌خراش‌ها را سرپا نگه می‌دارند');
+  assert.equal(FAC12_LINEAR_SYSTEMS_PODCAST.defaultDurationSec, 18 * 60 + 7);
+  assert.equal(facultyPodcastForLesson('f12_d1'), FAC12_LINEAR_SYSTEMS_PODCAST);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {
