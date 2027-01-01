@@ -623,14 +623,15 @@ async function main() {
 
     await cdp.evalExpr(`document.querySelector('#studio-tab-workshops').click()`);
     const listed = await waitForSelector(cdp, '[data-workshop="dynamics"]');
-    assert('Workshop gallery lists the six labs without running a hidden 3D scene', listed && await cdp.evalExpr(`
+    assert('Workshop gallery lists the seven labs without running a hidden 3D scene', listed && await cdp.evalExpr(`
       !document.querySelector('.studio-page canvas') &&
-      ['plant','road','soil','mechanics','stability','dynamics'].every(id =>
+      ['asphalt','plant','road','soil','mechanics','stability','dynamics'].every(id =>
         document.querySelector('[data-workshop="' + id + '"][aria-haspopup="dialog"] img'))`));
     for (const [lab, selector] of [
       ['plant', 'select option[value="dryer"]'],
       ['road', '[data-testid="road-machine"] option[value="paver"]'],
       ['soil', '[data-testid="bench-oedometer"]'],
+      ['asphalt', '[data-testid="bench-marshall"]'],
       ['mechanics', '.workshop-room select option[value="truss"]'],
       ['stability', '.workshop-room select option[value="ltb"]'],
       ['dynamics', '.workshop-room select option[value="f7_ch08"]'],

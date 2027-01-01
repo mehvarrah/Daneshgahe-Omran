@@ -1,3 +1,4 @@
+import { AsphaltLabLauncher } from '../../components/asphalt-lab/AsphaltLabLauncher';
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -14,6 +15,7 @@ const Stability = lazyWithRetry(() => import('./workshops/Stability'));
 const Dynamics = lazyWithRetry(() => import('./workshops/Dynamics'));
 
 const labs = {
+  asphalt: ['آزمایشگاه آسفالت', 'Asphalt lab', 'مارشال، فضای خالی و آزمایش‌های قیر', 'Marshall, air voids and binder tests'],
   plant: ['کارخانهٔ آسفالت', 'Asphalt plant', 'از مخازن سرد تا بارگیری', 'Cold bins to loadout'],
   road: ['ماشین‌آلات راه‌سازی', 'Road machinery', 'حفاری، پخش و تراکم', 'Excavation, paving and rolling'],
   soil: ['مکانیک خاک', 'Soil mechanics', 'از دانه‌بندی تا تحکیم یک‌بعدی', 'Sieving to 1D consolidation'],
@@ -37,8 +39,8 @@ const labs = {
   ],
 } as const;
 type Lab = keyof typeof labs;
-type Viewer = Exclude<Lab, 'plant' | 'road'>;
-type Props = { lang: LangMode; theme: 'dark' | 'light'; onSoilLesson: (id: string) => void };
+type Viewer = Exclude<Lab, 'asphalt' | 'plant' | 'road'>;
+type Props = { lang: LangMode; theme: 'dark' | 'light'; onSoilLesson: (id: string) => void; onAsphaltLesson: (id: string) => void };
 
 function LabDialog({
   title,
@@ -85,7 +87,7 @@ function LabDialog({
   );
 }
 
-export default function StudioWorkshops({ lang, theme, onSoilLesson }: Props) {
+export default function StudioWorkshops({ lang, theme, onSoilLesson, onAsphaltLesson }: Props) {
   const fa = lang !== 'en';
   const Next = fa ? ChevronLeft : ChevronRight;
   const [active, setActive] = useState<Viewer | null>(null);
@@ -93,7 +95,7 @@ export default function StudioWorkshops({ lang, theme, onSoilLesson }: Props) {
   const lesson = useRef<string | null>(null);
   const pending = <div role="status">{fa ? 'آماده‌سازی کارگاه…' : 'Loading workshop…'}</div>;
 
-  // The plant and machinery launchers already own their modal history entries.
+  // The road and asphalt launchers already own their modal history entries.
   useEffect(() => {
     function restore() {
       const id = history.state?.studioWorkshop;
@@ -147,6 +149,8 @@ export default function StudioWorkshops({ lang, theme, onSoilLesson }: Props) {
       <section>
         <h2>{fa ? 'راه و خاک' : 'Roads and geotechnics'}</h2>
         <div className="workshop-shelf">
+          <AsphaltLabLauncher lang={lang} onOpenLesson={onAsphaltLesson}
+            renderTrigger={(launch) => tile('asphalt', launch)} />
           <PlantLauncher lang={lang} renderTrigger={(launch) => tile('plant', launch)} />
           <RoadLabLauncher lang={lang} renderTrigger={(launch) => tile('road', launch)} />
           {tile('soil', () => open('soil'))}

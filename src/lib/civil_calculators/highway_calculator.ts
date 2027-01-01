@@ -6,6 +6,7 @@
  * Educational Analysis — Not a substitute for official AASHTO/HCM/National road design codes.
  */
 
+import { mixtureVoids } from '../asphalt_lab/volumetrics';
 import type { CalcOutput } from '../mechanics/mechanics_calculators';
 
 import type { HighwayModeId } from '../../contracts/calculator_modes';
@@ -796,9 +797,7 @@ export function calcHighwayLab(mode: HighwayModeId, raw: HighwayLabInputs): Calc
   }
 
   const Ps = 100 - Pb;
-  const Va = 100 * (1 - Gmb / Gmm);
-  const VMA = 100 - (Gmb * Ps) / Gsb;
-  const VFA = VMA > 0 ? 100 * ((VMA - Va) / VMA) : 0;
+  const { Va, VMA, VFA } = mixtureVoids(Gmb, Gmm, Gsb, Pb);
 
   const denomGse = 100 / Gmm - Pb / Gb;
   if (denomGse <= 0) {

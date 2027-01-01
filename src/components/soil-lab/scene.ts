@@ -1,21 +1,25 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ease, sections, stations, type Run, type Station } from '../../lib/soil_lab/experiments';
+import { ease, type Run } from '../../lib/soil_lab/experiments';
 import { assembly, Kit, type Rig } from './kit';
 import { buildRoom, centers } from './room';
-import { meshDemo, sieveRig } from './sieve';
-import { proctorRig } from './proctor';
-import { oedometerRig } from './oedometer';
-import { shearRig, triaxialRig } from './strengthRigs';
-import { atterbergRig, permeabilityRig } from './indexRigs';
-import { ovenRig } from './oven';
+import type { meshDemo } from './sieve';
+import { detectSoftwareWebGL } from '../../platform/webgl/webgl_detect';
+import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
 import { disposeWebGLRenderer } from '../../platform/webgl/webgl_lifecycle';
 
-export type View = { station: Station | null; tool: number | null };
+export type RoomLayout<S extends string> = {
+  kind: 'soil' | 'asphalt';
+  stations: readonly S[];
+  sections: readonly (readonly S[])[];
+  models: Record<S, (kit: Kit, root: T.Group) => Rig>;
+  sieveDemo?: typeof meshDemo;
+};
+type View<Station> = { station: Station | null; tool: number | null };
 type Shot = { eye: T.Vector3; target: T.Vector3; fov: number };
 const fov = 40;
 
-export class Laboratory {
+export class Laboratory<Station extends string> {
   private scene = new T.Scene();
   private camera = new T.PerspectiveCamera(fov, 1, 0.018, 48);
   private controls: OrbitControls;
@@ -26,9 +30,9 @@ export class Laboratory {
   private rigs: Record<Station, Rig>;
   private kit = new Kit();
   private ray = new T.Raycaster();
-  private view: View = { station: null, tool: null };
+  private view: View<Station> = { station: null, tool: null };
   private flight: { from: Shot; to: Shot; start: number; lift: number } | null = null;
-  private demo: ReturnType<typeof meshDemo>;
+  private demo?: ReturnType<typeof meshDemo>;
   private drop: { start: number; diameter: number; opening: number } | null = null;
   private frame = 0;
   private observer: ResizeObserver;
@@ -41,11 +45,10 @@ export class Laboratory {
   onPick: (index: number) => void = () => {};
   onLoss: () => void = () => {};
 
-  constructor(private mount: HTMLElement, private markers: HTMLElement) {
+  constructor(private mount: HTMLElement, private markers: HTMLElement, private layout: RoomLayout<Station>) {
+    const { stations, models, sieveDemo } = layout;
+    this.software = detectSoftwareWebGL();
     const renderer = this.renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    const gl = renderer.getContext();
-    const debug = gl.getExtension('WEBGL_debug_renderer_info');
-    this.software = /swiftshader|llvmpipe|software/i.test(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
     renderer.setPixelRatio(this.software ? 1 : Math.min(devicePixelRatio, 1.65));
     renderer.shadowMap.enabled = !this.software;
     renderer.shadowMap.type = T.PCFShadowMap;
@@ -53,20 +56,16 @@ export class Laboratory {
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.touchAction = 'none';
     mount.appendChild(canvas);
-    this.labels = buildRoom(this.kit, this.scene);
-    const models = {
-      sieve: sieveRig, proctor: proctorRig, oedometer: oedometerRig, oven: ovenRig,
-      shear: shearRig, triaxial: triaxialRig, atterberg: atterbergRig, permeability: permeabilityRig,
-    };
+    this.labels = buildRoom(this.kit, this.scene, layout.kind);
     this.rigs = {} as Record<Station, Rig>;
     stations.forEach((name, i) => {
       const root = assembly(this.scene, centers[i % centers.length]);
       root.userData.station = i;
       this.rigs[name] = models[name](this.kit, root);
+      if (name === 'sieve' && sieveDemo) this.demo = sieveDemo(this.kit, root);
       if (i < centers.length) this.roomPins.push(assembly(root, 0, -0.28, 1.05));
     });
     this.setSection(0);
-    this.demo = meshDemo(this.kit, this.rigs.sieve.root);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enablePan = false;
     this.controls.enableDamping = true;
@@ -115,7 +114,7 @@ export class Laboratory {
       angle = 0.226;
       yaw = tool % 2 ? -0.145 : 0.12;
       if (station === 'sieve' && tool === 0) {
-        if (this.demo.stage.visible) {
+        if (this.demo?.stage.visible) {
           this.demo.stage.getWorldPosition(target);
           angle = 0.39;
           yaw = 0.15;
@@ -158,7 +157,7 @@ export class Laboratory {
     this.controls.update();
     this.controls.enableDamping = true;
     this.flight = null;
-    if (animate && from.eye.distanceTo(eye) > 0.001 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (animate && from.eye.distanceTo(eye) > 0.001 && !prefersReducedMotion()) {
       this.flight = {
         from,
         to: { eye, target, fov: lens }, start: performance.now(), lift: Math.min(1.45, Math.abs(from.eye.x - eye.x) * 0.26),
@@ -173,16 +172,17 @@ export class Laboratory {
     this.request();
   }
   tryGrain(diameter: number | null, opening: number) {
+    if (!this.demo) return;
     const first = !this.demo.stage.visible;
     this.demo.stage.visible = diameter !== null;
     this.drop = diameter === null ? null : { start: performance.now() + (first ? 700 : 0), diameter, opening };
     if (first || !this.drop) this.aim(true);
     this.request();
   }
-  focus(view: View) {
+  focus(view: View<Station>) {
     if (view.station !== 'sieve' || view.tool !== 0) {
       this.drop = null;
-      this.demo.stage.visible = false;
+      if (this.demo) this.demo.stage.visible = false;
     }
     this.view = view;
     this.aim(true);
@@ -198,7 +198,7 @@ export class Laboratory {
   setSection(section: number) {
     this.section = section;
     this.labels(section);
-    stations.forEach((s, i) => { this.rigs[s].root.visible = Math.floor(i / centers.length) === section; });
+    this.layout.stations.forEach((s, i) => { this.rigs[s].root.visible = Math.floor(i / centers.length) === section; });
     this.request();
   }
   setRun(id: Station, r: Run, p: number) {
@@ -219,7 +219,7 @@ export class Laboratory {
     const point = new T.Vector2((e.clientX - rect.x) * 2 / rect.width - 1, 1 - (e.clientY - rect.y) * 2 / rect.height);
     this.ray.setFromCamera(point, this.camera);
     const { station } = this.view;
-    const hits = this.ray.intersectObjects(station ? [this.rigs[station].root] : sections[this.section].map(s => this.rigs[s].root));
+    const hits = this.ray.intersectObjects(station ? [this.rigs[station].root] : this.layout.sections[this.section].map(s => this.rigs[s].root));
     for (const hit of hits) {
       let obj: T.Object3D | null = hit.object;
       let id: number | undefined;
@@ -261,9 +261,9 @@ export class Laboratory {
       if (u >= 1) this.flight = null;
       else this.request();
     } else this.controls.update();
-    if (this.drop) {
+    if (this.drop && this.demo) {
       const { diameter, opening, start } = this.drop;
-      const t = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.3 : Math.max(0, (now - start) / 1000);
+      const t = prefersReducedMotion() ? 1.3 : Math.max(0, (now - start) / 1000);
       this.demo.pose(diameter, opening, t);
       if (t < 1.25) this.request();
       else this.drop = null;

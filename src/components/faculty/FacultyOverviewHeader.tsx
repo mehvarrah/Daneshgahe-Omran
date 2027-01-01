@@ -1,3 +1,4 @@
+import { AsphaltLabLauncher } from '../asphalt-lab/AsphaltLabLauncher';
 import './faculty-campus.css';
 import { FacultyScene } from './FacultyScene';
 import React from 'react';
@@ -188,7 +189,7 @@ export function FacultyOverviewHeader({
           ) : (
             loading && <p role="status">{fa ? 'در حال آماده‌سازی درس‌ها…' : 'Loading lessons…'}</p>
           )}
-          {(mechanics || faculty.id === 'fac03' || faculty.id === 'fac06') && (
+          {(mechanics || faculty.id === 'fac03' || faculty.id === 'fac04' || faculty.id === 'fac06') && (
             <div className="fac-entry-lab" data-reader-chrome="hide">
               {mechanics && (
                 <button
@@ -204,6 +205,9 @@ export function FacultyOverviewHeader({
               )}
               {faculty.id === 'fac03' && (
                 <SoilLabLauncher uiLang={lang} onOpenLesson={(id) => onSelectFaculty(faculty.id, id)} />
+              )}
+              {faculty.id === 'fac04' && (
+                <AsphaltLabLauncher lang={langMode} onOpenLesson={(id) => onSelectFaculty(faculty.id, id)} />
               )}
               {faculty.id === 'fac06' && (
                 <button type="button" onClick={onSteelLab}>

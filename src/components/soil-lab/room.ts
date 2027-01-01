@@ -3,7 +3,7 @@ import { assembly, Kit, random } from './kit';
 
 export const centers = [-3.45, -1.15, 1.15, 3.45];
 
-function panel(k: Kit, wall: T.Object3D, x: number, graph: boolean) {
+function panel(k: Kit, wall: T.Object3D, x: number, graph: boolean, asphalt: boolean) {
   const map = k.texture(512, 640, c => {
     c.fillStyle = '#f9fcff';
     c.fillRect(0, 0, 512, 640);
@@ -11,8 +11,8 @@ function panel(k: Kit, wall: T.Object3D, x: number, graph: boolean) {
     c.fillRect(0, 0, 512, 105);
     c.fillStyle = '#f0f7ff';
     c.font = 'bold 28px sans-serif';
-    c.fillText(graph ? 'COMPACTION CURVE' : 'SOIL PROFILE', 32, 65);
-    const colors = ['#493428', '#956345', '#c39861', '#e3bd83', '#857772'];
+    c.fillText(asphalt ? (graph ? 'MARSHALL LOAD' : 'PAVEMENT') : (graph ? 'COMPACTION CURVE' : 'SOIL PROFILE'), 32, 65);
+    const colors = asphalt ? ['#363942', '#57585b', '#838385', '#bdab8e', '#956345'] : ['#493428', '#956345', '#c39861', '#e3bd83', '#857772'];
     if (graph) {
       c.strokeStyle = '#b2c5d5'; c.lineWidth = 2;
       for (let i = 0; i < 11; i++) {
@@ -24,7 +24,7 @@ function panel(k: Kit, wall: T.Object3D, x: number, graph: boolean) {
       c.strokeStyle = '#007aff'; c.lineWidth = 7; c.beginPath();
       c.moveTo(65, 476); c.bezierCurveTo(270, 40, 283, 160, 440, 410); c.stroke();
       c.fillStyle = '#173b59'; c.font = '24px sans-serif';
-      c.fillText('WATER CONTENT (%)', 115, 564);
+      c.fillText(asphalt ? 'FLOW (mm)' : 'WATER CONTENT (%)', 115, 564);
     } else {
       const rng = random(47);
       colors.forEach((v, i) => {
@@ -34,7 +34,7 @@ function panel(k: Kit, wall: T.Object3D, x: number, graph: boolean) {
           c.fillRect(37 + rng() * 223, 150 + 85 * i + 73 * rng(), rng() * 12, 4 + rng() * 4);
         }
         c.fillStyle = '#173b59'; c.font = 'bold 23px sans-serif';
-        c.fillText(['TOPSOIL', 'CLAY', 'SILT', 'SAND', 'BEDROCK'][i], 300, 204 + 85 * i);
+        c.fillText((asphalt ? ['SURFACE', 'BINDER', 'BASE', 'SUBBASE', 'SUBGRADE'] : ['TOPSOIL', 'CLAY', 'SILT', 'SAND', 'BEDROCK'])[i], 300, 204 + 85 * i);
       });
     }
   });
@@ -80,7 +80,8 @@ function sampleJars(k: Kit, wall: T.Object3D, x: number, y: number) {
     k.print(g, 'G-' + (i + 11), 0.175, 0.089, 0, h * 0.47, 0.136, '#faf1d8', '#393832');
   }
 }
-export function buildRoom(k: Kit, scene: T.Scene) {
+export function buildRoom(k: Kit, scene: T.Scene, kind: 'soil' | 'asphalt') {
+  const asphalt = kind === 'asphalt';
   scene.background = new T.Color(0xccddf2);
   const wall = assembly(scene);
   k.box(wall, 0xe3edfc, 15, 7, 0.14, 0, 1.79, -2.65);
@@ -100,12 +101,12 @@ export function buildRoom(k: Kit, scene: T.Scene) {
   for (const side of [-1, 1]) {
     k.box(wall, 0xd8e6fa, 0.15, 7, 20, side * 6.35, 1.8, 7);
     windows(k, wall, side * 3);
-    panel(k, wall, side * 5.49, side > 0);
+    panel(k, wall, side * 5.49, side > 0, asphalt);
     sampleJars(k, wall, side * 3.48, 0.23);
   }
   k.box(wall, 0x295a91, 2.22, 3.83, 0.1, 0, 1.2, -2.49);
-  k.print(wall, 'SOIL MECHANICS', 1.97, 0.355, 0, 2.5, -2.425, '#173b59');
-  k.print(wall, 'G E O T E C H   /   0 3', 1.55, 0.19, 0, 2.15, -2.425, '#173b59', '#edcc83');
+  k.print(wall, asphalt ? 'ASPHALT LAB' : 'SOIL MECHANICS', 1.97, 0.355, 0, 2.5, -2.425, '#173b59');
+  k.print(wall, asphalt ? 'H I G H W A Y   /   0 4' : 'G E O T E C H   /   0 3', 1.55, 0.19, 0, 2.15, -2.425, '#173b59', '#edcc83');
   sampleJars(k, wall, 0, 1.23);
   sampleJars(k, wall, 0, 0.38);
   const tile = k.texture(256, 256, c => {
@@ -142,7 +143,7 @@ export function buildRoom(k: Kit, scene: T.Scene) {
     const g = assembly(table, x, 0, 0);
     for (const dx of [-0.57, 0.57]) {
       for (const [y, height] of [[-0.39, 0.39], [-0.986, 0.74]]) {
-        k.box(g, 0x236ec0, 1.11, height, 0.08, dx, y, 0.93, 0.012);
+        k.box(g, asphalt ? 0x226a77 : 0x236ec0, 1.11, height, 0.08, dx, y, 0.93, 0.012);
         k.box(g, k.steel, 0.43, 0.035, 0.06, dx, y + height / 2 - 0.1, 1.01, 0.009);
       }
     }

@@ -133,7 +133,8 @@ export const AnimationsStudioView: React.FC<AnimationsStudioViewProps> = ({
           hidden={studio3DMode !== 'workshops'}
         >
           {studio3DMode === 'workshops' && (
-            <Workshops lang={langMode} theme={theme} onSoilLesson={(id) => onOpenFaculties('fac03', id)} />
+            <Workshops lang={langMode} theme={theme} onSoilLesson={(id) => onOpenFaculties('fac03', id)}
+              onAsphaltLesson={(id) => onOpenFaculties('fac04', id)} />
           )}
         </div>
       </React.Suspense>

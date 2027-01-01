@@ -79,7 +79,7 @@ test('all active public/images and src/assets/images raster files are valid WebP
     const file = path.join(publicImages, 'faculties', `fac${String(i).padStart(2, '0')}.webp`);
     assert.ok(fs.statSync(file).size < 96 * 1024, `Oversized faculty miniature: ${file}`);
   }
-  const workshops = ['dynamics', 'mechanics', 'plant', 'road', 'soil', 'stability'];
+  const workshops = ['asphalt', 'dynamics', 'mechanics', 'plant', 'road', 'soil', 'stability'];
   const covers = path.join(publicImages, 'workshops');
   assert.deepEqual(fs.readdirSync(covers).sort(), workshops.map(id => id + '.webp'));
   for (const id of workshops) {

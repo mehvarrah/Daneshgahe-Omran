@@ -1,22 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { advance, duration, freshRun, nextStroke, stations, strokeDuration, validRun, type Run, type Station } from '../../lib/soil_lab/experiments';
+import { nextStroke, strokeDuration, type Run } from '../../lib/soil_lab/experiments';
+import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
 import { cupProgress } from '../../lib/soil_lab/advanced';
-import { Laboratory } from './scene';
+import { Laboratory, type RoomLayout } from './scene';
 
-type Progress = Record<Station, Run>;
-const key = 'omran.soil-lab.v1';
-function initial(): Progress {
-  let records: Partial<Progress> = {};
+export interface LabSetup<S extends string> extends RoomLayout<S> {
+  key: string;
+  advance: (id: S, run: Run) => Run;
+  duration: (id: S, step: number) => number;
+  freshRun: (id: S) => Run;
+  validRun: (id: S, run: Run) => boolean;
+}
+function initial<S extends string>({ key, stations, validRun, freshRun }: LabSetup<S>) {
+  let records: Partial<Record<S, Run>> = {};
   try { records = JSON.parse(localStorage.getItem(key) || '{}') ?? {}; } catch { /* Private browsing. */ }
-  return Object.fromEntries(stations.map(id => [id, validRun(id, records[id]!) ? records[id] : freshRun(id)])) as Progress;
+  return Object.fromEntries(stations.map(id => [id, validRun(id, records[id]!) ? records[id] : freshRun(id)])) as Record<S, Run>;
 }
 
 export type Page = 'run' | 'tools' | 'book';
-export function useLab() {
+export type Lab<S extends string> = ReturnType<typeof useLab<S>>;
+export function useLab<Station extends string>(setup: LabSetup<Station>) {
+  const { key, stations, advance, duration } = setup;
   const mount = useRef<HTMLDivElement>(null);
   const markers = useRef<HTMLDivElement>(null);
-  const scene = useRef<Laboratory | null>(null);
-  const [runs, setRuns] = useState(initial);
+  const scene = useRef<Laboratory<Station> | null>(null);
+  const [runs, setRuns] = useState(() => initial(setup));
   const [section, setSection] = useState(0);
   const [id, setId] = useState<Station | null>(null);
   const [tool, setTool] = useState<number | null>(null);
@@ -72,7 +80,7 @@ export function useLab() {
   }
   function strike() {
     const end = strikeEnd(elapsed.current);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       if (end === 1) finish();
       else hold(end);
     } else {
@@ -88,7 +96,7 @@ export function useLab() {
   function toggle() {
     singleBlow.current = false;
     if (motion === 'moving') setMotion('paused');
-    else if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    else if (prefersReducedMotion()) finish();
     else setMotion('moving');
   }
 
@@ -97,14 +105,14 @@ export function useLab() {
       localStorage.setItem(key, JSON.stringify(runs));
       setSaved(true);
     } catch { setSaved(false); }
-  }, [runs]);
+  }, [key, runs]);
 
   useEffect(() => {
-    let lab: Laboratory | undefined;
+    let lab: Laboratory<Station> | undefined;
     setReady('loading');
     const frame = requestAnimationFrame(() => {
       try {
-        lab = new Laboratory(mount.current!, markers.current!);
+        lab = new Laboratory(mount.current!, markers.current!, setup);
         scene.current = lab;
         lab.onLoss = () => setReady('failed');
         setReady('ready');
@@ -118,7 +126,7 @@ export function useLab() {
       lab?.dispose();
       scene.current = null;
     };
-  }, [attempt]);
+  }, [attempt, setup]);
 
   useLayoutEffect(() => {
     if (ready === 'ready') {
@@ -167,7 +175,7 @@ export function useLab() {
   }, [id, run, motion]);
 
   return {
-    id, run, runs, tool, page, mount, markers, scene, ready, saved, pins, p, motion, busy,
+    setup, id, run, runs, tool, page, mount, markers, scene, ready, saved, pins, p, motion, busy,
     section, setSection, visit, show, update, finish, toggle, strike, scrub, setPins, retry: () => retry(n => n + 1),
   };
 }

@@ -1,3 +1,4 @@
+import { AsphaltLabLauncher } from '../asphalt-lab/AsphaltLabLauncher';
 import { SoilLabLauncher } from '../soil-lab/SoilLabLauncher';
 import React, { Suspense, memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -1445,6 +1446,10 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                 : 'Single canonical instance per tool — shared cleanly across faculties'}
             </span>
           </div>
+
+          {activeFaculty.id === 'fac04' && (
+            <AsphaltLabLauncher lang={langMode} onOpenLesson={(id) => onSelectFaculty(activeFaculty.id, id)} />
+          )}
 
           {activeFaculty.id === 'fac03' && (
             <SoilLabLauncher secondary uiLang={uiLang}

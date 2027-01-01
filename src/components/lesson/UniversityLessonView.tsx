@@ -1,3 +1,4 @@
+import { AsphaltLabLauncher } from '../asphalt-lab/AsphaltLabLauncher';
 import { ConceptPlate } from '../mechanics/study/figures/ConceptPlate';
 import { CourseTitle } from '../mechanics/study/CourseTitle';
 import { Headphones } from 'lucide-react';
@@ -943,7 +944,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </Suspense>
           )}
           {['f4_mix_lab', 'f4_materials', 'f4_flex_pave'].includes(lesson.subtopicId) && (
-            <PlantLauncher lang={langMode} />
+            <div className="grid gap-3">
+              <AsphaltLabLauncher lang={langMode} onOpenLesson={onNavigateCrossFacultyLesson
+                ? id => onNavigateCrossFacultyLesson('fac04', id) : undefined} />
+              <PlantLauncher lang={langMode} />
+            </div>
           )}
           {!studyChapter && shortcuts}
         </div>

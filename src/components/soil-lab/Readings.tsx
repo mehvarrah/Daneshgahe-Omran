@@ -79,19 +79,19 @@ export function Chart({ caption, points, xs, ys, log, fit, mark }: Plot) {
   </figure>;
 }
 
-function Table({ rows }: { rows: Row[] }) {
+export function Table({ rows }: { rows: Row[] }) {
   return <div className="sl-data uni-table-wrap"><table>
     <thead><tr>{rows[0].map((c, i) => <th scope="col" key={i}>{c}</th>)}</tr></thead>
     <tbody>{rows.slice(1).map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j}><bdi>{v}</bdi></td>)}</tr>)}</tbody>
   </table></div>;
 }
 
-function save(id: Station, rows: Row[]) {
+export function saveTable(filename: string, rows: Row[]) {
   const csv = rows.map(row => row.map(col => '"' + String(col).replaceAll('"', '""') + '"').join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'soil-' + id + '.csv';
+  link.download = filename + '.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -170,7 +170,7 @@ export function Notebook({ id, run: r, lesson, t }: Data & { lesson: Lesson }) {
     {detailSelector}
     {trace && <Chart {...trace} />}
     {details.length > 0 && <Table rows={details} />}
-    <button className="sl-outline lg-btn-clear" disabled={!hasData} onClick={() => save(id, [[disclaimer(t)], [lesson.title, sample], ...summary, [], ...rows, [], ...(trace ? [[stressLevels[stage ?? r.trials.at(-1)!] + ' kPa']] : []), ...details])}>
+    <button className="sl-outline lg-btn-clear" disabled={!hasData} onClick={() => saveTable('soil-' + id, [[disclaimer(t)], [lesson.title, sample], ...summary, [], ...rows, [], ...(trace ? [[stressLevels[stage ?? r.trials.at(-1)!] + ' kPa']] : []), ...details])}>
       <Download size={16} />{t('دریافت جدول CSV', 'Download CSV')}
     </button>
   </div>;
