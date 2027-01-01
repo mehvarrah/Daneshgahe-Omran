@@ -14,7 +14,11 @@ import { FacultySidebarNav } from '../../components/faculty/FacultySidebarNav';
 import { ReaderModeToggleButton } from '../../components/reader/ReaderModeToggleButton';
 import { TextbookMath, RichMathText } from '../../components/lesson/TextbookMath';
 import { ErrorBoundary } from '../../components/ui/ErrorBoundary';
-import { getAutoPresentationForChapter } from '../../lib/presentation/auto_presentation';
+import {
+  getAutoPresentationForChapter,
+  getRelatedAutoPresentationLink,
+} from '../../lib/presentation/auto_presentation';
+import { AutoPresentationCrossLinkCard } from '../../components/presentation/AutoPresentationCrossLink';
 import {
   AppendicesReference,
   AutoPresentationPlayer,
@@ -62,6 +66,9 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
   const n = (value: number) => value.toLocaleString(uiLang);
   const chapter = CHAPTERS_RICH[currentChapter.id];
   const chapterPresentation = getAutoPresentationForChapter(currentChapter.id);
+  const chapterRelatedPresentation = chapterPresentation
+    ? null
+    : getRelatedAutoPresentationLink('chapter', currentChapter.id);
   const progress = getChapterProgress(currentChapter);
   const panes = [
     { id: 'modules', label: fa ? 'درس‌ها' : 'Lessons' },
@@ -280,7 +287,7 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
           </details>
         )}
         <div className="ce-pane space-y-5" data-ce-hidden={active !== 'modules'}>
-          {chapterPresentation && (
+          {chapterPresentation ? (
             <ErrorBoundary
               langMode={langMode}
               fallbackTitleFa="خطا در بارگذاری ارائهٔ تعاملی"
@@ -297,7 +304,21 @@ export const ChapterStudioView: React.FC<ChapterStudioViewProps> = ({
                 />
               </Suspense>
             </ErrorBoundary>
-          )}
+          ) : chapterRelatedPresentation ? (
+            <AutoPresentationCrossLinkCard
+              link={chapterRelatedPresentation}
+              langMode={langMode}
+              onOpen={(link) => {
+                if (link.targetKind === 'chapter') {
+                  onOpenChapter(link.targetId);
+                } else if (link.targetKind === 'lesson' && link.targetFacultyId) {
+                  onOpenFaculties(link.targetFacultyId, link.targetId);
+                } else {
+                  window.location.assign(link.targetRoute);
+                }
+              }}
+            />
+          ) : null}
           <ChapterModules
             currentChapter={currentChapter}
             langMode={langMode}

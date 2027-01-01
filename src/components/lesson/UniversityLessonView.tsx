@@ -99,7 +99,11 @@ import {
   ConstructionBimInfoLab,
   AutoPresentationPlayer,
 } from './lesson_lab_registry';
-import { getAutoPresentationForLesson } from '../../lib/presentation/auto_presentation';
+import {
+  getAutoPresentationForLesson,
+  getRelatedAutoPresentationLink,
+} from '../../lib/presentation/auto_presentation';
+import { AutoPresentationCrossLinkCard } from '../presentation/AutoPresentationCrossLink';
 import { metacognitionPrompts, retrievalPrompts } from '../../lib/learning/learning_science';
 import { estimateLessonSessionFromLesson } from '../../lib/learning/lesson_session_estimate';
 import InteractiveConceptLab, { LessonHeroImage, conceptLabForLesson } from './InteractiveConceptLab';
@@ -990,7 +994,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
       )}
       <div id="lesson-reading" tabIndex={-1} className="study-pane space-y-4 lg:space-y-5"
         data-study-inactive={standardSections && lessonPane !== 'lesson-reading'}>
-        {getAutoPresentationForLesson(lesson.subtopicId) && (
+        {getAutoPresentationForLesson(lesson.subtopicId) ? (
           <ErrorBoundary
             langMode={langMode}
             fallbackTitleFa="خطا در بارگذاری ارائهٔ تعاملی"
@@ -1004,7 +1008,36 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <AutoPresentationPlayer lessonId={lesson.subtopicId} langMode={langMode} />
             </Suspense>
           </ErrorBoundary>
-        )}
+        ) : (() => {
+          const relatedLink = getRelatedAutoPresentationLink('lesson', lesson.subtopicId);
+          if (!relatedLink) return null;
+          return (
+            <AutoPresentationCrossLinkCard
+              link={relatedLink}
+              langMode={langMode}
+              onOpen={(link) => {
+                if (link.targetKind === 'lesson' && link.targetFacultyId && onNavigateCrossFacultyLesson) {
+                  onNavigateCrossFacultyLesson(link.targetFacultyId, link.targetId);
+                  return;
+                }
+                if (link.targetKind === 'chapter' && onNavigateNode) {
+                  onNavigateNode({
+                    key: `chapter:${link.targetId}`,
+                    kind: 'chapter',
+                    targetId: link.targetId,
+                    code: 'MOM',
+                    titleFa: link.titleFa,
+                    titleEn: link.titleEn,
+                    groupFa: 'مقاومت مصالح',
+                    groupEn: 'Mechanics of Materials',
+                  });
+                  return;
+                }
+                window.location.assign(link.targetRoute);
+              }}
+            />
+          );
+        })()}
         {timeStepping && (
           <Suspense fallback={<div className="h-96 rounded-3xl lg-card animate-pulse" />}>
             <ChopraCh05TextbookStudio fa={isRtl} />
