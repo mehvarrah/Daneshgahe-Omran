@@ -56,21 +56,21 @@ function makeEpisode(spec: PodcastSpec): ChopraAudioEpisode {
 }
 
 export const FAC12_MATH_INTRO_PODCAST = makeEpisode({
-  id: 'fac12-math-intro-ep01',
-  path: 'audio/fac12-math/fac12-math-intro-ep01.m4a',
+  id: 'fac12-math-faculty-intro-ep01',
+  path: 'audio/fac12-math/fac12-math-faculty-intro-ep01.m4a',
   badge: 'EP. 1',
-  durationSec: 24 * 60 + 50,
-  kickerFa: 'پادکست صوتی · مقدمهٔ ریاضیات مهندسی',
-  kickerEn: 'Audio Podcast · Introduction to Engineering Mathematics',
-  titleFa: 'درک شهودی حساب دیفرانسیل و انتگرال',
-  titleEn: 'An Intuitive Understanding of Calculus',
-  subtitleFaPrefix: 'گفت‌وگوی آموزشی برای شروع حساب دیفرانسیل و انتگرال — از حد و',
-  subtitleFaCode: 'dy/dx',
-  subtitleFaSuffix: 'تا نرخ تغییر و کاربردش در مهندسی عمران.',
+  durationSec: 15 * 60 + 56,
+  kickerFa: 'پادکست صوتی · مقدمهٔ دانشکدهٔ ریاضیات و محاسبات مهندسی',
+  kickerEn: 'Audio Podcast · Introduction to the Mathematics & Engineering Computation Faculty',
+  titleFa: 'ریاضیاتی که هر مهندس عمران باید بداند',
+  titleEn: 'The Mathematics Every Civil Engineer Should Know',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی و نقشهٔ راه کل دانشکده — از پیش‌نیازها و حسابان تا جبر خطی، معادلات دیفرانسیل و',
+  subtitleFaCode: 'Ku = F',
+  subtitleFaSuffix: 'و محاسبات عددی، آمار، بهینه‌سازی و برنامه‌نویسی علمی در عمران.',
   subtitleEn:
-    'Two-host educational podcast introducing calculus: limits, derivatives, integrals and why civil engineers need them.',
-  ariaFa: 'پادکست مقدمهٔ ریاضیات مهندسی',
-  ariaEn: 'the engineering mathematics intro podcast',
+    'Two-host informal roadmap of the whole mathematics faculty: prerequisites, calculus, linear algebra, ODEs, Fourier/Laplace/PDE, numerical methods, statistics, optimization and scientific programming for civil engineers.',
+  ariaFa: 'پادکست مقدمهٔ دانشکدهٔ ریاضیات و محاسبات مهندسی',
+  ariaEn: 'the mathematics and engineering computation faculty intro podcast',
 });
 
 export const FAC03_GEOTECH_INTRO_PODCAST = makeEpisode({
@@ -1289,6 +1289,75 @@ export const FAC01_BEAM_DEFLECTION_PODCAST = makeEpisode({
  * before the lesson list (not buried inside the first lesson).
  * fac01 has two intros (statics + strength) in fac01_podcasts.ts.
  */
+
+export const FAC02_MOMENT_DISTRIBUTION_PODCAST = makeEpisode({
+  id: 'fac02-moment-distribution-ep07',
+  path: 'audio/fac02-structural-analysis/fac02-moment-distribution-ep07.m4a',
+  badge: 'EP. 7',
+  durationSec: 22 * 60 + 29,
+  kickerFa: 'پادکست صوتی · روش توزیع لنگر',
+  kickerEn: 'Audio Podcast · Moment Distribution (Hardy Cross)',
+  titleFa: 'منطق توزیع لنگر به روش هاردی کراس',
+  titleEn: 'The Logic of Hardy Cross Moment Distribution',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص روش توزیع لنگر — از لنگر گیرداری و سختی دورانی تا ضریب توزیع و انتقال',
+  subtitleFaCode: 'DF / COF',
+  subtitleFaSuffix: 'و تعادل گره‌به‌گره قاب‌های نامعین، مثل تقسیم ارث بین تیر و ستون.',
+  subtitleEn: 'Two-host informal podcast on moment distribution: fixed-end moments, rotational stiffness, distribution and carry-over factors, joint balancing and sidesway frames.',
+  ariaFa: 'پادکست روش توزیع لنگر',
+  ariaEn: 'the moment distribution podcast',
+});
+
+export const FAC03_PERMEABILITY_PODCAST = makeEpisode({
+  id: 'fac03-permeability-seepage-ep08',
+  path: 'audio/fac03-geotech/fac03-permeability-seepage-ep08.m4a',
+  badge: 'EP. 8',
+  durationSec: 17 * 60 + 15,
+  kickerFa: 'پادکست صوتی · نفوذپذیری و تراوش خاک',
+  kickerEn: 'Audio Podcast · Soil Permeability & Seepage',
+  titleFa: 'از قانون دارسی تا جوشش خاک',
+  titleEn: 'From Darcy’s Law to Soil Boiling',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص نفوذپذیری — از قانون دارسی و ضریب نفوذپذیری تا شبکهٔ جریان زیر سد و نیروی تراوش',
+  subtitleFaCode: 'v = k·i',
+  subtitleFaSuffix: 'و چرا خاک زیر پی گاهی مثل آب می‌جوشد و سازه را می‌خواباند.',
+  subtitleEn: 'Two-host informal podcast on permeability: Darcy’s law, hydraulic conductivity, constant/falling head tests, flow nets, seepage force and piping.',
+  ariaFa: 'پادکست نفوذپذیری و تراوش خاک',
+  ariaEn: 'the soil permeability and seepage podcast',
+});
+
+export const FAC05_CONCRETE_DURABILITY_PODCAST = makeEpisode({
+  id: 'fac05-concrete-durability-ep08',
+  path: 'audio/fac05-concrete/fac05-concrete-durability-ep08.m4a',
+  badge: 'EP. 8',
+  durationSec: 25 * 60 + 21,
+  kickerFa: 'پادکست صوتی · دوام و آسیب‌شناسی بتن',
+  kickerEn: 'Audio Podcast · Concrete Durability & Pathology',
+  titleFa: 'چرا بتن‌های قوی زودتر متلاشی می‌شوند',
+  titleEn: 'Why Strong Concrete Falls Apart Sooner',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص دوام بتن — از نسبت آب به سیمان و کربناسیون تا نفوذ کلرید و خوردگی میلگرد',
+  subtitleFaCode: 'w/c / cover',
+  subtitleFaSuffix: 'و نقش پوشش بتن و عمل‌آوری در عمر مفید سازه.',
+  subtitleEn: 'Two-host informal podcast on concrete durability: w/c ratio, carbonation, chloride ingress, rebar corrosion, ASR, sulfate attack, freeze-thaw and curing.',
+  ariaFa: 'پادکست دوام و آسیب‌شناسی بتن',
+  ariaEn: 'the concrete durability podcast',
+});
+
+export const FAC08_WASTEWATER_TREATMENT_PODCAST = makeEpisode({
+  id: 'fac08-wastewater-treatment-ep06',
+  path: 'audio/fac08-water-environment/fac08-wastewater-treatment-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 13 * 60 + 37,
+  kickerFa: 'پادکست صوتی · تصفیهٔ فاضلاب',
+  kickerEn: 'Audio Podcast · Wastewater Treatment',
+  titleFa: 'نکات طلایی طراحی تصفیه‌خانه فاضلاب',
+  titleEn: 'Golden Points of Wastewater Plant Design',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص تصفیهٔ فاضلاب — از BOD و تصفیهٔ مقدماتی تا لجن فعال و برگشت لجن',
+  subtitleFaCode: 'BOD / MLSS',
+  subtitleFaSuffix: 'و حذف نیتروژن و فسفر، گندزدایی و هضم لجن و بیوگاز.',
+  subtitleEn: 'Two-host informal podcast on wastewater treatment: BOD/COD, preliminary and primary treatment, activated sludge, RAS, nutrient removal, disinfection and sludge digestion.',
+  ariaFa: 'پادکست تصفیهٔ فاضلاب',
+  ariaEn: 'the wastewater treatment podcast',
+});
+
 export const FACULTY_INTRO_PODCASTS: Readonly<Record<string, readonly ChopraAudioEpisode[]>> = {
   fac02: [FAC02_STRUCTURAL_INTRO_PODCAST],
   fac03: [FAC03_GEOTECH_INTRO_PODCAST],
@@ -1372,6 +1441,10 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f5_prestressed: FAC05_PRESTRESSED_PODCAST,
   f10_contracts_4311: FAC10_CONTRACTS_4311_PODCAST,
   f1_deflection: FAC01_BEAM_DEFLECTION_PODCAST,
+  f2_moment_dist: FAC02_MOMENT_DISTRIBUTION_PODCAST,
+  f3_permeability: FAC03_PERMEABILITY_PODCAST,
+  f5_durability: FAC05_CONCRETE_DURABILITY_PODCAST,
+  f8_ww_treat: FAC08_WASTEWATER_TREATMENT_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

@@ -79,6 +79,10 @@ import {
   FAC05_PRESTRESSED_PODCAST,
   FAC10_CONTRACTS_4311_PODCAST,
   FAC01_BEAM_DEFLECTION_PODCAST,
+  FAC02_MOMENT_DISTRIBUTION_PODCAST,
+  FAC03_PERMEABILITY_PODCAST,
+  FAC05_CONCRETE_DURABILITY_PODCAST,
+  FAC08_WASTEWATER_TREATMENT_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -418,6 +422,10 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC05_PRESTRESSED_PODCAST, 'fac05', 'f5_prestressed', 'بتن پیش‌تنیده و پس‌کشیده، افت‌ها، متعادل‌سازی بار و پل‌های بتنی', 'Prestressed & Post-Tensioned Concrete, Losses & Bridges', 71),
   makeFacultyEntry(FAC10_CONTRACTS_4311_PODCAST, 'fac10', 'f10_contracts_4311', 'شرایط عمومی نشریه ۴۳۱۱ و همسان جدید EPC (۱۴۰۳/۳۷۰۳۰۹)', 'Pub. 4311 General Conditions & Updated EPC (1403/370309)', 72),
   makeFacultyEntry(FAC01_BEAM_DEFLECTION_PODCAST, 'fac01', 'f1_deflection', 'تغییرشکل تیرها', 'Beam Deflections', 73),
+  makeFacultyEntry(FAC02_MOMENT_DISTRIBUTION_PODCAST, 'fac02', 'f2_moment_dist', 'روش توزیع لنگر', 'Moment Distribution (Hardy Cross)', 74),
+  makeFacultyEntry(FAC03_PERMEABILITY_PODCAST, 'fac03', 'f3_permeability', 'نفوذپذیری', 'Permeability & Darcy Law', 75),
+  makeFacultyEntry(FAC05_CONCRETE_DURABILITY_PODCAST, 'fac05', 'f5_durability', 'دوام و آسیب‌شناسی بتن', 'Concrete Durability & Pathology', 76),
+  makeFacultyEntry(FAC08_WASTEWATER_TREATMENT_PODCAST, 'fac08', 'f8_ww_treat', 'تصفیه فاضلاب', 'Wastewater Treatment', 77),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;

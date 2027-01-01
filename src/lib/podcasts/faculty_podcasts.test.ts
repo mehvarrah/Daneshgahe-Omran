@@ -73,6 +73,10 @@ import {
   FAC05_PRESTRESSED_PODCAST,
   FAC10_CONTRACTS_4311_PODCAST,
   FAC01_BEAM_DEFLECTION_PODCAST,
+  FAC02_MOMENT_DISTRIBUTION_PODCAST,
+  FAC03_PERMEABILITY_PODCAST,
+  FAC05_CONCRETE_DURABILITY_PODCAST,
+  FAC08_WASTEWATER_TREATMENT_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -138,7 +142,7 @@ test('intro podcasts are removed from first lessons; topic episodes stay', () =>
 
 test('faculty podcasts stream from the media repo with raw fallback', () => {
   for (const [episode, path] of [
-    [FAC12_MATH_INTRO_PODCAST, 'audio/fac12-math/fac12-math-intro-ep01.m4a'],
+    [FAC12_MATH_INTRO_PODCAST, 'audio/fac12-math/fac12-math-faculty-intro-ep01.m4a'],
     [FAC03_GEOTECH_INTRO_PODCAST, 'audio/fac03-geotech/fac03-geotech-intro-ep01.m4a'],
     [FAC03_GEOTECH_WATER_PODCAST, 'audio/fac03-geotech/fac03-geotech-water-ep02.m4a'],
     [FAC04_HIGHWAY_INTRO_PODCAST, 'audio/fac04-highway-transport/fac04-highway-intro-ep01.m4a'],
@@ -190,8 +194,8 @@ test('faculty podcasts stream from the media repo with raw fallback', () => {
 });
 
 test('faculty podcast titles and durations match the NotebookLM episodes', () => {
-  assert.equal(FAC12_MATH_INTRO_PODCAST.titleFa, 'درک شهودی حساب دیفرانسیل و انتگرال');
-  assert.equal(FAC12_MATH_INTRO_PODCAST.defaultDurationSec, 24 * 60 + 50);
+  assert.equal(FAC12_MATH_INTRO_PODCAST.titleFa, 'ریاضیاتی که هر مهندس عمران باید بداند');
+  assert.equal(FAC12_MATH_INTRO_PODCAST.defaultDurationSec, 15 * 60 + 56);
   assert.equal(FAC03_GEOTECH_INTRO_PODCAST.titleFa, 'چگونه خاک بار سازه‌ها را تحمل می‌کند');
   assert.equal(FAC03_GEOTECH_INTRO_PODCAST.defaultDurationSec, 21 * 60 + 35);
   assert.equal(FAC03_GEOTECH_WATER_PODCAST.titleFa, 'تأثیر آب بر مقاومت و نشست خاک');
@@ -339,6 +343,18 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC01_BEAM_DEFLECTION_PODCAST.titleFa, 'مفاهیم و روش‌های محاسبهٔ خیز تیرها');
   assert.equal(FAC01_BEAM_DEFLECTION_PODCAST.defaultDurationSec, 15 * 60 + 33);
   assert.equal(facultyPodcastForLesson('f1_deflection'), FAC01_BEAM_DEFLECTION_PODCAST);
+  assert.equal(FAC02_MOMENT_DISTRIBUTION_PODCAST.titleFa, 'منطق توزیع لنگر به روش هاردی کراس');
+  assert.equal(FAC02_MOMENT_DISTRIBUTION_PODCAST.defaultDurationSec, 22 * 60 + 29);
+  assert.equal(facultyPodcastForLesson('f2_moment_dist'), FAC02_MOMENT_DISTRIBUTION_PODCAST);
+  assert.equal(FAC03_PERMEABILITY_PODCAST.titleFa, 'از قانون دارسی تا جوشش خاک');
+  assert.equal(FAC03_PERMEABILITY_PODCAST.defaultDurationSec, 17 * 60 + 15);
+  assert.equal(facultyPodcastForLesson('f3_permeability'), FAC03_PERMEABILITY_PODCAST);
+  assert.equal(FAC05_CONCRETE_DURABILITY_PODCAST.titleFa, 'چرا بتن‌های قوی زودتر متلاشی می‌شوند');
+  assert.equal(FAC05_CONCRETE_DURABILITY_PODCAST.defaultDurationSec, 25 * 60 + 21);
+  assert.equal(facultyPodcastForLesson('f5_durability'), FAC05_CONCRETE_DURABILITY_PODCAST);
+  assert.equal(FAC08_WASTEWATER_TREATMENT_PODCAST.titleFa, 'نکات طلایی طراحی تصفیه‌خانه فاضلاب');
+  assert.equal(FAC08_WASTEWATER_TREATMENT_PODCAST.defaultDurationSec, 13 * 60 + 37);
+  assert.equal(facultyPodcastForLesson('f8_ww_treat'), FAC08_WASTEWATER_TREATMENT_PODCAST);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

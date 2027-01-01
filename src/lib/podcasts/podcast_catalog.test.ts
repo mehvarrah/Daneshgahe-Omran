@@ -15,9 +15,9 @@ import {
 } from './podcast_catalog';
 
 test('podcast catalog aggregates all 49 unique episodes with valid CDN and fallback URLs', () => {
-  assert.equal(PODCAST_FACULTIES_SERIES_COUNT, 73);
+  assert.equal(PODCAST_FACULTIES_SERIES_COUNT, 77);
   assert.equal(PODCAST_CHOPRA_SERIES_COUNT, 23);
-  assert.equal(PODCAST_TOTAL_COUNT, 96);
+  assert.equal(PODCAST_TOTAL_COUNT, 100);
   assert.equal(PODCAST_FACULTIES.length, 14);
 
   const ids = new Set<string>();
@@ -41,7 +41,7 @@ test('podcast filtering supports series tabs, faculty scoping, saved/listened se
 
   assert.equal(
     filterPodcastCatalog(PODCAST_CATALOG, { query: '', tab: 'faculties', facultyId: 'all', savedIds: saved, listenedIds: listened }).length,
-    73
+    77
   );
   assert.equal(
     filterPodcastCatalog(PODCAST_CATALOG, { query: '', tab: 'chopra', facultyId: 'all', savedIds: saved, listenedIds: listened }).length,
@@ -57,7 +57,7 @@ test('podcast filtering supports series tabs, faculty scoping, saved/listened se
   );
   assert.equal(
     filterPodcastCatalog(PODCAST_CATALOG, { query: '', tab: 'all', facultyId: 'fac03', savedIds: saved, listenedIds: listened }).length,
-    7
+    8
   );
   const lidarHits = filterPodcastCatalog(PODCAST_CATALOG, {
     query: 'lidar',
