@@ -50,6 +50,12 @@ import {
   FAC10_EVM_CONTROL_PODCAST,
   FAC11_COASTAL_PODCAST,
   FAC14_PHYSICS_NEWTON_PODCAST,
+  FAC01_STRESS_STRAIN_PODCAST,
+  FAC02_MATRIX_ANALYSIS_PODCAST,
+  FAC03_LATERAL_EARTH_PRESSURE_PODCAST,
+  FAC05_RC_SLAB_PUNCHING_PODCAST,
+  FAC06_STEEL_BEAM_LTB_PODCAST,
+  FAC08_OPEN_CHANNEL_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -247,6 +253,24 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC14_PHYSICS_NEWTON_PODCAST.titleFa, 'راز تعادل سازه‌ها در قوانین نیوتون');
   assert.equal(FAC14_PHYSICS_NEWTON_PODCAST.defaultDurationSec, 26 * 60 + 21);
   assert.equal(facultyPodcastForLesson('f12_physics1_newton'), FAC14_PHYSICS_NEWTON_PODCAST);
+  assert.equal(FAC01_STRESS_STRAIN_PODCAST.titleFa, 'درک تنش و کرنش در مقاومت مصالح');
+  assert.equal(FAC01_STRESS_STRAIN_PODCAST.defaultDurationSec, 26 * 60 + 39);
+  assert.equal(facultyPodcastForLesson('f1_stress_strain'), FAC01_STRESS_STRAIN_PODCAST);
+  assert.equal(FAC02_MATRIX_ANALYSIS_PODCAST.titleFa, 'راز محاسبات تحلیل ماتریسی سازهها در ایتبس');
+  assert.equal(FAC02_MATRIX_ANALYSIS_PODCAST.defaultDurationSec, 23 * 60 + 14);
+  assert.equal(facultyPodcastForLesson('f2_matrix'), FAC02_MATRIX_ANALYSIS_PODCAST);
+  assert.equal(FAC03_LATERAL_EARTH_PRESSURE_PODCAST.titleFa, 'نیروهای پنهان خاک و دیوارهای حائل');
+  assert.equal(FAC03_LATERAL_EARTH_PRESSURE_PODCAST.defaultDurationSec, 23 * 60 + 39);
+  assert.equal(facultyPodcastForLesson('f3_lateral_pressure'), FAC03_LATERAL_EARTH_PRESSURE_PODCAST);
+  assert.equal(FAC05_RC_SLAB_PUNCHING_PODCAST.titleFa, 'برش پانچ قاتل خاموش دال تخت');
+  assert.equal(FAC05_RC_SLAB_PUNCHING_PODCAST.defaultDurationSec, 24 * 60 + 23);
+  assert.equal(facultyPodcastForLesson('f5_slab_design'), FAC05_RC_SLAB_PUNCHING_PODCAST);
+  assert.equal(FAC06_STEEL_BEAM_LTB_PODCAST.titleFa, 'علت کمانش جانبی پیچشی تیرهای فولادی');
+  assert.equal(FAC06_STEEL_BEAM_LTB_PODCAST.defaultDurationSec, 28 * 60 + 54);
+  assert.equal(facultyPodcastForLesson('f6_beams'), FAC06_STEEL_BEAM_LTB_PODCAST);
+  assert.equal(FAC08_OPEN_CHANNEL_PODCAST.titleFa, 'از معادله مانینگ تا پرش هیدرولیکی');
+  assert.equal(FAC08_OPEN_CHANNEL_PODCAST.defaultDurationSec, 19 * 60 + 57);
+  assert.equal(facultyPodcastForLesson('f8_open_channel'), FAC08_OPEN_CHANNEL_PODCAST);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

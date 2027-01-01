@@ -893,6 +893,108 @@ export const FAC14_PHYSICS_NEWTON_PODCAST = makeEpisode({
   ariaEn: 'the Newton’s laws podcast',
 });
 
+export const FAC01_STRESS_STRAIN_PODCAST = makeEpisode({
+  id: 'fac01-stress-strain-ep06',
+  path: 'audio/fac01-statics/fac01-stress-strain-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 26 * 60 + 39,
+  kickerFa: 'پادکست صوتی · تنش و کرنش',
+  kickerEn: 'Audio Podcast · Stress & Strain',
+  titleFa: 'درک تنش و کرنش در مقاومت مصالح',
+  titleEn: 'Understanding Stress and Strain in Mechanics of Materials',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص تنش و کرنش — از تنش نرمال و برشی و نمودار تنش-کرنش تا قانون هوک',
+  subtitleFaCode: 'σ = E·ε',
+  subtitleFaSuffix: 'و تسلیم، سخت‌شوندگی و چرا تنش از نیرو مهم‌تر است.',
+  subtitleEn: 'Two-host educational podcast on stress and strain: normal and shear stress, the stress-strain curve, Hooke’s law and yielding.',
+  ariaFa: 'پادکست تنش و کرنش',
+  ariaEn: 'the stress and strain podcast',
+});
+
+export const FAC02_MATRIX_ANALYSIS_PODCAST = makeEpisode({
+  id: 'fac02-matrix-analysis-ep05',
+  path: 'audio/fac02-structural-analysis/fac02-matrix-analysis-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 23 * 60 + 14,
+  kickerFa: 'پادکست صوتی · تحلیل ماتریسی سازه‌ها',
+  kickerEn: 'Audio Podcast · Matrix Structural Analysis',
+  titleFa: 'راز محاسبات تحلیل ماتریسی سازهها در ایتبس',
+  titleEn: 'The Secret of Matrix Structural Analysis in ETABS',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص تحلیل ماتریسی — از درجه آزادی و ماتریس سختی عضو تا مونتاژ',
+  subtitleFaCode: '[K]{Δ} = {F}',
+  subtitleFaSuffix: 'و تبدیل مختصات و بازیابی نیروهای اعضا در نرم‌افزار.',
+  subtitleEn: 'Two-host educational podcast on matrix analysis: DOFs, element stiffness, coordinate transformation, assembly and force recovery.',
+  ariaFa: 'پادکست تحلیل ماتریسی سازه‌ها',
+  ariaEn: 'the matrix structural analysis podcast',
+});
+
+export const FAC03_LATERAL_EARTH_PRESSURE_PODCAST = makeEpisode({
+  id: 'fac03-lateral-earth-pressure-ep06',
+  path: 'audio/fac03-geotech/fac03-lateral-earth-pressure-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 23 * 60 + 39,
+  kickerFa: 'پادکست صوتی · فشار جانبی خاک و دیوار حائل',
+  kickerEn: 'Audio Podcast · Lateral Earth Pressure & Retaining Walls',
+  titleFa: 'نیروهای پنهان خاک و دیوارهای حائل',
+  titleEn: 'The Hidden Forces of Soil and Retaining Walls',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص فشار جانبی خاک — از حالت سکون، فعال و مقاوم و رانکین و کولمب تا واژگونی و لغزش دیوار',
+  subtitleFaCode: 'Ka / Kp',
+  subtitleFaSuffix: 'و نقش حیاتی آب و زهکشی پشت دیوار حائل.',
+  subtitleEn: 'Two-host educational podcast on lateral earth pressure: at-rest, active and passive states, Rankine and Coulomb, retaining wall stability and drainage.',
+  ariaFa: 'پادکست فشار جانبی خاک و دیوار حائل',
+  ariaEn: 'the lateral earth pressure podcast',
+});
+
+export const FAC05_RC_SLAB_PUNCHING_PODCAST = makeEpisode({
+  id: 'fac05-rc-slab-punching-ep05',
+  path: 'audio/fac05-concrete/fac05-rc-slab-punching-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 24 * 60 + 23,
+  kickerFa: 'پادکست صوتی · دال بتن‌آرمه و برش پانچ',
+  kickerEn: 'Audio Podcast · RC Slabs & Punching Shear',
+  titleFa: 'برش پانچ قاتل خاموش دال تخت',
+  titleEn: 'Punching Shear, the Silent Killer of Flat Slabs',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص دال بتن‌آرمه — از دال یک‌طرفه و دوطرفه و دال تخت تا برش پانچ دور ستون',
+  subtitleFaCode: 'punching shear',
+  subtitleFaSuffix: 'و میلگرد برشی، سرستون و شکست ناگهانی دال.',
+  subtitleEn: 'Two-host educational podcast on RC slabs: one-way and two-way action, flat plates, punching shear around columns and shear reinforcement.',
+  ariaFa: 'پادکست دال بتن‌آرمه و برش پانچ',
+  ariaEn: 'the RC slab and punching shear podcast',
+});
+
+export const FAC06_STEEL_BEAM_LTB_PODCAST = makeEpisode({
+  id: 'fac06-steel-beam-ltb-ep05',
+  path: 'audio/fac06-steel/fac06-steel-beam-ltb-ep05.m4a',
+  badge: 'EP. 5',
+  durationSec: 28 * 60 + 54,
+  kickerFa: 'پادکست صوتی · تیر فولادی و کمانش جانبی-پیچشی',
+  kickerEn: 'Audio Podcast · Steel Beams & Lateral-Torsional Buckling',
+  titleFa: 'علت کمانش جانبی پیچشی تیرهای فولادی',
+  titleEn: 'Why Steel Beams Buckle Laterally and Twist',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص تیر فولادی — از مدول مقطع پلاستیک و طول مهارنشده تا کمانش جانبی-پیچشی',
+  subtitleFaCode: 'LTB / Lb',
+  subtitleFaSuffix: 'و کمانش موضعی بال و جان و نقش مهاربندی بال فشاری.',
+  subtitleEn: 'Two-host educational podcast on steel beams: plastic section modulus, unbraced length, lateral-torsional buckling and local buckling.',
+  ariaFa: 'پادکست تیر فولادی و کمانش جانبی-پیچشی',
+  ariaEn: 'the steel beam LTB podcast',
+});
+
+export const FAC08_OPEN_CHANNEL_PODCAST = makeEpisode({
+  id: 'fac08-open-channel-ep04',
+  path: 'audio/fac08-water-environment/fac08-open-channel-ep04.m4a',
+  badge: 'EP. 4',
+  durationSec: 19 * 60 + 57,
+  kickerFa: 'پادکست صوتی · جریان در کانال باز',
+  kickerEn: 'Audio Podcast · Open Channel Flow',
+  titleFa: 'از معادله مانینگ تا پرش هیدرولیکی',
+  titleEn: 'From the Manning Equation to the Hydraulic Jump',
+  subtitleFaPrefix: 'گفت‌وگوی آموزشی مخصوص جریان کانال باز — از جریان یکنواخت و مانینگ و انرژی مخصوص تا عمق بحرانی و عدد فرود',
+  subtitleFaCode: 'Fr = V/√(gD)',
+  subtitleFaSuffix: 'و پرش هیدرولیکی و مقطع اقتصادی کانال آبیاری و زهکش.',
+  subtitleEn: 'Two-host educational podcast on open channel flow: Manning uniform flow, specific energy, critical depth, Froude number and hydraulic jump.',
+  ariaFa: 'پادکست جریان در کانال باز',
+  ariaEn: 'the open channel flow podcast',
+});
+
 /**
  * Faculty intro podcast(s) shown at the very top of each faculty page,
  * before the lesson list (not buried inside the first lesson).
@@ -958,6 +1060,12 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f10_control: FAC10_EVM_CONTROL_PODCAST,
   f11_coastal: FAC11_COASTAL_PODCAST,
   f12_physics1_newton: FAC14_PHYSICS_NEWTON_PODCAST,
+  f1_stress_strain: FAC01_STRESS_STRAIN_PODCAST,
+  f2_matrix: FAC02_MATRIX_ANALYSIS_PODCAST,
+  f3_lateral_pressure: FAC03_LATERAL_EARTH_PRESSURE_PODCAST,
+  f5_slab_design: FAC05_RC_SLAB_PUNCHING_PODCAST,
+  f6_beams: FAC06_STEEL_BEAM_LTB_PODCAST,
+  f8_open_channel: FAC08_OPEN_CHANNEL_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

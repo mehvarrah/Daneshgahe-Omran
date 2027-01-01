@@ -56,6 +56,12 @@ import {
   FAC10_EVM_CONTROL_PODCAST,
   FAC11_COASTAL_PODCAST,
   FAC14_PHYSICS_NEWTON_PODCAST,
+  FAC01_STRESS_STRAIN_PODCAST,
+  FAC02_MATRIX_ANALYSIS_PODCAST,
+  FAC03_LATERAL_EARTH_PRESSURE_PODCAST,
+  FAC05_RC_SLAB_PUNCHING_PODCAST,
+  FAC06_STEEL_BEAM_LTB_PODCAST,
+  FAC08_OPEN_CHANNEL_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -372,6 +378,12 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC10_EVM_CONTROL_PODCAST, 'fac10', 'f10_control', 'ارزش کسب‌شده (EVM) و کنترل پروژه', 'EVM Control & Delay Analysis', 48),
   makeFacultyEntry(FAC11_COASTAL_PODCAST, 'fac11', 'f11_coastal', 'مهندسی سواحل', 'Coastal Engineering', 49),
   makeFacultyEntry(FAC14_PHYSICS_NEWTON_PODCAST, 'fac14', 'f12_physics1_newton', 'فیزیک ۱: قوانین نیوتن، اصطکاک و تعادل', 'Physics I: Newton’s Laws, Friction & Equilibrium', 50),
+  makeFacultyEntry(FAC01_STRESS_STRAIN_PODCAST, 'fac01', 'f1_stress_strain', 'تنش و کرنش', 'Stress & Strain', 51),
+  makeFacultyEntry(FAC02_MATRIX_ANALYSIS_PODCAST, 'fac02', 'f2_matrix', 'تحلیل ماتریسی سازه‌ها', 'Matrix Structural Analysis', 52),
+  makeFacultyEntry(FAC03_LATERAL_EARTH_PRESSURE_PODCAST, 'fac03', 'f3_lateral_pressure', 'فشار جانبی خاک و دیوار حائل', 'Lateral Earth Pressure & Retaining Walls', 53),
+  makeFacultyEntry(FAC05_RC_SLAB_PUNCHING_PODCAST, 'fac05', 'f5_slab_design', 'دال یک‌طرفه/دوطرفه، دال تخت و برش پانچ', 'RC Slabs, Flat Plate & Punching Shear', 54),
+  makeFacultyEntry(FAC06_STEEL_BEAM_LTB_PODCAST, 'fac06', 'f6_beams', 'طراحی تیر فولادی و کمانش جانبی-پیچشی', 'Steel Beam Design & Lateral-Torsional Buckling', 55),
+  makeFacultyEntry(FAC08_OPEN_CHANNEL_PODCAST, 'fac08', 'f8_open_channel', 'جریان در کانال‌ها', 'Open Channel Flow', 56),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;
