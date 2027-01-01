@@ -49,6 +49,10 @@ const EXPLAIN_QUERIES: Array<{ name: string; sql: string }> = [
     sql: `SELECT id FROM study_positions WHERE user_id = $1 ORDER BY last_studied_at DESC LIMIT 5`,
   },
   {
+    name: 'lesson_notes_recent',
+    sql: `SELECT id FROM lesson_notes WHERE user_id = $1 AND is_deleted = FALSE ORDER BY updated_at DESC LIMIT 50`,
+  },
+  {
     name: 'flashcard_reviews_due',
     sql: `SELECT id FROM flashcard_reviews WHERE user_id = $1 AND next_review_at <= NOW() ORDER BY next_review_at ASC LIMIT 50`,
   },
@@ -301,9 +305,14 @@ export async function runSyntheticHttpLoadBenchmark(
 async function runCli(): Promise<void> {
   const mode = process.argv[2] ?? 'load';
   if (mode === 'explain') {
-    const dbUrl = process.env.DATABASE_MIGRATOR_URL || process.env.DATABASE_URL;
+    const dbUrl =
+      process.env.TEST_DATABASE_URL ||
+      process.env.DATABASE_MIGRATOR_URL ||
+      process.env.DATABASE_URL;
     if (!dbUrl) {
-      throw new Error('DATABASE_MIGRATOR_URL (or DATABASE_URL) is required for the EXPLAIN audit');
+      throw new Error(
+        'TEST_DATABASE_URL, DATABASE_MIGRATOR_URL, or DATABASE_URL is required for the EXPLAIN audit'
+      );
     }
     const report = await runPostgresExplainAudit(dbUrl);
     console.log(JSON.stringify(report, null, 2));

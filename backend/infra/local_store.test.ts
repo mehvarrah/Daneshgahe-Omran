@@ -433,6 +433,12 @@ test('local_file storage persists accounts, sessions, progress, notes, projects,
         }),
       });
       assert.equal(deniedRes.status, 401);
+
+      // Verify cascading account deletion also purged persisted notifications
+      const postDeleteState = JSON.parse(
+        fs.readFileSync(path.join(tmpDir, 'omran_state_v1.json'), 'utf8')
+      ) as { notifications?: { records?: unknown[] } };
+      assert.equal(postDeleteState.notifications?.records?.length ?? 0, 0);
     } finally {
       await srv4.close();
     }

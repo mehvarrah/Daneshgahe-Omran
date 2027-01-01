@@ -28,7 +28,7 @@ const LibraryQuerySchema = z.object({
   q: z.string().trim().max(160).optional(),
   faculty: z
     .string()
-    .regex(/^fac(0[1-9]|1[0-3])$/, 'Invalid faculty identifier')
+    .regex(/^fac(0[1-9]|1[0-4])$/, 'Invalid faculty identifier')
     .optional(),
   kind: z.enum(['all', 'bookmark', 'note']).default('all'),
   limit: z.coerce.number().int().min(1).max(100).default(30),

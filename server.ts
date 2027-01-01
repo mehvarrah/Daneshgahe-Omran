@@ -440,7 +440,7 @@ const cloudProfilePatchSchema = z
     activeFacultyId: z
       .string()
       .trim()
-      .regex(/^fac(?:0[1-9]|1[0-3])$/)
+      .regex(/^fac(?:0[1-9]|1[0-4])$/)
       .nullable()
       .optional(),
   })
@@ -455,7 +455,7 @@ const cloudBulkStateSchema = z.object({
     .array(
       z.object({
         stateKey: z.string().refine(isAllowedCloudStateKey, 'Unsupported state key'),
-        payload: z.unknown(),
+        payload: z.unknown().refine((v) => v !== undefined, 'Payload is required'),
       })
     )
     .max(100),

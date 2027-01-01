@@ -29,7 +29,7 @@ const ContentIdSchema = z
   .min(1)
   .max(120)
   .regex(/^[A-Za-z0-9_.:/-]+$/, 'Invalid content identifier');
-const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-3])$/, 'Invalid faculty identifier');
+const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-4])$/, 'Invalid faculty identifier');
 
 const baseOp = {
   opId: z.string().uuid('opId must be a UUID'),

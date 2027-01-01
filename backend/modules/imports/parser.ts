@@ -14,7 +14,7 @@ import type {
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const CONTENT_ID_RE = /^[A-Za-z0-9_.:/-]{1,120}$/;
-const FACULTY_ID_RE = /^fac(0[1-9]|1[0-3])$/;
+const FACULTY_ID_RE = /^fac(0[1-9]|1[0-4])$/;
 
 const KNOWN_TOP_LEVEL_KEYS = new Set([
   'schemaVersion',

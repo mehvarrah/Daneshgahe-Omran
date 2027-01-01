@@ -1358,6 +1358,74 @@ export const FAC08_WASTEWATER_TREATMENT_PODCAST = makeEpisode({
   ariaEn: 'the wastewater treatment podcast',
 });
 
+export const FAC03_DEEP_FOUNDATIONS_PILES_PODCAST = makeEpisode({
+  id: 'fac03-deep-foundations-piles-ep08',
+  path: 'audio/fac03-geotech/fac03-deep-foundations-piles-ep08.m4a',
+  badge: 'EP. 8',
+  durationSec: 12 * 60 + 14,
+  kickerFa: 'پادکست صوتی · پی‌های عمیق و شمع‌ها',
+  kickerEn: 'Audio Podcast · Deep Foundations & Piles',
+  titleFa: 'ظرفیت باربری و اصطکاک منفی شمع‌ها',
+  titleEn: 'Pile Bearing Capacity & Negative Skin Friction',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص شمع‌ها — از مقاومت نوک و اصطکاک جداره تا گروه شمع و اصطکاک منفی خاک نشست‌کننده',
+  subtitleFaCode: 'Qp + Qs',
+  subtitleFaSuffix: 'و چرا گاهی خودِ خاک به‌جای کمک، شمع را پایین می‌کشد.',
+  subtitleEn: 'Two-host informal podcast on piles: end bearing, shaft friction, pile groups, downdrag from consolidating soil and load testing.',
+  ariaFa: 'پادکست پی‌های عمیق و شمع‌ها',
+  ariaEn: 'the deep foundations and piles podcast',
+});
+
+export const FAC04_MARSHALL_ASPHALT_MIX_PODCAST = makeEpisode({
+  id: 'fac04-marshall-asphalt-mix-ep06',
+  path: 'audio/fac04-highway-transport/fac04-marshall-asphalt-mix-ep06.m4a',
+  badge: 'EP. 6',
+  durationSec: 20 * 60 + 34,
+  kickerFa: 'پادکست صوتی · طرح اختلاط آسفالت مارشال',
+  kickerEn: 'Audio Podcast · Marshall Asphalt Mix Design',
+  titleFa: 'راز آسفالت مقاوم با روش مارشال',
+  titleEn: 'The Secret of Durable Asphalt with the Marshall Method',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص روش مارشال — از استحکام و روانی و درصد قیر بهینه تا فضای خالی و حجم‌های مخلوط',
+  subtitleFaCode: 'Va / VMA / VFA',
+  subtitleFaSuffix: 'و چرا قیر زیاد و قیر کم، هر دو آسفالت را خراب می‌کنند.',
+  subtitleEn: 'Two-host informal podcast on Marshall mix design: stability, flow, optimum binder content, air voids and volumetric checks.',
+  ariaFa: 'پادکست طرح اختلاط آسفالت مارشال',
+  ariaEn: 'the Marshall asphalt mix design podcast',
+});
+
+export const FAC12_FOURIER_LAPLACE_PODCAST = makeEpisode({
+  id: 'fac12-fourier-laplace-ep07',
+  path: 'audio/fac12-math/fac12-fourier-laplace-ep07.m4a',
+  badge: 'EP. 7',
+  durationSec: 22 * 60 + 22,
+  kickerFa: 'پادکست صوتی · تبدیل فوریه و لاپلاس',
+  kickerEn: 'Audio Podcast · Fourier & Laplace Transforms',
+  titleFa: 'مهندسی سازه با فرکانس و لاپلاس',
+  titleEn: 'Structural Engineering with Frequency & Laplace',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص فوریه و لاپلاس — از طیف فرکانسی زلزله و پاسخ سازه تا تبدیل معادلهٔ دیفرانسیل به جبر ساده',
+  subtitleFaCode: 'F(ω) / L{f}',
+  subtitleFaSuffix: 'و اینکه چرا مهندس سازه بدون دنیای فرکانس نصف ماجرا را نمی‌بیند.',
+  subtitleEn: 'Two-host informal podcast on Fourier and Laplace transforms: seismic spectra, frequency response and turning ODEs into algebra.',
+  ariaFa: 'پادکست تبدیل فوریه و لاپلاس',
+  ariaEn: 'the Fourier and Laplace transforms podcast',
+});
+
+export const FAC02_PORTAL_CANTILEVER_FRAME_PODCAST = makeEpisode({
+  id: 'fac02-portal-cantilever-frame-ep07',
+  path: 'audio/fac02-structural-analysis/fac02-portal-cantilever-frame-ep07.m4a',
+  badge: 'EP. 7',
+  durationSec: 16 * 60 + 9,
+  kickerFa: 'پادکست صوتی · تحلیل تقریبی قاب‌ها',
+  kickerEn: 'Audio Podcast · Approximate Frame Analysis',
+  titleFa: 'کنترل دستی قابها و روش کانتیلور',
+  titleEn: 'Hand-Checking Frames & the Cantilever Method',
+  subtitleFaPrefix: 'گفت‌وگوی خودمانی مخصوص تحلیل تقریبی قاب — از روش پورتال و کانتیلور و نقطهٔ عطف وسط دهانه تا کنترل دستی خروجی نرم‌افزار',
+  subtitleFaCode: 'portal / cantilever',
+  subtitleFaSuffix: 'و چطور قبل از اعتماد به ایتبس، با یک حساب سرانگشتی مچ خطا را بگیریم.',
+  subtitleEn: 'Two-host informal podcast on approximate frame analysis: portal and cantilever methods, inflection points and hand-checking software output.',
+  ariaFa: 'پادکست تحلیل تقریبی قاب‌ها',
+  ariaEn: 'the approximate frame analysis podcast',
+});
+
 export const FACULTY_INTRO_PODCASTS: Readonly<Record<string, readonly ChopraAudioEpisode[]>> = {
   fac02: [FAC02_STRUCTURAL_INTRO_PODCAST],
   fac03: [FAC03_GEOTECH_INTRO_PODCAST],
@@ -1445,6 +1513,10 @@ export const FACULTY_LESSON_PODCASTS: Readonly<Record<string, ChopraAudioEpisode
   f3_permeability: FAC03_PERMEABILITY_PODCAST,
   f5_durability: FAC05_CONCRETE_DURABILITY_PODCAST,
   f8_ww_treat: FAC08_WASTEWATER_TREATMENT_PODCAST,
+  f3_deep_fdn: FAC03_DEEP_FOUNDATIONS_PILES_PODCAST,
+  f4_mix_lab: FAC04_MARSHALL_ASPHALT_MIX_PODCAST,
+  f12_f3: FAC12_FOURIER_LAPLACE_PODCAST,
+  f2_frame_analysis: FAC02_PORTAL_CANTILEVER_FRAME_PODCAST,
 };
 
 export function facultyPodcastForLesson(lessonId: string): ChopraAudioEpisode | null {

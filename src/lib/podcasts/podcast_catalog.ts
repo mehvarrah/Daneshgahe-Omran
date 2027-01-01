@@ -83,6 +83,10 @@ import {
   FAC03_PERMEABILITY_PODCAST,
   FAC05_CONCRETE_DURABILITY_PODCAST,
   FAC08_WASTEWATER_TREATMENT_PODCAST,
+  FAC03_DEEP_FOUNDATIONS_PILES_PODCAST,
+  FAC04_MARSHALL_ASPHALT_MIX_PODCAST,
+  FAC12_FOURIER_LAPLACE_PODCAST,
+  FAC02_PORTAL_CANTILEVER_FRAME_PODCAST,
 } from './faculty_podcasts';
 
 export type PodcastSeries = 'faculties' | 'chopra';
@@ -426,6 +430,10 @@ const FACULTY_INTRO_ENTRIES: readonly PodcastCatalogEntry[] = [
   makeFacultyEntry(FAC03_PERMEABILITY_PODCAST, 'fac03', 'f3_permeability', 'نفوذپذیری', 'Permeability & Darcy Law', 75),
   makeFacultyEntry(FAC05_CONCRETE_DURABILITY_PODCAST, 'fac05', 'f5_durability', 'دوام و آسیب‌شناسی بتن', 'Concrete Durability & Pathology', 76),
   makeFacultyEntry(FAC08_WASTEWATER_TREATMENT_PODCAST, 'fac08', 'f8_ww_treat', 'تصفیه فاضلاب', 'Wastewater Treatment', 77),
+  makeFacultyEntry(FAC03_DEEP_FOUNDATIONS_PILES_PODCAST, 'fac03', 'f3_deep_fdn', 'پی‌های عمیق، شمع‌های تکی و گروه شمع', 'Deep Foundations, Single Piles & Pile Groups', 78),
+  makeFacultyEntry(FAC04_MARSHALL_ASPHALT_MIX_PODCAST, 'fac04', 'f4_mix_lab', 'آزمایشگاه آسفالت (مارشال/سوپرپیو)، بتن روسازی، CBR و NDT', 'HMA Mix Design (Marshall/Superpave), PCC, CBR & NDT Lab', 79),
+  makeFacultyEntry(FAC12_FOURIER_LAPLACE_PODCAST, 'fac12', 'f12_f3', 'F3 · تبدیل فوریه، طیف فرکانسی زلزله و لاپلاس پیشرفته', 'F3 · Fourier Transform, Seismic Spectra & Advanced Laplace', 80),
+  makeFacultyEntry(FAC02_PORTAL_CANTILEVER_FRAME_PODCAST, 'fac02', 'f2_frame_analysis', 'تحلیل قاب معین و قوس سه‌مفصلی (مرتبه اول)', 'Determinate Frames & 3-Hinged Arches (1st Order)', 81),
 ];
 
 const FAC07_META = FACULTY_META_MAP.get('fac07')!;

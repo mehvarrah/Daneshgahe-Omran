@@ -171,6 +171,7 @@ export function loadBackendConfig(
     ALLOW_PLAINTEXT_DB_CONNECTION: rawEnv.ALLOW_PLAINTEXT_DB_CONNECTION,
     SMTP_USER: rawEnv.SMTP_USER || undefined,
     SMTP_PASS: rawEnv.SMTP_PASS || undefined,
+    ADMIN_EMAILS: rawEnv.ADMIN_EMAILS !== undefined ? String(rawEnv.ADMIN_EMAILS) : undefined,
   };
   return BackendEnvSchema.parse(normalized);
 }
@@ -191,5 +192,6 @@ export function redactConfigForLog(cfg: BackendConfig): Record<string, unknown> 
     smtpPort: cfg.SMTP_PORT,
     smtpSecure: cfg.SMTP_SECURE,
     smtpAuthConfigured: Boolean(cfg.SMTP_USER),
+    adminEmailsConfigured: Boolean(cfg.ADMIN_EMAILS),
   };
 }

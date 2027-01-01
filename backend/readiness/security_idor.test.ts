@@ -193,6 +193,14 @@ test('Phase 11 Observability: route normalization strips query strings, emails, 
     normalizeRouteForObservability('/api/v1/me/sessions/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'),
     '/api/v1/me/sessions/:id'
   );
+  assert.equal(
+    normalizeRouteForObservability('/api/v1/admin/users/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee/revoke-sessions'),
+    '/api/v1/admin/users/:id/revoke-sessions'
+  );
+  assert.equal(
+    normalizeRouteForObservability('/api/v1/notifications/unread-count?email=leak@test.ir'),
+    '/api/v1/notifications/unread-count'
+  );
 });
 
 test('Phase 11 Security & IDOR Regression Matrix: cross-user isolation, CSRF/Origin blocking, hardened headers & PII-free logs', async () => {

@@ -77,6 +77,10 @@ import {
   FAC03_PERMEABILITY_PODCAST,
   FAC05_CONCRETE_DURABILITY_PODCAST,
   FAC08_WASTEWATER_TREATMENT_PODCAST,
+  FAC03_DEEP_FOUNDATIONS_PILES_PODCAST,
+  FAC04_MARSHALL_ASPHALT_MIX_PODCAST,
+  FAC12_FOURIER_LAPLACE_PODCAST,
+  FAC02_PORTAL_CANTILEVER_FRAME_PODCAST,
   FACULTY_INTRO_PODCASTS,
   facultyIntroPodcasts,
   facultyPodcastForLesson,
@@ -355,6 +359,22 @@ test('faculty podcast titles and durations match the NotebookLM episodes', () =>
   assert.equal(FAC08_WASTEWATER_TREATMENT_PODCAST.titleFa, 'نکات طلایی طراحی تصفیه‌خانه فاضلاب');
   assert.equal(FAC08_WASTEWATER_TREATMENT_PODCAST.defaultDurationSec, 13 * 60 + 37);
   assert.equal(facultyPodcastForLesson('f8_ww_treat'), FAC08_WASTEWATER_TREATMENT_PODCAST);
+  assert.equal(FAC03_DEEP_FOUNDATIONS_PILES_PODCAST.titleFa, 'ظرفیت باربری و اصطکاک منفی شمع‌ها');
+  assert.equal(FAC03_DEEP_FOUNDATIONS_PILES_PODCAST.defaultDurationSec, 12 * 60 + 14);
+  assert.ok(FAC03_DEEP_FOUNDATIONS_PILES_PODCAST.audioUrl.endsWith('audio/fac03-geotech/fac03-deep-foundations-piles-ep08.m4a'));
+  assert.equal(facultyPodcastForLesson('f3_deep_fdn'), FAC03_DEEP_FOUNDATIONS_PILES_PODCAST);
+  assert.equal(FAC04_MARSHALL_ASPHALT_MIX_PODCAST.titleFa, 'راز آسفالت مقاوم با روش مارشال');
+  assert.equal(FAC04_MARSHALL_ASPHALT_MIX_PODCAST.defaultDurationSec, 20 * 60 + 34);
+  assert.ok(FAC04_MARSHALL_ASPHALT_MIX_PODCAST.audioUrl.endsWith('audio/fac04-highway-transport/fac04-marshall-asphalt-mix-ep06.m4a'));
+  assert.equal(facultyPodcastForLesson('f4_mix_lab'), FAC04_MARSHALL_ASPHALT_MIX_PODCAST);
+  assert.equal(FAC12_FOURIER_LAPLACE_PODCAST.titleFa, 'مهندسی سازه با فرکانس و لاپلاس');
+  assert.equal(FAC12_FOURIER_LAPLACE_PODCAST.defaultDurationSec, 22 * 60 + 22);
+  assert.ok(FAC12_FOURIER_LAPLACE_PODCAST.audioUrl.endsWith('audio/fac12-math/fac12-fourier-laplace-ep07.m4a'));
+  assert.equal(facultyPodcastForLesson('f12_f3'), FAC12_FOURIER_LAPLACE_PODCAST);
+  assert.equal(FAC02_PORTAL_CANTILEVER_FRAME_PODCAST.titleFa, 'کنترل دستی قابها و روش کانتیلور');
+  assert.equal(FAC02_PORTAL_CANTILEVER_FRAME_PODCAST.defaultDurationSec, 16 * 60 + 9);
+  assert.ok(FAC02_PORTAL_CANTILEVER_FRAME_PODCAST.audioUrl.endsWith('audio/fac02-structural-analysis/fac02-portal-cantilever-frame-ep07.m4a'));
+  assert.equal(facultyPodcastForLesson('f2_frame_analysis'), FAC02_PORTAL_CANTILEVER_FRAME_PODCAST);
 });
 
 test('faculty page renders intro podcast at top; lessons keep topic podcasts', () => {

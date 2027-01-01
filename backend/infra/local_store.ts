@@ -69,6 +69,7 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
   const journeyRepo = new InMemoryJourneyRepository();
   const syncRepo = new InMemorySyncRepository({ learningRepo, libraryRepo });
   const projectsRepo = new InMemoryProjectsRepository();
+  const notificationsRepo = new InMemoryNotificationsRepository({ authRepo });
   const privacyRepo = new InMemoryPrivacyRepository({
     authRepo,
     learningRepo,
@@ -77,6 +78,7 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
     importsRepo,
     journeyRepo,
     syncRepo,
+    notificationsRepo,
   });
   const adminRepo = new InMemoryAdminRepository({
     authRepo,
@@ -85,7 +87,6 @@ export function createLocalFileBackendStore(dataDir: string): LocalFileBackendSt
     libraryRepo,
     projectsRepo,
   });
-  const notificationsRepo = new InMemoryNotificationsRepository({ authRepo });
 
   const loadState = (): void => {
     if (fs.existsSync(stateFilePath)) {

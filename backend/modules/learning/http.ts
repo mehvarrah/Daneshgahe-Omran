@@ -33,7 +33,7 @@ const ReviewKeyParamSchema = z
   .max(80)
   .regex(/^[A-Za-z0-9_.:-]+$/, 'Invalid review identifier');
 
-const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-3])$/, 'Invalid faculty identifier');
+const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-4])$/, 'Invalid faculty identifier');
 
 const PutProgressBodySchema = z
   .object({

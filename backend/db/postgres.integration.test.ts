@@ -574,19 +574,21 @@ test('PostgreSQL 16 Integration (Phase 6): sync op_id idempotency, monotonic res
 });
 
 test('Phase 7 real PostgreSQL 16: Today Review queue, SM-2 flashcards, live vs imported exams & isolation', async (t) => {
-  const dbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
-  if (!dbUrl) {
-    t.skip('DATABASE_URL / TEST_DATABASE_URL not set; skipping live PostgreSQL 16 integration test.');
+  if (!TEST_APP_URL) {
+    if (REQUIRE_PG_TESTS) {
+      assert.fail('REQUIRE_PG_TESTS=true but TEST_DATABASE_URL is not set.');
+    }
+    t.skip('TEST_DATABASE_URL not configured in this environment (runs in Docker/CI with real PostgreSQL 16).');
     return;
   }
 
+  assertNotProductionDatabase(TEST_APP_URL);
   const config = loadBackendConfig({
     NODE_ENV: 'test',
     AUTH_ENABLED: 'true',
-    DATABASE_URL: dbUrl,
-    SESSION_SECRET: 'pg-phase7-test-secret-with-more-than-thirty-two-chars',
+    DATABASE_URL: TEST_APP_URL,
     REQUIRE_EMAIL_VERIFICATION: 'false',
-    APP_URL: TEST_APP_URL,
+    APP_URL: 'http://127.0.0.1:3000',
   });
   const pool = createDatabasePool(config, TEST_APP_URL);
   const authRepo = new PostgresAuthRepository(pool);
@@ -677,19 +679,21 @@ test('Phase 7 real PostgreSQL 16: Today Review queue, SM-2 flashcards, live vs i
 });
 
 test('Phase 8 real PostgreSQL 16: Frame 2D saved_projects CRUD, optimistic versioning, soft delete & isolation', async (t) => {
-  const dbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
-  if (!dbUrl) {
-    t.skip('DATABASE_URL / TEST_DATABASE_URL not set; skipping live PostgreSQL 16 integration test.');
+  if (!TEST_APP_URL) {
+    if (REQUIRE_PG_TESTS) {
+      assert.fail('REQUIRE_PG_TESTS=true but TEST_DATABASE_URL is not set.');
+    }
+    t.skip('TEST_DATABASE_URL not configured in this environment (runs in Docker/CI with real PostgreSQL 16).');
     return;
   }
 
+  assertNotProductionDatabase(TEST_APP_URL);
   const config = loadBackendConfig({
     NODE_ENV: 'test',
     AUTH_ENABLED: 'true',
-    DATABASE_URL: dbUrl,
-    SESSION_SECRET: 'pg-phase8-test-secret-with-more-than-thirty-two-chars',
+    DATABASE_URL: TEST_APP_URL,
     REQUIRE_EMAIL_VERIFICATION: 'false',
-    APP_URL: TEST_APP_URL,
+    APP_URL: 'http://127.0.0.1:3000',
   });
   const pool = createDatabasePool(config, TEST_APP_URL);
   const authRepo = new PostgresAuthRepository(pool);
@@ -799,11 +803,16 @@ test('Phase 8 real PostgreSQL 16: Frame 2D saved_projects CRUD, optimistic versi
 });
 
 test('Phase 9 real PostgreSQL 16: secret-free portable export, cascading deletion & deleted_account_tombstones', async (t) => {
-  const dbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
-  if (!dbUrl) {
-    t.skip('DATABASE_URL / TEST_DATABASE_URL not set; skipping live PostgreSQL 16 integration test.');
+  if (!TEST_APP_URL) {
+    if (REQUIRE_PG_TESTS) {
+      assert.fail('REQUIRE_PG_TESTS=true but TEST_DATABASE_URL is not set.');
+    }
+    t.skip('TEST_DATABASE_URL not configured in this environment (runs in Docker/CI with real PostgreSQL 16).');
     return;
   }
+
+  assertNotProductionDatabase(TEST_APP_URL);
+  const dbUrl = TEST_APP_URL;
 
   const { Pool } = await import('pg');
   const { PostgresAuthRepository } = await import('../modules/auth/postgres_repo.ts');
@@ -926,12 +935,15 @@ test('Phase 9 real PostgreSQL 16: secret-free portable export, cascading deletio
 });
 
 test('Phase 10 real PostgreSQL 16: encrypted tombstone ledger merges and purges resurrected deleted accounts after restore', async (t) => {
-  const dbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
-  if (!dbUrl) {
-    t.skip('DATABASE_URL / TEST_DATABASE_URL not set; skipping live PostgreSQL 16 integration test.');
+  if (!TEST_APP_URL) {
+    if (REQUIRE_PG_TESTS) {
+      assert.fail('REQUIRE_PG_TESTS=true but TEST_DATABASE_URL is not set.');
+    }
+    t.skip('TEST_DATABASE_URL not configured in this environment (runs in Docker/CI with real PostgreSQL 16).');
     return;
   }
 
+  assertNotProductionDatabase(TEST_APP_URL);
   const {
     decryptAndParseTombstoneLedger,
     enforceTombstonesAfterRestorePg,
@@ -943,10 +955,9 @@ test('Phase 10 real PostgreSQL 16: encrypted tombstone ledger merges and purges 
   const config = loadBackendConfig({
     NODE_ENV: 'test',
     AUTH_ENABLED: 'true',
-    DATABASE_URL: dbUrl,
-    SESSION_SECRET: 'pg-phase10-test-secret-with-more-than-thirty-two-chars',
+    DATABASE_URL: TEST_APP_URL,
     REQUIRE_EMAIL_VERIFICATION: 'false',
-    APP_URL: TEST_APP_URL,
+    APP_URL: 'http://127.0.0.1:3000',
   });
   const pool = createDatabasePool(config, TEST_APP_URL);
   const authRepo = new PostgresAuthRepository(pool);
@@ -1016,14 +1027,17 @@ test('Phase 10 real PostgreSQL 16: encrypted tombstone ledger merges and purges 
 });
 
 test('Phase 11 real PostgreSQL 16: EXPLAIN ANALYZE verifies all 10 composite indexes exist and back hot dashboard/sync queries', async (t) => {
-  const dbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
-  if (!dbUrl) {
-    t.skip('DATABASE_URL / TEST_DATABASE_URL not set; skipping live PostgreSQL 16 EXPLAIN ANALYZE audit.');
+  if (!TEST_APP_URL) {
+    if (REQUIRE_PG_TESTS) {
+      assert.fail('REQUIRE_PG_TESTS=true but TEST_DATABASE_URL is not set.');
+    }
+    t.skip('TEST_DATABASE_URL not configured in this environment (runs in Docker/CI with real PostgreSQL 16).');
     return;
   }
 
+  assertNotProductionDatabase(TEST_APP_URL);
   const { runPostgresExplainAudit } = await import('../readiness/load_and_explain.ts');
-  const report = await runPostgresExplainAudit(dbUrl);
+  const report = await runPostgresExplainAudit(TEST_APP_URL);
   assert.deepEqual(report.missingIndexes, []);
   assert.equal(report.queries.length, 7);
   for (const q of report.queries) {

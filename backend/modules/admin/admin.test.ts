@@ -285,3 +285,47 @@ test('POST /api/v1/me/change-password verifies current password, updates hash, a
     await ctx.close();
   }
 });
+
+test('ADMIN_EMAILS config is preserved by loadBackendConfig for allowlisted bootstrap, and PATCH /api/v1/me accepts fac14', async () => {
+  const ctx = await startAdminTestServer({
+    ADMIN_EMAILS: 'allowlisted-co-admin@example.com, owner@example.com',
+  });
+  try {
+    const first = await ctx.registerAndLogin('first-admin@example.com', 'FirstAdminPass2026!', 'مدیر اول');
+    const second = await ctx.registerAndLogin(
+      'allowlisted-co-admin@example.com',
+      'CoAdminPass2026!',
+      'مدیر همکار'
+    );
+    const outsider = await ctx.registerAndLogin('student@example.com', 'StudentPass2026!', 'دانشجو');
+
+    // First admin claims initial bootstrap
+    const firstClaim = await ctx.req(first.jar, 'POST', '/api/v1/admin/bootstrap', {
+      password: 'FirstAdminPass2026!',
+    });
+    assert.equal(firstClaim.status, 200);
+
+    // Outsider is locked out, whereas ADMIN_EMAILS allowlisted user can still self-claim
+    const outsiderStatus = await ctx.req(outsider.jar, 'GET', '/api/v1/admin/status');
+    assert.equal(outsiderStatus.json.bootstrapAvailable, false);
+
+    const secondStatus = await ctx.req(second.jar, 'GET', '/api/v1/admin/status');
+    assert.equal(secondStatus.json.bootstrapAvailable, true);
+    assert.equal(secondStatus.json.bootstrapReason, 'allowlisted_email');
+
+    const secondClaim = await ctx.req(second.jar, 'POST', '/api/v1/admin/bootstrap', {
+      password: 'CoAdminPass2026!',
+    });
+    assert.equal(secondClaim.status, 200);
+    assert.equal(secondClaim.json.role, 'admin');
+
+    // Faculty 14 (Basic Sciences) is accepted as activeFacultyId
+    const fac14Patch = await ctx.req(outsider.jar, 'PATCH', '/api/v1/me', {
+      activeFacultyId: 'fac14',
+    });
+    assert.equal(fac14Patch.status, 200);
+    assert.equal((fac14Patch.json.profile as { activeFacultyId?: string }).activeFacultyId, 'fac14');
+  } finally {
+    await ctx.close();
+  }
+});

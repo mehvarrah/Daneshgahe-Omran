@@ -63,7 +63,7 @@ export function inferFacultyIdFromContentId(contentId: string): string | null {
   const fMatch = contentId.match(/^f(\d{1,2})_/i);
   if (fMatch) {
     const num = Number.parseInt(fMatch[1], 10);
-    if (num >= 1 && num <= 13) {
+    if (num >= 1 && num <= 14) {
       return `fac${String(num).padStart(2, '0')}`;
     }
   }

@@ -273,6 +273,19 @@ export class InMemoryNotificationsRepository implements NotificationsRepository 
     return deleted;
   }
 
+  purgeUser(userId: string): void {
+    for (const [id, rec] of this.records.entries()) {
+      if (rec.userId === userId) {
+        this.records.delete(id);
+        if (rec.dedupeKey) {
+          this.dedupeIndex.delete(`${rec.userId}:${rec.dedupeKey}`);
+        }
+      } else if (rec.senderUserId === userId) {
+        rec.senderUserId = null;
+      }
+    }
+  }
+
   async listBroadcastBatches(limit: number): Promise<BroadcastBatchSummary[]> {
     const usersById = new Map(
       this.authRepo.listAllUsersForAdmin().map((u) => [u.id, u.email])

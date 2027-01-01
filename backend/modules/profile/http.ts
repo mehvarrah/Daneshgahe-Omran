@@ -17,7 +17,7 @@ import type { AuthService } from '../auth/service.ts';
 import type { RateLimiter } from '../auth/types.ts';
 import type { NotificationsService } from '../notifications/service.ts';
 
-const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-3])$/, 'Invalid faculty identifier');
+const FacultyIdSchema = z.string().regex(/^fac(0[1-9]|1[0-4])$/, 'Invalid faculty identifier');
 const UuidSchema = z.string().uuid('Invalid session identifier');
 const PRESET_AVATAR_RE = /^\/images\/avatars\/[a-z0-9_-]{1,64}\.webp$/;
 const RASTER_DATA_URL_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;

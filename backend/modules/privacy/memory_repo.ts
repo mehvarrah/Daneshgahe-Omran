@@ -4,6 +4,7 @@ import type { InMemoryLibraryRepository } from '../library/memory_repo.ts';
 import type { InMemoryProjectsRepository } from '../projects/memory_repo.ts';
 import type { InMemoryImportsRepository } from '../imports/memory_repo.ts';
 import type { InMemoryJourneyRepository } from '../journey/memory_repo.ts';
+import type { InMemoryNotificationsRepository } from '../notifications/memory_repo.ts';
 import type { InMemorySyncRepository } from '../sync/memory_repo.ts';
 import {
   DATA_RETENTION_POLICY,
@@ -21,6 +22,7 @@ export interface InMemoryPrivacyDeps {
   importsRepo?: InMemoryImportsRepository;
   journeyRepo?: InMemoryJourneyRepository;
   syncRepo?: InMemorySyncRepository;
+  notificationsRepo?: InMemoryNotificationsRepository;
 }
 
 /**
@@ -35,6 +37,7 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
   private readonly importsRepo?: InMemoryImportsRepository;
   private readonly journeyRepo?: InMemoryJourneyRepository;
   private readonly syncRepo?: InMemorySyncRepository;
+  private readonly notificationsRepo?: InMemoryNotificationsRepository;
   readonly tombstones = new Map<string, DeletedAccountTombstone>();
 
   constructor(deps: InMemoryPrivacyDeps) {
@@ -45,6 +48,7 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
     this.importsRepo = deps.importsRepo;
     this.journeyRepo = deps.journeyRepo;
     this.syncRepo = deps.syncRepo;
+    this.notificationsRepo = deps.notificationsRepo;
   }
 
   async buildUserExport(userId: string): Promise<AccountExportDocument | null> {
@@ -241,6 +245,7 @@ export class InMemoryPrivacyRepository implements PrivacyRepository {
     this.importsRepo?.purgeUser(input.userId);
     this.journeyRepo?.purgeUser(input.userId);
     this.syncRepo?.purgeUser(input.userId);
+    this.notificationsRepo?.purgeUser(input.userId);
 
     this.tombstones.set(userIdHashHex, {
       userIdHashHex,

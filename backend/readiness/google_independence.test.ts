@@ -27,13 +27,33 @@ import { InMemoryLibraryRepository } from '../modules/library/memory_repo.ts';
 import { InMemoryPrivacyRepository } from '../modules/privacy/memory_repo.ts';
 import { InMemoryProjectsRepository } from '../modules/projects/memory_repo.ts';
 import { InMemorySyncRepository } from '../modules/sync/memory_repo.ts';
+import { requireAuth, type AuthRequest } from '../../src/middleware/auth.ts';
+import {
+  ALLOWED_CLOUD_STATE_KEYS,
+  isAllowedCloudStateKey,
+} from '../../src/platform/storage/cloud_state_keys.ts';
 
-const FORBIDDEN_GOOGLE_RUNTIME_PATTERNS: Array<{ label: string; regex: RegExp }> = [
+/**
+ * Approved Firebase Auth packages powering `/api/cloud/*` (Google Sign-In + Cloud SQL sync)
+ * on `daneshgaheomran.ai.studio`. Unapproved Google tracking/analytics/cloud SDKs remain
+ * blocked, and the self-hosted `/api/v1` modules under `backend/` must stay 100% decoupled
+ * from Firebase so VPS/Docker and restricted-network deployments work without Google access.
+ */
+const ALLOWED_FIREBASE_PACKAGES = new Set(['firebase', 'firebase-admin']);
+
+const FORBIDDEN_INDEX_HTML_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: 'Google Fonts CDN', regex: /fonts\.googleapis\.com|fonts\.gstatic\.com/i },
-  { label: 'Firebase SDK/Domains', regex: /firebaseapp\.com|firebaseio\.com|gstatic\.com\/firebasejs/i },
+  { label: 'Firebase External CDN Script', regex: /firebaseapp\.com|firebaseio\.com|gstatic\.com\/firebasejs/i },
   { label: 'Google Analytics / Tag Manager', regex: /googletagmanager\.com|google-analytics\.com/i },
-  { label: 'Google OAuth Runtime Calls', regex: /accounts\.google\.com\/o\/oauth2|oauth2\.googleapis\.com/i },
-  { label: 'Google Cloud SDK imports', regex: /@google-cloud\/|firebase-admin|firebase\/app/i },
+  { label: 'Google OAuth Inline Calls', regex: /accounts\.google\.com\/o\/oauth2|oauth2\.googleapis\.com/i },
+];
+
+const FORBIDDEN_BACKEND_V1_PATTERNS: Array<{ label: string; regex: RegExp }> = [
+  ...FORBIDDEN_INDEX_HTML_PATTERNS,
+  {
+    label: 'Firebase / Google Cloud SDK imports inside self-hosted backend/',
+    regex: /@google-cloud\/|firebase-admin|firebase\/app|firebase\/auth/i,
+  },
 ];
 
 async function collectTsFiles(dir: string): Promise<string[]> {
@@ -50,43 +70,108 @@ async function collectTsFiles(dir: string): Promise<string[]> {
   return files;
 }
 
-test('Phase 11 Portability Guard: zero Google/Firebase runtime dependencies across backend/, index.html, and package.json', async () => {
+test('Firebase + Cloud SQL Architecture Guard: approved Firebase Auth packages only, tracker-free config/index.html, and decoupled /api/v1 backend/', async () => {
   const pkgRaw = await fs.readFile(path.resolve('package.json'), 'utf8');
   const pkg = JSON.parse(pkgRaw) as {
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
   };
+  const runtimeDeps = Object.keys(pkg.dependencies ?? {});
+  for (const requiredPkg of ALLOWED_FIREBASE_PACKAGES) {
+    assert.equal(
+      runtimeDeps.includes(requiredPkg),
+      true,
+      `Expected approved Firebase Auth dependency "${requiredPkg}" in package.json dependencies`
+    );
+  }
+
   const allDeps = [
-    ...Object.keys(pkg.dependencies ?? {}),
+    ...runtimeDeps,
     ...Object.keys(pkg.devDependencies ?? {}),
   ];
   for (const dep of allDeps) {
-    assert.equal(
-      /^(firebase|@firebase\/|@google-cloud\/|googleapis|google-auth-library)/.test(dep),
-      false,
-      `Forbidden Google/Firebase runtime dependency found in package.json: ${dep}`
-    );
+    if (/^(firebase|@firebase\/|@google-cloud\/|googleapis|google-auth-library|react-ga|@analytics\/google)/i.test(dep)) {
+      assert.equal(
+        ALLOWED_FIREBASE_PACKAGES.has(dep),
+        true,
+        `Unapproved Google/Firebase/analytics dependency found in package.json: ${dep}`
+      );
+    }
   }
 
+  const firebaseCfgRaw = await fs.readFile(path.resolve('firebase-applet-config.json'), 'utf8');
+  const firebaseCfg = JSON.parse(firebaseCfgRaw) as {
+    projectId?: string;
+    appId?: string;
+    apiKey?: string;
+    authDomain?: string;
+    measurementId?: string;
+  };
+  assert.ok(firebaseCfg.projectId && firebaseCfg.projectId.length > 0, 'firebase-applet-config.json must define projectId');
+  assert.ok(firebaseCfg.appId && firebaseCfg.appId.length > 0, 'firebase-applet-config.json must define appId');
+  assert.ok(firebaseCfg.apiKey && firebaseCfg.apiKey.length > 0, 'firebase-applet-config.json must define apiKey');
+  assert.match(firebaseCfg.authDomain ?? '', /\.firebaseapp\.com$/i, 'firebase-applet-config.json must define valid authDomain');
+  assert.equal(
+    firebaseCfg.measurementId ?? '',
+    '',
+    'firebase-applet-config.json measurementId must remain empty (Google Analytics disabled)'
+  );
+
   const indexHtml = await fs.readFile(path.resolve('index.html'), 'utf8');
-  for (const rule of FORBIDDEN_GOOGLE_RUNTIME_PATTERNS) {
+  for (const rule of FORBIDDEN_INDEX_HTML_PATTERNS) {
     assert.equal(
       rule.regex.test(indexHtml),
       false,
-      `Forbidden Google reference (${rule.label}) found in index.html`
+      `Forbidden external Google reference (${rule.label}) found in index.html`
     );
   }
 
+  // Self-hosted /api/v1 modules under backend/ must remain 100% decoupled from Firebase SDKs
   const backendFiles = await collectTsFiles(path.resolve('backend'));
   for (const file of backendFiles) {
     const content = await fs.readFile(file, 'utf8');
-    for (const rule of FORBIDDEN_GOOGLE_RUNTIME_PATTERNS) {
+    for (const rule of FORBIDDEN_BACKEND_V1_PATTERNS) {
       assert.equal(
         rule.regex.test(content),
         false,
-        `Forbidden Google reference (${rule.label}) found in ${path.relative(process.cwd(), file)}`
+        `Forbidden Google/Firebase reference (${rule.label}) found in ${path.relative(process.cwd(), file)}`
       );
     }
+  }
+});
+
+test('Cloud Auth Middleware & State Registry Guard: /api/cloud requireAuth rejects missing/empty Bearer tokens with 401 and state key allowlist is intact', async () => {
+  assert.ok(ALLOWED_CLOUD_STATE_KEYS.length >= 60);
+  assert.equal(isAllowedCloudStateKey('journey'), true);
+  assert.equal(isAllowedCloudStateKey('completed_lessons'), true);
+  assert.equal(isAllowedCloudStateKey('university_extra_state'), true);
+  assert.equal(isAllowedCloudStateKey('__proto__'), false);
+  assert.equal(isAllowedCloudStateKey('omran_csrf'), false);
+
+  const app = express();
+  app.get('/api/cloud/probe', requireAuth, (req: AuthRequest, res) => {
+    res.json({ uid: req.user?.uid ?? null });
+  });
+  const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const port = (server.address() as AddressInfo).port;
+  const baseUrl = `http://127.0.0.1:${port}`;
+  try {
+    const noHeader = await fetch(`${baseUrl}/api/cloud/probe`);
+    assert.equal(noHeader.status, 401);
+
+    const basicHeader = await fetch(`${baseUrl}/api/cloud/probe`, {
+      headers: { Authorization: 'Basic dXNlcjpwYXNz' },
+    });
+    assert.equal(basicHeader.status, 401);
+
+    const emptyBearer = await fetch(`${baseUrl}/api/cloud/probe`, {
+      headers: { Authorization: 'Bearer    ' },
+    });
+    assert.equal(emptyBearer.status, 401);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
 

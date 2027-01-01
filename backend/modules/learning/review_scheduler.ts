@@ -74,7 +74,7 @@ export function resolveLearningAnchorForReview(deckOrExamId: string): ReviewLear
   const match = deckOrExamId.match(/f(\d{1,2})_([a-z0-9_]+)/i);
   if (match) {
     const num = Number.parseInt(match[1], 10);
-    if (num >= 1 && num <= 13) {
+    if (num >= 1 && num <= 14) {
       return {
         facultyId: `fac${String(num).padStart(2, '0')}`,
         contentId: `f${match[1]}_${match[2]}`,
