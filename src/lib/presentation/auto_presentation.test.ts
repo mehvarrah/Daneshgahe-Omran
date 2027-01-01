@@ -408,3 +408,23 @@ test('f1_trusses player guard: zero page-scroll calls, zero bare focus(), and us
     assert.deepEqual(evaluateStageKeyframes(step4Preset, t), step4Preset);
   }
 });
+
+test('standard player guard: zero page-scroll calls and no keyframe-animated simulator presets', () => {
+  const src = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/presentation/AutoPresentationPlayer.tsx'),
+    'utf8'
+  );
+  assert.equal(/scrollIntoView\s*\(/.test(src), false, 'AutoPresentationPlayer.tsx must never call scrollIntoView()');
+  assert.equal(
+    /window\.scroll(?:To|By)?\s*\(/.test(src),
+    false,
+    'AutoPresentationPlayer.tsx must never call window.scroll / window.scrollTo / window.scrollBy'
+  );
+  assert.equal(
+    /evaluateStageKeyframes/.test(src),
+    false,
+    'Standard player must not feed RAF keyframe-animated presets to the simulator; sliders are user-only'
+  );
+  assert.ok(src.includes('preset={stagePreset}'), 'Simulator must receive the static stage preset');
+  assert.ok(src.includes('isAutoAnimating={false}'), 'Simulator auto-animation must stay off in the standard player');
+});

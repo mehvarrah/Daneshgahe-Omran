@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
-  Crosshair,
   Maximize2,
   Minimize2,
   Pause,
@@ -19,7 +18,6 @@ import { prefersReducedMotion } from '../../platform/webgl/motion_preferences';
 import {
   STAGE_CUE_SEQUENCE,
   computeWatchdogTimeoutMs,
-  evaluateStageKeyframes,
   getAutoPresentationForLesson,
   resolveStageAudioUrls,
   resolveStageCue,
@@ -69,9 +67,9 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
   const [animProgress, setAnimProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  // Interactive camera focus & manual takeover state
+  // Manual takeover state (spotlight only; playback never scrolls the page)
+  // Simulator sliders are strictly user-controlled; manualOverride only lifts spotlight dimming.
   const [manualOverride, setManualOverride] = useState(false);
-  const [userScrollPaused, setUserScrollPaused] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [manualCueZone, setManualCueZone] = useState<StageCueZone | null>(null);
 
@@ -84,28 +82,17 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
   const fallbackOffsetSecRef = useRef<number>(0);
   const lastUiSyncMsRef = useRef<number>(0);
 
-  // Focusable section refs for camera auto-focus & spotlight
-  const analogyRef = useRef<HTMLDivElement | null>(null);
-  const formulaRef = useRef<HTMLDivElement | null>(null);
-  const simulatorRef = useRef<HTMLDivElement | null>(null);
-  const readoutRef = useRef<HTMLDivElement | null>(null);
-  const autoScrollUntilMsRef = useRef<number>(0);
-  const prevStageIdxRef = useRef<number>(0);
-  const prevCueZoneRef = useRef<StageCueZone | null>(null);
-
   const isPlayingRef = useRef(isPlaying);
   const autoAdvanceRef = useRef(autoAdvance);
   const stageIdxRef = useRef(stageIdx);
   const audioModeRef = useRef(audioMode);
   const audioDurationRef = useRef(audioDuration);
-  const userScrollPausedRef = useRef(userScrollPaused);
 
   isPlayingRef.current = isPlaying;
   autoAdvanceRef.current = autoAdvance;
   stageIdxRef.current = stageIdx;
   audioModeRef.current = audioMode;
   audioDurationRef.current = audioDuration;
-  userScrollPausedRef.current = userScrollPaused;
 
   const clearTimers = useCallback(() => {
     if (watchdogRef.current !== null) {
@@ -134,11 +121,8 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
     setAnimProgress(0);
     setStatusMessage(null);
     setManualOverride(false);
-    setUserScrollPaused(false);
     setManualCueZone(null);
     fallbackOffsetSecRef.current = 0;
-    prevStageIdxRef.current = 0;
-    prevCueZoneRef.current = null;
   }, [lessonId, clearTimers]);
 
   const totalStages = deck?.stages.length ?? 0;
@@ -147,56 +131,6 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
     () => (activeStage ? resolveStageAudioUrls(activeStage) : null),
     [activeStage]
   );
-
-  // Focus helper: centers target zone in viewport / fullscreen scroll container without fighting user
-  const focusZoneElement = useCallback((zone: StageCueZone, force = false) => {
-    if (!force && userScrollPausedRef.current) return;
-    const targetMap: Record<StageCueZone, HTMLDivElement | null> = {
-      analogy: analogyRef.current,
-      formula: formulaRef.current,
-      simulator: simulatorRef.current,
-      readout: readoutRef.current,
-    };
-    const el = targetMap[zone];
-    if (!el || typeof el.scrollIntoView !== 'function') return;
-
-    const reduced = prefersReducedMotion();
-    autoScrollUntilMsRef.current = Date.now() + (reduced ? 180 : 750);
-    try {
-      el.scrollIntoView({
-        behavior: reduced ? 'auto' : 'smooth',
-        block: 'center',
-        inline: 'nearest',
-      });
-    } catch {
-      el.scrollIntoView();
-    }
-  }, []);
-
-  // Detect manual user scroll/touch/wheel so auto-focus NEVER fights the user
-  useEffect(() => {
-    if (!isPlaying) return;
-    const markUserScrolled = () => {
-      if (Date.now() < autoScrollUntilMsRef.current) return;
-      if (!userScrollPausedRef.current) {
-        setUserScrollPaused(true);
-      }
-    };
-
-    const opts: AddEventListenerOptions = { passive: true };
-    window.addEventListener('wheel', markUserScrolled, opts);
-    window.addEventListener('touchmove', markUserScrolled, opts);
-    const fsContainer = isFullscreen ? containerRef.current : null;
-    fsContainer?.addEventListener('wheel', markUserScrolled, opts);
-    fsContainer?.addEventListener('touchmove', markUserScrolled, opts);
-
-    return () => {
-      window.removeEventListener('wheel', markUserScrolled);
-      window.removeEventListener('touchmove', markUserScrolled);
-      fsContainer?.removeEventListener('wheel', markUserScrolled);
-      fsContainer?.removeEventListener('touchmove', markUserScrolled);
-    };
-  }, [isPlaying, isFullscreen]);
 
   // Keep native fullscreen state synced if user exits with browser Escape
   useEffect(() => {
@@ -222,7 +156,6 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
       setStatusMessage(null);
       setCompleted(false);
       setManualOverride(false);
-      setUserScrollPaused(false);
       setManualCueZone(null);
       setStageIdx(current + 1);
     } else {
@@ -349,7 +282,7 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
       true
     );
 
-    // Start smooth RAF driver immediately so sliders begin moving right away even while media checks CDN
+    // Start the RAF progress/cue driver immediately, even while media checks the CDN
     startRafDriver(audioMode);
 
     // Guard against slow/hung CDN requests: if audio hasn't started after 2.2s, switch cleanly to timer fallback
@@ -364,8 +297,8 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
         setAudioMode('timer_fallback');
         setStatusMessage(
           isFa
-            ? 'فایل صوتی این مرحله هنوز بارگذاری نشده؛ ارائهٔ تعاملی با تایمر و انیمیشن زنده ادامه دارد.'
-            : 'Stage narration audio is not available yet; continuing with live timed animation.'
+            ? 'فایل صوتی این مرحله هنوز بارگذاری نشده؛ ارائهٔ تعاملی با تایمر ادامه دارد و شبیه‌ساز در اختیار شماست.'
+            : 'Stage narration audio is not available yet; continuing on the timer, simulator stays under your control.'
         );
       }
     }, 2200);
@@ -379,8 +312,8 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
         setAudioMode('timer_fallback');
         setStatusMessage(
           isFa
-            ? 'پخش خودکار صدا در دسترس نیست؛ ارائه با تایمر و شبیه‌ساز زنده ادامه دارد.'
-            : 'Audio unavailable; continuing automatically with live animated timer.'
+            ? 'پخش خودکار صدا در دسترس نیست؛ ارائه با تایمر ادامه دارد و شبیه‌ساز در اختیار شماست.'
+            : 'Audio unavailable; continuing automatically on the timer.'
         );
       });
     }
@@ -391,7 +324,9 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
   // Cleanup on unmount
   useEffect(() => clearTimers, [clearTimers]);
 
-  // Derive active cue & RAF-animated simulator preset
+  // Derive active cue. Focus is spotlight-only (ring + cue pills): playback never
+  // scrolls the page, and simulator sliders move only under the user's hand, so the
+  // simulator always receives the stage's static preset, never keyframe values.
   const activeCue = useMemo(() => {
     if (manualCueZone) {
       return STAGE_CUE_SEQUENCE.find((c) => c.zone === manualCueZone) ?? STAGE_CUE_SEQUENCE[0];
@@ -399,34 +334,9 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
     return resolveStageCue(animProgress);
   }, [animProgress, manualCueZone]);
 
-  const animatedPreset = useMemo(() => {
-    if (!activeStage) return null;
-    if (!isPlaying || manualOverride) {
-      return activeStage.preset;
-    }
-    return evaluateStageKeyframes(activeStage.preset, animProgress);
-  }, [activeStage, isPlaying, manualOverride, animProgress]);
+  const stagePreset = activeStage?.preset ?? null;
 
-  // Auto-focus camera on stage change (manual next/prev/replay or auto-advance)
-  useEffect(() => {
-    if (!activeStage) return;
-    if (prevStageIdxRef.current !== stageIdx) {
-      prevStageIdxRef.current = stageIdx;
-      prevCueZoneRef.current = 'analogy';
-      focusZoneElement('analogy', true);
-    }
-  }, [stageIdx, activeStage, focusZoneElement]);
-
-  // Auto-focus camera on within-stage cue transitions during active playback
-  useEffect(() => {
-    if (!isPlaying || !activeStage) return;
-    if (prevCueZoneRef.current !== activeCue.zone) {
-      prevCueZoneRef.current = activeCue.zone;
-      focusZoneElement(activeCue.zone, false);
-    }
-  }, [isPlaying, activeCue.zone, activeStage, focusZoneElement]);
-
-  if (!deck || !activeStage || !stageUrls || !animatedPreset) {
+  if (!deck || !activeStage || !stageUrls || !stagePreset) {
     return null;
   }
 
@@ -445,7 +355,6 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
     setStatusMessage(null);
     setCompleted(false);
     setManualOverride(false);
-    setUserScrollPaused(false);
     setManualCueZone(null);
     setStageIdx(bounded);
   };
@@ -454,17 +363,14 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
     if (completed) {
       goToStage(0);
       setIsPlaying(true);
-      focusZoneElement('analogy', true);
       return;
     }
     if (isPlaying) {
       fallbackOffsetSecRef.current = currentTime;
       setIsPlaying(false);
     } else {
-      setUserScrollPaused(false);
       setManualCueZone(null);
       setIsPlaying(true);
-      focusZoneElement(activeCue.zone, true);
     }
   };
 
@@ -495,8 +401,8 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
       setAudioMode('timer_fallback');
       setStatusMessage(
         isFa
-          ? 'فایل صوتی این مرحله در دسترس نیست؛ ارائهٔ تعاملی به‌صورت خودکار با تایمر و انیمیشن زنده ادامه دارد.'
-          : 'Stage narration audio is unavailable; continuing with live animated slide progression.'
+          ? 'فایل صوتی این مرحله در دسترس نیست؛ ارائهٔ تعاملی به‌صورت خودکار با تایمر ادامه دارد.'
+          : 'Stage narration audio is unavailable; continuing with timed slide progression.'
       );
     }
   };
@@ -550,21 +456,17 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
 
   const handleManualTakeover = () => {
     setManualOverride(true);
-    setUserScrollPaused(true);
   };
 
+  // No auto animation to resume: clearing the override just re-enables spotlight
+  // dimming. Slider values stay exactly where the user left them.
   const handleResumeAutoAnim = () => {
     setManualOverride(false);
-    setUserScrollPaused(false);
-    if (!isPlaying) {
-      setIsPlaying(true);
-    }
   };
 
+  // Manual cue select moves only the spotlight highlight; it never scrolls the page.
   const handleSelectCue = (zone: StageCueZone) => {
     setManualCueZone(zone);
-    setUserScrollPaused(false);
-    focusZoneElement(zone, true);
   };
 
   const displayDurationSec =
@@ -753,22 +655,6 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {userScrollPaused && isPlaying && (
-              <button
-                type="button"
-                data-testid="presentation-resume-focus-btn"
-                onClick={() => {
-                  setUserScrollPaused(false);
-                  focusZoneElement(activeCue.zone, true);
-                }}
-                aria-label={isFa ? 'بازگشت به فوکوس خودکار روی بخش فعال' : 'Resume auto-focus on active section'}
-                className="min-h-[44px] px-2.5 py-2 rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/40 text-[#0066D6] dark:text-sky-300 text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                <Crosshair className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">{isFa ? 'فوکوس خودکار' : 'Auto-focus'}</span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setAutoAdvance((v) => !v)}
@@ -931,7 +817,6 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
 
           {/* 1. Focus Target: Intuitive Analogy */}
           <div
-            ref={analogyRef}
             data-focus-target="analogy"
             data-cue-active={spotlightActive && activeCue.zone === 'analogy' ? 'true' : 'false'}
             className={`rounded-xl border border-slate-200/80 dark:border-slate-700/75 bg-white dark:bg-[#111D22] p-3.5 space-y-1.5 ${zoneSpotlightClass(
@@ -948,7 +833,6 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
 
           {/* 2. Focus Target: Key Formula */}
           <div
-            ref={formulaRef}
             data-focus-target="formula"
             data-cue-active={spotlightActive && activeCue.zone === 'formula' ? 'true' : 'false'}
             className={`rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#111D22] p-3.5 space-y-2 ${zoneSpotlightClass(
@@ -968,7 +852,6 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
 
           {/* 4. Focus Target: Engineering Takeaway, Common Trap & Spoken Narration */}
           <div
-            ref={readoutRef}
             data-focus-target="readout"
             data-cue-active={spotlightActive && activeCue.zone === 'readout' ? 'true' : 'false'}
             className={`rounded-xl border border-slate-200/85 dark:border-slate-700/80 bg-white dark:bg-[#111D22] p-3.5 space-y-2.5 ${zoneSpotlightClass(
@@ -1021,9 +904,8 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
           </div>
         </article>
 
-        {/* 3. Focus Target: Interactive SVG Simulator Stage (live RAF-animated + manual override) */}
+        {/* 3. Spotlight Target: Interactive SVG Simulator Stage (strictly user-controlled sliders) */}
         <div
-          ref={simulatorRef}
           data-focus-target="simulator"
           data-cue-active={spotlightActive && activeCue.zone === 'simulator' ? 'true' : 'false'}
           className={`lg:col-span-7 rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-white dark:bg-[#111D22] p-3 sm:p-4 min-w-0 ${zoneSpotlightClass(
@@ -1031,12 +913,12 @@ const StandardAutoPresentationPlayer: React.FC<AutoPresentationPlayerProps> = ({
           )}`}
         >
           <PresentationSimulator
-            preset={animatedPreset}
+            preset={stagePreset}
             basePreset={activeStage.preset}
             stageKey={`${deck.lessonId}-${activeStage.id}`}
             isFa={isFa}
-            isAutoAnimating={isPlaying && !manualOverride}
-            manualOverride={manualOverride}
+            isAutoAnimating={false}
+            manualOverride={false}
             activeCueZone={spotlightActive ? activeCue.zone : null}
             onManualTakeover={handleManualTakeover}
             onResumeAutoAnim={handleResumeAutoAnim}
