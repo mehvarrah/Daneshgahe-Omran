@@ -117,49 +117,15 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
   };
 
   return (
-    <div className="space-y-5" data-testid="arshad-scientific-audit-hub">
-      {/* Phase 7 Header & 4-Card Package Report */}
-      <section
-        className="rounded-[24px] border border-[#D5E3EE] bg-white p-5 shadow-[0_6px_20px_rgba(20,50,75,0.04)] dark:border-[#244766] dark:bg-[#102B42]"
-        data-testid="arshad-audit-summary"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D5E3EE] pb-4 dark:border-[#244766]">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
-              <ClipboardCheck className="h-4 w-4" />
-              <span>
-                {t(
-                  'فاز ۷ · گزارش پایش اعتبار علمی بانک ارشد عمران (کد ۱۲۶۴)',
-                  'Phase 7 · Civil M.Sc. (Code 1264) Scientific Validity Audit'
-                )}
-              </span>
-            </div>
-            <h3 className="text-lg font-extrabold text-[#102B42] dark:text-white sm:text-xl">
-              {t(
-                'جداسازی تطبیق کلید رسمی از تأیید علمی راه‌حل‌ها + پوشش کامل ۱۳۹۴ تا ۱۴۰۵',
-                'Separating Official Key Alignment from Scientific Solution Verification (1394–1405)'
-              )}
-            </h3>
-            <p className="text-xs font-medium leading-6 text-[#516b7e] dark:text-[#9AC0DC]">
-              {t(
-                'وجود متن پاسخ تشریحی به‌تنهایی برای «تأیید علمی» کافی نیست؛ هر سؤال تنها پس از کنترل مستقل صفحه، شکل، ۴ گزینه، محاسبه، یکا و کلید نهایی سنجش وضعیت «تأییدشدهٔ علمی» یا «مغایرت ثبت‌شده» می‌گیرد.',
-                'Having written solution text does NOT grant scientific verification; each item requires independent calculation, page/figure check, SI unit check, and official key check.'
-              )}
-            </p>
-          </div>
-          <span className="rounded-xl border border-[#D5E3EE] bg-[#F2F6FA] px-3 py-1.5 text-[11px] font-extrabold text-[#102B42] tabular-nums dark:border-[#244766] dark:bg-[#173B59] dark:text-[#E6EDF3]">
-            {t(
-              `بانک تشریحی استخراج‌شده: ${num(report.overallAll12Years.extractedCount)} / ${num(report.overallAll12Years.totalQuestions)} سؤال (۱۳۹۴–۱۴۰۵)`,
-              `Extracted Bank: ${report.overallAll12Years.extractedCount}/${report.overallAll12Years.totalQuestions} Qs (1394–1405)`
-            )}
-          </span>
-        </div>
-
-        {/* Mandatory 4-metric Phase 7 Report */}
-        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="ex-audit-hub space-y-5" data-testid="arshad-scientific-audit-hub">
+      <section className="ex-audit jy-panel" data-testid="arshad-audit-summary">
+        <h2><ClipboardCheck size={22}/>{t('وضعیت بررسی پاسخ‌ها', 'Solution review status')}</h2>
+        <p>{t('برای تأیید علمی هر پاسخ، محاسبات، یکاها، شکل و گزینه‌ها جداگانه بررسی و با کلید نهایی سنجش مقایسه می‌شوند.',
+          'Reviewers check calculations, units, figures and options independently and compare the result with the final key.')}</p>
+        <div className="ex-metrics">
           <div className="rounded-2xl border border-[#D5E3EE] bg-[#F2F6FA] p-4 dark:border-[#244766] dark:bg-[#173B59]">
             <div className="text-xs font-bold text-[#516b7e] dark:text-[#9AC0DC]">
-              {t('بررسی‌شدهٔ علمی (بستهٔ نمونه)', 'Scientifically Reviewed')}
+              {t('بررسی‌شده', 'Reviewed')}
             </div>
             <div
               className="mt-1.5 text-2xl font-black text-[#0066D6] tabular-nums dark:text-[#64B5FF]"
@@ -174,7 +140,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
 
           <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/70 p-4 dark:border-emerald-500/30 dark:bg-emerald-950/30">
             <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-              {t('تأییدشدهٔ علمی', 'Scientifically Verified')}
+              {t('تأییدشدهٔ علمی', 'Verified')}
             </div>
             <div
               className="mt-1.5 text-2xl font-black text-emerald-700 tabular-nums dark:text-emerald-300"
@@ -189,7 +155,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
 
           <div className="rounded-2xl border border-[#f59e0b]/60 bg-[#fff5df] p-4 dark:border-[#b45309] dark:bg-[#45351c]">
             <div className="text-xs font-bold text-[#98500e] dark:text-[#ffd78b]">
-              {t('متناقض / در صف اصلاح', 'Discrepancies Flagged')}
+              {t('نیازمند اصلاح', 'Flagged')}
             </div>
             <div
               className="mt-1.5 text-2xl font-black text-[#b45309] tabular-nums dark:text-[#fcd34d]"
@@ -204,7 +170,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
 
           <div className="rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
             <div className="text-xs font-bold text-[#516b7e] dark:text-[#9AC0DC]">
-              {t('باقی‌مانده در صف پایش علمی', 'Remaining Unreviewed')}
+              {t('در صف بررسی', 'Awaiting review')}
             </div>
             <div
               className="mt-1.5 text-2xl font-black text-[#102B42] tabular-nums dark:text-white"
@@ -221,7 +187,25 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
           </div>
         </div>
 
-        {/* Two-column Honesty & Transparency Disclosures */}
+        <div className="ex-audit-links">
+          {[
+            { id: 'years', label: t('گزارش سال‌ها', 'Yearly reports') },
+            { id: 'pilot', label: t('بررسی خاک و پی', 'Geotech review') },
+            { id: 'notes', label: t('ثبت یادداشت', 'Review notes') },
+          ].map(({ id, label }) => (
+            <button key={id} type="button" onClick={() => {
+              const section = document.getElementById('exam-audit-' + id);
+              section?.focus({ preventScroll: true });
+              section?.scrollIntoView({ block: 'start' });
+            }}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <details>
+          <summary>{t('روش ارزیابی و وضعیت ترجمه‌ها', 'Review method and translations')}</summary>
+          <p>{t(`از مجموع ${num(report.overallAll12Years.totalQuestions)} سؤال، ${num(report.overallAll12Years.extractedCount)} سؤال استخراج شده است.`,
+            `${report.overallAll12Years.extractedCount} of ${report.overallAll12Years.totalQuestions} questions extracted.`)}</p>
         <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="rounded-2xl border border-[#D5E3EE] bg-[#F8FAFC] p-4 dark:border-[#244766] dark:bg-[#13314B]">
             <div className="flex items-center gap-2 text-xs font-extrabold text-[#102B42] dark:text-white">
@@ -263,8 +247,8 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
               <Globe className="h-4 w-4 text-[#0066D6] dark:text-[#64B5FF]" />
               <span>
                 {t(
-                  `گزارش صادقانهٔ وضعیت زبان و ترجمه (${num(report.overallAll12Years.extractedCount)} سؤال)`,
-                  `Honest Language & Translation Disclosure (${report.overallAll12Years.extractedCount} Qs)`
+                  `وضعیت زبان و ترجمه (${num(report.overallAll12Years.extractedCount)} سؤال)`,
+                  `Languages and translations (${report.overallAll12Years.extractedCount} Qs)`
                 )}
               </span>
             </div>
@@ -272,14 +256,14 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
               <li>
                 •{' '}
                 {t(
-                  `دروس تخصصی (${num(report.overallAll12Years.faOnlyCount)} سؤال): صورت سؤال، گزینه‌ها و پاسخ تشریحی فعلاً فقط به زبان فارسی موجود است (fa_only).`,
-                  `Technical subjects (${report.overallAll12Years.faOnlyCount} Qs): stems, options, and solutions are currently Persian-only (fa_only).`
+                  `دروس تخصصی (${num(report.overallAll12Years.faOnlyCount)} سؤال): صورت سؤال، گزینه‌ها و پاسخ تشریحی فعلاً فقط به زبان فارسی موجود است.`,
+                  `Technical subjects (${report.overallAll12Years.faOnlyCount} Qs): stems, options, and solutions are currently Persian-only.`
                 )}
               </li>
               <li>
                 •{' '}
                 {t(
-                  `زبان تخصصی (${num(report.overallAll12Years.enStemFaSolutionCount)} سؤال): صورت سؤال و گزینه‌ها انگلیسی رسمی دفترچه و پاسخ تشریحی فارسی است (en_stem_fa_solution).`,
+                  `زبان تخصصی (${num(report.overallAll12Years.enStemFaSolutionCount)} سؤال): صورت سؤال و گزینه‌ها انگلیسی رسمی دفترچه و پاسخ تشریحی فارسی است.`,
                   `Engineering English (${report.overallAll12Years.enStemFaSolutionCount} Qs): official English stems/options with Persian step-by-step solutions.`
                 )}
               </li>
@@ -293,25 +277,26 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
             </ul>
           </div>
         </div>
+        </details>
       </section>
 
       {/* 12-Year Archive Coverage & Faculty Bridge Table */}
       <section
         className="rounded-[24px] border border-[#D5E3EE] bg-white p-5 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42]"
-        data-testid="arshad-audit-year-table"
+        id="exam-audit-years" tabIndex={-1} data-testid="arshad-audit-year-table"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-base font-extrabold text-[#102B42] dark:text-white">
               {t(
-                'جدول شفافیت ۱۲ سالهٔ آرشیو کنکور (۱۴۰۵ تا ۱۳۹۴) و اتصال به دانشکده‌ها',
-                '12-Year Archive Coverage Ledger (1405–1394) & Faculty Connections'
+                'وضعیت دفترچه‌ها به تفکیک سال',
+                'Archive coverage by year'
               )}
             </h4>
             <p className="text-xs font-medium text-[#516b7e] dark:text-[#9AC0DC]">
               {t(
-                'برای ورود مستقیم به هر سال (شامل پل دانشکده و مسیر یادگیری سال‌های ۱۳۹۴ تا ۱۳۹۹) روی دکمهٔ هر ردیف بزنید.',
-                'Jump into any exam year (including the 1394–1399 Faculty & Learning Journey bridge).'
+                'با انتخاب هر سال به سؤال‌های همان دفترچه می‌روی.',
+                'Choose a year to open its questions.'
               )}
             </p>
           </div>
@@ -425,7 +410,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
       {/* Pilot Deep-Audit Package: 1405 Geotech (Q56–Q70) */}
       <section
         className="rounded-[24px] border border-[#D5E3EE] bg-white p-5 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42]"
-        data-testid="arshad-audit-pilot-list"
+        id="exam-audit-pilot" tabIndex={-1} data-testid="arshad-audit-pilot-list"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5E3EE] pb-3.5 dark:border-[#244766]">
           <div>
@@ -434,8 +419,8 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
             </h4>
             <p className="mt-0.5 text-xs font-medium text-[#516b7e] dark:text-[#9AC0DC]">
               {t(
-                'تمامی ۱۱ فیلد اجباری فاز ۷ برای هر ۱۵ سؤال ثبت شده است: شماره، صفحه، شکل، ۴ گزینه، تطبیق کلید، وضعیت علمی جداگانه، محاسبه مستقل، یکا، زبان، دشواری، زمان، لینک درس و فرمول.',
-                'All 11 mandatory Phase 7 audit fields recorded per item: Q#, page, figure, 4 options, key match, independent scientific status, calculation, SI units, language, difficulty, target time, lesson & formula.'
+                'برای هر سؤال، نتیجهٔ بررسی محاسبات، یکاها و تطبیق با کلید را ببین.',
+                'Review the calculations, units and key alignment for each question.'
               )}
             </p>
           </div>
@@ -569,7 +554,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
                     </span>
                     <span>
                       {t('زبان:', 'Lang:')}{' '}
-                      <strong>{t('فقط فارسی (fa_only)', 'Persian only (fa_only)')}</strong>
+                      <strong>{t('فقط فارسی', 'Persian only')}</strong>
                     </span>
                     <span>
                       {t('دشواری:', 'Difficulty:')} <strong>{difficultyLabel(item.difficulty)}</strong>
@@ -615,7 +600,7 @@ export const ArshadScientificAuditHub: React.FC<ArshadScientificAuditHubProps> =
       {/* Discrepancy & Reviewer Queue (Persistent in localStorage) */}
       <section
         className="rounded-[24px] border border-[#D5E3EE] bg-white p-5 shadow-[0_5px_18px_rgba(20,50,75,0.03)] dark:border-[#244766] dark:bg-[#102B42]"
-        data-testid="arshad-audit-notes"
+        id="exam-audit-notes" tabIndex={-1} data-testid="arshad-audit-notes"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5E3EE] pb-3 dark:border-[#244766]">
           <div className="flex items-center gap-2">

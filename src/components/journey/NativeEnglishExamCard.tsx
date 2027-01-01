@@ -116,7 +116,7 @@ export const NativeEnglishExamCard: React.FC<NativeEnglishExamCardProps> = ({
     <div className="mt-3.5 space-y-3" data-testid={`native-en-card-${q.id}`}>
       {/* Authentic LTR Question Sheet Block */}
       <div
-        dir="ltr"
+        dir="ltr" lang="en"
         className="overflow-hidden rounded-2xl border border-[#D5E3EE] bg-[#FCFDFF] dark:border-[#244766] dark:bg-[#0E2438]"
       >
         {/* Top Part Strip */}
@@ -144,12 +144,11 @@ export const NativeEnglishExamCard: React.FC<NativeEnglishExamCardProps> = ({
 
         {/* Directions line */}
         {q.englishDirectionsEn && (
-          <div className="border-b border-dashed border-[#D5E3EE] bg-[#F8FAFC] px-4 py-2 text-sm italic leading-7 text-[#405B70] dark:border-[#244766] dark:bg-[#102B42]/70 dark:text-[#A9C6DE]">
-            <strong className="font-semibold not-italic text-[#173B59] dark:text-[#DCEBF7]">
-              Directions:{' '}
-            </strong>
-            {q.englishDirectionsEn}
-          </div>
+          <details open={!!q.passageCrop || isCloze}
+            className="border-b border-dashed border-[#D5E3EE] bg-[#F8FAFC] px-4 text-[#405B70] dark:border-[#244766] dark:bg-[#102B42]/70 dark:text-[#A9C6DE]">
+            <summary className="font-bold leading-[44px] text-[#173B59] dark:text-[#DCEBF7]">Directions</summary>
+            <p className="pb-3 italic">{q.englishDirectionsEn}</p>
+          </details>
         )}
 
         {/* Theme-Adapted Reading / Cloze Passage (Open by default) */}

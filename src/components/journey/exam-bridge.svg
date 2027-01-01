@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 200" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#175bc3"/><stop offset=".41" stop-color="#5fb8f9"/>
+      <stop offset=".72" stop-color="#f3cd99"/><stop offset="1" stop-color="#ff9f58"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff4bb"/><stop offset=".35" stop-color="#ffd38b" stop-opacity=".7"/><stop offset="1" stop-color="#ffc57c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#61bcf1"/><stop offset="1" stop-color="#1564b6"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="1" y2="0">
+      <stop stop-color="#144491"/><stop offset=".53" stop-color="#318acf"/><stop offset=".55" stop-color="#bbecff"/><stop offset="1" stop-color="#fff2c9"/>
+    </linearGradient>
+    <pattern id="lights" width="12" height="6" patternUnits="userSpaceOnUse">
+      <path d="M1 1h6" stroke="#9edcff" stroke-width="1.5"/>
+    </pattern>
+    <g id="pier">
+      <path d="M-8 170L-3 9H3L8 170Z" fill="url(#steel)"/>
+      <path d="M-8 170L-3 9" stroke="#164585" stroke-width="2"/>
+      <path d="M-14 174v-9h28v9Z" fill="#103a77"/><path d="M1 165h13v7H1Z" fill="#5799c8"/>
+      <path d="M-2 7h4" stroke="#ffe781" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="cables" stroke="currentColor" stroke-width="1.25">
+      <path d="M0 14L-150 130M0 22L-130 130M0 30L-110 130M0 38L-90 130M0 46L-70 130M0 54L-50 130M0 62L-30 130"/>
+      <path d="M0 14L150 130M0 22L130 130M0 30L110 130M0 38L90 130M0 46L70 130M0 54L50 130M0 62L30 130"/>
+    </g>
+    <g id="tower">
+      <use href="#cables" x="15" color="#417abb" opacity=".8"/>
+      <use href="#pier" x="15"/>
+      <use href="#cables" color="#fff7dc"/>
+      <use href="#pier"/>
+      <path d="M3 9h15v5H3M3 87h15v6H3" fill="#3276ae"/>
+    </g>
+    <g id="lamp">
+      <path d="M0 0v-10q0-4 5-4" stroke="#163e77" stroke-width="1.2"/>
+      <path d="M3-14h3" stroke="#fff3b2" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="pines" fill="#082e65">
+      <path d="M0 0l7-30L14 0h-5l9-45L27 0h-6l8-23L36 0h-6l8-34L46 0Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h740v200H0z"/>
+  <ellipse cx="346" cy="110" rx="210" ry="123" fill="url(#light)"/>
+  <circle cx="346" cy="101" r="33" fill="#fff6c8"/>
+  <path fill="#ffefdb" opacity=".55" d="M28 55h139l-46-3-12-6-17-1-15 5-16 1zm242 12h94l-18-2-7-3-13 1-8-3-22 5zm139-31h97l-27-2-8-4-19 1-10 3zM260 92h109l-55-4z"/>
+  <path d="M0 108L58 77l27 12 38-23 68 41 40-16 62 24 60 3 41-19 23 8 66-47 39 27 24-5 61 30 66-38 67 19v80H0Z" fill="#81a6cc"/>
+  <path d="M0 88l64 18 18-3 70 24 47-10 53 14 46-13 66 9 93-35 27 5 90-38 81 28 85-10v104H0Z" fill="#4884bd"/>
+  <path d="M0 115l73 8 56 16 55-8 120 24 116-32 12 3 51-24 64 15 73-29 120 25v58H0Z" fill="#2662a3"/>
+  <path fill="#2967a1" d="M28 159v-57h12V86h17v14h8v-6h17v40h14v-18h20v43zm388 0v-40h18v14h15V99h8v-6h12v20h9V81h14v51h10V96h22v16h17v47z"/>
+  <path fill="url(#lights)" opacity=".65" d="M43 158V90h10v68zm25 0v-59h11v59zm384 0v-56h14v56zm29 0V84h10v74zm24 0V99h14v59z"/>
+  <path d="M0 164l122-17 71 4 58 12 117 3 99-17 45-16 48 5 72-32 108 10v62H0Z" fill="#123d79"/>
+  <path fill="url(#water)" d="M0 168h740v32H0z"/>
+  <path d="M306 168h80l-22 8 30 4-63 4 55 4-103 9 27-8-37-3 59-7-51-6z" fill="#f9ca82" opacity=".65"/>
+  <path d="M201 179h73m-45 5h43m-159 5h77m143-15h34m21 2h47m-47 10h116m-67 7h93m-262-2h44m-28 6h30" stroke="#bfe8fa" opacity=".65" stroke-width="2"/>
+  <path d="M301 172h57m-31 5h49m-65 5h53m-10 7h23m-63 9h51" stroke="#fff4be" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#113767">
+    <path d="M61 131h12l-3 39h-7zm295 0h11l-2 41h-7zm204 0h11l-2 36h-7z"/>
+  </g>
+  <use href="#tower" x="197" y="8"/>
+  <use href="#tower" transform="translate(474 34) scale(.8)"/>
+  <path d="M0 136h740v10H0Z" fill="#092f6a"/>
+  <path d="M0 136h740" stroke="#ffcc81" stroke-width="3"/>
+  <path d="M0 141h740" stroke="#468cce" stroke-width="2"/>
+  <path d="M0 132h740" stroke="#154176" stroke-width="1.5" stroke-dasharray="2 2"/>
+  <use href="#lamp" x="34" y="135"/><use href="#lamp" x="94" y="135"/><use href="#lamp" x="154" y="135"/>
+  <use href="#lamp" x="214" y="135"/><use href="#lamp" x="274" y="135"/><use href="#lamp" x="334" y="135"/>
+  <use href="#lamp" x="394" y="135"/><use href="#lamp" x="454" y="135"/><use href="#lamp" x="514" y="135"/>
+  <path d="M0 140l68 11 58 33 42 6 32 10H0Z" fill="#0a326c"/>
+  <use href="#pines" x="21" y="159"/><use href="#pines" x="54" y="175"/><use href="#pines" x="84" y="186"/>
+  <use href="#pines" transform="translate(-17 166) scale(1.8)"/>
+  <path d="M0 139l84 44 40 17H0z" fill="#072354"/>
+  <path d="M117 30q6-2 10 4 2-7 10-8m-38 14q5-2 8 2 2-5 7-6m16 9q4-1 7 2 1-4 6-5" stroke="#113e7e" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

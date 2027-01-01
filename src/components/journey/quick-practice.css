@@ -156,15 +156,19 @@
   color: #fff;
   background: linear-gradient(140deg,#081c54,#1352ad 62%,#2479b4);
 }
-.qs-campus-scene { position: absolute; inset: 0; z-index: -1; }
+.qs-campus-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('./exam-bridge.svg') left bottom / cover no-repeat;
+}
 .qs-campus-scene:dir(ltr) { transform: scaleX(-1); }
 .qs-campus-scene::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,transparent 33%,#0d3780ad 62%,#0b2a66);
+  background: linear-gradient(90deg,transparent 28%,#063480df 57%,#0b2a66);
 }
-.qs-campus-scene svg { width: 100%; height: 100%; }
 .qs-campus-scene img { position: absolute; height: 96%; width: 48%; left: -3%; bottom: -2%; object-fit: contain; object-position: center bottom; }
 .qs-campus .quick-intro { width: 58%; }
 .qs-start .quick-size { justify-content: space-between; flex-wrap: wrap; }

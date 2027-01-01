@@ -225,8 +225,8 @@
 
 .jy-ce-opt {
   width: 100%;
-  min-height: 50px;
-  padding: 10px 13px;
+  min-height: 56px;
+  padding: 12px 14px;
   border-radius: 14px;
   border: 1.5px solid var(--jy-line);
   background: var(--jy-face);
@@ -244,6 +244,11 @@
   background: var(--foam);
 }
 
+.jy-ce-opt[aria-pressed="true"]:enabled .jy-ce-opt-num {
+  color: white;
+  background: #0761cc;
+}
+
 .jy-ce-opt.correct {
   border-color: #00977d;
   background: #16b89a20;
@@ -255,9 +260,9 @@
 }
 
 .jy-ce-opt-num {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   background: var(--tint);
   color: var(--sub);
   display: grid;
@@ -271,8 +276,8 @@
 .jy-ce-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .jy-ce-kpi {
@@ -283,9 +288,13 @@
   text-align: center;
 }
 
+.jy-ce-kpi:first-child {
+  background: linear-gradient(120deg, #076ada, #06429a);
+}
+.jy-ce-kpi:first-child :is(strong, span) { color: white; }
 .jy-ce-kpi strong {
   display: block;
-  font-size: 20px;
+  font-size: 1.375rem;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -365,7 +374,7 @@
 
 /* Exam setup */
 .jy-ce.ce-builder { max-width: 1060px; gap: 18px; }
-.ce-title p { font-size: 15px; color: var(--sub); margin: 0; }
+.ce-title p { font-size: 1rem; color: var(--sub); margin: 0; }
 .ce-title .jy-ce-btn { font-size: 14px; padding-inline: 12px; }
 .ce-title svg, .ce-filters h2 svg, .ce-preview h2 svg { color: var(--sea); }
 .ce-workspace {
@@ -470,7 +479,7 @@
   color: white;
   padding: 24px;
   border-color: #164b88;
-  background: radial-gradient(circle at 90% 10%, #0879ce, transparent 56%), linear-gradient(147deg,#074991,#062859 65%,#071f43);
+  background: linear-gradient(152deg,#0457b5,#053477 46%,#071f43);
   box-shadow: 0 10px 26px #00254d26;
 }
 .ce-plan::before {
@@ -479,11 +488,12 @@
   inset: 0;
   border-radius: inherit;
   z-index: -1;
-  background-image: radial-gradient(#abedff42 1px, transparent 1px);
-  background-size: 15px 15px;
-  mask-image: linear-gradient(black,transparent 58%);
+  background: url('./exam-bridge.svg') left top / auto 100% no-repeat;
+  height: clamp(135px, 17vw, 210px);
+  mask-image: linear-gradient(#000 36%, transparent);
+  opacity: .38;
 }
-.ce-summary { display: flex; align-items: center; justify-content: space-evenly; gap: 14px; }
+.ce-summary { text-shadow: 0 1px 5px #032355; display: flex; align-items: center; justify-content: space-evenly; gap: 14px; }
 .ce-summary > div { display: grid; align-content: center; }
 .ce-summary span { color: #d3ecff; font-weight: 550; font-size: 14px; }
 .trip .ce-summary h2 { color: #d3ecff; font-size: 16px; }

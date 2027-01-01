@@ -333,85 +333,28 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
         data-testid="arshad-mock-setup"
         className="space-y-5"
       >
-        {/* Hero Summary Panel */}
-        <div className="rounded-3xl border border-[#D5E3EE] bg-white p-5 shadow-sm dark:border-[#244766] dark:bg-[#102B42] sm:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
-                <Shuffle className="h-4 w-4 shrink-0" />
-                <span>
-                  {t(
-                    'شبیه‌ساز کنکور آزمایشی رندوم · کد ۱۲۶۴ مهندسی عمران',
-                    'Randomized Arshad Code 1264 Mock Konkoor Simulator'
-                  )}
-                </span>
-              </div>
-              <h3 className="text-xl font-extrabold tracking-tight text-[#102B42] dark:text-white sm:text-2xl">
-                {t(
-                  `بانک جامع ${num(poolStats.totalPool)} سؤالی (۱٬۵۶۰ رسمی + ۱٬۵۶۰ تألیفی هم‌الگوی طراحان)`,
-                  `Unified ${poolStats.totalPool.toLocaleString()}-Question Pool (1,560 Official + 1,560 Designer-Pattern)`
-                )}
-              </h3>
-              <p className="text-xs font-medium leading-6 text-[#516B7E] dark:text-[#9AC0DC] sm:text-sm">
-                {t(
-                  `هر بار اجرای آزمون، دفترچه‌ای کاملاً رندوم با بودجه‌بندی واقعی سنجش، نمره منفی ۳:۱ و کارنامهٔ وزنی ۷ گرایش ساخته می‌شود. شامل ${num(poolStats.illustratedSyntheticCount)} سؤال مهندسی تألیفی با دیاگرام برداری زنده و ترجمهٔ فارسی اختیاری برای هر ${num(poolStats.translatedEnglishCount)} سؤال زبان انگلیسی.`,
-                  `Every run generates a fresh randomized exam following exact Sanjesh quotas, 3:1 negative marking, and 7-track weighted scoring — featuring ${poolStats.illustratedSyntheticCount} CAD-illustrated designer items and on-demand Persian translation for all ${poolStats.translatedEnglishCount} English questions.`
-                )}
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              <button
-                type="button"
-                data-testid="mock-start-btn"
-                onClick={() => startFreshMock()}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#0066D6] px-6 py-3 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#0052AD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066D6] dark:bg-[#2F8CF7] dark:hover:bg-[#1E79E3] sm:w-auto"
-              >
-                <Shuffle className="h-4 w-4 shrink-0" />
-                <span>
-                  {t(
-                    `شروع کنکور رندوم (${num(previewQCount)} سؤال · ${num(previewMinutes)} دقیقه)`,
-                    `Start Random Mock (${previewQCount} Qs · ${previewMinutes} min)`
-                  )}
-                </span>
-              </button>
-            </div>
+        <div className="ex-mock-plan jy-panel">
+          <div>
+            <h2>{t('آزمون آزمایشی', 'Mock exam setup')}</h2>
+            <p>{t('هر بار یک دفترچهٔ تازه با نمرهٔ منفی و کارنامهٔ وزنی هفت گرایش می‌سازی.',
+              'Generate a new paper with negative marking and weighted scores for seven tracks.')}</p>
           </div>
-
-          {/* 6-Subject Exact Parity Pool Ledger */}
-          <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#E5EFF6] pt-4 dark:border-[#1E3B56] sm:grid-cols-3 lg:grid-cols-6">
-            {ARSHAD_1264_SUBJECTS.map((subj) => {
-              const s = poolStats.bySubject[subj.id];
-              return (
-                <div
-                  key={subj.id}
-                  className="rounded-2xl border border-[#E5EFF6] bg-[#F8FAFC] px-3 py-2.5 dark:border-[#1E3B56] dark:bg-[#13314B]"
-                >
-                  <div className="truncate text-xs font-extrabold text-[#102B42] dark:text-white">
-                    {fa ? subj.shortFa : subj.shortEn}
-                  </div>
-                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#0066D6] dark:text-[#64B5FF]">
-                    {num(s.total)}
-                  </div>
-                  <div className="mt-0.5 text-[11px] font-medium tabular-nums text-[#516B7E] dark:text-[#9AC0DC]">
-                    {t(
-                      `${num(s.official)} رسمی + ${num(s.synthetic)} تألیفی`,
-                      `${s.official} off + ${s.synthetic} syn`
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+          <div className="ex-mock-size" aria-live="polite" aria-atomic="true">
+            <span><strong>{num(previewQCount)}</strong>{t('سؤال', 'questions')}</span>
+            <span><strong>{num(previewMinutes)}</strong>{t('دقیقه', 'minutes')}</span>
           </div>
+          <button type="button" data-testid="mock-start-btn" onClick={() => startFreshMock()}>
+            <Play size={18} fill="currentColor"/>{t('شروع آزمون', 'Start mock exam')}
+          </button>
         </div>
 
         {/* Configuration Grid */}
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="ex-mock-options grid gap-4 lg:grid-cols-2">
           {/* Blueprint Selection */}
           <div className="rounded-3xl border border-[#D5E3EE] bg-white p-5 dark:border-[#244766] dark:bg-[#102B42]">
             <div className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#102B42] dark:text-white">
               <Clock className="h-4 w-4 text-[#0066D6] dark:text-[#64B5FF]" />
-              <span>{t('۱. قالب و بودجه‌بندی آزمون', '1. Exam Blueprint & Timing')}</span>
+              <span>{t('قالب و زمان آزمون', 'Format and timing')}</span>
             </div>
             <div className="space-y-2">
               {MOCK_BLUEPRINTS.map((bp) => {
@@ -487,7 +430,7 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
             <div>
               <div className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#102B42] dark:text-white">
                 <SlidersHorizontal className="h-4 w-4 text-[#0066D6] dark:text-[#64B5FF]" />
-                <span>{t('۲. نسبت ترکیب سؤالات رسمی و تألیفی', '2. Official vs. Designer Question Mix')}</span>
+                <span>{t('منبع سؤال‌ها', 'Question sources')}</span>
               </div>
               <div className="space-y-2">
                 {MOCK_SOURCE_MIXES.map((mix) => {
@@ -561,6 +504,41 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
           </div>
         </div>
 
+        <details className="ex-mock-pool jy-panel">
+          <summary>
+            <Shuffle size={18}/>
+            {t(`ترکیب بانک سؤال · ${num(poolStats.officialTotal)} رسمی و ${num(poolStats.syntheticTotal)} تألیفی`,
+              `Question pool · ${poolStats.officialTotal} official and ${poolStats.syntheticTotal} original`)}
+          </summary>
+          <p>{t(`${num(poolStats.illustratedSyntheticCount)} سؤال تألیفی شکل دارند و ${num(poolStats.translatedEnglishCount)} سؤال زبان با ترجمهٔ فارسی در دسترس‌اند.`,
+            `${poolStats.illustratedSyntheticCount} original questions include diagrams. Persian translations are available for ${poolStats.translatedEnglishCount} English questions.`)}</p>
+          {/* 6-Subject Exact Parity Pool Ledger */}
+          <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#E5EFF6] pt-4 dark:border-[#1E3B56] sm:grid-cols-3 lg:grid-cols-6">
+            {ARSHAD_1264_SUBJECTS.map((subj) => {
+              const s = poolStats.bySubject[subj.id];
+              return (
+                <div
+                  key={subj.id}
+                  className="rounded-2xl border border-[#E5EFF6] bg-[#F8FAFC] px-3 py-2.5 dark:border-[#1E3B56] dark:bg-[#13314B]"
+                >
+                  <div className="text-xs font-extrabold text-[#102B42] dark:text-white">
+                    {fa ? subj.shortFa : subj.shortEn}
+                  </div>
+                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#0066D6] dark:text-[#64B5FF]">
+                    {num(s.total)}
+                  </div>
+                  <div className="mt-0.5 text-[11px] font-medium tabular-nums text-[#516B7E] dark:text-[#9AC0DC]">
+                    {t(
+                      `${num(s.official)} رسمی + ${num(s.synthetic)} تألیفی`,
+                      `${s.official} off + ${s.synthetic} syn`
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+
         {/* Recent Mock History */}
         {history.length > 0 && (
           <div className="rounded-3xl border border-[#D5E3EE] bg-white p-5 dark:border-[#244766] dark:bg-[#102B42]">
@@ -633,7 +611,7 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
         {/* Sticky Compact Exam Control Bar */}
         <div
           data-testid="mock-exam-bar"
-          className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#D5E3EE] bg-white/95 px-4 py-3 shadow-sm backdrop-blur dark:border-[#244766] dark:bg-[#102B42]/95"
+          className="ex-mock-bar sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#D5E3EE] bg-white/95 px-4 py-3 shadow-sm backdrop-blur dark:border-[#244766] dark:bg-[#102B42]/95"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[#102B42] dark:text-white">
             <span data-testid="mock-booklet-code" className="font-mono text-sm font-extrabold text-[#0066D6] dark:text-[#64B5FF]">
@@ -1104,7 +1082,7 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
       <section
         dir={fa ? 'rtl' : 'ltr'}
         data-testid="arshad-mock-report"
-        className="space-y-5"
+        className="ex-report space-y-5"
       >
         {/* Top Score Summary Card */}
         <div className="rounded-3xl border border-[#D5E3EE] bg-white p-5 shadow-sm dark:border-[#244766] dark:bg-[#102B42] sm:p-6">
@@ -1114,8 +1092,8 @@ export const ArshadMockSimulator: React.FC<ArshadMockSimulatorProps> = ({
                 <Award className="h-4 w-4 shrink-0" />
                 <span>
                   {t(
-                    `کارنامهٔ رسمی ۳:۱ آزمون آزمایشی · دفترچه ${report.bookletCode}`,
-                    `Official 3:1 Mock Report · Booklet ${report.bookletCode}`
+                    `کارنامهٔ آزمون آزمایشی با نمرهٔ منفی · دفترچه ${report.bookletCode}`,
+                    `Mock exam report (3:1) · Booklet ${report.bookletCode}`
                   )}
                 </span>
               </div>

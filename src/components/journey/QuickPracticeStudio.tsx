@@ -521,19 +521,6 @@ export const QuickPracticeStudio: React.FC<QuickPracticeStudioProps> = ({
       <section className="quick-panel qs-start">
         <div className="qs-campus">
           <div className="qs-campus-scene" aria-hidden="true">
-            <svg viewBox="0 0 430 185" preserveAspectRatio="xMinYMax slice">
-              <circle cx="87" cy="82" r="64" fill="#acefff" opacity=".16"/>
-              <circle cx="87" cy="82" r="80" fill="none" stroke="#acefff" opacity=".35" strokeDasharray="3 7"/>
-              <path d="M0 88l38-25 39 38 46-14 40 33 58-19 71 52 102 23H0Z" fill="#98cbff" opacity=".23"/>
-              <path d="M0 120l57-15 58 22 42-19 25 21 51 9 81 41H0Z" fill="#04327a" opacity=".78"/>
-              <g fill="none" stroke="#89dcff" strokeWidth="2" opacity=".85">
-                <path d="M0 142h430M0 147h430M28 178V52M34 178V52M184 178V52M190 178V52M0 94L30 57Q104 181 187 57Q250 135 360 142"/>
-                <path d="M55 91v51M79 111v31M106 119v23M133 114v28M159 93v49M210 81v61M235 100v42M260 115v27M285 126v16M310 134v8"/>
-              </g>
-              <path d="M0 164h430v21H0Z" fill="#67cbff" opacity=".44"/>
-              <path d="M5 171h55m32 3h132m-61 6h104m44-11h65" stroke="#8feaff" strokeWidth="2" opacity=".6"/>
-              <path d="M141 23l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM51 35l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffdf94"/>
-            </svg>
             <img src="/images/omran-c/tutor.webp" alt="" width="320" height="240"/>
           </div>
           <div className="quick-intro">
